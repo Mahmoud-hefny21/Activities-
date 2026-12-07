@@ -7,6 +7,19 @@ function trustedClientIp(req, env = process.env) {
   const normalized = address.startsWith('::ffff:') ? address.slice(7) : address;
   return net.isIP(normalized) ? normalized : '';
 }
+// Behind a reverse proxy (Kubernetes ingress) req.ip, req.secure and req.hostname must come from
+// X-Forwarded-*. TRUST_PROXY is the number of proxies in front of the app (e.g. 1 for the ingress,
+// 2 with a public load balancer in front of it) or a comma-separated list of subnets. Unset: off.
+function trustProxySetting(env = process.env) {
+  const value = String(env.TRUST_PROXY || '').trim();
+  if (!value || value === 'false' || value === '0') return false;
+  if (/^\d+$/.test(value)) return Number(value);
+  const subnets = value.split(',').map(item => item.trim()).filter(Boolean);
+  if (!subnets.length || subnets.some(item => !/^[0-9a-f.:]+(\/\d{1,3})?$/i.test(item) && !['loopback', 'linklocal', 'uniquelocal'].includes(item))) {
+    throw new Error('TRUST_PROXY must be a number of proxies or a comma-separated list of subnets.');
+  }
+  return subnets;
+}
 function sameOrigin(req, env = process.env) {
   const value = req.get('origin');
   if (!value || value === 'null') return false;
@@ -44,10 +57,11 @@ function securityHeaders(req, res, next) {
   if (production(process.env)) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
   next();
 }
-// Preview/stage deployments must not be indexed; only Vercel production stays indexable.
+// Preview/stage deployments must not be indexed; only production stays indexable: Vercel
+// production, or a self-hosted production that sets SITE_INDEXING=allow.
 function stageIndexing(env = process.env) {
   return (req, res, next) => {
-    if (env.VERCEL_ENV === 'production') return next();
+    if (env.VERCEL_ENV === 'production' || env.SITE_INDEXING === 'allow') return next();
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     if (req.path === '/robots.txt' && ['GET', 'HEAD'].includes(req.method)) {
       res.setHeader('Cache-Control', 'no-store');
@@ -68,4 +82,4 @@ function protectMutations(req, res, next) {
 function sameOriginCors(req, callback) {
   callback(null, { origin: req.get('origin') && sameOrigin(req) ? req.get('origin') : false, methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE'], allowedHeaders: ['Content-Type'], maxAge: 600 });
 }
-module.exports = { CONTENT_SECURITY_POLICY, production, secureCookie, trustedClientIp, sameOrigin, securityHeaders, stageIndexing, protectMutations, sameOriginCors };
+module.exports = { CONTENT_SECURITY_POLICY, production, secureCookie, trustedClientIp, trustProxySetting, sameOrigin, securityHeaders, stageIndexing, protectMutations, sameOriginCors };

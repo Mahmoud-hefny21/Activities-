@@ -132,6 +132,8 @@ let lastHttpActivityAt = Date.now();
 app.use((req, res, next) => { lastHttpActivityAt = Date.now(); next(); });
 app.use(compression({ threshold: 1024, level: 4 }));
 app.disable('x-powered-by');
+const trustProxy = httpSecurity.trustProxySetting();
+if (trustProxy !== false) app.set('trust proxy', trustProxy);
 app.use(httpSecurity.securityHeaders);
 app.use(httpSecurity.stageIndexing());
 app.use(cors(httpSecurity.sameOriginCors));
@@ -164,7 +166,8 @@ app.use('/api', require('./services/public-abuse-limits').publicAbuseLimits({
 app.get('/api/pwa/version', (req, res) => {
   res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   let localVersion = '';
-  if (!process.env.VERCEL_DEPLOYMENT_ID && !process.env.VERCEL_GIT_COMMIT_SHA && !process.env.VERCEL_URL) {
+  // APP_VERSION is the build's commit id on self-hosted deployments (set in the Docker image).
+  if (!process.env.APP_VERSION && !process.env.VERCEL_DEPLOYMENT_ID && !process.env.VERCEL_GIT_COMMIT_SHA && !process.env.VERCEL_URL) {
     const hash = crypto.createHash('sha256');
     const roots = ['public', 'build', 'services', 'api', 'server.js', 'models.js'];
     const extensions = new Set(['.css', '.js', '.mjs', '.json', '.webmanifest']);
@@ -181,7 +184,8 @@ app.get('/api/pwa/version', (req, res) => {
     roots.forEach(visit);
     localVersion = `local-${hash.digest('hex').slice(0, 20)}`;
   }
-  res.json({ version: process.env.VERCEL_DEPLOYMENT_ID
+  res.json({ version: process.env.APP_VERSION
+    || process.env.VERCEL_DEPLOYMENT_ID
     || process.env.VERCEL_GIT_COMMIT_SHA
     || process.env.VERCEL_URL
     || localVersion });
@@ -9201,6 +9205,20 @@ const startServer = async () => {
     await persistence.disconnect().catch(() => {});
     process.exit(1);
   });
+
+  // Containers stop the app with SIGTERM: finish open requests, close the SQL pool, exit.
+  // Live-update streams never finish on their own, so give up after 10 seconds.
+  const shutdown = (signal) => {
+    console.log(`${signal} received, shutting down.`);
+    setTimeout(() => process.exit(0), 10000).unref();
+    server.close(async () => {
+      await persistence.disconnect().catch(() => {});
+      process.exit(0);
+    });
+    server.closeIdleConnections?.();
+  };
+  process.once('SIGTERM', () => shutdown('SIGTERM'));
+  process.once('SIGINT', () => shutdown('SIGINT'));
 };
 
 let connectPromise = null;
