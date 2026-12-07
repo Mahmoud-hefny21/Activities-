@@ -1,0 +1,147 @@
+# MIU Activities on the MicroK8s cluster (10.0.0.126). Applied by azure-pipelines.yml, which
+# replaces the __TOKENS__ below. The Secret "miu-activities-env" is created by the pipeline from
+# its secret variables (see deploy/kubernetes/README.md); it is never stored in git.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: miu-activities
+---
+# Small files the app writes outside SQL (club/event view counters). Survives redeploys.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: miu-activities-state
+  namespace: miu-activities
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: miu-activities
+  namespace: miu-activities
+  labels:
+    app: miu-activities
+spec:
+  # One replica: background jobs (workflow emails/notifications) and in-memory rate limits
+  # are not safe to run twice. Recreate: the volume is ReadWriteOnce.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: miu-activities
+  template:
+    metadata:
+      labels:
+        app: miu-activities
+    spec:
+      terminationGracePeriodSeconds: 20
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+      containers:
+        - name: miu-activities
+          image: __IMAGE__
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: NODE_ENV
+              value: "production"
+            - name: PORT
+              value: "8080"
+            - name: LOCAL_DATA_DIRECTORY
+              value: "/app/state"
+            # Requests arrive through the ingress controller: trust one proxy hop for the
+            # client address and https. Use 2 if a public load balancer sits in front of it.
+            - name: TRUST_PROXY
+              value: "__TRUST_PROXY__"
+            # "allow" only on the public production host; anything else is noindex.
+            - name: SITE_INDEXING
+              value: "__SITE_INDEXING__"
+            - name: APP_BASE_URL
+              value: "https://__HOST__"
+            - name: ONESIGNAL_SITE_URL
+              value: "https://__HOST__"
+          envFrom:
+            - secretRef:
+                name: miu-activities-env
+          volumeMounts:
+            - name: state
+              mountPath: /app/state
+          # The first start renders every page and connects to SQL; Azure SQL may be waking up.
+          startupProbe:
+            httpGet: { path: /api/pwa/version, port: http }
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet: { path: /api/pwa/version, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            httpGet: { path: /api/pwa/version, port: http }
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 4
+          # The node's CPU is almost fully reserved: keep the request small, let the limit govern.
+          resources:
+            requests: { memory: "256Mi", cpu: "50m" }
+            limits: { memory: "1Gi", cpu: "1" }
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: miu-activities-state
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: miu-activities
+  namespace: miu-activities
+  labels:
+    app: miu-activities
+spec:
+  type: ClusterIP
+  selector:
+    app: miu-activities
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: miu-activities
+  namespace: miu-activities
+  labels:
+    app: miu-activities
+  annotations:
+    # Image and file uploads are sent as JSON up to 15 MB.
+    nginx.ingress.kubernetes.io/proxy-body-size: "20m"
+    # Live-update streams stay open about 30 seconds.
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: public
+  tls:
+    - hosts:
+        - __HOST__
+      secretName: __TLS_SECRET__
+  rules:
+    - host: __HOST__
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: miu-activities
+                port:
+                  name: http

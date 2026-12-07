@@ -1,0 +1,41 @@
+# Same exclusions as .vercelignore (what production already runs without), plus build/deploy files.
+node_modules/
+.git/
+.vercel/
+.claude/
+.frontend-audit/
+.playwright-mcp/
+.tmp-*/
+tmp-debug-*.js
+*.tmp
+*.log
+.vscode/
+.idea/
+coverage/
+playwright-report/
+test-results/
+tests/
+docs/
+scripts/*
+!scripts/stamp-sw.cjs
+dev.js
+seed.js
+ses_*.json
+
+# Secrets and real data never go into the image.
+.env*
+data/
+database-backup/
+attendance-samples/
+*.xlsx
+*.pptx
+*.rar
+*.bak
+*.bak.enc
+
+# Deployment files themselves.
+Dockerfile
+.dockerignore
+azure-pipelines.yml
+deploy/
+*.md
