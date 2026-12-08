@@ -52,6 +52,21 @@ stages:
     jobs:
       - job: BuildJob
         steps:
+          # Kaspersky on the agent re-signs HTTPS with its own CA, which Linux npm in the build does
+          # not trust. Copy that root (public certificate only) for the npm step; see
+          # docker/build-certs/README.txt. Nothing is exported on an agent without it.
+          - powershell: |
+              $roots = @(Get-ChildItem Cert:\LocalMachine\Root, Cert:\CurrentUser\Root | Where-Object Subject -like '*Kaspersky*' | Sort-Object Thumbprint -Unique)
+              $i = 0
+              foreach ($c in $roots) {
+                $i++
+                $pem = "-----BEGIN CERTIFICATE-----`n" + [Convert]::ToBase64String($c.RawData, 'InsertLineBreaks') + "`n-----END CERTIFICATE-----`n"
+                [IO.File]::WriteAllText("docker/build-certs/agent-$i.crt", $pem.Replace("`r`n", "`n"))
+                Write-Host "Build CA: $($c.Subject) ($($c.Thumbprint))"
+              }
+              if (-not $i) { Write-Host 'No HTTPS-inspection CA found on this agent.' }
+            displayName: 'Export build CA'
+
           - task: CmdLine@2
             displayName: 'Build Docker image'
             inputs:

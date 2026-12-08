@@ -5,21 +5,25 @@ FROM node:22-alpine
 
 WORKDIR /app
 
-# Networks that inspect HTTPS (like the office network) sign traffic with their own CA.
-# Put that CA as a PEM file in docker/certs/*.crt; npm (build) and the app (runtime: Azure SQL,
-# Google, OneSignal, Cloudinary, SMTP) then trust it. With no file there, nothing changes.
+# Extra CAs the RUNNING app must trust (e.g. the MIU internal CA for the SQL Server certificate,
+# or a network proxy that inspects the cluster's HTTPS). PEM files in docker/certs/*.crt; npm and
+# the app (SQL, Google, OneSignal, Cloudinary, SMTP) then trust them. With no file, nothing changes.
 COPY docker/certs/ /tmp/certs/
 RUN cat /tmp/certs/*.crt > /usr/local/share/extra-ca.pem 2>/dev/null || true; rm -rf /tmp/certs
 ENV NODE_EXTRA_CA_CERTS=/usr/local/share/extra-ca.pem
 
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+# Build machines whose antivirus re-signs HTTPS (Kaspersky on the DevOps agent and on our PCs) need
+# that CA for npm. The pipeline exports it to docker/build-certs/; it is mounted for this step only,
+# so it is neither stored in the image nor trusted by the running app.
+RUN --mount=type=bind,source=docker/build-certs,target=/tmp/build-certs     cat /tmp/build-certs/*.crt > /tmp/build-ca.pem 2>/dev/null;     NODE_EXTRA_CA_CERTS=/tmp/build-ca.pem npm ci --omit=dev --no-audit --no-fund  && npm cache clean --force && rm -f /tmp/build-ca.pem
 
 COPY . .
 
 # APP_VERSION tells installed apps a new version is live, and names the service worker cache.
 ARG APP_VERSION=dev
-RUN VERCEL_GIT_COMMIT_SHA="$APP_VERSION" node scripts/stamp-sw.cjs \
+RUN rm -rf /app/docker/build-certs \
+ && VERCEL_GIT_COMMIT_SHA="$APP_VERSION" node scripts/stamp-sw.cjs \
  && mkdir -p /app/state && chown node:node /app/state
 
 ENV NODE_ENV=production \
