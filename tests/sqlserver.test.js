@@ -32,6 +32,17 @@ test('SQL configuration rejects unverified production TLS, bad ports and unsuppo
   assert.throws(() => sqlConfig({ ...env, SQLSERVER_ENCRYPT: 'yes' }), /true or false/);
   assert.throws(() => sqlConfig({ ...env, SQLSERVER_AUTH_MODE: 'windows' }), /SQL authentication/);
 });
+test('a self-signed SQL Server certificate is accepted in production only through the explicit stopgap switch', () => {
+  const prod = { ...env, NODE_ENV: 'production' };
+  assert.throws(() => sqlConfig({ ...prod, SQLSERVER_TRUST_SERVER_CERTIFICATE: 'true' }), /verified TLS/);
+  const config = sqlConfig({ ...prod, SQLSERVER_ACCEPT_UNVERIFIED_CERTIFICATE: 'true' });
+  assert.equal(config.options.encrypt, true); assert.equal(config.options.trustServerCertificate, true);
+  assert.throws(() => sqlConfig({ ...prod, SQLSERVER_ACCEPT_UNVERIFIED_CERTIFICATE: 'true', SQLSERVER_ENCRYPT: 'false' }), /ENCRYPT=true/);
+  assert.throws(() => sqlConfig({ ...prod, SQLSERVER_ACCEPT_UNVERIFIED_CERTIFICATE: 'yes' }), /true or false/);
+  assert.equal(sqlConfig(prod).options.trustServerCertificate, false);
+  const azure = { NODE_ENV: 'production', AZURE_SQL_HOST: 'x.database.windows.net', AZURE_SQL_DATABASE: 'd', AZURE_SQL_USER: 'u', AZURE_SQL_PASSWORD: 'p', SQLSERVER_ACCEPT_UNVERIFIED_CERTIFICATE: 'true' };
+  assert.equal(sqlConfig(azure).options.trustServerCertificate, false);
+});
 test('generated DDL accounts for all declared models, uniqueness, references, global scope and retained review history', () => {
   const sql = schemaSql();
   assert.equal(fs.readFileSync(path.resolve(__dirname, '../database/migrations/001-platform.sql'), 'utf8').replace(/\r\n/g, '\n'), sql);

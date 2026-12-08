@@ -1,4 +1,5 @@
 const providers = ['sqlserver', 'azuresql'];
+let warnedUnverified = false;
 
 function loadEnvironment(env = process.env) {
   const local = {};
@@ -49,9 +50,17 @@ function sqlConfig(env = process.env) {
   } } };
   else throw new Error('Use SQL authentication, or for Azure SQL use entra-default or entra-service-principal.');
   const encrypt = boolean(env, `${prefix}_ENCRYPT`, true);
-  const trustServerCertificate = boolean(env, `${prefix}_TRUST_SERVER_CERTIFICATE`, false);
+  // Stopgap for a SQL Server that only has its self-signed certificate: traffic stays encrypted,
+  // but the server's identity is not checked. Remove once the server has a CA-issued certificate.
+  const acceptUnverified = !azure && boolean(env, 'SQLSERVER_ACCEPT_UNVERIFIED_CERTIFICATE', false);
+  if (acceptUnverified && !encrypt) throw new Error('SQLSERVER_ACCEPT_UNVERIFIED_CERTIFICATE requires SQLSERVER_ENCRYPT=true.');
+  const trustServerCertificate = acceptUnverified || boolean(env, `${prefix}_TRUST_SERVER_CERTIFICATE`, false);
   if (azure && (!encrypt || trustServerCertificate)) throw new Error('Azure SQL connections require verified TLS.');
-  if (env.NODE_ENV === 'production' && (!encrypt || trustServerCertificate)) throw new Error('Production SQL connections require verified TLS.');
+  if (env.NODE_ENV === 'production' && !acceptUnverified && (!encrypt || trustServerCertificate)) throw new Error('Production SQL connections require verified TLS.');
+  if (acceptUnverified && !warnedUnverified) {
+    warnedUnverified = true;
+    console.warn('WARNING: SQL Server certificate is NOT verified (SQLSERVER_ACCEPT_UNVERIFIED_CERTIFICATE=true). Encrypted, but the server identity is not checked.');
+  }
   const instanceName = !azure && env.SQLSERVER_INSTANCE ? required('INSTANCE') : undefined;
   if (instanceName && env.SQLSERVER_PORT) throw new Error('Configure SQLSERVER_PORT or SQLSERVER_INSTANCE, not both.');
   return {

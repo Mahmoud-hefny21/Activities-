@@ -7,8 +7,8 @@
 #     sqlserver: SQLSERVER_HOST, SQLSERVER_DATABASE, SQLSERVER_USER, SQLSERVER_PASSWORD
 #     azuresql:  AZURE_SQL_HOST, AZURE_SQL_DATABASE, AZURE_SQL_USER, AZURE_SQL_PASSWORD
 #   Optional: see the "optional" list in "Write app settings" below (same names as on Vercel).
-# Plain pipeline variables (override per run): databaseProvider, appHost, tlsSecretName, trustProxy,
-# siteIndexing.
+# Plain pipeline variables (override per run): databaseProvider, sqlAcceptUnverifiedCertificate,
+# appHost, tlsSecretName, trustProxy, siteIndexing.
 trigger: none
 
 pool:
@@ -22,6 +22,11 @@ variables:
   # 'sqlserver' = our SQL Server (MIU_Activities on 10.0.0.211); 'azuresql' = the Azure database.
   - name: databaseProvider
     value: 'sqlserver'
+  # STOPGAP: 10.0.0.211 has only a self-signed certificate, so the pod cannot verify it.
+  # 'true' keeps the connection encrypted but skips the identity check. Set to 'false' as soon
+  # as the DBA installs a certificate from the MIU CA (and the CA is in docker/certs/).
+  - name: sqlAcceptUnverifiedCertificate
+    value: 'true'
   - name: namespace
     value: 'miu-activities'
   # Staging host by default; set to the public domain for production.
@@ -89,6 +94,10 @@ stages:
                       exit 1
                     }
                     $lines = @("DATABASE_PROVIDER=$provider")
+                    if ($provider -eq 'sqlserver' -and '$(sqlAcceptUnverifiedCertificate)' -eq 'true') {
+                      $lines += 'SQLSERVER_ACCEPT_UNVERIFIED_CERTIFICATE=true'
+                      Write-Host "##vso[task.logissue type=warning]SQL Server certificate is not verified (stopgap). Set sqlAcceptUnverifiedCertificate=false once the server has a CA certificate."
+                    }
                     foreach ($name in $required + $optional) {
                       $v = & $value $name
                       if ($v) {

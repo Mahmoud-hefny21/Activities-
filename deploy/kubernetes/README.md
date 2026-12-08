@@ -41,6 +41,10 @@ MainSIS shell, no SisAuth keys. Users sign in with the site's own Google / admin
    `10.0.0.211` presents a self-signed certificate, so the pod would refuse it. The DBA installs a
    certificate from the MIU CA for the name used in `SQLSERVER_HOST` (scheduled SQL restart,
    affects MIUSIS), and the MIU root CA goes in `docker/certs/`.
+   **Until then (stopgap, current setting):** pipeline variable `sqlAcceptUnverifiedCertificate=true`
+   writes `SQLSERVER_ACCEPT_UNVERIFIED_CERTIFICATE=true`: the connection stays encrypted but the
+   server's identity is not checked, and the pod logs a WARNING at startup. Set it to `false`
+   after the certificate is installed.
 
 ## Database
 
