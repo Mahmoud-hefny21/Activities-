@@ -3,10 +3,12 @@
 #
 # Secret pipeline variables (Edit > Variables, "Keep this value secret"). The Deploy stage fails
 # if a REQUIRED one is missing; optional ones are left out of the Secret when not defined.
-#   Required: AZURE_SQL_HOST, AZURE_SQL_DATABASE, AZURE_SQL_USER, AZURE_SQL_PASSWORD,
-#             ADMIN_SESSION_SECRET, GOOGLE_CLIENT_ID
+#   Required: ADMIN_SESSION_SECRET, GOOGLE_CLIENT_ID, and the database login for databaseProvider:
+#     sqlserver: SQLSERVER_HOST, SQLSERVER_DATABASE, SQLSERVER_USER, SQLSERVER_PASSWORD
+#     azuresql:  AZURE_SQL_HOST, AZURE_SQL_DATABASE, AZURE_SQL_USER, AZURE_SQL_PASSWORD
 #   Optional: see the "optional" list in "Write app settings" below (same names as on Vercel).
-# Plain pipeline variables (override per run): appHost, tlsSecretName, trustProxy, siteIndexing.
+# Plain pipeline variables (override per run): databaseProvider, appHost, tlsSecretName, trustProxy,
+# siteIndexing.
 trigger: none
 
 pool:
@@ -17,6 +19,9 @@ variables:
     value: '10.0.0.126:32000'
   - name: imageName
     value: 'miu-activities'
+  # 'sqlserver' = our SQL Server (MIU_Activities on 10.0.0.211); 'azuresql' = the Azure database.
+  - name: databaseProvider
+    value: 'sqlserver'
   - name: namespace
     value: 'miu-activities'
   # Staging host by default; set to the public domain for production.
@@ -66,9 +71,11 @@ stages:
                 # A secret variable is not an environment variable unless mapped here, and an
                 # undefined $(NAME) stays literal text. Required names fail the run when missing.
                 - powershell: |
-                    $required = @('AZURE_SQL_HOST', 'AZURE_SQL_DATABASE', 'AZURE_SQL_USER', 'AZURE_SQL_PASSWORD',
-                      'ADMIN_SESSION_SECRET', 'GOOGLE_CLIENT_ID')
-                    $optional = @('AZURE_SQL_PORT', 'AZURE_SQL_POOL_MAX', 'AZURE_SQL_CONNECTION_TIMEOUT_MS', 'AZURE_SQL_REQUEST_TIMEOUT_MS',
+                    $provider = '$(databaseProvider)'
+                    $db = @{ sqlserver = 'SQLSERVER'; azuresql = 'AZURE_SQL' }[$provider]
+                    if (-not $db) { Write-Host "##vso[task.logissue type=error]databaseProvider must be sqlserver or azuresql"; exit 1 }
+                    $required = @("${db}_HOST", "${db}_DATABASE", "${db}_USER", "${db}_PASSWORD", 'ADMIN_SESSION_SECRET', 'GOOGLE_CLIENT_ID')
+                    $optional = @("${db}_PORT", "${db}_POOL_MAX", "${db}_CONNECTION_TIMEOUT_MS", "${db}_REQUEST_TIMEOUT_MS",
                       'LOGIN_ATTEMPT_SECRET', 'VISITOR_TRACKING_SECRET', 'SPEAKER_INVITE_SECRET',
                       'ADMIN_EMAIL', 'ADMIN_PASSWORD',
                       'CLOUDINARY_URL', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET',
@@ -81,7 +88,7 @@ stages:
                       Write-Host "##vso[task.logissue type=error]Missing secret variables (see the header of azure-pipelines.yml): $($missing -join ', ')"
                       exit 1
                     }
-                    $lines = @('DATABASE_PROVIDER=azuresql')
+                    $lines = @("DATABASE_PROVIDER=$provider")
                     foreach ($name in $required + $optional) {
                       $v = & $value $name
                       if ($v) {
@@ -94,6 +101,14 @@ stages:
                     Write-Host "Wrote $($lines.Count) settings (values hidden)."
                   displayName: 'Write app settings'
                   env:
+                    APP_SQLSERVER_HOST: $(SQLSERVER_HOST)
+                    APP_SQLSERVER_DATABASE: $(SQLSERVER_DATABASE)
+                    APP_SQLSERVER_USER: $(SQLSERVER_USER)
+                    APP_SQLSERVER_PASSWORD: $(SQLSERVER_PASSWORD)
+                    APP_SQLSERVER_PORT: $(SQLSERVER_PORT)
+                    APP_SQLSERVER_POOL_MAX: $(SQLSERVER_POOL_MAX)
+                    APP_SQLSERVER_CONNECTION_TIMEOUT_MS: $(SQLSERVER_CONNECTION_TIMEOUT_MS)
+                    APP_SQLSERVER_REQUEST_TIMEOUT_MS: $(SQLSERVER_REQUEST_TIMEOUT_MS)
                     APP_AZURE_SQL_HOST: $(AZURE_SQL_HOST)
                     APP_AZURE_SQL_DATABASE: $(AZURE_SQL_DATABASE)
                     APP_AZURE_SQL_USER: $(AZURE_SQL_USER)

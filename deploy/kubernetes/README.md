@@ -11,7 +11,7 @@ MainSIS shell, no SisAuth keys. Users sign in with the site's own Google / admin
 | Settings | Secret `miu-activities-env`, written by the pipeline from its secret variables |
 | Pipeline | `azure-pipelines.yml` (manual runs), service connection `126kubernate` |
 | Container | Node 22, port 8080, non-root, one replica, `/app/state` on a 1 Gi volume |
-| Database | Azure SQL (same database as Vercel today); our own SQL Server later |
+| Database | Our SQL Server: `MIU_Activities` on `10.0.0.211` (pipeline variable `databaseProvider=sqlserver`) |
 
 ## One-time setup
 
@@ -33,27 +33,27 @@ MainSIS shell, no SisAuth keys. Users sign in with the site's own Google / admin
    public DNS name pointing at the university's public IP, forwarded (443) to `10.0.0.126`.
    If a load balancer/reverse proxy sits in front of the ingress, run the pipeline with
    `trustProxy=2` so client addresses (rate limits, login lockout) stay correct.
-7. **Outbound access** from the cluster to: Azure SQL (`*.database.windows.net:1433`),
+7. **Outbound access** from the cluster to: the SQL Server (`10.0.0.211:1433`),
    `accounts.google.com`, `oauth2.googleapis.com`, `api.cloudinary.com`, `onesignal.com`, the SMTP
    server, and `api.openai.com` if Ask AI is on. If HTTPS is inspected by a proxy, put its root CA
    in `docker/certs/` (see the README there).
-8. **Azure SQL firewall.** Allow the university's outbound public IP (Azure portal > SQL server >
-   Networking). Without it the pod starts but every data request fails.
+8. **SQL Server certificate.** In production the app only connects over verified TLS. Today
+   `10.0.0.211` presents a self-signed certificate, so the pod would refuse it. The DBA installs a
+   certificate from the MIU CA for the name used in `SQLSERVER_HOST` (scheduled SQL restart,
+   affects MIUSIS), and the MIU root CA goes in `docker/certs/`.
 
 ## Database
 
-Now: the pod uses the **same Azure SQL database** as Vercel (`DATABASE_PROVIDER=azuresql`), so
-Vercel and Kubernetes can run side by side during the switch and rolling back is instant.
-Migrations are applied by hand, never by the pipeline. Before go-live, confirm migrations 014-016
-are on Azure; 017 deletes data (student age) and runs only after a fresh backup.
+`MIU_Activities` on `10.0.0.211` (DBSRV01), restored from `database-backup/backup.sql` and
+verified table by table against `backup.verification.json`. Two logins:
+- `miu_activities_app`: the app's login (role `miu_runtime_v1`: read/write catalog tables,
+  audit log insert-only, no schema rights). Goes in the pipeline as `SQLSERVER_USER/PASSWORD`.
+- `miu_activities_ops`: `db_owner`, for migrations and checks by hand. Never given to the pod.
 
-Later (separate cutover, needs the owner's OK): move to our own SQL Server.
-1. Create database + login on the internal SQL Server; restore a copy of Azure (bacpac).
-2. Apply/validate the migrations (`npm run sql:validate` against it).
-3. Short write freeze: final copy, then switch the pipeline variables to `DATABASE_PROVIDER=sqlserver`
-   with `SQLSERVER_HOST/PORT/DATABASE/USER/PASSWORD` (TLS must verify: `SQLSERVER_ENCRYPT=true`,
-   `SQLSERVER_TRUST_SERVER_CERTIFICATE=false` in production).
-   The pipeline's settings step currently writes the Azure names; extend it for `SQLSERVER_*` then.
+Pipeline secret variables: `SQLSERVER_HOST`, `SQLSERVER_DATABASE` (`MIU_Activities`),
+`SQLSERVER_USER`, `SQLSERVER_PASSWORD`; optional `SQLSERVER_PORT` (default 1433). Migrations
+are applied by hand, never by the pipeline. To use Azure instead, run with
+`databaseProvider=azuresql` and the `AZURE_SQL_*` variables.
 
 ## Deploy and check
 
@@ -73,6 +73,7 @@ a club dashboard, an admin login, an image upload, a push notification (OneSigna
 ## Go-live
 
 1. Production host, its TLS secret, `siteIndexing=allow`, Google origins and OneSignal updated.
-2. Point users at the host; keep Vercel running a while as fallback (same database).
-3. Rollback: `kubectl rollout undo deployment/miu-activities -n miu-activities`, or send users back
-   to Vercel.
+2. Point users at the host. Vercel is not a fallback: it cannot reach `10.0.0.211`, and its
+   Azure database stops receiving changes once users move.
+3. Rollback: `kubectl rollout undo deployment/miu-activities -n miu-activities` (previous image,
+   same database).
