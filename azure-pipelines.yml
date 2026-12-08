@@ -210,3 +210,24 @@ stages:
                     namespace: '$(namespace)'
                     command: 'rollout'
                     arguments: 'status deployment/miu-activities --timeout=300s'
+
+                # Only when the run failed: show why the pod is not Ready (no kubectl needed on a PC).
+                - task: Kubernetes@1
+                  displayName: 'Diagnose: pods and events'
+                  condition: failed()
+                  inputs:
+                    connectionType: 'Kubernetes Service Connection'
+                    kubernetesServiceEndpoint: '126kubernate'
+                    namespace: '$(namespace)'
+                    command: 'describe'
+                    arguments: 'pods -l app=miu-activities'
+
+                - task: Kubernetes@1
+                  displayName: 'Diagnose: app log'
+                  condition: failed()
+                  inputs:
+                    connectionType: 'Kubernetes Service Connection'
+                    kubernetesServiceEndpoint: '126kubernate'
+                    namespace: '$(namespace)'
+                    command: 'logs'
+                    arguments: 'deployment/miu-activities --tail=80 --all-containers'
