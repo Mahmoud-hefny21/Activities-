@@ -2,3 +2,5 @@
 frontend/styles/*.css whitespace=-blank-at-eol,-blank-at-eof
 # Third-party distribution and license are copied without editing upstream bytes.
 public/assets/vendor/* -whitespace
+# Built and run on Linux: keep LF even on Windows checkouts (build agent).
+Dockerfile text eol=lf
