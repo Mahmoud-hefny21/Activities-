@@ -158,7 +158,17 @@ writes it while `sqlAcceptUnverifiedCertificate=true` (current default). Azure S
 Tested against `10.0.0.211` in production mode: refused without the switch, connected with it.
 **Remove it** (set the variable to `false`) once the certificate is installed.
 
-### 4.5 Still to do
+### 4.5 Local image test (2026-12-08), done
+
+Image built on Docker Desktop (441 MB; no `.env*`, `data/` or `database-backup/` inside; runs as
+uid 1000) and run in production mode against `MIU_Activities` on DBSRV01 with the app login:
+"SQL Server connected; validated data loaded"; `/api/pwa/version` returns the commit; home page,
+12 pages, `/api/clubs` (23 clubs), university content, manifest, `assetlinks.json` and `sw.js` all
+200; no errors in the log. The app additionally requires `SQLSERVER_CUTOVER_APPROVED=true` in
+production (pipeline variable `sqlCutoverApproved`). For the local build only, the Kaspersky CA of
+the developer PC was placed in `docker/certs/` and removed afterwards (not committed).
+
+### 4.6 Still to do
 
 1. ~~Pipeline SQL Server names~~ (4.3, done).
 2. **Runtime role script for SQL Server.** A SQL Server version of
@@ -169,8 +179,7 @@ Tested against `10.0.0.211` in production mode: refused without the switch, conn
    `backup.verification.json` without creating or dropping anything (the current script only
    targets a local server and creates a throw-away database).
    (A one-off version was used for the DBSRV01 restore; it is not in the repo yet.)
-4. **Image test.** Build and run the image locally (Docker Desktop) against `MIU_Activities` on
-   DBSRV01 before the first pipeline run. Not done yet.
+4. ~~Image test~~ (4.5, done).
 
 ---
 
@@ -587,7 +596,9 @@ spreadsheets). Corrections are applied only after the owner approves them, by a 
 
 1. Public domain name, who issues the certificate, and is there a reverse proxy in front (`trustProxy` 1 or 2)?
 2. ~~Which SQL Server~~ DBSRV01 (10.0.0.211). Still open: who is the DBA, when can the MIU-CA certificate be installed (restart window), and which hostname will it carry?
-3. Does cluster egress go through an HTTPS-inspecting proxy? If yes, its root CA file.
+3. Is HTTPS inspected on the build agent or cluster egress? On developer PCs it is Kaspersky Endpoint
+   Security (its CA re-signs every site), not a network proxy. If the agent has it too, its root CA goes
+   in `docker/certs/`.
 4. Is Azure to be resumed on paid compute before the cut-over (affects 6.6), or left paused?
 5. Who publishes the Android app update, and when?
 6. Phase C: who on the SIS team defines `vw_Student`; is direct SQL access allowed or must it be an HTTP endpoint; what is the policy for non-enrolled students (block or flag)?

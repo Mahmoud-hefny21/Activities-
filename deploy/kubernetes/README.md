@@ -35,7 +35,8 @@ MainSIS shell, no SisAuth keys. Users sign in with the site's own Google / admin
    `trustProxy=2` so client addresses (rate limits, login lockout) stay correct.
 7. **Outbound access** from the cluster to: the SQL Server (`10.0.0.211:1433`),
    `accounts.google.com`, `oauth2.googleapis.com`, `api.cloudinary.com`, `onesignal.com`, the SMTP
-   server, and `api.openai.com` if Ask AI is on. If HTTPS is inspected by a proxy, put its root CA
+   server, and `api.openai.com` if Ask AI is on. If HTTPS is inspected (a proxy, or antivirus such as Kaspersky
+   on the build agent), put its root CA
    in `docker/certs/` (see the README there).
 8. **SQL Server certificate.** In production the app only connects over verified TLS. Today
    `10.0.0.211` presents a self-signed certificate, so the pod would refuse it. The DBA installs a
@@ -56,7 +57,8 @@ verified table by table against `backup.verification.json`. Two logins:
 
 Pipeline secret variables: `SQLSERVER_HOST`, `SQLSERVER_DATABASE` (`MIU_Activities`),
 `SQLSERVER_USER`, `SQLSERVER_PASSWORD`; optional `SQLSERVER_PORT` (default 1433). Migrations
-are applied by hand, never by the pipeline. To use Azure instead, run with
+are applied by hand, never by the pipeline. The pipeline variable `sqlCutoverApproved=true` writes
+`SQLSERVER_CUTOVER_APPROVED=true`; without it the app refuses to use the database in production. To use Azure instead, run with
 `databaseProvider=azuresql` and the `AZURE_SQL_*` variables.
 
 ## Deploy and check

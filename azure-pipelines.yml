@@ -7,8 +7,8 @@
 #     sqlserver: SQLSERVER_HOST, SQLSERVER_DATABASE, SQLSERVER_USER, SQLSERVER_PASSWORD
 #     azuresql:  AZURE_SQL_HOST, AZURE_SQL_DATABASE, AZURE_SQL_USER, AZURE_SQL_PASSWORD
 #   Optional: see the "optional" list in "Write app settings" below (same names as on Vercel).
-# Plain pipeline variables (override per run): databaseProvider, sqlAcceptUnverifiedCertificate,
-# appHost, tlsSecretName, trustProxy, siteIndexing.
+# Plain pipeline variables (override per run): databaseProvider, sqlCutoverApproved,
+# sqlAcceptUnverifiedCertificate, appHost, tlsSecretName, trustProxy, siteIndexing.
 trigger: none
 
 pool:
@@ -22,6 +22,10 @@ variables:
   # 'sqlserver' = our SQL Server (MIU_Activities on 10.0.0.211); 'azuresql' = the Azure database.
   - name: databaseProvider
     value: 'sqlserver'
+  # The app only uses a SQL database in production when <PREFIX>_CUTOVER_APPROVED=true
+  # (database/runtime.js). 'false' starts the site with every data request failing.
+  - name: sqlCutoverApproved
+    value: 'true'
   # STOPGAP: 10.0.0.211 has only a self-signed certificate, so the pod cannot verify it.
   # 'true' keeps the connection encrypted but skips the identity check. Set to 'false' as soon
   # as the DBA installs a certificate from the MIU CA (and the CA is in docker/certs/).
@@ -93,7 +97,7 @@ stages:
                       Write-Host "##vso[task.logissue type=error]Missing secret variables (see the header of azure-pipelines.yml): $($missing -join ', ')"
                       exit 1
                     }
-                    $lines = @("DATABASE_PROVIDER=$provider")
+                    $lines = @("DATABASE_PROVIDER=$provider", "${db}_CUTOVER_APPROVED=$(sqlCutoverApproved)")
                     if ($provider -eq 'sqlserver' -and '$(sqlAcceptUnverifiedCertificate)' -eq 'true') {
                       $lines += 'SQLSERVER_ACCEPT_UNVERIFIED_CERTIFICATE=true'
                       Write-Host "##vso[task.logissue type=warning]SQL Server certificate is not verified (stopgap). Set sqlAcceptUnverifiedCertificate=false once the server has a CA certificate."

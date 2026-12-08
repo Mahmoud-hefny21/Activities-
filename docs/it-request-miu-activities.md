@@ -44,8 +44,9 @@ The pod on 10.0.0.126 must reach, over HTTPS (443) unless noted:
 | The SMTP server we will use (host/port to confirm) | E-mails (invitations, reports) |
 | `api.openai.com` | "Ask AI" feature (only if kept enabled) |
 
-If outbound HTTPS goes through the inspecting proxy, please send us its **root CA certificate**
-(`.crt`, public part only). We will add it to the image so the app trusts it.
+If outbound HTTPS from the servers is inspected (network proxy, or Kaspersky on the DevOps build
+agent: on our PCs Kaspersky Endpoint Security re-signs HTTPS), please tell us and send the **root CA
+certificate** (`.crt`, public part only). We will add it to the image so the app trusts it.
 
 ## 3. Kubernetes cluster 10.0.0.126 (Systems / whoever owns the cluster)
 
