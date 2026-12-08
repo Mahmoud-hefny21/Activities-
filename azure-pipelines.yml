@@ -231,3 +231,14 @@ stages:
                     namespace: '$(namespace)'
                     command: 'logs'
                     arguments: 'deployment/miu-activities --tail=80 --all-containers'
+
+                - task: Kubernetes@1
+                  displayName: 'Diagnose: node CPU reservations'
+                  condition: failed()
+                  continueOnError: true
+                  inputs:
+                    connectionType: 'Kubernetes Service Connection'
+                    kubernetesServiceEndpoint: '126kubernate'
+                    namespace: '$(namespace)'
+                    command: 'describe'
+                    arguments: 'nodes'

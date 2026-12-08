@@ -74,9 +74,11 @@ spec:
             periodSeconds: 30
             timeoutSeconds: 5
             failureThreshold: 4
-          # The node is ~99% CPU-reserved (50m did not fit): 25m like the SIS remotes; the limit governs.
+          # The node is ~99% CPU-reserved: 50m and 25m both left the pod Pending (Insufficient cpu).
+          # Request 0 so it always schedules; the limit still caps it. Raise it once the cluster admin
+          # frees reservations on the node.
           resources:
-            requests: { memory: "256Mi", cpu: "25m" }
+            requests: { memory: "256Mi", cpu: "0" }
             limits: { memory: "1Gi", cpu: "1" }
       # Small files the app writes outside SQL (club/event view counters, as on Vercel, where they
       # live in /tmp). Reset on redeploy; switch to a PersistentVolumeClaim if they must survive.
