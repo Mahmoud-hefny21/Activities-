@@ -74,9 +74,9 @@ spec:
             periodSeconds: 30
             timeoutSeconds: 5
             failureThreshold: 4
-          # The node's CPU is almost fully reserved: keep the request small, let the limit govern.
+          # The node is ~99% CPU-reserved (50m did not fit): 25m like the SIS remotes; the limit governs.
           resources:
-            requests: { memory: "256Mi", cpu: "50m" }
+            requests: { memory: "256Mi", cpu: "25m" }
             limits: { memory: "1Gi", cpu: "1" }
       # Small files the app writes outside SQL (club/event view counters, as on Vercel, where they
       # live in /tmp). Reset on redeploy; switch to a PersistentVolumeClaim if they must survive.
