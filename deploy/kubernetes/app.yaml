@@ -1,33 +1,18 @@
 # MIU Activities on the MicroK8s cluster (10.0.0.126). Applied by azure-pipelines.yml, which
-# replaces the __TOKENS__ below. The Secret "miu-activities-env" is created by the pipeline from
+# replaces the double-underscore placeholders below. The Secret "miu-activities-env" is created by the pipeline from
 # its secret variables (see deploy/kubernetes/README.md); it is never stored in git.
-apiVersion: v1
-kind: Namespace
-metadata:
-  name: miu-activities
----
-# Small files the app writes outside SQL (club/event view counters). Survives redeploys.
-apiVersion: v1
-kind: PersistentVolumeClaim
-metadata:
-  name: miu-activities-state
-  namespace: miu-activities
-spec:
-  accessModes: [ReadWriteOnce]
-  resources:
-    requests:
-      storage: 1Gi
----
+# Namespace: mainsis for now (same as the SIS modules: the service connection can deploy there
+# and the internal certificate testsecret-tls already exists there).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: miu-activities
-  namespace: miu-activities
+  namespace: __NAMESPACE__
   labels:
     app: miu-activities
 spec:
   # One replica: background jobs (workflow emails/notifications) and in-memory rate limits
-  # are not safe to run twice. Recreate: the volume is ReadWriteOnce.
+  # are not safe to run twice. Recreate: never two pods at once.
   replicas: 1
   strategy:
     type: Recreate
@@ -93,32 +78,37 @@ spec:
           resources:
             requests: { memory: "256Mi", cpu: "50m" }
             limits: { memory: "1Gi", cpu: "1" }
+      # Small files the app writes outside SQL (club/event view counters, as on Vercel, where they
+      # live in /tmp). Reset on redeploy; switch to a PersistentVolumeClaim if they must survive.
       volumes:
         - name: state
-          persistentVolumeClaim:
-            claimName: miu-activities-state
+          emptyDir: { sizeLimit: 512Mi }
 ---
 apiVersion: v1
 kind: Service
 metadata:
   name: miu-activities
-  namespace: miu-activities
+  namespace: __NAMESPACE__
   labels:
     app: miu-activities
 spec:
   type: ClusterIP
   selector:
     app: miu-activities
+  # Service port 5037: next free after drafting (5035/5036), checked 2026-12-08 against the
+  # pipelines of every remote and a probe of 10.0.0.126. No externalIPs on purpose: the site is
+  # reached only through the HTTPS ingress, so client addresses (login lockout, rate limits)
+  # cannot be spoofed through a plain-HTTP side door.
   ports:
     - name: http
-      port: 80
+      port: 5037
       targetPort: http
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: miu-activities
-  namespace: miu-activities
+  namespace: __NAMESPACE__
   labels:
     app: miu-activities
   annotations:
@@ -129,7 +119,7 @@ metadata:
     nginx.ingress.kubernetes.io/proxy-send-timeout: "120"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
 spec:
-  ingressClassName: public
+  ingressClassName: nginx
   tls:
     - hosts:
         - __HOST__

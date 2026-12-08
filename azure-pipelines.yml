@@ -1,5 +1,5 @@
 # MIU Activities: build the image, push it to the MicroK8s registry, deploy to namespace
-# miu-activities on 10.0.0.126. Manual runs only until the move off Vercel is finished.
+# mainsis on 10.0.0.126 (Service miu-activities, port 5037). Manual runs only until the move off Vercel is finished.
 #
 # Secret pipeline variables (Edit > Variables, "Keep this value secret"). The Deploy stage fails
 # if a REQUIRED one is missing; optional ones are left out of the Secret when not defined.
@@ -31,13 +31,15 @@ variables:
   # as the DBA installs a certificate from the MIU CA (and the CA is in docker/certs/).
   - name: sqlAcceptUnverifiedCertificate
     value: 'true'
+  # Same namespace as the SIS modules for now (service connection rights, testsecret-tls).
   - name: namespace
-    value: 'miu-activities'
+    value: 'mainsis'
   # Staging host by default; set to the public domain for production.
   - name: appHost
     value: 'miu-activities.miu-net.local'
+  # Internal *.miu-net.local certificate (MIU CA). The public host needs its own public one.
   - name: tlsSecretName
-    value: 'miu-activities-tls'
+    value: 'testsecret-tls'
   - name: trustProxy
     value: '1'
   # 'allow' only for the public production host.
@@ -158,27 +160,13 @@ stages:
                     $text = Get-Content -Raw 'deploy/kubernetes/app.yaml'
                     $text = $text.Replace('__IMAGE__', 'localhost:32000/$(imageName):$(Build.BuildId)').
                       Replace('__HOST__', '$(appHost)').Replace('__TLS_SECRET__', '$(tlsSecretName)').
-                      Replace('__TRUST_PROXY__', '$(trustProxy)').Replace('__SITE_INDEXING__', '$(siteIndexing)')
+                      Replace('__NAMESPACE__', '$(namespace)').Replace('__TRUST_PROXY__', '$(trustProxy)').Replace('__SITE_INDEXING__', '$(siteIndexing)')
                     if ($text -match '__[A-Z_]+__') { Write-Host "##vso[task.logissue type=error]Unreplaced token $($Matches[0])"; exit 1 }
                     [IO.File]::WriteAllText((Join-Path '$(Agent.TempDirectory)' 'app.yaml'), $text, (New-Object Text.UTF8Encoding $false))
                   displayName: 'Fill in manifest'
 
-                - task: Kubernetes@1
-                  displayName: 'Ensure namespace'
-                  inputs:
-                    connectionType: 'Kubernetes Service Connection'
-                    kubernetesServiceEndpoint: '126kubernate'
-                    command: 'apply'
-                    useConfigurationFile: true
-                    configurationType: 'inline'
-                    inline: |
-                      apiVersion: v1
-                      kind: Namespace
-                      metadata:
-                        name: miu-activities
-
                 # Creates/replaces Secret miu-activities-env from the settings file, then applies
-                # the volume, Deployment, Service and Ingress.
+                # the Deployment, Service and Ingress.
                 - task: Kubernetes@1
                   displayName: 'Apply settings and app'
                   inputs:
