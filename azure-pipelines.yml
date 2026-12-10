@@ -8,7 +8,8 @@
 #     azuresql:  AZURE_SQL_HOST, AZURE_SQL_DATABASE, AZURE_SQL_USER, AZURE_SQL_PASSWORD
 #   Optional: see the "optional" list in "Write app settings" below (same names as on Vercel).
 # Plain pipeline variables (override per run): databaseProvider, sqlCutoverApproved,
-# sqlAcceptUnverifiedCertificate, appHost, tlsSecretName, trustProxy, siteIndexing.
+# sqlAcceptUnverifiedCertificate, appHost, tlsSecretName, publicHost, publicTlsSecretName,
+# trustProxy, siteIndexing.
 trigger: none
 
 pool:
@@ -40,6 +41,13 @@ variables:
   # Internal *.miu-net.local certificate (MIU CA). The public host needs its own public one.
   - name: tlsSecretName
     value: 'testsecret-tls'
+  # Public name (DNS in Cloudflare), served by the same Ingress. E-mail and push links use it.
+  - name: publicHost
+    value: 'activities.miuegypt.edu.eg'
+  # Public certificate for publicHost (e.g. a Cloudflare Origin certificate), created once with
+  # kubectl create secret tls miu-activities-public-tls -n mainsis --cert=<cert.pem> --key=<key.pem>
+  - name: publicTlsSecretName
+    value: 'miu-activities-public-tls'
   - name: trustProxy
     value: '1'
   # 'allow' only for the public production host.
@@ -175,6 +183,7 @@ stages:
                     $text = Get-Content -Raw 'deploy/kubernetes/app.yaml'
                     $text = $text.Replace('__IMAGE__', 'localhost:32000/$(imageName):$(Build.BuildId)').
                       Replace('__HOST__', '$(appHost)').Replace('__TLS_SECRET__', '$(tlsSecretName)').
+                      Replace('__PUBLIC_HOST__', '$(publicHost)').Replace('__PUBLIC_TLS_SECRET__', '$(publicTlsSecretName)').
                       Replace('__NAMESPACE__', '$(namespace)').Replace('__TRUST_PROXY__', '$(trustProxy)').Replace('__SITE_INDEXING__', '$(siteIndexing)')
                     if ($text -match '__[A-Z_]+__') { Write-Host "##vso[task.logissue type=error]Unreplaced token $($Matches[0])"; exit 1 }
                     [IO.File]::WriteAllText((Join-Path '$(Agent.TempDirectory)' 'app.yaml'), $text, (New-Object Text.UTF8Encoding $false))

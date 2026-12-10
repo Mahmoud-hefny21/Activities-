@@ -50,10 +50,11 @@ spec:
             # "allow" only on the public production host; anything else is noindex.
             - name: SITE_INDEXING
               value: "__SITE_INDEXING__"
+            # Links in e-mails and push notifications use the public address.
             - name: APP_BASE_URL
-              value: "https://__HOST__"
+              value: "https://__PUBLIC_HOST__"
             - name: ONESIGNAL_SITE_URL
-              value: "https://__HOST__"
+              value: "https://__PUBLIC_HOST__"
           envFrom:
             - secretRef:
                 name: miu-activities-env
@@ -122,12 +123,28 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
 spec:
   ingressClassName: nginx
+  # Two names for the same app: the internal one (MIU CA certificate) and the public one.
+  # Until the public certificate secret exists, the controller serves its default certificate
+  # for the public name (fine behind Cloudflare with SSL mode "Full", not "Full (strict)").
   tls:
     - hosts:
         - __HOST__
       secretName: __TLS_SECRET__
+    - hosts:
+        - __PUBLIC_HOST__
+      secretName: __PUBLIC_TLS_SECRET__
   rules:
     - host: __HOST__
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: miu-activities
+                port:
+                  name: http
+    - host: __PUBLIC_HOST__
       http:
         paths:
           - path: /

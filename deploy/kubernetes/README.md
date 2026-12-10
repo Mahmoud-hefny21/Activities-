@@ -25,11 +25,15 @@ MainSIS shell, no SisAuth keys. Users sign in with the site's own Google / admin
 4. **DevOps.** A project/repo for this code on `devops-srv`, the `126kubernate` connection shared
    to it, and a pipeline from `azure-pipelines.yml` with the secret variables listed in its header
    (copy the values from Vercel > Settings > Environment Variables; never commit them).
-5. **TLS secret** (pipeline variable `tlsSecretName`):
-   - Internal (`miu-activities.miu-net.local`): `testsecret-tls`, already in `mainsis`.
-   - Production: the public certificate and key IT issues for the public domain, then run the
-     pipeline with `tlsSecretName=miu-activities-tls`:
-     `kubectl create secret tls miu-activities-tls -n mainsis --cert=fullchain.pem --key=privkey.pem`
+5. **Hosts and TLS secrets.** The Ingress serves two names for the same app:
+   - Internal `appHost` (`miu-activities.miu-net.local`) with `tlsSecretName` = `testsecret-tls`,
+     already in `mainsis`.
+   - Public `publicHost` (`activities.miuegypt.edu.eg`, DNS in Cloudflare) with
+     `publicTlsSecretName` = `miu-activities-public-tls`. E-mail and push links use this name.
+     Create the secret once from the public (or Cloudflare Origin) certificate:
+     `kubectl create secret tls miu-activities-public-tls -n mainsis --cert=cert.pem --key=key.pem`
+     Until it exists, the ingress serves its default certificate for that name, which only works
+     behind Cloudflare with SSL mode "Full" (not "Full (strict)").
 6. **DNS.** Internal A record `miu-activities.miu-net.local -> 10.0.0.126` (not there yet; until
    then a hosts-file line `10.0.0.126 miu-activities.miu-net.local` on the testing PC). For production, a
    public DNS name pointing at the university's public IP, forwarded (443) to `10.0.0.126`.
