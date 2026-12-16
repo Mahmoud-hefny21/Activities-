@@ -68,6 +68,22 @@
       if (!event.persisted) window.resetPageScroll();
     }, { once: true });
   }
+  // A reload comes back to where the visitor was: remember the position per page and put it back
+  // while the page fills in. Scrolling, touching or typing by the visitor cancels the restore.
+  const scrollKey = 'miu:scroll:' + location.pathname + location.search;
+  let restoringScroll = false;
+  const saveScroll = () => { if (!restoringScroll) try { sessionStorage.setItem(scrollKey, String(Math.round(window.scrollY))); } catch (_) {} };
+  window.addEventListener('scroll', saveScroll, { passive: true });
+  window.addEventListener('pagehide', saveScroll);
+  let savedScroll = 0;
+  try { savedScroll = Number(sessionStorage.getItem(scrollKey)) || 0; } catch (_) {}
+  if (isReload && !hasPageAnchor && savedScroll > 0) {
+    restoringScroll = true;
+    const keepScroll = setInterval(() => { if (Math.abs(window.scrollY - savedScroll) > 2) window.scrollTo({ top: savedScroll, behavior: 'instant' }); }, 100);
+    const stopRestoring = () => { restoringScroll = false; clearInterval(keepScroll); };
+    setTimeout(stopRestoring, 4000);
+    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(type => window.addEventListener(type, stopRestoring, { once: true, passive: true }));
+  }
   const nativeFetch = window.fetch.bind(window);
   let pendingRequests = 0;
   let domReady = document.readyState !== 'loading';
