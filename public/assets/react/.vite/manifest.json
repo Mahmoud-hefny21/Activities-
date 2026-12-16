@@ -141,7 +141,7 @@
       "_jsx-runtime-DU-12f7g.js",
       "_when-ready-BJ12tVp0.js",
       "_checkout-label-DjDblFwc.js",
-      "_homepage-copy-iQrEmHk_.js",
+      "_homepage-copy-Czv7DbGA.js",
       "_home-calendar-NdCH6xhJ.js",
       "_event-modal-BOqx5bR9.js",
       "_slot-BvRk9kiK.js",
@@ -385,8 +385,8 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "_homepage-copy-iQrEmHk_.js": {
-    "file": "chunks/homepage-copy-iQrEmHk_.js",
+  "_homepage-copy-Czv7DbGA.js": {
+    "file": "chunks/homepage-copy-Czv7DbGA.js",
     "name": "homepage-copy",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
@@ -686,7 +686,7 @@
       "_jsx-runtime-DU-12f7g.js",
       "_client-BqV-FI-Z.js",
       "_member-roster-sHfqqte9.js",
-      "_homepage-copy-iQrEmHk_.js",
+      "_homepage-copy-Czv7DbGA.js",
       "_public-content-CIkD9A-D.js",
       "_student-feedback-BrvdJrld.js",
       "_home-calendar-NdCH6xhJ.js"

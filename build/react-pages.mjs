@@ -17432,7 +17432,7 @@ function MyForms() {
 		if (!state) return void 0;
 		const sync = () => {
 			if (document.visibilityState !== "visible") return;
-			if (document.getElementById("myFormsView")?.classList.contains("hidden")) return;
+			if (!document.getElementById("myFormsView")?.classList.contains("active")) return;
 			loadMyForms$1(state);
 		};
 		const timer = window.setInterval(sync, 15e3);
@@ -20048,7 +20048,7 @@ function InterviewSlots() {
 			}
 		};
 		const section = panel.closest("section");
-		const isVisible = () => Boolean(section && !section.classList.contains("hidden") && !document.getElementById("headView")?.classList.contains("hidden"));
+		const isVisible = () => Boolean(section && !section.classList.contains("hidden") && document.getElementById("headDashboardView")?.classList.contains("active"));
 		const maybeLoad = () => {
 			if (!s.loaded && section && !section.classList.contains("hidden")) load();
 		};
@@ -41916,7 +41916,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=5bd1cfcffb",
+		"script": "/assets/react/index.js?v=44417000c4",
 		"preloads": [],
 		"spa": false
 	},
@@ -42219,7 +42219,7 @@ var bundles = {
 	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=d99c3f6464",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=d1503db0a5",
 	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=68603ae629",
-	"index": "/assets/react/index.js?v=5bd1cfcffb",
+	"index": "/assets/react/index.js?v=44417000c4",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=972297bc3e",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=048e9bd5ca",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=56c1247e5d",
@@ -42246,7 +42246,7 @@ var bundles = {
 	"custom-role-admin": "/assets/react/custom-role-admin.js?v=dcbaf58c01",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=31f644d201",
 	"event-modal": "/assets/react/event-modal.js?v=eea6e1e9c1",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=02ffa986de",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=04e55320e1",
 	"install-welcome": "/assets/react/install-welcome.js?v=11398e7255",
 	"mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
 	"quiz": "/assets/react/quiz.js?v=99a4340e8f",

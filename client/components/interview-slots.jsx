@@ -104,7 +104,7 @@ export function InterviewSlots() {
     };
     // Load the first time the president opens this section.
     const section = panel.closest('section');
-    const isVisible = () => Boolean(section && !section.classList.contains('hidden') && !document.getElementById('headView')?.classList.contains('hidden'));
+    const isVisible = () => Boolean(section && !section.classList.contains('hidden') && document.getElementById('headDashboardView')?.classList.contains('active'));
     const maybeLoad = () => { if (!s.loaded && section && !section.classList.contains('hidden')) void load(); };
     const quietRefresh = () => {
       if (!s.loaded || s.busy || document.visibilityState !== 'visible' || !isVisible()) return;

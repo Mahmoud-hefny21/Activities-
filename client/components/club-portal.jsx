@@ -283,7 +283,7 @@ export function initializeClubPortal() {
   let appsSyncBusy = false;
   const syncClubApplications = async () => {
     if (appsSyncBusy || document.visibilityState !== 'visible' || !state.clubAccount) return;
-    if (document.getElementById('headView')?.classList.contains('hidden')) return;
+    if (!document.getElementById('headDashboardView')?.classList.contains('active')) return;
     const reviewModal = document.getElementById('reviewModal');
     if (reviewModal && !reviewModal.classList.contains('hidden')) return;
     appsSyncBusy = true;

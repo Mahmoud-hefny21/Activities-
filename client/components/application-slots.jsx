@@ -82,7 +82,7 @@ export function ApplicationSlotPicker({ slots: initialSlots, currentId, currentL
     let lastSig = JSON.stringify(initialSlots || []);
     const sync = async () => {
       if (!active || document.visibilityState !== 'visible') return;
-      if (document.getElementById('applicationView')?.classList.contains('hidden')) return;
+      if (!document.getElementById('applicationView')?.classList.contains('active')) return;
       try {
         const res = await fetch(`/api/clubs/${encodeURIComponent(clubId)}/interview-slots`, { cache: 'no-store' });
         if (!res.ok || !active) return;

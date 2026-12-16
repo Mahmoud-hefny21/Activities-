@@ -127,7 +127,7 @@ export function MyForms() {
     if (!state) return undefined;
     const sync = () => {
       if (document.visibilityState !== 'visible') return;
-      if (document.getElementById('myFormsView')?.classList.contains('hidden')) return;
+      if (!document.getElementById('myFormsView')?.classList.contains('active')) return;
       void loadMyForms(state);
     };
     const timer = window.setInterval(sync, 15000);
