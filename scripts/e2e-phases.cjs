@@ -155,12 +155,29 @@ async function scheduledPublishing(C) {
   const { admin, staff, students, ctx, call, step, expect, CLUB_ID } = C;
   const run = Date.now().toString(36), T = name => `QA ${name} ${run}`;
   const clubPosts = async () => ((expect(await call(admin, 'GET', '/api/clubs'), 200).find(c => c.id === CLUB_ID) || {}).posts || []).map(p => p.title);
+  const clubEvents = async () => ((expect(await call(admin, 'GET', '/api/clubs'), 200).find(c => c.id === CLUB_ID) || {}).events || []).map(e => e.title);
+  const event = (title, publishAt) => ({ type: 'event', submit: true, title, description: 'Automated scheduled event test.', date: day(7), time: '12:00',
+    location: 'Hall QA', attendanceAudience: 'all_students', registrationEnabled: true, image: PHOTO, publishAt });
   const post = (title, publishAt) => ({ type: 'feed', submit: true, title, description: 'Automated scheduled publishing test.', image: PHOTO, publishAt });
   const goesLive = new Date(Date.now() + 90 * 1000);
   await step('Scheduling', 'President submits a feed post scheduled for later', async () => {
     const d = expect(await call(staff.president, 'POST', '/api/club/content', post(T('Scheduled Post'), goesLive.toISOString())), [200, 201]);
     ctx.scheduledId = d.id; if (new Date(d.publishAt).getTime() !== goesLive.getTime()) throw new Error('publishAt not saved: ' + d.publishAt);
     return 'request ' + d.id + ' · goes live ' + goesLive.toISOString();
+  });
+  await step('Scheduling', 'President submits an EVENT scheduled for the same time', async () => {
+    const d = expect(await call(staff.president, 'POST', '/api/club/content', event(T('Scheduled Event'), goesLive.toISOString())), [200, 201]);
+    ctx.scheduledEventId = d.id; if (new Date(d.publishAt).getTime() !== goesLive.getTime()) throw new Error('publishAt not saved: ' + d.publishAt);
+    return 'request ' + d.id;
+  });
+  await step('Scheduling', 'Approval team approves the event; it waits as scheduled and is not on the website', async () => {
+    const state = await approveAll(C, ctx.scheduledEventId);
+    const mine = expect(await call(staff.president, 'GET', '/api/club/content'), 200).find(item => item.id === ctx.scheduledEventId);
+    if (state !== 'approved' || mine?.status !== 'scheduled') throw new Error(`state ${state}, status ${mine?.status}`);
+    if ((await clubEvents()).includes(T('Scheduled Event'))) throw new Error('event visible before its time');
+    const events = JSON.stringify(expect(await call(students[0], 'GET', '/api/public-content/events'), 200));
+    if (events.includes(T('Scheduled Event'))) throw new Error('in the events page before its time');
+    return 'Approved & Scheduled · hidden from the club page and Events';
   });
   await step('Scheduling', 'Approval team approves it; status becomes scheduled, not published', async () => {
     const state = await approveAll(C, ctx.scheduledId);
@@ -211,6 +228,20 @@ async function scheduledPublishing(C) {
       await wait(5000);
     }
     throw new Error('not live 100 s after its time');
+  });
+  await step('Scheduling', 'At its time the EVENT goes live by itself, with registration open', async () => {
+    for (let i = 0; i < 20; i++) {
+      await call(students[0], 'GET', '/');
+      if ((await clubEvents()).includes(T('Scheduled Event'))) {
+        const mine = expect(await call(staff.president, 'GET', '/api/club/content'), 200).find(item => item.id === ctx.scheduledEventId);
+        if (mine?.status !== 'published' || !mine.publishedAt) throw new Error('status ' + mine?.status);
+        const ev = ((expect(await call(admin, 'GET', '/api/clubs'), 200).find(c => c.id === CLUB_ID) || {}).events || []).find(e => e.title === T('Scheduled Event'));
+        if (ev.registrationEnabled !== true || Math.abs(Date.parse(ev.publishedAt) - Date.parse(mine.publishedAt)) > 1000) throw new Error('registration or publishedAt wrong');
+        return `live ${Math.round((Date.parse(mine.publishedAt) - goesLive.getTime()) / 1000)} s after its time (scheduled ${goesLive.toISOString()}, live ${mine.publishedAt})`;
+      }
+      await wait(5000);
+    }
+    throw new Error('event not live 100 s after its time');
   });
   await step('Scheduling', 'At its time the MIU post goes live by itself', async () => {
     await wait(Math.max(0, ctx.miuAt.getTime() - Date.now()) + 1000);
