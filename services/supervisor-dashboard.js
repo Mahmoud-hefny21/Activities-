@@ -12,6 +12,10 @@ function assignedIds(account) {
     ? [...new Set((account.assignedClubIds || []).filter(id => Number.isSafeInteger(id) && id > 0))] : [];
 }
 
+// Review notes belong to a real Faculty Advisor account. An admin acting as Faculty Advisor has a
+// virtual account ("site-admin:<email>") with no notes of its own.
+const ownsNotes = account => /^[a-f\d]{24}$/i.test(String(account?._id || ''));
+
 function registerSupervisorDashboard(app, deps) {
   const { getAccount, databaseReady, Club, ContentRequest, SpeakerRequest, AttendanceRecord, AttendanceSession, EventRegistration, Review,
     sameOrigin, publicSpeakerRequest, attendanceClosureMapFor, attendanceActivityKey, isAttendanceActivityEnded } = deps;
@@ -151,7 +155,7 @@ function registerSupervisorDashboard(app, deps) {
           title: { $first: '$eventTitle' }, date: { $first: '$eventDate' }, count: { $sum: 1 },
           people: { $push: { name: '$name', email: '$email', membershipStatus: '$membershipStatus', memberClubNames: '$memberClubNames', eventParticipation: '$eventParticipation', attendedAt: '$attendedAt' } }
         } }]),
-        Review.find({ clubId, supervisorId: req.supervisor._id }).sort({ updatedAt: -1 }).lean()
+        ownsNotes(req.supervisor) ? Review.find({ clubId, supervisorId: req.supervisor._id }).sort({ updatedAt: -1 }).lean() : []
       ]);
       const managedRecords = await ContentRequest.find({ clubId, 'workflow.state': 'review', workflow: { $exists: true } }).sort({ updatedAt: -1 }).lean();
       const managedRequests = managedRecords.flatMap(record => {
@@ -209,6 +213,7 @@ function registerSupervisorDashboard(app, deps) {
     if (targetType === 'content' ? !/^\d+$/.test(targetId) : !/^[a-f\d]{24}$/i.test(targetId)) {
       return res.status(404).json({ message: 'Request not found.' });
     }
+    if (!ownsNotes(req.supervisor)) return res.status(403).json({ message: 'Review notes are saved from the Faculty Advisor’s own account.' });
     try {
       const clubId = req.supervisorClubId;
       const model = targetType === 'content' ? ContentRequest : SpeakerRequest;

@@ -7,7 +7,7 @@ const { registerSupervisorAdmin } = require('../services/supervisor-admin');
 function query(value) { return { select() { return this; }, sort() { return this; }, read() { return this; }, lean: async () => value }; }
 async function harness(t, overrides = {}) {
   const filters = []; const writes = [];
-  const account = { _id: 'abc', email: 'doctor@example.edu', role: 'supervisor', assignedClubIds: [1] };
+  const account = { _id: '0123456789abcdef01234567', email: 'doctor@example.edu', role: 'supervisor', assignedClubIds: [1] };
   const app = express(); app.use(express.json());
   const deps = {
     getAccount: async req => req.headers['x-account'] === 'none' ? null : req.headers['x-account'] === 'president' ? { role: 'president' } : account,
@@ -34,6 +34,18 @@ async function harness(t, overrides = {}) {
   };
   return { request, filters, writes, account };
 }
+// An admin acting as Faculty Advisor has a virtual account id ("site-admin:<email>"): the club still loads,
+// with no review notes, and saving a note is refused instead of failing with 503.
+test('admin acting as Faculty Advisor loads the club dashboard and cannot save notes under a virtual id', async t => {
+  const { request, account, writes } = await harness(t);
+  account._id = 'site-admin:admin@example.edu';
+  const result = await request('/clubs/1');
+  assert.equal(result.status, 200);
+  assert.deepEqual(result.body.reviews, []);
+  const save = await request('/clubs/1/reviews/content/2', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note: 'x' }) });
+  assert.equal(save.status, 403);
+  assert.equal(writes.length, 0);
+});
 test('assignment scope rejects implicit ownership and malformed assignment IDs', () => {
   assert.deepEqual(assignedIds({ role: 'supervisor', clubId: 8, assignedClubIds: [1, 1, '2', -1] }), [1]);
   assert.deepEqual(assignedIds({ role: 'president', assignedClubIds: [1] }), []);
@@ -129,7 +141,7 @@ test('review writes enforce both assigned club and request ownership; do not cha
   assert.equal((await request('/clubs/2/reviews/content/2', options)).status, 404);
   assert.equal((await request('/clubs/1/reviews/content/999', options)).status, 404);
   assert.equal((await request('/clubs/1/reviews/content/2', options)).status, 200);
-  assert.deepEqual(writes, [{ clubId: 1, supervisorId: 'abc', targetType: 'content', targetId: '2' }]);
+  assert.deepEqual(writes, [{ clubId: 1, supervisorId: '0123456789abcdef01234567', targetType: 'content', targetId: '2' }]);
   assert.deepEqual(filters.slice(-2), [{ id: 999, clubId: 1 }, { id: 2, clubId: 1 }]);
   assert.equal((await request('/clubs/1/reviews/content/2', { ...options, body: '{"note":" "}' })).status, 400);
   assert.equal((await request('/clubs/1/reviews/content/2', { ...options, method: 'DELETE' })).status, 404);
