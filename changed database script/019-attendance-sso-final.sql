@@ -2,6 +2,7 @@
 -- Lists that SSO already approved and that are waiting for the Dean become approved.
 -- Safe to run twice: the second run finds nothing to change. Changes no other table.
 SET XACT_ABORT ON;
+SET QUOTED_IDENTIFIER ON;
 BEGIN TRANSACTION;
 UPDATE dbo.AttendanceRecord
 SET [approvalStatus] = N'approved', [updatedAt] = SYSUTCDATETIME()

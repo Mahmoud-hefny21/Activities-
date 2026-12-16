@@ -3,6 +3,7 @@
 -- It is 018 + 019 in order. It adds one column and updates approval statuses; it deletes nothing.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
+SET QUOTED_IDENTIFIER ON;
 GO
 
 -- 018: AttendanceRecord.checkedOutAt (check-out time). Existing check-ins stay NULL (not checked out).
