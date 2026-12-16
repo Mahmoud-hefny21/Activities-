@@ -9,7 +9,7 @@ import { whenReady } from '../when-ready.js';
 
 const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year Plan' };
 const ITEM_LABELS = { event: 'event', feed: 'feed post', sponsor: 'sponsor request', booth: 'booth request', entry_permit: 'Entry Permit', year_plan: 'year plan' };
-const CLOSED = new Set(['draft', 'approved', 'rejected', 'published', 'deleted']);
+const CLOSED = new Set(['draft', 'approved', 'rejected', 'published', 'scheduled', 'deleted']);
 const COMMITTEES = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' };
 const STAGE_OF = { pr: 'pending_pr', english: 'pending_english', security: 'pending_security', dean: 'pending_dean' };
 const RESTART_NAME = { pr: 'PR ', english: 'English ', security: 'Security ' };
@@ -17,12 +17,12 @@ const FRESH_MS = 25_000;
 const STATUS_LABELS = {
   draft: 'Draft', pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for PR', pending_english: 'Waiting for English',
   pending_security: 'Waiting for Security Office', pending_dean: 'Waiting for Dean', changes_requested: 'Changes requested', rejected: 'Rejected',
-  published: 'Published · Dean approved', approved: 'Approved · Internal', deleted: 'Deleted'
+  published: 'Published · Dean approved', scheduled: 'Approved & Scheduled', approved: 'Approved · Internal', deleted: 'Deleted'
 };
 const TIMELINE_STATUS = {
   draft: 'Draft', pending_supervisor: 'Under Faculty Advisor review', pending_pr: 'Under PR Review', pending_english: 'Under English Review',
   pending_security: 'Under Security Office Review', pending_dean: 'Under Dean Review', changes_requested: 'Edit Requested', rejected: 'Rejected',
-  published: 'Approved / Published', approved: 'Approved · Internal only'
+  published: 'Approved / Published', scheduled: 'Approved & Scheduled', approved: 'Approved · Internal only'
 };
 const ACTIONS = {
   submitted: 'Submitted the request', resubmitted: 'Resubmitted the request', approve: 'Approved the request', reject: 'Rejected the request',

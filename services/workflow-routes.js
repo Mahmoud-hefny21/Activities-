@@ -63,6 +63,8 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
     const history = canReadHistory ? flow.history.map(event => ({ ...event, before: filterValues(event.before), after: filterValues(event.after), values: filterValues(event.values) })) : [];
     return { kind, id: String(kind === 'content' ? record.id : record._id), title: (record.format === 'story' ? 'Story · ' : '') + (record.title || record.proposedTopic || record.speakerName),
       type: record.type || 'speaker', clubId: record.clubId, clubName: record.clubName, updatedAt: record.updatedAt,
+      // Requested publication time: only the requester and reviewers (who can open this request) see it.
+      publishAt: record.publishAt || null, status: record.status,
       values: filterValues(P.visibleFields(record)), fields: P.descriptors(record.type || 'speaker').filter(field => viewFields.includes(field.id)), workflow: { ...flow, definition: displayDefinition(flow.definition), history },
       actions: [...new Set([...allowed, ...(allowed.includes('approve') && record.type === 'feed' ? ['remove_media'] : []), ...(actor.admin && flow.state === 'review' ? ['assign', ...(stage?.escalationTargets.length ? ['forward'] : [])] : [])])], canResubmit: !actor.admin && P.owner(actor, record) && flow.state === 'changes_requested',
       adminReviewRoles: actor.admin && stage && flow.state === 'review' ? stage.roles.map(role => ({ id: role, actions: [...new Set([...(stage.permissions[role] || []), 'assign', ...(stage.escalationTargets.length ? ['forward'] : [])])] })) : [],

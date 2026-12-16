@@ -440,3 +440,34 @@ test('workflow screens name custom roles, marking a disabled or removed role, in
   assert.deepEqual(await labels(), Array(4).fill('Removed role'));
   const recipients = await get('/api/admin/workflows/message-recipients'); assert.deepEqual(recipients.roleLabels, {});
 });
+
+test('scheduled publishing: a future time waits hidden after approval and publishes once when due', async () => {
+  const f = fixture(); const future = new Date(Date.now() + 60 * 60 * 1000);
+  let row = (await f.create('event', { publishAt: future })).toObject();
+  for (const role of ['supervisor', 'pr', 'english', 'dean']) row = await f.decision(row, role);
+  assert.equal(row.status, 'scheduled'); assert.equal(row.workflow.state, 'approved');
+  assert.deepEqual(f.published, []); assert.equal(row.publishedAt, undefined);
+  assert.deepEqual(await f.engine.publishDue(), { published: 0 });
+  assert.deepEqual(await f.engine.reconcile(), { changed: 0 }); assert.deepEqual(f.published, []);
+  f.ContentRequest.rows[0].publishAt = new Date(Date.now() - 1000);
+  assert.deepEqual(await f.engine.publishDue(), { published: 1 });
+  assert.equal(f.ContentRequest.rows[0].status, 'published'); assert.ok(f.ContentRequest.rows[0].publishedAt);
+  assert.deepEqual(f.published, [1]);
+  assert.deepEqual(await f.engine.publishDue(), { published: 0 }); assert.deepEqual(f.published, [1]);
+});
+test('scheduled publishing: a time that passed before approval, or no time, publishes on approval', async () => {
+  for (const publishAt of [new Date(Date.now() - 60 * 1000), null]) {
+    const f = fixture(); let row = (await f.create('feed', { publishAt })).toObject();
+    for (const role of ['supervisor', 'pr', 'english', 'dean']) row = await f.decision(row, role);
+    assert.equal(row.status, 'published'); assert.deepEqual(f.published, [1]);
+  }
+});
+test('scheduled publishing: the club may change the time when it resubmits corrections', async () => {
+  const f = fixture(); const later = new Date(Date.now() + 2 * 60 * 60 * 1000);
+  let row = (await f.create()).toObject();
+  row = await f.decision(row, 'supervisor', 'request_changes', { fields: ['description'] });
+  row = await f.engine.resubmit('content', row.id, owner, { revision: row.workflow.revision, changes: { description: 'Fixed', publishAt: later } });
+  assert.equal(new Date(row.publishAt).getTime(), later.getTime());
+  for (const role of ['supervisor', 'pr', 'english', 'dean']) row = await f.decision(row, role);
+  assert.equal(row.status, 'scheduled'); assert.deepEqual(f.published, []);
+});

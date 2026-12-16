@@ -239,7 +239,9 @@ const contentRequestSchema = new documents.Schema({
   boothCloseDate: { type: String, default: '' },
   boothContact: { type: String, default: '' },
   boothNotes: { type: String, default: '' },
-  status: { type: String, enum: ['draft', 'pending_supervisor', 'pending_pr', 'pending_english', 'pending_security', 'pending_dean', 'changes_requested', 'rejected', 'published', 'approved', 'deleted'], default: 'draft', index: true },
+  status: { type: String, enum: ['draft', 'pending_supervisor', 'pending_pr', 'pending_english', 'pending_security', 'pending_dean', 'changes_requested', 'rejected', 'published', 'approved', 'scheduled', 'deleted'], default: 'draft', index: true },
+  // Optional publication time chosen by the club. Approved content stays 'scheduled' (hidden) until then; null = publish on approval.
+  publishAt: { type: Date, default: null },
   resubmitTo: { type: String, enum: ['pending_supervisor', 'pending_pr', 'pending_english', 'pending_security'], default: 'pending_pr' },
   editRequestedBy: { type: String, enum: ['', 'supervisor', 'pr', 'english', 'security'], default: '' },
   supervisorNextStage: { type: String, enum: ['pending_pr', 'pending_english', 'pending_security', 'pending_dean'], default: 'pending_pr' },

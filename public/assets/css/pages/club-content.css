@@ -13,6 +13,8 @@
       .status-changes_requested { background: #fde8e8; color: #b71c1c; }
       .status-rejected { background: #fee2e2; color: #991b1b; }
       .status-published { background: #dcfce7; color: #166534; }
+      .status-scheduled { background: #e0f2fe; color: #075985; }
+      :root[data-theme="dark"] body .status-scheduled { background: rgba(56, 189, 248, .18); color: #7dd3fc; }
       .content-review-update { margin-top: 8px; padding: 9px 11px; border: 1px solid #f1d39a; border-left: 3px solid #d97706; border-radius: 10px; background: #fff7e6; color: #78350f; font-size: .85rem; overflow-wrap: anywhere; }
       .content-review-update strong { color: #92400e; }
       :root[data-theme="dark"] body .content-review-update { border-color: rgba(255, 210, 121, .24); border-left-color: #f0b648; background: rgba(217, 119, 6, .12); color: #e5edf7; }

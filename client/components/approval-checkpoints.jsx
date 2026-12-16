@@ -11,7 +11,7 @@ function ApprovalRequest({ request }) {
   const stageByRole = { club: 0, supervisor: 1, pr: 2, english: 3, security: 3, dean: 4 };
   const statusIndex = isEntryPermit
     ? { draft: -1, pending_supervisor: 1, pending_security: 3, pending_dean: 4, approved: 5 }
-    : { draft: -1, pending_supervisor: 1, pending_pr: 2, pending_english: 3, pending_dean: 4, published: 5 };
+    : { draft: -1, pending_supervisor: 1, pending_pr: 2, pending_english: 3, pending_dean: 4, published: 5, scheduled: 5 };
   const status = String(request.status || 'draft');
   const history = Array.isArray(request.workflowHistory) ? request.workflowHistory : [];
   const lastEvent = history[history.length - 1];
@@ -25,7 +25,7 @@ function ApprovalRequest({ request }) {
   if (terminalClass) currentIndex = stageByRole[lastEvent?.role] ?? 4;
 
   const roleLabels = { supervisor: 'Faculty Advisor', pr: 'PR', english: 'English Department', security: 'Security Office', dean: 'Dean' };
-  const stateClass = `approval-request-state${terminalClass ? ' is-failed' : status === 'approved' || status === 'published' ? ' is-approved' : status.startsWith('pending_') || status === 'changes_requested' ? ' is-pending' : ''}`;
+  const stateClass = `approval-request-state${terminalClass ? ' is-failed' : ['approved', 'published', 'scheduled'].includes(status) ? ' is-approved' : status.startsWith('pending_') || status === 'changes_requested' ? ' is-pending' : ''}`;
   const stateText = isEntryPermit
     ? status === 'approved' ? 'Approved by PR · Internal · Dean view only'
       : status === 'pending_pr' ? entryPermitFinalReview ? 'Waiting for PR final approval' : 'Waiting for PR review'
@@ -36,8 +36,8 @@ function ApprovalRequest({ request }) {
     : status === 'changes_requested'
       ? `Changes requested · ${roleLabels[request.editRequestedBy] || 'review team'}`
       : status === 'rejected' ? `Rejected by ${roleLabels[lastEvent?.role] || 'review team'}`
-        : status === 'approved' ? 'Approved · Internal only' : (window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(status);
-  const approved = status === 'approved' || status === 'published';
+        : status === 'approved' ? 'Approved · Internal only' : status === 'scheduled' ? 'Approved & Scheduled' : (window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(status);
+  const approved = ['approved', 'published', 'scheduled'].includes(status);
   return <article className={`approval-request-checkpoint${isEntryPermit ? ' is-entry-permit' : ''}${approved ? ' is-approved' : ''}${terminalClass ? ' ' + terminalClass : ''}`}>
     <div className="approval-request-heading">
       <div className="approval-request-identity"><strong>{request.title || 'Untitled request'}</strong>
@@ -81,7 +81,7 @@ function clubRequestActivityEndDate(request) {
 function isCompletedClubRequest(request) {
   const status = String(request.status || '').toLowerCase();
   if (['rejected', 'deleted'].includes(status)) return true;
-  if (!['approved', 'published'].includes(status)) return false;
+  if (!['approved', 'published', 'scheduled'].includes(status)) return false;
   const endDate = clubRequestActivityEndDate(request);
   return !endDate || workflowDateHasPassed(endDate);
 }

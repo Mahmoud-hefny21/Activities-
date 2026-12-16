@@ -128,7 +128,7 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
     cleanText: value => String(value || '').trim(), contentTitle: (type, body) => body.title || '',
     contentSingularLabel: type => type, contentRequiresTitle: () => true,
     validEntryPermitItems: () => true, extractContentFields: () => ({}), extractSponsorFields: () => ({}),
-    missingRequiredPublicContentImage: () => false, notifyContentRequest: async () => {},
+    missingRequiredPublicContentImage: () => false, notifyContentRequest: async () => {}, contentPublishAt: require('../services/content-schedule').contentPublishAt,
     committeeStage: { supervisor: 'pending_supervisor', pr: 'pending_pr', english: 'pending_english', security: 'pending_security' },
     appendWorkflowEvent(doc, role, action, fromStatus, toStatus) { doc.workflowHistory.push({ role, action, fromStatus, toStatus }); },
     ContentRequest: {

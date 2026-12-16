@@ -158,3 +158,25 @@ test('the Head of Media works in the studio like the president, without assignin
   expect(sent[0]).toMatchObject({ method: 'PUT', path: '/api/club/content/1' });
   expect(sent[0].body.assignedHeadEmail).toBeUndefined();
 });
+
+test('scheduled publishing: the club chooses a time, sends it, and sees the scheduled status', async () => {
+  content = [...content, { id: 4, type: 'event', title: 'Gala', status: 'scheduled', publishAt: '2030-01-05T08:00:00.000Z' }];
+  render(<EventForm />);
+  await settle();
+  expect($('input[name="publishTiming"][value="approval"]').checked).toBe(true);
+  expect($('#publishAtInput')).toBeNull();
+  const gala = [...document.querySelectorAll('.content-card')].find(card => card.textContent.includes('Gala'));
+  expect(gala.querySelector('.status-badge').textContent).toBe('Approved & Scheduled');
+  expect(gala.querySelector('.content-publish-time').textContent).toMatch(/^Goes live: /);
+  fireEvent.change($('#titleInput'), { target: { value: 'Later' } });
+  fireEvent.click($('input[name="publishTiming"][value="later"]'));
+  fireEvent.change($('#publishAtInput'), { target: { value: '2001-01-01T10:00' } });
+  await act(async () => { fireEvent.submit($('#contentForm')); });
+  expect($('#formFeedback').textContent).toBe('Choose a publication time in the future.');
+  expect(sent).toEqual([]);
+  fireEvent.change($('#publishAtInput'), { target: { value: '2030-01-05T10:00' } });
+  await act(async () => { fireEvent.submit($('#contentForm')); });
+  await settle();
+  expect(sent[0].body.publishAt).toBe(new Date('2030-01-05T10:00').toISOString());
+  expect($('input[name="publishTiming"][value="approval"]').checked).toBe(true);
+});

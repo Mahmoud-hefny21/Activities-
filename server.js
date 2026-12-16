@@ -130,6 +130,13 @@ const speakerUploadAttempts = new Map();
 // serverless Azure SQL database can auto-pause.
 let lastHttpActivityAt = Date.now();
 app.use((req, res, next) => { lastHttpActivityAt = Date.now(); next(); });
+// Scheduled content goes live on the first read after its time (timers do not run on an idle serverless instance).
+let scheduledPublishCheckAt = 0;
+app.use((req, res, next) => {
+  if (req.method !== 'GET' || req.path.startsWith('/assets/') || !dbReady || Date.now() - scheduledPublishCheckAt < 30000) return next();
+  scheduledPublishCheckAt = Date.now();
+  dynamicWorkflowEngine.publishDue().catch(error => console.error('Scheduled publication check failed:', databaseErrorReason(error))).finally(() => next());
+});
 app.use(compression({ threshold: 1024, level: 4 }));
 app.disable('x-powered-by');
 const trustProxy = httpSecurity.trustProxySetting();
@@ -1780,6 +1787,11 @@ const dynamicWorkflowEngine = require('./services/workflow-engine').createWorkfl
   },
   validatePatch: async (record, patch, actor, session) => {
     const { WorkflowError } = require('./services/workflow-policy');
+    if (patch.publishAt !== undefined) {
+      const publishAt = contentPublishAt(record.type, patch.publishAt);
+      if (publishAt.error) throw new WorkflowError(422, publishAt.error);
+      patch.publishAt = publishAt.value;
+    }
     const savedMedia = [record.image, ...(Array.isArray(record.images) ? record.images : [])].filter(Boolean);
     if (patch.image !== undefined) patch.image = await validateFeedMedia(record.type, { image: patch.image }, savedMedia.includes(patch.image) ? patch.image : record.image || '', { cloudinary, cloudName: cloudinaryCredentials?.cloud_name });
     if (patch.images !== undefined) patch.images = await validateFeedMediaList(record.type, patch.images, savedMedia, { cloudinary, cloudName: cloudinaryCredentials?.cloud_name });
@@ -1836,6 +1848,7 @@ const workflowDeliveryTimer = setInterval(async () => {
   if (workflowMaintenanceRunning) return;
   workflowMaintenanceRunning = true;
   try {
+    await dynamicWorkflowEngine.publishDue().catch(error => console.error('Scheduled publication check failed:', databaseErrorReason(error)));
     const outcomes = await Promise.allSettled([dynamicWorkflowEngine.deliver(), dynamicWorkflowEngine.reconcile()]);
     const failure = outcomes.find(result => result.status === 'rejected');
     if (!failure) {
@@ -5649,6 +5662,8 @@ const contentClubField = { event: 'events', feed: 'posts', sponsor: 'sponsors', 
 // Club stories are feed requests marked format 'story'; once approved they live in club.stories (shown for 24 hours).
 const clubFieldFor = record => record?.type === 'feed' && record?.format === 'story' ? 'stories' : contentClubField[record?.type];
 
+const { contentPublishAt } = require('./services/content-schedule');
+
 function isContentType(value) {
   return CONTENT_TYPES.includes(value);
 }
@@ -6023,6 +6038,8 @@ async function createContentRequest(req, res, type) {
     }
     const sponsorFields = type === 'sponsor' ? extractSponsorFields(req.body) : {};
     if (type === 'sponsor' && !validSponsorAttachment(req.body.sponsorAttachment)) return res.status(422).json({ message: 'Choose a valid PDF, DOC, DOCX, PPT or PPTX attachment up to 3 MB.' });
+    const publishAt = contentPublishAt(type, req.body.publishAt);
+    if (publishAt.error) return res.status(422).json({ message: publishAt.error });
     const contentForImageCheck = { image: media, ...sponsorFields };
     if (req.body.submit === true && missingRequiredPublicContentImage(type, contentForImageCheck)) {
       return res.status(400).json({ message: type === 'sponsor' ? 'Add the company logo before submitting this sponsor request.' : type === 'feed' ? 'Add an image or video before submitting this post.' : 'Add an image before submitting this content.' });
@@ -6054,6 +6071,7 @@ async function createContentRequest(req, res, type) {
       ...(extraMedia.length ? { images: extraMedia } : {}),
       ...(type === 'feed' && req.body.format === 'story' ? { format: 'story' } : {}),
       ...extractContentFields(type, req.body),
+      ...(publishAt.value ? { publishAt: publishAt.value } : {}),
       status: req.body.submit === true ? 'pending_supervisor' : 'draft',
       clubNotice: req.body.submit === true ? `Club submitted a new ${contentSingularLabel(type)} for Faculty Advisor review.` : ''
     };
@@ -6165,6 +6183,9 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
       record.date = record.boothOpenDate || record.date;
       record.location = record.boothLocation || record.location;
     }
+    const publishAt = contentPublishAt(type, req.body.publishAt);
+    if (publishAt.error) return res.status(422).json({ message: publishAt.error });
+    if (publishAt.value !== undefined) record.publishAt = publishAt.value;
     if (req.body.submit === true && !record.workflow && typeof dynamicWorkflowEngine !== 'undefined') {
       await dynamicWorkflowEngine.submitNew(record, { email: req.clubAccount.email, role: req.clubAccount.role });
       return res.json(shapeClubContentRecord(record.toObject()));

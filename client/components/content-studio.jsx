@@ -15,10 +15,16 @@ const plainWords = value => (window.MiuUI?.plainWords || (text => String(text ||
 const GROUPS = [
   { key: 'action', label: 'Needs your action', test: status => EDITABLE.includes(status) },
   { key: 'review', label: 'In review', test: status => status.startsWith('pending_') },
+  { key: 'scheduled', label: 'Approved & Scheduled', test: status => status === 'scheduled' },
   { key: 'live', label: 'Published', test: status => ['published', 'approved'].includes(status) },
   { key: 'all', label: 'All', test: () => true }
 ];
 const PAGE = 6;
+// Content that can be scheduled: it goes live on approval, or at the chosen time if that is later.
+const SCHEDULABLE = ['event', 'feed', 'sponsor', 'booth'];
+// A Date as the value of a datetime-local input (the viewer's own time zone).
+const localInputValue = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+const publishTime = value => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 export const fileToDataUrl = async file => { const upload = await toWebp(file); return new Promise((resolve, reject) => {
   const reader = new FileReader();
@@ -103,7 +109,8 @@ function ContentCard({ item, role, heads, hidden, actions }) {
         <strong>{item.title}</strong>
         <div className="meta"><span className={`type-badge type-${item.type}`}>{label}</span>{contentMeta(item) || 'no details'}</div>
         <PermitItems item={item} />
-        <div><span className={`status-badge status-${item.status}`} title="Request status">{plainWords(item.status)}</span></div>
+        <div><span className={`status-badge status-${item.status}`} title="Request status">{item.status === 'scheduled' ? 'Approved & Scheduled' : plainWords(item.status)}</span></div>
+        {item.publishAt && !['published', 'approved', 'deleted'].includes(item.status) && <p className="meta content-publish-time">{`${item.status === 'scheduled' ? 'Goes live' : 'Requested publication'}: ${publishTime(item.publishAt)}`}</p>}
         {item.clubNotice && <details className="content-review-update"><summary title="Open the full review update">Review update</summary><p>{window.MiuUI.facultyAdvisorText(item.clubNotice)}</p></details>}
         {comment && <section className="review-comments u-gap-above"><strong>Active comment</strong><p className="meta"><strong>{`${REVIEWERS[comment.role]}:`}</strong>{` ${comment.text}`}</p></section>}
         <div className="content-task-actions">
@@ -137,7 +144,7 @@ function SummaryList({ items, render }) {
   return (
     <>
       <div className="content-status-bar" role="group" aria-label="Filter your content by status" hidden={!cards.length}>
-        {GROUPS.map(entry => <button key={entry.key} type="button" className={`content-status-chip is-${entry.key}${entry.key === active ? ' is-active' : ''}`} aria-pressed={String(entry.key === active)} onClick={() => { setActive(entry.key); setLimit(PAGE); }}>{`${entry.label} · ${cards.filter(item => entry.test(item.status)).length}`}</button>)}
+        {GROUPS.filter(entry => entry.key !== 'scheduled' || cards.some(item => item.status === 'scheduled')).map(entry => <button key={entry.key} type="button" className={`content-status-chip is-${entry.key}${entry.key === active ? ' is-active' : ''}`} aria-pressed={String(entry.key === active)} onClick={() => { setActive(entry.key); setLimit(PAGE); }}>{`${entry.label} · ${cards.filter(item => entry.test(item.status)).length}`}</button>)}
       </div>
       {render(hidden)}
       <button type="button" className="secondary-btn content-show-more" hidden={remaining <= 0} onClick={() => setLimit(value => value + PAGE)}>{`Show ${Math.min(remaining, PAGE)} more (${remaining} hidden)`}</button>
@@ -158,6 +165,8 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
   const [assigned, setAssigned] = useState('');
   const [formOpen, setFormOpen] = useState(true);
   const [block, setBlock] = useState(null);
+  const [publishLater, setPublishLater] = useState(false);
+  const [publishAt, setPublishAt] = useState('');
   const role = session.role;
 
   async function clubContent(fallback) {
@@ -179,6 +188,8 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
       if (item.workflow) { window.location.assign(`/pages/workflow.html?kind=content&id=${Number(item.id)}`); return; }
       state.current.editing = id;
       setAssigned(item.assignedHeadEmail || '');
+      setPublishLater(Boolean(item.publishAt));
+      setPublishAt(item.publishAt ? localInputValue(new Date(item.publishAt)) : '');
       if (state.current.role === 'head') setFormOpen(true);
       setTitle(`Edit ${TYPE_LABELS[item.type] || 'content'}`);
       if (formRef.current) page.current.fill?.(formRef.current, item);
@@ -239,6 +250,8 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
     setTitle(formTitle);
     formRef.current?.reset();
     setAssigned('');
+    setPublishLater(false);
+    setPublishAt('');
     page.current.reset?.();
     if (state.current.role === 'head') setFormOpen(false);
     setFeedback('');
@@ -262,6 +275,12 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
     catch (error) { setFeedback(error.message || 'Could not upload this media. Try again.'); return; }
     if (role === 'president' && type !== 'entry_permit') payload.assignedHeadEmail = assigned;
     const refuse = (message, field) => { setFeedback(message); document.getElementById(field)?.focus(); };
+    if (SCHEDULABLE.includes(type)) {
+      const at = publishLater ? new Date(publishAt) : null;
+      if (publishLater && (!publishAt || Number.isNaN(at.getTime()))) return refuse('Choose the publication date and time.', 'publishAtInput');
+      if (publishLater && at.getTime() <= Date.now()) return refuse('Choose a publication time in the future.', 'publishAtInput');
+      payload.publishAt = at ? at.toISOString() : null;
+    }
     if (submit && type === 'event' && !['members', 'all_students'].includes(payload.attendanceAudience)) return refuse('Choose whether this event is for club members or all university students.', 'eventAudienceInput');
     if (submit && (type === 'event' || type === 'feed') && !String(payload.image || '').trim()) return refuse(type === 'feed' ? 'Add an image or video before submitting this post for review.' : 'Add an image before submitting this content for review.', 'imageInput');
     if (submit && type === 'sponsor' && !String(payload.sponsorLogo || '').trim()) return refuse('Add the company logo before submitting this sponsor for review.', 'sponsorLogoInput');
@@ -372,6 +391,31 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
               {formNote}
               <form id="contentForm" ref={formRef} onSubmit={event => { event.preventDefault(); void save(false); }}>
                 {typeof children === 'function' ? children(setFeedback) : children}
+                {' '}
+                {SCHEDULABLE.includes(type) && (
+                  <fieldset className="feed-format-choice publish-timing-choice">
+                    <legend>Publishing</legend>
+                    {' '}
+                    <label>
+                      <input type="radio" name="publishTiming" value="approval" checked={!publishLater} onChange={() => setPublishLater(false)} />
+                      {' '}
+                      <span><strong>Publish immediately after approval</strong>{' '}<small>Goes live as soon as the approval team approves it</small></span>
+                    </label>
+                    {' '}
+                    <label>
+                      <input type="radio" name="publishTiming" value="later" checked={publishLater} onChange={() => setPublishLater(true)} />
+                      {' '}
+                      <span><strong>Schedule for later</strong>{' '}<small>Goes live at the time you choose, after approval</small></span>
+                    </label>
+                    {publishLater && (
+                      <label className="publish-timing-time" htmlFor="publishAtInput">
+                        Publication date and time
+                        <input id="publishAtInput" type="datetime-local" required value={publishAt} min={localInputValue(new Date())} onChange={event => setPublishAt(event.target.value)} />
+                        <small>Only you and the approval team see this time. If approval comes later, it goes live on approval.</small>
+                      </label>
+                    )}
+                  </fieldset>
+                )}
                 {' '}
                 {role === 'president' && type !== 'entry_permit' && (
                   <label className="content-form-assignment" htmlFor="assignedHeadInput" title={heads.length ? '' : 'Add a committee head to your club before assigning a request.'}>

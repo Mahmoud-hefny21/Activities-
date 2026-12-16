@@ -6,6 +6,10 @@ const { WorkflowDefinition, WorkflowNotification } = require('./workflow-models'
 const pending = role => ({ supervisor: 'pending_supervisor', english: 'pending_english', security: 'pending_security', dean: 'pending_dean', president: 'pending_club', head: 'pending_club' }[role] || 'pending_pr');
 function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, publish, validatePatch, transport, afterCommit = async () => {}, env = process.env,
   definitions = WorkflowDefinition, notifications = WorkflowNotification, customRoles = null, adminEmail = () => env.ADMIN_EMAIL || '' }) {
+  // Approved content with a future publishAt waits as 'scheduled'. Content that was live before (publishedAt set)
+  // and a time already passed publish at once, so approval never hides live content or holds back overdue content.
+  const waitsForSchedule = record => !['entry_permit', 'year_plan'].includes(record.type) && !record.publishedAt
+    && record.publishAt && new Date(record.publishAt).getTime() > Date.now();
   const modelFor = kind => kind === 'content' ? ContentRequest : kind === 'speaker' ? SpeakerRequest : P.fail(404, 'Request not found.');
   const filterFor = (kind, id) => kind === 'content' ? { id: Number(id) } : { _id: id };
   async function transaction(fn) { const session = await database.startSession(); try { let result; await session.withTransaction(async () => { result = await fn(session); }); return result; } finally { await session.endSession(); } }
@@ -125,7 +129,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     flow.stageId = stage?.id || ''; flow.state = stage ? 'review' : 'approved';
     if (!preserve || previousStage !== flow.stageId) { flow.approvals = []; flow.assignedEmails = []; }
     if (!preserve || previousStage !== flow.stageId) delete flow.blocked;
-    if (!stage) record.status = record.type === 'entry_permit' || !record.type ? 'approved' : 'published';
+    if (!stage) record.status = record.type === 'entry_permit' || !record.type ? 'approved' : waitsForSchedule(record) ? 'scheduled' : 'published';
     else record.status = record.type ? (['president', 'vice_president', 'head'].includes(stage.roles[0]) ? 'pending_pr' : pending(stage.roles[0]))
       : ['president', 'vice_president', 'head'].includes(stage.roles[0]) ? 'pending_club' : stage.roles[0] === 'supervisor' ? 'pending_supervisor' : 'pending_dean';
     if (stage) await requireReviewers(record, stage, session);
@@ -178,7 +182,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     record.workflow.lastActivityAt = new Date().toISOString();
     record.workflow.history.push({ ...event, actorEmail: actor.email, at: record.workflow.lastActivityAt });
     const update = { ...patch, workflow: record.workflow, status: record.status };
-    if (kind === 'content' && record.workflow.state === 'approved' && record.type !== 'entry_permit') update.publishedAt = new Date();
+    if (kind === 'content' && record.workflow.state === 'approved' && record.type !== 'entry_permit' && record.status !== 'scheduled') update.publishedAt = new Date();
     if (kind === 'speaker' && ['approved', 'rejected'].includes(record.workflow.state)) Object.assign(update, { decidedAt: new Date(), reviewerEmail: actor.email, reviewerRole: event.actorRole || 'admin', reviewerComment: event.comment || '' });
     if (kind === 'speaker' && ['approved', 'rejected'].includes(record.workflow.state)) update.activeRequesterKey = undefined;
     const saved = await modelFor(kind).findOneAndUpdate({ ...filterFor(kind, kind === 'content' ? record.id : record._id), 'workflow.revision': revision },
@@ -186,7 +190,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
         ...(kind === 'speaker' && ['approved', 'rejected'].includes(record.workflow.state) ? { $unset: { activeRequesterKey: 1 } } : {}) },
       { new: true, runValidators: true }).session(session).lean();
     if (!saved) P.fail(409, 'The request changed. Refresh before deciding or resubmitting.');
-    if (record.workflow.state === 'approved' && kind === 'content') await publish(saved, session);
+    if (record.workflow.state === 'approved' && kind === 'content' && saved.status !== 'scheduled') await publish(saved, session);
     await audit(actor, event.action, kind, record, { ...event, revision: revision + 1 }, session);
     await enqueue(record, kind, event, session);
     return saved;
@@ -255,7 +259,10 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
       if (!P.owner(actor, record) || actor.admin) P.fail(403, 'Only an authorized club requester can resubmit corrections.');
       if (flow.state !== 'changes_requested' || body.revision !== flow.revision) P.fail(409, 'This revision is no longer open. Refresh the request.');
       const stage = flow.definition.stages.find(item => item.id === flow.stageId);
-      const patch = P.revisionPatch(record, body.changes);
+      // The publication time is not a reviewed field: the club may change it with any resubmission.
+      const { publishAt, ...changes } = body.changes || {};
+      const patch = P.revisionPatch(record, changes);
+      if (kind === 'content' && Object.hasOwn(body.changes || {}, 'publishAt')) patch.publishAt = publishAt;
       if (stage.requireAllRevisions !== false && flow.revisionFields.some(field => !Object.hasOwn(body.changes || {}, field) || JSON.stringify(body.changes[field]) === JSON.stringify(record[field]))) P.fail(422, 'Complete corrections to every requested field before resubmitting.');
       await validatePatch(record, patch, actor, session);
       const before = P.visibleFields(record);
@@ -320,6 +327,29 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     })();
     try { return await reconciling; } finally { reconciling = null; }
   }
+  // Publishes scheduled content whose time has come. Each row is claimed with a conditional update inside its own
+  // transaction, so two servers (or the timer and a request) never publish the same row twice.
+  let publishingDue = null;
+  async function publishDue() {
+    if (publishingDue) return publishingDue;
+    publishingDue = (async () => {
+      const rows = await ContentRequest.find({ status: 'scheduled', publishAt: { $lte: new Date() } }).select('id').lean();
+      let published = 0;
+      for (const row of rows) {
+        try {
+          const saved = await transaction(async session => {
+            const record = await ContentRequest.findOneAndUpdate({ id: row.id, status: 'scheduled' },
+              { $set: { status: 'published', publishedAt: new Date() } }, { new: true }).session(session).lean();
+            if (record) await publish(record, session);
+            return record;
+          });
+          if (saved) { published++; await afterCommit(saved).catch(error => console.error('Scheduled publication notification failed:', error.name)); }
+        } catch (error) { console.error(`Scheduled publication ${row.id} failed; it is retried later:`, error.status || error.name); }
+      }
+      return { published };
+    })();
+    try { return await publishingDue; } finally { publishingDue = null; }
+  }
   let delivering = false;
   async function deliver() {
     if (delivering) return;
@@ -370,6 +400,6 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     } catch (error) { console.error('Workflow email queue unavailable:', error.name); }
     finally { delivering = false; }
   }
-  return { modelFor, filterFor, definition, actors, eligible, request, transaction, submitNew, createNew, decide, resubmit, saveDefinition, deliver, notifications, definitions, customRoles, messageRecipients, sendMessage, reconcile };
+  return { modelFor, filterFor, definition, actors, eligible, request, transaction, submitNew, createNew, decide, resubmit, saveDefinition, deliver, notifications, definitions, customRoles, messageRecipients, sendMessage, reconcile, publishDue };
 }
 module.exports = { createWorkflowEngine };
