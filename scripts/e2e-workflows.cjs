@@ -104,7 +104,9 @@ async function run() {
   for (const role of Object.keys(STAFF)) await step('Sign-in', `${role} signs in`, async () => expect(await call(staff[role], 'POST', '/api/auth/login', { email: STAFF[role], password: PASSWORD }), 200).role);
 
   const phases = require('./e2e-phases.cjs');
-  for (const phase of phases) await phase(C);
+  // E2E_ONLY=scheduledPublishing runs one phase (comma-separated names for several).
+  const only = process.env.E2E_ONLY ? process.env.E2E_ONLY.split(',') : null;
+  for (const phase of phases) if (!only || only.includes(phase.name)) await phase(C);
   await report();
 }
 

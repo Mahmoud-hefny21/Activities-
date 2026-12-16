@@ -565,9 +565,10 @@ export function App({ standalone = true }) {
 
   const target = id => document.getElementById(id);
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
-  const count = filter => (posts ? String(posts.filter(filter).length) : '—');
+  // Scheduled posts are not live yet, so the overview counts only published ones.
+  const count = filter => (posts ? String(posts.filter(post => !post.publishAt && filter(post)).length) : '—');
   const counters = {
-    miuEventsCount: failed ? '—' : posts ? String(posts.length) : '—',
+    miuEventsCount: failed ? '—' : count(() => true),
     miuUpcomingCount: count(post => post.type === 'event' && post.date && post.date >= today),
     miuAnnouncementCount: count(post => post.type === 'announcement'),
     miuFacultyCount: count(post => post.organization?.type === 'faculty')

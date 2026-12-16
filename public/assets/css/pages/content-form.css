@@ -93,3 +93,4 @@
 .publish-timing-choice .publish-timing-time { grid-column: 1 / -1; display: grid; gap: 6px; padding: 0; border: 0; box-shadow: none; font-weight: 600; }
 .publish-timing-choice .publish-timing-time small { font-weight: 400; }
 .content-publish-time { margin: 6px 0 0; }
+@media (max-width: 560px) { .publish-timing-choice { grid-template-columns: 1fr; } }

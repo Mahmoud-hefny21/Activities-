@@ -139,5 +139,93 @@ async function imports({ admin, call, step, expect, CLUB_ID }) {
   });
 }
 
-module.exports = [applications, eventApprovals, attendance, imports, finalChecks];
+// Scheduled publishing: club content waits hidden after approval until its time; MIU posts wait hidden until theirs.
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function approveAll({ admin, staff, call, expect }, id) {
+  for (let round = 0; round < 6; round++) {
+    const w = expect(await call(admin, 'GET', `/api/workflow/requests/content/${id}`), 200).workflow, stage = w.definition.stages.find(x => x.id === w.stageId);
+    if (w.state !== 'review' || !stage) return w.state;
+    const role = stage.roles.find(r => staff[r]);
+    if (!role) throw new Error('no test account for ' + stage.roles.join(','));
+    expect(await call(staff[role], 'POST', `/api/workflow/requests/content/${id}/decision`, { action: 'approve', comment: 'QA approved', revision: w.revision, reviewRole: role }), 200);
+  }
+  throw new Error('still in review after 6 rounds');
+}
+async function scheduledPublishing(C) {
+  const { admin, staff, students, ctx, call, step, expect, CLUB_ID } = C;
+  const run = Date.now().toString(36), T = name => `QA ${name} ${run}`;
+  const clubPosts = async () => ((expect(await call(admin, 'GET', '/api/clubs'), 200).find(c => c.id === CLUB_ID) || {}).posts || []).map(p => p.title);
+  const post = (title, publishAt) => ({ type: 'feed', submit: true, title, description: 'Automated scheduled publishing test.', image: PHOTO, publishAt });
+  const goesLive = new Date(Date.now() + 90 * 1000);
+  await step('Scheduling', 'President submits a feed post scheduled for later', async () => {
+    const d = expect(await call(staff.president, 'POST', '/api/club/content', post(T('Scheduled Post'), goesLive.toISOString())), [200, 201]);
+    ctx.scheduledId = d.id; if (new Date(d.publishAt).getTime() !== goesLive.getTime()) throw new Error('publishAt not saved: ' + d.publishAt);
+    return 'request ' + d.id + ' · goes live ' + goesLive.toISOString();
+  });
+  await step('Scheduling', 'Approval team approves it; status becomes scheduled, not published', async () => {
+    const state = await approveAll(C, ctx.scheduledId);
+    const mine = expect(await call(staff.president, 'GET', '/api/club/content'), 200).find(item => item.id === ctx.scheduledId);
+    if (state !== 'approved' || mine?.status !== 'scheduled') throw new Error(`state ${state}, status ${mine?.status}`);
+    return 'Approved & Scheduled';
+  });
+  await step('Scheduling', 'Requester and approval team see the requested time', async () => {
+    for (const who of [staff.president, staff.dean, admin]) {
+      const d = expect(await call(who, 'GET', `/api/workflow/requests/content/${ctx.scheduledId}`), 200);
+      if (new Date(d.publishAt).getTime() !== goesLive.getTime() || d.status !== 'scheduled') throw new Error('time or status missing: ' + JSON.stringify([d.publishAt, d.status]));
+    }
+    return 'president, Dean and admin see ' + goesLive.toISOString();
+  });
+  await step('Scheduling', 'Before its time the post is hidden from the website', async () => {
+    if ((await clubPosts()).includes(T('Scheduled Post'))) throw new Error('visible before its time');
+    const feed = JSON.stringify(expect(await call(students[0], 'GET', '/api/public-content/feed'), 200));
+    if (feed.includes(T('Scheduled Post'))) throw new Error('in the feed before its time');
+    return 'not on the club page or feed';
+  });
+  await step('Scheduling', 'A time that passes before approval publishes on approval', async () => {
+    const d = expect(await call(staff.president, 'POST', '/api/club/content', post(T('Overdue Post'), new Date(Date.now() + 3000).toISOString())), [200, 201]);
+    await wait(4000);
+    await approveAll(C, d.id);
+    const mine = expect(await call(staff.president, 'GET', '/api/club/content'), 200).find(item => item.id === d.id);
+    if (mine?.status !== 'published' || !(await clubPosts()).includes(T('Overdue Post'))) throw new Error('status ' + mine?.status);
+    return 'published at approval';
+  });
+  await step('Scheduling', 'MIU Events schedules a post for later; it is hidden from MIU Hub', async () => {
+    ctx.miuAt = new Date(Date.now() + 60 * 1000);
+    const d = expect(await call(admin, 'POST', '/api/miu-events/content', { type: 'announcement', title: T('Scheduled MIU Post'), description: 'Automated scheduled MIU test.', imageChoice: 'logo', interaction: 'none', publishAt: ctx.miuAt.toISOString() }), [200, 201]);
+    ctx.miuId = d.id; if (!d.publishAt) throw new Error('not scheduled');
+    const hub = JSON.stringify(expect(await call(students[0], 'GET', '/api/miu-hub'), 200));
+    const list = JSON.stringify(expect(await call(students[0], 'GET', '/api/university-content?fresh=1'), 200));
+    const updates = JSON.stringify(expect(await call(students[0], 'GET', '/api/public-content/updates'), 200));
+    if ([hub, list, updates].some(text => text.includes(T('Scheduled MIU Post')))) throw new Error('visible before its time');
+    return 'post ' + d.id + ' hidden until ' + ctx.miuAt.toISOString();
+  });
+  await step('Scheduling', 'At its time the club post goes live by itself', async () => {
+    await wait(Math.max(0, goesLive.getTime() - Date.now()) + 1000);
+    for (let i = 0; i < 20; i++) {
+      await call(students[0], 'GET', '/');
+      if ((await clubPosts()).includes(T('Scheduled Post'))) {
+        const mine = expect(await call(staff.president, 'GET', '/api/club/content'), 200).find(item => item.id === ctx.scheduledId);
+        if (mine?.status !== 'published' || !mine.publishedAt) throw new Error('status ' + mine?.status);
+        return `live ${Math.round((Date.parse(mine.publishedAt) - goesLive.getTime()) / 1000)} s after its time`;
+      }
+      await wait(5000);
+    }
+    throw new Error('not live 100 s after its time');
+  });
+  await step('Scheduling', 'At its time the MIU post goes live by itself', async () => {
+    await wait(Math.max(0, ctx.miuAt.getTime() - Date.now()) + 1000);
+    for (let i = 0; i < 20; i++) {
+      await call(students[0], 'GET', '/');
+      const item = (expect(await call(students[0], 'GET', '/api/university-content?fresh=1'), 200) || []).find(entry => entry.id === ctx.miuId);
+      if (item) {
+        if (!JSON.stringify(expect(await call(students[0], 'GET', '/api/public-content/updates'), 200)).includes(T('Scheduled MIU Post'))) throw new Error('missing from public updates');
+        if (!item.publishedAt || item.publishAt !== undefined) throw new Error('publishedAt missing or publishAt leaked'); return `live ${Math.round((Date.parse(item.publishedAt) - ctx.miuAt.getTime()) / 1000)} s after its time`; }
+      await wait(5000);
+    }
+    throw new Error('not live 100 s after its time');
+  });
+  await step('Scheduling', 'Remove the MIU test post', async () => expect(await call(admin, 'DELETE', `/api/miu-events/content/${ctx.miuId}`), [200, 204]) && 'removed');
+}
+
+module.exports = [applications, eventApprovals, scheduledPublishing, attendance, imports, finalChecks];
 module.exports.helpers = { day, today };
