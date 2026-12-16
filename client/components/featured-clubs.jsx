@@ -102,7 +102,7 @@ export function FeaturedClubs() {
       if (!wide.matches && total > 1 && document.visibilityState === 'visible' && !reduce.matches) {
         timer = setInterval(() => {
           if (!section.contains(document.activeElement)) forward();
-        }, 2500);
+        }, 2000);
       }
     };
     prev?.addEventListener('click', previous);

@@ -6,7 +6,7 @@ import { createPortal } from 'react-dom';
 
 /* global state */
 const SIZE = 1000, QR = 760;
-const FALLBACK_LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
+const FALLBACK_LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto/v1796119905/miu-activities/static/pics/logo-svg.png';
 
 const loadImage = src => new Promise(resolve => {
   if (!src) { resolve(null); return; }

@@ -6,7 +6,7 @@
   const root = document.documentElement;
   root.dataset.theme = theme;
 
-  const darkLogo = '/assets/img/brand/miu-logo-dark.png?v=20261202small1';
+  const darkLogo = '/assets/img/brand/miu-logo-dark.webp?v=20261202small1';
   const officialLogo = (image) => {
     const src = image.getAttribute('src') || '';
     return src.includes('/miu-activities/static/brand/miu-logo.webp')

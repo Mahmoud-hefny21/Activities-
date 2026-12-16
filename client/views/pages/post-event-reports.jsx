@@ -1,6 +1,7 @@
 // The page at /pages/post-event-reports.html, served by Express (services/react-pages.js) from this file.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { toWebp } from '../../lib/webp.js';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
@@ -68,8 +69,9 @@ async function api(path, options = {}) {
   return data;
 }
 
-function readFileAsDataUrl(file) {
-  return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
+async function readFileAsDataUrl(file) {
+  const upload = await toWebp(file);
+  return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(upload); });
 }
 async function uploadPhoto(file) {
   try {

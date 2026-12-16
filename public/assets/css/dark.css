@@ -128,7 +128,7 @@
 :root[data-theme="dark"] body :is(.topbar-nav, .brand-wrap) { background-color: rgba(17, 27, 43, .94) !important; backdrop-filter: blur(14px); }
 
 /* theme.js picks the logo: the white MIU logo on dark areas, the red one on white boxes. */
-:root[data-theme="dark"] img[src*="/assets/img/brand/miu-logo-dark.png"] {
+:root[data-theme="dark"] img[src*="/assets/img/brand/miu-logo-dark.webp"] {
   object-fit: contain !important;
   background: transparent !important;
   border-color: transparent !important;
@@ -403,4 +403,4 @@
 
 /* Loading screen in dark mode: navy backdrop and the white MIU logo. */
 html[data-theme="dark"].site-startup-pending::before { background: #0b1220; }
-html[data-theme="dark"].site-startup-pending::after { background-image: url("/assets/img/brand/miu-logo-dark.png?v=20261202small1"); }
+html[data-theme="dark"].site-startup-pending::after { background-image: url("/assets/img/brand/miu-logo-dark.webp?v=20261202small1"); }

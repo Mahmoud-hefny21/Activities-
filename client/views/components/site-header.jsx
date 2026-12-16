@@ -8,7 +8,7 @@ export function Body() {
         <div className="topbar-container">
           <a className="brand-link" href="/" aria-label="MIU Activities Portal Home">
             {' '}
-            <img className="brand-logo" data-light-logo-src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" data-dark-logo-src="/assets/img/brand/miu-logo-dark.png?v=20261202small1" src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" width="1940" height="800" alt="Misr International University" />
+            <img className="brand-logo" data-light-logo-src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" data-dark-logo-src="/assets/img/brand/miu-logo-dark.webp?v=20261202small1" src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" width="1940" height="800" alt="Misr International University" />
             {' '}
           </a>
           {' '}

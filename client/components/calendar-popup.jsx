@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { CalendarMonth } from './home-calendar.jsx';
 
-const MIU_LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
+const MIU_LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto/v1796119905/miu-activities/static/pics/logo-svg.png';
 
 const parseDate = value => {
   const plain = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);

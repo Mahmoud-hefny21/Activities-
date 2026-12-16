@@ -4,12 +4,12 @@
 const VERSIONS = {
   '/assets/css/base.css': '20261207hidden1',
   '/assets/css/content-pagination.css': '20261202undo1',
-  '/assets/css/dark.css': '20261207clean1',
+  '/assets/css/dark.css': '20261216webp1',
   '/assets/css/event-modal.css': '20261207clean1',
   '/assets/css/features.css': '20261216review1',
   '/assets/css/mobile-sidebars.css': '20261207bar3',
   '/assets/css/modal-controls.css': '20261207clean1',
-  '/assets/css/offline.css': '20261202undo1',
+  '/assets/css/offline.css': '20261216webp1',
   '/assets/css/pages/admin-dashboard-ref.css': '20261207clean1',
   '/assets/css/pages/admin-dashboard-v2.css': '20261207clean1',
   '/assets/css/pages/admin-login.css': '20261202undo1',
@@ -67,12 +67,12 @@ const VERSIONS = {
   '/assets/js/pwa-register.js': '20261207ui3',
   '/assets/js/saved-content.js': '20261207confirm1',
   '/assets/js/search-text.js': '20261202search1',
-  '/assets/js/shared.js': '20261216review1',
+  '/assets/js/shared.js': '20261216webp1',
   '/assets/js/site-loading.js': '20261216top1',
   '/assets/js/story-layout-editor.js': '20261202sharemenu',
   '/assets/js/story-share-card.js': '20261202sharemenu',
   '/assets/js/student-fields.js': '20261203faculty1',
-  '/assets/js/theme.js': '20261202logo4',
+  '/assets/js/theme.js': '20261216webp1',
 };
 
 // '/assets/css/base.css' -> '/assets/css/base.css?v=…' (unversioned assets stay as they are).

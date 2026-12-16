@@ -69,7 +69,7 @@ main {
   box-shadow: none;
 }
 :root[data-theme="dark"] .offline-logo img {
-  content: url("/assets/img/brand/miu-logo-dark.png?v=20261202small1");
+  content: url("/assets/img/brand/miu-logo-dark.webp?v=20261202small1");
   object-fit: contain;
 }
 h1 { margin: 0 0 12px; font-size: clamp(1.55rem, 5vw, 1.85rem); line-height: 1.2; letter-spacing: -.025em; }

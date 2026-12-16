@@ -88,13 +88,13 @@ test('Featured Clubs keeps desktop arrows, mobile rotation, swipe, focus and emp
   act(() => wide.set(false));
   expect(names()).toEqual(['Three']);
   dotList.querySelector('[aria-current="true"]').focus();
-  await act(() => vi.advanceTimersByTimeAsync(2500));
+  await act(() => vi.advanceTimersByTimeAsync(2000));
   expect(names()).toEqual(['Three']);
   document.activeElement.blur();
-  await act(() => vi.advanceTimersByTimeAsync(2500));
+  await act(() => vi.advanceTimersByTimeAsync(2000));
   expect(names()).toEqual(['Four']);
   act(() => reduced.set(true));
-  await act(() => vi.advanceTimersByTimeAsync(2500));
+  await act(() => vi.advanceTimersByTimeAsync(2000));
   expect(names()).toEqual(['Four']);
   const pointer = (type, clientX) => Object.assign(new Event(type, { bubbles: true }), { clientX });
   fireEvent(track, pointer('pointerdown', 95));

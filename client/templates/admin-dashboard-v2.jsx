@@ -45,7 +45,7 @@ export function Body() {
       <header id="adminWorkspaceHeader" className="v2-admin-header">
         <div className="topbar-container v2-admin-topbar">
           <a href="/admin" className="v2-admin-logo" aria-label="MIU Admin Dashboard">
-            <img data-light-logo-src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" data-dark-logo-src="/assets/img/brand/miu-logo-dark.png?v=20261202small1" src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" alt="Misr International University" />
+            <img data-light-logo-src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" data-dark-logo-src="/assets/img/brand/miu-logo-dark.webp?v=20261202small1" src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" alt="Misr International University" />
             <span>
               Admin Workspace
               <small>Website administration</small>
@@ -82,7 +82,7 @@ export function Body() {
         {' '}
         <aside className="v2-sidebar" aria-label="Dashboard navigation">
           <a className="v2-sidebar-brand" href="/admin" aria-label="MIU Activities administration">
-            <img data-light-logo-src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" data-dark-logo-src="/assets/img/brand/miu-logo-dark.png?v=20261202small1" src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" alt="" />
+            <img data-light-logo-src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" data-dark-logo-src="/assets/img/brand/miu-logo-dark.webp?v=20261202small1" src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" alt="" />
             <span>
               <strong>MIU Activities</strong>
               <small>Administration</small>

@@ -3,6 +3,7 @@
 // Used by /pages/workflow.html (client/views/pages/workflow.jsx) and, through window.MiuWorkflow
 // (client/entries/workflow.jsx), by the admin dashboard and the custom-role dashboard.
 import { Fragment, useEffect, useRef, useState } from 'react';
+import { toWebp } from '../lib/webp.js';
 
 export async function request(url, options = {}) {
   const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options, headers: { 'Content-Type': 'application/json', ...options.headers } });
@@ -426,7 +427,7 @@ function readableValue(field, value) {
 }
 const isVideoUrl = url => /\/video\/(upload|authenticated|private)\//i.test(String(url));
 const safeMedia = url => typeof url === 'string' && /^(https:\/\/|\/(api\/public-club-media|assets)\/)/.test(url);
-const fileData = file => new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('Could not read the attachment.')); reader.readAsDataURL(file); });
+const fileData = async file => { const upload = await toWebp(file); return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = () => reject(new Error('Could not read the attachment.')); reader.readAsDataURL(upload); }); };
 
 // Feed post media: photos open full size, videos play inline. Reviewers who may approve can remove
 // an item (two presses); a club fixing a correction can drop items and add new ones.

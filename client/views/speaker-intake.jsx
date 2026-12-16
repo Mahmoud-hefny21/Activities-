@@ -32,7 +32,7 @@ export function Body() {
       <header className="topbar-nav speaker-public-header">
         <div className="topbar-container speaker-public-header-inner">
           <div className="speaker-public-brand" aria-label="Misr International University Clubs">
-            <img className="brand-logo" src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png" alt="Misr International University logo" />
+            <img className="brand-logo" src="https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto/v1796119905/miu-activities/static/pics/logo-svg.png" alt="Misr International University logo" />
             {' '}
             <span className="speaker-public-brand-copy">University Speaker Request</span>
           </div>
@@ -47,7 +47,7 @@ export function Body() {
         <div className="speaker-public-footer-inner">
           <div className="speaker-public-footer-brand">
             <span className="speaker-public-footer-logo">
-              <img src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png" alt="" />
+              <img src="https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto/v1796119905/miu-activities/static/pics/logo-svg.png" alt="" />
             </span>
             {' '}
             <span className="speaker-public-footer-brand-copy"><strong>Misr International University</strong></span>

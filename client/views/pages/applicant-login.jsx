@@ -52,7 +52,7 @@ const LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-
 const returnTarget = () => studentReturnTarget(window.location.search, window.location.origin);
 // Set by the home page (Apply, Rate) when a staff account is signed in: those need a student account.
 const studentRequired = () => new URLSearchParams(window.location.search).get('student') === '1';
-const LOGO_DARK = '/assets/img/brand/miu-logo-dark.png';
+const LOGO_DARK = '/assets/img/brand/miu-logo-dark.webp';
 const STAFF_NOTE = 'Signed in as staff. Student actions require your MIU Google account.';
 
 // Same wording as the header: "Sign In" the first time, "Login" once this browser has signed in before.

@@ -4,6 +4,7 @@
 // Form fields stay plain (uncontrolled) inputs: a page's collect(form) reads them, fill(form, item)
 // writes them, reset() clears the page's own extras (uploaded media, rows).
 import { useEffect, useRef, useState } from 'react';
+import { toWebp } from '../lib/webp.js';
 import { FeedMedia, siteTime } from './public-content.jsx';
 
 const REVIEWERS = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' };
@@ -19,12 +20,12 @@ const GROUPS = [
 ];
 const PAGE = 6;
 
-export const fileToDataUrl = file => new Promise((resolve, reject) => {
+export const fileToDataUrl = async file => { const upload = await toWebp(file); return new Promise((resolve, reject) => {
   const reader = new FileReader();
   reader.onload = () => resolve(reader.result);
   reader.onerror = reject;
-  reader.readAsDataURL(file);
-});
+  reader.readAsDataURL(upload);
+}); };
 
 // Plain text fields by payload key → input id.
 export const readFields = (form, fields) => Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, form.elements[id].value]));

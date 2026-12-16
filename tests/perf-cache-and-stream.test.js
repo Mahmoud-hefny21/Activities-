@@ -42,14 +42,14 @@ test('service worker and root pwa files are never given a long cache', () => {
 });
 
 test('images under /assets/img are cached for a day with background revalidation', () => {
-  for (const url of ['/assets/img/brand/miu-logo-dark.png', '/assets/img/brand/miu-campus-wide.webp']) {
+  for (const url of ['/assets/img/brand/miu-logo-dark.webp', '/assets/img/brand/miu-campus-wide.webp']) {
     assert.deepEqual(headersFor(url), { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' });
   }
 });
 
 test('localhost keeps no-store for everything, including chunks and images', () => {
   for (const host of ['localhost', '127.0.0.1', '::1']) {
-    for (const url of ['/assets/react/chunks/client-BqV-FI-Z.js', '/assets/img/brand/miu-logo-dark.png', '/assets/css/base.css']) {
+    for (const url of ['/assets/react/chunks/client-BqV-FI-Z.js', '/assets/img/brand/miu-logo-dark.webp', '/assets/css/base.css']) {
       assert.deepEqual(headersFor(url, host), { 'Cache-Control': 'no-store, no-cache, must-revalidate' });
     }
   }
