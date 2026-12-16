@@ -190,7 +190,11 @@ export function StudentQr() {
       if (ticket !== live.current.generation) return;
       const serverOffset = data.serverNow - Date.now();
       setStatus(data.message);
-      if (data.attended || data.state === 'closed') { setClock(data.attendedAt ? 'Recorded: ' + new Date(data.attendedAt).toLocaleString() : ''); return; }
+      // Checked in and check-out open: the server still sends a QR (available) for staff to scan the check-out.
+      if (!data.available && (data.attended || data.state === 'closed')) {
+        setClock(data.checkedOutAt ? 'Checked out: ' + new Date(data.checkedOutAt).toLocaleString() : data.attendedAt ? 'Recorded: ' + new Date(data.attendedAt).toLocaleString() : '');
+        return;
+      }
       if (data.available) {
         if (ticket !== live.current.generation || Date.now() + serverOffset >= data.expiresAt) { if (ticket === live.current.generation) timers.current.timer = setTimeout(loadQr, 50); return; }
         if (!data.qrImageUrl) throw new Error('Circular attendance pass image is unavailable.');
@@ -269,7 +273,10 @@ const VERDICT = {
   recorded: ['green', '✓', 'CHECKED IN', 'Attendance saved. Let the student in.'],
   duplicate: ['orange', '↺', 'ALREADY CHECKED IN', 'Recorded earlier, so it was not counted again.'],
   device_used: ['red', '✕', 'PHONE ALREADY USED', 'This phone already checked in another student. The student must use their own phone.'],
-  verification_required: ['red', '!', 'ACCOUNT SWITCHED ON THIS PHONE', 'Check the student’s university ID card before approving.']
+  verification_required: ['red', '!', 'ACCOUNT SWITCHED ON THIS PHONE', 'Check the student’s university ID card before approving.'],
+  checked_out: ['green', '✓', 'CHECKED OUT', 'Check-out saved. Time at the event is below.'],
+  already_checked_out: ['orange', '↺', 'ALREADY CHECKED OUT', 'Checked out earlier, so nothing was changed.'],
+  not_checked_in: ['red', '✕', 'NOT CHECKED IN', 'There is no check-in to close. Switch to Check in first.']
 };
 const verdictFor = value => VERDICT[value.result] || (value.color === 'green' ? VERDICT.recorded : ['red', '✕', 'NOT ACCEPTED', 'Read the reason below.']);
 export const toneFor = value => verdictFor(value)[0];
@@ -279,6 +286,7 @@ function ScanResult({ value }) {
   const [, icon, title, hint] = verdictFor(value);
   const facts = [['University ID', value.universityId], ['Major', value.major], ['Role', value.participation], ['Clubs', value.membership],
     ['Registration', value.registrationStatus], [value.result === 'duplicate' ? 'First check-in' : 'Check-in time', when(value.attendedAt)],
+    ['Check-out time', when(value.checkedOutAt)], ['Time at event', value.stayed],
     ['Event', [value.eventTitle, value.eventType].filter(Boolean).join(' · ')]].filter(([, item]) => item);
   return (
     <>
@@ -303,7 +311,12 @@ function signal(color) {
   } catch { /* audio unavailable */ }
 }
 
+// The scanner works while check-in or check-out is open; check-out runs until 1.5 hours after the event end.
+const scanOpen = w => w?.state === 'open' || w?.checkoutState === 'open';
+const scanClosesAt = w => Math.max(w?.state === 'open' ? w.endsAt || 0 : 0, w?.checkoutState === 'open' ? w.checkoutClosesAt || 0 : 0);
+
 export function Scanner() {
+  const [mode, setMode] = useState('in');
   const [details, setDetails] = useState('');
   const [result, setResult] = useState(null);
   const [resultVersion, setResultVersion] = useState(0);
@@ -313,6 +326,7 @@ export function Scanner() {
   const [settings, setSettings] = useState(null);
   const [settingsFeedback, setSettingsFeedback] = useState('');
   const [settingsBusy, setSettingsBusy] = useState(false);
+  const [settingsCollapsed, setSettingsCollapsed] = useState(false);
   const [camera, setCamera] = useState({ open: false, buttonDisabled: true, closeHidden: true, videoHidden: true });
   const videoRef = useRef(null);
   const verifyRef = useRef(null);
@@ -320,7 +334,7 @@ export function Scanner() {
   const events = useAttendanceEvents({ student: false, onChange });
   const { live, setStatus } = events;
   // Mutable scanner state the camera loop reads between renders.
-  const scan = useRef({ stream: null, frame: 0, detector: null, paused: true, scanning: false, window: null, serverOffset: 0,
+  const scan = useRef({ mode: 'in', stream: null, frame: 0, detector: null, paused: true, scanning: false, window: null, serverOffset: 0,
     verificationToken: null, cameraGeneration: 0, lastCode: '', lastCodeAt: 0, resumeTimer: 0, canvas: null, context: null, cropStep: 0 });
   const s = scan.current;
   const endpoint = suffix => endpointFor(live.current.selected, suffix);
@@ -331,7 +345,7 @@ export function Scanner() {
     s.stream?.getTracks().forEach(track => track.stop());
     s.stream = null; s.paused = true;
     if (videoRef.current) videoRef.current.srcObject = null;
-    setCamera({ open: false, buttonDisabled: s.window?.state !== 'open', closeHidden: true, videoHidden: true });
+    setCamera({ open: false, buttonDisabled: !scanOpen(s.window), closeHidden: true, videoHidden: true });
   }
 
   function showResult(value) {
@@ -364,9 +378,12 @@ export function Scanner() {
       s.serverOffset = value.serverNow - Date.now();
       setStatus(value.message || (value.state === 'waiting'
         ? `Scanning opens ${new Date(value.opensAt).toLocaleString()}.`
-        : value.state === 'open' ? 'Ready to scan.' : 'Attendance is closed for this event.'));
-      setDetails(`${attendanceLabel({ title: value.title, source: value.eventType === 'miu' ? 'miu' : 'club', logoLabel: value.clubName || value.logoLabel, date: value.date, time: value.time })} · ${value.registrationCount} registered / ${value.registrationCapacity ?? 'unlimited'} places · ${value.attendanceCount} attended`);
-      setCamera(current => ({ ...current, buttonDisabled: value.state !== 'open' }));
+        : value.state === 'open' ? 'Ready to scan.' + (value.checkoutState === 'unavailable' && value.checkoutMessage ? ' ' + value.checkoutMessage : '') : value.checkoutState === 'open'
+          ? `Check-in is closed. Check-out is open until ${new Date(value.checkoutClosesAt).toLocaleString([], { timeStyle: 'short' })}.`
+          : 'Attendance is closed for this event.'));
+      if (value.state !== 'open' && value.checkoutState === 'open' && s.mode === 'in') { s.mode = 'out'; setMode('out'); }
+      setDetails(`${attendanceLabel({ title: value.title, source: value.eventType === 'miu' ? 'miu' : 'club', logoLabel: value.clubName || value.logoLabel, date: value.date, time: value.time })} · ${value.registrationCount} registered / ${value.registrationCapacity ?? 'unlimited'} places · ${value.attendanceCount} attended · ${value.checkedOutCount ?? 0} checked out`);
+      setCamera(current => ({ ...current, buttonDisabled: !scanOpen(value) }));
       setSettings(value.canManageCapacity ? {
         key: Date.now(), capacity: value.registrationCapacity ?? '', timeZone: value.settings?.timeZone || 'Africa/Cairo',
         endTime: value.settings?.endTime || '', cancellationEnabled: value.settings?.cancellationEnabled === true
@@ -393,14 +410,14 @@ export function Scanner() {
     const ticket = live.current.generation; setStatus('Validating with the server…');
     try {
       const form = verifyRef.current;
-      const answer = await write(endpoint('/scan'), verified
+      const answer = await write(endpoint(s.mode === 'out' && !verified ? '/checkout' : '/scan'), verified
         ? { verificationToken: s.verificationToken, verifiedIdentity: form.elements.verified.checked, verificationNote: form.elements.note.value }
         : { token: value });
       if (ticket !== live.current.generation) return false;
-      if (answer.result === 'recorded' && answer.savedToDatabase !== true) throw new Error('Attendance was not confirmed by the database.');
+      if (['recorded', 'checked_out'].includes(answer.result) && answer.savedToDatabase !== true) throw new Error('Attendance was not confirmed by the database.');
       // Show the verdict at once; the event totals refresh in the background.
       showResult(answer); setStatus(answer.message);
-      if (answer.result === 'recorded') void loadOverview();
+      if (['recorded', 'checked_out'].includes(answer.result)) void loadOverview();
       autoResume(answer);
       return true;
     } catch (error) {
@@ -457,19 +474,19 @@ export function Scanner() {
       const side = Math.max(120, Math.round(minSide * fraction));
       const sx = Math.max(0, Math.round((width - side) / 2));
       const sy = Math.max(0, Math.round((height - side) / 2));
-      return decodeRegion(source, sx, sy, Math.min(side, width - sx), Math.min(side, height - sy), 720);
+      return decodeRegion(source, sx, sy, Math.min(side, width - sx), Math.min(side, height - sy), 840);
     };
     // The video fills the square viewport (object-fit: cover), so the visible area is the centred
-    // square of side minSide and the guide ring covers 74% of it. Read the ring plus a small margin
-    // every frame, and one fallback crop per frame (pass held closer, held further, whole frame).
-    const first = squareAt(0.8);
+    // square of side minSide and the guide ring covers 84% of it. Read the ring plus a small margin
+    // every frame, and one fallback crop per frame (pass held closer, full square, whole frame).
+    const first = squareAt(0.92);
     if (first) return first;
     const step = s.cropStep++ % 3;
-    return step === 0 ? squareAt(0.6) : step === 1 ? squareAt(1.0) : decodeRegion(source, 0, 0, width, height, 900);
+    return step === 0 ? squareAt(0.72) : step === 1 ? squareAt(1.0) : decodeRegion(source, 0, 0, width, height, 960);
   }
 
   async function openCamera() {
-    if (s.window?.state !== 'open') return;
+    if (!scanOpen(s.window)) return;
     stopCamera(); const ticket = s.cameraGeneration; setStatus('Requesting camera access…');
     setCamera(current => ({ ...current, buttonDisabled: true, closeHidden: false }));
     try {
@@ -507,7 +524,7 @@ export function Scanner() {
       let last = 0;
       const loop = async time => {
         if (!s.stream || ticket !== s.cameraGeneration) return;
-        if (s.window?.endsAt && Date.now() + s.serverOffset >= s.window.endsAt) { stopCamera(); setStatus('Attendance has closed for this event.'); return; }
+        if (scanClosesAt(s.window) && Date.now() + s.serverOffset >= scanClosesAt(s.window)) { stopCamera(); setStatus('Attendance has closed for this event.'); return; }
         if (!s.paused && !s.scanning && time - last > 100 && video.readyState >= 2) {
           last = time;
           try { const code = decode(video, video.videoWidth, video.videoHeight); if (code && ticket === s.cameraGeneration) await submitCircleCode(code); }
@@ -526,7 +543,7 @@ export function Scanner() {
 
   function clearEvent() {
     s.window = null; stopCamera();
-    setDetails(''); setResult(null); setVerifyVisible(false); setNextVisible(false); setSettings(null); s.verificationToken = null;
+    setDetails(''); setResult(null); setVerifyVisible(false); setNextVisible(false); setSettings(null); setSettingsCollapsed(false); s.verificationToken = null;
   }
   onChange.current = {
     reset: () => { s.window = null; stopCamera(); },
@@ -559,6 +576,7 @@ export function Scanner() {
       if (answer.savedToDatabase !== true) throw new Error('The settings were not confirmed.');
       await loadOverview();
       setSettingsFeedback(answer.message);
+      setSettingsCollapsed(true);
     } catch (error) { setSettingsFeedback(error.message); }
     finally { setSettingsBusy(false); }
   }
@@ -575,7 +593,7 @@ export function Scanner() {
         <div>
           <span className="ra-hero-eyebrow">EVENT ATTENDANCE</span>
           <h1>Attendance Scanner</h1>
-          <p>Scan student QR passes to check in attendees.</p>
+          <p>Scan student QR passes to check attendees in, and again when they leave to check them out.</p>
         </div>
         <button type="button" className="secondary-btn" data-ra-refresh="" disabled={events.refreshing}
           onClick={() => void events.loadEvents()}>Refresh events</button>
@@ -585,12 +603,20 @@ export function Scanner() {
         {events.eventSelect({ id: 'scannerEvent' }, 'Loading assigned events…')}{' '}
         <p data-ra-details="" hidden={!details}>{details}</p>
       </section>{' '}
-      <section className="ra-scanner-capture" aria-label="Scan attendance">
-        <div className="ra-scanner-viewport">
+      <section className="ra-scanner-capture" aria-label="Scan attendance" data-scan-mode={mode}>
+        <div className="miu-listing-nav ra-mode-switch" role="group" aria-label="Scan mode">
+          {[['in', 'Check in'], ['out', 'Check out']].map(([value, label]) => (
+            <button key={value} type="button" aria-pressed={mode === value} onClick={() => {
+              s.mode = value; s.lastCode = ''; setMode(value);
+              setStatus(value === 'out' ? 'Check-out mode: scan the pass of each student who is leaving.' : 'Check-in mode: scan the pass of each arriving student.');
+            }}>{label}</button>
+          ))}
+        </div>{' '}
+        <div className="ra-scanner-viewport" data-scan-tone={result ? toneFor(result) : undefined}>
           <video data-ra-video="" playsInline muted aria-label="Attendance scanner camera" hidden={camera.videoHidden} ref={videoRef}></video>{' '}
           <div className="ra-circle-guide" aria-hidden="true" hidden={camera.videoHidden}>
             <span className="ra-circle-reticle"></span>
-            <span className="ra-circle-hint">Fit circular pass inside ring</span>
+            <span className="ra-circle-hint">{mode === 'out' ? 'Check-out · Fit pass inside ring' : 'Check-in · Fit pass inside ring'}</span>
           </div>{' '}
           <div className="ra-scanner-idle" hidden={!camera.videoHidden}>
             <div className="ra-idle-ring" aria-hidden="true">
@@ -625,30 +651,39 @@ export function Scanner() {
         <button className="primary-btn" type="submit">Confirm verified attendance</button>
       </form>{' '}
       <button className="secondary-btn ra-next-btn" type="button" data-ra-next="" hidden={!nextVisible} disabled={nextDisabled} onClick={next}>Scan next student</button>{' '}
-      <form data-ra-settings="" className="ra-settings-card" hidden={!settings} key={settings?.key} onSubmit={saveSettings}>
+      <form data-ra-settings="" className={`ra-settings-card${settingsCollapsed ? ' is-collapsed' : ''}`} hidden={!settings} key={settings?.key} onSubmit={saveSettings}>
         <div className="ra-settings-head">
-          <h2>{"Capacity & attendance schedule"}</h2>{' '}
-          <p>Lowering capacity keeps existing registrations.</p>
+          <div>
+            <h2>{"Capacity & attendance schedule"}</h2>{' '}
+            <p>{settingsCollapsed
+              ? [settings?.capacity === '' || settings?.capacity == null ? 'Unlimited' : `${settings.capacity} max`, settings?.timeZone || 'Africa/Cairo', settings?.endTime ? `Ends ${window.formatSiteTime?.(settings.endTime) || settings.endTime}` : ''].filter(Boolean).join(' · ')
+              : 'Lowering capacity keeps existing registrations. Check-out stays open 1.5 hours after the event end time.'}</p>
+          </div>
+          <button type="button" className="secondary-btn ra-settings-toggle" aria-expanded={!settingsCollapsed} onClick={() => setSettingsCollapsed(value => !value)}>
+            {settingsCollapsed ? 'Edit' : 'Minimize'}
+          </button>
         </div>{' '}
-        <div className="ra-settings-grid">
-          <label>
-            Max registrations (blank = unlimited)
-            <input name="capacity" type="number" min="0" max="100000" step="1" defaultValue={settings?.capacity ?? ''} />
+        <div className="ra-settings-body" hidden={settingsCollapsed}>
+          <div className="ra-settings-grid">
+            <label>
+              Max registrations
+              <input name="capacity" type="number" min="0" max="100000" step="1" placeholder="Unlimited" defaultValue={settings?.capacity ?? ''} />
+            </label>{' '}
+            <label>
+              Event timezone
+              <input name="timeZone" defaultValue={settings?.timeZone || 'Africa/Cairo'} required maxLength="80" />
+            </label>{' '}
+            <label>
+              Event end time
+              <input name="endTime" type="time" defaultValue={settings?.endTime || ''} required />
+            </label>
+          </div>{' '}
+          <label className="reverse-checkbox">
+            <input name="cancellationEnabled" type="checkbox" defaultChecked={settings?.cancellationEnabled === true} />{' '}
+            Allow students to cancel before event starts
           </label>{' '}
-          <label>
-            Event timezone
-            <input name="timeZone" defaultValue={settings?.timeZone || 'Africa/Cairo'} required maxLength="80" />
-          </label>{' '}
-          <label>
-            Attendance end time
-            <input name="endTime" type="time" defaultValue={settings?.endTime || ''} />
-          </label>
+          <button className="primary-btn" type="submit" disabled={settingsBusy}>{"Save capacity & schedule"}</button>
         </div>{' '}
-        <label className="reverse-checkbox">
-          <input name="cancellationEnabled" type="checkbox" defaultChecked={settings?.cancellationEnabled === true} />{' '}
-          Allow students to cancel before event starts
-        </label>{' '}
-        <button className="primary-btn" type="submit" disabled={settingsBusy}>{"Save capacity & schedule"}</button>{' '}
         <p data-ra-settings-feedback="" role="status">{settingsFeedback}</p>
       </form>
     </>

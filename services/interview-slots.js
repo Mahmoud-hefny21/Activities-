@@ -4,7 +4,8 @@
 const crypto = require('crypto');
 
 const TIME_ZONE = 'Africa/Cairo';
-const MAX_SLOTS = 60;
+// Enough for a full day of 5-minute slots; still caps what one request may send.
+const MAX_SLOTS = 500;
 const ACTIVE_STATUSES = ['pending', 'accepted'];
 
 function cairoNow(now = new Date()) {

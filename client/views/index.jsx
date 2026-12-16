@@ -791,6 +791,8 @@ export function Body() {
                     <option value="">Choose an interview time</option>
                   </select>
                   {' '}
+                  <div id="applicationSlotPicker" className="slot-picker"></div>
+                  {' '}
                   <small id="applicationSlotHint" className="application-slot-hint">
                     Available interview times.
                   </small>
@@ -1114,6 +1116,20 @@ export function Body() {
                         <label>
                           Seats
                           <input type="number" name="capacity" min="1" max="500" defaultValue="5" required />
+                        </label>
+                        {' '}
+                        <label className="interview-slot-interval">
+                          Slot length
+                          <select name="interval" defaultValue="0">
+                            <option value="0">One slot (whole range)</option>
+                            <option value="5">Every 5 min</option>
+                            <option value="10">Every 10 min</option>
+                            <option value="15">Every 15 min</option>
+                            <option value="20">Every 20 min</option>
+                            <option value="30">Every 30 min</option>
+                            <option value="45">Every 45 min</option>
+                            <option value="60">Every 60 min</option>
+                          </select>
                         </label>
                         {' '}
                         <label className="interview-slot-place">
@@ -1976,6 +1992,8 @@ export function Body() {
               </label>
               {' '}
               <button id="attendanceSelfCheckinBtn" className="primary-btn" type="submit">Record my attendance</button>
+              {' '}
+              <button id="attendanceSelfCheckoutBtn" className="secondary-btn" type="submit" value="checkout" formNoValidate>Check out</button>
               {' '}
               <p id="attendanceSelfCheckinFeedback" className="admin-feedback" aria-live="polite"></p>
             </form>

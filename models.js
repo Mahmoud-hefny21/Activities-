@@ -477,7 +477,8 @@ const attendanceRecordSchema = new documents.Schema({
     note: { type: String, default: '', trim: true, maxlength: 500 },
     createdAt: { type: Date, default: Date.now }
   }],
-  attendedAt: { type: Date, required: true, default: Date.now }
+  attendedAt: { type: Date, required: true, default: Date.now },
+  checkedOutAt: { type: Date, default: null }
 }, { timestamps: true });
 attendanceRecordSchema.index({ clubId: 1, itemType: 1, eventRequestId: 1, email: 1 }, { unique: true });
 attendanceRecordSchema.index({ clubId: 1, itemType: 1, eventRequestId: 1, deviceHash: 1 }, {

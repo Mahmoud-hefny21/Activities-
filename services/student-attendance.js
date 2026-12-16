@@ -6,6 +6,7 @@ const ExcelJS = require('exceljs');
 const { displayMiuId } = require('../public/assets/js/student-fields');
 const { formatSheet } = require('../public/assets/js/spreadsheet-export');
 const { eventRoleLabel } = require('./attendance-participation');
+const { stayLabel } = require('./event-attendance-context');
 
 function parseMiuAccount(email) {
   const local = String(email || '').trim().toLowerCase().split('@')[0];
@@ -17,7 +18,7 @@ function parseMiuAccount(email) {
 const STATUS = { approved: 'Approved', pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO', pending_dean: 'Waiting for Dean' };
 
 // records: AttendanceRecord rows; clubNames: Map(clubId -> name); profiles: Map(email -> StudentAccount)
-function buildStudentAttendance(records, clubNames = new Map(), profiles = new Map()) {
+function buildStudentAttendance(records, clubNames = new Map(), profiles = new Map(), endOf = () => '') {
   const students = new Map(), events = new Set();
   let checkIns = 0;
   for (const r of records) {
@@ -40,7 +41,8 @@ function buildStudentAttendance(records, clubNames = new Map(), profiles = new M
     s.clubs.add(club);
     if (String(r.eventDate || '') > s.lastDate) s.lastDate = String(r.eventDate || '');
     s.events.push({ title: r.eventTitle || 'Event', club, date: r.eventDate || '', type: type === 'booth' ? 'Booth' : 'Event',
-      role: eventRoleLabel(r), status: STATUS[r.approvalStatus] || 'Recorded', checkedInAt: r.attendedAt ? new Date(r.attendedAt).toISOString() : '' });
+      role: eventRoleLabel(r), status: STATUS[r.approvalStatus] || 'Recorded', checkedInAt: r.attendedAt ? new Date(r.attendedAt).toISOString() : '',
+      checkedOutAt: r.checkedOutAt ? new Date(r.checkedOutAt).toISOString() : '', stayed: stayLabel(r, endOf(r)) });
   }
   const list = [...students.values()].map(({ keys, clubs, ...s }) => ({ ...s, clubs: [...clubs].sort(), events: s.events.sort((a, b) => String(b.date).localeCompare(String(a.date))) }))
     .sort((a, b) => b.attended - a.attended || a.name.localeCompare(b.name));
@@ -84,9 +86,11 @@ async function studentAttendanceWorkbook(report, period = {}) {
     if (n <= 4) row.getCell(1).value = ['', '', '🥇 1', '🥈 2', '🥉 3'][n];
   });
 
-  const details = [['Full name', 'MIU email', 'University ID', 'Event', 'Club', 'Type', 'Event date', 'Role', 'Checked in at (Cairo)', 'Review status']];
-  for (const s of students) for (const e of s.events) details.push([s.name, s.email, s.universityId, e.title, e.club, e.type, e.date, e.role, cairo(e.checkedInAt), e.status]);
-  formatSheet(book, details, 'Attendance details');
+  const details = [['Full name', 'MIU email', 'University ID', 'Event', 'Club', 'Type', 'Event date', 'Role', 'Checked in at (Cairo)', 'Checked out at (Cairo)', 'Time stayed', 'Review status']];
+  for (const s of students) for (const e of s.events) details.push([s.name, s.email, s.universityId, e.title, e.club, e.type, e.date, e.role, cairo(e.checkedInAt), cairo(e.checkedOutAt), e.stayed, e.status]);
+  const detailSheet = formatSheet(book, details, 'Attendance details');
+  // Yellow "Time stayed" = checked in but never checked out, as in the event attendance sheet.
+  detailSheet.eachRow((row, n) => { if (n > 1 && row.getCell(11).value === 'Not checked out') row.getCell(11).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF3C4' } }; });
   book.views = [{ activeTab: 1 }];
   return book.xlsx.writeBuffer();
 }

@@ -41,3 +41,55 @@ test('Excel counts organizers and ushers inside attendance totals while preservi
   assert.equal(workbook.getWorksheet('Attendance').getCell('E2').value, 'Organizer');
   assert.equal(workbook.getWorksheet('Attendance').getCell('E3').value, 'Usher');
 });
+
+test('check-out columns: readable Cairo times, time stayed, yellow "Not checked out" and summary totals', async () => {
+  const rows = [['Full name', 'MIU email', 'Checked in at', 'Checked out at', 'Time stayed', 'Approval status'],
+    ['Left', 'a@example.test', '2026-10-11T08:00:00.000Z', '2026-10-11T09:30:00.000Z', '1 h 30 min', 'approved'],
+    ['Stayed', 'b@example.test', '2026-10-11T08:10:00.000Z', '', 'Not checked out', 'approved'],
+    ['Short', 'c@example.test', '2026-10-11T08:00:00.000Z', '2026-10-11T08:30:00.000Z', '30 min', 'approved']];
+  const workbook = new ExcelJS.Workbook(); await workbook.xlsx.load(await attendanceWorkbook(rows, { sheet: 'verified' }));
+  const sheet = workbook.getWorksheet('Attendance');
+  assert.match(sheet.getCell('D2').value, /^11 Oct 2026, 12:30 pm$/i); // Cairo summer time, UTC+3
+  assert.equal(sheet.getCell('E2').value, '1 h 30 min');
+  assert.equal(sheet.getCell('E3').fill.fgColor.argb, 'FFFFF3C4');
+  const counts = new Map(); workbook.getWorksheet('Summary').eachRow(row => counts.set(row.getCell(1).value, row.getCell(2).value));
+  assert.equal(counts.get('Checked out'), 2); assert.equal(counts.get('Not checked out'), 1); assert.equal(counts.get('Average time stayed'), '1 h');
+});
+
+test('self check-out closes only your own check-in, from the same device, once, inside the event window', async () => {
+  const { selfCheckOut } = require('../services/attendance-participation');
+  const { localInstant } = require('../services/event-attendance-context');
+  const rows = [{ _id: 'r1', email: 'me@example.test', clubId: 1, itemType: 'booth', eventRequestId: 5, deviceHash: 'phone', attendedAt: new Date(Date.now() - 45 * 60000), checkedOutAt: null }];
+  const matches = (row, filter) => Object.entries(filter).every(([key, value]) => (row[key] ?? null) === value);
+  const AttendanceRecord = {
+    findOne: filter => ({ select: () => ({ lean: async () => rows.find(row => matches(row, filter)) || null }) }),
+    updateOne: async (filter, { $set }) => { const row = rows.find(item => matches(item, filter)); if (row) Object.assign(row, $set); return { matchedCount: row ? 1 : 0 }; }
+  };
+  const activity = { clubId: 1, itemType: 'booth', eventRequestId: 5 };
+  assert.equal((await selfCheckOut(AttendanceRecord, activity, 'other@example.test', ['phone'])).status, 409);
+  assert.match((await selfCheckOut(AttendanceRecord, activity, 'me@example.test', ['laptop'])).body.message, /same device/);
+  const done = await selfCheckOut(AttendanceRecord, activity, 'me@example.test', ['phone']);
+  assert.equal(done.body.savedToDatabase, true); assert.equal(done.body.stayed, '45 min'); assert.ok(rows[0].checkedOutAt);
+  const again = await selfCheckOut(AttendanceRecord, activity, 'me@example.test', ['phone']);
+  assert.equal(again.body.alreadyCheckedOut, true);
+  // Events: no end time means no check-out; after end + 1.5 hours it is closed.
+  assert.match((await selfCheckOut(AttendanceRecord, activity, 'me@example.test', ['phone'], { date: '2026-10-19', time: '12:00' })).body.message, /end time/);
+  const past = { date: '2020-01-01', time: '10:00', attendanceSettings: { endTime: '11:00' } };
+  assert.ok(Date.now() > localInstant(past.date, '12:30'));
+  assert.match((await selfCheckOut(AttendanceRecord, activity, 'me@example.test', ['phone'], past)).body.message, /closed/);
+});
+
+test('checkout status: "Not checked out" only after end + 1.5 h; booths and events without an end time at day end', () => {
+  const { checkoutStatus, stayLabel } = require('../services/event-attendance-context');
+  const rec = { itemType: 'event', eventDate: '2026-10-19', attendedAt: '2026-10-19T08:00:00Z', checkedOutAt: null };
+  // 14:00 Cairo (UTC+3 in October) = 11:00 UTC; check-out closes at 12:30 UTC.
+  assert.equal(checkoutStatus(rec, '14:00', Date.parse('2026-10-19T12:29:00Z')), 'open');
+  assert.equal(stayLabel(rec, '14:00', Date.parse('2026-10-19T12:29:00Z')), 'Check-out open');
+  assert.equal(checkoutStatus(rec, '14:00', Date.parse('2026-10-19T12:30:00Z')), 'not_checked_out');
+  assert.equal(stayLabel(rec, '14:00', Date.parse('2026-10-19T12:30:00Z')), 'Not checked out');
+  assert.equal(stayLabel({ ...rec, checkedOutAt: '2026-10-19T09:25:00Z' }, '14:00'), '1 h 25 min');
+  const booth = { ...rec, itemType: 'booth' };
+  assert.equal(checkoutStatus(booth, '14:00', Date.parse('2026-10-19T20:00:00Z')), 'open');
+  assert.equal(checkoutStatus(booth, '', Date.parse('2026-10-19T21:00:00Z')), 'not_checked_out'); // midnight Cairo
+  assert.equal(checkoutStatus({ ...rec, attendedAt: null }, '14:00'), '');
+});

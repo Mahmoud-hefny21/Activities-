@@ -67,7 +67,7 @@ export function Body() {
             <span className="sidebar-unread-badge" data-unread-badge="eventAttendance" hidden></span>
           </button>
           <button id="openAttendanceReviewBtn" className="committee-sidebar-link" data-dashboard-panel="attendanceReviewDialog" type="button">
-            Attendance approvals
+            Attendance lists
             {' '}
             <span className="sidebar-unread-badge" data-unread-badge="attendanceApprovals" hidden></span>
           </button>
@@ -118,7 +118,7 @@ export function Body() {
           <section id="committeeOverviewPanel" className="committee-overview-panel">
             <span className="committee-label">DEAN DASHBOARD</span>
             <h2>Overview</h2>
-            <p>Final request decisions and attendance reviews.</p>
+            <p>Final request decisions and attendance lists.</p>
             {' '}
             <div className="committee-overview-stats overview-grid-4">
               <button className="overview-stat-card" type="button" data-dashboard-panel="pendingRequestsSection">
@@ -137,9 +137,9 @@ export function Body() {
                 <small>View check-in records</small>
               </button>
               <button className="overview-stat-card" type="button" id="overviewReviewsBtn">
-                <span>Attendance reviews</span>
+                <span>Attendance lists</span>
                 <strong data-overview-count="attendanceApprovals">—</strong>
-                <small>Review SSO approvals</small>
+                <small>Lists before SSO approval</small>
               </button>
             </div>
           </section>
@@ -307,8 +307,8 @@ export function Body() {
           <header>
             <div>
               <span className="committee-label">ATTENDANCE WORKFLOW</span>
-              <h2 id="attendanceReviewTitle">Pending attendance reviews</h2>
-              <p>Review SSO-approved attendance records for final approval.</p>
+              <h2 id="attendanceReviewTitle">Attendance lists</h2>
+              <p>Attendance lists not yet approved by SSO. Add or remove people when needed. Approval is PR then SSO, and SSO approval is final.</p>
             </div>
           </header>
           <p data-attendance-review-message="" role="status" aria-live="polite"></p>

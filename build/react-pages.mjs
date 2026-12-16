@@ -1605,7 +1605,7 @@ var VERSIONS = {
 	"/assets/css/content-pagination.css": "20261202undo1",
 	"/assets/css/dark.css": "20261207clean1",
 	"/assets/css/event-modal.css": "20261207clean1",
-	"/assets/css/features.css": "20261207check1",
+	"/assets/css/features.css": "20261216review1",
 	"/assets/css/mobile-sidebars.css": "20261207bar3",
 	"/assets/css/modal-controls.css": "20261207clean1",
 	"/assets/css/offline.css": "20261202undo1",
@@ -1617,7 +1617,7 @@ var VERSIONS = {
 	"/assets/css/pages/attendance.css": "20261207ui1",
 	"/assets/css/pages/booths.css": "20261207clean1",
 	"/assets/css/pages/club-content.css": "20261207clean1",
-	"/assets/css/pages/club-dashboard-ref.css": "20261207heads1",
+	"/assets/css/pages/club-dashboard-ref.css": "20261216kpi2",
 	"/assets/css/pages/content-form.css": "20261207clean1",
 	"/assets/css/pages/dashboard-hero.css": "20261207hero3",
 	"/assets/css/pages/dean-dashboard.css": "20261202cards1",
@@ -1637,14 +1637,14 @@ var VERSIONS = {
 	"/assets/css/pages/pr-dashboard.css": "20261202cards1",
 	"/assets/css/pages/privacy-policy.css": "20261202undo1",
 	"/assets/css/pages/public-listings.css": "20261207clean1",
-	"/assets/css/pages/reverse-attendance.css": "20261207ui6",
+	"/assets/css/pages/reverse-attendance.css": "20261216review1",
 	"/assets/css/pages/saved.css": "20261202undo1",
 	"/assets/css/pages/speaker-requests.css": "20261207ui1",
 	"/assets/css/pages/sso-dashboard.css": "20261202undo1",
 	"/assets/css/pages/supervisor-dashboard.css": "20261207clean1",
 	"/assets/css/pages/supervisor-management.css": "20261207ref1",
 	"/assets/css/pages/workflow.css": "20261207clean1",
-	"/assets/css/redesign.css": "20261207freeze1",
+	"/assets/css/redesign.css": "20261216select1",
 	"/assets/css/responsive.css": "20261207vp1",
 	"/assets/css/sidebar-clean.css": "20261202undo1",
 	"/assets/css/site-polish.css": "20261207ui1",
@@ -1666,8 +1666,8 @@ var VERSIONS = {
 	"/assets/js/pwa-register.js": "20261207ui3",
 	"/assets/js/saved-content.js": "20261207confirm1",
 	"/assets/js/search-text.js": "20261202search1",
-	"/assets/js/shared.js": "20261207confirm1",
-	"/assets/js/site-loading.js": "20261202setup",
+	"/assets/js/shared.js": "20261216review1",
+	"/assets/js/site-loading.js": "20261216top1",
 	"/assets/js/story-layout-editor.js": "20261202sharemenu",
 	"/assets/js/story-share-card.js": "20261202sharemenu",
 	"/assets/js/student-fields.js": "20261203faculty1",
@@ -2071,6 +2071,7 @@ function App$39() {
 	const [signInHref, setSignInHref] = (0, import_react.useState)("");
 	const [formOpen, setFormOpen] = (0, import_react.useState)(false);
 	const [busy, setBusy] = (0, import_react.useState)(false);
+	const [ended, setEnded] = (0, import_react.useState)(false);
 	const [feedback, setFeedback] = (0, import_react.useState)({
 		text: "",
 		error: false
@@ -2091,6 +2092,10 @@ function App$39() {
 				event.eventDate,
 				window.formatSiteTime(event.eventTime)
 			].filter(Boolean).join(" · "));
+			if (event.attendanceEnded === true) {
+				setEnded(true);
+				setTitle("Check-in has ended. You can still check out");
+			}
 			const session = await api("/api/student-auth/session");
 			if (!active) return;
 			setAccount(`Signed in as ${session.name} (${session.email})`);
@@ -2120,8 +2125,9 @@ function App$39() {
 	]);
 	async function submit(event) {
 		event.preventDefault();
+		const checkout = event.nativeEvent?.submitter?.value === "checkout";
 		setFeedback({
-			text: "Saving attendance…",
+			text: checkout ? "Saving check-out…" : "Saving attendance…",
 			error: false
 		});
 		setBusy(true);
@@ -2129,9 +2135,9 @@ function App$39() {
 			const result = await api(`/api/attendance/${encodeURIComponent(token)}`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ note: new FormData(formRef.current).get("note") })
+				body: JSON.stringify(checkout ? { action: "checkout" } : { note: new FormData(formRef.current).get("note") })
 			});
-			if (result?.savedToDatabase !== true) throw new Error("Could not confirm your attendance was recorded.");
+			if (result?.savedToDatabase !== true) throw new Error(checkout ? "Could not confirm your check-out was recorded." : "Could not confirm your attendance was recorded.");
 			setFeedback({
 				text: result.message,
 				error: false
@@ -2188,18 +2194,32 @@ function App$39() {
 			ref: formRef,
 			onSubmit: submit,
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Note (optional)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-					name: "note",
-					maxLength: "500",
-					placeholder: "Add a note if needed"
-				})] }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					hidden: ended,
+					children: ["Note (optional)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+						name: "note",
+						maxLength: "500",
+						placeholder: "Add a note if needed"
+					})]
+				}),
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					id: "attendanceSubmitButton",
 					className: "primary-btn",
 					type: "submit",
 					disabled: busy,
+					hidden: ended,
 					children: "Attend"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "attendanceCheckoutButton",
+					className: "secondary-btn",
+					type: "submit",
+					value: "checkout",
+					formNoValidate: true,
+					disabled: busy,
+					children: "Check out"
 				})
 			]
 		}),
@@ -4858,18 +4878,33 @@ var whenReady = (start) => {
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
 	else start();
 };
+// client/lib/checkout-label.js
+function stayText(record) {
+	if (record?.checkoutStatus === "checked_out") return record.timeStayed || "Checked out";
+	if (record?.checkoutStatus === "not_checked_out") return "Not checked out";
+	if (record?.checkoutStatus === "open") return "Check-out open";
+	return "";
+}
+function checkoutTime(record) {
+	return record?.checkedOutAt ? new Date(record.checkedOutAt).toLocaleTimeString([], {
+		hour: "numeric",
+		minute: "2-digit"
+	}) : "";
+}
+function checkoutLine(record) {
+	if (record?.checkoutStatus === "checked_out") return `Checked out ${checkoutTime(record)}${record.timeStayed ? ` · stayed ${record.timeStayed}` : ""}`;
+	return stayText(record);
+}
 // client/components/committee-attendance.jsx
 var LABELS = {
 	pending_pr: "Waiting for PR",
 	pending_sso: "Waiting for SSO",
-	pending_dean: "Waiting for Dean",
-	approved: "Dean approved",
+	approved: "SSO approved",
 	rejected: "Rejected"
 };
 var STAGES$1 = {
 	pr: "pending_pr",
-	sso: "pending_sso",
-	dean: "pending_dean"
+	sso: "pending_sso"
 };
 var FRESH_MS$3 = 25e3;
 var plural$3 = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
@@ -4966,7 +5001,7 @@ function openSheet$1(group) {
 			return node;
 		};
 		const membership = record.membershipStatus === "member" ? `Member · ${(record.memberClubNames || []).join(", ") || "club membership"}` : record.membershipStatus === "non_member" ? "Non-member" : "Club member";
-		person.append(line("strong", record.name || "Student"), line("small", record.email || "No email"), ...group.attendanceAudience === "all_students" ? [line("small", membership)] : [], line("small", `Checked in ${formatDateTime(record.attendedAt)}`));
+		person.append(line("strong", record.name || "Student"), line("small", record.email || "No email"), ...group.attendanceAudience === "all_students" ? [line("small", membership)] : [], line("small", `Checked in ${formatDateTime(record.attendedAt)}`), ...checkoutLine(record) ? [line("small", checkoutLine(record))] : []);
 		people.append(person);
 	});
 	window.MiuUI.openListDialog("Attendance sheet", group.eventTitle, people);
@@ -5145,14 +5180,10 @@ function CommitteeAttendance() {
 					...note ? { note } : {}
 				})
 			});
-			if (result?.action !== action || !Number.isSafeInteger(result.recordsUpdated) || result.recordsUpdated < 1 || action === "approve" && ![
-				"sso",
-				"dean",
-				"complete"
-			].includes(result.nextStage)) throw new Error("Could not confirm the attendance review was saved.");
+			if (result?.action !== action || !Number.isSafeInteger(result.recordsUpdated) || result.recordsUpdated < 1 || action === "approve" && !["sso", "complete"].includes(result.nextStage)) throw new Error("Could not confirm the attendance review was saved.");
 			await loadRecords(false, true);
 			const updated = plural$3(result.recordsUpdated, "check-in");
-			say(action === "approve" ? `Approved ${updated}; forwarded to ${result.nextStage.toUpperCase()}.` : action === "reject" ? `Rejected ${updated}.` : `Note saved for ${updated}.`);
+			say(action === "approve" ? result.nextStage === "complete" ? `Approved ${updated}. Final approval saved.` : `Approved ${updated}; forwarded to ${result.nextStage.toUpperCase()}.` : action === "reject" ? `Rejected ${updated}.` : `Note saved for ${updated}.`);
 		} catch (error) {
 			setBusy(false);
 			say(error.message, true);
@@ -5253,7 +5284,24 @@ async function request$4(url, options = {}) {
 	if (!response.ok) throw new Error(data.message || "Could not load attendance reviews.");
 	return data;
 }
-function people(records) {
+var EDIT_STAGES = [
+	"pending_pr",
+	"pending_sso",
+	"pending_dean"
+];
+var DEAN_VIEW = "pending_dean";
+var STATUS$1 = {
+	pending_supervisor: "Waiting for Faculty Advisor",
+	pending_pr: "Waiting for PR",
+	pending_sso: "Waiting for SSO",
+	approved: "SSO approved",
+	rejected: "Rejected"
+};
+var reviewUrl = (review, path) => {
+	const part = (value) => encodeURIComponent(String(value));
+	return `/api/committee/attendance-reviews/${part(review.clubId)}/${part(review.itemType)}/${part(review.eventRequestId)}/${path}?audience=${part(review.attendanceAudience || "members")}`;
+};
+function people(records, onRemove) {
 	const list = document.createElement("div");
 	list.className = "attendance-review-people";
 	if (!records.length) list.textContent = "No attendees recorded.";
@@ -5266,14 +5314,25 @@ function people(records) {
 			return node;
 		};
 		const membership = person.membershipStatus === "member" ? `Member · ${(person.memberClubNames || []).join(", ") || "club membership"}` : "Non-member";
-		row.append(line("strong", person.name || "Student"), line("small", person.email || "No email"), line("small", window.MiuUI.attendanceEventRoleLabel(person)), ...person.membershipStatus ? [line("small", membership)] : [], line("small", person.note ? `Note: ${person.note}` : "No note"), line("small", `Checked in: ${longDate$1(person.attendedAt)}`));
+		row.append(line("strong", person.name || "Student"), line("small", person.email || "No email"), line("small", window.MiuUI.attendanceEventRoleLabel(person)), ...person.membershipStatus ? [line("small", membership)] : [], line("small", person.note ? `Note: ${person.note}` : "No note"), line("small", `Checked in: ${longDate$1(person.attendedAt)}`), ...checkoutLine(person) ? [line("small", checkoutLine(person))] : []);
+		if (onRemove) {
+			const remove = document.createElement("button");
+			remove.type = "button";
+			remove.className = "attendance-review-reject";
+			remove.textContent = "Remove";
+			remove.setAttribute("aria-label", `Remove ${person.name || person.email} from this list`);
+			remove.addEventListener("click", () => onRemove(person, row, remove));
+			row.append(remove);
+		}
 		list.append(row);
 	});
 	return list;
 }
-function ReviewCard({ review, stage, decide }) {
+function ReviewCard({ review, stage, decide, edit }) {
 	const [busy, setBusy] = (0, import_react.useState)(false);
 	const noteRef = (0, import_react.useRef)(null);
+	const emailRef = (0, import_react.useRef)(null);
+	const editable = EDIT_STAGES.includes(stage);
 	const title = review.eventTitle || "Untitled activity";
 	const act = (action) => decide(review, action, noteRef.current, setBusy);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
@@ -5303,6 +5362,10 @@ function ReviewCard({ review, stage, decide }) {
 						stage === "pending_pr" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "attendance-review-processing",
 							children: "Processing · PR review"
+						}),
+						stage === DEAN_VIEW && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "attendance-review-processing",
+							children: STATUS$1[review.status] || "Waiting for PR"
 						})
 					]
 				})]
@@ -5315,10 +5378,10 @@ function ReviewCard({ review, stage, decide }) {
 				type: "button",
 				className: "attendance-review-sheet",
 				"aria-haspopup": "dialog",
-				onClick: () => window.MiuUI.openListDialog("Attendance sheet", title, people(review.records)),
+				onClick: () => window.MiuUI.openListDialog("Attendance sheet", title, people(review.records, editable ? (person, row, button) => edit.remove(review, person, row, button) : null)),
 				children: `View attendance sheet · ${attendees(review.records.length)}`
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			stage !== DEAN_VIEW && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "attendance-review-card-actions",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
@@ -5334,7 +5397,7 @@ function ReviewCard({ review, stage, decide }) {
 						className: "attendance-review-approve",
 						disabled: busy,
 						onClick: () => act("approve"),
-						children: "Approve all and forward"
+						children: stage === "pending_sso" ? "Approve all (final)" : "Approve all and forward"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
@@ -5351,6 +5414,27 @@ function ReviewCard({ review, stage, decide }) {
 						children: "Save note"
 					})
 				]
+			}),
+			editable && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				className: "attendance-review-card-actions attendance-review-add",
+				onSubmit: (event) => {
+					event.preventDefault();
+					edit.add(review, emailRef.current, setBusy);
+				},
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					ref: emailRef,
+					className: "attendance-review-note-field",
+					type: "email",
+					required: true,
+					maxLength: 254,
+					placeholder: "Student MIU email to add to this list",
+					"aria-label": `Student email to add to ${title}`
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "submit",
+					className: "attendance-review-note",
+					disabled: busy,
+					children: "Add person"
+				})]
 			})
 		]
 	});
@@ -5414,11 +5498,7 @@ function AttendanceApprovals() {
 					...note ? { note } : {}
 				})
 			});
-			if (data?.action !== action || !Number.isSafeInteger(data.recordsUpdated) || data.recordsUpdated < 1 || action === "approve" && ![
-				"sso",
-				"dean",
-				"complete"
-			].includes(data.nextStage)) throw new Error("Could not confirm the attendance review was saved.");
+			if (data?.action !== action || !Number.isSafeInteger(data.recordsUpdated) || data.recordsUpdated < 1 || action === "approve" && !["sso", "complete"].includes(data.nextStage)) throw new Error("Could not confirm the attendance review was saved.");
 			s.cached = null;
 			s.loadedAt = 0;
 			const confirmation = action === "note" ? `Note saved for all ${data.recordsUpdated} attendance record(s).` : action === "reject" ? `Rejected ${data.recordsUpdated} attendance record(s) for this activity.` : data.nextStage === "complete" ? `Final approval saved for ${data.recordsUpdated} attendance record(s).` : `Approved all ${data.recordsUpdated} attendance record(s). Sent to ${data.nextStage.toUpperCase()} for review.`;
@@ -5430,6 +5510,53 @@ function AttendanceApprovals() {
 			say(error.message, true);
 		}
 	}
+	const edit = {
+		async add(review, field, setBusy) {
+			const email = field.value.trim().toLowerCase();
+			if (!email) {
+				field.focus();
+				return;
+			}
+			setBusy(true);
+			say("Adding the student to the list…", false);
+			try {
+				const data = await request$4(reviewUrl(review, "people"), {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ email })
+				});
+				field.value = "";
+				s.cached = null;
+				s.loadedAt = 0;
+				await loadReviews();
+				say(data.message || "Added.", false);
+			} catch (error) {
+				say(error.message, true);
+			} finally {
+				setBusy(false);
+			}
+		},
+		async remove(review, person, row, button) {
+			if (!window.confirm(`Remove ${person.name || person.email} from this attendance list? This cannot be undone.`)) return;
+			button.disabled = true;
+			say("Removing the student from the list…", false);
+			try {
+				const data = await request$4(reviewUrl(review, "people/remove"), {
+					method: "POST",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify({ email: person.email })
+				});
+				row.remove();
+				s.cached = null;
+				s.loadedAt = 0;
+				await loadReviews();
+				say(data.message || "Removed.", false);
+			} catch (error) {
+				button.disabled = false;
+				say(error.message, true);
+			}
+		}
+	};
 	async function refreshBadge() {
 		if (!s.authorized) {
 			window.dashboardSync?.report("attendanceApprovals", "error", "sign in required");
@@ -5510,10 +5637,11 @@ function AttendanceApprovals() {
 	return (0, import_react_dom.createPortal)(shown.reviews.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Fragment, { children: shown.reviews.map((review, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReviewCard, {
 		review,
 		stage: shown.stage,
-		decide
+		decide,
+		edit
 	}, index)) }, shown.key) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 		className: "attendance-review-message",
-		children: "There are no attendance activities waiting for your approval."
+		children: shown.stage === DEAN_VIEW ? "There are no attendance lists waiting for approval." : "There are no attendance activities waiting for your approval."
 	}), list);
 }
 // client/components/committee-review.jsx
@@ -7516,7 +7644,7 @@ var optionsFor = (interaction, options) => (interaction === "poll" ? options : R
 	value: interaction === "poll" ? index : index + 1,
 	label: option
 }));
-var privacyNote = (kind) => kind === "club" ? "Only admin, PR, and dean can view ratings." : "Only admin and PR can view responses.";
+var privacyNote = (kind) => kind === "club" ? "Visible to Admin, PR & Dean only" : "Visible to Admin & PR only";
 async function submitFeedbackForm(form) {
 	const response = await fetch(`/api/feedback/${form.dataset.feedbackKind}/${form.dataset.feedbackId}`, {
 		method: "PUT",
@@ -7579,11 +7707,7 @@ function StudentFeedbackForm({ kind, item }) {
 				maxLength: 1e3,
 				rows: 3
 			})] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-				"Sign in as a student to respond. ",
-				privacyNote(kind),
-				" You can submit again to update your response."
-			] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [privacyNote(kind), " · You can update anytime."] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 				className: "primary-btn",
 				type: "submit",
@@ -8012,7 +8136,7 @@ function Body$42() {
 							"data-dashboard-panel": "attendanceReviewDialog",
 							type: "button",
 							children: [
-								"Attendance approvals",
+								"Attendance lists",
 								" ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "sidebar-unread-badge",
@@ -8140,7 +8264,7 @@ function Body$42() {
 									children: "DEAN DASHBOARD"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Overview" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Final request decisions and attendance reviews." }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Final request decisions and attendance lists." }),
 								" ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 									className: "committee-overview-stats overview-grid-4",
@@ -8189,12 +8313,12 @@ function Body$42() {
 											type: "button",
 											id: "overviewReviewsBtn",
 											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Attendance reviews" }),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Attendance lists" }),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 													"data-overview-count": "attendanceApprovals",
 													children: "—"
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Review SSO approvals" })
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Lists before SSO approval" })
 											]
 										})
 									]
@@ -8592,9 +8716,9 @@ function Body$42() {
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 							id: "attendanceReviewTitle",
-							children: "Pending attendance reviews"
+							children: "Attendance lists"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Review SSO-approved attendance records for final approval." })
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Attendance lists not yet approved by SSO. Add or remove people when needed. Approval is PR then SSO, and SSO approval is final." })
 					] }) }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						"data-attendance-review-message": "",
@@ -12981,7 +13105,7 @@ function Body$37() {
 							id: "attendanceReviewTitle",
 							children: "Pending SSO review"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "PR-approved check-in lists are grouped by event. Approve the full list to send it to the Dean." })
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "PR-approved check-in lists are grouped by event. Add or remove people if needed, then approve the full list: SSO approval is final." })
 					] }) }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						"data-attendance-review-message": "",
@@ -15498,8 +15622,7 @@ var approvalLabel = (status) => ({
 	pending_supervisor: "Waiting for Faculty Advisor",
 	pending_pr: "Waiting for PR",
 	pending_sso: "Waiting for SSO",
-	pending_dean: "SSO approved · Waiting for Dean",
-	approved: "Dean approved · Internal",
+	approved: "SSO approved · Internal",
 	rejected: "Rejected"
 })[status] || "Waiting for PR";
 var activityKey = (activity) => `${activity.clubId}:${activity.itemType || "event"}:${activity.eventRequestId}`;
@@ -15585,6 +15708,8 @@ function RecordsTable({ records }) {
 			"Club",
 			"Check-in date",
 			"Check-in time",
+			"Check-out time",
+			"Time stayed",
 			"Approval status",
 			"Note"
 		].map((label) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
@@ -15603,7 +15728,9 @@ function RecordsTable({ records }) {
 				window.formatSiteTime(record.eventTime),
 				record.clubName,
 				formatDate$2(record.attendedAt),
-				formatTime$1(record.attendedAt)
+				formatTime$1(record.attendedAt),
+				record.checkedOutAt ? formatTime$1(record.checkedOutAt) : "",
+				stayText(record)
 			];
 			return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [
 				values.map((value, cell) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: value || "—" }, cell)),
@@ -15701,6 +15828,8 @@ function AttendanceManager() {
 		if (selfEvent) {
 			selfEvent.disabled = own.length === 0;
 			el$2("attendanceSelfCheckinBtn").disabled = own.length === 0;
+			const checkout = el$2("attendanceSelfCheckoutBtn");
+			if (checkout) checkout.disabled = own.length === 0;
 		}
 		el$2("attendanceEventSelect").disabled = open.length === 0;
 		el$2("createAttendanceQrBtn").disabled = open.length === 0;
@@ -15865,10 +15994,11 @@ function AttendanceManager() {
 				return;
 			}
 			const name = el$2("attendanceSelfCheckinName").value.trim();
-			if (!name || !option?.dataset.clubId || String(option.dataset.clubId) !== String(dialog().dataset.clubId)) return;
-			const button = el$2("attendanceSelfCheckinBtn"), message = el$2("attendanceSelfCheckinFeedback");
+			const checkout = event.submitter?.value === "checkout";
+			if (!name && !checkout || !option?.dataset.clubId || String(option.dataset.clubId) !== String(dialog().dataset.clubId)) return;
+			const button = event.submitter || el$2("attendanceSelfCheckinBtn"), message = el$2("attendanceSelfCheckinFeedback");
 			button.disabled = true;
-			say$1(message, "Recording your attendance…");
+			say$1(message, checkout ? "Recording your check-out…" : "Recording your attendance…");
 			try {
 				const result = await apiJson$1("/api/attendance/admin-self-checkin", {
 					method: "POST",
@@ -15879,12 +16009,13 @@ function AttendanceManager() {
 						major: el$2("attendanceSelfCheckinMajor").value.trim(),
 						clubId: Number(option.dataset.clubId),
 						itemType: option.dataset.itemType,
-						eventRequestId: Number(option.dataset.eventRequestId)
+						eventRequestId: Number(option.dataset.eventRequestId),
+						...checkout ? { action: "checkout" } : {}
 					})
 				});
-				if (result.savedToDatabase !== true) throw new Error("The database did not confirm your attendance.");
+				if (result.savedToDatabase !== true) throw new Error(checkout ? "The database did not confirm your check-out." : "The database did not confirm your attendance.");
 				message.textContent = result.message || "Your attendance was recorded.";
-				selfForm.reset();
+				if (!checkout) selfForm.reset();
 				await loadRecords();
 			} catch (error) {
 				say$1(message, error.message, true);
@@ -17297,6 +17428,26 @@ function MyForms() {
 	(0, import_react.useLayoutEffect)(() => {
 		if (feedback) message?.classList.toggle("is-error", feedback.error);
 	}, [feedback, message]);
+	(0, import_react.useEffect)(() => {
+		if (!state) return void 0;
+		const sync = () => {
+			if (document.visibilityState !== "visible") return;
+			if (document.getElementById("myFormsView")?.classList.contains("hidden")) return;
+			loadMyForms$1(state);
+		};
+		const timer = window.setInterval(sync, 15e3);
+		window.addEventListener("focus", sync);
+		window.addEventListener("online", sync);
+		window.addEventListener("dashboard:refresh", sync);
+		document.addEventListener("visibilitychange", sync);
+		return () => {
+			window.clearInterval(timer);
+			window.removeEventListener("focus", sync);
+			window.removeEventListener("online", sync);
+			window.removeEventListener("dashboard:refresh", sync);
+			document.removeEventListener("visibilitychange", sync);
+		};
+	}, [state]);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		forms && countIds$1.map((id) => countPortal$3(id, forms.length)),
 		forms && list && (0, import_react_dom.createPortal)(forms.length ? forms.map((record) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MyFormCard, {
@@ -18231,6 +18382,8 @@ function Card({ item, withQr, today }) {
 	const when = [item.date, item.time ? window.formatSiteTime?.(item.time) || item.time : ""].filter(Boolean).join(" · ") || "Date not set";
 	const attended = item.attendance?.attendedAt;
 	const verified = item.attendance?.verified;
+	const checkedOut = item.attendance?.checkedOutAt;
+	const missed = item.attendance?.checkoutStatus === "not_checked_out";
 	const qr = new URLSearchParams({
 		source: item.source,
 		clubId: String(item.clubId),
@@ -18244,18 +18397,25 @@ function Card({ item, withQr, today }) {
 				className: "student-club-copy",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: String(item.title || "Event") }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: [item.logoLabel, when].filter(Boolean).join(" · ") })]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 				className: "student-attendance-status" + (verified ? " is-verified" : ""),
-				children: verified ? "Verified check-in" + (attended ? " · " + new Date(attended).toLocaleDateString("en-GB", {
-					day: "numeric",
-					month: "short",
-					year: "numeric"
-				}) : "") : "Not checked in"
+				children: [
+					verified ? "Verified check-in" + (attended ? " · " + new Date(attended).toLocaleDateString("en-GB", {
+						day: "numeric",
+						month: "short",
+						year: "numeric"
+					}) : "") : "Not checked in",
+					checkedOut ? " · Checked out " + new Date(checkedOut).toLocaleTimeString("en-GB", {
+						hour: "numeric",
+						minute: "2-digit"
+					}) + (item.attendance.timeStayed ? " · stayed " + item.attendance.timeStayed : "") : "",
+					missed ? " · Not checked out" : ""
+				]
 			}),
-			withQr && !verified && (!item.date || item.date >= today) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+			withQr && !checkedOut && !missed && (!item.date || item.date >= today) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 				className: "secondary-btn",
 				href: "/pages/attendance-qr.html?" + qr.toString(),
-				children: "Show my QR"
+				children: verified ? "Show my QR to check out" : "Show my QR"
 			}) : null
 		]
 	});
@@ -19727,6 +19887,11 @@ var say = (text, error = false) => {
 	feedback.textContent = text;
 	feedback.classList.toggle("is-error", error);
 };
+var toMinutes = (hhmm) => {
+	const [h, m] = String(hhmm || "").split(":").map(Number);
+	return Number.isInteger(h) && Number.isInteger(m) ? h * 60 + m : NaN;
+};
+var fromMinutes = (total) => `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
 async function request$1(method, body) {
 	const response = await fetch("/api/club/interview-slots", {
 		method,
@@ -19793,19 +19958,25 @@ function InterviewSlots() {
 		slots: [],
 		loaded: false,
 		busy: false,
-		draws: 0
+		draws: 0,
+		sig: ""
 	}).current;
 	const show = () => setView({
 		slots: s.slots,
 		draw: ++s.draws
 	});
-	async function load() {
+	async function load(quiet = false) {
+		if (s.busy) return;
 		try {
-			s.slots = (await request$1("GET")).slots || [];
+			const next = (await request$1("GET")).slots || [];
+			const sig = JSON.stringify(next);
 			s.loaded = true;
+			if (quiet && sig === s.sig) return;
+			s.slots = next;
+			s.sig = sig;
 			show();
 		} catch (error) {
-			say(error.message, true);
+			if (!quiet) say(error.message, true);
 		}
 	}
 	async function save(next, done) {
@@ -19816,6 +19987,7 @@ function InterviewSlots() {
 			const result = await request$1("PUT", { slots: next });
 			if (result?.saved !== true || !Array.isArray(result.slots)) throw new Error("Could not confirm the interview times were saved.");
 			s.slots = result.slots;
+			s.sig = JSON.stringify(result.slots);
 			show();
 			say(done);
 			return true;
@@ -19831,7 +20003,7 @@ function InterviewSlots() {
 		const panel = el("presidentInterviewSlots");
 		if (!panel) return void 0;
 		const form = el("interviewSlotForm");
-		const onSubmit = (event) => {
+		const onSubmit = async (event) => {
 			event.preventDefault();
 			const data = new FormData(form);
 			const slot = {
@@ -19841,23 +20013,53 @@ function InterviewSlots() {
 				capacity: Number(data.get("capacity")),
 				location: String(data.get("location") || "").trim()
 			};
+			const interval = Number(data.get("interval") || 0);
 			if (slot.end <= slot.start) {
 				say("The end time must be after the start time.", true);
 				return;
 			}
-			save([...s.slots.map(plain), slot], "Interview time added. Applicants can book it now.").then((saved) => {
-				if (saved) {
-					form.elements.start.value = form.elements.end.value;
-					form.elements.end.value = "";
+			let toAdd = [slot];
+			if (interval > 0) {
+				const startMin = toMinutes(slot.start), endMin = toMinutes(slot.end);
+				if (endMin - startMin < interval) {
+					say(`The time range must be at least ${interval} minutes.`, true);
+					return;
 				}
-			});
+				const existing = new Set(s.slots.map((item) => `${item.date}|${item.start}|${item.end}`));
+				toAdd = [];
+				for (let t = startMin; t + interval <= endMin; t += interval) {
+					const nextSlot = {
+						...slot,
+						start: fromMinutes(t),
+						end: fromMinutes(t + interval)
+					};
+					if (!existing.has(`${nextSlot.date}|${nextSlot.start}|${nextSlot.end}`)) toAdd.push(nextSlot);
+				}
+				if (!toAdd.length) {
+					say("All interview times in this range are already added.", true);
+					return;
+				}
+			}
+			const message = toAdd.length === 1 ? "Interview time added. Applicants can book it now." : `${toAdd.length} interview times added (${interval} min each). Applicants can book them now.`;
+			if (await save([...s.slots.map(plain), ...toAdd], message)) {
+				form.elements.start.value = form.elements.end.value;
+				form.elements.end.value = "";
+				if (s.slots.length && s.slots.every((item) => item.past)) say(`${message} Note: these times have already passed today, so applicants only see upcoming (future) times.`);
+			}
 		};
 		const section = panel.closest("section");
+		const isVisible = () => Boolean(section && !section.classList.contains("hidden") && !document.getElementById("headView")?.classList.contains("hidden"));
 		const maybeLoad = () => {
 			if (!s.loaded && section && !section.classList.contains("hidden")) load();
 		};
+		const quietRefresh = () => {
+			if (!s.loaded || s.busy || document.visibilityState !== "visible" || !isVisible()) return;
+			if (el("interviewSlotList")?.contains(document.activeElement)) return;
+			load(true);
+		};
 		const observer = new MutationObserver(maybeLoad);
 		let live = true;
+		let pollTimer = 0;
 		whenReady(() => {
 			if (!live) return;
 			form.addEventListener("submit", onSubmit);
@@ -19866,9 +20068,19 @@ function InterviewSlots() {
 				attributeFilter: ["class"]
 			});
 			maybeLoad();
+			pollTimer = window.setInterval(quietRefresh, 12e3);
+			window.addEventListener("focus", quietRefresh);
+			window.addEventListener("online", quietRefresh);
+			window.addEventListener("dashboard:refresh", quietRefresh);
+			document.addEventListener("visibilitychange", quietRefresh);
 		});
 		return () => {
 			live = false;
+			window.clearInterval(pollTimer);
+			window.removeEventListener("focus", quietRefresh);
+			window.removeEventListener("online", quietRefresh);
+			window.removeEventListener("dashboard:refresh", quietRefresh);
+			document.removeEventListener("visibilitychange", quietRefresh);
 			form.removeEventListener("submit", onSubmit);
 			observer.disconnect();
 		};
@@ -19979,6 +20191,26 @@ function UsherCard({ task, reload }) {
 			body: JSON.stringify(details)
 		})).savedToDatabase !== true) throw new Error("Your attendance was not confirmed in the database.");
 	});
+	const checkOut = () => run(async () => {
+		setMessage({
+			text: "Recording your check-out from this account and device…",
+			error: false,
+			role: "status"
+		});
+		const details = Object.fromEntries([
+			"name",
+			"universityId",
+			"major"
+		].map((key) => [key, task.profile?.[key] || ""]));
+		if ((await apiJson("/api/miu-attendance-task/check-in", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({
+				...details,
+				action: "checkout"
+			})
+		})).savedToDatabase !== true) throw new Error("Your check-out was not confirmed in the database.");
+	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
 		className: "member-assignment-card",
 		children: [
@@ -19996,7 +20228,7 @@ function UsherCard({ task, reload }) {
 			] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 				className: `member-assignment-status${task.accepted ? "" : " is-new"}`,
-				children: task.attendanceAsUsher ? "Attendance recorded" : task.accepted ? "Accepted" : "New request"
+				children: task.checkedOut ? "Checked out" : task.attendanceAsUsher ? "Attendance recorded" : task.accepted ? "Accepted" : "New request"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "member-assignment-actions",
@@ -20010,28 +20242,38 @@ function UsherCard({ task, reload }) {
 						body: "{}"
 					})),
 					children: "Accept request"
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [!task.attendanceAsUsher && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [missing.map(([key, label, max]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-					name: key,
-					placeholder: label,
-					maxLength: max,
-					required: true,
-					"aria-label": label,
-					ref: (node) => {
-						fields.current[key] = node;
-					}
-				}, key)), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					className: "primary-btn",
-					disabled: busy,
-					onClick: checkIn,
-					children: "Take my attendance"
-				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					className: task.attendanceAsUsher ? "primary-btn" : "secondary-btn",
-					disabled: busy,
-					onClick: toScanner,
-					children: "Open attendance scanner"
-				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+					!task.attendanceAsUsher && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [missing.map(([key, label, max]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						name: key,
+						placeholder: label,
+						maxLength: max,
+						required: true,
+						"aria-label": label,
+						ref: (node) => {
+							fields.current[key] = node;
+						}
+					}, key)), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "primary-btn",
+						disabled: busy,
+						onClick: checkIn,
+						children: "Take my attendance"
+					})] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: task.attendanceAsUsher ? "primary-btn" : "secondary-btn",
+						disabled: busy,
+						onClick: toScanner,
+						children: "Open attendance scanner"
+					}),
+					task.attendanceAsUsher && !task.checkedOut && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "secondary-btn",
+						disabled: busy,
+						onClick: checkOut,
+						children: "Check out"
+					})
+				] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					className: "member-assignment-meta" + (message.error ? " is-error" : ""),
 					role: "status",
 					children: message.text
@@ -20057,14 +20299,18 @@ function AssignmentCard({ assignment, qrApi, reload }) {
 			window.alert(error.message);
 		}
 	}
-	async function checkIn() {
+	async function checkIn(checkout = false) {
 		setBusy(true);
 		setMessage({
-			text: "Recording your attendance from this account and device…",
+			text: checkout ? "Recording your check-out from this account and device…" : "Recording your attendance from this account and device…",
 			error: false
 		});
 		try {
-			if ((await apiJson(`/api/member/attendance-assignments/${encodeURIComponent(assignment.id)}/check-in`, { method: "POST" })).savedToDatabase !== true) throw new Error("Your attendance was not confirmed in the database.");
+			if ((await apiJson(`/api/member/attendance-assignments/${encodeURIComponent(assignment.id)}/check-in`, checkout ? {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ action: "checkout" })
+			} : { method: "POST" })).savedToDatabase !== true) throw new Error(checkout ? "Your check-out was not confirmed in the database." : "Your attendance was not confirmed in the database.");
 			await reload(true);
 		} catch (error) {
 			setMessage({
@@ -20093,7 +20339,7 @@ function AssignmentCard({ assignment, qrApi, reload }) {
 			] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 				className: `member-assignment-status${assignment.status === "assigned" ? " is-new" : ""}`,
-				children: assignment.attendanceRecorded ? "Attendance recorded" : isPast ? "Event date passed" : assignment.status === "accepted" ? "Accepted" : "New request"
+				children: assignment.checkedOut ? "Checked out" : assignment.attendanceRecorded ? "Attendance recorded" : isPast ? "Event date passed" : assignment.status === "accepted" ? "Accepted" : "New request"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "member-assignment-actions",
@@ -20102,25 +20348,35 @@ function AssignmentCard({ assignment, qrApi, reload }) {
 					className: "primary-btn",
 					onClick: accept,
 					children: "Accept request"
-				}) : !isPast && isToday ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [takeMine && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					className: "primary-btn",
-					disabled: busy,
-					onClick: checkIn,
-					children: "Take my attendance"
-				}), assignment.itemType === "event" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					className: assignment.attendanceRecorded ? "primary-btn" : "secondary-btn",
-					disabled: busy,
-					onClick: toScanner,
-					children: "Open attendance scanner"
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					className: "secondary-btn",
-					disabled: busy,
-					onClick: () => qrApi.open(assignment, qr.current),
-					children: "Open attendance QR"
-				})] }) : !isPast ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				}) : !isPast && isToday ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+					takeMine && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "primary-btn",
+						disabled: busy,
+						onClick: () => checkIn(),
+						children: "Take my attendance"
+					}),
+					!takeMine && !assignment.checkedOut && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "secondary-btn",
+						disabled: busy,
+						onClick: () => checkIn(true),
+						children: "Check out"
+					}),
+					assignment.itemType === "event" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: assignment.attendanceRecorded ? "primary-btn" : "secondary-btn",
+						disabled: busy,
+						onClick: toScanner,
+						children: "Open attendance scanner"
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "secondary-btn",
+						disabled: busy,
+						onClick: () => qrApi.open(assignment, qr.current),
+						children: "Open attendance QR"
+					})
+				] }) : !isPast ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					className: "member-assignment-meta",
 					children: "The QR button becomes available on the event date."
 				}) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Message$1, { message })]
@@ -22657,6 +22913,11 @@ function Body$33() {
 														})
 													}),
 													" ",
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+														id: "applicationSlotPicker",
+														className: "slot-picker"
+													}),
+													" ",
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
 														id: "applicationSlotHint",
 														className: "application-slot-hint",
@@ -23529,6 +23790,48 @@ function Body$33() {
 																					defaultValue: "5",
 																					required: true
 																				})] }),
+																				" ",
+																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+																					className: "interview-slot-interval",
+																					children: ["Slot length", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+																						name: "interval",
+																						defaultValue: "0",
+																						children: [
+																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+																								value: "0",
+																								children: "One slot (whole range)"
+																							}),
+																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+																								value: "5",
+																								children: "Every 5 min"
+																							}),
+																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+																								value: "10",
+																								children: "Every 10 min"
+																							}),
+																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+																								value: "15",
+																								children: "Every 15 min"
+																							}),
+																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+																								value: "20",
+																								children: "Every 20 min"
+																							}),
+																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+																								value: "30",
+																								children: "Every 30 min"
+																							}),
+																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+																								value: "45",
+																								children: "Every 45 min"
+																							}),
+																							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+																								value: "60",
+																								children: "Every 60 min"
+																							})
+																						]
+																					})]
+																				}),
 																				" ",
 																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 																					className: "interview-slot-place",
@@ -25452,6 +25755,15 @@ function Body$33() {
 										children: "Record my attendance"
 									}),
 									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										id: "attendanceSelfCheckoutBtn",
+										className: "secondary-btn",
+										type: "submit",
+										value: "checkout",
+										formNoValidate: true,
+										children: "Check out"
+									}),
+									" ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 										id: "attendanceSelfCheckinFeedback",
 										className: "admin-feedback",
@@ -26567,8 +26879,13 @@ function App$27() {
 				});
 			}
 		})();
+		const recheck = (event) => {
+			if (event.persisted) window.location.reload();
+		};
+		window.addEventListener("pageshow", recheck);
 		return () => {
 			active = false;
+			window.removeEventListener("pageshow", recheck);
 		};
 	}, []);
 	async function submit(event) {
@@ -26906,6 +27223,10 @@ function App$26() {
 					ux: "redirect",
 					returnTo: returnTarget()
 				})}` : "/api/student-auth/google-config", { cache: "no-store" }), fetch("/api/student-auth/session?optional=1", { cache: "no-store" })]);
+				if (active && sessionResponse.status === 200 && !returnTarget().startsWith("/club-") && returnTarget() !== window.location.pathname + window.location.search) {
+					window.location.replace(returnTarget());
+					return;
+				}
 				const config = await configResponse.json();
 				if (!active) return;
 				if (!configResponse.ok || !config.enabled || !config.clientId || !config.nonce) {
@@ -26982,8 +27303,13 @@ function App$26() {
 				if (active) setFallback(true);
 			}
 		})();
+		const recheck = (event) => {
+			if (event.persisted) window.location.reload();
+		};
+		window.addEventListener("pageshow", recheck);
 		return () => {
 			active = false;
+			window.removeEventListener("pageshow", recheck);
 		};
 	}, []);
 	async function submit(event) {
@@ -28140,8 +28466,8 @@ function StudentQr() {
 			if (ticket !== live.current.generation) return;
 			const serverOffset = data.serverNow - Date.now();
 			setStatus(data.message);
-			if (data.attended || data.state === "closed") {
-				setClock(data.attendedAt ? "Recorded: " + new Date(data.attendedAt).toLocaleString() : "");
+			if (!data.available && (data.attended || data.state === "closed")) {
+				setClock(data.checkedOutAt ? "Checked out: " + new Date(data.checkedOutAt).toLocaleString() : data.attendedAt ? "Recorded: " + new Date(data.attendedAt).toLocaleString() : "");
 				return;
 			}
 			if (data.available) {
@@ -28306,6 +28632,24 @@ var VERDICT = {
 		"!",
 		"ACCOUNT SWITCHED ON THIS PHONE",
 		"Check the student’s university ID card before approving."
+	],
+	checked_out: [
+		"green",
+		"✓",
+		"CHECKED OUT",
+		"Check-out saved. Time at the event is below."
+	],
+	already_checked_out: [
+		"orange",
+		"↺",
+		"ALREADY CHECKED OUT",
+		"Checked out earlier, so nothing was changed."
+	],
+	not_checked_in: [
+		"red",
+		"✕",
+		"NOT CHECKED IN",
+		"There is no check-in to close. Switch to Check in first."
 	]
 };
 var verdictFor = (value) => VERDICT[value.result] || (value.color === "green" ? VERDICT.recorded : [
@@ -28328,6 +28672,8 @@ function ScanResult({ value }) {
 		["Clubs", value.membership],
 		["Registration", value.registrationStatus],
 		[value.result === "duplicate" ? "First check-in" : "Check-in time", when$2(value.attendedAt)],
+		["Check-out time", when$2(value.checkedOutAt)],
+		["Time at event", value.stayed],
 		["Event", [value.eventTitle, value.eventType].filter(Boolean).join(" · ")]
 	].filter(([, item]) => item);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
@@ -28375,7 +28721,10 @@ function signal(color) {
 		tone.stop(audio.currentTime + (color === "green" ? .15 : .4));
 	} catch {}
 }
+var scanOpen = (w) => w?.state === "open" || w?.checkoutState === "open";
+var scanClosesAt = (w) => Math.max(w?.state === "open" ? w.endsAt || 0 : 0, w?.checkoutState === "open" ? w.checkoutClosesAt || 0 : 0);
 function Scanner() {
+	const [mode, setMode] = (0, import_react.useState)("in");
 	const [details, setDetails] = (0, import_react.useState)("");
 	const [result, setResult] = (0, import_react.useState)(null);
 	const [resultVersion, setResultVersion] = (0, import_react.useState)(0);
@@ -28385,6 +28734,7 @@ function Scanner() {
 	const [settings, setSettings] = (0, import_react.useState)(null);
 	const [settingsFeedback, setSettingsFeedback] = (0, import_react.useState)("");
 	const [settingsBusy, setSettingsBusy] = (0, import_react.useState)(false);
+	const [settingsCollapsed, setSettingsCollapsed] = (0, import_react.useState)(false);
 	const [camera, setCamera] = (0, import_react.useState)({
 		open: false,
 		buttonDisabled: true,
@@ -28400,6 +28750,7 @@ function Scanner() {
 	});
 	const { live, setStatus } = events;
 	const s = (0, import_react.useRef)({
+		mode: "in",
 		stream: null,
 		frame: 0,
 		detector: null,
@@ -28426,7 +28777,7 @@ function Scanner() {
 		if (videoRef.current) videoRef.current.srcObject = null;
 		setCamera({
 			open: false,
-			buttonDisabled: s.window?.state !== "open",
+			buttonDisabled: !scanOpen(s.window),
 			closeHidden: true,
 			videoHidden: true
 		});
@@ -28457,17 +28808,21 @@ function Scanner() {
 			if (ticket !== live.current.generation) return;
 			s.window = value;
 			s.serverOffset = value.serverNow - Date.now();
-			setStatus(value.message || (value.state === "waiting" ? `Scanning opens ${new Date(value.opensAt).toLocaleString()}.` : value.state === "open" ? "Ready to scan." : "Attendance is closed for this event."));
+			setStatus(value.message || (value.state === "waiting" ? `Scanning opens ${new Date(value.opensAt).toLocaleString()}.` : value.state === "open" ? "Ready to scan." + (value.checkoutState === "unavailable" && value.checkoutMessage ? " " + value.checkoutMessage : "") : value.checkoutState === "open" ? `Check-in is closed. Check-out is open until ${new Date(value.checkoutClosesAt).toLocaleString([], { timeStyle: "short" })}.` : "Attendance is closed for this event."));
+			if (value.state !== "open" && value.checkoutState === "open" && s.mode === "in") {
+				s.mode = "out";
+				setMode("out");
+			}
 			setDetails(`${attendanceLabel({
 				title: value.title,
 				source: value.eventType === "miu" ? "miu" : "club",
 				logoLabel: value.clubName || value.logoLabel,
 				date: value.date,
 				time: value.time
-			})} · ${value.registrationCount} registered / ${value.registrationCapacity ?? "unlimited"} places · ${value.attendanceCount} attended`);
+			})} · ${value.registrationCount} registered / ${value.registrationCapacity ?? "unlimited"} places · ${value.attendanceCount} attended · ${value.checkedOutCount ?? 0} checked out`);
 			setCamera((current) => ({
 				...current,
-				buttonDisabled: value.state !== "open"
+				buttonDisabled: !scanOpen(value)
 			}));
 			setSettings(value.canManageCapacity ? {
 				key: Date.now(),
@@ -28509,16 +28864,16 @@ function Scanner() {
 		setStatus("Validating with the server…");
 		try {
 			const form = verifyRef.current;
-			const answer = await write(endpoint("/scan"), verified ? {
+			const answer = await write(endpoint(s.mode === "out" && !verified ? "/checkout" : "/scan"), verified ? {
 				verificationToken: s.verificationToken,
 				verifiedIdentity: form.elements.verified.checked,
 				verificationNote: form.elements.note.value
 			} : { token: value });
 			if (ticket !== live.current.generation) return false;
-			if (answer.result === "recorded" && answer.savedToDatabase !== true) throw new Error("Attendance was not confirmed by the database.");
+			if (["recorded", "checked_out"].includes(answer.result) && answer.savedToDatabase !== true) throw new Error("Attendance was not confirmed by the database.");
 			showResult(answer);
 			setStatus(answer.message);
-			if (answer.result === "recorded") loadOverview();
+			if (["recorded", "checked_out"].includes(answer.result)) loadOverview();
 			autoResume(answer);
 			return true;
 		} catch (error) {
@@ -28602,15 +28957,15 @@ function Scanner() {
 			const side = Math.max(120, Math.round(minSide * fraction));
 			const sx = Math.max(0, Math.round((width - side) / 2));
 			const sy = Math.max(0, Math.round((height - side) / 2));
-			return decodeRegion(source, sx, sy, Math.min(side, width - sx), Math.min(side, height - sy), 720);
+			return decodeRegion(source, sx, sy, Math.min(side, width - sx), Math.min(side, height - sy), 840);
 		};
-		const first = squareAt(.8);
+		const first = squareAt(.92);
 		if (first) return first;
 		const step = s.cropStep++ % 3;
-		return step === 0 ? squareAt(.6) : step === 1 ? squareAt(1) : decodeRegion(source, 0, 0, width, height, 900);
+		return step === 0 ? squareAt(.72) : step === 1 ? squareAt(1) : decodeRegion(source, 0, 0, width, height, 960);
 	}
 	async function openCamera() {
-		if (s.window?.state !== "open") return;
+		if (!scanOpen(s.window)) return;
 		stopCamera();
 		const ticket = s.cameraGeneration;
 		setStatus("Requesting camera access…");
@@ -28665,7 +29020,7 @@ function Scanner() {
 			let last = 0;
 			const loop = async (time) => {
 				if (!s.stream || ticket !== s.cameraGeneration) return;
-				if (s.window?.endsAt && Date.now() + s.serverOffset >= s.window.endsAt) {
+				if (scanClosesAt(s.window) && Date.now() + s.serverOffset >= scanClosesAt(s.window)) {
 					stopCamera();
 					setStatus("Attendance has closed for this event.");
 					return;
@@ -28696,6 +29051,7 @@ function Scanner() {
 		setVerifyVisible(false);
 		setNextVisible(false);
 		setSettings(null);
+		setSettingsCollapsed(false);
 		s.verificationToken = null;
 	}
 	onChange.current = {
@@ -28753,6 +29109,7 @@ function Scanner() {
 			if (answer.savedToDatabase !== true) throw new Error("The settings were not confirmed.");
 			await loadOverview();
 			setSettingsFeedback(answer.message);
+			setSettingsCollapsed(true);
 		} catch (error) {
 			setSettingsFeedback(error.message);
 		} finally {
@@ -28776,7 +29133,7 @@ function Scanner() {
 					children: "EVENT ATTENDANCE"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "Attendance Scanner" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Scan student QR passes to check in attendees." })
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Scan student QR passes to check attendees in, and again when they leave to check them out." })
 			] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 				type: "button",
 				className: "secondary-btn",
@@ -28809,9 +29166,28 @@ function Scanner() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 			className: "ra-scanner-capture",
 			"aria-label": "Scan attendance",
+			"data-scan-mode": mode,
 			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "miu-listing-nav ra-mode-switch",
+					role: "group",
+					"aria-label": "Scan mode",
+					children: [["in", "Check in"], ["out", "Check out"]].map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						"aria-pressed": mode === value,
+						onClick: () => {
+							s.mode = value;
+							s.lastCode = "";
+							setMode(value);
+							setStatus(value === "out" ? "Check-out mode: scan the pass of each student who is leaving." : "Check-in mode: scan the pass of each arriving student.");
+						},
+						children: label
+					}, value))
+				}),
+				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "ra-scanner-viewport",
+					"data-scan-tone": result ? toneFor(result) : void 0,
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
 							"data-ra-video": "",
@@ -28828,7 +29204,7 @@ function Scanner() {
 							hidden: camera.videoHidden,
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ra-circle-reticle" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "ra-circle-hint",
-								children: "Fit circular pass inside ring"
+								children: mode === "out" ? "Check-out · Fit pass inside ring" : "Check-in · Fit pass inside ring"
 							})]
 						}),
 						" ",
@@ -28965,64 +29341,82 @@ function Scanner() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 			"data-ra-settings": "",
-			className: "ra-settings-card",
+			className: `ra-settings-card${settingsCollapsed ? " is-collapsed" : ""}`,
 			hidden: !settings,
 			onSubmit: saveSettings,
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "ra-settings-head",
-					children: [
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Capacity & attendance schedule" }),
 						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Lowering capacity keeps existing registrations." })
-					]
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: settingsCollapsed ? [
+							settings?.capacity === "" || settings?.capacity == null ? "Unlimited" : `${settings.capacity} max`,
+							settings?.timeZone || "Africa/Cairo",
+							settings?.endTime ? `Ends ${window.formatSiteTime?.(settings.endTime) || settings.endTime}` : ""
+						].filter(Boolean).join(" · ") : "Lowering capacity keeps existing registrations. Check-out stays open 1.5 hours after the event end time." })
+					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "secondary-btn ra-settings-toggle",
+						"aria-expanded": !settingsCollapsed,
+						onClick: () => setSettingsCollapsed((value) => !value),
+						children: settingsCollapsed ? "Edit" : "Minimize"
+					})]
 				}),
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "ra-settings-grid",
+					className: "ra-settings-body",
+					hidden: settingsCollapsed,
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Max registrations (blank = unlimited)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							name: "capacity",
-							type: "number",
-							min: "0",
-							max: "100000",
-							step: "1",
-							defaultValue: settings?.capacity ?? ""
-						})] }),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Event timezone", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							name: "timeZone",
-							defaultValue: settings?.timeZone || "Africa/Cairo",
-							required: true,
-							maxLength: "80"
-						})] }),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Attendance end time", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							name: "endTime",
-							type: "time",
-							defaultValue: settings?.endTime || ""
-						})] })
-					]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-					className: "reverse-checkbox",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							name: "cancellationEnabled",
-							type: "checkbox",
-							defaultChecked: settings?.cancellationEnabled === true
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "ra-settings-grid",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Max registrations", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									name: "capacity",
+									type: "number",
+									min: "0",
+									max: "100000",
+									step: "1",
+									placeholder: "Unlimited",
+									defaultValue: settings?.capacity ?? ""
+								})] }),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Event timezone", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									name: "timeZone",
+									defaultValue: settings?.timeZone || "Africa/Cairo",
+									required: true,
+									maxLength: "80"
+								})] }),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Event end time", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									name: "endTime",
+									type: "time",
+									defaultValue: settings?.endTime || "",
+									required: true
+								})] })
+							]
 						}),
 						" ",
-						"Allow students to cancel before event starts"
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "reverse-checkbox",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									name: "cancellationEnabled",
+									type: "checkbox",
+									defaultChecked: settings?.cancellationEnabled === true
+								}),
+								" ",
+								"Allow students to cancel before event starts"
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "primary-btn",
+							type: "submit",
+							disabled: settingsBusy,
+							children: "Save capacity & schedule"
+						})
 					]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					className: "primary-btn",
-					type: "submit",
-					disabled: settingsBusy,
-					children: "Save capacity & schedule"
 				}),
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -37085,15 +37479,19 @@ function App$9() {
 	}
 	async function checkIn(e) {
 		e.preventDefault();
+		const checkout = e.nativeEvent?.submitter?.value === "checkout";
 		setRecording(true);
-		setFeedback("Recording your attendance…");
+		setFeedback(checkout ? "Recording your check-out…" : "Recording your attendance…");
 		try {
 			const result = await api("/api/miu-attendance-task/check-in", {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify(profile)
+				body: JSON.stringify(checkout ? {
+					...profile,
+					action: "checkout"
+				} : profile)
 			});
-			if (result.savedToDatabase !== true) throw new Error("Your attendance was not confirmed. Please try again.");
+			if (result.savedToDatabase !== true) throw new Error(checkout ? "Your check-out was not confirmed. Please try again." : "Your attendance was not confirmed. Please try again.");
 			setFeedback(result.message);
 			await load();
 		} catch (error) {
@@ -37136,28 +37534,40 @@ function App$9() {
 						hidden: !task?.accepted,
 						"data-needs-details": String(!profileComplete),
 						onSubmit: checkIn,
-						children: [PROFILE_FIELDS.map(([id, key, label, attributes]) => [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							htmlFor: id,
-							hidden: profileComplete,
-							children: label
-						}, id + "-label"), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							id,
-							name: key,
-							required: true,
-							hidden: profileComplete,
-							...attributes,
-							value: profile[key],
-							onChange: (e) => setProfile((current) => ({
-								...current,
-								[key]: e.target.value
-							}))
-						}, id)]), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							id: "recordUsherAttendance",
-							className: "primary-btn",
-							type: "submit",
-							disabled: recorded || recording,
-							children: recorded ? "Attendance recorded ✓" : "Take my attendance"
-						})]
+						children: [
+							PROFILE_FIELDS.map(([id, key, label, attributes]) => [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+								htmlFor: id,
+								hidden: profileComplete,
+								children: label
+							}, id + "-label"), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								id,
+								name: key,
+								required: true,
+								hidden: profileComplete,
+								...attributes,
+								value: profile[key],
+								onChange: (e) => setProfile((current) => ({
+									...current,
+									[key]: e.target.value
+								}))
+							}, id)]),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								id: "recordUsherAttendance",
+								className: "primary-btn",
+								type: "submit",
+								disabled: recorded || recording,
+								children: recorded ? "Attendance recorded ✓" : "Take my attendance"
+							}),
+							recorded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								id: "checkoutUsherAttendance",
+								className: "secondary-btn",
+								type: "submit",
+								value: "checkout",
+								formNoValidate: true,
+								disabled: recording || task?.checkedOut,
+								children: task?.checkedOut ? "Checked out ✓" : "Check out"
+							})
+						]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						id: "usherTaskActions",
@@ -41417,7 +41827,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=faa979a3a0",
+		"script": "/assets/react/attendance.js?v=84008010fc",
 		"preloads": [],
 		"spa": false
 	},
@@ -41441,72 +41851,72 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
-			"/assets/react/chunks/custom-role-BmakRtFS.js",
+			"/assets/react/chunks/custom-role-OERrm426.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js",
+			"/assets/react/chunks/page-head-CJnFboFW.js",
 			"/assets/react/chunks/workflow-Cj8aQMbO.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=dde658208b",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=35e0d45b32",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=03be55dd3e",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=eb6c70831e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=71d5846691",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=9f4d110c40",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=dfd143717d",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=20adbbf61a",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=03be55dd3e",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=eb6c70831e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=8d2d1f577c",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=41a87a75cd",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=45885a5d6b",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=d1503db0a5",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=5fa0f29c33",
+		"script": "/assets/react/index.js?v=5bd1cfcffb",
 		"preloads": [],
 		"spa": false
 	},
@@ -41518,159 +41928,159 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=41cafbd026",
+		"script": "/assets/react/pages/admin-login.js?v=972297bc3e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=5a27ad8409",
+		"script": "/assets/react/pages/applicant-login.js?v=048e9bd5ca",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=9da8585e57",
+		"script": "/assets/react/pages/ask-ai.js?v=56c1247e5d",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=4bda8e2445",
+		"script": "/assets/react/pages/attendance-qr.js?v=e4ae3c607d",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=a42343ea99",
+		"script": "/assets/react/pages/attendance-scanner.js?v=d5622c8dc6",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
-			"/assets/react/chunks/booth-form-BI8p23ke.js",
-			"/assets/react/chunks/content-studio-DoclPn2u.js",
+			"/assets/react/chunks/booth-form-BYX0VWDk.js",
+			"/assets/react/chunks/content-studio-DdRF0Mew.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js",
-			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/student-feedback-1moYny0N.js"
+			"/assets/react/chunks/page-head-CJnFboFW.js",
+			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
-			"/assets/react/chunks/booths-CbxIGb1s.js",
+			"/assets/react/chunks/booths-BPHDLAYF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js",
-			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/student-feedback-1moYny0N.js"
+			"/assets/react/chunks/page-head-CJnFboFW.js",
+			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
-			"/assets/react/chunks/club-content-BvG_O-Ns.js",
-			"/assets/react/chunks/content-studio-DoclPn2u.js",
+			"/assets/react/chunks/club-content-D4HFYnnz.js",
+			"/assets/react/chunks/content-studio-DdRF0Mew.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js",
-			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/student-feedback-1moYny0N.js"
+			"/assets/react/chunks/page-head-CJnFboFW.js",
+			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
-			"/assets/react/chunks/content-studio-DoclPn2u.js",
-			"/assets/react/chunks/entry-permit-form-DnnkbF2A.js",
+			"/assets/react/chunks/content-studio-DdRF0Mew.js",
+			"/assets/react/chunks/entry-permit-form-Y0S0RigV.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js",
-			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/student-feedback-1moYny0N.js"
+			"/assets/react/chunks/page-head-CJnFboFW.js",
+			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
-			"/assets/react/chunks/content-studio-DoclPn2u.js",
-			"/assets/react/chunks/event-form-CBejKUV6.js",
+			"/assets/react/chunks/content-studio-DdRF0Mew.js",
+			"/assets/react/chunks/event-form-COYqG8G5.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js",
-			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/student-feedback-1moYny0N.js"
+			"/assets/react/chunks/page-head-CJnFboFW.js",
+			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
-			"/assets/react/chunks/event-Ci8oAwme.js",
+			"/assets/react/chunks/event-mbPm3jPq.js",
 			"/assets/react/chunks/event-registration-Bvf-HbEw.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js",
-			"/assets/react/chunks/public-content-C9PS_mp8.js",
+			"/assets/react/chunks/page-head-CJnFboFW.js",
+			"/assets/react/chunks/public-content-CIkD9A-D.js",
 			"/assets/react/chunks/saved-toast-D2c01EHZ.js",
-			"/assets/react/chunks/student-feedback-1moYny0N.js"
+			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
-			"/assets/react/chunks/events-C20rCLAK.js",
+			"/assets/react/chunks/events-1XgTAJu0.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js",
-			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/student-feedback-1moYny0N.js"
+			"/assets/react/chunks/page-head-CJnFboFW.js",
+			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
-			"/assets/react/chunks/content-studio-DoclPn2u.js",
-			"/assets/react/chunks/feed-form-DHsx58jj.js",
+			"/assets/react/chunks/content-studio-DdRF0Mew.js",
+			"/assets/react/chunks/feed-form-DoiOSQkn.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js",
-			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/story-share-panel-SXpBNy0U.js",
-			"/assets/react/chunks/student-feedback-1moYny0N.js"
+			"/assets/react/chunks/page-head-CJnFboFW.js",
+			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/story-share-panel-DpRswIBf.js",
+			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
-			"/assets/react/chunks/feed-DFY16QEp.js",
+			"/assets/react/chunks/feed-ClYpRH0o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js",
-			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/student-feedback-1moYny0N.js"
+			"/assets/react/chunks/page-head-CJnFboFW.js",
+			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=990e0955e0",
+		"script": "/assets/react/pages/forgot-password.js?v=4be1bd1f14",
 		"preloads": [],
 		"spa": false
 	},
@@ -41682,35 +42092,35 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-DKpsnsiR.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js",
-			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/student-feedback-1moYny0N.js"
+			"/assets/react/chunks/miu-hub-Ba1PS81B.js",
+			"/assets/react/chunks/page-head-CJnFboFW.js",
+			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/my-attendance-task-p-SIxAHE.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js"
+			"/assets/react/chunks/my-attendance-task-rylJWut2.js",
+			"/assets/react/chunks/page-head-CJnFboFW.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=6aa73da640",
+		"script": "/assets/react/pages/post-event-reports.js?v=d17fce41e0",
 		"preloads": [],
 		"spa": false
 	},
@@ -41722,66 +42132,66 @@ var info = [
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=851e07f357",
+		"script": "/assets/react/pages/report-downloads.js?v=c02fb70a1c",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=6e35c92fed",
+		"script": "/assets/react/pages/reset-password.js?v=1924d48941",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js",
-			"/assets/react/chunks/saved-BuStZWvN.js"
+			"/assets/react/chunks/page-head-CJnFboFW.js",
+			"/assets/react/chunks/saved-CB8OFvJT.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
-			"/assets/react/chunks/content-studio-DoclPn2u.js",
+			"/assets/react/chunks/content-studio-DdRF0Mew.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js",
-			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/sponsor-form-kp34qCfg.js",
-			"/assets/react/chunks/student-feedback-1moYny0N.js"
+			"/assets/react/chunks/page-head-CJnFboFW.js",
+			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/sponsor-form-DFRhYb-6.js",
+			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=4bcfc63355",
+		"script": "/assets/react/app.js?v=2895045fc1",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CUrKZbkS.js",
-			"/assets/react/chunks/public-content-C9PS_mp8.js",
-			"/assets/react/chunks/sponsors-kUiLY8dS.js",
-			"/assets/react/chunks/student-feedback-1moYny0N.js"
+			"/assets/react/chunks/page-head-CJnFboFW.js",
+			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/sponsors-BdQzeIg5.js",
+			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=88d5579615",
+		"script": "/assets/react/pages/workflow.js?v=83a720959c",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=2054f7dfdd",
+		"script": "/assets/react/speaker-intake.js?v=532271c9c7",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=8ca0800c6e",
+		"script": "/assets/react/speaker-request.js?v=4265c0c38b",
 		"preloads": [],
 		"spa": false
 	},
@@ -41799,31 +42209,31 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=faa979a3a0",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=dde658208b",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=03be55dd3e",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=71d5846691",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=dfd143717d",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=03be55dd3e",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=8d2d1f577c",
-	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=eb3870258a",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=45885a5d6b",
-	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=8c740ad4c5",
-	"index": "/assets/react/index.js?v=5fa0f29c33",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=41cafbd026",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=5a27ad8409",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=9da8585e57",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=4bda8e2445",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=a42343ea99",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=b55261307e",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=990e0955e0",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=2fdda9d1b9",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=6aa73da640",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=851e07f357",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=6e35c92fed",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=88d5579615",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=2054f7dfdd",
-	"speaker-request": "/assets/react/speaker-request.js?v=8ca0800c6e",
+	"attendance": "/assets/react/attendance.js?v=84008010fc",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=35e0d45b32",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=eb6c70831e",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=9f4d110c40",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=20adbbf61a",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=eb6c70831e",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=41a87a75cd",
+	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=d99c3f6464",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=d1503db0a5",
+	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=68603ae629",
+	"index": "/assets/react/index.js?v=5bd1cfcffb",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=972297bc3e",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=048e9bd5ca",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=56c1247e5d",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=e4ae3c607d",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=d5622c8dc6",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=13e54f19e2",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=4be1bd1f14",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=c389819521",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=d17fce41e0",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=c02fb70a1c",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=1924d48941",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=83a720959c",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=532271c9c7",
+	"speaker-request": "/assets/react/speaker-request.js?v=4265c0c38b",
 	"admin-card-layout": "/assets/react/admin-card-layout.js?v=8a3d811076",
 	"admin-club-analytics": "/assets/react/admin-club-analytics.js?v=db38e803a4",
 	"admin-committee-registration": "/assets/react/admin-committee-registration.js?v=96cb5d4751",
@@ -41836,14 +42246,14 @@ var bundles = {
 	"custom-role-admin": "/assets/react/custom-role-admin.js?v=dcbaf58c01",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=31f644d201",
 	"event-modal": "/assets/react/event-modal.js?v=eea6e1e9c1",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=390b265caf",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=02ffa986de",
 	"install-welcome": "/assets/react/install-welcome.js?v=11398e7255",
 	"mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
 	"quiz": "/assets/react/quiz.js?v=99a4340e8f",
 	"report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=5395b929c7",
 	"staff-overview-card": "/assets/react/staff-overview-card.js?v=fd3ecd6ef6",
 	"student-attendance": "/assets/react/student-attendance.js?v=9a683bf26d",
-	"student-feedback": "/assets/react/student-feedback.js?v=b4c554419b",
+	"student-feedback": "/assets/react/student-feedback.js?v=7347a18c61",
 	"swipe-back": "/assets/react/swipe-back.js?v=eb5357268b",
 	"workflow": "/assets/react/workflow.js?v=916a8c5580"
 };

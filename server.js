@@ -3533,8 +3533,9 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
     const typedId = typeof req.body.universityId === 'string' && req.body.universityId.length <= 40 ? req.body.universityId : '';
     const typedMajor = typeof req.body.major === 'string' && req.body.major.length <= 120 ? req.body.major.trim() : '';
     const universityId = own.universityId || studentFields.normalizeMiuId(typedId), major = own.major || typedMajor;
-    if (!universityId || !major) return res.status(400).json({ message: universityId ? 'Enter your major (maximum 120 characters).' : studentFields.MIU_ID_HINT });
-    if (clubId !== Number(account.clubId) || !Number.isSafeInteger(eventRequestId) || !itemType || !name) {
+    const checkout = req.body.action === 'checkout'; // check-out needs no profile details, only the activity
+    if (!checkout && (!universityId || !major)) return res.status(400).json({ message: universityId ? 'Enter your major (maximum 120 characters).' : studentFields.MIU_ID_HINT });
+    if (clubId !== Number(account.clubId) || !Number.isSafeInteger(eventRequestId) || !itemType || !name && !checkout) {
       return res.status(400).json({ message: 'Enter your name and choose an event or booth from your club.' });
     }
     const club = await Club.findOne({ id: clubId, archivedAt: null })
@@ -3553,10 +3554,14 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
     if (!club || !selected || !eventTitle) return res.status(404).json({ message: 'This event or booth could not be found in your club.' });
     if (itemType === 'event' && selected.attendanceEnabled === false) return res.status(409).json({ message: 'This event was published without attendance tracking.' });
     if (!isActivityScheduledToday(eventDate)) return res.status(409).json({ message: 'You can check in only on the event or booth date.' });
-    if (await isAttendanceActivityManuallyEnded(clubId, itemType, eventRequestId)) return res.status(409).json({ message: 'Attendance has ended for this event or booth.' });
+    if (!checkout && await isAttendanceActivityManuallyEnded(clubId, itemType, eventRequestId)) return res.status(409).json({ message: 'Attendance has ended for this event or booth.' });
 
     const deviceHashes = attendanceDeviceHashes(req, res);
     const deviceHash = deviceHashes[0];
+    if (checkout) {
+      const out = await require('./services/attendance-participation').selfCheckOut(AttendanceRecord, { clubId, itemType, eventRequestId }, email, deviceHashes);
+      return res.status(out.status).json(out.body);
+    }
     const existing = await AttendanceRecord.findOne({
       clubId, itemType, eventRequestId,
       $or: [{ email }, { deviceHash: { $in: deviceHashes } }]
@@ -3836,8 +3841,8 @@ app.get('/api/miu-attendance-task', requireAttendanceTaskAuth, async (req, res) 
     if (!requireLiveDatabase(res)) return;
     const session = await AttendanceSession.findOne({ sourceType: 'miu', active: true, assignedMemberEmail: req.attendanceTaskAccount.email })
       .select('eventRequestId eventTitle eventDate eventTime assignedMemberAccepted assignedMemberEmail').sort({ createdAt: -1 }).lean();
-    const attendance = session ? await AttendanceRecord.findOne({ clubId: 0, itemType: 'event', eventRequestId: session.eventRequestId, email: req.attendanceTaskAccount.email }).select('eventParticipation').lean() : null;
-    res.json({ task: session ? { eventTitle: session.eventTitle, eventDate: session.eventDate, eventTime: session.eventTime, accepted: session.assignedMemberAccepted === true, attendanceRecorded: Boolean(attendance), attendanceAsUsher: attendance?.eventParticipation?.role === 'usher',
+    const attendance = session ? await AttendanceRecord.findOne({ clubId: 0, itemType: 'event', eventRequestId: session.eventRequestId, email: req.attendanceTaskAccount.email }).select('eventParticipation checkedOutAt').lean() : null;
+    res.json({ task: session ? { eventTitle: session.eventTitle, eventDate: session.eventDate, eventTime: session.eventTime, accepted: session.assignedMemberAccepted === true, attendanceRecorded: Boolean(attendance), attendanceAsUsher: attendance?.eventParticipation?.role === 'usher', checkedOut: Boolean(attendance?.checkedOutAt),
       profile: { name: req.attendanceTaskAccount.name || '', universityId: req.attendanceTaskAccount.universityId || '', major: req.attendanceTaskAccount.major || '' } } : null });
   } catch { res.status(503).json({ message: 'Could not load your MIU attendance task.' }); }
 });
@@ -4101,7 +4106,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
     }
     // The accepted organizer records only their own attendance, from the device bound to this task.
     if (!isActivityScheduledToday(assignment.eventDate)) return res.status(409).json({ message: 'You can check in only on the event or booth date.' });
-    if (await isAttendanceActivityManuallyEnded(assignment.clubId, assignment.itemType, assignment.eventRequestId)) {
+    if (req.body?.action !== 'checkout' && await isAttendanceActivityManuallyEnded(assignment.clubId, assignment.itemType, assignment.eventRequestId)) {
       return res.status(410).json({ message: 'Attendance has ended for this event or booth.' });
     }
 
@@ -4133,6 +4138,11 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
     if (assignment.itemType === 'event' && selected.attendanceEnabled === false) return res.status(409).json({ message: 'This event was published without attendance tracking.' });
     const deviceHashes = attendanceDeviceHashes(req, res);
     const recordDeviceHash = deviceHashes[0];
+    if (req.body?.action === 'checkout') {
+      // shortcut: the event-day check above also ends self check-out at midnight, even if end + 1.5 h runs later; revisit if events end near midnight.
+      const out = await require('./services/attendance-participation').selfCheckOut(AttendanceRecord, { clubId: assignment.clubId, itemType: assignment.itemType, eventRequestId: assignment.eventRequestId }, email, deviceHashes, assignment.itemType === 'event' ? selected : null);
+      return res.status(out.status).json(out.body);
+    }
     const existing = await AttendanceRecord.findOne({
       clubId: assignment.clubId, itemType: assignment.itemType, eventRequestId: assignment.eventRequestId,
       $or: [{ email }, { deviceHash: { $in: deviceHashes } }]
@@ -4184,6 +4194,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
   }
 });
 
+const { withCheckout } = require('./services/event-attendance-context');
 app.get('/api/club/attendance-records', requireClubAuth, async (req, res) => {
   if (!['president', 'vice_president', 'head'].includes(req.clubAccount.role)) {
     return res.status(403).json({ message: 'Attendance history is available to club presidents and committee heads.' });
@@ -4196,8 +4207,9 @@ app.get('/api/club/attendance-records', requireClubAuth, async (req, res) => {
     const clubIds = [...new Set(records.map((record) => record.clubId))];
     const clubsById = new Map((await Club.find({ id: { $in: clubIds } }).select('id name').lean()).map((club) => [club.id, club.name]));
     const closureMap = await attendanceClosureMapFor(records);
+    const withStay = await withCheckout(records, { Club, UniversityContent });
     res.setHeader('Cache-Control', 'no-store');
-    res.json(records.map(({ _id, __v, ...record }) => {
+    res.json(withStay.map(({ _id, __v, ...record }) => {
       const closure = closureMap.get(attendanceActivityKey(record));
       return {
         ...record, clubName: clubsById.get(record.clubId) || '',
@@ -4308,8 +4320,9 @@ app.get('/api/committee/attendance-records', requireClubAuth, async (req, res) =
     const clubIds = [...new Set(records.map((record) => Number(record.clubId)))];
     const clubsById = new Map((await Club.find({ id: { $in: clubIds.filter(id => id > 0) } }).select('id name image').lean()).map((club) => [Number(club.id), club]));
     const closureMap = await attendanceClosureMapFor(records);
+    const withStay = await withCheckout(records, { Club, UniversityContent });
     res.setHeader('Cache-Control', 'no-store');
-    res.json(records.map(({ _id, __v, ...record }) => {
+    res.json(withStay.map(({ _id, __v, ...record }) => {
       const closure = closureMap.get(attendanceActivityKey(record));
       return {
         ...record,
@@ -4334,9 +4347,8 @@ app.get('/api/attendance/:token', async (req, res) => {
     if (!session) return res.status(404).json({ message: 'This attendance QR code is invalid or expired.' });
     if (session.itemType !== 'booth') return res.status(403).json({ code: 'SUPERVISOR_SCAN_REQUIRED', message: 'Display your personal event QR for an authorized Faculty Advisor to scan.', qrUrl: '/pages/attendance-qr.html' });
     if (!isActivityScheduledToday(session.eventDate)) return res.status(410).json({ message: 'This attendance QR code expired when the event day ended.' });
-    if (await isAttendanceActivityManuallyEnded(session.clubId, session.itemType || 'event', session.eventRequestId)) {
-      return res.status(410).json({ message: 'Attendance has ended for this event or booth.' });
-    }
+    // "End attendance" stops check-in only: the page then offers check-out alone.
+    const attendanceEnded = await isAttendanceActivityManuallyEnded(session.clubId, session.itemType || 'event', session.eventRequestId);
     const hasProof = hasAttendanceScanProof(req, session._id);
     if (!hasProof && !isCurrentAttendanceQrChallenge(token, req.query.code)) {
       return res.status(410).json({ message: 'This QR code has changed. Scan the current code shown by the club.' });
@@ -4351,7 +4363,8 @@ app.get('/api/attendance/:token', async (req, res) => {
       eventTitle: session.eventTitle,
       eventDate: session.eventDate || '',
       eventTime: session.eventTime || '',
-      attendanceAudience: session.attendanceAudience || 'members'
+      attendanceAudience: session.attendanceAudience || 'members',
+      attendanceEnded
     });
   } catch (error) {
     console.error('Attendance QR could not be checked:', error.name);
@@ -4375,7 +4388,7 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
     if (!session) return res.status(404).json({ message: 'This attendance QR code is invalid or expired.' });
     if (session.itemType !== 'booth') return res.status(403).json({ code: 'SUPERVISOR_SCAN_REQUIRED', message: 'Display your personal event QR for an authorized Faculty Advisor to scan.', qrUrl: '/pages/attendance-qr.html' });
     if (!isActivityScheduledToday(session.eventDate)) return res.status(410).json({ message: 'Attendance is closed because the event day is over.' });
-    if (await isAttendanceActivityManuallyEnded(session.clubId, session.itemType || 'event', session.eventRequestId)) {
+    if (req.body?.action !== 'checkout' && await isAttendanceActivityManuallyEnded(session.clubId, session.itemType || 'event', session.eventRequestId)) {
       clearAttendanceScanProofCookie(req, res);
       return res.status(410).json({ message: 'Attendance has ended for this event or booth.' });
     }
@@ -4410,6 +4423,12 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
     const itemType = session.itemType || 'event';
     const deviceHash = attendanceDeviceHash(deviceId);
     const deviceHashes = attendanceDeviceHashes(req, res);
+    // Check out with the booth QR: needs the same current-QR proof and device as the check-in.
+    if (req.body?.action === 'checkout') {
+      const out = await require('./services/attendance-participation').selfCheckOut(AttendanceRecord, { clubId: session.clubId, itemType, eventRequestId: session.eventRequestId }, normalizedEmail, deviceHashes);
+      clearAttendanceScanProofCookie(req, res);
+      return res.status(out.status).json(out.body);
+    }
     let eventParticipation = { role: 'attendee' };
     const ownTask = isMiuSession
       ? await AttendanceSession.findOne({ sourceType: 'miu', active: true, eventRequestId: session.eventRequestId, assignedMemberEmail: email, assignedMemberAccepted: true }).lean()
@@ -4807,9 +4826,9 @@ app.get('/api/member/attendance-assignments', requireStudentAuth, async (req, re
     const attendance = await AttendanceRecord.findOne({
       clubId: assignment.clubId, itemType: assignment.itemType,
       eventRequestId: assignment.eventRequestId, email: req.studentAccount.email
-    }).select('eventParticipation').lean();
+    }).select('eventParticipation checkedOutAt').lean();
     const club = await Club.findOne({ id: assignment.clubId, archivedAt: null }).select('image').lean();
-    res.json([{ ...publicAssignment, id: String(_id), logo: club?.image || '', logoLabel: assignment.clubName || 'MIU', attendanceRecorded: Boolean(attendance), attendanceRole: attendance?.eventParticipation?.role || 'attendee' }]);
+    res.json([{ ...publicAssignment, id: String(_id), logo: club?.image || '', logoLabel: assignment.clubName || 'MIU', attendanceRecorded: Boolean(attendance), attendanceRole: attendance?.eventParticipation?.role || 'attendee', checkedOut: Boolean(attendance?.checkedOutAt) }]);
   } catch (error) {
     console.error('Member attendance tasks could not be loaded:', error.name);
     res.status(503).json({ message: 'Could not load your club attendance tasks.' });
@@ -5405,12 +5424,13 @@ app.get('/api/committee/attendance-reviews', requireClubAuth, async (req, res) =
   if (!stage) return res.status(403).json({ message: 'Attendance review is available to PR, SSO, and Dean accounts.' });
   try {
     if (!requireLiveDatabase(res)) return;
-    const stageFilter = role === 'pr'
+    // The Dean does not approve attendance (SSO approval is final) but sees and edits every list SSO has not approved yet.
+    const stageFilter = role === 'dean' ? deanEditableAttendance : role === 'pr'
       ? { $or: [{ approvalStatus: stage }, { approvalStatus: { $exists: false } }] }
       : { approvalStatus: stage };
     const records = await AttendanceRecord.find(stageFilter).sort({ attendedAt: -1 }).lean();
     const closureMap = await attendanceClosureMapFor(records);
-    const reviewableRecords = records.filter((record) => isAttendanceActivityEnded(record.eventDate)
+    const reviewableRecords = (await withCheckout(records, { Club, UniversityContent })).filter((record) => isAttendanceActivityEnded(record.eventDate)
       || closureMap.has(attendanceActivityKey(record)));
     const clubIds = [...new Set(records.map((record) => Number(record.clubId)))];
     const clubsById = new Map((await Club.find({ id: { $in: clubIds } }).select('id name image').lean()).map((club) => [Number(club.id), club]));
@@ -5424,11 +5444,12 @@ app.get('/api/committee/attendance-reviews', requireClubAuth, async (req, res) =
         clubId: Number(record.clubId), clubName: club?.name || `Club ${record.clubId}`, clubImage: club?.image || '',
         itemType, eventRequestId: record.eventRequestId, attendanceAudience, eventTitle: record.eventTitle, attendanceEnded: true,
         attendanceEndedAt: closureMap.get(attendanceActivityKey(record))?.endedAt || null,
-        eventDate: record.eventDate || '', eventTime: record.eventTime || '', records: [], notes: []
+        eventDate: record.eventDate || '', eventTime: record.eventTime || '', status: record.approvalStatus || 'pending_pr', records: [], notes: []
       });
       const review = reviews.get(key);
       review.records.push({
         name: record.name, email: record.email, note: record.note || '', attendedAt: record.attendedAt,
+        checkedOutAt: record.checkedOutAt || null, checkoutStatus: record.checkoutStatus, timeStayed: record.timeStayed,
         membershipStatus: record.membershipStatus || '', memberClubNames: record.memberClubNames || [], eventParticipation: record.eventParticipation
       });
       (record.approvalHistory || []).filter((entry) => entry.note).forEach((entry) => {
@@ -5454,6 +5475,7 @@ app.post('/api/committee/attendance-reviews/:clubId/:itemType/:eventRequestId/ap
   const role = req.clubAccount?.role;
   const stage = attendanceApprovalStages[role];
   if (!stage) return res.status(403).json({ message: 'Attendance review is available to PR, SSO, and Dean accounts.' });
+  if (role === 'dean') return res.status(403).json({ message: 'Attendance approval ends with SSO. The Dean can add or remove people but does not approve lists.' });
   const clubId = Number(req.params.clubId);
   const eventRequestId = Number(req.params.eventRequestId);
   const itemType = req.params.itemType;
@@ -5485,19 +5507,111 @@ app.post('/api/committee/attendance-reviews/:clubId/:itemType/:eventRequestId/ap
       action: action === 'approve' ? 'approved' : action === 'reject' ? 'rejected' : 'noted',
       note, createdAt: new Date()
     } } };
-    if (action === 'approve') update.$set = { approvalStatus: role === 'dean' ? 'approved' : role === 'pr' ? 'pending_sso' : 'pending_dean' };
+    // PR -> SSO -> approved: SSO's approval is final (the Dean no longer approves attendance).
+    if (action === 'approve') update.$set = { approvalStatus: role === 'pr' ? 'pending_sso' : 'approved' };
     if (action === 'reject') update.$set = { approvalStatus: 'rejected' };
     const result = await AttendanceRecord.updateMany({ $and: [reviewFilter, stageFilter] }, update);
     if (!result.modifiedCount) return res.status(409).json({ message: `This activity is no longer waiting for ${attendanceApprovalNames[role]} approval.` });
-    await notifyAttendanceWorkflow(reviewFilter, action === 'approve' ? (role === 'dean' ? 'approved' : role === 'pr' ? 'pending_sso' : 'pending_dean') : action === 'reject' ? 'rejected' : stage, action);
+    await notifyAttendanceWorkflow(reviewFilter, action === 'approve' ? (role === 'pr' ? 'pending_sso' : 'approved') : action === 'reject' ? 'rejected' : stage, action);
     res.setHeader('Cache-Control', 'no-store');
     res.json({
-      action, nextStage: action === 'approve' ? (role === 'dean' ? 'complete' : role === 'pr' ? 'sso' : 'dean') : '',
+      action, nextStage: action === 'approve' ? (role === 'pr' ? 'sso' : 'complete') : '',
       recordsUpdated: result.modifiedCount
     });
   } catch (error) {
     console.error('Attendance review could not be approved:', error.name);
     res.status(503).json({ message: 'Approval was not saved. Please try again.' });
+  }
+});
+
+// PR and SSO add or remove people on an attendance list while it waits for them; the Dean on any list
+// that SSO has not approved yet (not approved, not rejected).
+const deanEditableAttendance = { $or: [{ approvalStatus: { $in: ['pending_supervisor', 'pending_pr', 'pending_sso'] } }, { approvalStatus: { $exists: false } }] };
+function attendanceListTarget(req, res) {
+  const role = req.clubAccount?.role;
+  const stage = { pr: 'pending_pr', sso: 'pending_sso', dean: 'any' }[role];
+  if (!stage) { res.status(403).json({ message: 'Only PR, SSO and the Dean can change an attendance list.' }); return null; }
+  const clubId = Number(req.params.clubId), eventRequestId = Number(req.params.eventRequestId), itemType = req.params.itemType;
+  if (!Number.isSafeInteger(clubId) || !Number.isSafeInteger(eventRequestId) || !['event', 'booth'].includes(itemType)) {
+    res.status(400).json({ message: 'Choose a valid event or booth review.' }); return null;
+  }
+  const email = cleanText(req.body.email, 254).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { res.status(400).json({ message: 'Enter the student’s MIU email.' }); return null; }
+  const audience = req.query.audience === 'all_students' ? 'all_students' : 'members';
+  return {
+    role, stage, email, key: { clubId, itemType, eventRequestId },
+    listFilter: { $and: [{ clubId, itemType, eventRequestId, ...(audience === 'all_students' ? { attendanceAudience: 'all_students' } : { attendanceAudience: { $in: ['members', null] } }) },
+      role === 'dean' ? deanEditableAttendance : role === 'pr' ? { $or: [{ approvalStatus: stage }, { approvalStatus: { $exists: false } }] } : { approvalStatus: stage }] }
+  };
+}
+// Loads the list waiting for this reviewer; answers 409 itself when it cannot be changed.
+async function editableAttendanceList(target, res) {
+  const list = await AttendanceRecord.find(target.listFilter).lean();
+  if (!list.length) { res.status(409).json({ message: target.role === 'dean' ? 'SSO already approved or rejected this list, so it cannot be changed.' : `This list is not waiting for ${attendanceApprovalNames[target.role]} approval, so it cannot be changed.` }); return null; }
+  const closureMap = await attendanceClosureMapFor(list);
+  if (list.some(record => !isAttendanceActivityEnded(record.eventDate) && !closureMap.has(attendanceActivityKey(record)))) {
+    res.status(409).json({ message: 'The club must end attendance before this list can be changed.' }); return null;
+  }
+  return list;
+}
+async function auditAttendanceEdit(req, action, record) {
+  await AuditLog.create({
+    id: crypto.randomBytes(6).readUIntBE(0, 6), actorEmail: req.clubAccount.email, actorRole: req.clubAccount.role, action,
+    targetType: 'attendance', targetName: `${record.name} <${record.email}>`.slice(0, 300),
+    details: JSON.stringify({ clubId: record.clubId, itemType: record.itemType, eventRequestId: record.eventRequestId, eventTitle: record.eventTitle }),
+    ip: getVisitorIpAddress(req), timestamp: new Date()
+  });
+}
+
+app.post('/api/committee/attendance-reviews/:clubId/:itemType/:eventRequestId/people', requireClubAuth, async (req, res) => {
+  const target = attendanceListTarget(req, res);
+  if (!target) return;
+  try {
+    if (!requireLiveDatabase(res)) return;
+    const list = await editableAttendanceList(target, res);
+    if (!list) return;
+    if (await AttendanceRecord.findOne({ ...target.key, email: target.email }).select('_id').lean()) {
+      return res.status(409).json({ message: 'This student is already on this attendance list.' });
+    }
+    const student = await StudentAccount.findOne({ email: target.email }).select('name email universityId major').lean();
+    if (!student) return res.status(404).json({ message: 'No student account uses this email. The student must sign in to the site once first.' });
+    const sample = list[0];
+    const record = await AttendanceRecord.create({
+      ...target.key, sessionId: sample.sessionId, eventTitle: sample.eventTitle, eventDate: sample.eventDate || '', eventTime: sample.eventTime || '',
+      attendanceAudience: sample.attendanceAudience || 'members', supervisorEmail: sample.supervisorEmail || '',
+      name: cleanText(student.name, 160) || target.email, email: target.email, universityId: student.universityId || '', major: student.major || '',
+      ...await require('./services/attendance-participation').membershipSnapshot(target.email, { Club, Application }),
+      eventParticipation: { role: 'attendee' }, approvalStatus: sample.approvalStatus || 'pending_pr', approvalHistory: [],
+      // Shown in Excel "Check-in verification": nobody scanned this person, a reviewer added them.
+      reverseAttendance: { addedBy: attendanceApprovalNames[target.role], addedByEmail: req.clubAccount.email },
+      attendedAt: new Date()
+    });
+    await auditAttendanceEdit(req, 'attendance_person_added', record);
+    res.status(201).json({ message: `${record.name} was added to the attendance list.`, name: record.name, email: record.email });
+  } catch (error) {
+    if (error.code === 11000) return res.status(409).json({ message: 'This student is already on this attendance list.' });
+    console.error('Attendance person could not be added:', error.name);
+    res.status(503).json({ message: 'The person was not added. Please try again.' });
+  }
+});
+
+app.post('/api/committee/attendance-reviews/:clubId/:itemType/:eventRequestId/people/remove', requireClubAuth, async (req, res) => {
+  const target = attendanceListTarget(req, res);
+  if (!target) return;
+  try {
+    if (!requireLiveDatabase(res)) return;
+    const list = await editableAttendanceList(target, res);
+    if (!list) return;
+    const record = list.find(item => item.email === target.email);
+    if (!record) return res.status(404).json({ message: 'This person is not on this attendance list.' });
+    if (list.length === 1) return res.status(409).json({ message: 'This is the last person on the list. Reject the list instead of removing them.' });
+    const result = await AttendanceRecord.deleteOne({ _id: record._id, approvalStatus: record.approvalStatus ?? null });
+    if (!result.deletedCount) return res.status(409).json({ message: 'This list changed meanwhile. Refresh and try again.' });
+    await auditAttendanceEdit(req, 'attendance_person_removed', record);
+    res.json({ message: `${record.name} was removed from the attendance list.`, email: record.email });
+  } catch (error) {
+    console.error('Attendance person could not be removed:', error.name);
+    res.status(503).json({ message: 'The person was not removed. Please try again.' });
   }
 });
 
@@ -7482,7 +7596,7 @@ const postEventReports = require('./services/post-event-reports').registerPostEv
 });
 require('./services/supervisor-dashboard').registerSupervisorDashboard(app, {
   getAccount: getClubAccountFromRequest, databaseReady: () => dbReady,
-  Club, ContentRequest, SpeakerRequest, AttendanceRecord, AttendanceSession, EventRegistration, Review: SupervisorReview,
+  Club, UniversityContent, ContentRequest, SpeakerRequest, AttendanceRecord, AttendanceSession, EventRegistration, Review: SupervisorReview,
   sameOrigin: isSameOriginRequest, publicSpeakerRequest,
   notifyContent: notifyContentRequest, notifySpeaker: notifySpeakerWorkflow, notifyAttendance: notifyAttendanceWorkflow,
   workflowEngine: dynamicWorkflowEngine,

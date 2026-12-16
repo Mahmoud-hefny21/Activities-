@@ -729,55 +729,91 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
    ========================================================================== */
 .staff-dashboard { --cd-burgundy: #8e1b2c; --cd-blush: #fbe9eb; --cd-navy: #1b2340; --cd-shadow: 0 10px 26px -18px rgba(110, 18, 34, .45); }
 
-/* Overview numbers: one card like the club dashboard's Recruitment Overview. Each number is a column with its
-   icon on top, divided by thin lines; the icon colour says what kind of work it is. */
+/* Overview numbers: unified bento KPI cards across all staff dashboards (Dean, PR, SSO, English, Security, Supervisor, MIU Events). */
 html body.staff-dashboard .committee-overview-stats {
   position: relative;
   display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
-  gap: 0 !important;
-  padding: 18px 12px 16px 20px;
-  border: 1px solid rgba(142, 27, 44, .1);
-  border-radius: 22px;
-  background: var(--bg-panel);
-  box-shadow: 0 14px 30px -24px rgba(110, 18, 34, .5);
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)) !important;
+  gap: 12px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
-html body.staff-dashboard .committee-overview-stats::before { content: ""; position: absolute; left: 0; top: 18px; width: 5px; height: 30px; border-radius: 0 4px 4px 0; background: #a8202f; }
+html body.staff-dashboard .committee-overview-stats::before { display: none !important; }
 .staff-dashboard .overview-stat-card {
   --tile-bg: var(--cd-blush);
   --tile-fg: var(--cd-burgundy);
   --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h4'/%3E%3C/svg%3E");
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
   display: flex !important;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 6px 8px 8px !important;
-  border: 0 !important;
-  border-left: 1px solid rgba(142, 27, 44, .1) !important;
-  border-radius: 0 !important;
-  background: none !important;
-  box-shadow: none !important;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 18px 14px 16px !important;
+  border: 1px solid rgba(142, 27, 44, .12) !important;
+  border-radius: 18px !important;
+  background: var(--bg-panel) !important;
+  box-shadow: 0 10px 24px -20px rgba(52, 24, 36, .48) !important;
   text-align: center;
+  cursor: pointer;
+  transition: transform .16s ease, border-color .16s ease, box-shadow .16s ease, background-color .16s ease;
 }
-.staff-dashboard .overview-stat-card:first-child { border-left: 0 !important; }
+.staff-dashboard .overview-stat-card::after {
+  content: "";
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  width: 44px;
+  height: 44px;
+  transform: translateX(-50%);
+  border-radius: 14px;
+  background: var(--tile-bg);
+  z-index: 0;
+  pointer-events: none;
+}
 .staff-dashboard .overview-stat-card::before {
   content: "";
+  position: relative;
+  z-index: 1;
   order: 0;
-  width: 30px;
-  height: 30px;
-  margin-bottom: 4px;
+  width: 22px;
+  height: 22px;
+  margin: 9px 0 16px;
   background: var(--tile-fg);
   -webkit-mask: var(--tile-icon) center / contain no-repeat;
   mask: var(--tile-icon) center / contain no-repeat;
 }
-.staff-dashboard .overview-stat-card strong { order: 1; color: var(--cd-navy) !important; font-size: 1.6rem !important; font-weight: 900 !important; line-height: 1.15 !important; }
-.staff-dashboard .overview-stat-card span { order: 2; color: var(--text-main) !important; font-size: .78rem !important; font-weight: 700; overflow-wrap: normal; }
-.staff-dashboard .overview-stat-card small { order: 3; color: var(--text-muted) !important; font-size: .7rem; overflow-wrap: normal; }
-.staff-dashboard .overview-stat-card:hover { border-radius: 12px !important; background: var(--cd-blush) !important; }
-:root[data-theme="dark"] html body.staff-dashboard .committee-overview-stats,
-:root[data-theme="dark"] body.staff-dashboard .committee-overview-stats { border-color: rgba(255, 255, 255, .08); background: var(--bg-panel); }
-:root[data-theme="dark"] .staff-dashboard .overview-stat-card { border-left-color: rgba(255, 255, 255, .08) !important; }
-:root[data-theme="dark"] .staff-dashboard .overview-stat-card:hover { background: rgba(255, 143, 160, .1) !important; }
+.staff-dashboard .overview-stat-card strong { order: 1; align-self: center !important; margin: 0 !important; color: var(--cd-navy) !important; font-size: 1.72rem !important; font-weight: 900 !important; line-height: 1.1 !important; letter-spacing: -0.02em; }
+.staff-dashboard .overview-stat-card span { order: 2; align-self: center !important; margin: 2px 0 0 !important; color: var(--text-main) !important; font-size: .84rem !important; font-weight: 750; line-height: 1.3; text-align: center !important; overflow-wrap: break-word; }
+.staff-dashboard .overview-stat-card small { order: 3; align-self: center !important; margin: 2px 0 0 !important; padding-top: 0 !important; color: var(--text-muted) !important; font-size: .74rem; line-height: 1.35; text-align: center !important; max-width: 24ch; overflow-wrap: break-word; }
+.staff-dashboard .overview-stat-card:hover {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--tile-fg) 38%, transparent) !important;
+  background: var(--bg-panel) !important;
+  box-shadow: 0 16px 30px -20px rgba(52, 24, 36, .42) !important;
+}
+.staff-dashboard .overview-stat-card:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--tile-fg) 35%, transparent);
+  outline-offset: 2px;
+}
+:root[data-theme="dark"] .staff-dashboard .overview-stat-card {
+  border-color: rgba(255, 255, 255, .1) !important;
+  background: var(--bg-panel) !important;
+  box-shadow: 0 12px 26px -20px rgba(0, 0, 0, .65) !important;
+}
+:root[data-theme="dark"] .staff-dashboard .overview-stat-card::after {
+  background: color-mix(in srgb, var(--tile-fg) 20%, transparent);
+}
+:root[data-theme="dark"] .staff-dashboard .overview-stat-card:hover {
+  border-color: color-mix(in srgb, var(--tile-fg) 55%, transparent) !important;
+  background: rgba(255, 255, 255, .04) !important;
+}
 /* Permits and stuck items */
 .staff-dashboard .overview-stat-card:is([data-entry-permit-overview], #overviewRestartsBtn) {
   --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z'/%3E%3C/svg%3E");
@@ -796,7 +832,6 @@ html body.staff-dashboard .committee-overview-stats::before { content: ""; posit
 .staff-dashboard .overview-stat-card[data-dashboard-panel="miuEventsPanel"] {
   --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='17' rx='2'/%3E%3Cpath d='M8 2v4M16 2v4M3 10h18'/%3E%3C/svg%3E");
 }
-:root[data-theme="dark"] .staff-dashboard .overview-stat-card { --tile-bg: var(--bg-soft) !important; }
 :root[data-theme="dark"] .staff-dashboard .overview-stat-card strong { color: var(--text-main) !important; }
 .staff-dashboard .staff-todo { margin-top: 18px; }
 .staff-dashboard .staff-todo .president-quick-title { margin: 0 0 10px; color: var(--cd-navy); font-size: 1.1rem; font-weight: 850; }
@@ -804,10 +839,14 @@ html body.staff-dashboard .committee-overview-stats::before { content: ""; posit
 /* The overview panel is a flex column that orders the tiles 4th; the list follows them. */
 .staff-dashboard .staff-todo { order: 5; }
 @media (max-width: 640px) {
-  html body.staff-dashboard .committee-overview-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; padding: 16px 8px 12px 14px; }
-  .staff-dashboard .overview-stat-card:nth-child(odd) { border-left: 0 !important; }
-  .staff-dashboard .overview-stat-card::before { width: 24px; height: 24px; }
-  .staff-dashboard .overview-stat-card strong { font-size: 1.35rem !important; }
+  html body.staff-dashboard .committee-overview-stats { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  .staff-dashboard .overview-stat-card { padding: 15px 10px 13px !important; border-radius: 16px !important; }
+  .staff-dashboard .overview-stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .staff-dashboard .overview-stat-card::after { top: 13px; width: 40px; height: 40px; border-radius: 12px; }
+  .staff-dashboard .overview-stat-card::before { width: 20px; height: 20px; margin: 8px 0 14px; }
+  .staff-dashboard .overview-stat-card strong { font-size: 1.48rem !important; }
+  .staff-dashboard .overview-stat-card span { font-size: .8rem !important; }
+  .staff-dashboard .overview-stat-card small { font-size: .71rem; }
 }
 /* A hero button placed directly in the header (Supervisor "Refresh") gets the same small pill as the header actions. */
 

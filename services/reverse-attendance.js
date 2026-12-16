@@ -1,6 +1,6 @@
 const crypto = require('node:crypto');
 let lastAuditId = 0;
-const { createEventContext, attendanceWindow, fail } = require('./event-attendance-context');
+const { createEventContext, attendanceWindow, checkoutWindow, timeStayed, fail } = require('./event-attendance-context');
 const { staffRoleAssignments } = require('./staff-google-auth');
 const PERIOD = 15000, DEVICE_TTL = 30 * 86400000;
 function createAttendanceCipher(secret, clock = Date.now) {
@@ -74,11 +74,15 @@ function createReverseAttendance(deps) {
     }
     return items;
   }
-  async function openWindow(ctx, session) {
+  // "End attendance" by the manager stops check-in only: check-out keeps its own window (end + 1.5 hours).
+  async function openWindow(ctx, session, forCheckout = false) {
     if (ctx.event.cancelled || ctx.event.status && !['published', 'approved'].includes(ctx.event.status)) fail(409, 'EVENT_CANCELLED', 'This event is cancelled or no longer published.');
     if (ctx.event.attendanceEnabled === false) fail(409, 'ATTENDANCE_DISABLED', 'Attendance is disabled for this event.');
-    if (await AttendanceActivityClosure.findOne({ clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId }).session(session).lean()) fail(410, 'ATTENDANCE_CLOSED', 'Attendance was closed by the event manager.');
+    if (!forCheckout) await closedByManager(ctx, session);
     return attendanceWindow(ctx.event, clock());
+  }
+  async function closedByManager(ctx, session) {
+    if (await AttendanceActivityClosure.findOne({ clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId }).session(session).lean()) fail(410, 'ATTENDANCE_CLOSED', 'Attendance was closed by the event manager.');
   }
   async function bindDevice(student, req, res, retry = true) {
     const hash = deviceHash(req, res), id = String(student._id), now = clock();
@@ -100,18 +104,28 @@ function createReverseAttendance(deps) {
     }); } catch (error) { if (error.code === 11000 && retry) return bindDevice(student, req, res, false); throw error; }
   }
   async function issue(ref, student, req, res) {
-    const ctx = await context.resolve(ref), window = await openWindow(ctx);
+    const ctx = await context.resolve(ref), window = await openWindow(ctx, undefined, true);
     if (!await context.admitted(ctx, student)) fail(403, 'NOT_REGISTERED', 'You are not registered for this event, or your registration was cancelled.');
     if (!await context.eligible(ctx, student)) fail(403, 'NOT_ELIGIBLE', 'Your current membership is not eligible for this event.');
     const existing = await AttendanceRecord.findOne({ clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId, email: student.email }).lean();
-    if (existing) return { ...window, attended: true, attendedAt: existing.attendedAt, message: 'Attendance has already been recorded.' };
+    if (existing) {
+      // Checked in: the same personal QR is shown again for staff to scan the check-out.
+      const out = checkoutWindow(ctx.event, clock()), done = { ...window, attended: true, attendedAt: existing.attendedAt, checkedOutAt: existing.checkedOutAt || null, checkout: out.state };
+      if (existing.checkedOutAt) return { ...done, message: `You checked out. Time at the event: ${timeStayed(existing.attendedAt, existing.checkedOutAt)}.` };
+      if (out.state !== 'open') return { ...done, message: out.state === 'closed' ? 'Attendance has already been recorded. ' + out.message : 'Attendance has already been recorded.' };
+      return pass(ctx, student, req, res, out.closesAt, done, 'Checked in. When you leave, show this QR to staff to check out.');
+    }
+    await closedByManager(ctx);
     if (window.state !== 'open') return { ...window, available: false, message: window.state === 'waiting' ? 'Your attendance QR opens 30 minutes before the event.' : 'Attendance is closed for this event.' };
+    return pass(ctx, student, req, res, window.endsAt, window, 'Show this QR to the attendance Faculty Advisor.');
+  }
+  async function pass(ctx, student, req, res, endsAt, extra, message) {
     if (!student.name || !student.universityId) fail(422, 'PROFILE_REQUIRED', 'Complete your name and official university ID in your existing student profile first.');
     let binding;
     try { binding = await bindDevice(student, req, res); } catch (error) { if (error.code !== 11000) throw error; binding = await bindDevice(student, req, res); }
-    const now = clock(), exp = Math.min(now + PERIOD, window.endsAt);
+    const now = clock(), exp = Math.min(now + PERIOD, endsAt);
     const token = cipher.seal({ purpose: 'attendance', account: String(student._id), version: student.sessionVersion || 0, event: ctx.key, device: binding.deviceHash, generation: binding.state.generation, iat: now, exp });
-    return { ...window, available: true, token, eventKey: ctx.key, eventDate: /^\d{4}-\d{2}-\d{2}$/.test(ctx.event.date || '') ? ctx.event.date : '', expiresAt: exp, refreshAfterMs: exp - now, deviceWarning: binding.state.switched, qrLogo: ctx.source === 'miu' ? 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' : ctx.club.image, qrLabel: ctx.source === 'miu' ? 'MIU' : ctx.club.name, message: binding.state.switched ? 'This browser has switched accounts. The attendance Faculty Advisor will verify your university card.' : 'Show this QR to the attendance Faculty Advisor.' };
+    return { ...extra, available: true, token, eventKey: ctx.key, eventDate: /^\d{4}-\d{2}-\d{2}$/.test(ctx.event.date || '') ? ctx.event.date : '', expiresAt: exp, refreshAfterMs: exp - now, deviceWarning: binding.state.switched, qrLogo: ctx.source === 'miu' ? 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' : ctx.club.image, qrLabel: ctx.source === 'miu' ? 'MIU' : ctx.club.name, message: binding.state.switched ? 'This browser has switched accounts. The attendance Faculty Advisor will verify your university card.' : message };
   }
   // What the scanning person sees about a check-in: the role at the event and the clubs the student belongs to.
   function facts(record) {
@@ -164,10 +178,40 @@ function createReverseAttendance(deps) {
     });
     return saved;
   }
+  // Staff scan the student's personal QR again when they leave; the check-in record gets its check-out time.
+  async function checkout(ref, actor, body, req, res) {
+    return transaction(async session => {
+      const ctx = await context.resolve(ref, session, true);
+      await permission(ctx, actor, req, res, session);
+      await openWindow(ctx, session, true);
+      const out = checkoutWindow(ctx.event, clock());
+      if (out.state !== 'open') fail(out.state === 'waiting' ? 409 : 410, 'CHECKOUT_CLOSED', out.message);
+      const payload = cipher.open(body.token, 'attendance', ctx.key);
+      const student = await StudentAccount.findById(payload.account).session(session).lean();
+      if (!student || Number(student.sessionVersion || 0) !== Number(payload.version)) fail(403, 'REVOKED_QR', 'The student session changed. Ask for a refreshed QR.');
+      if (String(actor.email || '').toLowerCase() === student.email.toLowerCase()) fail(403, 'SELF_SCAN_FORBIDDEN', 'Another authorized person must scan your personal attendance QR.');
+      const binding = await DeviceBinding.findOne({ deviceHash: payload.device }).session(session).lean();
+      if (!binding || new Date(binding.expiresAt).getTime() <= clock() || binding.state.generation !== payload.generation || binding.state.current !== String(student._id)) fail(403, 'REVOKED_QR', 'The browser account association changed. Ask for a refreshed QR.');
+      const identity = { name: student.name, universityId: require('../public/assets/js/student-fields').displayMiuId(student.universityId, student.email), major: student.major || '', eventTitle: ctx.event.title, eventType: ctx.source === 'miu' ? 'University event' : 'Club event' };
+      const filter = { clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId };
+      const existing = await AttendanceRecord.findOne({ ...filter, $or: [{ accountEventKey: `${ctx.key}:${student._id}` }, { email: student.email }] }).session(session).lean();
+      if (!existing) return { ...identity, result: 'not_checked_in', color: 'red', savedToDatabase: false, message: 'This student has no check-in for this event, so there is nothing to check out.' };
+      const times = { attendedAt: existing.attendedAt, stayed: timeStayed(existing.attendedAt, existing.checkedOutAt) };
+      if (existing.checkedOutAt) return { ...identity, ...facts(existing), ...times, checkedOutAt: existing.checkedOutAt, result: 'already_checked_out', color: 'orange', savedToDatabase: false, message: 'Already checked out earlier. Nothing was changed.' };
+      const checkedOutAt = new Date(clock());
+      const updated = await AttendanceRecord.updateOne({ _id: existing._id, checkedOutAt: null }, { $set: { checkedOutAt } }, { session });
+      if (updated.matchedCount !== 1) fail(409, 'CHECKOUT_CONFLICT', 'This check-out changed at the same time. Scan the QR again.');
+      await audit(actor, 'attendance_checked_out', ctx, { accountId: String(student._id) }, session);
+      return { ...identity, ...facts(existing), attendedAt: existing.attendedAt, checkedOutAt, stayed: timeStayed(existing.attendedAt, checkedOutAt), result: 'checked_out', color: 'green', savedToDatabase: true, message: 'Check-out recorded successfully.' };
+    });
+  }
   async function overview(ref, actor, req, res) {
     const ctx = await context.resolve(ref), access = await permission(ctx, actor, req, res);
-    let window; try { window = await openWindow(ctx); } catch (error) { if (!error.status) throw error; window = { state: 'closed', message: error.message, serverNow: clock() }; }
-    return { ...access, ...window, title: ctx.event.title, date: ctx.event.date, time: ctx.event.time, eventType: ctx.source, clubName: ctx.source === 'miu' ? 'Misr International University' : (ctx.club?.name || ''), registrationCapacity: ctx.event.capacity, settings: ctx.event.attendanceSettings || {}, registrationCount: await EventRegistration.countDocuments(ctx.filter), attendanceCount: await AttendanceRecord.countDocuments({ clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId }) };
+    let window, checkout; try { window = await openWindow(ctx); } catch (error) { if (!error.status) throw error; window = { state: 'closed', message: error.message, serverNow: clock() }; }
+    try { await openWindow(ctx, undefined, true); checkout = checkoutWindow(ctx.event, clock()); } catch (error) { if (!error.status) throw error; checkout = { state: 'unavailable', message: error.message }; }
+    const records = { clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId };
+    return { ...access, ...window, checkoutState: checkout.state, checkoutMessage: checkout.message || '', checkoutClosesAt: checkout.closesAt || null,
+      checkedOutCount: await AttendanceRecord.countDocuments({ ...records, checkedOutAt: { $ne: null } }), title: ctx.event.title, date: ctx.event.date, time: ctx.event.time, eventType: ctx.source, clubName: ctx.source === 'miu' ? 'Misr International University' : (ctx.club?.name || ''), registrationCapacity: ctx.event.capacity, settings: ctx.event.attendanceSettings || {}, registrationCount: await EventRegistration.countDocuments(ctx.filter), attendanceCount: await AttendanceRecord.countDocuments({ clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId }) };
   }
   async function configure(ref, actor, body) {
     return transaction(async session => {
@@ -176,6 +220,8 @@ function createReverseAttendance(deps) {
       const capacity = body.capacity;
       if (capacity !== null && (!Number.isSafeInteger(capacity) || capacity < 0 || capacity > 100000)) fail(422, 'INVALID_CAPACITY', 'Capacity must be a whole number from 0 to 100,000, or unlimited.');
       if (body.cancellationEnabled !== undefined && typeof body.cancellationEnabled !== 'boolean') fail(422, 'INVALID_SETTINGS', 'Choose whether registration cancellation is allowed.');
+      // Every event needs its end time: check-out stays open until 1.5 hours after it.
+      if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(body.endTime || '')) fail(422, 'END_TIME_REQUIRED', 'Set the event end time. Check-out stays open until 1.5 hours after it.');
       const settings = { ...ctx.event.attendanceSettings, registrationCapacity: capacity, timeZone: body.timeZone || ctx.event.attendanceSettings?.timeZone || 'Africa/Cairo', endTime: body.endTime || '' };
       settings.cancellationEnabled = body.cancellationEnabled ?? ctx.event.attendanceSettings?.cancellationEnabled ?? ctx.event.cancellationEnabled ?? false;
       attendanceWindow({ ...ctx.event, attendanceSettings: settings }, clock());
@@ -189,6 +235,6 @@ function createReverseAttendance(deps) {
       return { savedToDatabase: true, capacity, registeredCount: count, full: capacity !== null && count >= capacity, message: capacity !== null && count > capacity ? 'Capacity saved below existing registrations. All existing registrations are preserved; new registration is closed.' : 'Event capacity and attendance schedule saved.' };
     });
   }
-  return { context, issue, scan, overview, configure, bindDevice, manager, permission, listManagedEvents, transaction, clock };
+  return { context, issue, scan, checkout, overview, configure, bindDevice, manager, permission, listManagedEvents, transaction, clock };
 }
 module.exports = { createReverseAttendance, createAttendanceCipher, PERIOD };

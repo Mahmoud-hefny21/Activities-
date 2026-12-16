@@ -10,7 +10,7 @@ import { initializeQuestionBuilders } from '../components/question-builder-contr
 import { loadMyAttendance } from '../components/my-attendance.jsx';
 import { loadStudentClubs } from '../components/student-clubs.jsx';
 import { ApplicationFields } from '../components/application-fields.jsx';
-import { ApplicationSlots } from '../components/application-slots.jsx';
+import { ApplicationSlotPicker, ApplicationSlots } from '../components/application-slots.jsx';
 import { openApplicationForm, saveStudentProfile, startEditingMyForm } from '../components/application-editor.jsx';
 import { ClubProfile } from '../components/club-profile.jsx';
 import { mountInHost } from '../mount.jsx';
@@ -58,6 +58,9 @@ window.saveStudentProfile = saveStudentProfile;
 window.mountApplicationFields = (host, fields) => mountInHost(host, <ApplicationFields fields={fields} />);
 window.mountApplicationSlots = (host, slots, currentId, currentLabel) => mountInHost(host,
   <ApplicationSlots slots={slots} currentId={currentId} currentLabel={currentLabel} />
+);
+window.mountApplicationSlotPicker = (host, slots, currentId, currentLabel, select, clubId) => mountInHost(host,
+  <ApplicationSlotPicker slots={slots} currentId={currentId} currentLabel={currentLabel} select={select} clubId={clubId} />
 );
 window.loadStudentClubs = loadStudentClubs;
 window.loadMyAttendance = loadMyAttendance;

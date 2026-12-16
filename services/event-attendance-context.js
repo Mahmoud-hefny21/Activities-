@@ -20,6 +20,63 @@ function attendanceWindow(event, now = Date.now()) {
   if (ends <= start) fail(409, 'SCHEDULE_REQUIRED', 'Attendance end must be after the event start.');
   return { serverNow: now, startsAt: start, opensAt: opens, endsAt: ends, timeZone: zone, state: now < opens ? 'waiting' : now >= ends ? 'closed' : 'open' };
 }
+const CHECKOUT_GRACE = 90 * 60000;
+// Check-out runs from the event start until 1.5 hours after its end. It needs the end time the
+// event manager sets ("Event end time"); without one, check-out is unavailable.
+function checkoutWindow(event, now = Date.now()) {
+  const endTime = event?.attendanceSettings?.endTime;
+  if (!endTime) return { state: 'unavailable', serverNow: now, message: 'Check-out needs the event end time. Ask the event manager to set it in Capacity & attendance schedule.' };
+  const zone = event.attendanceSettings.timeZone || 'Africa/Cairo';
+  const start = localInstant(event.date, event.time, zone), ends = localInstant(event.date, endTime, zone), closes = ends + CHECKOUT_GRACE;
+  if (ends <= start) fail(409, 'SCHEDULE_REQUIRED', 'Attendance end must be after the event start.');
+  return { state: now < start ? 'waiting' : now >= closes ? 'closed' : 'open', serverNow: now, startsAt: start, endsAt: ends, closesAt: closes,
+    message: now < start ? 'Check-out opens when the event starts.' : now >= closes ? 'Check-out closed 1.5 hours after the event ended.' : '' };
+}
+// "1 h 25 min" between check-in and check-out; empty until the person checks out.
+function timeStayed(attendedAt, checkedOutAt) {
+  const minutes = Math.round((new Date(checkedOutAt) - new Date(attendedAt)) / 60000);
+  if (!attendedAt || !checkedOutAt || !Number.isFinite(minutes) || minutes < 0) return '';
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
+}
+const cairoDay = (value = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(value);
+// Check-out state of one attendance record: 'checked_out', 'open' (still possible) or 'not_checked_out'
+// (the check-out time is over). Events with an end time close 1.5 h after it; booths and events
+// without one close when their day ends, like check-in.
+function checkoutStatus(record, endTime, now = Date.now()) {
+  if (!record?.attendedAt) return '';
+  if (record.checkedOutAt) return 'checked_out';
+  const text = String(record.eventDate || '');
+  const iso = text.match(/^(\d{4}-\d{2}-\d{2})/)?.[1];
+  if (iso && endTime && record.itemType !== 'booth') {
+    try { return now >= localInstant(iso, endTime) + CHECKOUT_GRACE ? 'not_checked_out' : 'open'; } catch { /* bad stored time: use the day rule */ }
+  }
+  const parsed = new Date(text);
+  const day = iso || (text && !Number.isNaN(parsed.getTime()) ? cairoDay(parsed) : '');
+  return !day || day < cairoDay(new Date(now)) ? 'not_checked_out' : 'open';
+}
+// The text the website and Excel show for "Time stayed".
+function stayLabel(record, endTime, now = Date.now()) {
+  const status = checkoutStatus(record, endTime, now);
+  return status === 'checked_out' ? timeStayed(record.attendedAt, record.checkedOutAt) : status === 'not_checked_out' ? 'Not checked out' : status === 'open' ? 'Check-out open' : '';
+}
+// Loads the end time of every event these records belong to: returns record => 'HH:MM' or ''.
+async function checkoutEndTimes(records, { Club, UniversityContent }) {
+  const events = records.filter(record => record.itemType !== 'booth');
+  const clubIds = [...new Set(events.map(record => Number(record.clubId)).filter(id => id > 0))];
+  const miuIds = [...new Set(events.filter(record => Number(record.clubId) === 0).map(record => Number(record.eventRequestId)))];
+  const ends = new Map();
+  if (clubIds.length && Club) (await Club.find({ id: { $in: clubIds } }).select('id events').lean()).forEach(club =>
+    (club.events || []).forEach(event => { if (event.attendanceSettings?.endTime) ends.set(`${club.id}:${Number(event.requestId)}`, event.attendanceSettings.endTime); }));
+  if (miuIds.length && UniversityContent) (await UniversityContent.find({ type: 'event', id: { $in: miuIds } }).select('id attendanceSettings').lean()).forEach(event => {
+    if (event.attendanceSettings?.endTime) ends.set(`0:${Number(event.id)}`, event.attendanceSettings.endTime);
+  });
+  return record => record.itemType === 'booth' ? '' : ends.get(`${Number(record.clubId)}:${Number(record.eventRequestId)}`) || '';
+}
+// Adds checkoutStatus and timeStayed to records sent to the website.
+async function withCheckout(records, models, now = Date.now()) {
+  const endOf = await checkoutEndTimes(records, models);
+  return records.map(record => ({ ...record, checkoutStatus: checkoutStatus(record, endOf(record), now), timeStayed: timeStayed(record.attendedAt, record.checkedOutAt) }));
+}
 function createEventContext({ Club, UniversityContent, Application, EventRegistration, database }) {
   async function resolve(ref, session, lock = false) {
     const source = ref.source, clubId = Number(ref.clubId);
@@ -55,4 +112,4 @@ function createEventContext({ Club, UniversityContent, Application, EventRegistr
   async function admitted(context, student, session) { return !requiresRegistration(context) || Boolean(await registration(context, student, session)); }
   return { resolve, eligible, registration, requiresRegistration, admitted };
 }
-module.exports = { createEventContext, attendanceWindow, localInstant, fail };
+module.exports = { createEventContext, attendanceWindow, checkoutWindow, timeStayed, checkoutStatus, stayLabel, checkoutEndTimes, withCheckout, localInstant, fail };

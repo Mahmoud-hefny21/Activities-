@@ -354,6 +354,7 @@ CREATE TABLE [dbo].[AttendanceRecord] (
   [note] NVARCHAR(500) COLLATE Latin1_General_100_BIN2 NULL,
   [approvalStatus] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NULL,
   [attendedAt] DATETIME2(3) NOT NULL,
+  [checkedOutAt] DATETIME2(3) NULL,
   [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
   [createdAt] DATETIME2(3) NULL,
   [updatedAt] DATETIME2(3) NULL,

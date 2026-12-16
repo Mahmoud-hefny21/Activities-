@@ -54,7 +54,7 @@ function registerSupervisorDashboard(app, deps) {
     try {
       const records = await AttendanceRecord.find({ clubId: 0, supervisorEmail: req.supervisor.email, approvalStatus: 'pending_supervisor' }).sort({ attendedAt: -1 }).lean();
       const closureMap = await attendanceClosureMapFor(records);
-      const reviewable = records.filter(record => isAttendanceActivityEnded(record.eventDate) || closureMap.has(attendanceActivityKey(record)));
+      const reviewable = (await require('./event-attendance-context').withCheckout(records, { Club, UniversityContent: deps.UniversityContent })).filter(record => isAttendanceActivityEnded(record.eventDate) || closureMap.has(attendanceActivityKey(record)));
       const groups = new Map();
       for (const record of reviewable) {
         const audience = record.attendanceAudience === 'all_students' ? 'all_students' : 'members';
@@ -63,7 +63,8 @@ function registerSupervisorDashboard(app, deps) {
           eventTitle: record.eventTitle, eventDate: record.eventDate, eventTime: record.eventTime, attendanceAudience: audience, attendanceEnded: true,
           attendanceEndedAt: closureMap.get(attendanceActivityKey(record))?.endedAt || null, records: [] });
         groups.get(key).records.push({ name: record.name, email: record.email, membershipStatus: record.membershipStatus,
-          memberClubNames: record.memberClubNames || [], eventParticipation: record.eventParticipation, attendedAt: record.attendedAt });
+          memberClubNames: record.memberClubNames || [], eventParticipation: record.eventParticipation, attendedAt: record.attendedAt,
+          checkedOutAt: record.checkedOutAt || null, checkoutStatus: record.checkoutStatus, timeStayed: record.timeStayed });
       }
       res.json({ reviews: [...groups.values()] });
     } catch { res.status(503).json({ message: 'Could not load MIU attendance assigned to your Faculty Advisor account.' }); }

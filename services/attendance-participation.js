@@ -22,6 +22,27 @@ async function membershipSnapshot(email, { Club, Application }, session) {
   return { membershipStatus: names.length ? 'member' : 'non_member', memberClubNames: names };
 }
 
+// Self check-out for people who check themselves in: closes their own check-in for this activity,
+// from the same device. Events also need an open check-out window (start to end + 1.5 hours); booths have no
+// times, so they follow the booth day that the caller has already checked.
+async function selfCheckOut(AttendanceRecord, activity, email, deviceHashes, event = null) {
+  const { checkoutWindow, timeStayed } = require('./event-attendance-context');
+  if (event) {
+    let window;
+    try { window = checkoutWindow(event); } catch (error) { if (!error.status) throw error; window = { state: 'unavailable', message: error.message }; }
+    if (window.state !== 'open') return { status: 409, body: { message: window.message } };
+  }
+  const record = await AttendanceRecord.findOne({ ...activity, email }).select('+deviceHash').lean();
+  if (!record) return { status: 409, body: { message: 'Check in first. There is no check-in to close.' } };
+  if (record.deviceHash && !deviceHashes.includes(record.deviceHash)) return { status: 409, body: { message: 'Check out from the same device you used to check in.' } };
+  if (record.checkedOutAt) return { status: 200, body: { savedToDatabase: true, alreadyCheckedOut: true, checkedOutAt: record.checkedOutAt, stayed: timeStayed(record.attendedAt, record.checkedOutAt), message: `You already checked out. Time at the event: ${timeStayed(record.attendedAt, record.checkedOutAt)}.` } };
+  const checkedOutAt = new Date();
+  const updated = await AttendanceRecord.updateOne({ _id: record._id, email, checkedOutAt: null }, { $set: { checkedOutAt } });
+  if (updated.matchedCount !== 1) return { status: 409, body: { message: 'Your check-out changed at the same time. Refresh to see its status.' } };
+  const stayed = timeStayed(record.attendedAt, checkedOutAt);
+  return { status: 200, body: { savedToDatabase: true, checkedOutAt, stayed, message: `You checked out. Time at the event: ${stayed}.` } };
+}
+
 function registerUsherSelfCheckin(app, deps) {
   const { requireAttendanceTaskAuth, requireLiveDatabase, sameOrigin, AttendanceSession, AttendanceRecord, StudentAccount,
     UniversityContent, isActivityScheduledToday, isAttendanceActivityManuallyEnded, bindUsherDevice, attendanceDeviceHashes,
@@ -33,9 +54,16 @@ function registerUsherSelfCheckin(app, deps) {
       const account = req.attendanceTaskAccount, email = account.email.trim().toLowerCase();
       const session = await AttendanceSession.findOne({ sourceType: 'miu', active: true, assignedMemberEmail: email, assignedMemberAccepted: true }).sort({ createdAt: -1 }).lean();
       if (!session) return res.status(403).json({ message: 'Accept your assigned usher task before recording your attendance.' });
-      if (!isActivityScheduledToday(session.eventDate) || await isAttendanceActivityManuallyEnded(0, 'event', session.eventRequestId)) return res.status(410).json({ message: 'Attendance has ended for this MIU event.' });
+      const checkout = req.body?.action === 'checkout';
+      // "End attendance" stops check-in only; check-out keeps its window. shortcut: the day check also ends self check-out at midnight.
+      if (!isActivityScheduledToday(session.eventDate) || !checkout && await isAttendanceActivityManuallyEnded(0, 'event', session.eventRequestId)) return res.status(410).json({ message: 'Attendance has ended for this MIU event.' });
       if (!await UniversityContent.exists({ id: session.eventRequestId, type: 'event', date: session.eventDate, attendanceEnabled: true })) return res.status(410).json({ message: 'This MIU event is no longer available for attendance.' });
       if (!await bindUsherDevice(session, email, req, res)) return res.status(403).json({ message: 'Use the device where you first opened this usher task.' });
+      if (checkout) {
+        const event = await UniversityContent.findOne({ id: session.eventRequestId, type: 'event' }).select('date time attendanceSettings').lean();
+        const out = await selfCheckOut(AttendanceRecord, { clubId: 0, itemType: 'event', eventRequestId: session.eventRequestId }, email, attendanceDeviceHashes(req, res), event || {});
+        return res.status(out.status).json(out.body);
+      }
       const profile = await StudentAccount.findOne({ email }).select('name universityId major').lean();
       const name = cleanText(profile?.name || account.name || req.body.name, 160);
       // A saved profile ID is used only when it is valid, so a corrected ID typed on the form can still be recorded.
@@ -74,9 +102,10 @@ function registerUsherSelfCheckin(app, deps) {
 // How the check-in was confirmed, for the attendance sheet: own device, account switch checked by ID card, or self check-in.
 function checkInVerification(record) {
   const scan = record?.reverseAttendance;
+  if (scan?.addedBy) return `Added to the list by ${scan.addedBy} during review`;
   if (scan?.verifiedSwitch) return 'Account switch on this device - ID card checked by staff' + (scan.verificationNote ? ` (${scan.verificationNote})` : '');
   if (scan?.scannedBy) return 'Own device - personal QR scanned by staff';
   return 'Self check-in with the event QR';
 }
 const checkInScannedBy = record => record?.reverseAttendance?.scannedBy || '';
-module.exports = { eventRoleLabel, attendanceCategory, checkInVerification, checkInScannedBy, membershipSnapshot, registerUsherSelfCheckin };
+module.exports = { eventRoleLabel, attendanceCategory, checkInVerification, checkInScannedBy, membershipSnapshot, registerUsherSelfCheckin, selfCheckOut };

@@ -20,7 +20,7 @@ export function ensureFeedbackStyle() {
 
 const optionsFor = (interaction, options) => (interaction === 'poll' ? options : RATINGS)
   .map((option, index) => ({ value: interaction === 'poll' ? index : index + 1, label: option }));
-const privacyNote = kind => (kind === 'club' ? 'Only admin, PR, and dean can view ratings.' : 'Only admin and PR can view responses.');
+const privacyNote = kind => (kind === 'club' ? 'Visible to Admin, PR & Dean only' : 'Visible to Admin & PR only');
 
 // Saves a response; returns the status text. Not signed in: go to sign in, then back to this post.
 export async function submitFeedbackForm(form) {
@@ -56,7 +56,7 @@ export function StudentFeedbackForm({ kind, item }) {
       <h3>{item.question || 'How would you rate this club?'}</h3>
       <label>{interaction === 'poll' ? 'Your choice' : 'Your rating'}<select name="value" required><option value="">Choose an option</option>{optionsFor(interaction, item.options || []).map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select></label>
       {interaction === 'poll' ? null : <label>Comments (optional)<textarea name="comment" maxLength={1000} rows={3}></textarea></label>}
-      <p>Sign in as a student to respond. {privacyNote(kind)} You can submit again to update your response.</p>
+      <p>{privacyNote(kind)} · You can update anytime.</p>
       <button className="primary-btn" type="submit" disabled={busy}>Save response</button><p role="status" aria-live="polite">{status}</p>
     </form>
   );
@@ -70,7 +70,7 @@ export function feedbackFormHtml(kind, id, interaction = 'evaluation', question 
       <h3>${escape(question)}</h3>
       <label>${interaction === 'poll' ? 'Your choice' : 'Your rating'}<select name="value" required><option value="">Choose an option</option>${optionsFor(interaction, options).map(option => `<option value="${option.value}">${escape(option.label)}</option>`).join('')}</select></label>
       ${interaction === 'poll' ? '' : '<label>Comments (optional)<textarea name="comment" maxlength="1000" rows="3"></textarea></label>'}
-      <p>Sign in as a student to respond. ${privacyNote(kind)} You can submit again to update your response.</p>
+      <p>${escape(privacyNote(kind))} · You can update anytime.</p>
       <button class="primary-btn" type="submit">Save response</button><p role="status" aria-live="polite"></p>
     </form>`;
 }

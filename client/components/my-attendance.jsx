@@ -43,15 +43,20 @@ function Card({ item, withQr, today }) {
   const when = [item.date, item.time ? (window.formatSiteTime?.(item.time) || item.time) : ''].filter(Boolean).join(' \u00b7 ') || 'Date not set';
   const attended = item.attendance?.attendedAt;
   const verified = item.attendance?.verified;
+  const checkedOut = item.attendance?.checkedOutAt;
+  const missed = item.attendance?.checkoutStatus === 'not_checked_out';
   const qr = new URLSearchParams({ source: item.source, clubId: String(item.clubId), eventIndex: String(item.eventIndex) });
   if (item.eventRequestId) qr.set('eventRequestId', String(item.eventRequestId));
   return <article className="student-attendance-card">
     <span className="student-club-copy"><strong>{String(item.title || 'Event')}</strong><span>{[item.logoLabel, when].filter(Boolean).join(' \u00b7 ')}</span></span>
     <span className={'student-attendance-status' + (verified ? ' is-verified' : '')}>
       {verified ? 'Verified check-in' + (attended ? ' \u00b7 ' + new Date(attended).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '') : 'Not checked in'}
+      {checkedOut ? ' \u00b7 Checked out ' + new Date(checkedOut).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' }) + (item.attendance.timeStayed ? ' \u00b7 stayed ' + item.attendance.timeStayed : '') : ''}
+      {missed ? ' \u00b7 Not checked out' : ''}
     </span>
-    {withQr && !verified && (!item.date || item.date >= today)
-      ? <a className="secondary-btn" href={'/pages/attendance-qr.html?' + qr.toString()}>Show my QR</a> : null}
+    {/* After check-in, the same QR is shown to staff when leaving, to check out. */}
+    {withQr && !checkedOut && !missed && (!item.date || item.date >= today)
+      ? <a className="secondary-btn" href={'/pages/attendance-qr.html?' + qr.toString()}>{verified ? 'Show my QR to check out' : 'Show my QR'}</a> : null}
   </article>;
 }
 

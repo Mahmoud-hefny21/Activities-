@@ -57,32 +57,15 @@
     });
   };
   const navigationEntry = performance.getEntriesByType('navigation')[0];
-  const isReload = navigationEntry?.type === 'reload';
   const isHistoryTraversal = navigationEntry?.type === 'back_forward';
   const hasPageAnchor = Boolean(location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))));
-  // A true reload keeps its last position. Links to a section and browser
-  // history traversal also retain their intended target/position.
-  if (!isReload && !isHistoryTraversal && !hasPageAnchor) {
+  // Fresh loads and reloads always start cleanly at the top (never jumping to the bottom).
+  // Browser Back/Forward and #anchor links keep their target position.
+  if (!isHistoryTraversal && !hasPageAnchor) {
     window.resetPageScroll();
     window.addEventListener('pageshow', event => {
       if (!event.persisted) window.resetPageScroll();
     }, { once: true });
-  }
-  // A reload comes back to where the visitor was: remember the position per page and put it back
-  // while the page fills in. Scrolling, touching or typing by the visitor cancels the restore.
-  const scrollKey = 'miu:scroll:' + location.pathname + location.search;
-  let restoringScroll = false;
-  const saveScroll = () => { if (!restoringScroll) try { sessionStorage.setItem(scrollKey, String(Math.round(window.scrollY))); } catch (_) {} };
-  window.addEventListener('scroll', saveScroll, { passive: true });
-  window.addEventListener('pagehide', saveScroll);
-  let savedScroll = 0;
-  try { savedScroll = Number(sessionStorage.getItem(scrollKey)) || 0; } catch (_) {}
-  if (isReload && !hasPageAnchor && savedScroll > 0) {
-    restoringScroll = true;
-    const keepScroll = setInterval(() => { if (Math.abs(window.scrollY - savedScroll) > 2) window.scrollTo({ top: savedScroll, behavior: 'instant' }); }, 100);
-    const stopRestoring = () => { restoringScroll = false; clearInterval(keepScroll); };
-    setTimeout(stopRestoring, 4000);
-    ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach(type => window.addEventListener(type, stopRestoring, { once: true, passive: true }));
   }
   const nativeFetch = window.fetch.bind(window);
   let pendingRequests = 0;

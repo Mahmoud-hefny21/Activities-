@@ -34,3 +34,19 @@ test('with no assigned event nothing is sent to the scan endpoint', async () => 
   await page(async url => { calls.push(url); return reply({ items: [] }); });
   expect(calls.some(url => url.includes('/scan'))).toBe(false);
 });
+
+test('after check-in closes, check-out stays open: the scanner switches to Check out and the camera stays available', async () => {
+  const closesAt = Date.now() + 3600000;
+  await page(async url => {
+    if (url.endsWith('/managed-events')) return reply({ items: [event] });
+    return reply({ state: 'closed', checkoutState: 'open', checkoutClosesAt: closesAt, serverNow: Date.now(), settings: {}, registrationCount: 3, attendanceCount: 2, checkedOutCount: 1, title: 'Workshop' });
+  });
+  const [checkIn, checkOut] = document.querySelectorAll('.ra-mode-switch button');
+  expect(checkIn.textContent).toBe('Check in');
+  expect(checkOut.getAttribute('aria-pressed')).toBe('true');
+  expect($('[data-ra-camera]').disabled).toBe(false);
+  expect($('[data-ra-details]').textContent).toContain('2 attended · 1 checked out');
+  expect(document.body.textContent).toMatch(/Check-in is closed\. Check-out is open until/);
+  await act(async () => { checkIn.click(); });
+  expect(checkIn.getAttribute('aria-pressed')).toBe('true');
+});

@@ -5,9 +5,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../when-ready.js';
+import { checkoutLine } from '../lib/checkout-label.js';
 
-const LABELS = { pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO', pending_dean: 'Waiting for Dean', approved: 'Dean approved', rejected: 'Rejected' };
-const STAGES = { pr: 'pending_pr', sso: 'pending_sso', dean: 'pending_dean' };
+const LABELS = { pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO', approved: 'SSO approved', rejected: 'Rejected' };
+const STAGES = { pr: 'pending_pr', sso: 'pending_sso' };
 const FRESH_MS = 25_000;
 // Run after the page's deferred scripts (the dashboard sidebar component defines dashboardPanels / dashboardUnread / dashboardSync).
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
@@ -73,7 +74,8 @@ function openSheet(group) {
     const line = (tag, text) => { const node = document.createElement(tag); node.textContent = text; return node; };
     const membership = record.membershipStatus === 'member' ? `Member · ${(record.memberClubNames || []).join(', ') || 'club membership'}` : record.membershipStatus === 'non_member' ? 'Non-member' : 'Club member';
     person.append(line('strong', record.name || 'Student'), line('small', record.email || 'No email'),
-      ...(group.attendanceAudience === 'all_students' ? [line('small', membership)] : []), line('small', `Checked in ${formatDateTime(record.attendedAt)}`));
+      ...(group.attendanceAudience === 'all_students' ? [line('small', membership)] : []), line('small', `Checked in ${formatDateTime(record.attendedAt)}`),
+      ...(checkoutLine(record) ? [line('small', checkoutLine(record))] : []));
     people.append(person);
   });
   window.MiuUI.openListDialog('Attendance sheet', group.eventTitle, people);
@@ -176,12 +178,12 @@ export function CommitteeAttendance() {
     try {
       const result = await api.current(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, ...(note ? { note } : {}) }) });
       if (result?.action !== action || !Number.isSafeInteger(result.recordsUpdated) || result.recordsUpdated < 1
-        || (action === 'approve' && !['sso', 'dean', 'complete'].includes(result.nextStage))) {
+        || (action === 'approve' && !['sso', 'complete'].includes(result.nextStage))) {
         throw new Error('Could not confirm the attendance review was saved.');
       }
       await loadRecords(false, true);
       const updated = plural(result.recordsUpdated, 'check-in');
-      say(action === 'approve' ? `Approved ${updated}; forwarded to ${result.nextStage.toUpperCase()}.` : action === 'reject' ? `Rejected ${updated}.` : `Note saved for ${updated}.`);
+      say(action === 'approve' ? (result.nextStage === 'complete' ? `Approved ${updated}. Final approval saved.` : `Approved ${updated}; forwarded to ${result.nextStage.toUpperCase()}.`) : action === 'reject' ? `Rejected ${updated}.` : `Note saved for ${updated}.`);
     } catch (error) { setBusy(false); say(error.message, true); }
   }
 

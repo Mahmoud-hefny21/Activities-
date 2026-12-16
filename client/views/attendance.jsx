@@ -55,6 +55,7 @@ export function App() {
   const [signInHref, setSignInHref] = useState('');
   const [formOpen, setFormOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [ended, setEnded] = useState(false); // the club pressed "End attendance": check-out only
   const [feedback, setFeedback] = useState({ text: '', error: false });
   const formRef = useRef(null);
 
@@ -67,6 +68,7 @@ export function App() {
     api(scanUrl.toString()).then(async event => {
       if (!active) return;
       setDetails([event.itemType === 'booth' ? 'Booth' : 'Event', event.eventTitle, event.clubName, event.eventDate, window.formatSiteTime(event.eventTime)].filter(Boolean).join(' · '));
+      if (event.attendanceEnded === true) { setEnded(true); setTitle('Check-in has ended. You can still check out'); }
       const session = await api('/api/student-auth/session');
       if (!active) return;
       setAccount(`Signed in as ${session.name} (${session.email})`);
@@ -90,15 +92,17 @@ export function App() {
 
   async function submit(event) {
     event.preventDefault();
-    setFeedback({ text: 'Saving attendance…', error: false });
+    // "Check out" submits the same form: it closes this student's own check-in, from the same device.
+    const checkout = event.nativeEvent?.submitter?.value === 'checkout';
+    setFeedback({ text: checkout ? 'Saving check-out…' : 'Saving attendance…', error: false });
     setBusy(true);
     try {
       const result = await api(`/api/attendance/${encodeURIComponent(token)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ note: new FormData(formRef.current).get('note') })
+        body: JSON.stringify(checkout ? { action: 'checkout' } : { note: new FormData(formRef.current).get('note') })
       });
-      if (result?.savedToDatabase !== true) throw new Error('Could not confirm your attendance was recorded.');
+      if (result?.savedToDatabase !== true) throw new Error(checkout ? 'Could not confirm your check-out was recorded.' : 'Could not confirm your attendance was recorded.');
       setFeedback({ text: result.message, error: false });
       setFormOpen(false);
     } catch (error) {
@@ -116,11 +120,12 @@ export function App() {
       <p id="attendanceAccountDetails" className={account ? '' : 'hidden'}>{account}</p>{' '}
       <a id="attendanceSignInLink" className={'primary-btn' + (signInHref ? '' : ' hidden')} href={signInHref || '/pages/applicant-login.html'}>Sign in to check in</a>{' '}
       <form id="attendanceCheckinForm" className={formOpen ? '' : 'hidden'} ref={formRef} onSubmit={submit}>
-        <label>
+        <label hidden={ended}>
           Note (optional)
           <textarea name="note" maxLength="500" placeholder="Add a note if needed" />
         </label>{' '}
-        <button id="attendanceSubmitButton" className="primary-btn" type="submit" disabled={busy}>Attend</button>
+        <button id="attendanceSubmitButton" className="primary-btn" type="submit" disabled={busy} hidden={ended}>Attend</button>{' '}
+        <button id="attendanceCheckoutButton" className="secondary-btn" type="submit" value="checkout" formNoValidate disabled={busy}>Check out</button>
       </form>{' '}
       <p id="attendanceCheckinFeedback" className={'admin-feedback' + (feedback.error ? ' is-error' : '')} role="status" aria-live="polite">{feedback.text}</p>
     </>

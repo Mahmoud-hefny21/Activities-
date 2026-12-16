@@ -82,10 +82,10 @@ test('different events including same-title club/university are isolated; studen
 });
 test('capacity permissions follow actual role and ownership, supervisors and ordinary heads cannot configure',async()=>{
   const f=fixture();for(const actor of [a,{role:'president',clubId:2},{role:'head',clubId:1,committee:'Media'},{role:'supervisor',assignedClubIds:[1]},{role:'pr'}])await assert.rejects(f.service.configure(ref,actor,{capacity:3}),code('CAPACITY_FORBIDDEN'));
-  for(const actor of [admin,{role:'president',clubId:1,email:'p'},{role:'head',clubId:1,committee:'IT',email:'it'}])assert.equal((await f.service.configure(ref,actor,{capacity:1})).savedToDatabase,true);
-  const reduced=await f.service.configure(ref,admin,{capacity:0});assert.equal(reduced.full,true);assert.equal(f.store.rows.EventRegistration.length,4);assert.match(reduced.message,/preserved/);
+  for(const actor of [admin,{role:'president',clubId:1,email:'p'},{role:'head',clubId:1,committee:'IT',email:'it'}])assert.equal((await f.service.configure(ref,actor,{capacity:1,endTime:'14:00'})).savedToDatabase,true);
+  const reduced=await f.service.configure(ref,admin,{capacity:0,endTime:'14:00'});assert.equal(reduced.full,true);assert.equal(f.store.rows.EventRegistration.length,4);assert.match(reduced.message,/preserved/);
   for(const capacity of [-1,1.5,'2',100001,undefined])await assert.rejects(f.service.configure(ref,admin,{capacity}),code('INVALID_CAPACITY'));
-  assert.equal((await f.service.configure(miu,{role:'miu_events',email:'owner'}, {capacity:null})).capacity,null);
+  assert.equal((await f.service.configure(miu,{role:'miu_events',email:'owner'}, {capacity:null,endTime:'14:00'})).capacity,null);
 });
 test('delegated scanner requires accepted assignment/device and cannot override warning; assigned supervisor is club scoped',async()=>{
   const f=fixture();f.store.rows.AttendanceAssignment.push({clubId:1,itemType:'event',eventRequestId:99,memberEmail:'usher@example.test',status:'accepted'});
@@ -146,4 +146,36 @@ test('events with registration off admit anyone in their audience; registration 
   f.store.rows.Club[0].events[0].attendanceAudience='members';
   const d={...c,_id:'444444444444444444444444',email:'d@example.test'};f.store.rows.StudentAccount.push(d);
   await assert.rejects(f.issue(d,ref,'d-browser'),code('NOT_ELIGIBLE'));
+});
+test('check-out: same personal QR scanned again, open from the start until 1.5 hours after the required end time',async()=>{
+  const {checkoutWindow,timeStayed}=require('../services/event-attendance-context');
+  const f=fixture();f.store.rows.Club[0].events[0].attendanceSettings={timeZone:'Africa/Cairo',endTime:'14:00'};
+  assert.equal(checkoutWindow({...f.event,attendanceSettings:{}}).state,'unavailable');
+  const out=(r=ref,s=a)=>f.issue(s,r).then(qr=>f.service.checkout(r,admin,{token:qr.token},{},{}));
+  await assert.rejects(out(),code('CHECKOUT_CLOSED'));// 11:30, before the event starts
+  f.setNow(localInstant(f.event.date,'12:00'));
+  assert.equal((await out()).result,'not_checked_in');
+  const checkedIn=await f.scan((await f.issue()).token);assert.equal(checkedIn.result,'recorded');
+  const qr=await f.issue();assert.equal(qr.attended,true);assert.equal(qr.available,true);assert.equal(qr.checkout,'open');
+  f.setNow(localInstant(f.event.date,'13:25'));
+  const done=await f.service.checkout(ref,admin,{token:(await f.issue()).token},{},{});
+  assert.equal(done.result,'checked_out');assert.equal(done.color,'green');assert.equal(done.savedToDatabase,true);assert.equal(done.stayed,'1 h 25 min');
+  assert.equal(new Date(f.store.rows.AttendanceRecord[0].checkedOutAt).getTime(),f.now());
+  const after=await f.issue();assert.equal(after.available,undefined);assert.match(after.message,/checked out/);
+  const again=await f.service.checkout(ref,admin,{token:qr.token},{},{}).catch(error=>error);assert.ok(again.code==='EXPIRED_QR'||again.result==='already_checked_out');
+  assert.equal((await f.service.overview(ref,admin,{},{})).checkedOutCount,1);
+  f.setNow(localInstant(f.event.date,'15:30'));await assert.rejects(out(ref,b),code('CHECKOUT_CLOSED'));// end 14:00 + 1.5 h
+  assert.equal(timeStayed('2026-10-19T10:00:00Z','2026-10-19T10:45:00Z'),'45 min');assert.equal(timeStayed('2026-10-19T10:00:00Z',null),'');
+  await assert.rejects(f.service.configure(ref,admin,{capacity:3}),code('END_TIME_REQUIRED'));
+});
+test('"End attendance" stops new check-ins but people already inside can still check out',async()=>{
+  const f=fixture();f.store.rows.Club[0].events[0].attendanceSettings={timeZone:'Africa/Cairo',endTime:'14:00'};
+  f.setNow(localInstant(f.event.date,'12:00'));
+  assert.equal((await f.scan((await f.issue()).token)).result,'recorded');
+  f.store.rows.AttendanceActivityClosure=[{clubId:1,itemType:'event',eventRequestId:99,eventTitle:'Event',endedByEmail:'admin@example.test',endedByRole:'admin'}];
+  await assert.rejects(f.issue(b),code('ATTENDANCE_CLOSED'));
+  f.setNow(localInstant(f.event.date,'14:30'));
+  const qr=await f.issue();assert.equal(qr.available,true);assert.equal(qr.checkout,'open');
+  assert.equal((await f.service.checkout(ref,admin,{token:qr.token},{},{})).result,'checked_out');
+  assert.equal((await f.service.overview(ref,admin,{},{})).checkoutState,'open');
 });

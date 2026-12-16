@@ -73,6 +73,8 @@ const securityPage = pageHtml('/dashboards/security-dashboard.html');
 assert.ok(securityPage.includes('Entry Permit Review'));
 assert.ok(securityPage.includes('Approve &amp; Send back to PR'));
 const attendanceDashboard = fs.readFileSync(path.join(root, 'client/components/attendance-manager.jsx'), 'utf8');
-assert.ok(attendanceDashboard.includes('SSO approved · Waiting for Dean'));
-assert.ok(attendanceDashboard.includes('Dean approved · Internal'));
+assert.ok(attendanceDashboard.includes('SSO approved · Internal'));
+// Attendance: PR -> SSO, and SSO's approval is final.
+assert.ok(serverSource.includes("update.$set = { approvalStatus: role === 'pr' ? 'pending_sso' : 'approved' }"));
+assert.ok(serverSource.includes("if (role === 'dean') return res.status(403).json({ message: 'Attendance approval ends with SSO."), 'The Dean edits attendance lists but never approves them.');
 console.log('Workflow checks passed: public content retains PR → English → Dean; Entry Permits follow PR → Security Office → PR final approval and remain read-only for the Dean; attendance approvals remain internal.');

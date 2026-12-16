@@ -174,6 +174,41 @@ test('member tasks: loads into the list, counts, accept, and the usher task asks
   expect([...accepted.querySelectorAll('.member-assignment-actions button')].map(button => button.textContent)).toEqual(['Take my attendance', 'Open attendance scanner']);
 });
 
+test('member tasks: after taking their own attendance, organizers and ushers get a Check out button', async () => {
+  vi.resetModules(); // the module keeps its JSON client: a fresh copy uses this test's MiuUI
+  const { MemberAssignments } = await import('../../client/components/member-assignments.jsx');
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+  let assignment = { id: 'a2', eventTitle: 'Expo', clubName: 'Chess', itemType: 'event', eventDate: today, eventTime: '10:00', committee: 'HR', assignedBy: 'Ada', status: 'accepted', attendanceRecorded: true, attendanceRole: 'organizer', checkedOut: false };
+  const posts = [];
+  window.MiuUI = { createJsonClient: () => async (url, init = {}) => {
+    posts.push([url, init.body ? JSON.parse(init.body) : null]);
+    if (url.endsWith('/a2/check-in')) assignment = { ...assignment, checkedOut: true };
+    return { savedToDatabase: true };
+  } };
+  window.fetch = async url => {
+    if (url === '/api/miu-attendance-task') return reply({ task: { eventTitle: 'MIU Day', eventDate: today, accepted: true, attendanceAsUsher: true, checkedOut: false, profile: { name: 'Bo', universityId: '2024/00001', major: 'CS' } } });
+    if (url === '/api/member/attendance-assignments') return reply([assignment]);
+    return reply({}, 404);
+  };
+  render(<Body />); render(<MemberAssignments />);
+  await act(async () => { await window.loadMemberAttendanceAssignments(true); });
+  await settle();
+  const [usher, organizer] = [...document.querySelectorAll('#memberAssignmentsList .member-assignment-card')];
+  const labels = card => [...card.querySelectorAll('.member-assignment-actions button')].map(button => button.textContent);
+  expect(labels(usher)).toEqual(['Open attendance scanner', 'Check out']);
+  expect(labels(organizer)).toEqual(['Check out', 'Open attendance scanner']);
+  await act(async () => { [...organizer.querySelectorAll('button')].find(button => button.textContent === 'Check out').click(); });
+  await settle();
+  expect(posts).toContainEqual(['/api/member/attendance-assignments/a2/check-in', { action: 'checkout' }]);
+  const after = document.querySelectorAll('#memberAssignmentsList .member-assignment-card')[1];
+  expect(after.querySelector('.member-assignment-status').textContent).toBe('Checked out');
+  expect(labels(after)).toEqual(['Open attendance scanner']);
+  const usherNow = document.querySelectorAll('#memberAssignmentsList .member-assignment-card')[0]; // redrawn after the reload
+  await act(async () => { [...usherNow.querySelectorAll('button')].find(button => button.textContent === 'Check out').click(); });
+  await settle();
+  expect(posts.some(([url, body]) => url === '/api/miu-attendance-task/check-in' && body.action === 'checkout')).toBe(true);
+});
+
 test('event attendance dialog: options, activities, records filter and ending attendance', async () => {
   const { AttendanceManager } = await import('../../client/components/attendance-manager.jsx');
   HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
@@ -182,7 +217,7 @@ test('event attendance dialog: options, activities, records filter and ending at
   window.ensureQRCode = async () => {};
   window.confirm = () => true;
   let events = [{ clubId: 4, clubName: 'Chess', itemType: 'booth', eventRequestId: 7, title: 'Stand', date: '2026-12-06', time: '10:00', attendanceAudience: 'members' }];
-  const records = [{ clubId: 4, itemType: 'booth', eventRequestId: 7, name: 'Ada', email: 'ada@x', approvalStatus: 'pending_pr', attendedAt: '2026-12-06T08:00:00Z', eventTitle: 'Stand' },
+  const records = [{ clubId: 4, itemType: 'booth', eventRequestId: 7, name: 'Ada', email: 'ada@x', approvalStatus: 'pending_pr', attendedAt: '2026-12-06T08:00:00Z', eventTitle: 'Stand', checkoutStatus: 'not_checked_out' },
     { clubId: 4, itemType: 'event', eventRequestId: 3, name: 'Bo', email: 'bo@x', approvalStatus: 'approved', attendedAt: '2026-12-01T08:00:00Z', eventTitle: 'Old talk', eventDate: '2026-12-01' }];
   const posts = [];
   window.MiuUI = { attendanceEventRoleLabel: () => 'Attendee', createJsonClient: () => async (url, init) => {
@@ -201,7 +236,8 @@ test('event attendance dialog: options, activities, records filter and ending at
   expect($('#attendanceActivityList .attendance-activity-status').textContent).toBe('Attendance open');
   expect([...$('#attendanceRecordsActivityFilter').options].map(option => option.textContent)).toEqual(['All event and booth history', 'Booth · Chess · Stand · 2026-12-06 · 10:00', 'Event · Old talk · 2026-12-01']);
   expect(document.querySelectorAll('#attendanceRecordsList tbody tr').length).toBe(2);
-  expect($('#attendanceRecordsList tbody tr td:nth-child(12)').textContent).toBe('Waiting for PR');
+  expect($('#attendanceRecordsList tbody tr td:nth-child(13)').textContent).toBe('Not checked out');
+  expect($('#attendanceRecordsList tbody tr td:nth-child(14)').textContent).toBe('Waiting for PR');
   const filter = $('#attendanceRecordsActivityFilter');
   filter.value = '4:event:3';
   await act(async () => { filter.dispatchEvent(new Event('change')); });

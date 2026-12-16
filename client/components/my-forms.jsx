@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { createStore, useStore } from '../lib/store.js';
 
@@ -122,6 +122,27 @@ export function MyForms() {
   useLayoutEffect(() => {
     if (feedback) message?.classList.toggle('is-error', feedback.error);
   }, [feedback, message]);
+
+  useEffect(() => {
+    if (!state) return undefined;
+    const sync = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (document.getElementById('myFormsView')?.classList.contains('hidden')) return;
+      void loadMyForms(state);
+    };
+    const timer = window.setInterval(sync, 15000);
+    window.addEventListener('focus', sync);
+    window.addEventListener('online', sync);
+    window.addEventListener('dashboard:refresh', sync);
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener('focus', sync);
+      window.removeEventListener('online', sync);
+      window.removeEventListener('dashboard:refresh', sync);
+      document.removeEventListener('visibilitychange', sync);
+    };
+  }, [state]);
 
   return <>
     {forms && countIds.map(id => countPortal(id, forms.length))}

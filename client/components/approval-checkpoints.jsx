@@ -86,6 +86,9 @@ function isCompletedClubRequest(request) {
   return !endDate || workflowDateHasPassed(endDate);
 }
 
+// Attendance approval: PR -> SSO; SSO's approval is final.
+const ATTENDANCE_STAGES = ['pending_supervisor', 'pending_pr', 'pending_sso', 'approved'];
+
 function groupAttendanceApprovalRecords(records) {
   const groups = new Map();
   records.forEach((record) => {
@@ -107,33 +110,33 @@ function groupAttendanceApprovalRecords(records) {
     group.updatedAt = Math.max(group.updatedAt, approvalTime, new Date(record.attendedAt || 0).getTime() || 0);
   });
 
-  const stageOrder = ['pending_supervisor', 'pending_pr', 'pending_sso', 'pending_dean', 'approved'];
   return [...groups.values()].map((group) => {
     group.stageCounts = group.records.reduce((counts, record) => {
-      const status = stageOrder.includes(record.approvalStatus) ? record.approvalStatus : 'pending_pr';
+      const status = ATTENDANCE_STAGES.includes(record.approvalStatus) ? record.approvalStatus : 'pending_pr';
       counts[status] = (counts[status] || 0) + 1;
       return counts;
     }, {});
-    group.status = stageOrder.find((status) => group.stageCounts[status]) || 'pending_pr';
+    group.status = ATTENDANCE_STAGES.find((status) => group.stageCounts[status]) || 'pending_pr';
     return group;
   });
 }
 
 function AttendanceApproval({ review }) {
-  const labels = ['Club check-ins', 'Faculty Advisor review', 'PR review', 'SSO review', 'Dean approval', 'Approved'];
-  const roles = { pending_supervisor: 'Faculty Advisor', pending_pr: 'PR', pending_sso: 'SSO', pending_dean: 'Dean' };
-  const index = { pending_supervisor: 1, pending_pr: 2, pending_sso: 3, pending_dean: 4, approved: 5 }[review.status] ?? 1;
+  // PR -> SSO: SSO's approval is final.
+  const labels = ['Club check-ins', 'Faculty Advisor review', 'PR review', 'SSO approval', 'Approved'];
+  const roles = { pending_supervisor: 'Faculty Advisor', pending_pr: 'PR', pending_sso: 'SSO' };
+  const index = { pending_supervisor: 1, pending_pr: 2, pending_sso: 3, approved: 4 }[review.status] ?? 1;
   const isApproved = review.status === 'approved';
   const waitingCount = review.stageCounts[review.status] || 0;
   const stateText = isApproved
-    ? 'Approved by Dean'
+    ? 'Approved by SSO'
     : `Waiting for ${roles[review.status]} · ${waitingCount} check-in${waitingCount === 1 ? '' : 's'}`;
   const date = review.eventDate ? new Date(`${review.eventDate}T00:00:00`) : null;
   const dateLabel = date && !Number.isNaN(date.getTime())
     ? new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(date)
     : review.eventDate;
-  const stageNames = { pending_supervisor: 'Faculty Advisor', pending_pr: 'PR', pending_sso: 'SSO', pending_dean: 'Dean', approved: 'approved' };
-  const stageSummary = ['pending_supervisor', 'pending_pr', 'pending_sso', 'pending_dean', 'approved']
+  const stageNames = { pending_supervisor: 'Faculty Advisor', pending_pr: 'PR', pending_sso: 'SSO', approved: 'approved' };
+  const stageSummary = ATTENDANCE_STAGES
     .filter((status) => review.stageCounts[status])
     .map((status) => `${review.stageCounts[status]} ${stageNames[status]}`)
     .join(' · ');

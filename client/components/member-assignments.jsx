@@ -45,6 +45,12 @@ function UsherCard({ task, reload }) {
     const result = await apiJson('/api/miu-attendance-task/check-in', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(details) });
     if (result.savedToDatabase !== true) throw new Error('Your attendance was not confirmed in the database.');
   });
+  const checkOut = () => run(async () => {
+    setMessage({ text: 'Recording your check-out from this account and device…', error: false, role: 'status' });
+    const details = Object.fromEntries(['name', 'universityId', 'major'].map(key => [key, task.profile?.[key] || '']));
+    const result = await apiJson('/api/miu-attendance-task/check-in', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...details, action: 'checkout' }) });
+    if (result.savedToDatabase !== true) throw new Error('Your check-out was not confirmed in the database.');
+  });
   return (
     <article className="member-assignment-card">
       <div>
@@ -52,7 +58,7 @@ function UsherCard({ task, reload }) {
         <p>{['MIU event', task.eventDate, task.eventTime].filter(Boolean).join(' · ')}</p>
         <p className="member-assignment-meta">Usher · Assigned by the university events team</p>
       </div>
-      <span className={`member-assignment-status${task.accepted ? '' : ' is-new'}`}>{task.attendanceAsUsher ? 'Attendance recorded' : task.accepted ? 'Accepted' : 'New request'}</span>
+      <span className={`member-assignment-status${task.accepted ? '' : ' is-new'}`}>{task.checkedOut ? 'Checked out' : task.attendanceAsUsher ? 'Attendance recorded' : task.accepted ? 'Accepted' : 'New request'}</span>
       <div className="member-assignment-actions">
         {!task.accepted
           ? <button type="button" className="primary-btn" disabled={busy} onClick={() => run(() => apiJson('/api/miu-attendance-task/accept', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }))}>Accept request</button>
@@ -65,6 +71,7 @@ function UsherCard({ task, reload }) {
                 </>
               )}
               <button type="button" className={task.attendanceAsUsher ? 'primary-btn' : 'secondary-btn'} disabled={busy} onClick={toScanner}>Open attendance scanner</button>
+              {task.attendanceAsUsher && !task.checkedOut && <button type="button" className="secondary-btn" disabled={busy} onClick={checkOut}>Check out</button>}
             </>
           )}
         <p className={'member-assignment-meta' + (message.error ? ' is-error' : '')} role="status">{message.text}</p>
@@ -90,12 +97,13 @@ function AssignmentCard({ assignment, qrApi, reload }) {
       await reload(true);
     } catch (error) { window.alert(error.message); }
   }
-  async function checkIn() {
+  async function checkIn(checkout = false) {
     setBusy(true);
-    setMessage({ text: 'Recording your attendance from this account and device…', error: false });
+    setMessage({ text: checkout ? 'Recording your check-out from this account and device…' : 'Recording your attendance from this account and device…', error: false });
     try {
-      const result = await apiJson(`/api/member/attendance-assignments/${encodeURIComponent(assignment.id)}/check-in`, { method: 'POST' });
-      if (result.savedToDatabase !== true) throw new Error('Your attendance was not confirmed in the database.');
+      const result = await apiJson(`/api/member/attendance-assignments/${encodeURIComponent(assignment.id)}/check-in`, checkout
+        ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'checkout' }) } : { method: 'POST' });
+      if (result.savedToDatabase !== true) throw new Error(checkout ? 'Your check-out was not confirmed in the database.' : 'Your attendance was not confirmed in the database.');
       await reload(true);
     } catch (error) { setMessage({ text: error.message, error: true }); setBusy(false); }
   }
@@ -107,13 +115,14 @@ function AssignmentCard({ assignment, qrApi, reload }) {
         <p>{[assignment.clubName, assignment.itemType === 'booth' ? 'Booth' : 'Event', assignment.eventDate, assignment.eventTime].filter(Boolean).join(' · ')}</p>
         <p className="member-assignment-meta">{`Organizer · ${assignment.committee} · Assigned by ${assignment.assignedBy}`}</p>
       </div>
-      <span className={`member-assignment-status${assignment.status === 'assigned' ? ' is-new' : ''}`}>{assignment.attendanceRecorded ? 'Attendance recorded' : isPast ? 'Event date passed' : assignment.status === 'accepted' ? 'Accepted' : 'New request'}</span>
+      <span className={`member-assignment-status${assignment.status === 'assigned' ? ' is-new' : ''}`}>{assignment.checkedOut ? 'Checked out' : assignment.attendanceRecorded ? 'Attendance recorded' : isPast ? 'Event date passed' : assignment.status === 'accepted' ? 'Accepted' : 'New request'}</span>
       <div className="member-assignment-actions">
         {assignment.status === 'assigned' ? <button type="button" className="primary-btn" onClick={accept}>Accept request</button>
           : !isPast && isToday ? (
             <>
               {/* The assigned organizer records only their own attendance, then scans everyone else. */}
-              {takeMine && <button type="button" className="primary-btn" disabled={busy} onClick={checkIn}>Take my attendance</button>}
+              {takeMine && <button type="button" className="primary-btn" disabled={busy} onClick={() => checkIn()}>Take my attendance</button>}
+              {!takeMine && !assignment.checkedOut && <button type="button" className="secondary-btn" disabled={busy} onClick={() => checkIn(true)}>Check out</button>}
               {assignment.itemType === 'event'
                 ? <button type="button" className={assignment.attendanceRecorded ? 'primary-btn' : 'secondary-btn'} disabled={busy} onClick={toScanner}>Open attendance scanner</button>
                 : <button type="button" className="secondary-btn" disabled={busy} onClick={() => qrApi.open(assignment, qr.current)}>Open attendance QR</button>}

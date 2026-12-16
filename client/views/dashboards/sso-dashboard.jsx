@@ -83,7 +83,7 @@ export function Body() {
               <span className="committee-label">PR APPROVED</span>
               <h2 id="attendanceReviewTitle">Pending SSO review</h2>
               <p>
-                PR-approved check-in lists are grouped by event. Approve the full list to send it to the Dean.
+                PR-approved check-in lists are grouped by event. Add or remove people if needed, then approve the full list: SSO approval is final.
               </p>
             </div>
           </header>

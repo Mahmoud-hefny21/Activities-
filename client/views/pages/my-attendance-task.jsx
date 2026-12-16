@@ -77,11 +77,13 @@ export function App() {
 
   async function checkIn(e) {
     e.preventDefault();
+    // "Check out" submits the same form once attendance is recorded.
+    const checkout = e.nativeEvent?.submitter?.value === 'checkout';
     setRecording(true);
-    setFeedback('Recording your attendance…');
+    setFeedback(checkout ? 'Recording your check-out…' : 'Recording your attendance…');
     try {
-      const result = await api('/api/miu-attendance-task/check-in', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(profile) });
-      if (result.savedToDatabase !== true) throw new Error('Your attendance was not confirmed. Please try again.');
+      const result = await api('/api/miu-attendance-task/check-in', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(checkout ? { ...profile, action: 'checkout' } : profile) });
+      if (result.savedToDatabase !== true) throw new Error(checkout ? 'Your check-out was not confirmed. Please try again.' : 'Your attendance was not confirmed. Please try again.');
       setFeedback(result.message);
       await load();
     } catch (error) { setFeedback(error.message); }
@@ -110,6 +112,7 @@ export function App() {
             <input key={id} id={id} name={key} required hidden={profileComplete} {...attributes} value={profile[key]} onChange={e => setProfile(current => ({ ...current, [key]: e.target.value }))} />
           ])}
           <button id="recordUsherAttendance" className="primary-btn" type="submit" disabled={recorded || recording}>{recorded ? 'Attendance recorded ✓' : 'Take my attendance'}</button>
+          {recorded && <button id="checkoutUsherAttendance" className="secondary-btn" type="submit" value="checkout" formNoValidate disabled={recording || task?.checkedOut}>{task?.checkedOut ? 'Checked out ✓' : 'Check out'}</button>}
         </form>
         <div id="usherTaskActions">
           <button id="acceptUsherTask" className="primary-btn" type="button" hidden={Boolean(task?.accepted)} disabled={accepting} onClick={accept}>Accept task</button>

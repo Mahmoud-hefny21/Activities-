@@ -279,6 +279,23 @@ export function initializeClubPortal() {
     });
   });
 
+  // Live sync applications & bookings while the club dashboard is visible (never interrupts an open interview review).
+  let appsSyncBusy = false;
+  const syncClubApplications = async () => {
+    if (appsSyncBusy || document.visibilityState !== 'visible' || !state.clubAccount) return;
+    if (document.getElementById('headView')?.classList.contains('hidden')) return;
+    const reviewModal = document.getElementById('reviewModal');
+    if (reviewModal && !reviewModal.classList.contains('hidden')) return;
+    appsSyncBusy = true;
+    try { await loadApplications(); } catch { /* Quiet background sync. */ }
+    finally { appsSyncBusy = false; }
+  };
+  window.setInterval(syncClubApplications, 15000);
+  window.addEventListener('focus', syncClubApplications);
+  window.addEventListener('online', syncClubApplications);
+  window.addEventListener('dashboard:refresh', syncClubApplications);
+  document.addEventListener('visibilitychange', syncClubApplications);
+
   // Remember open club dashboard dialogs across page reloads so refreshing stays inside the same tool.
   const dialogTriggers = [
     ['openMemberManagerBtn', 'memberManagerDialog'],

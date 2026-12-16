@@ -42,7 +42,7 @@ test('real SQL reverse attendance: encrypted QR, concurrent duplicate, shared de
     const universityRecord=await models.AttendanceRecord.findOne({clubId:0,eventRequestId:eventId}).lean();assert.equal(universityRecord.supervisorEmail,lane.assignedSupervisorEmail);
     assert.equal((await registerUniversity(winner,'DELETE')).statusCode,200);assert.equal(await models.AttendanceRecord.countDocuments({clubId:0,eventRequestId:eventId}),1);
     assert.equal((await registerUniversity(loser)).statusCode,201);
-    const reduced=await service.configure(miu,admin,{capacity:0});assert.equal(reduced.full,true);assert.equal(reduced.registeredCount,1);
+    const reduced=await service.configure(miu,admin,{capacity:0,endTime:'14:00'});assert.equal(reduced.full,true);assert.equal(reduced.registeredCount,1);
     // Reusing array position zero for another event must not collide with the
     // first event's registration or attendance identity.
     const club=await models.Club.findOne({id:clubId}).lean(),original=club.events[0];

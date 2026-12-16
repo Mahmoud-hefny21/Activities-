@@ -5,13 +5,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../when-ready.js';
+import { stayText } from '../lib/checkout-label.js';
 
 const el = id => document.getElementById(id);
 const formatDate = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString(); };
 const formatTime = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : window.formatSiteTime(date); };
 const approvalLabel = status => ({
   pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO',
-  pending_dean: 'SSO approved · Waiting for Dean', approved: 'Dean approved · Internal', rejected: 'Rejected'
+  approved: 'SSO approved · Internal', rejected: 'Rejected'
 })[status] || 'Waiting for PR';
 const activityKey = activity => `${activity.clubId}:${activity.itemType || 'event'}:${activity.eventRequestId}`;
 const optionValue = activity => `${activity.clubId}:${activity.itemType}:${activity.eventRequestId}`;
@@ -48,11 +49,11 @@ function ActivityCard({ activity, onEnd }) {
 function RecordsTable({ records }) {
   return (
     <table className="attendance-records-table">
-      <thead><tr>{['Name', 'Email', 'Event role', 'Membership', 'Member clubs', 'Activity', 'Activity date', 'Activity time', 'Club', 'Check-in date', 'Check-in time', 'Approval status', 'Note'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+      <thead><tr>{['Name', 'Email', 'Event role', 'Membership', 'Member clubs', 'Activity', 'Activity date', 'Activity time', 'Club', 'Check-in date', 'Check-in time', 'Check-out time', 'Time stayed', 'Approval status', 'Note'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
       <tbody>
         {records.map((record, index) => {
           const membership = record.membershipStatus === 'member' ? 'Member' : record.membershipStatus === 'non_member' ? 'Non-member' : 'Club member';
-          const values = [record.name, record.email, window.MiuUI.attendanceEventRoleLabel(record), membership, (record.memberClubNames || []).join(', '), `${kindOf(record)}: ${record.eventTitle || ''}`, record.eventDate, window.formatSiteTime(record.eventTime), record.clubName, formatDate(record.attendedAt), formatTime(record.attendedAt)];
+          const values = [record.name, record.email, window.MiuUI.attendanceEventRoleLabel(record), membership, (record.memberClubNames || []).join(', '), `${kindOf(record)}: ${record.eventTitle || ''}`, record.eventDate, window.formatSiteTime(record.eventTime), record.clubName, formatDate(record.attendedAt), formatTime(record.attendedAt), record.checkedOutAt ? formatTime(record.checkedOutAt) : '', stayText(record)];
           return (
             <tr key={index}>
               {values.map((value, cell) => <td key={cell}>{value || '—'}</td>)}
@@ -118,7 +119,10 @@ export function AttendanceManager() {
     const open = s.events.filter(activity => !activity.attendanceEnded);
     const own = open.filter(activity => String(activity.clubId) === String(dialog().dataset.clubId));
     const selfEvent = el('attendanceSelfCheckinEvent');
-    if (selfEvent) { selfEvent.disabled = own.length === 0; el('attendanceSelfCheckinBtn').disabled = own.length === 0; }
+    if (selfEvent) {
+      selfEvent.disabled = own.length === 0; el('attendanceSelfCheckinBtn').disabled = own.length === 0;
+      const checkout = el('attendanceSelfCheckoutBtn'); if (checkout) checkout.disabled = own.length === 0;
+    }
     el('attendanceEventSelect').disabled = open.length === 0;
     el('createAttendanceQrBtn').disabled = open.length === 0;
   }
@@ -240,18 +244,21 @@ export function AttendanceManager() {
       const select = el('attendanceSelfCheckinEvent'), option = select.selectedOptions[0];
       if (option?.dataset.itemType === 'event') { window.location.href = '/pages/attendance-qr.html'; return; }
       const name = el('attendanceSelfCheckinName').value.trim();
-      if (!name || !option?.dataset.clubId || String(option.dataset.clubId) !== String(dialog().dataset.clubId)) return;
-      const button = el('attendanceSelfCheckinBtn'), message = el('attendanceSelfCheckinFeedback');
+      // The "Check out" button submits the same form: it closes your own check-in for the chosen activity.
+      const checkout = event.submitter?.value === 'checkout';
+      if ((!name && !checkout) || !option?.dataset.clubId || String(option.dataset.clubId) !== String(dialog().dataset.clubId)) return;
+      const button = event.submitter || el('attendanceSelfCheckinBtn'), message = el('attendanceSelfCheckinFeedback');
       button.disabled = true;
-      say(message, 'Recording your attendance…');
+      say(message, checkout ? 'Recording your check-out…' : 'Recording your attendance…');
       try {
         const result = await apiJson('/api/attendance/admin-self-checkin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
           name, universityId: el('attendanceSelfCheckinId').value.trim(), major: el('attendanceSelfCheckinMajor').value.trim(),
-          clubId: Number(option.dataset.clubId), itemType: option.dataset.itemType, eventRequestId: Number(option.dataset.eventRequestId)
+          clubId: Number(option.dataset.clubId), itemType: option.dataset.itemType, eventRequestId: Number(option.dataset.eventRequestId),
+          ...(checkout ? { action: 'checkout' } : {})
         }) });
-        if (result.savedToDatabase !== true) throw new Error('The database did not confirm your attendance.');
+        if (result.savedToDatabase !== true) throw new Error(checkout ? 'The database did not confirm your check-out.' : 'The database did not confirm your attendance.');
         message.textContent = result.message || 'Your attendance was recorded.';
-        selfForm.reset();
+        if (!checkout) selfForm.reset();
         await loadRecords();
       } catch (error) { say(message, error.message, true); }
       finally { button.disabled = select.disabled; }
