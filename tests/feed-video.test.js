@@ -81,3 +81,14 @@ test('feed posts accept up to 9 extra verified photos/videos and keep already-sa
   await assert.rejects(validateFeedMediaList('feed', Array(10).fill(image), [], deps), /up to 10/);
   await assert.rejects(validateFeedMediaList('event', [image], [], deps), /up to 10/);
 });
+test('scheduled content is published with the time it went live; unscheduled items keep their old fields', () => {
+  const code = fs.readFileSync(require.resolve('../server.js'), 'utf8');
+  const context = {}; vm.createContext(context);
+  vm.runInContext(code.slice(code.indexOf('function buildPublishedItem('), code.indexOf('// Shared type-aware notice')), context);
+  const club = { name: 'Club', image };
+  const live = new Date('2030-01-05T08:00:00Z'), createdAt = new Date('2030-01-01T08:00:00Z');
+  const scheduled = context.buildPublishedItem({ id: 7, type: 'feed', format: 'story', title: 'S', createdAt, publishAt: live, publishedAt: live }, club);
+  assert.equal(scheduled.publishedAt.toISOString(), live.toISOString());
+  const plain = context.buildPublishedItem({ id: 8, type: 'feed', title: 'P', createdAt, publishedAt: live }, club);
+  assert.equal(plain.publishedAt, undefined);
+});

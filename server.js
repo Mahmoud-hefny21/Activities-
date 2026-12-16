@@ -5775,7 +5775,9 @@ function buildPublishedItem(record, club) {
     budget: record.budget,
     description: record.description,
     image: record.image || club.image,
-    createdAt: record.createdAt
+    createdAt: record.createdAt,
+    // Scheduled content shows (and stories count their 24 hours) from when it went live, not from the request date.
+    ...(record.publishAt && record.publishedAt ? { publishedAt: record.publishedAt } : {})
   };
   if (record.type === 'event') {
     if (record.attendanceSettings) {
