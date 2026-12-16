@@ -145,6 +145,30 @@
   accent-color: var(--primary-700);
 }
 
+/* Scheduled publishing: the time field takes the full row; scheduled posts carry a badge in the list. */
+.miu-events-dashboard-page .miu-publish-timing label[for="universityPublishAt"] {
+  flex-basis: 100%;
+  display: grid;
+  gap: 6px;
+}
+
+.miu-events-dashboard-page .miu-record-scheduled .status-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  color: #075985;
+  font-size: .7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+:root[data-theme="dark"] .miu-events-dashboard-page .miu-record-scheduled .status-badge {
+  background: rgba(56, 189, 248, .18);
+  color: #7dd3fc;
+}
+
 .miu-events-dashboard-page .university-publisher-preview {
   display: grid;
   align-content: start;

@@ -59,7 +59,7 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
       req.clubAccount = await getShareAccount(req, res);
       const id = Number(req.query.universityId);
       if (Number.isSafeInteger(id) && id > 0 && miuWriter(req)) {
-        const post = await UniversityContent.findOne({ id }).lean();
+        const post = await UniversityContent.findOne({ id, publishAt: null }).lean();
         if (post) return res.json({ item: shareOfUniversityPost(post), author: 'MIU' });
       } else if (clubOfficer(req)) {
         const reference = typeof req.query.entry === 'string' && parseFeedEntryKey(req.query.entry);
@@ -125,7 +125,7 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
   app.get('/api/miu-events/stories', async (req, res) => {
     if (!guard(req, res)) return;
     try {
-      const [record, posts] = await Promise.all([miuRecord(), UniversityContent.find().sort({ createdAt: -1, id: -1 }).limit(60).lean()]);
+      const [record, posts] = await Promise.all([miuRecord(), UniversityContent.find({ publishAt: null }).sort({ createdAt: -1, id: -1 }).limit(60).lean()]);
       const since = Date.now() - 24 * 3600000;
       res.json({ author: 'MIU', canPost: miuWriter(req), stories: recent(record?.stories).filter(story => Date.parse(story.publishedAt) > since).map(miuView),
         shareable: posts.map(post => ({ id: post.id, title: post.title, kind: post.type === 'event' ? 'MIU Event' : 'Announcement', image: safeLink(post.image), date: post.date || '', location: post.location || '' })) });
@@ -138,7 +138,7 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
       const caption = typeof req.body?.caption === 'string' ? req.body.caption.trim().slice(0, 140) : '';
       const story = { id: newId(), title: caption, publishedAt: new Date(), postedBy: req.clubAccount.email || '' };
       if (req.body?.shareId !== undefined) {
-        const post = await UniversityContent.findOne({ id: Number(req.body.shareId) }).lean();
+        const post = await UniversityContent.findOne({ id: Number(req.body.shareId), publishAt: null }).lean();
         if (!post) throw fail(404, 'That MIU post is no longer published.');
         story.share = shareOfUniversityPost(post);
         const layout = storyLayout(req.body.layout);

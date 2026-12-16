@@ -5,6 +5,7 @@
 // writes them, reset() clears the page's own extras (uploaded media, rows).
 import { useEffect, useRef, useState } from 'react';
 import { toWebp } from '../lib/webp.js';
+import { localInputValue, publishTime } from '../lib/publish-time.js';
 import { FeedMedia, siteTime } from './public-content.jsx';
 
 const REVIEWERS = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' };
@@ -22,9 +23,6 @@ const GROUPS = [
 const PAGE = 6;
 // Content that can be scheduled: it goes live on approval, or at the chosen time if that is later.
 const SCHEDULABLE = ['event', 'feed', 'sponsor', 'booth'];
-// A Date as the value of a datetime-local input (the viewer's own time zone).
-const localInputValue = date => new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-const publishTime = value => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 export const fileToDataUrl = async file => { const upload = await toWebp(file); return new Promise((resolve, reject) => {
   const reader = new FileReader();

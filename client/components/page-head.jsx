@@ -30,7 +30,7 @@ const VERSIONS = {
   '/assets/css/pages/help.css': '20261202undo1',
   '/assets/css/pages/home-sections.css': '20261207clean1',
   '/assets/css/pages/home.css': '20261207clean1',
-  '/assets/css/pages/miu-events-dashboard.css': '20261202hero5',
+  '/assets/css/pages/miu-events-dashboard.css': '20261217schedule1',
   '/assets/css/pages/miu-hub.css': '20261207clean1',
   '/assets/css/pages/password-recovery.css': '20261202undo1',
   '/assets/css/pages/portal-details.css': '20261207clean1',

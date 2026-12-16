@@ -46,7 +46,7 @@ function registerFeedbackRoutes(app, { Club, UniversityContent, requireStudentAu
     const allowed = kind === 'club' ? ['admin', 'pr', 'dean'] : ['admin', 'pr'];
     if (!allowed.includes(await reviewer(req))) return res.status(403).json({ message: 'You cannot view these results.' });
     if (!requireLiveDatabase(res)) return;
-    const targets = await (kind === 'club' ? Club : UniversityContent).find(kind === 'club' ? {} : { interaction: { $in: ['poll', 'evaluation'] } }).lean();
+    const targets = await (kind === 'club' ? Club : UniversityContent).find(kind === 'club' ? {} : { interaction: { $in: ['poll', 'evaluation'] }, publishAt: null }).lean();
     const responses = await feedbackModel.find({ kind }).sort({ updatedAt: -1 }).lean();
     res.json(targets.map(target => {
       const rows = responses.filter(row => row.targetKey === String(target._id));
@@ -61,7 +61,7 @@ function registerFeedbackRoutes(app, { Club, UniversityContent, requireStudentAu
     const { kind } = req.params;
     const targetId = Number(req.params.id);
     if (!['club', 'university'].includes(kind) || !Number.isSafeInteger(targetId) || targetId < 1) return res.status(400).json({ message: 'Choose a valid post or club.' });
-    const target = await (kind === 'club' ? Club : UniversityContent).findOne({ id: targetId, ...(kind === 'club' ? { archivedAt: null } : {}) }).lean();
+    const target = await (kind === 'club' ? Club : UniversityContent).findOne({ id: targetId, ...(kind === 'club' ? { archivedAt: null } : { publishAt: null }) }).lean();
     if (!target) return res.status(404).json({ message: 'This post or club is no longer available.' });
     if (kind === 'university' && !['poll', 'evaluation'].includes(target.interaction)) return res.status(400).json({ message: 'This post does not accept responses.' });
     const value = req.body.value;

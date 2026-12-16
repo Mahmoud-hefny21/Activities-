@@ -1,0 +1,1 @@
+var e=e=>new Date(e.getTime()-e.getTimezoneOffset()*6e4).toISOString().slice(0,16),t=e=>new Date(e).toLocaleString(void 0,{dateStyle:`medium`,timeStyle:`short`});export{t as n,e as t};

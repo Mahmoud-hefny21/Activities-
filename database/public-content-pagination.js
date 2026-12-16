@@ -15,7 +15,7 @@ function pageQuery(o) {
   // Feed and Events are club-only; official MIU and faculty content is listed in MIU Hub.
   if (['updates', 'events'].includes(o.section) && !o.clubId) clubSources.push(`SELECT 0, N'Misr International University',
     NULL, u._version, CAST(1 AS BIT), CASE WHEN JSON_VALUE(u._payload,'$.type')='event' THEN 'events' ELSE 'posts' END, u.id, u._payload
-    FROM dbo.UniversityContent u WHERE u.[type] ${o.section === 'events' ? "= 'event'" : o.section === 'updates' ? "= 'announcement'" : "IN ('event','announcement')"}`);
+    FROM dbo.UniversityContent u WHERE u.[publishAt] IS NULL AND u.[type] ${o.section === 'events' ? "= 'event'" : o.section === 'updates' ? "= 'announcement'" : "IN ('event','announcement')"}`);
   const where = [];
   const upcomingEvents = o.section === 'events' && o.filter === 'upcoming';
   if (o.section === 'events') where.push(upcomingEvents

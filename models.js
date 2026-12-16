@@ -136,7 +136,11 @@ const universityContentSchema = new documents.Schema({
   publishedBy: { type: String, default: '' },
   // Who the content is published as: MIU itself or one faculty (key from services/faculties.js).
   publisherType: { type: String, enum: ['miu', 'faculty'], default: 'miu' },
-  publisherKey: { type: String, default: '', trim: true, maxlength: 60 }
+  publisherKey: { type: String, default: '', trim: true, maxlength: 60 },
+  // Scheduled posts: hidden from every public read while publishAt is set; set to null when the post goes live.
+  publishAt: { type: Date, default: null },
+  // When a scheduled post went live (null for posts published straight away: they use createdAt).
+  publishedAt: { type: Date, default: null }
 }, { timestamps: true });
 universityContentSchema.index({ createdAt: -1, id: -1 });
 

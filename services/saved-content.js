@@ -44,7 +44,7 @@ function registerSavedContent(app, { Club, UniversityContent, ensureReady, requi
     const universityIds = [...new Set(entries.flatMap(([, item]) => item?.universityId ? [item.universityId] : []))];
     const [clubs, university] = await Promise.all([
       clubIds.length ? Club.find({ id: { $in: clubIds }, archivedAt: null }).select('id name posts events').lean() : [],
-      universityIds.length ? UniversityContent.find({ id: { $in: universityIds } }).select('id type title date publishedAt createdAt publisherType publisherKey').lean() : []
+      universityIds.length ? UniversityContent.find({ id: { $in: universityIds }, publishAt: null }).select('id type title date publishedAt createdAt publisherType publisherKey').lean() : []
     ]);
     const clubMap = new Map(clubs.map(club => [Number(club.id), club]));
     const universityMap = new Map(university.map(event => [Number(event.id), event]));

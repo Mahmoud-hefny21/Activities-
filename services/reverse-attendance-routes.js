@@ -84,7 +84,7 @@ function registerReverseAttendance(app, deps) {
     const [registrations, clubs, university] = await Promise.all([
       EventRegistration.find({ email: student.email }).sort({ createdAt: -1 }).limit(500).lean(),
       Club.find({ archivedAt: null }).select('id events').lean(),
-      UniversityContent.find({ type: 'event' }).select('id date registrationEnabled attendanceEnabled cancelled').lean()
+      UniversityContent.find({ type: 'event', publishAt: null }).select('id date registrationEnabled attendanceEnabled cancelled').lean()
     ]);
     const clubsById = new Map(clubs.map(club => [Number(club.id), club])), items = [];
     for (const registration of registrations) {
@@ -138,7 +138,7 @@ function registerReverseAttendance(app, deps) {
     res.json({ registered, history, verifiedCount: records.length });
   }));
   app.get('/api/reverse-attendance/managed-events', safe('scanner', async (req, res, actor) => {
-    const [clubs, university] = await Promise.all([Club.find({ archivedAt: null }).select('id name image events').lean(), UniversityContent.find({ type: 'event' }).select('id title date time').lean()]);
+    const [clubs, university] = await Promise.all([Club.find({ archivedAt: null }).select('id name image events').lean(), UniversityContent.find({ type: 'event', publishAt: null }).select('id title date time').lean()]);
     const candidates = [
       ...clubs.flatMap(club => (club.events || []).map((event, eventIndex) => ({
         source: 'club', clubId: Number(club.id), eventIndex, eventRequestId: Number(event.requestId),

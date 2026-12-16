@@ -89,7 +89,7 @@ function createEventContext({ Club, UniversityContent, Application, EventRegistr
       if (ref.eventRequestId !== undefined) eventIndex = club?.events?.findIndex(item => Number(item.requestId) === Number(ref.eventRequestId)) ?? -1;
       event = club?.events?.[eventIndex];
     } else {
-      event = await UniversityContent.findOne({ id: eventIndex, type: 'event' }).session(session).lean();
+      event = await UniversityContent.findOne({ id: eventIndex, type: 'event', publishAt: null }).session(session).lean();
       if (ref.eventRequestId !== undefined && Number(ref.eventRequestId) !== eventIndex) fail(409, 'WRONG_EVENT', 'This reference belongs to a different university event.');
     }
     if (!event?.title) fail(404, 'EVENT_NOT_FOUND', 'This event is no longer available.');

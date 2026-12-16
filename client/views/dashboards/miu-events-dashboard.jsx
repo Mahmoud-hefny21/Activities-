@@ -1,4 +1,5 @@
 // The page at /dashboards/miu-events-dashboard.html, served by Express (services/react-pages.js) from this file.
+import { localInputValue, publishTime } from '../../lib/publish-time.js';
 import { Slot } from '../../lib/slot.js';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -149,6 +150,8 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
   const [message, setMessage] = useState({ text: '' });
   const [busy, setBusy] = useState(false);
   const [wasReset, setWasReset] = useState(false);
+  const [publishLater, setPublishLater] = useState(false);
+  const [publishAt, setPublishAt] = useState('');
   const upload = useRef({ previewUrl: '', key: '', signature: '', file: null, image: null, saved: null });
   const element = id => formRef.current.elements[id] || document.getElementById(id);
 
@@ -158,6 +161,8 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
   }, []);
   const publisher = faculties.find(faculty => faculty.key === fields.publishedAs) || MIU;
   const isEvent = fields.type === 'event';
+  // The publication time can be chosen for a new post, or changed while a scheduled post is still waiting.
+  const canSchedule = !editing || Boolean(editing.publishAt && new Date(editing.publishAt).getTime() > Date.now());
   const existingPhoto = editing?.image && !isLogo(editing.image) ? editing.image : '';
   const shownImage = fields.imageChoice === 'logo' ? MIU.image : fields.imageChoice === 'custom' ? preview || existingPhoto : '';
   const dropPreview = () => { if (upload.current.previewUrl) URL.revokeObjectURL(upload.current.previewUrl); upload.current.previewUrl = ''; setPreview(''); };
@@ -193,6 +198,8 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
     upload.current.file = upload.current.image = null;
     setFields({ type: post.type, interaction: post.interaction || 'none', imageChoice, publishedAs });
     setEditing(post);
+    setPublishLater(Boolean(post.publishAt));
+    setPublishAt(post.publishAt ? localInputValue(new Date(post.publishAt)) : '');
     form.dataset.miuDirty = 'true';
     setMessage({ text: '' });
     // Attendance is set after the fields re-render (it is reset to "false" for announcements).
@@ -209,6 +216,8 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
   function onReset() {
     setEditing(null);
     setWasReset(true);
+    setPublishLater(false);
+    setPublishAt('');
     Object.assign(upload.current, { key: '', signature: '', file: null, image: null, saved: null });
     formRef.current.dataset.miuDirty = 'false';
     dropPreview();
@@ -231,6 +240,12 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
         payload.imageUrl = upload.current.image.url; payload.imagePublicId = upload.current.image.publicId;
       } else if (imageChoice === 'custom' && editing) payload.imageChoice = 'keep';
       if (editing) payload.updatedAt = editing.updatedAt || editing.createdAt || null;
+      if (canSchedule) {
+        const at = publishLater ? new Date(publishAt) : null;
+        if (publishLater && (!publishAt || Number.isNaN(at.getTime()))) throw new Error('Choose the publication date and time.');
+        if (publishLater && at.getTime() <= Date.now()) throw new Error('Choose a publication time in the future.');
+        payload.publishAt = at ? at.toISOString() : '';
+      }
       const body = JSON.stringify(payload);
       const submission = upload.current;
       if (submission.signature !== body) {
@@ -244,7 +259,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
       }
       submission.saved = saved;
       window.miuLiveData?.invalidate(['universityContent']);
-      if (isEvent) {
+      if (isEvent && !saved.publishAt) {
         let published;
         try { published = await request(`/api/university-content/${saved.id}`, { cache: 'no-store' }); }
         catch { /* The write may have completed even though the public read failed. */ }
@@ -256,7 +271,8 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
       }
       const wasEditing = Boolean(editing);
       form.reset();
-      setMessage({ text: wasEditing ? 'Changes saved across the public website.' : 'Published. The update is now visible on the public website.' });
+      setMessage({ text: saved.publishAt ? `Scheduled. It goes live on the public website on ${publishTime(saved.publishAt)}.`
+        : wasEditing ? 'Changes saved across the public website.' : 'Published. The update is now visible on the public website.' });
       await reload();
     } catch (error) { setMessage({ text: error.message, error: true }); }
     finally { setBusy(false); }
@@ -397,7 +413,27 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
             <input id="universityPostImage" type="file" accept="image/png,image/jpeg,image/webp" onChange={pickFile} />
           </label>
           {' '}
-          <button id="publishUniversityPostBtn" className="primary-btn" type="submit" disabled={busy}>{editing ? 'Save changes' : wasReset ? 'Publish update' : 'Publish to website'}</button>
+          {canSchedule && (
+            <fieldset className="university-image-choice miu-publish-timing">
+              <legend>When should it go live?</legend>
+              <label>
+                <input type="radio" name="publishTiming" value="now" checked={!publishLater} onChange={() => setPublishLater(false)} />
+                Publish now
+              </label>
+              <label>
+                <input type="radio" name="publishTiming" value="later" checked={publishLater} onChange={() => setPublishLater(true)} />
+                Schedule for later
+              </label>
+              {publishLater && (
+                <label htmlFor="universityPublishAt">
+                  Publication date and time
+                  <input id="universityPublishAt" type="datetime-local" required value={publishAt} min={localInputValue(new Date())} onChange={event => setPublishAt(event.target.value)} />
+                  <small>Hidden from the website until then. Only MIU Events staff see this time.</small>
+                </label>
+              )}
+            </fieldset>
+          )}
+          <button id="publishUniversityPostBtn" className="primary-btn" type="submit" disabled={busy}>{editing ? 'Save changes' : publishLater ? 'Schedule update' : wasReset ? 'Publish update' : 'Publish to website'}</button>
           <button type="button" className="secondary-btn" hidden={!editing} onClick={() => formRef.current.reset()}>Cancel editing</button>
           {' '}
           <Message id="universityPostMessage" message={message} />
@@ -424,6 +460,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
               <div className="record-head">
                 <div>
                   <h3 className="record-title">{post.title}</h3>
+                  {post.publishAt && <p className="record-meta miu-record-scheduled"><span className="status-badge status-scheduled">Scheduled</span>{` Goes live ${publishTime(post.publishAt)}`}</p>}
                   <p className="record-meta miu-record-publisher"><img src={post.organization?.image || MIU.image} alt="" />{post.organization?.name || MIU.name}</p>
                   <p className="record-meta">{(post.type === 'event' ? 'Event' : 'Announcement') + (post.date ? ` · ${post.date}` : '') + (post.time ? ` · ${window.formatSiteTime?.(post.time) || post.time}` : '') + (post.location ? ` · ${post.location}` : '')}</p>
                   {post.type === 'event' && <p className="record-meta">{(post.attendanceAudience === 'members' ? 'Current members of any MIU club' : 'All university students') + (post.registrationEnabled ? ` · ${post.attendanceEnabled ? 'Attendance will be recorded' : 'Attendance will not be recorded'}` : '')}</p>}

@@ -44,3 +44,20 @@ test('a 2xx without a saved event ID never shows publication success', async () 
   expect(get('universityPostTitle').value).toBe('Campus event');
   expect(loadPublic).not.toHaveBeenCalled();
 });
+
+test('a post scheduled for later sends its time, skips the public check and says when it goes live', async () => {
+  const loadPublic = vi.fn();
+  const { get, fetch, submit } = setup(loadPublic, { ...saved, publishAt: '2030-01-05T08:00:00.000Z' });
+  expect(get('universityPublishAt')).toBeNull();
+  fireEvent.click(document.querySelector('input[name="publishTiming"][value="later"]'));
+  expect(get('publishUniversityPostBtn').textContent).toBe('Schedule update');
+  fireEvent.change(get('universityPublishAt'), { target: { value: '2001-01-01T10:00' } });
+  await act(async () => { submit(); });
+  expect(get('universityPostMessage').textContent).toBe('Choose a publication time in the future.');
+  fireEvent.change(get('universityPublishAt'), { target: { value: '2030-01-05T10:00' } });
+  await act(async () => { submit(); });
+  const post = fetch.mock.calls.find(([, options]) => options?.method === 'POST');
+  expect(JSON.parse(post[1].body).publishAt).toBe(new Date('2030-01-05T10:00').toISOString());
+  await waitFor(() => expect(get('universityPostMessage').textContent).toMatch(/^Scheduled\. It goes live on the public website on /));
+  expect(loadPublic).not.toHaveBeenCalled();
+});

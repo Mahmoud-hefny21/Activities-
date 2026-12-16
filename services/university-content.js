@@ -1,7 +1,7 @@
 // UniversityContent is the existing organization source. Its registration scope
 // is clubId=0; there is no separate organization table or student Club record.
 const organization = Object.freeze({ id: 0, type: 'university', name: 'Misr International University', image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' });
-const publicFields = 'id type title description interaction question options date time location image registrationEnabled attendanceEnabled attendanceAudience publisherType publisherKey createdAt updatedAt';
+const publicFields = 'id type title description interaction question options date time location image registrationEnabled attendanceEnabled attendanceAudience publisherType publisherKey createdAt updatedAt publishedAt';
 const { facultyByKey, MIU_LOGO } = require('./faculties');
 // Records without a publisher (all content made before faculties existed) belong to MIU.
 function publisherFor(record) {
@@ -32,7 +32,7 @@ function registerPublicUniversityContentDetail(app, { UniversityContent, ensureR
     try {
       await ensureReady();
       if (!requireLiveDatabase(res)) return;
-      const record = await UniversityContent.findOne({ id, type: 'event' }).select(queryFields).lean();
+      const record = await UniversityContent.findOne({ id, type: 'event', publishAt: null }).select(queryFields).lean();
       res.setHeader('Cache-Control', 'no-store');
       if (!record) return res.status(404).json({ message: 'This university event is no longer available.' });
       res.json(toPublicUniversityContent(record));

@@ -132,10 +132,17 @@ let lastHttpActivityAt = Date.now();
 app.use((req, res, next) => { lastHttpActivityAt = Date.now(); next(); });
 // Scheduled content goes live on the first read after its time (timers do not run on an idle serverless instance).
 let scheduledPublishCheckAt = 0;
+// Club content approved for a later time, and MIU posts scheduled by MIU Events, go live here when due.
+async function publishDueScheduledContent() {
+  await dynamicWorkflowEngine.publishDue();
+  await scheduledUniversityPublisher().publishDue();
+}
+let universityPublisherForSchedule;
+const scheduledUniversityPublisher = () => (universityPublisherForSchedule ||= require('./services/university-content-admin').createUniversityPublisher(universityPublishingDeps));
 app.use((req, res, next) => {
   if (req.method !== 'GET' || req.path.startsWith('/assets/') || !dbReady || Date.now() - scheduledPublishCheckAt < 30000) return next();
   scheduledPublishCheckAt = Date.now();
-  dynamicWorkflowEngine.publishDue().catch(error => console.error('Scheduled publication check failed:', databaseErrorReason(error))).finally(() => next());
+  publishDueScheduledContent().catch(error => console.error('Scheduled publication check failed:', databaseErrorReason(error))).finally(() => next());
 });
 app.use(compression({ threshold: 1024, level: 4 }));
 app.disable('x-powered-by');
@@ -1848,7 +1855,7 @@ const workflowDeliveryTimer = setInterval(async () => {
   if (workflowMaintenanceRunning) return;
   workflowMaintenanceRunning = true;
   try {
-    await dynamicWorkflowEngine.publishDue().catch(error => console.error('Scheduled publication check failed:', databaseErrorReason(error)));
+    await publishDueScheduledContent().catch(error => console.error('Scheduled publication check failed:', databaseErrorReason(error)));
     const outcomes = await Promise.allSettled([dynamicWorkflowEngine.deliver(), dynamicWorkflowEngine.reconcile()]);
     const failure = outcomes.find(result => result.status === 'rejected');
     if (!failure) {
@@ -2681,7 +2688,7 @@ app.get('/api/miu-hub', async (req, res) => {
     const { searchTerms, matchesSearch } = require('./public/assets/js/search-text');
     const terms = searchTerms(typeof req.query.q === 'string' ? req.query.q.slice(0, 200) : '');
     const kindLabel = item => item.type === 'event' ? 'event' : ({ poll: 'poll', evaluation: 'evaluation' }[item.interaction] || 'announcement');
-    const records = (await UniversityContent.find(type ? { type } : {}).select(fields).lean())
+    const records = (await UniversityContent.find({ ...(type ? { type } : {}), publishAt: null }).select(fields).lean())
       .map(toPublicUniversityContent)
       .filter(item => !terms.length || matchesSearch(terms, item.title, item.description, item.location, item.organization?.name,
         item.question, item.date, kindLabel(item)));
@@ -2691,7 +2698,7 @@ app.get('/api/miu-hub', async (req, res) => {
     const horizonDate = new Date(`${today}T12:00:00Z`); horizonDate.setUTCDate(horizonDate.getUTCDate() + 366);
     const horizon = horizonDate.toISOString().slice(0, 10);
     const upcoming = item => item.type === 'event' && /^\d{4}-\d{2}-\d{2}$/.test(item.date || '') && item.date >= today && item.date <= horizon;
-    const stamp = item => new Date(item.createdAt || 0).getTime();
+    const stamp = item => new Date(item.publishedAt || item.createdAt || 0).getTime();
     records.sort((a, b) => (upcoming(b) - upcoming(a)) || (upcoming(a) ? a.date.localeCompare(b.date) || String(a.time).localeCompare(String(b.time)) : stamp(b) - stamp(a)));
     const pageSize = 12, total = records.length, totalPages = Math.max(1, Math.ceil(total / pageSize));
     const page = Math.min(totalPages, Math.max(1, Number.parseInt(req.query.page, 10) || 1));
@@ -2707,7 +2714,7 @@ app.get('/api/university-content', async (req, res) => {
     if ((!dbReady || persistence.connection.readyState !== 1)) await ensureReady();
     if (!dbReady || persistence.connection.readyState !== 1) return res.status(503).json({ message: 'University updates are temporarily unavailable.' });
     const { queryFields, toPublicUniversityContent } = require('./services/university-content');
-    const load = async () => (await UniversityContent.find().select(queryFields).sort({ createdAt: -1, id: -1 }).lean()).map(toPublicUniversityContent);
+    const load = async () => (await UniversityContent.find({ publishAt: null }).select(queryFields).sort({ createdAt: -1, id: -1 }).lean()).map(toPublicUniversityContent);
     // A ?fresh= request follows a change notification, so it always reads the database.
     sendRevalidatedPublicJson(req, res, await (req.query.fresh ? load() : sharedPublicRead('university-content', load)));
   } catch (error) {
@@ -3488,7 +3495,7 @@ app.post('/api/miu/attendance-events/:eventRequestId/end', requireAttendanceSess
   if (!Number.isSafeInteger(eventRequestId) || eventRequestId <= 0) return res.status(400).json({ message: 'Choose a valid MIU event.' });
   try {
     if (!requireLiveDatabase(res)) return;
-    const event = await UniversityContent.findOne({ id: eventRequestId, type: 'event', attendanceEnabled: true }).select('id title date').lean();
+    const event = await UniversityContent.findOne({ id: eventRequestId, type: 'event', attendanceEnabled: true, publishAt: null }).select('id title date').lean();
     if (!event || !isActivityScheduledToday(event.date)) return res.status(409).json({ message: 'Attendance can only be ended for a published MIU event on its event day.' });
     const key = { clubId: 0, itemType: 'event', eventRequestId };
     const endedAt = new Date();
@@ -3648,7 +3655,7 @@ app.post('/api/club/attendance-sessions', requireAttendanceSessionManager, async
     if (!requireLiveDatabase(res)) return;
     const [club, miuEvent] = await Promise.all([
       isMiuSession ? Promise.resolve(null) : Club.findOne({ id: clubId, archivedAt: null }).select('id name events booths').lean(),
-      isMiuSession ? UniversityContent.findOne({ id: eventRequestId, type: 'event', attendanceEnabled: true }).select('id title date time attendanceEnabled attendanceAudience').lean() : Promise.resolve(null)
+      isMiuSession ? UniversityContent.findOne({ id: eventRequestId, type: 'event', attendanceEnabled: true, publishAt: null }).select('id title date time attendanceEnabled attendanceAudience').lean() : Promise.resolve(null)
     ]);
     const items = itemType === 'event' ? club?.events : club?.booths;
     let selectedEvent;
@@ -5662,7 +5669,7 @@ const contentClubField = { event: 'events', feed: 'posts', sponsor: 'sponsors', 
 // Club stories are feed requests marked format 'story'; once approved they live in club.stories (shown for 24 hours).
 const clubFieldFor = record => record?.type === 'feed' && record?.format === 'story' ? 'stories' : contentClubField[record?.type];
 
-const { contentPublishAt } = require('./services/content-schedule');
+const { contentPublishAt, SCHEDULABLE_CONTENT } = require('./services/content-schedule');
 
 function isContentType(value) {
   return CONTENT_TYPES.includes(value);
@@ -6497,6 +6504,10 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
     let nextStatus = action === 'comment' ? record.status : nextCommitteeStageForRequest(req.clubAccount.role, action, record);
     const skipEnglish = record.type !== 'entry_permit' && req.clubAccount.role === 'pr' && action === 'approve' && shouldSendPrApprovalToDean(record);
     if (skipEnglish) nextStatus = 'pending_dean';
+    // Older requests on this route also honour a later publication time: they wait as 'scheduled' (published when due).
+    const waitsForSchedule = nextStatus === 'published' && action === 'approve' && SCHEDULABLE_CONTENT.includes(record.type)
+      && !record.publishedAt && record.publishAt && new Date(record.publishAt).getTime() > Date.now();
+    if (waitsForSchedule) nextStatus = 'scheduled';
     record.status = nextStatus;
     if (action === 'request_edit') {
       record.resubmitTo = expected;
@@ -6522,7 +6533,9 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
     }
     if (action === 'approve' && req.clubAccount.role === 'english') record.clubNotice = `English Department approved the ${contentSingularLabel(record.type)} and sent it to the Dean.`;
     if (action === 'approve' && req.clubAccount.role === 'security' && record.type === 'entry_permit') record.clubNotice = 'Security Office approved the Entry Permit and sent it back to PR for final approval.';
-    if (action === 'approve' && req.clubAccount.role === 'dean' && record.type !== 'entry_permit') record.clubNotice = `Dean approved the ${contentSingularLabel(record.type)}. It is now published.`;
+    if (action === 'approve' && req.clubAccount.role === 'dean' && record.type !== 'entry_permit') record.clubNotice = waitsForSchedule
+      ? `Dean approved the ${contentSingularLabel(record.type)}. It goes live at the scheduled time.`
+      : `Dean approved the ${contentSingularLabel(record.type)}. It is now published.`;
     if (action === 'delete') {
       record.clubNotice = contentNotice(roleLabel, 'delete', record.type);
       const club = await Club.findOne({ id: record.clubId });

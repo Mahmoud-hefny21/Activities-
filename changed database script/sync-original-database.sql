@@ -1,6 +1,6 @@
 -- Sync your existing (original) MIU Activities database with branch `mahmoud`.
 -- Run this one file, once, BEFORE deploying the new code. Safe to run again: a second run changes nothing.
--- It is 018 + 019 + 020 in order. It adds two columns, allows one new status and updates approval statuses; it deletes nothing.
+-- It is 018 + 019 + 020 in order. It adds four columns, allows one new status and updates approval statuses; it deletes nothing.
 SET NOCOUNT ON;
 SET XACT_ABORT ON;
 SET QUOTED_IDENTIFIER ON;
@@ -22,12 +22,17 @@ SELECT @@ROWCOUNT AS [attendanceRecordsApproved];
 COMMIT TRANSACTION;
 GO
 
--- 020: scheduled publishing. ContentRequest.publishAt (NULL = publish on approval) and the status 'scheduled'.
+-- 020: scheduled publishing. ContentRequest.publishAt (NULL = publish on approval) and the status 'scheduled';
+-- UniversityContent.publishAt / publishedAt (MIU posts scheduled for later).
 BEGIN TRANSACTION;
 DECLARE @tableId INT = OBJECT_ID(N'dbo.ContentRequest');
 IF @tableId IS NULL THROW 51000, 'ContentRequest table is missing.', 1;
 IF COL_LENGTH(N'dbo.ContentRequest', N'publishAt') IS NULL
   ALTER TABLE [dbo].[ContentRequest] ADD [publishAt] DATETIME2(3) NULL;
+IF COL_LENGTH(N'dbo.UniversityContent', N'publishAt') IS NULL
+  ALTER TABLE [dbo].[UniversityContent] ADD [publishAt] DATETIME2(3) NULL;
+IF COL_LENGTH(N'dbo.UniversityContent', N'publishedAt') IS NULL
+  ALTER TABLE [dbo].[UniversityContent] ADD [publishedAt] DATETIME2(3) NULL;
 DECLARE @checks TABLE (name SYSNAME);
 INSERT INTO @checks
 SELECT name FROM sys.check_constraints
@@ -51,6 +56,7 @@ GO
 -- Check: every line must say OK.
 SELECT CASE WHEN COL_LENGTH(N'dbo.AttendanceRecord', N'checkedOutAt') IS NOT NULL THEN 'OK' ELSE 'MISSING' END AS [checkedOutAt column],
        CASE WHEN NOT EXISTS (SELECT 1 FROM dbo.AttendanceRecord WHERE [approvalStatus] = N'pending_dean') THEN 'OK' ELSE 'STILL PENDING' END AS [no lists waiting for Dean],
-       CASE WHEN COL_LENGTH(N'dbo.ContentRequest', N'publishAt') IS NOT NULL THEN 'OK' ELSE 'MISSING' END AS [publishAt column],
+       CASE WHEN COL_LENGTH(N'dbo.ContentRequest', N'publishAt') IS NOT NULL AND COL_LENGTH(N'dbo.UniversityContent', N'publishAt') IS NOT NULL
+         AND COL_LENGTH(N'dbo.UniversityContent', N'publishedAt') IS NOT NULL THEN 'OK' ELSE 'MISSING' END AS [publishAt columns],
        CASE WHEN EXISTS (SELECT 1 FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID(N'dbo.ContentRequest') AND definition LIKE N'%''scheduled''%') THEN 'OK' ELSE 'MISSING' END AS [scheduled status];
 GO

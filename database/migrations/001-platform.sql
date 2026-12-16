@@ -962,6 +962,8 @@ CREATE TABLE [dbo].[UniversityContent] (
   [publishedBy] NVARCHAR(MAX) COLLATE Latin1_General_100_BIN2 NULL,
   [publisherType] NVARCHAR(MAX) COLLATE Latin1_General_100_BIN2 NULL,
   [publisherKey] NVARCHAR(60) COLLATE Latin1_General_100_BIN2 NULL,
+  [publishAt] DATETIME2(3) NULL,
+  [publishedAt] DATETIME2(3) NULL,
   [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
   [createdAt] DATETIME2(3) NULL,
   [updatedAt] DATETIME2(3) NULL,
