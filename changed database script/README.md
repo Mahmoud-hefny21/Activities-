@@ -19,6 +19,25 @@ At the end it prints two checks. Both must say `OK`.
 | `sync-original-database.sql` | **The one to run.** 018 + 019 below, in order, in one file. |
 | `018-attendance-checkout.sql` | Adds the nullable column `AttendanceRecord.checkedOutAt` (check-out time). Already inside the sync file. |
 | `019-attendance-sso-final.sql` | Attendance approval is now PR → SSO, and SSO's approval is final. Marks every list still "Waiting for Dean" as approved and prints how many records changed. Already inside the sync file. |
+| `convert-stored-images-to-webp.cjs` | **Optional, run after the sync file.** Turns PNG/JPEG images saved inside the database as text (base64) into smaller WebP. Not SQL: it is a Node script (see below). |
 | `001-platform.sql` | Reference only: the full schema for a **new, empty** database. Do not run it on a database that already has data. |
 
 Do not run 018 or 019 as well as the sync file: they are the same changes (running them again would do nothing).
+
+## Shrinking images already stored in the database (optional)
+
+New uploads are already converted to WebP by the site. This script does the same for old rows. It needs the project's
+`node_modules` (`npm install` once) and the same `.env` database settings the site uses. Run it from the project folder:
+
+```
+node "changed database script/convert-stored-images-to-webp.cjs"
+```
+
+That is a **dry run**: it changes nothing and prints how much it would save. If the number is worth it, take a database backup, then:
+
+```
+node "changed database script/convert-stored-images-to-webp.cjs" --apply --database <your database name>
+```
+
+It only replaces an image when the WebP is smaller, skips the audit log, never touches a row that changed while it ran,
+and a second run does nothing. Photos kept on Cloudinary are not affected (the database only holds their links).
