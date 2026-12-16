@@ -157,7 +157,9 @@ export function App() {
         if (active) setFeedback({ text: error.message || 'Could not check admin access. Refresh to try again.', error: true });
       }
     })();
-    return () => { active = false; };
+    const recheck = event => { if (event.persisted) window.location.reload(); };
+    window.addEventListener('pageshow', recheck);
+    return () => { active = false; window.removeEventListener('pageshow', recheck); };
   }, []);
 
   async function submit(event) {

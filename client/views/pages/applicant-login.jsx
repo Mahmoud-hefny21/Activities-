@@ -122,6 +122,8 @@ export function App() {
           fetch(redirectMode ? `/api/student-auth/google-config?${new URLSearchParams({ ux: 'redirect', returnTo: returnTarget() })}` : '/api/student-auth/google-config', { cache: 'no-store' }),
           fetch('/api/student-auth/session?optional=1', { cache: 'no-store' })
         ]);
+        // Already signed in: go where the visitor was heading. Club pages need a club account, so a student session must not bounce there and back.
+        if (active && sessionResponse.status === 200 && !returnTarget().startsWith('/club-') && returnTarget() !== window.location.pathname + window.location.search) { window.location.replace(returnTarget()); return; }
         const config = await configResponse.json();
         if (!active) return;
         if (!configResponse.ok || !config.enabled || !config.clientId || !config.nonce) {
@@ -189,7 +191,10 @@ export function App() {
         if (active) setFallback(true);
       }
     })();
-    return () => { active = false; };
+    // Back/Forward restores this page from memory: check the session again.
+    const recheck = event => { if (event.persisted) window.location.reload(); };
+    window.addEventListener('pageshow', recheck);
+    return () => { active = false; window.removeEventListener('pageshow', recheck); };
   }, []);
 
   async function submit(event) {

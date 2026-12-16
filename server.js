@@ -9070,7 +9070,7 @@ app.get('/committee.html', (req, res) => res.redirect(301, '/committee-dashboard
 app.get('/home', (req, res) => res.redirect(301, '/'));
 // Club directory: the same SPA shell as Home, shown in clubs-only mode by /assets/js/clubs-page.js.
 app.get('/clubs', (req, res) => sendPage(res, '/index.html'));
-app.get('/club-login', (req, res) => res.set('Cache-Control', 'no-store').redirect(303, '/pages/applicant-login.html?redirect=%2Fclub-dashboard'));
+app.get('/club-login', (req, res) => res.set('Cache-Control', 'no-store').redirect(303, '/club-dashboard')); // the dashboard checks the session itself: signed-in clubs stay, others go to sign-in
 app.get('/club-dashboard', (req, res) => sendPage(res, '/index.html'));
 app.get('/club-application.html', (req, res) => {
   const clubId = Number(req.query.id);

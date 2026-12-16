@@ -16,7 +16,7 @@ test('old club login redirects to normal sign-in while the club dashboard remain
   const origin = 'http://127.0.0.1:' + server.address().port;
   const response = await fetch(origin + '/club-login', { redirect: 'manual' });
   assert.equal(response.status, 303);
-  assert.equal(response.headers.get('location'), '/pages/applicant-login.html?redirect=%2Fclub-dashboard');
+  assert.equal(response.headers.get('location'), '/club-dashboard');
   const dashboard = await fetch(origin + '/club-dashboard');
   assert.equal(dashboard.status, 200);
   const html = await dashboard.text();
