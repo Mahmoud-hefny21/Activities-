@@ -5,10 +5,15 @@
   let saved = { current: null, stack: [] };
   try { saved = JSON.parse(sessionStorage.getItem(key)) || saved; } catch {}
   if (!Array.isArray(saved.stack)) saved.stack = [];
+  const modalTriggers = new Set(['openMemberManagerBtn', 'openAttendanceManagerBtn', 'openEntryPermitDialogBtn']);
+  const isModalItem = item => Boolean(item && item.attribute === 'id' && modalTriggers.has(item.value));
+  if (isModalItem(saved.current)) { saved.current = null; }
+  saved.stack = saved.stack.filter(item => !isModalItem(item));
   const sidebar = '.committee-sidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar';
   const attributes = ['data-report-mode', 'data-dashboard-panel', 'data-dashboard-section', 'data-panel', 'data-tab', 'data-student-section'];
   const descriptor = element => {
     if (!element || element.matches('.dashboard-drawer-close')) return null;
+    if (element.id && modalTriggers.has(element.id)) return null;
     for (const attribute of attributes) if (element.hasAttribute(attribute)) return { attribute, value: element.getAttribute(attribute) };
     if (element.matches('a[href*="/pages/report-downloads.html"]')) return { attribute: 'href', value: element.getAttribute('href') };
     if (element.tagName === 'BUTTON' && element.id) return { attribute: 'id', value: element.id };

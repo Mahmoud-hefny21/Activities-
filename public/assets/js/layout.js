@@ -223,7 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const spa = document.documentElement.hasAttribute('data-spa');
   const floatingBackRouteChanged = initFloatingBack();
 
-  const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261119swipe1'; document.head.append(navigationScript);
+  const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261216modal1'; document.head.append(navigationScript);
   const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261207bar3';
   const drawerScript = document.createElement('script'); drawerScript.type = 'module'; drawerScript.src = '/assets/react/mobile-drawers.js?v=20261207drawer1';
   let drawerStarted = false;
@@ -832,7 +832,7 @@ document.addEventListener('DOMContentLoaded', () => {
     inject('site-footer', '/components/site-footer.html?v=20261202saved1');
   }
   const workflowShortcuts = document.createElement('script');
-  workflowShortcuts.src = '/assets/js/workflow-shortcuts.js?v=20261018workflowNavigation1';
+  workflowShortcuts.src = '/assets/js/workflow-shortcuts.js?v=20261216wf3';
   document.head.appendChild(workflowShortcuts);
 
   // "Find Your Club" quiz: the launcher icon is drawn here immediately; the quiz itself

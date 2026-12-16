@@ -384,11 +384,7 @@
   height: 18px;
   flex: none;
   margin: 0;
-  color-scheme: light;
   accent-color: var(--primary-700, #7f1d2c);
-}
-:root[data-theme="dark"] .reverse-attendance-page .reverse-checkbox input[type="checkbox"] {
-  color-scheme: dark;
 }
 .ra-next-btn {
   margin-top: 14px;

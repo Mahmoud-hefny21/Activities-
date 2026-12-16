@@ -10,12 +10,14 @@ function subscribe(listener) {
   return () => listeners.delete(listener);
 }
 
+const splitCategories = value => String(value || '').split(',').map(part => part.trim()).filter(Boolean);
+
 export function updateClubFilters(state, redraw) {
   snapshot = {
     state,
     redraw,
     revision: (snapshot?.revision ?? 0) + 1,
-    categories: [...new Set(state.clubs.map(club => club.category).filter(Boolean))]
+    categories: [...new Set(state.clubs.flatMap(club => splitCategories(club.category)))]
   };
   listeners.forEach(listener => listener());
 }

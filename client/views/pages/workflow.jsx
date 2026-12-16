@@ -49,9 +49,19 @@ export function App({ standalone = true } = {}) {
   const showDetail = standalone && params.has('kind') && params.has('id');
   return (
     <>
-      {standalone ? <a href={context?.dashboardUrl || '/club-dashboard'} className="secondary-btn" data-history-back="">Back to dashboard</a> : null}
-      <h1>Approval requests</h1>
-      <p>Review approvals and requested changes.</p>
+      {standalone ? (
+        <header className="workflow-hero">
+          <a href={context?.dashboardUrl || '/club-dashboard'} className="workflow-back-pill" data-history-back="">← Back to dashboard</a>
+          <span className="workflow-hero-eyebrow">WORKFLOW</span>
+          <h1>Approval requests</h1>
+          <p>Review approvals and requested changes.</p>
+        </header>
+      ) : (
+        <>
+          <h1>Approval requests</h1>
+          <p>Review approvals and requested changes.</p>
+        </>
+      )}
       <div id="workflowWorkspace" aria-live="polite">
         {error ? error : !context ? <p>Loading your requests…</p>
           : showDetail ? <Detail kind={params.get('kind')} id={params.get('id')} onError={failure => setError(failure.message)} />

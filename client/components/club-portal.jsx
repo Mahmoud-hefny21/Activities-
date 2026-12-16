@@ -196,19 +196,8 @@ export async function openClubPortal(initialSession = null) {
     }
     await Promise.all(dashboardLoads);
     if (['president', 'vice_president'].includes(club.role)) startApprovalCheckpointLiveUpdates();
-    if (isReloadNavigation) {
-      let savedDialog = '';
-      try { savedDialog = sessionStorage.getItem(`miu-club-dashboard-dialog:${club.id}`) || ''; } catch {}
-      const triggerMap = {
-        memberManagerDialog: 'openMemberManagerBtn',
-        attendanceQrDialog: 'openAttendanceManagerBtn',
-        entryPermitDialog: 'openEntryPermitDialogBtn'
-      };
-      const trigger = triggerMap[savedDialog] && document.getElementById(triggerMap[savedDialog]);
-      if (trigger && !trigger.classList.contains('hidden') && !trigger.disabled) {
-        window.setTimeout(() => trigger.click(), 60);
-      }
-    }
+    // Dialogs no longer reopen on reload: drop the key older versions saved.
+    try { sessionStorage.removeItem(`miu-club-dashboard-dialog:${club.id}`); } catch {}
   } catch (error) {
     document.documentElement.classList.remove('auth-route-pending');
     renderClubPortalError(error.message || 'Could not load your club dashboard. Please try again.');
@@ -295,27 +284,4 @@ export function initializeClubPortal() {
   window.addEventListener('online', syncClubApplications);
   window.addEventListener('dashboard:refresh', syncClubApplications);
   document.addEventListener('visibilitychange', syncClubApplications);
-
-  // Remember open club dashboard dialogs across page reloads so refreshing stays inside the same tool.
-  const dialogTriggers = [
-    ['openMemberManagerBtn', 'memberManagerDialog'],
-    ['openAttendanceManagerBtn', 'attendanceQrDialog'],
-    ['openEntryPermitDialogBtn', 'entryPermitDialog']
-  ];
-  for (const [btnId, dialogId] of dialogTriggers) {
-    document.getElementById(btnId)?.addEventListener('click', () => {
-      if (state.clubAccount?.id) {
-        try { sessionStorage.setItem(`miu-club-dashboard-dialog:${state.clubAccount.id}`, dialogId); } catch {}
-      }
-    });
-    document.getElementById(dialogId)?.addEventListener('close', () => {
-      if (state.clubAccount?.id) {
-        try {
-          if (sessionStorage.getItem(`miu-club-dashboard-dialog:${state.clubAccount.id}`) === dialogId) {
-            sessionStorage.removeItem(`miu-club-dashboard-dialog:${state.clubAccount.id}`);
-          }
-        } catch {}
-      }
-    });
-  }
 }

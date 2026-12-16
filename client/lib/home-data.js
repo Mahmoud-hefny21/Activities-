@@ -173,7 +173,9 @@ function renderClubGrid() {
 
   const filteredClubs = state.clubs.filter((club) => {
     const matchesCat = state.activeCategory === 'All'
-      || (state.activeCategory === '__recruiting__' ? club.status === 'open' : club.category === state.activeCategory);
+      || (state.activeCategory === '__recruiting__'
+        ? club.status === 'open'
+        : String(club.category || '').split(',').map(part => part.trim()).includes(state.activeCategory));
     const q = state.searchQuery;
     const matchesSearch = window.MiuSearch.matchesSearch(q, club.name, club.tagline, club.category, club.committee, club.description);
     return matchesCat && matchesSearch;

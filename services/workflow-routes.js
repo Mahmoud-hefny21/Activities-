@@ -69,7 +69,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
       eligibleReviewers: stage && (actor.admin || allowed.includes('assign')) ? (await engine.eligible({ ...record, workflow: { ...flow, assignedEmails: [] } }, stage)).map(account => account.email) : [],
       roleLabels: await roleLabels([...flow.definition.stages.flatMap(item => item.roles), ...(flow.approvals || []).map(item => item.role), ...flow.history.map(event => event.onBehalfOfRole)]) };
   }
-  app.get('/api/workflow/context', safe(async (req, res, actor) => res.json({ admin: !!actor.admin, roles: P.roles, types: P.types,
+  app.get('/api/workflow/context', safe(async (req, res, actor) => res.json({ admin: !!actor.admin, role: actor.role || '', committee: (actor.assignments || []).find(item => item.role === actor.role)?.committee || '', roles: P.roles, types: P.types,
     ...(actor.role?.startsWith('custom_') ? { dashboardUrl: require('./staff-role-keys').customDashboardUrl(actor.role), modules: actor.customRoles?.find(role => role.key === actor.role)?.modules || [], types: actor.customRoles?.find(role => role.key === actor.role)?.requestTypes || [] } : {}),
     fields: Object.fromEntries(P.types.map(type => [type, P.descriptors(type)])) })));
   app.get('/api/admin/workflows', requireAdmin, safe(async (req, res, actor) => {

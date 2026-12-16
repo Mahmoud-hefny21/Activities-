@@ -10879,6 +10879,183 @@ dialog#attendanceQrDialog .attendance-qr-form,
 dialog#entryPermitDialog .entry-permit-form {
   margin-top: 16px;
 }
+/* Event attendance dialog (#attendanceQrDialog) section cards & dark-mode polish */
+dialog#attendanceQrDialog .attendance-qr-dialog-inner {
+  gap: 0;
+  padding: 0 0 22px !important;
+}
+dialog#attendanceQrDialog .hidden,
+dialog#attendanceQrDialog [hidden],
+dialog#attendanceQrDialog .admin-feedback:empty {
+  display: none !important;
+}
+dialog#attendanceQrDialog .attendance-qr-dialog-inner > :not(.modal-close-rail):not(.member-dialog-header) {
+  margin: 14px 18px 0;
+}
+dialog#attendanceQrDialog :is(.attendance-qr-form, .attendance-activity-manager, .attendance-self-checkin-form, .attendance-delegation-panel, .attendance-records-details) {
+  padding: 16px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 16px;
+  background: var(--miu-blush, var(--bg-soft));
+}
+dialog#attendanceQrDialog .attendance-qr-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 2px;
+}
+dialog#attendanceQrDialog .attendance-qr-form label:not(.attendance-all-students-option),
+dialog#attendanceQrDialog .attendance-self-checkin-form label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+dialog#attendanceQrDialog .attendance-all-students-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+}
+dialog#attendanceQrDialog .attendance-all-students-option:has(input:checked) {
+  border-color: var(--primary-700, #8e1b2c);
+}
+dialog#attendanceQrDialog .attendance-qr-form > button[type="submit"],
+dialog#attendanceQrDialog .attendance-self-checkin-form > button {
+  min-height: 44px;
+  border-radius: 999px;
+  font-weight: 750;
+}
+dialog#attendanceQrDialog .attendance-activity-manager {
+  display: grid;
+  gap: 10px;
+}
+dialog#attendanceQrDialog .attendance-activity-manager-heading h3 {
+  margin: 0 0 3px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+dialog#attendanceQrDialog .attendance-activity-manager-heading p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+dialog#attendanceQrDialog #attendanceActivityList > p {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  text-align: center;
+}
+dialog#attendanceQrDialog .attendance-self-checkin-form {
+  display: grid;
+  gap: 12px;
+}
+dialog#attendanceQrDialog .attendance-self-checkin-heading {
+  display: grid;
+  gap: 2px;
+}
+dialog#attendanceQrDialog .attendance-self-checkin-heading strong {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+dialog#attendanceQrDialog .attendance-self-checkin-heading span {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+dialog#attendanceQrDialog .attendance-self-checkin-who {
+  margin: 0;
+  padding: 10px 13px;
+  border: 1px solid var(--border-color);
+  border-left: 3px solid var(--primary-700, #8e1b2c);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font-size: 0.83rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+dialog#attendanceQrDialog .attendance-self-checkin-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 13px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+}
+dialog#attendanceQrDialog .attendance-self-checkin-form > p:not(.attendance-self-checkin-who):not(.admin-feedback) {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+dialog#attendanceQrDialog .attendance-records-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  list-style: none;
+  color: var(--text-main);
+  font-size: 0.96rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+dialog#attendanceQrDialog .attendance-records-details > summary::-webkit-details-marker {
+  display: none;
+}
+dialog#attendanceQrDialog .attendance-records-details > summary::after {
+  content: "▾";
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  transition: transform 0.16s ease;
+}
+dialog#attendanceQrDialog .attendance-records-details[open] > summary::after {
+  transform: rotate(180deg);
+}
+dialog#attendanceQrDialog .attendance-records-toolbar {
+  margin: 12px 0 10px;
+}
+dialog#attendanceQrDialog .attendance-records-toolbar > button {
+  min-height: 42px;
+  border-radius: 999px;
+  font-weight: 750;
+}
+dialog#attendanceQrDialog #attendanceRecordsList > p {
+  margin: 4px 0 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  text-align: center;
+}
+:root[data-theme="dark"] dialog#attendanceQrDialog :is(.attendance-qr-form, .attendance-activity-manager, .attendance-self-checkin-form, .attendance-delegation-panel, .attendance-records-details) {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+:root[data-theme="dark"] dialog#attendanceQrDialog :is(.attendance-all-students-option, #attendanceActivityList > p, #attendanceRecordsList > p, .attendance-self-checkin-who, .attendance-self-checkin-form input) {
+  background: var(--bg-panel);
+  border-color: rgba(255, 255, 255, 0.12);
+}
 dialog#clubQrDialog .club-qr-help {
   margin-top: 14px;
 }
@@ -11002,10 +11179,16 @@ dialog#clubQrDialog .club-qr-actions {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 20px 10px;
+  margin: 0 20px 12px;
   color: var(--text-muted);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 700;
+}
+#memberManagerDialog .member-sort .miu-select-trigger {
+  min-height: 38px;
+  padding: 6px 12px !important;
+  border-radius: 12px !important;
+  font-size: 0.85rem;
 }
 /* The dialog is a flex column: the search, sort and committee chips keep their height instead of being
    squeezed to a few pixels (unreadable, untappable chips) when the roster is long. */
@@ -11051,13 +11234,14 @@ dialog#clubQrDialog .club-qr-actions {
 }
 #memberManagerDialog .member-roster-card {
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px 14px;
-  padding: 14px 16px;
-  border: 1px solid var(--border-color);
-  border-radius: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 15px 16px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 18px;
   background: var(--bg-panel);
+  box-shadow: 0 8px 22px -18px rgba(52, 24, 36, 0.35);
 }
 #memberManagerDialog .member-roster-card:has(> form) {
   grid-template-columns: minmax(0, 1fr);
@@ -11067,27 +11251,81 @@ dialog#clubQrDialog .club-qr-actions {
 }
 #memberManagerDialog .member-roster-card strong {
   display: block;
-  font-size: 0.96rem;
-  font-weight: 750;
+  font-size: 0.98rem;
+  font-weight: 800;
   color: var(--text-main);
+  line-height: 1.3;
 }
 #memberManagerDialog .member-roster-card > div > p {
-  margin: 2px 0 0;
+  margin: 3px 0 0;
   font-size: 0.84rem;
+  font-weight: 600;
   color: var(--text-muted);
+}
+#memberManagerDialog .member-intake-details {
+  margin-top: 9px;
+}
+#memberManagerDialog .member-intake-details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+#memberManagerDialog .member-intake-details > summary::-webkit-details-marker {
+  display: none;
+}
+#memberManagerDialog .member-intake-details > summary::after {
+  content: "▾";
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+#memberManagerDialog .member-intake-details[open] > summary {
+  border-color: rgba(142, 27, 44, 0.28);
+  background: var(--miu-blush, var(--bg-soft));
+  color: var(--primary-700, #8e1b2c);
+}
+#memberManagerDialog .member-intake-details[open] > summary::after {
+  transform: rotate(180deg);
+  color: var(--primary-700, #8e1b2c);
+}
+#memberManagerDialog .member-intake-details > p {
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
 }
 #memberManagerDialog .member-roster-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: space-between;
   gap: 8px;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
 }
-#memberManagerDialog .member-roster-actions .member-role-edit-btn {
-  min-height: 36px;
-  padding: 6px 13px;
-  border-radius: 999px;
-  font-size: 0.8rem;
+#memberManagerDialog .member-roster-actions .member-role-edit-btn,
+#memberManagerDialog .member-roster-actions > button {
+  width: auto !important;
+  flex: none;
+  min-height: 32px;
+  padding: 5px 14px !important;
+  border-radius: 999px !important;
+  font-size: 0.78rem !important;
+  font-weight: 750;
 }
 #memberManagerDialog .member-role-edit-form {
   display: grid !important;
@@ -11251,20 +11489,24 @@ dialog#clubQrDialog .club-qr-actions {
     gap: 10px;
   }
   #memberManagerDialog .member-roster-actions {
-    display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
     gap: 8px !important;
     width: 100% !important;
-    justify-content: stretch !important;
   }
   #memberManagerDialog .member-roster-actions .member-type-pill {
-    grid-column: 1 / -1 !important;
-    justify-self: start !important;
-    width: fit-content !important;
+    max-width: 100%;
+    padding: 4px 10px;
+    font-size: 0.74rem;
   }
-  #memberManagerDialog .member-roster-actions .member-role-edit-btn {
-    width: 100% !important;
+  #memberManagerDialog .member-roster-actions .member-role-edit-btn,
+  #memberManagerDialog .member-roster-actions > button {
+    width: auto !important;
     min-width: 0 !important;
+    min-height: 32px;
+    padding: 5px 13px !important;
     justify-content: center;
   }
   #memberManagerDialog .member-role-edit-form {
@@ -12061,6 +12303,281 @@ html body .nav-profile-dropdown .nav-profile-item[aria-current="page"]::after {
   }
 }
 
+/* Question Builder cards (Application form & Interview questions) */
+#presidentApplicationFieldsList,
+#interviewFormSections,
+.qb-question-list {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0;
+}
+.qb-card,
+.qb-section {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 16px;
+  background: var(--miu-blush, var(--bg-soft));
+}
+.qb-section {
+  background: var(--bg-panel);
+  box-shadow: 0 8px 20px -18px rgba(52, 24, 36, 0.35);
+}
+.qb-card-head,
+.qb-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.qb-section-title {
+  flex: 1 0 100%;
+}
+.qb-number {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 999px;
+  background: var(--bg-panel);
+  color: var(--primary-700, #8e1b2c);
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+.qb-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.qb-icon-btn {
+  display: inline-grid !important;
+  place-items: center;
+  flex: none;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 10px !important;
+  background: var(--bg-panel) !important;
+  color: var(--text-main) !important;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.qb-icon-btn svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.qb-icon-btn:hover:not(:disabled) {
+  border-color: var(--primary-700, #8e1b2c) !important;
+  color: var(--primary-700, #8e1b2c) !important;
+  background: #fff8f8 !important;
+}
+.qb-icon-btn.is-danger {
+  border-color: #fecaca !important;
+  background: #fff1f2 !important;
+  color: #b91c1c !important;
+}
+.qb-icon-btn.is-danger:hover:not(:disabled) {
+  background: #ffe4e6 !important;
+  border-color: #f87171 !important;
+}
+.qb-icon-btn:disabled {
+  opacity: 0.36;
+  cursor: not-allowed;
+}
+.qb-card-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(175px, 210px);
+  align-items: start;
+  gap: 12px;
+}
+.qb-field {
+  display: grid !important;
+  align-content: start;
+  gap: 6px;
+  margin: 0 !important;
+  min-width: 0;
+  color: var(--text-main);
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+.qb-field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 9px 13px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font: inherit;
+  font-weight: 500;
+}
+.qb-field input:focus {
+  border-color: var(--primary-700, #8e1b2c);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(142, 27, 44, 0.14);
+}
+.qb-switch {
+  grid-column: 1 / -1;
+  position: relative;
+  display: inline-flex !important;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  margin: 2px 0 0 !important;
+  color: var(--text-main);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.qb-switch input[type="checkbox"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.qb-switch-track {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 40px;
+  height: 22px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  transition: background-color 0.16s ease;
+}
+.qb-switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 2px 5px rgba(15, 23, 42, 0.25);
+  transition: transform 0.16s ease;
+}
+.qb-switch input[type="checkbox"]:checked + .qb-switch-track {
+  background: var(--primary-700, #8e1b2c);
+}
+.qb-switch input[type="checkbox"]:checked + .qb-switch-track::after {
+  transform: translateX(18px);
+}
+.qb-switch input[type="checkbox"]:focus-visible + .qb-switch-track {
+  outline: 3px solid rgba(142, 27, 44, 0.3);
+  outline-offset: 2px;
+}
+.qb-options {
+  display: grid;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+.qb-options-title {
+  font-size: 0.82rem;
+  font-weight: 750;
+  color: var(--text-muted);
+}
+.qb-option-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.qb-option-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+}
+.qb-option-list input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 11px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font: inherit;
+}
+.qb-text-btn {
+  justify-self: start;
+  padding: 6px 12px;
+  border: 1px dashed var(--miu-line, var(--border-color));
+  border-radius: 999px;
+  background: var(--bg-panel);
+  color: var(--primary-700, #8e1b2c);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.qb-list-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+.qb-count {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+:root[data-theme="dark"] .qb-card {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--border-color);
+}
+:root[data-theme="dark"] .qb-icon-btn {
+  background: var(--bg-soft) !important;
+  border-color: var(--border-color) !important;
+  color: var(--text-main) !important;
+}
+:root[data-theme="dark"] .qb-icon-btn.is-danger {
+  background: rgba(185, 28, 28, 0.22) !important;
+  border-color: rgba(248, 113, 113, 0.35) !important;
+  color: #fecaca !important;
+}
+:root[data-theme="dark"] .qb-switch-track {
+  background: rgba(255, 255, 255, 0.2);
+}
+@media (max-width: 600px) {
+  .qb-card,
+  .qb-section {
+    padding: 14px;
+  }
+  .qb-card-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Ensure native checkboxes & radios always match the active site theme instead of OS dark mode */
+:root:not([data-theme="dark"]) input[type="checkbox"],
+:root:not([data-theme="dark"]) input[type="radio"] {
+  color-scheme: light;
+  accent-color: var(--primary-700, #8e1b2c);
+}
+:root[data-theme="dark"] input[type="checkbox"],
+:root[data-theme="dark"] input[type="radio"] {
+  color-scheme: dark;
+  accent-color: #f48a97;
+}
+
 /* Global custom MIU dropdowns (.miu-select-ui / .miu-select-menu) across all pages */
 select.miu-select-native {
   position: absolute !important;
@@ -12080,8 +12597,13 @@ select.miu-select-native {
 .miu-select-ui {
   position: relative;
   display: block;
+  flex: 1 1 0;
   width: 100%;
   min-width: 0;
+}
+:is(label, .member-sort, .attendance-record-filter, .calendar-month-filter):has(> .miu-select-ui) > :not(.miu-select-ui):not(select) {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 .miu-select-ui[hidden] {
   display: none !important;
