@@ -70,7 +70,7 @@
   padding: 5px 12px;
   border-radius: 999px;
   background: rgba(255, 255, 255, .94);
-  color: var(--miu-navy, #1b2340);
+  color: #1b2340; /* The photo overlay stays white in both themes. */
   font-size: .72rem;
   font-weight: 750;
   box-shadow: 0 4px 12px rgba(27, 35, 64, .18);
