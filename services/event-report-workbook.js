@@ -17,19 +17,20 @@ async function eventReportWorkbook(rows, range, undatedEvents = 0) {
   }
   const summary = sheet('Summary', ['Metric', 'Value', 'Meaning'], [38, 26, 85]);
   const known = index => data.filter(r => typeof r[index] === 'number');
+  // Zero "missing / draft / invalid" rows are left out, so the summary shows only what matters.
   summary.addRows([
-    ['Period start', range.start, 'Inclusive event-date boundary'],
-    ['Period end', range.end, 'Inclusive event-date boundary'],
-    ['Events', data.length, 'Existing published club events in this period'],
-    ['Reports submitted', data.filter(r => !['No report', 'draft'].includes(r[6])).length, 'Includes reports awaiting review, returned for changes or reviewed'],
-    ['Events without reports', data.filter(r => r[6] === 'No report').length, 'No report has been created'],
-    ['Draft reports', data.filter(r => r[6] === 'draft').length, 'Saved but not submitted'],
-    ['Verified check-ins (available data)', known(13).reduce((n, r) => n + r[13], 0), 'Event participations, not unique students; administrative approval is separate'],
-    ['Registrations (available data)', known(12).reduce((n, r) => n + r[12], 0), 'Registrations do not prove attendance'],
-    ['Events missing attendance data', data.length - known(13).length, 'Unavailable is not treated as a confirmed zero'],
-    ['Events missing registration data', data.length - known(12).length, 'Totals above are partial when records are unavailable'],
-    ['Club events with invalid/missing dates', undatedEvents, 'Excluded from this period because their event date cannot be verified']
-  ]);
+    ['Period start', range.start, ''],
+    ['Period end', range.end, ''],
+    ['Events', data.length, 'Published club events in this period'],
+    ['Reports submitted', data.filter(r => !['No report', 'draft'].includes(r[6])).length, 'Drafts not counted'],
+    ['Events without reports', data.filter(r => r[6] === 'No report').length, ''],
+    ['Draft reports', data.filter(r => r[6] === 'draft').length, 'Saved, not submitted'],
+    ['Verified check-ins (available data)', known(13).reduce((n, r) => n + r[13], 0), 'Participations, not unique students'],
+    ['Registrations (available data)', known(12).reduce((n, r) => n + r[12], 0), 'Not proof of attendance'],
+    ['Events missing attendance data', data.length - known(13).length, 'Totals above are partial'],
+    ['Events missing registration data', data.length - known(12).length, 'Totals above are partial'],
+    ['Club events with invalid/missing dates', undatedEvents, 'Excluded: date cannot be verified']
+  ].filter(row => row[1] !== 0 || !/missing|invalid|Draft|without/.test(row[0])));
   summary.addRow([]);
   summary.addRow(['Club', 'Events in period', 'Reports submitted / reviewed']);
   for (const club of [...new Set(data.map(r => r[2]))]) {

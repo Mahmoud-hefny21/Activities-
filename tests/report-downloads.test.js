@@ -192,8 +192,8 @@ test('event sheets export scheduled times and requested identity columns without
   const { request } = await harness(t, { Club: { find: () => q([club]) } });
   const result = await request('/event-sheet.csv?clubId=1&period=all&eventKey=request:10&sheet=verified');
   assert.equal(result.status, 200);
-  assert.ok(result.text.startsWith('"Club","Event","Event date","From time","To time","Type","Full name","MIU ID","MIU email","Major"'));
-  assert.ok(result.text.includes('"2026-01-01","09:00","12:30","event","Full Student Name","2026-001","student@miuegypt.edu.eg","Computer Science"'));
+  assert.ok(result.text.startsWith('"Club","Event","Event date","From time","To time","Type","Full name","MIU ID","MIU email","Phone","Major"'));
+  assert.ok(result.text.includes('"2026-01-01","09:00","12:30","event","Full Student Name","2026-001","student@miuegypt.edu.eg","","Computer Science"'));
   delete club.events[0].endTime;
   const missing = await request('/event-sheet.csv?clubId=1&period=all&eventKey=request:10&sheet=verified');
   assert.ok(missing.text.includes('"09:00","","event"'));

@@ -45,7 +45,13 @@ test('shown values: standard form, else from the MIU email, else the stored text
 test('admin member import: bad MIU ID is reported, a missing one is filled from the MIU email', () => {
   const { validateRow } = require('../services/admin-member-import');
   const base = { name: 'Sara Ali', email: 'sara2406700@miuegypt.edu.eg', clubName: 'Robotics Club' };
-  assert.deepEqual(validateRow({ ...base, universityId: 'riiefjwle' }, 2).problems, ['MIU ID must look like 2024/06700']);
+  assert.deepEqual(validateRow({ ...base, email: 'sara@gmail.com', universityId: 'riiefjwle' }, 2).problems, ['MIU ID must look like 2024/06700']);
+  assert.equal(validateRow({ ...base, universityId: 'riiefjwle' }, 2).member.universityId, '2024/06700');
   assert.equal(validateRow({ ...base, universityId: '2406700' }, 2).member.universityId, '2024/06700');
   assert.equal(validateRow({ ...base, universityId: '' }, 2).member.universityId, '2024/06700');
+});
+
+test('the MIU email decides the ID over a wrong typed or stored one', () => {
+  assert.equal(displayMiuId('2024001', 'sara2406700@miuegypt.edu.eg'), '2024/06700');
+  assert.equal(displayMiuId('2023/11111', 'sara2406700@miuegypt.edu.eg'), '2024/06700');
 });

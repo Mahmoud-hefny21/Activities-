@@ -65,12 +65,15 @@
     return age >= AGE_MIN && age <= AGE_MAX ? String(age) : null;
   }
 
-  // For showing stored records: the standard form when possible, else the ID from the MIU email,
-  // else the stored text unchanged (so nothing is hidden).
+  // The ID to save: the one in the MIU email always wins over the typed or stored one.
+  // Without an MIU email it is normalizeMiuId(value): '' when empty, null when invalid.
+  function resolveMiuId(value, email) {
+    return miuIdFromEmail(email) || normalizeMiuId(value);
+  }
+
+  // For showing stored records: resolveMiuId, else the stored text unchanged (so nothing is hidden).
   function displayMiuId(value, email) {
-    const normalized = normalizeMiuId(value);
-    if (normalized) return normalized;
-    return miuIdFromEmail(email) || String(value ?? '').trim();
+    return resolveMiuId(value, email) || String(value ?? '').trim();
   }
 
   function displayAge(value) {
@@ -78,7 +81,7 @@
     return normalized === null ? String(value ?? '').trim() : normalized;
   }
 
-  const api = { faculties, facultyName, AGE_MIN, AGE_MAX, MIU_ID_HINT, AGE_HINT, normalizeMiuId, miuIdFromEmail, normalizeAge, displayMiuId, displayAge };
+  const api = { faculties, facultyName, AGE_MIN, AGE_MAX, MIU_ID_HINT, AGE_HINT, normalizeMiuId, miuIdFromEmail, resolveMiuId, normalizeAge, displayMiuId, displayAge };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiuStudentFields = api;
 })(typeof window === 'undefined' ? globalThis : window);

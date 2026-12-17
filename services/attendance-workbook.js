@@ -42,39 +42,36 @@ async function attendanceWorkbook(rows, details = {}) {
   const value = (row, name) => index(name) < 0 ? '' : row[index(name)];
   const registered = details.sheet === 'registered';
   const openAudience = (details.attendanceAudience || details.event?.attendanceAudience) === 'all_students';
-  const knownEmails = new Set(records.map(row => String(value(row, 'MIU email') || '').trim().toLowerCase()).filter(Boolean));
+  // Summary: only what a reader needs, the important numbers first. "Missing …" rows appear only when something is missing.
+  const count = (name, wanted) => records.filter(row => value(row, name) === wanted).length;
+  const eventNames = [...new Set(records.map(row => value(row, 'Event')).filter(Boolean))];
   const summary = [ ['Metric', 'Value', 'Details'],
-    ['Export type', registered ? 'Registered attendees' : openAudience ? 'Open event verified check-ins' : 'Verified check-ins', registered ? 'Registration does not prove attendance.' : 'Recorded check-ins; administrative approval is tracked separately.'],
-    ['Exported records', records.length, 'Number of participant rows in the Attendance sheet.'],
-    ['Unique recorded emails', knownEmails.size, 'Unique people identified by their recorded email within this export.'],
-    ['Missing MIU ID', records.filter(row => !value(row, 'MIU ID')).length, 'IDs are read from the current student profile; missing IDs are not guessed.'],
-    ['Missing major', records.filter(row => !value(row, 'Major')).length, 'Major is read from the current student profile.'],
-    ['Generated at (UTC)', new Date().toISOString(), 'Export generation time.'],
-    ['Period start', details.period?.start || 'All dates', 'Activity-date filter; both boundaries are inclusive.'],
-    ['Period end', details.period?.end || 'All dates', 'Activity-date filter; both boundaries are inclusive.'] ];
-  if (index('Membership') >= 0) {
-    summary.push(['Member check-ins', records.filter(row => value(row, 'Membership') === 'Member').length, 'Membership was recorded from existing club roster and accepted applications at check-in time.']);
-    summary.push(['Non-member check-ins', records.filter(row => value(row, 'Membership') === 'Non-member').length, 'No active club membership was found at check-in time.']);
+    ['Export type', registered ? 'Registered attendees' : openAudience ? 'Open event verified check-ins' : 'Verified check-ins', registered ? 'Registration does not prove attendance.' : ''],
+    ['Exported records', records.length, 'Students in the Attendance sheet.'],
+    ['Event', details.event?.title || (eventNames.length === 1 ? eventNames[0] : `${eventNames.length} events`), details.event?.date || ''],
+    ['Period', details.period?.start ? `${details.period.start} to ${details.period.end}` : 'All dates', ''] ];
+  if (index('Membership') >= 0) summary.push(['Member check-ins', count('Membership', 'Member'), ''], ['Non-member check-ins', count('Membership', 'Non-member'), '']);
+  if (index('Event role') >= 0 && !registered) {
+    for (const role of ['Organizer', 'Usher', 'President', 'Head']) if (count('Event role', role)) summary.push([role + ' check-ins', count('Event role', role), 'Included in the total.']);
   }
   const statuses = new Map();
-  if (index('Event role') >= 0 && !registered) {
-    for (const role of ['Organizer', 'Usher', 'President', 'Head']) summary.push([role + ' check-ins', records.filter(row => value(row, 'Event role') === role).length, 'Included in the attendance total; event role is separate from club membership.']);
-  }
+  for (const row of records) { const status = value(row, 'Approval status'); if (status) statuses.set(status, (statuses.get(status) || 0) + 1); }
+  for (const [status, total] of statuses) summary.push(['Approval: ' + status.replace(/_/g, ' '), total, '']);
   if (index('Time stayed') >= 0 && !registered) {
     const stays = records.filter(row => value(row, 'Checked out at')).map(row => (new Date(value(row, 'Checked out at')) - new Date(value(row, 'Checked in at'))) / 60000).filter(minutes => minutes >= 0);
     const average = stays.length ? Math.round(stays.reduce((sum, minutes) => sum + minutes, 0) / stays.length) : 0;
-    summary.push(['Checked out', stays.length, 'People who checked out. Check-out stays open until 1.5 hours after the event ends.']);
-    summary.push(['Not checked out', records.filter(row => value(row, 'Time stayed') === 'Not checked out').length, 'Checked in but never checked out: their time stayed is unknown (yellow in the Attendance sheet).']);
-    summary.push(['Average time stayed', stays.length ? timeStayed(new Date(0), new Date(average * 60000)) : 'No check-outs yet', 'Average time between check-in and check-out, for people who checked out.']);
+    summary.push(['Checked out', stays.length, '']);
+    summary.push(['Not checked out', count('Time stayed', 'Not checked out'), 'Yellow "Time stayed" in the Attendance sheet.']);
+    summary.push(['Average time stayed', stays.length ? timeStayed(new Date(0), new Date(average * 60000)) : 'No check-outs yet', '']);
   }
-  for (const row of records) { const status = value(row, 'Approval status'); if (status) statuses.set(status, (statuses.get(status) || 0) + 1); }
-  for (const [status, count] of statuses) summary.push(['Approval: ' + status.replace(/_/g, ' '), count, 'Administrative review status, not a separate attendance count.']);
   const phoneFlagged = index('Phone check') < 0 ? [] : records.filter(row => value(row, 'Phone check') && value(row, 'Phone check') !== 'OK');
-  if (index('Phone check') >= 0 && !registered) {
-    summary.push(['Phone check: needs a look', phoneFlagged.length, 'Orange rows in the Attendance sheet: the same phone was used by more than one account, or one account used more than one phone. Check these people in person.']);
-    summary.push(['Colours in the Attendance sheet', 'Guide', 'Orange row = phone check needs a look. Status cell: green = Approved, yellow = Waiting, red = Rejected. Yellow "Time stayed" = not checked out. Use the filter arrows in the top row to show one group.']);
+  if (index('Phone check') >= 0 && !registered) summary.push(['Phone check: needs a look', phoneFlagged.length, 'Orange rows: one phone used by several accounts, or one account on several phones.']);
+  for (const name of ['MIU ID', 'Phone', 'Major']) {
+    const missing = index(name) < 0 ? 0 : count(name, '');
+    if (missing) summary.push([`Missing ${name === 'MIU ID' ? name : name.toLowerCase()}`, missing, 'Not in the student profile.']);
   }
-  formatSheet(workbook, summary, 'Summary');
+  summary.push(['Generated at (Cairo)', readableTime(new Date()), '']);
+  formatSheet(workbook, summary, 'Summary').getColumn(2).eachCell((cell, n) => { if (n > 1) cell.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FF172033' } }; });
   const activities = new Map();
   for (const row of records) {
     const key = JSON.stringify(['Club', 'Event', 'Event date', 'Type'].map(name => value(row, name)));
@@ -97,7 +94,7 @@ async function attendanceWorkbook(rows, details = {}) {
   const attendanceSheet = formatSheet(workbook, shownRows, 'Attendance');
   colourAttendance(attendanceSheet, headings);
   if (phoneFlagged.length) {
-    const columns = ['Full name', 'MIU ID', 'MIU email', 'Event', 'Event date', 'Checked in at', 'Checked out at', 'Time stayed', 'Phone check'].filter(name => index(name) >= 0);
+    const columns = ['Full name', 'MIU ID', 'MIU email', 'Phone', 'Event', 'Event date', 'Checked in at', 'Checked out at', 'Time stayed', 'Phone check'].filter(name => index(name) >= 0);
     const alerts = formatSheet(workbook, [columns, ...phoneFlagged.map(row => columns.map(name => ['Checked in at', 'Checked out at'].includes(name) ? readableTime(value(row, name)) : value(row, name)))], 'Phone alerts');
     alerts.eachRow((row, n) => { if (n > 1) row.eachCell({ includeEmpty: true }, cell => { cell.fill = fill(FLAG); }); });
   }

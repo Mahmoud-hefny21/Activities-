@@ -57,7 +57,9 @@ async function clubMembersWorkbook(clubs) {
     summary.push([club.name, club.members.length, club.members.filter(m => m.memberType !== 'senior').length,
       club.members.filter(m => m.memberType === 'senior').length, committees.size]);
   }
+  if (clubs.length > 1) summary.push(['Total', ...[1, 2, 3, 4].map(i => summary.slice(1).reduce((n, row) => n + row[i], 0))]);
   const summarySheet = formatSheet(workbook, summary, 'Summary');
+  if (clubs.length > 1) summarySheet.lastRow.font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FF172033' } };
   let flagged = 0;
   if (clubs.length > 1) {
     const all = clubs.flatMap(club => [...club.members].sort(byCommitteeThenName).map(member => [club.name, ...memberRow(member)]));

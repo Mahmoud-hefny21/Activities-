@@ -3528,7 +3528,7 @@ async function selfCheckinProfile(account) {
   const profile = email ? await StudentAccount.findOne({ email }).select('name universityId major').lean() : null;
   return {
     name: cleanText(profile?.name || '', 160),
-    universityId: studentFields.normalizeMiuId(profile?.universityId) || studentFields.normalizeMiuId(studentFields.miuIdFromEmail?.(email) || ''),
+    universityId: studentFields.resolveMiuId(profile?.universityId, email) || '',
     major: cleanText(profile?.major || '', 120)
   };
 }
@@ -4204,7 +4204,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
         sessionId: session._id, clubId: assignment.clubId, itemType: assignment.itemType,
         eventRequestId: assignment.eventRequestId, eventTitle, eventDate: assignment.eventDate,
         eventTime: assignment.eventTime, name: cleanText(req.studentAccount.name || rosterMember?.name || assignment.memberName, 160),
-        universityId: cleanText(req.studentAccount.universityId || acceptedApplication?.universityId, 40),
+        universityId: studentFields.displayMiuId(cleanText(req.studentAccount.universityId || acceptedApplication?.universityId, 40), email),
         major: cleanText(req.studentAccount.major || acceptedApplication?.major, 120),
         email, deviceHash: recordDeviceHash, attendedAt: new Date(), eventParticipation: { role: 'organizer' },
         attendanceAudience: selected.attendanceAudience === 'all_students' ? 'all_students' : 'members',
@@ -4500,7 +4500,7 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
     if ((isRosterMember || acceptedApplication) && activityClub?.name) memberClubNames.push(activityClub.name);
     const uniqueMemberClubNames = [...new Set(memberClubNames)];
     const attendanceRecord = new AttendanceRecord({
-      universityId: cleanText(req.studentAccount.universityId, 40),
+      universityId: studentFields.displayMiuId(cleanText(req.studentAccount.universityId, 40), req.studentAccount.email),
       major: cleanText(req.studentAccount.major, 120),
       attendanceAudience: isAllStudents ? 'all_students' : 'members',
       membershipStatus: uniqueMemberClubNames.length ? 'member' : 'non_member',
@@ -7101,7 +7101,7 @@ app.put('/api/student-auth/profile', requireStudentAuth, async (req, res) => {
   const submittedProfile = req.body || {};
   const profile = {
     name: personNameCase(cleanText(submittedProfile.name, 160)) || req.studentAccount.name,
-    universityId: studentFields.normalizeMiuId(submittedProfile.universityId),
+    universityId: studentFields.resolveMiuId(submittedProfile.universityId, req.studentAccount.email),
     major: cleanText(submittedProfile.major, 120),
     phone: cleanText(submittedProfile.phone, 40)
   };
@@ -7695,7 +7695,7 @@ require('./services/story-sharing').registerStorySharing(app, {
   validateMedia: list => validateFeedMediaList('feed', list, [], { cloudinary, cloudName: cloudinaryCredentials?.cloud_name })
 });
 require('./services/report-downloads').registerReportDownloads(app, {
-  Club, UniversityContent, ContentRequest, AttendanceRecord, AttendanceSession, EventRegistration, StudentAccount,
+  Club, UniversityContent, ContentRequest, AttendanceRecord, AttendanceSession, EventRegistration, StudentAccount, Application,
   databaseReady: () => dbReady,
   getAccount: async (req, res) => {
     const account = await getClubAccountFromRequest(req, res);
@@ -8790,7 +8790,7 @@ app.get('/api/applications', requireAdmin, async (req, res) => {
 app.post('/api/applications', async (req, res) => {
   const payload = req.body;
   const clubId = Number(payload.clubId);
-  const applicantUniversityId = studentFields.normalizeMiuId(payload.universityId);
+  const applicantUniversityId = studentFields.resolveMiuId(payload.universityId, cleanText(payload.email, 254));
   if (!applicantUniversityId) return res.status(400).json({ message: studentFields.MIU_ID_HINT });
   payload.universityId = applicantUniversityId;
   let selectedClub;
@@ -8902,7 +8902,7 @@ app.post('/api/applications', async (req, res) => {
       if (signedInStudent) {
         const profile = {
           name: personNameCase(cleanText(payload.studentName, 160)) || signedInStudent.name,
-          universityId: studentFields.miuIdFromEmail(applicantEmail) || applicantUniversityId,
+          universityId: applicantUniversityId,
           major: cleanText(payload.major, 120) || signedInStudent.major || '',
           phone: cleanText(payload.phone, 40) || signedInStudent.phone || ''
         };
@@ -9065,7 +9065,7 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
   }
   if (updates.studentName !== undefined) updates.studentName = personNameCase(updates.studentName);
   if (updates.universityId !== undefined) {
-    updates.universityId = studentFields.normalizeMiuId(updates.universityId);
+    updates.universityId = studentFields.resolveMiuId(updates.universityId, account?.email || updates.email || application.email);
     if (!updates.universityId) return res.status(400).json({ message: studentFields.MIU_ID_HINT });
   }
   // The interview time can change only to another of the club's slots with a free seat (never free text).

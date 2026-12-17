@@ -29,5 +29,5 @@ test('Excel has Summary, Students and Attendance details', async () => {
   const report = buildStudentAttendance([{ email: 'ali2300001@miuegypt.edu.eg', clubId: 1, eventRequestId: 1, eventTitle: 'Talk', eventDate: '2026-10-01', approvalStatus: 'approved' }]);
   const book = new ExcelJS.Workbook(); await book.xlsx.load(await studentAttendanceWorkbook(report));
   assert.deepEqual(book.worksheets.map(s => s.name), ['Summary', 'Students', 'Attendance details']);
-  assert.equal(book.getWorksheet('Students').getRow(2).getCell(8).value, 1);
+  assert.equal(book.getWorksheet('Students').getRow(2).getCell(9).value, 1);
 });

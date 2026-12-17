@@ -29,7 +29,7 @@ function buildStudentAttendance(records, clubNames = new Map(), profiles = new M
     let s = students.get(email);
     if (!s) {
       const profile = profiles.get(email) || {}, parsed = parseMiuAccount(email);
-      s = { name: profile.name || r.name || parsed.account, email, account: parsed.account,
+      s = { name: profile.name || r.name || parsed.account, email, account: parsed.account, phone: profile.phone || '',
         universityId: displayMiuId(r.universityId || profile.universityId, email), enrollmentYear: parsed.enrollmentYear,
         major: r.major || profile.major || '', attended: 0, approved: 0, waiting: 0, clubs: new Set(), lastDate: '', events: [], keys: new Set() };
       students.set(email, s);
@@ -60,7 +60,7 @@ async function studentAttendanceWorkbook(report, period = {}) {
   const { totals, byYear, levels, students } = report;
   const summary = [['Metric', 'Value', 'Details'],
     ['Students who attended', totals.students, 'Students with at least one recorded check-in.'],
-    ['Attended events (total)', totals.checkIns, 'One per student per event. Registrations are not counted; rejected check-ins are excluded.'],
+    ['Attended events (total)', totals.checkIns, 'One per student per event; rejected check-ins excluded.'],
     ['Different events', totals.events, 'Events and booths with at least one check-in.'],
     ['Average events per student', totals.average, ''],
     ['Period', period.start ? `${period.start} to ${period.end}` : 'All dates', 'Event-date filter.'],
@@ -70,27 +70,27 @@ async function studentAttendanceWorkbook(report, period = {}) {
   for (const [range, count] of Object.entries(levels)) summary.push([`${range} event${range === '1' ? '' : 's'}`, count, '']);
   summary.push(['', '', ''], ['Enrollment year', 'Students', 'Attended events']);
   for (const year of Object.keys(byYear).sort()) summary.push([year, byYear[year].students, byYear[year].attended]);
-  formatSheet(book, summary, 'Summary');
+  formatSheet(book, summary, 'Summary').getColumn(2).eachCell((cell, n) => { if (n > 1) cell.font = { name: 'Calibri', size: 13, bold: true, color: { argb: 'FF172033' } }; });
 
-  const rows = [['Rank', 'Full name', 'MIU account', 'MIU email', 'Enrollment year', 'University ID', 'Major', 'Events attended', 'Approved', 'Waiting for review', 'Clubs', 'Last event date']];
-  students.forEach((s, i) => rows.push([i + 1, s.name, s.account, s.email, s.enrollmentYear, s.universityId, s.major, s.attended, s.approved, s.waiting, s.clubs.join('; '), s.lastDate]));
+  const rows = [['Rank', 'Full name', 'MIU account', 'MIU email', 'Phone', 'Enrollment year', 'University ID', 'Major', 'Events attended', 'Approved', 'Waiting for review', 'Clubs', 'Last event date']];
+  students.forEach((s, i) => rows.push([i + 1, s.name, s.account, s.email, s.phone, s.enrollmentYear, s.universityId, s.major, s.attended, s.approved, s.waiting, s.clubs.join('; '), s.lastDate]));
   const sheet = formatSheet(book, rows, 'Students');
   // Shade the "Events attended" cell: darker green = more events.
   const shades = ['FFE8F5E9', 'FFC8E6C9', 'FFA5D6A7', 'FF81C784'];
   sheet.eachRow((row, n) => {
     if (n === 1) return;
-    const count = Number(row.getCell(8).value) || 0, cell = row.getCell(8);
+    const count = Number(row.getCell(9).value) || 0, cell = row.getCell(9);
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: shades[count >= 10 ? 3 : count >= 5 ? 2 : count >= 2 ? 1 : 0] } };
     cell.font = { name: 'Calibri', size: 12, bold: true, color: { argb: 'FF1B5E20' } };
     cell.alignment = { horizontal: 'center', vertical: 'middle' };
     if (n <= 4) row.getCell(1).value = ['', '', '🥇 1', '🥈 2', '🥉 3'][n];
   });
 
-  const details = [['Full name', 'MIU email', 'University ID', 'Event', 'Club', 'Type', 'Event date', 'Role', 'Checked in at (Cairo)', 'Checked out at (Cairo)', 'Time stayed', 'Review status']];
-  for (const s of students) for (const e of s.events) details.push([s.name, s.email, s.universityId, e.title, e.club, e.type, e.date, e.role, cairo(e.checkedInAt), cairo(e.checkedOutAt), e.stayed, e.status]);
+  const details = [['Full name', 'MIU email', 'Phone', 'University ID', 'Event', 'Club', 'Type', 'Event date', 'Role', 'Checked in at (Cairo)', 'Checked out at (Cairo)', 'Time stayed', 'Review status']];
+  for (const s of students) for (const e of s.events) details.push([s.name, s.email, s.phone, s.universityId, e.title, e.club, e.type, e.date, e.role, cairo(e.checkedInAt), cairo(e.checkedOutAt), e.stayed, e.status]);
   const detailSheet = formatSheet(book, details, 'Attendance details');
   // Yellow "Time stayed" = checked in but never checked out, as in the event attendance sheet.
-  detailSheet.eachRow((row, n) => { if (n > 1 && row.getCell(11).value === 'Not checked out') row.getCell(11).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF3C4' } }; });
+  detailSheet.eachRow((row, n) => { if (n > 1 && row.getCell(12).value === 'Not checked out') row.getCell(12).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF3C4' } }; });
   book.views = [{ activeTab: 1 }];
   return book.xlsx.writeBuffer();
 }

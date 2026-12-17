@@ -145,8 +145,12 @@ function autofixMembers(grid, { clubNames = [], aliases = new Map() } = {}) {
       continue;
     }
     changes.push(...pending);
-    // Missing MIU ID: read it from the MIU email (e.g. mahmoud2406700@ -> 2024/06700).
-    if (!out.universityId) { const fromEmail = miuIdFromEmail(out.email); if (fromEmail) { out.universityId = fromEmail; note(rowNumber, 'universityId', '', out.universityId, 'Filled from the MIU email'); } }
+    // The MIU ID always matches the MIU email (e.g. mahmoud2406700@ -> 2024/06700).
+    const fromEmail = miuIdFromEmail(out.email);
+    if (fromEmail && out.universityId !== fromEmail) {
+      note(rowNumber, 'universityId', out.universityId || '', fromEmail, out.universityId ? 'Taken from the MIU email' : 'Filled from the MIU email');
+      out.universityId = fromEmail;
+    }
     seen.set(key, out); rows.push(out);
   }
   // One name per committee in each club, so member badges match (see committee-names).
