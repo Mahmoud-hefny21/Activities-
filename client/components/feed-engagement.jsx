@@ -88,7 +88,8 @@ export function FeedShare({ post, onClose, onStatus, onStoryPublished }) {
   }, [post]);
   const close = () => ref.current?.close();
   return (
-    <dialog ref={ref} className="feed-share-dialog" aria-labelledby="feedShareTitle" onClose={onClose}>
+    <dialog ref={ref} className="feed-share-dialog" aria-labelledby="feedShareTitle" onClose={onClose}
+      onClick={event => { if (event.target === ref.current) close(); }}>
       <header>
         <div><h2 id="feedShareTitle" tabIndex="-1" autoFocus>Share post</h2><p data-share-title="">{post.title || 'MIU Activities'}</p></div>
         <form method="dialog"><button type="submit" aria-label="Close share options">×</button></form>

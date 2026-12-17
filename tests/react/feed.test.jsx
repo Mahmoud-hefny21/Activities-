@@ -77,6 +77,26 @@ test.each([2, 3])('feed opens a modal with %i collaborators without expanding th
   expect(dialog.open).toBe(false);
 });
 
+test('share dialog ignores clicks on its heading and closes on a backdrop click', async () => {
+  items = [post];
+  const list = await page();
+  const proto = HTMLDialogElement.prototype;
+  const original = proto.showModal;
+  proto.showModal = function () { this.open = true; };
+  try {
+    await act(async () => list.querySelector('.feed-share').click());
+    const dialog = document.querySelector('dialog.feed-share-dialog');
+    dialog.close = () => { dialog.open = false; dialog.dispatchEvent(new Event('close')); };
+    await act(async () => dialog.querySelector('h2').click());
+    expect(dialog.open).toBe(true);
+    await act(async () => dialog.click());
+    expect(dialog.isConnected).toBe(false);
+  } finally {
+    if (original) proto.showModal = original;
+    else delete proto.showModal;
+  }
+});
+
 test('paginated university events load immediately and retain deep-link focus', async () => {
   items = [post];
   const list = await page('?post=17');
