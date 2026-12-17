@@ -1329,7 +1329,11 @@ document.addEventListener('load', (event) => {
     trigger.setAttribute('aria-expanded', 'true');
     openState = { select, ui, trigger, menu };
     const activeEl = menu.querySelector('.miu-select-option.is-selected');
-    if (activeEl) activeEl.scrollIntoView({ block: 'nearest' });
+    // Scrolling a parent dialog would trigger the outside-scroll dismissal below.
+    if (activeEl) {
+      const bottom = activeEl.offsetTop + activeEl.offsetHeight;
+      if (bottom > menu.clientHeight) menu.scrollTop = bottom - menu.clientHeight;
+    }
   };
 
   const attach = (select) => {

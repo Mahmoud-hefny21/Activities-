@@ -9194,31 +9194,19 @@ html body .miu-events-sort select,
   line-height: 1.45;
 }
 
-/* Club Members committee filter pills. */
+/* Keep every committee and count visible, including the last one. */
 .member-committee-filter {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin: 0 0 12px;
+  margin: 0 20px 12px;
 }
-.member-committee-filter[hidden] {
-  display: none !important;
-}
-/* One tidy row that scrolls sideways instead of wrapping into a crowded block; the count sits in a small bubble. */
-.member-committee-filter {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-  padding: 2px 0 4px;
-  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
-  mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent);
-}
-.member-committee-filter::-webkit-scrollbar { display: none; }
+.member-committee-filter[hidden] { display: none !important; }
 html body .member-committee-filter .member-committee-chip {
-  flex: none;
+  max-width: 100%;
   gap: 6px;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .member-committee-chip-count {
   display: inline-grid;
@@ -11060,11 +11048,27 @@ dialog#clubQrDialog .club-qr-actions {
 #memberManagerDialog #clubMemberFeedback {
   margin-inline: 20px;
 }
+#memberManagerDialog #clubMemberFeedback:empty {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+#memberManagerDialog .member-roster-controls {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 20px 12px;
+}
+#memberManagerDialog .member-roster-controls:not(:has(> :not([hidden]))) { display: none; }
 #memberManagerDialog #memberSearch.member-search {
+  flex: 1 1 340px;
+  min-width: 0;
   position: relative;
   display: flex;
   align-items: center;
-  margin: 14px 20px 10px;
+  margin: 0;
 }
 #memberManagerDialog #memberSearch.member-search[hidden] {
   display: none !important;
@@ -11128,44 +11132,30 @@ dialog#clubQrDialog .club-qr-actions {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin: 0 20px 12px;
+  margin: 0;
+  min-width: 0;
   color: var(--text-muted);
   font-size: 0.82rem;
   font-weight: 700;
 }
-#memberManagerDialog .member-sort .miu-select-trigger {
-  min-height: 38px;
-  padding: 6px 12px !important;
-  border-radius: 12px !important;
-  font-size: 0.85rem;
+#memberManagerDialog .member-sort .miu-select-ui { width: 190px; max-width: 100%; }
+#memberManagerDialog .member-sort .miu-select-trigger,
+#memberManagerDialog #memberSortSelect:not(.miu-select-native) {
+  min-height: 44px;
+  padding: 8px 12px !important;
+  border-radius: 14px !important;
+  background: var(--bg-soft) !important;
+  color: var(--text-main) !important;
+  font-size: .86rem;
+  font-weight: 700;
+  cursor: pointer;
 }
-/* The dialog is a flex column: the search, sort and committee chips keep their height instead of being
-   squeezed to a few pixels (unreadable, untappable chips) when the roster is long. */
-#memberManagerDialog #memberSearch,
-#memberManagerDialog .member-sort,
 #memberManagerDialog .member-committee-filter,
 #memberManagerDialog .member-search-status {
   flex-shrink: 0;
 }
 #memberManagerDialog .member-sort[hidden] {
   display: none !important;
-}
-#memberManagerDialog #memberSortSelect {
-  min-height: 36px;
-  width: auto !important;
-  padding: 6px 30px 6px 12px !important;
-  border: 1px solid var(--border-color);
-  border-radius: 999px !important;
-  background-color: var(--bg-soft);
-  color: var(--text-main);
-  font-size: 0.86rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-#memberManagerDialog #memberSortSelect:focus-visible {
-  border-color: var(--primary-700);
-  outline: 2px solid var(--primary-700);
-  outline-offset: 2px;
 }
 #memberManagerDialog .member-search-status {
   margin: 0 22px 10px;
@@ -11426,9 +11416,10 @@ dialog#clubQrDialog .club-qr-actions {
   #memberManagerDialog #clubMemberFeedback {
     margin-inline: 14px;
   }
-  #memberManagerDialog #memberSearch.member-search {
-    margin: 12px 14px 10px;
-  }
+  #memberManagerDialog .member-roster-controls { margin: 12px 14px 10px; }
+  #memberManagerDialog .member-committee-filter { margin-inline: 14px; }
+  #memberManagerDialog .member-sort { flex: 1 1 100%; }
+  #memberManagerDialog .member-sort .miu-select-ui { flex: 1; width: auto; }
   #memberManagerDialog #clubMemberList.member-roster-list {
     padding: 2px 14px 6px;
   }
@@ -13681,18 +13672,18 @@ dialog#requestDialog .dialog-actions:empty {
 }
 
 /* --- Global fix: inline Sort by / filter pill dropdowns (.miu-select-trigger sits seamlessly inside its pill wrapper) --- */
-:is(.miu-events-sort, .status-overview-sort, .member-sort, .attendance-record-filter, .calendar-month-filter) {
+:is(.miu-events-sort, .status-overview-sort, .attendance-record-filter, .calendar-month-filter) {
   display: inline-flex !important;
   align-items: center !important;
   gap: 6px !important;
   min-height: 38px;
 }
-:is(.miu-events-sort, .status-overview-sort, .member-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui {
+:is(.miu-events-sort, .status-overview-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui {
   flex: 0 1 auto !important;
   width: auto !important;
   min-width: 0 !important;
 }
-:is(.miu-events-sort, .status-overview-sort, .member-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui .miu-select-trigger {
+:is(.miu-events-sort, .status-overview-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui .miu-select-trigger {
   min-height: 0 !important;
   height: auto !important;
   padding: 2px 4px !important;
@@ -13704,8 +13695,8 @@ dialog#requestDialog .dialog-actions:empty {
   font-weight: 750 !important;
   color: var(--text-main) !important;
 }
-:is(.miu-events-sort, .status-overview-sort, .member-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui.is-open .miu-select-trigger,
-:is(.miu-events-sort, .status-overview-sort, .member-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui .miu-select-trigger:focus-visible {
+:is(.miu-events-sort, .status-overview-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui.is-open .miu-select-trigger,
+:is(.miu-events-sort, .status-overview-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui .miu-select-trigger:focus-visible {
   box-shadow: none !important;
   outline: none !important;
   color: var(--primary-700, #8e1b2c) !important;

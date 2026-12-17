@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
@@ -25,6 +26,25 @@ test('members sort by their place in the club, by name either way, or by committ
   expect(names(sortMembers(members, 'committee'))).toEqual(['Mona', 'Omar', 'Hana', 'Ali', 'Adam', 'Basel', 'Zeina']);
   expect(memberRank('Director General')).toBeLessThan(memberRank('Board'));
   expect(memberRank('')).toBe(99);
+});
+
+test('opening the custom sort menu keeps scrolling inside the options', () => {
+  const { container } = render(<iframe title="Roster" />);
+  const frame = container.querySelector('iframe').contentWindow;
+  const doc = frame.document;
+  doc.body.innerHTML = renderToStaticMarkup(<Body />);
+  const dialog = doc.getElementById('memberManagerDialog');
+  dialog.open = true;
+  doc.getElementById('memberSort').hidden = false;
+  frame.HTMLElement.prototype.scrollIntoView = () => dialog.dispatchEvent(new frame.Event('scroll'));
+  const shared = readFileSync('public/assets/js/shared.js', 'utf8');
+  frame.eval(shared.slice(shared.indexOf('(function initMiuCustomSelects()')));
+  const trigger = dialog.querySelector('#memberSort .miu-select-trigger');
+  trigger.click();
+  expect(trigger.getAttribute('aria-expanded')).toBe('true');
+  dialog.querySelectorAll('.miu-select-option')[1].click();
+  expect(doc.getElementById('memberSortSelect').value).toBe('name');
+  expect(trigger.getAttribute('aria-expanded')).toBe('false');
 });
 
 test('the Sort menu reorders the roster and keeps the search and committee filter', async () => {

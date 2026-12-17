@@ -1904,31 +1904,33 @@ export function Body() {
             {' '}
             <p id="clubMemberFeedback" className="admin-feedback" aria-live="polite"></p>
             {' '}
-            <div id="memberSearch" className="member-search" role="search" hidden>
-              <svg className="member-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7"></circle>
-                <path d="m20 20-3.6-3.6"></path>
-              </svg>
-              {' '}
-              <input id="memberSearchInput" type="search" placeholder="Search name, email, ID, committee or role" aria-label="Search club members" aria-controls="clubMemberList" autoComplete="off" spellCheck="false" enterKeyHint="search" />
-              {' '}
-              <button id="memberSearchClear" className="member-search-clear" type="button" aria-label="Clear search" hidden>
-                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
-                  <path d="M18 6 6 18M6 6l12 12"></path>
+            <div className="member-roster-controls">
+              <div id="memberSearch" className="member-search" role="search" hidden>
+                <svg className="member-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="m20 20-3.6-3.6"></path>
                 </svg>
-              </button>
-            </div>
-            {' '}
-            <label id="memberSort" className="member-sort" hidden>
-              <span>Sort</span>
+                {' '}
+                <input id="memberSearchInput" type="search" placeholder="Search name, email, ID, committee or role" aria-label="Search club members" aria-controls="clubMemberList" autoComplete="off" spellCheck="false" enterKeyHint="search" />
+                {' '}
+                <button id="memberSearchClear" className="member-search-clear" type="button" aria-label="Clear search" hidden>
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M18 6 6 18M6 6l12 12"></path>
+                  </svg>
+                </button>
+              </div>
               {' '}
-              <select id="memberSortSelect" aria-label="Sort club members" aria-controls="clubMemberList" defaultValue="role">
-                <option value="role">Role (leaders first)</option>
-                <option value="name">Name A–Z</option>
-                <option value="name-desc">Name Z–A</option>
-                <option value="committee">Committee</option>
-              </select>
-            </label>
+              <label id="memberSort" className="member-sort" hidden>
+                <span>Sort</span>
+                {' '}
+                <select id="memberSortSelect" aria-label="Sort club members" aria-controls="clubMemberList" defaultValue="role">
+                  <option value="role">Role (leaders first)</option>
+                  <option value="name">Name A–Z</option>
+                  <option value="name-desc">Name Z–A</option>
+                  <option value="committee">Committee</option>
+                </select>
+              </label>
+            </div>
             {' '}
             <div id="memberCommitteeFilter" className="member-committee-filter" role="tablist" aria-label="Filter members by committee" hidden></div>
             {' '}
