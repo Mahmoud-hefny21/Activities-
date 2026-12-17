@@ -42,6 +42,16 @@ async function page(search = '') {
   return document.getElementById('communityFeedList');
 }
 
+test('a single collaborator stays linked beside the publisher without a dialog', async () => {
+  items = [{ ...post, collaborators: [{ id: 12, name: 'MSP', image: logo }] }];
+  const list = await page();
+  const header = list.querySelector('.feed-author');
+  expect(header.querySelector('strong').textContent).toBe('Misr International University and MSP');
+  expect(header.querySelector('.collab-name').getAttribute('href')).toBe('/?club=12');
+  expect(header.querySelectorAll('.collab-logos img')).toHaveLength(1);
+  expect(list.querySelector('.feed-clubs-dialog')).toBeNull();
+});
+
 test.each([2, 3])('feed opens a modal with %i collaborators without expanding the post', async count => {
   const collaborators = ['MSP', 'IEEE', 'MUN'].slice(0, count).map((name, i) => ({ id: i + 1, name, image: i ? logo : '' }));
   items = [{ ...post, collaborators }];
@@ -58,6 +68,11 @@ test.each([2, 3])('feed opens a modal with %i collaborators without expanding th
   expect(links.length).toBe(count + 1);
   expect(links[1].getAttribute('href')).toBe('/?club=1');
   expect(links[count].textContent).toBe(collaborators[count - 1].name);
+  await act(async () => dialog.querySelector('h2').click());
+  expect(dialog.open).toBe(true);
+  await act(async () => dialog.click());
+  expect(dialog.open).toBe(false);
+  await act(async () => toggle.click());
   await act(async () => dialog.querySelector('.feed-dialog-close').click());
   expect(dialog.open).toBe(false);
 });

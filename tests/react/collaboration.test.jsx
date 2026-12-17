@@ -1,15 +1,23 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { CollabAttribution, CollaboratorStatuses, InvitationsPanel } from '../../client/components/collaboration.jsx';
+import { CollabAttribution, CollabLogos, CollaboratorStatuses, InvitationsPanel } from '../../client/components/collaboration.jsx';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-test('attribution names each confirmed club with a link to its View Club page, and renders nothing for single-club items', () => {
+test('attribution continues the publisher name Instagram-style, each club linking to its View Club page; nothing for single-club items', () => {
   const { container } = render(<CollabAttribution collaborators={[{ id: 12, name: 'ACM MIU', image: '' }, { id: 13, name: 'Enactus MIU', image: '' }]} />);
-  expect(container.textContent).toBe('In collaboration withACM MIU and Enactus MIU');
-  expect([...container.querySelectorAll('a.collab-club')].map(link => link.getAttribute('href'))).toEqual(['/?club=12', '/?club=13']);
+  expect(container.textContent).toBe(', ACM MIU and Enactus MIU');
+  expect([...container.querySelectorAll('a.collab-name')].map(link => link.getAttribute('href'))).toEqual(['/?club=12', '/?club=13']);
   cleanup();
   expect(render(<CollabAttribution collaborators={[]} />).container.innerHTML).toBe('');
+});
+
+test('collaborating logos stack beside the publisher avatar, at most three, skipping clubs without a logo', () => {
+  const clubs = [1, 2, 3, 4].map(id => ({ id, name: 'Club ' + id, image: '/logo' + id + '.png' })).concat({ id: 5, name: 'No logo', image: '' });
+  const { container } = render(<CollabLogos collaborators={clubs} />);
+  expect(container.querySelectorAll('.collab-logos img')).toHaveLength(3);
+  cleanup();
+  expect(render(<CollabLogos collaborators={[{ id: 5, name: 'No logo', image: '' }]} />).container.innerHTML).toBe('');
 });
 
 test('invited clubs show their answers', () => {

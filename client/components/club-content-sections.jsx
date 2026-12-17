@@ -1,6 +1,6 @@
 import { CLUB_CONTENT_SECTIONS, clubBoothLiveStatus, compareClubNewest, compareClubUpcoming, formatClubCardDate } from '../lib/club-content.js';
 import { FeedMedia } from './public-content.jsx';
-import { CollabAttribution } from './collaboration.jsx';
+import { CollabAttribution, CollabLogos } from './collaboration.jsx';
 
 const arrow = '\u203a';
 const right = '\u2192';
@@ -31,8 +31,7 @@ function EventRow({ club, item, ordinal, original }) {
     <div className="club-card-content club-ref-event-info">
       <div className="club-name" title={title}>{title}</div>
       {place ? <div className="club-ref-event-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z" /><circle cx="12" cy="11" r="2.2" /></svg><span>{place}</span></div> : null}
-      {item.owner ? <p className="collab-by">{'By '}<a href={'/?club=' + item.owner.clubId} onClick={event => event.stopPropagation()}>{text(item.owner.name)}</a></p> : null}
-      <CollabAttribution collaborators={item.collaborators} />
+      {item.owner || item.collaborators?.length ? <p className="collab-by">{'By '}{item.owner ? <a href={'/?club=' + item.owner.clubId} onClick={event => event.stopPropagation()}>{text(item.owner.name)}</a> : text(club.name)}<CollabAttribution collaborators={item.collaborators} /></p> : null}
       {time || !item.date ? <div className="club-ref-event-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg><span>{time || 'Time TBA'}</span></div> : null}
     </div>
     <button className="event-info-btn club-ref-row-arrow" type="button" data-info={'events-' + ordinal} data-content-section="events"
@@ -68,9 +67,9 @@ function FeedCard({ club, item, section, ordinal, original }) {
   return <article className={'club-card feed-card club-content-card club-ref-feed-card' + (hasPhoto ? ' has-photo' : '')}>
     <div className="portal-club-publisher">
       <img src={text((window.miuImage || String)(item.owner?.image || club.image, 96))} alt="" loading="lazy" />
-      <div><strong>{text(item.owner?.name || club.name)}</strong>{when ? <span>{when}</span> : null}</div>
+      <CollabLogos collaborators={item.collaborators} />
+      <div><strong>{text(item.owner?.name || club.name)}<CollabAttribution collaborators={item.collaborators} /></strong>{when ? <span>{when}</span> : null}</div>
     </div>
-    <CollabAttribution collaborators={item.collaborators} />
     <div className="club-card-content">
       <div className="club-name" title={title}>{title}</div>
       {copy ? <p className="portal-club-post-copy">{text(copy)}</p> : null}

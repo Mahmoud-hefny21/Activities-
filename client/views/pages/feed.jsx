@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FeedMedia, Pagination, StudentFeedbackForm, usePagedContent, useLiveRefresh, useSavedVersion } from '../../components/public-content.jsx';
 import { FeedComments, FeedShare, Notice, goToLogin, request, sharePost, signedIn, useFeedSummaries } from '../../components/feed-engagement.jsx';
 import { FeedStories } from '../../components/feed-stories.jsx';
-import { CollabAttribution } from '../../components/collaboration.jsx';
+import { CollabAttribution, CollabLogos } from '../../components/collaboration.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
@@ -173,11 +173,12 @@ function FeedCard({ entry, index, expanded, summary, onLike, onComments, onShare
         {club.image && !(isEvent && !entry.university && window.isMiuEventLogo(club.image))
           ? <img src={(window.miuImage || String)(club.image, 160)} alt="" className="feed-author-image" loading="lazy" />
           : <span className="feed-author-image feed-author-initial" aria-hidden="true">{String(club.name || 'MIU').charAt(0)}</span>}
+        <CollabLogos collaborators={item.collaborators} />
         <div className="feed-author-copy">
           <strong className={group ? 'feed-group-name' : undefined}>
             {club.name || 'MIU'}
             {group ? <> and <button type="button" aria-haspopup="dialog" onClick={() => clubsDialog.current.showModal()}>{item.collaborators.length} others</button></>
-              : null}
+              : <CollabAttribution collaborators={item.collaborators} />}
           </strong>
           {publishedAt && <span className="feed-author-date">{icons.calendar()}<time dateTime={publishedAt.toISOString()}>{publishedAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</time></span>}
           {entry.label && <span className="feed-author-label">{entry.label}</span>}
@@ -185,23 +186,23 @@ function FeedCard({ entry, index, expanded, summary, onLike, onComments, onShare
         {feedKey && <details className="feed-post-menu" ref={menuRef}><summary aria-label="Post options">{icons.menu()}</summary>
           <button type="button" data-feed-action="copy" onClick={async () => { menuRef.current.open = false; setStatus(await sharePost(postOf(entry), true)); }}>Copy post link</button></details>}
       </header>
-      {!group && <CollabAttribution collaborators={item.collaborators} className="feed-collab" />}
       {group && (
-        <dialog ref={clubsDialog} className="feed-clubs-dialog" aria-label="Participating clubs">
+        <dialog ref={clubsDialog} className="feed-clubs-dialog" aria-label="Participating clubs"
+          onClick={event => { if (event.target === event.currentTarget) event.currentTarget.close(); }}>
           <header className="feed-dialog-heading">
             <h2>Participating clubs</h2>
             <button type="button" className="feed-dialog-close" aria-label="Close clubs" onClick={() => clubsDialog.current.close()}>×</button>
           </header>
           <ul className="feed-club-list">
-            {[club, ...item.collaborators].map(participant => (  
-              <li key={participant.id}>  
-                <a href={participant.id ? `/?club=${encodeURIComponent(participant.id)}` : '/'}>  
-                  {participant.image  
-                    ? <img src={(window.miuImage || String)(participant.image, 80)} alt="" loading="lazy" />  
-                    : <span aria-hidden="true">{(participant.name || 'MIU')[0]}</span>}  
-                  {participant.name || 'MIU'}  
-                </a>  
-              </li>  
+            {[club, ...item.collaborators].map(participant => (
+              <li key={participant.id}>
+                <a href={participant.id ? `/?club=${encodeURIComponent(participant.id)}` : '/'}>
+                  {participant.image
+                    ? <img src={(window.miuImage || String)(participant.image, 80)} alt="" loading="lazy" />
+                    : <span aria-hidden="true">{(participant.name || 'MIU')[0]}</span>}
+                  {participant.name || 'MIU'}
+                </a>
+              </li>
             ))}
           </ul>
         </dialog>

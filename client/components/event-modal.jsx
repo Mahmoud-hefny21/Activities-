@@ -121,8 +121,7 @@ export function EventModal() {
           <img id="eventModalImage" className="" alt="" ref={refs.image} />
         </button>
         <div className="booth-sheet-heading">
-          <span id="eventModalClub" className="booth-sheet-club">{event ? (event.university ? (event.organization?.name || 'Misr International University') : event.clubName || '') : ''}</span>
-          <CollabAttribution collaborators={event?.collaborators} className="event-collab" />
+          <span id="eventModalClub" className="booth-sheet-club">{event ? (event.university ? (event.organization?.name || 'Misr International University') : event.clubName || '') : ''}<CollabAttribution collaborators={event?.collaborators} /></span>
           <h2 id="eventModalTitle">{event ? event.title || 'Event' : ''}</h2>
           <p id="eventModalAttendance" className="booth-sheet-status is-open" hidden={event?.attendanceEnabled !== true}>{event ? 'Attendance taken' : ''}</p>
         </div>

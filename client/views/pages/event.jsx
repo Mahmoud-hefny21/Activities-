@@ -185,8 +185,7 @@ export function App() {
             {' '}
             <div>
               <h1 id="eventPageTitle">{event ? event.title || (university ? 'University event' : 'Event') : ''}</h1>
-              <span id="eventPageClub" className="event-detail-club">{view?.clubName}</span>
-              <CollabAttribution collaborators={event?.collaborators} className="event-collab" />
+              <span id="eventPageClub" className="event-detail-club">{view?.clubName}<CollabAttribution collaborators={event?.collaborators} /></span>
             </div>
           </div>
           {' '}

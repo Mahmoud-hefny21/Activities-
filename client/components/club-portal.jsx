@@ -77,7 +77,7 @@ export async function openClubPortal(initialSession = null) {
     const dashboardHeader = document.querySelector('#headDashboardView .committee-top');
     if (dashboardHeader) {
       if (club.image) {
-        dashboardHeader.style.setProperty('--club-flag', `url("${new URL(club.image, location.href).href.replace(/["\\\n]/g, '')}")`);
+        dashboardHeader.style.setProperty('--club-flag', `url("${new URL(club.image, location.href).href.replace(/["\\\n]/g, '')}")`);
         dashboardHeader.style.setProperty('--club-flag-size', 'contain');
         dashboardHeader.style.setProperty('--club-flag-bg', '#fff');
       } else ['--club-flag', '--club-flag-size', '--club-flag-bg'].forEach(name => dashboardHeader.style.removeProperty(name));

@@ -583,7 +583,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[data-club-qr-open] { --qa-fg: #93c5fd; }
   :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-text > strong { color: var(--text-main) !important; }
   #headDashboardView .approval-checkpoints { padding: 12px; border-radius: 16px; }
-  #headDashboardView .committee-top { min-height: 0; border-radius: 18px; }
+  #headDashboardView > .committee-card > .committee-top { min-height: 0; border-radius: 18px; }
   #headDashboardView .club-dashboard-identity { max-width: 100%; }
 
   /* Student dashboard */
@@ -600,9 +600,11 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 :root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]) { color: #e5e7eb !important; }
 :root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]) .sidebar-icon { color: #9ca3af !important; }
 :root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]):hover { color: #fff !important; background: rgb(255 255 255 / .06) !important; }
-/* Dark mode: the curved edge beside the header photo in burgundy instead of bright pink */
-:root[data-theme="dark"] body #headDashboardView .committee-top::before,
+/* Dark mode: the curved edge beside the header photo in burgundy instead of bright pink (desktop only; mobile uses ::before for the blurred club logo) */
 :root[data-theme="dark"] body #myFormsView .my-forms-panel > .admin-header::before { background: linear-gradient(165deg, #6b1f30, #a0283c) !important; }
+@media (min-width: 961px) {
+  :root[data-theme="dark"] body #headDashboardView .committee-top::before { background: linear-gradient(165deg, #6b1f30, #a0283c) !important; }
+}
 
 /* Keep the student dashboard on the same centered rail as committee dashboards. */
 @media (min-width: 1025px) {

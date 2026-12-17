@@ -1,5 +1,5 @@
 // Multi-club collaboration: the Add Collaborators picker and invitation inbox in Content Studio, the invited
-// clubs' answers for the publisher and the Approval Team, and the "In collaboration with" line on public cards.
+// clubs' answers for the publisher and the Approval Team, and the Instagram-style "Club A and Club B" publisher line on public cards.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { publishTime } from '../lib/publish-time.js';
@@ -241,22 +241,25 @@ export function CollaborationsDialog() {
   );
 }
 
-// Public cards: "In collaboration with ACM MIU and Enactus MIU", each name and logo linking to its View Club page.
-export function CollabAttribution({ collaborators, className = '' }) {
+// Public cards, Instagram style: the publisher's name continues as "IEEE MIU SB, ACM MIU and Enactus MIU", each
+// collaborating club's name linking to its View Club page. Renders inside the publisher's name.
+export function CollabAttribution({ collaborators }) {
   if (!Array.isArray(collaborators) || !collaborators.length) return null;
   return (
-    <p className={'collab-attribution ' + className}>
-      <span className="collab-label">In collaboration with</span>
-      <span className="collab-list">
-        {collaborators.map((club, index) => (
-          <span key={club.id} className="collab-item">
-            {index > 0 && <span className="collab-and">{index === collaborators.length - 1 ? ' and ' : ', '}</span>}
-          <a className="collab-club" href={`/?club=${encodeURIComponent(club.id)}`} onClick={event => event.stopPropagation()}>
-            {club.image ? <img src={logo(club.image, 48)} alt="" loading="lazy" decoding="async" /> : null}<span>{club.name}</span>
-          </a>
-          </span>
-        ))}
-      </span>
-    </p>
+    <span className="collab-names">
+      {collaborators.map((club, index) => (
+        <span key={club.id}>
+          {index === collaborators.length - 1 ? ' and ' : ', '}
+          <a className="collab-name" href={`/?club=${encodeURIComponent(club.id)}`} onClick={event => event.stopPropagation()}>{club.name}</a>
+        </span>
+      ))}
+    </span>
   );
+}
+
+// The collaborating clubs' logos, overlapping the publisher's avatar (placed right after it).
+export function CollabLogos({ collaborators }) {
+  const shown = (Array.isArray(collaborators) ? collaborators : []).filter(club => club.image).slice(0, 3);
+  if (!shown.length) return null;
+  return <span className="collab-logos" aria-hidden="true">{shown.map(club => <img key={club.id} src={logo(club.image, 96)} alt="" loading="lazy" decoding="async" />)}</span>;
 }

@@ -1,7 +1,7 @@
 // The page at /pages/events.html, served by Express (services/react-pages.js) from this file.
 import { useState } from 'react';
 import { HubCard, Meta, Pagination, SearchBox, image, siteTime, usePagedContent, useSavedVersion, icons } from '../../components/public-content.jsx';
-import { CollabAttribution } from '../../components/collaboration.jsx';
+import { CollabAttribution, CollabLogos } from '../../components/collaboration.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
@@ -143,7 +143,7 @@ function EventCard({ event, index, onError }) {
         {notes.length > 0 && <Meta icon="check">{notes.join(' · ')}</Meta>}
       </>}
       description={event.description || ''}
-      attribution={<CollabAttribution collaborators={event.collaborators} />}
+      attribution={<CollabAttribution collaborators={event.collaborators} />} logos={<CollabLogos collaborators={event.collaborators} />}
       publisher={{ image: logo ? image(logo, 160) : '', name: event.clubName || (event.university ? 'Misr International University' : 'Club'), role: kind }} />
   );
 }

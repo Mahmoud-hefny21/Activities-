@@ -364,6 +364,7 @@ html body #clubView #clubDetail .club-ref-event-row .club-ref-event-thumb img.un
 }
 html body #clubView #clubDetail .club-ref-event-row .portal-date {
   grid-area: 1 / 1;
+  z-index: 2;
   place-self: end stretch;
   grid-template-columns: auto auto;
   justify-items: start;
@@ -398,9 +399,10 @@ html body #clubView #clubDetail .club-ref-event-row .portal-date {
 }
 #clubView #clubDetail .club-ref-event-row .club-ref-event-info {
   display: flex !important;
-  padding: 13px 0 !important;
-  gap: 5px !important;
-  flex-flow: column nowrap !important;
+  padding: 12px 0 !important;
+  gap: 4px !important;
+  flex-direction: column !important;
+  flex-wrap: nowrap !important;
   align-items: stretch !important;
   text-align: left;
   overflow-wrap: anywhere;
@@ -414,6 +416,9 @@ html body #clubView #clubDetail .club-ref-event-row .portal-date {
   justify-content: flex-start;
 }
 #clubView #clubDetail .club-ref-event-row .club-ref-row-arrow {
+  align-self: center !important;
+  width: 32px !important;
+  height: 32px !important;
   min-height: 32px !important;
 }
 #clubView #clubDetail .club-ref-event-row .collab-by {
@@ -423,4 +428,13 @@ html body #clubView #clubDetail .club-ref-event-row .portal-date {
 }
 html[data-theme="dark"] body #clubView #clubDetail .club-ref-event-row :is(.club-ref-event-meta svg, .collab-by a) {
   color: var(--miu-dark-accent, #ff97a4) !important;
+}
+html[data-theme="dark"] body #clubView #clubDetail .club-ref-event-row .portal-date {
+  background: rgba(15, 23, 42, 0.88) !important;
+}
+html[data-theme="dark"] body #clubView #clubDetail .club-ref-event-row .portal-date strong {
+  border-right-color: rgba(255, 255, 255, 0.18) !important;
+}
+html[data-theme="dark"] body #clubView #clubDetail .club-ref-event-row .portal-date span:last-child {
+  color: #94a3b8 !important;
 }

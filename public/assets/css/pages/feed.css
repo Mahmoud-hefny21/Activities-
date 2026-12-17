@@ -72,29 +72,10 @@
 }
 .feed-author-copy { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
 .feed-author-copy strong { color: var(--text-main); font-size: .88rem; line-height: 1.25; }
-#communityFeedList .feed-author-copy strong.feed-group-name { white-space: normal !important; overflow-wrap: anywhere; }
+#communityFeedList .feed-author-copy strong:is(.feed-group-name, :has(.collab-names)) { white-space: normal; }
 #communityFeedList .feed-group-name button {
   background: none; border: 0; padding: 0; color: inherit; font: inherit;
   white-space: nowrap; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
-}
-#communityFeedList dialog.feed-clubs-dialog {
-  width: min(340px, calc(100vw - 32px)); max-height: 80dvh; margin: auto; padding: 16px;
-  background: var(--bg-panel); color: var(--text-main); border: 1px solid var(--border-color);
-  border-radius: 20px; box-shadow: 0 16px 48px #0003; overscroll-behavior: contain;
-}
-.feed-clubs-dialog::backdrop { background: rgb(7 14 29 / 48%); }
-#communityFeedList .feed-clubs-dialog .feed-dialog-heading h2 { font-size: 1rem; }
-#communityFeedList .feed-club-list {
-  list-style: none; margin: 0; padding: 6px 0 0;
-  border-top: 1px solid var(--border-color);
-}
-#communityFeedList .feed-club-list a {
-  display: flex; align-items: center; gap: 10px; min-height: 44px;
-  color: var(--text-main); font-weight: 700; font-size: .88rem; overflow-wrap: anywhere;
-}
-#communityFeedList .feed-club-list :is(img, span) {
-  display: grid; place-items: center; width: 32px; height: 32px; flex: none;
-  border-radius: 50%; object-fit: cover; background: #96172a; color: white;
 }
 .feed-author-copy > span { min-height: 1em; color: var(--text-muted); font-size: .72rem; line-height: 1.2; }
 .feed-post-menu { position: relative; flex: none; }
@@ -506,4 +487,137 @@ html body .feed-story-viewer .feed-story-comments header button { width: 32px; h
 .feed-share-options [data-share-story]:not([hidden]) { border-color: var(--primary-700); }
 @media (max-width: 700px) {
   .feed-share-dialog { width: 100%; max-width: none; margin: auto 0 0; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; }
+}
+
+/* Participating clubs popup (Feed): match MIU Hub burgundy-header dialog design */
+html body #communityFeedList dialog.feed-clubs-dialog {
+  width: min(380px, calc(100vw - 32px)) !important;
+  margin: auto;
+  overscroll-behavior: contain;
+  max-height: 82dvh !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 22px !important;
+  background: var(--bg-panel) !important;
+  color: var(--text-main) !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28) !important;
+}
+html body #communityFeedList dialog.feed-clubs-dialog::backdrop {
+  background: rgba(8, 13, 22, 0.56);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+html body #communityFeedList dialog.feed-clubs-dialog .feed-dialog-heading {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  margin: 0 !important;
+  padding: 16px 18px !important;
+  border: 0 !important;
+  background: radial-gradient(120% 140% at 100% 0, rgba(255, 255, 255, 0.14), transparent 55%), linear-gradient(110deg, #341824, #722237) !important;
+  color: #ffffff !important;
+}
+html body #communityFeedList dialog.feed-clubs-dialog .feed-dialog-heading h2 {
+  margin: 0 !important;
+  color: #ffffff !important;
+  font-size: 1.06rem !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+}
+html body #communityFeedList dialog.feed-clubs-dialog .feed-dialog-heading .feed-dialog-close {
+  flex: none !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  font-size: 1.2rem !important;
+  line-height: 1 !important;
+  box-shadow: none !important;
+  cursor: pointer !important;
+}
+html body #communityFeedList dialog.feed-clubs-dialog .feed-dialog-heading .feed-dialog-close:hover,
+html body #communityFeedList dialog.feed-clubs-dialog .feed-dialog-heading .feed-dialog-close:focus-visible {
+  background: rgba(255, 255, 255, 0.26) !important;
+  border-color: rgba(255, 255, 255, 0.5) !important;
+  outline-offset: 2px;
+}
+html body #communityFeedList dialog.feed-clubs-dialog .feed-club-list {
+  list-style: none;
+  overscroll-behavior: contain;
+  display: grid !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 14px 16px 16px !important;
+  max-height: min(60dvh, 420px) !important;
+  overflow-y: auto !important;
+}
+html body #communityFeedList dialog.feed-clubs-dialog .feed-club-list a {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  overflow-wrap: anywhere;
+  min-height: 48px !important;
+  padding: 8px 12px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 14px !important;
+  background: var(--bg-soft) !important;
+  color: var(--text-main) !important;
+  text-decoration: none !important;
+  font-weight: 750 !important;
+  font-size: 0.9rem !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+html body #communityFeedList dialog.feed-clubs-dialog .feed-club-list a::after {
+  content: "\203a";
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1;
+}
+html body #communityFeedList dialog.feed-clubs-dialog .feed-club-list a:hover,
+html body #communityFeedList dialog.feed-clubs-dialog .feed-club-list a:focus-visible {
+  border-color: rgba(142, 27, 44, 0.34) !important;
+  background: var(--miu-blush, #fff5f5) !important;
+  color: var(--primary-700, #8e1b2c) !important;
+}
+html[data-theme="dark"] body #communityFeedList dialog.feed-clubs-dialog .feed-club-list a {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+html[data-theme="dark"] body #communityFeedList dialog.feed-clubs-dialog .feed-club-list a:hover,
+html[data-theme="dark"] body #communityFeedList dialog.feed-clubs-dialog .feed-club-list a:focus-visible {
+  background: rgba(244, 161, 170, 0.1) !important;
+  border-color: rgba(244, 161, 170, 0.32) !important;
+  color: #f8fafc !important;
+}
+html body #communityFeedList dialog.feed-clubs-dialog .feed-club-list :is(img, span) {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+html body #communityFeedList dialog.feed-clubs-dialog .feed-club-list img {
+  box-sizing: border-box !important;
+  padding: 2px !important;
+  border: 1px solid var(--border-color) !important;
+  background: #ffffff !important;
+  object-fit: contain !important;
+}
+html body #communityFeedList dialog.feed-clubs-dialog .feed-club-list span {
+  background: linear-gradient(135deg, #a8202f, #6e1829) !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  font-size: 0.88rem !important;
 }

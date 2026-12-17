@@ -13095,91 +13095,10 @@ select.miu-select-native {
   color: var(--text-muted);
   font-size: 0.76rem;
 }
-.collab-attribution {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-  margin: 4px 0 6px;
-  font-size: 0.74rem;
-  color: var(--text-muted);
-  min-width: 0;
-}
-.collab-label {
-  font-weight: 500;
-  white-space: nowrap;
-}
-.collab-list {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 6px;
-  min-width: 0;
-}
-.collab-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  white-space: nowrap;
-}
-.collab-and {
-  color: var(--text-muted);
-  font-weight: 500;
-}
-.collab-club {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 30px;
-  padding: 2px 12px 2px 3px;
-  border: 1px solid rgba(142, 27, 44, 0.16);
-  border-radius: 999px;
-  background: rgba(142, 27, 44, 0.06);
-  color: var(--primary-700, #8e1b2c);
-  font-size: 0.8rem;
-  font-weight: 750;
-  line-height: 1.2;
-  text-decoration: none;
-  transition: border-color 0.15s ease, background-color 0.15s ease;
-}
-.collab-club:hover,
-.collab-club:focus-visible {
-  border-color: rgba(142, 27, 44, 0.35);
-  background: rgba(142, 27, 44, 0.12);
-  text-decoration: none;
-}
-.collab-club img {
-  box-sizing: border-box;
-  width: auto;
-  min-width: 26px;
-  max-width: 60px;
-  height: 26px;
-  padding: 3px;
-  border-radius: 9px;
-  object-fit: contain;
-  background: #ffffff;
-  border: 1px solid rgba(142, 27, 44, 0.14);
-  flex: none;
-}
-.feed-collab {
-  padding: 0 16px 10px;
-  margin: 0;
-}
-.club-ref-mini-card .collab-attribution,
-.portal-club-post-card .collab-attribution {
-  justify-content: flex-start;
-  text-align: left;
-  margin: 4px 0 6px;
-}
 .club-ref-section-head,
 .detail-section-head {
   max-width: 100%;
   min-width: 0;
-}
-:root[data-theme="dark"] .collab-club {
-  background: rgba(244, 138, 151, 0.12);
-  border-color: rgba(244, 138, 151, 0.24);
-  color: #f4a1aa;
 }
 
 /* --- Event Attendance dialog (#attendanceQrDialog): hide empty hidden panels, clean 6-col self-checkin grid, crisp Revoke pill --- */
@@ -13291,12 +13210,6 @@ dialog#attendanceQrDialog .attendance-qr-form .attendance-all-students-option {
   justify-content: flex-start !important;
   text-align: left !important;
 }
-#clubDetail .club-ref-feed-card .collab-attribution {
-  justify-content: flex-start !important;
-  text-align: left !important;
-  margin: 2px 0 8px !important;
-  padding: 0 !important;
-}
 #clubDetail .detail-section-heading {
   display: flex;
   align-items: center;
@@ -13328,23 +13241,6 @@ dialog#attendanceQrDialog .attendance-qr-form .attendance-all-students-option {
   color: #6ee7b7 !important;
 }
 
-/* --- Collaboration attribution inside dark burgundy popup headers (Event Info / Event Modal) --- */
-:is(.booth-sheet-head, .event-modal-head, .request-details-hero) .collab-attribution,
-:is(.booth-sheet-head, .event-modal-head, .request-details-hero) .collab-label,
-:is(.booth-sheet-head, .event-modal-head, .request-details-hero) .collab-and {
-  color: rgba(255, 240, 242, 0.86) !important;
-}
-:is(.booth-sheet-head, .event-modal-head, .request-details-hero) .collab-club {
-  background: rgba(255, 255, 255, 0.14) !important;
-  border-color: rgba(255, 255, 255, 0.26) !important;
-  color: #ffffff !important;
-  backdrop-filter: blur(6px);
-}
-:is(.booth-sheet-head, .event-modal-head, .request-details-hero) .collab-club:hover,
-:is(.booth-sheet-head, .event-modal-head, .request-details-hero) .collab-club:focus-visible {
-  background: rgba(255, 255, 255, 0.24) !important;
-  border-color: rgba(255, 255, 255, 0.42) !important;
-}
 
 /* --- Dedicated Collaborations dialog in President & Vice President dashboard --- */
 dialog#collabInvitationsDialog {
@@ -13409,11 +13305,36 @@ dialog#collabInvitationsDialog::backdrop {
   text-align: center;
   font-size: 0.9rem;
 }
+dialog#collabInvitationsDialog .modal-close-button {
+  display: grid;
+  place-items: center;
+  width: 36px !important;
+  height: 36px !important;
+  padding: 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  font-size: 1.25rem !important;
+  line-height: 1 !important;
+  backdrop-filter: blur(6px);
+  cursor: pointer;
+}
+dialog#collabInvitationsDialog .modal-close-button:hover {
+  background: rgba(255, 255, 255, 0.26) !important;
+}
+html[data-theme="dark"] .collab-dialog-empty,
+html[data-theme="dark"] .collab-statuses,
+html[data-theme="dark"] .my-forms-panel [data-student-panel="my-attendance"] .member-assignment-empty {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: var(--text-muted) !important;
+}
 
 /* --- Unified Dashboard Hero (President, Vice President, Committee Head & ALL Staff Dashboards):
    exact 1:1 match with Club View page hero (curved flag on desktop, blurred cover on mobile) --- */
 @media (min-width: 961px) {
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) {
     position: relative !important;
     isolation: isolate !important;
     overflow: hidden !important;
@@ -13425,14 +13346,14 @@ dialog#collabInvitationsDialog::backdrop {
     color: var(--text-main) !important;
     box-shadow: var(--miu-card-shadow, var(--shadow-md)) !important;
   }
-  html[data-theme="dark"] body :is(#headDashboardView, .staff-dashboard) .committee-top {
+  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) {
     background: linear-gradient(180deg, #1b2234 0%, #141927 100%) !important;
     border-color: rgba(255, 255, 255, 0.1) !important;
   }
-  html[data-theme="dark"] body :is(#headDashboardView, .staff-dashboard) .committee-top::before {
+  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero)::before {
     background: linear-gradient(165deg, #6e1829 0%, #4c111e 100%) !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top::before {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero)::before {
     content: "" !important;
     display: block !important;
     position: absolute !important;
@@ -13448,7 +13369,7 @@ dialog#collabInvitationsDialog::backdrop {
     transform: none !important;
     pointer-events: none !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top::after {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero)::after {
     content: "" !important;
     display: block !important;
     position: absolute !important;
@@ -13466,126 +13387,151 @@ dialog#collabInvitationsDialog::backdrop {
     background-blend-mode: soft-light, normal !important;
     pointer-events: none !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.club-dashboard-identity, .miu-ref-hero-copy) {
+  /* Club dashboards use square club logos in --club-flag: render them as a smooth blurred brand-color wave so logos never crop awkwardly */
+  html body #headDashboardView > .committee-card > .committee-top::before {
+    inset: -14px -14px -14px calc(52% - 16px) !important;
+    left: calc(52% - 16px) !important;
+  }
+  html body #headDashboardView > .committee-card > .committee-top::after {
+    inset: -14px -14px -14px 52% !important;
+    left: 52% !important;
+    background-color: #f6e7e9 !important;
+    filter: blur(14px) saturate(1.22) !important;
+    opacity: 0.92 !important;
+  }
+  html[data-theme="dark"] body #headDashboardView > .committee-card > .committee-top::after {
+    background-color: #2a1220 !important;
+    filter: blur(16px) saturate(1.18) brightness(0.82) !important;
+    opacity: 0.9 !important;
+  }
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(.club-dashboard-identity, .miu-ref-hero-copy) {
     position: relative !important;
     z-index: 1 !important;
     max-width: 52% !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) .top-actions {
     position: relative !important;
     z-index: 1 !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.committee-label, .admin-eyebrow) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(.committee-label, .admin-eyebrow) {
     color: var(--primary-700, #8e1b2c) !important;
   }
-  html[data-theme="dark"] body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.committee-label, .admin-eyebrow) {
+  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(.committee-label, .admin-eyebrow) {
     color: var(--miu-dark-accent, #f48a97) !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
     color: #172033 !important;
     text-shadow: none !important;
   }
-  html[data-theme="dark"] body :is(#headDashboardView, .staff-dashboard) .committee-top :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
+  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
     color: #f8fafc !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.club-dashboard-subtitle, .head-hero-subtitle, .miu-ref-hero-sub, p) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(.club-dashboard-subtitle, .head-hero-subtitle, .miu-ref-hero-sub, p) {
     color: var(--text-muted) !important;
   }
-  html[data-theme="dark"] body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button),
-  html[data-theme="dark"] body #headDashboardView .committee-top #openContentStudioBtn {
+  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) .top-actions > :is(a, button),
+  html[data-theme="dark"] body #headDashboardView > .committee-card > .committee-top #openContentStudioBtn {
     border-color: rgba(255, 255, 255, 0.18) !important;
     background: rgba(255, 255, 255, 0.08) !important;
     color: #f8fafc !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button),
-  html body #headDashboardView .committee-top #openContentStudioBtn {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) .top-actions > :is(a, button),
+  html body #headDashboardView > .committee-card > .committee-top #openContentStudioBtn {
     border: 1px solid rgba(142, 27, 44, 0.24) !important;
     background: var(--bg-panel, #ffffff) !important;
     color: var(--primary-700, #8e1b2c) !important;
     backdrop-filter: none !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button):hover,
-  html body #headDashboardView .committee-top #openContentStudioBtn:hover {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) .top-actions > :is(a, button):hover,
+  html body #headDashboardView > .committee-card > .committee-top #openContentStudioBtn:hover {
     background: var(--miu-blush, #fff5f5) !important;
     border-color: var(--primary-700, #8e1b2c) !important;
   }
 }
 
 @media (max-width: 960px) {
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) {
     position: relative !important;
     isolation: isolate !important;
     overflow: hidden !important;
     min-height: 140px !important;
     padding: 20px 18px !important;
     gap: 14px !important;
-    border: 0 !important;
+    border: 1px solid rgba(255, 255, 255, 0.14) !important;
     border-radius: 22px !important;
-    background: #3a1226 !important;
+    background: #2b101d !important;
     color: #ffffff !important;
-    box-shadow: 0 18px 36px -22px rgba(58, 18, 38, 0.65) !important;
+    box-shadow: 0 18px 36px -22px rgba(30, 8, 20, 0.72) !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top::before {
+  html body :is(.staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero)::before {
     content: "" !important;
     display: block !important;
     position: absolute !important;
-    inset: 0 !important;
-    width: 100% !important;
-    height: 100% !important;
+    inset: -12px !important;
+    width: auto !important;
+    height: auto !important;
     z-index: -2 !important;
     clip-path: none !important;
     background: var(--club-flag, url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp")) center / cover no-repeat !important;
-    filter: blur(10px) saturate(1.1) !important;
-    opacity: 0.55 !important;
-    transform: scale(1.15) !important;
+    filter: blur(8px) saturate(1.3) !important;
+    opacity: 0.85 !important;
+    transform: scale(1.08) !important;
     pointer-events: none !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top::after {
+  html body :is(.staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero)::after {
     content: "" !important;
     display: block !important;
     position: absolute !important;
     inset: 0 !important;
     z-index: -1 !important;
     clip-path: none !important;
-    background: linear-gradient(180deg, rgba(20, 12, 24, 0.35) 0%, rgba(60, 14, 30, 0.82) 55%, #5e1424 100%) !important;
+    background:
+      radial-gradient(120% 100% at 100% 0%, rgba(255, 255, 255, 0.14), transparent 55%),
+      linear-gradient(135deg, rgba(18, 10, 22, 0.68) 0%, rgba(62, 14, 30, 0.48) 55%, rgba(86, 18, 36, 0.34) 100%) !important;
     background-blend-mode: normal !important;
     pointer-events: none !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.club-dashboard-identity, .miu-ref-hero-copy, .top-actions) {
+  html body #headDashboardView > .committee-card > .committee-top #clubDashboardLogo {
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28) !important;
+    border: 2px solid rgba(255, 255, 255, 0.28) !important;
+  }
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(.club-dashboard-identity, .miu-ref-hero-copy, .top-actions) {
     position: relative !important;
     z-index: 1 !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.committee-label, .admin-eyebrow) {
-    color: rgba(255, 224, 232, 0.9) !important;
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(.committee-label, .admin-eyebrow) {
+    color: rgba(255, 224, 232, 0.92) !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
     color: #ffffff !important;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.club-dashboard-subtitle, .head-hero-subtitle, .miu-ref-hero-sub, p) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(.club-dashboard-subtitle, .head-hero-subtitle, .miu-ref-hero-sub, p) {
     color: rgba(255, 238, 242, 0.88) !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) .top-actions {
     display: flex !important;
     flex-wrap: wrap !important;
     gap: 8px !important;
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button),
-  html body #headDashboardView .committee-top #openContentStudioBtn {
-    min-height: 40px !important;
-    padding: 8px 18px !important;
-    border: 1px solid rgba(255, 255, 255, 0.42) !important;
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) .top-actions > :is(a, button),
+  html body #headDashboardView > .committee-card > .committee-top #openContentStudioBtn {
+    min-height: 38px !important;
+    padding: 8px 16px !important;
+    border: 1px solid rgba(255, 255, 255, 0.34) !important;
     border-radius: 999px !important;
-    background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1)) !important;
+    background: rgba(255, 255, 255, 0.16) !important;
     color: #ffffff !important;
-    font-size: 0.86rem !important;
-    font-weight: 750 !important;
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    font-size: 0.84rem !important;
+    font-weight: 700 !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
   }
-  html body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button):hover,
-  html body #headDashboardView .committee-top #openContentStudioBtn:hover {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) .top-actions > :is(a, button):hover,
+  html body #headDashboardView > .committee-card > .committee-top #openContentStudioBtn:hover {
     background: rgba(255, 255, 255, 0.26) !important;
+    border-color: rgba(255, 255, 255, 0.52) !important;
   }
 }
 
@@ -13764,21 +13710,6 @@ dialog#requestDialog .dialog-actions:empty {
   outline: none !important;
   color: var(--primary-700, #8e1b2c) !important;
 }
-.miu-all-card-foot:has(.collab-attribution),
-.miu-all-card-host:has(.collab-attribution),
-.miu-hub-publisher:has(.collab-attribution) {
-  align-items: flex-start !important;
-}
-.miu-all-card-foot .collab-attribution,
-.miu-hub-publisher .collab-attribution {
-  margin: 4px 0 0 !important;
-}
-.miu-hub-publisher .collab-attribution .collab-label,
-.miu-hub-publisher .collab-attribution .collab-list,
-.miu-hub-publisher .collab-attribution .collab-item,
-.miu-hub-publisher .collab-attribution .collab-club span {
-  display: inline-flex !important;
-}
 
 /* --- Lone quick-action card (e.g. Committee Head Overview with only "Review applicants"): full-width horizontal banner --- */
 #headDashboardView .president-quick-grid:not(:has(> .president-quick-card:not(.hidden) ~ .president-quick-card:not(.hidden))) {
@@ -13790,4 +13721,310 @@ dialog#requestDialog .dialog-actions:empty {
   align-items: center !important;
   gap: 14px !important;
   padding: 16px 18px !important;
+}
+
+/* --- Profile dropdown (.nav-profile-dropdown): pinned header/signout, compact scrollable dashboard list, sleek thin scrollbar & dark mode borders --- */
+html body .nav-profile-dropdown {
+  max-height: calc(100dvh - 84px) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+html body .nav-profile-dropdown[hidden] {
+  display: none !important;
+}
+html body .nav-profile-dropdown .nav-profile-dashboard-choices {
+  max-height: min(48dvh, 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(142, 27, 44, 0.24) transparent;
+  padding: 6px 2px 6px 0 !important;
+}
+html body .nav-profile-dropdown .nav-profile-dashboard-choices::-webkit-scrollbar {
+  width: 5px;
+}
+html body .nav-profile-dropdown .nav-profile-dashboard-choices::-webkit-scrollbar-track {
+  background: transparent;
+}
+html body .nav-profile-dropdown .nav-profile-dashboard-choices::-webkit-scrollbar-thumb {
+  background: rgba(142, 27, 44, 0.24);
+  border-radius: 999px;
+}
+html body .nav-profile-dropdown .nav-profile-dashboard-choices .nav-profile-item {
+  min-height: 36px;
+  padding: 6px 10px !important;
+  font-size: 0.85rem !important;
+}
+html body .nav-profile-dropdown .nav-profile-dashboard-choices .nav-profile-item::before {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background-size: 14px;
+}
+html[data-theme="dark"] body .nav-profile-dropdown {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  background: #141a29 !important;
+}
+html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-dashboard-choices {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-dashboard-choices::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item:hover,
+html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item:focus-visible {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-current="page"] {
+  background: rgba(240, 120, 128, 0.14) !important;
+  color: #f4a1aa !important;
+}
+html[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  color: #fda4af !important;
+}
+html[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn:hover {
+  background: rgba(225, 29, 72, 0.16) !important;
+  color: #fecdd3 !important;
+}
+html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-head {
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item::before {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+html[data-theme="dark"] body .nav-profile-dropdown #headerAccountPhotoButton {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .nav-profile-dropdown #headerAccountPhotoDeleteButton {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .nav-profile-dropdown :is(.nav-profile-dashboard-option, #headerAccountDashboardLink) {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='9' rx='1.5'/%3E%3Crect x='14' y='3' width='7' height='5' rx='1.5'/%3E%3Crect x='14' y='12' width='7' height='9' rx='1.5'/%3E%3Crect x='3' y='16' width='7' height='5' rx='1.5'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .nav-profile-dropdown #headerStudentFormsLink {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M8 8h8M8 12h8M8 16h5'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .nav-profile-dropdown :is(#headerPersonalAttendanceLink, #headerAttendanceScannerLink, #headerAttendanceUsherTaskLink) {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .nav-profile-dropdown :is(#headerNotificationToggle, #headerEmailNotificationToggle) {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fda4af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn::before {
+  background-color: rgba(225, 29, 72, 0.16) !important;
+  border: 1px solid rgba(244, 63, 94, 0.28) !important;
+}
+
+/* Collaborative Feed post header: uniform overlapping club avatars and matching bold club names */
+html body #communityFeedList .feed-author .collab-logos {
+  display: inline-flex !important;
+  flex: none !important;
+  align-items: center !important;
+  margin-left: -20px !important;
+  position: relative;
+  z-index: 1;
+}
+html body #communityFeedList .feed-author .collab-logos img {
+  box-sizing: border-box !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  max-width: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  margin-left: -10px !important;
+  padding: 2px !important;
+  border: 2px solid var(--bg-panel, #ffffff) !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  object-fit: contain !important;
+  box-shadow: 0 0 0 1.5px #a8202f !important;
+}
+html body #communityFeedList .feed-author .collab-logos img:first-child {
+  margin-left: 0 !important;
+}
+html[data-theme="dark"] body #communityFeedList .feed-author .collab-logos img {
+  border-color: var(--bg-panel, #141a29) !important;
+  box-shadow: 0 0 0 1.5px rgba(244, 161, 170, 0.55) !important;
+}
+html body #communityFeedList .feed-author-copy strong .collab-names,
+html body #communityFeedList .feed-author-copy strong .collab-names > span {
+  display: inline !important;
+  font: inherit !important;
+  color: inherit !important;
+  letter-spacing: inherit !important;
+}
+html body #communityFeedList .feed-author-copy strong .collab-name {
+  color: inherit !important;
+  font: inherit !important;
+  text-decoration: none !important;
+}
+html body #communityFeedList .feed-author-copy strong .collab-name:hover,
+html body #communityFeedList .feed-author-copy strong .collab-name:focus-visible {
+  text-decoration: underline !important;
+}
+
+/* Post-event reports (embedded inside dashboards & standalone): clean compact header, tinted status banners, airy spacing */
+html body #reportInlinePanel .per-page > .committee-card {
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  gap: 14px !important;
+}
+html body .per-page .committee-top {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 0 12px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--border-color) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body .per-page .committee-top::before,
+html body .per-page .committee-top::after {
+  display: none !important;
+  content: none !important;
+}
+html body .per-page .committee-top .committee-label {
+  color: var(--primary-700, #8e1b2c) !important;
+  font-size: 0.72rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.08em !important;
+  margin-bottom: 3px !important;
+}
+html[data-theme="dark"] body .per-page .committee-top .committee-label {
+  color: var(--miu-dark-accent, #f48a97) !important;
+}
+html body .per-page .per-title {
+  margin: 0 !important;
+  color: var(--text-main) !important;
+  font-size: clamp(1.12rem, 2.2vw, 1.38rem) !important;
+  font-weight: 800 !important;
+  line-height: 1.25 !important;
+}
+html body .per-page .per-banner {
+  position: relative !important;
+  overflow: hidden !important;
+  gap: 4px !important;
+  padding: 14px 16px 14px 20px !important;
+  border-radius: 14px !important;
+  border: 1px solid var(--border-color) !important;
+  border-left-width: 1px !important;
+}
+html body .per-page .per-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--primary-700, #8e1b2c);
+}
+html body .per-page .per-banner.is-clear {
+  background: #ecfdf5 !important;
+  border-color: rgba(22, 163, 74, 0.26) !important;
+}
+html body .per-page .per-banner.is-clear::before {
+  background: #16a34a;
+}
+html body .per-page .per-banner.is-clear strong {
+  color: #166534 !important;
+  font-size: 0.94rem !important;
+}
+html body .per-page .per-banner.is-clear p {
+  color: #1e4620 !important;
+  font-size: 0.86rem !important;
+}
+html[data-theme="dark"] body .per-page .per-banner.is-clear {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border-color: rgba(52, 211, 153, 0.24) !important;
+}
+html[data-theme="dark"] body .per-page .per-banner.is-clear::before {
+  background: #34d399;
+}
+html[data-theme="dark"] body .per-page .per-banner.is-clear strong {
+  color: #86efac !important;
+}
+html[data-theme="dark"] body .per-page .per-banner.is-clear p {
+  color: rgba(209, 250, 229, 0.88) !important;
+}
+html body .per-page .per-banner.is-blocked {
+  background: #fffbeb !important;
+  border-color: rgba(217, 119, 6, 0.28) !important;
+}
+html body .per-page .per-banner.is-blocked::before {
+  background: #d97706;
+}
+html body .per-page .per-banner.is-blocked strong {
+  color: #92400e !important;
+  font-size: 0.94rem !important;
+}
+html[data-theme="dark"] body .per-page .per-banner.is-blocked {
+  background: rgba(245, 158, 11, 0.12) !important;
+  border-color: rgba(251, 191, 36, 0.28) !important;
+}
+html[data-theme="dark"] body .per-page .per-banner.is-blocked::before {
+  background: #fbbf24;
+}
+html[data-theme="dark"] body .per-page .per-banner.is-blocked strong {
+  color: #fde68a !important;
+}
+html body .per-page .per-section-title {
+  margin: 12px 0 6px !important;
+  font-size: 0.96rem !important;
+  font-weight: 800 !important;
+  color: var(--text-main) !important;
+}
+html body .per-page .per-empty {
+  padding: 18px 16px !important;
+  border-radius: 14px !important;
+  font-size: 0.86rem !important;
+  line-height: 1.5 !important;
+}
+html body .per-page .per-muted.per-small {
+  margin: 10px 0 0 !important;
+  font-size: 0.78rem !important;
+  line-height: 1.45 !important;
+}
+
+/* Club View (#clubDetail): full-width single/mobile Feed card, left-aligned publisher row, full-bleed event photo thumb, matching collab links */
+html body #clubView #clubDetail .club-ref-feed-card {
+  align-items: stretch !important;
+  text-align: left !important;
+}
+html body #clubView #clubDetail .club-ref-feed-card .portal-club-publisher {
+  width: 100% !important;
+  align-self: stretch !important;
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+html body #clubView #clubDetail [data-club-content-type="feed"] .detail-club-cards:has(> .club-ref-feed-card:only-child) {
+  grid-auto-columns: minmax(0, 100%) !important;
+}
+@media (max-width: 640px) {
+  html body #clubView #clubDetail [data-club-content-type="feed"] .detail-club-cards {
+    grid-auto-columns: minmax(0, 100%) !important;
+  }
+}
+html body .collab-by a.collab-name {
+  font-weight: 800 !important;
+  color: var(--primary-700, #8e1b2c) !important;
+}
+html[data-theme="dark"] body .collab-by a.collab-name {
+  color: var(--miu-dark-accent, #f48a97) !important;
 }
