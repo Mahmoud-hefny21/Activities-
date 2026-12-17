@@ -9289,32 +9289,48 @@ html body .member-committee-chip.is-active {
   pointer-events: none;
 }
 .saved-toast {
+  --toast-action: #8e1b2c;
+  --toast-hover: rgb(142 27 44 / 8%);
+  --toast-close: #475569;
+  --toast-ok: #087443;
+  --toast-error: #b3222f;
   pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 6px;
   padding: 4px 5px 4px 12px;
-  background: #182338;
-  border: 1px solid #35445c;
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgb(5 12 30 / 24%);
-  color: #fff;
+  background: #fff;
+  border: 1px solid #eadfe1;
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgb(27 35 64 / 16%);
+  color: #1b2340;
   font: 650 .86rem/1.4 Inter, system-ui, sans-serif;
   animation: miu-toast-in 180ms ease-out;
+}
+:root[data-theme="dark"] .saved-toast {
+  --toast-action: #ffa7b4;
+  --toast-hover: rgb(255 255 255 / 10%);
+  --toast-close: #d3ddec;
+  --toast-ok: #78e8b6;
+  --toast-error: #ff97a7;
+  background: #182338;
+  border-color: #35445c;
+  box-shadow: 0 8px 24px rgb(5 12 30 / 24%);
+  color: #fff;
 }
 .saved-toast-icon {
   display: grid;
   place-items: center;
   flex: none;
-  color: #78e8b6;
+  color: var(--toast-ok);
 }
 .saved-toast-icon svg { width: 22px; height: 22px; }
-.saved-toast.is-error .saved-toast-icon { color: #ff97a7; }
+.saved-toast.is-error .saved-toast-icon { color: var(--toast-error); }
 .saved-toast-title {
   flex: 1 1 auto;
   min-width: 0;
   overflow-wrap: anywhere;
-  color: #fff;
+  color: inherit;
 }
 :root body .saved-toast :is(a, button):is(.saved-toast-action, .saved-toast-undo, .saved-toast-close) {
   flex: none;
@@ -9326,9 +9342,9 @@ html body .member-committee-chip.is-active {
   min-width: 40px;
   padding: 4px 6px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 999px;
   background: transparent;
-  color: #ffa7b4;
+  color: var(--toast-action);
   font: 750 .85rem/1.3 Inter, system-ui, sans-serif;
   text-decoration: none;
   box-shadow: none;
@@ -9344,15 +9360,15 @@ html body .member-committee-chip.is-active {
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
-  color: #d3ddec !important;
+  color: var(--toast-close) !important;
 }
 :root body .saved-toast-region .saved-toast button.saved-toast-close:hover {
-  background: rgb(255 255 255 / 10%) !important;
+  background: var(--toast-hover) !important;
 }
 .saved-toast-close svg { width: 18px; height: 18px; }
-:root body .saved-toast :is(a, button):hover:not(:disabled) { background: rgb(255 255 255 / 10%); }
+:root body .saved-toast :is(a, button):hover:not(:disabled) { background: var(--toast-hover); }
 .saved-toast button:disabled { opacity: .65; cursor: progress; }
-.saved-toast :is(button, a):focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.saved-toast :is(button, a):focus-visible { outline: 2px solid var(--toast-action); outline-offset: 1px; }
 @media (max-width: 350px) {
   .saved-toast { gap: 4px; padding-inline: 9px 3px; font-size: .8rem; }
   .saved-toast-icon svg { width: 18px; height: 18px; }
