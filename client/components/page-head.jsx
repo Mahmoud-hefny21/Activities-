@@ -26,7 +26,7 @@ const VERSIONS = {
   '/assets/css/pages/error-page.css': '20261119ui1',
   '/assets/css/pages/event-reports.css': '20261207ui1',
   '/assets/css/pages/events.css': '20261207clean1',
-  '/assets/css/pages/feed.css': '20261217clubs1',
+  '/assets/css/pages/feed.css': '20261217clubs2',
   '/assets/css/pages/help.css': '20261202undo1',
   '/assets/css/pages/home-sections.css': '20261207clean1',
   '/assets/css/pages/home.css': '20261217reports1',

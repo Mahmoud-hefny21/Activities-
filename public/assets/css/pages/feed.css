@@ -77,9 +77,16 @@
   background: none; border: 0; padding: 0; color: inherit; font: inherit;
   white-space: nowrap; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
 }
+#communityFeedList dialog.feed-clubs-dialog {
+  width: min(340px, calc(100vw - 32px)); max-height: 80dvh; margin: auto; padding: 16px;
+  background: var(--bg-panel); color: var(--text-main); border: 1px solid var(--border-color);
+  border-radius: 20px; box-shadow: 0 16px 48px #0003; overscroll-behavior: contain;
+}
+.feed-clubs-dialog::backdrop { background: rgb(7 14 29 / 48%); }
+#communityFeedList .feed-clubs-dialog .feed-dialog-heading h2 { font-size: 1rem; }
 #communityFeedList .feed-club-list {
-  list-style: none; margin: 0 12px 12px; padding: 4px 0;
-  border-block: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  list-style: none; margin: 0; padding: 6px 0 0;
+  border-top: 1px solid var(--border-color);
 }
 #communityFeedList .feed-club-list a {
   display: flex; align-items: center; gap: 10px; min-height: 44px;

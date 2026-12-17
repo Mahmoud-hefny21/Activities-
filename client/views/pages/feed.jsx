@@ -135,7 +135,7 @@ function FeedCard({ entry, index, expanded, summary, onLike, onComments, onShare
   const captionRef = useRef(null);
   const [clipped, setClipped] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [clubsOpen, setClubsOpen] = useState(false);
+  const clubsDialog = useRef(null);
   const group = Array.isArray(item.collaborators) && item.collaborators.length > 1;
   const [liking, setLiking] = useState(false);
   const menuRef = useRef(null);
@@ -176,7 +176,7 @@ function FeedCard({ entry, index, expanded, summary, onLike, onComments, onShare
         <div className="feed-author-copy">
           <strong className={group ? 'feed-group-name' : undefined}>
             {club.name || 'MIU'}
-            {group ? <> and <button type="button" aria-expanded={clubsOpen} onClick={() => setClubsOpen(open => !open)}>{item.collaborators.length} others</button></>
+            {group ? <> and <button type="button" aria-haspopup="dialog" onClick={() => clubsDialog.current.showModal()}>{item.collaborators.length} others</button></>
               : null}
           </strong>
           {publishedAt && <span className="feed-author-date">{icons.calendar()}<time dateTime={publishedAt.toISOString()}>{publishedAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</time></span>}
@@ -186,19 +186,25 @@ function FeedCard({ entry, index, expanded, summary, onLike, onComments, onShare
           <button type="button" data-feed-action="copy" onClick={async () => { menuRef.current.open = false; setStatus(await sharePost(postOf(entry), true)); }}>Copy post link</button></details>}
       </header>
       {!group && <CollabAttribution collaborators={item.collaborators} className="feed-collab" />}
-      {group && clubsOpen && (
-        <ul className="feed-club-list" aria-label="Participating clubs">
-          {[club, ...item.collaborators].map(participant => (
-            <li key={participant.id}>
-              <a href={participant.id ? `/?club=${encodeURIComponent(participant.id)}` : '/'}>
-                {participant.image
-                  ? <img src={(window.miuImage || String)(participant.image, 80)} alt="" />
-                  : <span aria-hidden="true">{(participant.name || 'MIU')[0]}</span>}
-                {participant.name || 'MIU'}
-              </a>
-            </li>
-          ))}
-        </ul>
+      {group && (
+        <dialog ref={clubsDialog} className="feed-clubs-dialog" aria-label="Participating clubs">
+          <header className="feed-dialog-heading">
+            <h2>Participating clubs</h2>
+            <button type="button" className="feed-dialog-close" aria-label="Close clubs" onClick={() => clubsDialog.current.close()}>×</button>
+          </header>
+          <ul className="feed-club-list">
+            {[club, ...item.collaborators].map(participant => (  
+              <li key={participant.id}>  
+                <a href={participant.id ? `/?club=${encodeURIComponent(participant.id)}` : '/'}>  
+                  {participant.image  
+                    ? <img src={(window.miuImage || String)(participant.image, 80)} alt="" loading="lazy" />  
+                    : <span aria-hidden="true">{(participant.name || 'MIU')[0]}</span>}  
+                  {participant.name || 'MIU'}  
+                </a>  
+              </li>  
+            ))}
+          </ul>
+        </dialog>
       )}
       {/* Card order: photos, actions row, then the title, a 2-line description and "Read more". */}
       <div className="feed-social-body"><Carousel entry={entry} title={title || 'Club post'} onPhoto={onPhoto} /></div>

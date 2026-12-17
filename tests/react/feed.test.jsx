@@ -42,21 +42,24 @@ async function page(search = '') {
   return document.getElementById('communityFeedList');
 }
 
-test.each([2, 3])('feed shows and toggles all clubs with %i collaborators', async count => {
+test.each([2, 3])('feed opens a modal with %i collaborators without expanding the post', async count => {
   const collaborators = ['MSP', 'IEEE', 'MUN'].slice(0, count).map((name, i) => ({ id: i + 1, name, image: i ? logo : '' }));
   items = [{ ...post, collaborators }];
   const list = await page();
   const toggle = list.querySelector('.feed-group-name button');
   expect(toggle.textContent).toBe(count + ' others');
-  expect(list.querySelector('.feed-club-list')).toBeNull();
+  const dialog = list.querySelector('dialog.feed-clubs-dialog');
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.close = () => { dialog.open = false; };
+  expect(dialog.open).toBe(false);
   await act(async () => toggle.click());
-  expect(toggle.getAttribute('aria-expanded')).toBe('true');
-  const links = list.querySelectorAll('.feed-club-list a');
+  expect(dialog.open).toBe(true);
+  const links = dialog.querySelectorAll('.feed-club-list a');
   expect(links.length).toBe(count + 1);
   expect(links[1].getAttribute('href')).toBe('/?club=1');
   expect(links[count].textContent).toBe(collaborators[count - 1].name);
-  await act(async () => toggle.click());
-  expect(list.querySelector('.feed-club-list')).toBeNull();
+  await act(async () => dialog.querySelector('.feed-dialog-close').click());
+  expect(dialog.open).toBe(false);
 });
 
 test('paginated university events load immediately and retain deep-link focus', async () => {
