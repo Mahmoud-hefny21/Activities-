@@ -13509,8 +13509,8 @@ dialog#collabInvitationsDialog::backdrop {
     clip-path: ellipse(100% 150% at 100% 100%) !important;
     background:
       linear-gradient(100deg, rgba(0, 0, 0, 0.28) 0%, rgba(255, 255, 255, 0.16) 14%, rgba(0, 0, 0, 0.30) 30%, rgba(255, 255, 255, 0.14) 47%, rgba(0, 0, 0, 0.26) 63%, rgba(255, 255, 255, 0.12) 79%, rgba(0, 0, 0, 0.34) 100%),
-      var(--club-flag, url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp")) center / cover no-repeat,
-      #3a1226 !important;
+      var(--club-flag, url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp")) center / var(--club-flag-size, cover) no-repeat,
+      var(--club-flag-bg, #3a1226) !important;
     background-blend-mode: soft-light, normal, normal !important;
     pointer-events: none !important;
   }
@@ -13807,9 +13807,17 @@ dialog#requestDialog .dialog-actions:empty {
   color: var(--primary-700, #8e1b2c) !important;
 }
 .miu-all-card-foot:has(.collab-attribution),
-.miu-all-card-host:has(.collab-attribution) {
+.miu-all-card-host:has(.collab-attribution),
+.miu-hub-publisher:has(.collab-attribution) {
   align-items: flex-start !important;
 }
-.miu-all-card-foot .collab-attribution {
-  margin: 6px 0 0 !important;
+.miu-all-card-foot .collab-attribution,
+.miu-hub-publisher .collab-attribution {
+  margin: 4px 0 0 !important;
+}
+.miu-hub-publisher .collab-attribution .collab-label,
+.miu-hub-publisher .collab-attribution .collab-list,
+.miu-hub-publisher .collab-attribution .collab-item,
+.miu-hub-publisher .collab-attribution .collab-club span {
+  display: inline-flex !important;
 }

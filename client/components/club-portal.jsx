@@ -75,8 +75,11 @@ export async function openClubPortal(initialSession = null) {
     // Header picture: the club's logo shown as a flag (set through the CSSOM, no inline style attribute).
     const dashboardHeader = document.querySelector('#headDashboardView .committee-top');
     if (dashboardHeader) {
-      if (club.image) dashboardHeader.style.setProperty('--club-flag', `url("${new URL(club.image, location.href).href.replace(/["\\\n]/g, '')}")`);
-      else dashboardHeader.style.removeProperty('--club-flag');
+      if (club.image) {
+        dashboardHeader.style.setProperty('--club-flag', `url("${new URL(club.image, location.href).href.replace(/["\\\n]/g, '')}")`);
+        dashboardHeader.style.setProperty('--club-flag-size', 'contain');
+        dashboardHeader.style.setProperty('--club-flag-bg', '#fff');
+      } else ['--club-flag', '--club-flag-size', '--club-flag-bg'].forEach(name => dashboardHeader.style.removeProperty(name));
     }
     // Sidebar header: the club's logo, name and dashboard type.
     const sidebarLogo = document.getElementById('presidentSidebarLogo');

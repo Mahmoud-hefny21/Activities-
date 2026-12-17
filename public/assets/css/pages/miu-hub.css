@@ -174,7 +174,7 @@
   .miu-hub-page .miu-hub-card h3 { font-size: .93rem; }
   .miu-hub-page .miu-hub-description { -webkit-line-clamp: 2; font-size: .78rem; }
   .miu-hub-page .miu-hub-card-footer { padding-top: 6px; }
-  .miu-hub-page .miu-hub-publisher span { display: none; }
+  .miu-hub-page .miu-hub-publisher > div > span { display: none; }
   .miu-hub-page .miu-hub-respond { grid-column: 1 / -1; }
 }
 
