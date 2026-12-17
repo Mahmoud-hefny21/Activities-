@@ -82,3 +82,54 @@
     overflow-wrap: break-word;
   }
 }
+
+/* Club dashboard on small screens: let the identity and permitted actions size the header. */
+@media (max-width: 960px) {
+  html body #headDashboardView > .committee-card > .committee-top {
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 16px !important;
+    gap: 12px !important;
+    align-items: center;
+    border-radius: 18px !important;
+    background: linear-gradient(115deg, #301627, #751b32) !important;
+  }
+  html[data-theme="dark"] body #headDashboardView > .committee-card > .committee-top {
+    background: linear-gradient(115deg, #131e32, #322035 68%, #591c32) !important;
+  }
+  html body #headDashboardView > .committee-card > .committee-top::before,
+  html body #headDashboardView > .committee-card > .committee-top::after {
+    display: none !important;
+  }
+  html body #headDashboardView > .committee-card > .committee-top .club-dashboard-identity {
+    align-items: center;
+    gap: 13px;
+    min-width: 0;
+  }
+  #headDashboardView .club-dashboard-identity > div { min-width: 0; overflow-wrap: anywhere; }
+  html body #headDashboardView > .committee-card > .committee-top #clubDashboardLogo {
+    flex: 0 0 54px;
+    width: 54px !important;
+    height: 54px !important;
+    border-radius: 14px !important;
+    object-fit: contain;
+  }
+  #headDashboardView .committee-top #clubDashboardRoleLabel,
+  #headDashboardView .committee-top #clubDashboardName {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+  }
+  #headDashboardView .committee-top #clubDashboardRoleLabel {
+    font-size: .72rem !important;
+    line-height: 1.4;
+    letter-spacing: .035em;
+  }
+  #headDashboardView .committee-top #clubDashboardName {
+    margin: 3px 0 0;
+    font-size: clamp(1.2rem, 5vw, 1.55rem) !important;
+    line-height: 1.2;
+  }
+  html body #headDashboardView > .committee-card > .committee-top .top-actions:not(:has(> :not(.hidden, [hidden]))) {
+    display: none !important;
+  }
+}

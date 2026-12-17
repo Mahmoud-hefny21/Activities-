@@ -20,7 +20,7 @@ const VERSIONS = {
   '/assets/css/pages/club-content.css': '20261217schedule1',
   '/assets/css/pages/club-dashboard-ref.css': '20261217hero7',
   '/assets/css/pages/content-form.css': '20261217schedule3',
-  '/assets/css/pages/dashboard-hero.css': '20261217hero2',
+  '/assets/css/pages/dashboard-hero.css': '20261217committee1',
   '/assets/css/pages/dean-dashboard.css': '20261202cards1',
   '/assets/css/pages/english-dashboard.css': '20261202cards1',
   '/assets/css/pages/error-page.css': '20261119ui1',
