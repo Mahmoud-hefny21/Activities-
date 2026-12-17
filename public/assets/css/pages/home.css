@@ -607,3 +607,69 @@ html[data-theme="dark"] body #headDashboardView .approval-request-type,
 html[data-theme="dark"] body #headDashboardView .approval-request-step.is-complete::after {
   color: var(--miu-dark-accent);
 }
+
+/* The dashboard already supplies the surrounding card for embedded reports. */
+#headDashboardView #reportInlinePanel:has(> .per-page) {
+  padding: clamp(14px, 3vw, 22px) !important;
+  border-radius: 16px !important;
+}
+#headDashboardView #reportInlinePanel .per-page > .committee-card {
+  min-width: 0;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  gap: 14px !important;
+}
+#headDashboardView #reportInlinePanel .per-page .committee-top {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#headDashboardView #reportInlinePanel .per-title {
+  font-size: clamp(1.05rem, 4vw, 1.3rem) !important;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+#headDashboardView #reportInlinePanel #perOverview .per-banner {
+  padding: 12px 14px !important;
+  border-radius: 12px !important;
+}
+#headDashboardView #reportInlinePanel #perOverview .per-banner p {
+  margin: 0;
+  line-height: 1.45;
+}
+#headDashboardView #reportInlinePanel #perOverview .per-banner.is-clear::before { content: none; }
+#headDashboardView #reportInlinePanel #perOverview .per-banner.is-clear strong::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 5px;
+  border: solid currentColor;
+  border-width: 0 0 2px 2px;
+  transform: translateY(-3px) rotate(-45deg);
+  margin-right: 9px;
+}
+#headDashboardView #reportInlinePanel #perOverview > .per-section-title {
+  margin: 18px 0 6px !important;
+}
+#headDashboardView #reportInlinePanel #perOverview > .per-empty {
+  padding: 0 !important;
+  border: 0;
+  background: transparent;
+}
+#headDashboardView #reportInlinePanel #perOverview > .per-muted.per-small {
+  margin: 14px 0 0 !important;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-color);
+  line-height: 1.5 !important;
+}
+html[data-theme="dark"] #headDashboardView > .committee-card:has(#reportInlinePanel:not([hidden], .hidden) > .per-page) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
