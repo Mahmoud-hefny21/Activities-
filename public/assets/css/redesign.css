@@ -13157,14 +13157,14 @@ select.miu-select-native {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px 6px;
+  gap: 4px 6px;
   margin: 4px 0 6px;
-  font-size: 0.78rem;
+  font-size: 0.74rem;
   color: var(--text-muted);
   min-width: 0;
 }
 .collab-label {
-  font-weight: 600;
+  font-weight: 500;
   white-space: nowrap;
 }
 .collab-list {
@@ -13188,13 +13188,13 @@ select.miu-select-native {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  min-height: 26px;
-  padding: 2px 9px 2px 3px;
-  border: 1px solid var(--miu-line, var(--border-color));
+  min-height: 30px;
+  padding: 2px 12px 2px 3px;
+  border: 1px solid rgba(142, 27, 44, 0.16);
   border-radius: 999px;
-  background: var(--miu-blush, var(--bg-soft));
+  background: rgba(142, 27, 44, 0.06);
   color: var(--primary-700, #8e1b2c);
-  font-size: 0.77rem;
+  font-size: 0.8rem;
   font-weight: 750;
   line-height: 1.2;
   text-decoration: none;
@@ -13203,16 +13203,18 @@ select.miu-select-native {
 .collab-club:hover,
 .collab-club:focus-visible {
   border-color: rgba(142, 27, 44, 0.35);
-  background: rgba(142, 27, 44, 0.1);
+  background: rgba(142, 27, 44, 0.12);
   text-decoration: none;
 }
 .collab-club img {
-  width: 20px;
-  height: 20px;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  padding: 2px;
   border-radius: 50%;
   object-fit: contain;
   background: #ffffff;
-  border: 1px solid var(--border-color);
+  border: 1px solid rgba(142, 27, 44, 0.14);
   flex: none;
 }
 .feed-collab {
@@ -13507,11 +13509,14 @@ dialog#collabInvitationsDialog::backdrop {
     left: 52% !important;
     z-index: -1 !important;
     clip-path: ellipse(100% 150% at 100% 100%) !important;
-    background:
+    background-color: #3a1226 !important;
+    background-image:
       linear-gradient(100deg, rgba(0, 0, 0, 0.28) 0%, rgba(255, 255, 255, 0.16) 14%, rgba(0, 0, 0, 0.30) 30%, rgba(255, 255, 255, 0.14) 47%, rgba(0, 0, 0, 0.26) 63%, rgba(255, 255, 255, 0.12) 79%, rgba(0, 0, 0, 0.34) 100%),
-      var(--club-flag, url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp")) center / var(--club-flag-size, cover) no-repeat,
-      var(--club-flag-bg, #3a1226) !important;
-    background-blend-mode: soft-light, normal, normal !important;
+      var(--club-flag, url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp")) !important;
+    background-position: center, center !important;
+    background-size: 100% 100%, cover !important;
+    background-repeat: no-repeat, no-repeat !important;
+    background-blend-mode: soft-light, normal !important;
     pointer-events: none !important;
   }
   html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.club-dashboard-identity, .miu-ref-hero-copy) {
@@ -13820,4 +13825,16 @@ dialog#requestDialog .dialog-actions:empty {
 .miu-hub-publisher .collab-attribution .collab-item,
 .miu-hub-publisher .collab-attribution .collab-club span {
   display: inline-flex !important;
+}
+
+/* --- Lone quick-action card (e.g. Committee Head Overview with only "Review applicants"): full-width horizontal banner --- */
+#headDashboardView .president-quick-grid:not(:has(> .president-quick-card:not(.hidden) ~ .president-quick-card:not(.hidden))) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+#headDashboardView .president-quick-grid:not(:has(> .president-quick-card:not(.hidden) ~ .president-quick-card:not(.hidden))) > .president-quick-card:not(.hidden) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 16px 18px !important;
 }
