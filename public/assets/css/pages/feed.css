@@ -236,18 +236,55 @@
 .feed-comment-form .primary-btn { min-height: 34px; padding: 4px 12px; border: 0; background: none; box-shadow: none; color: var(--miu-burgundy, #8e1b2c); font-weight: 800; }
 :root[data-theme="dark"] .feed-comment-form .primary-btn { background: none !important; color: var(--miu-dark-accent) !important; }
 
-/* Instagram-style posts: photos edge to edge in a square frame (swipe for more), icons without
-   hover boxes, and a clean save button in light and dark mode. */
+/* Compact timeline previews. The full post dialog has its own copy of the list id. */
+.social-feed-page #communityFeedList:not([data-post-view]) > .feed-social-card {
+  padding: 10px !important;
+  border-radius: 16px !important;
+  gap: 0;
+}
+.social-feed-page #communityFeedList:not([data-post-view]) .feed-author {
+  margin: 0;
+  padding: 4px 4px 12px;
+}
+.social-feed-page #communityFeedList:not([data-post-view]) .feed-author-copy strong { font-size: .98rem; }
+.social-feed-page #communityFeedList:not([data-post-view]) .feed-author-date { color: var(--text-muted); }
 html body #communityFeedList .feed-social-body { padding: 0; }
 html body #communityFeedList .feed-carousel-track { border-radius: 0; }
 html body #communityFeedList :is(.feed-carousel .feed-photo, .feed-brand-media) { aspect-ratio: 1 / 1; border-radius: 0; background: #000; }
+.social-feed-page #communityFeedList:not([data-post-view]) .feed-carousel-track { border-radius: 10px; }
+.social-feed-page #communityFeedList:not([data-post-view]) :is(.feed-carousel .feed-photo, .feed-brand-media) { aspect-ratio: 6 / 5; }
 html body #communityFeedList .feed-carousel .feed-photo img { width: 100%; height: 100%; object-fit: cover; }
 html body #communityFeedList .feed-carousel .feed-photo :is(video, .feed-video-preview, .feed-video-preview img) { width: 100%; height: 100%; object-fit: cover; }
 html body #communityFeedList .feed-carousel-dots { margin: 8px 0 0; }
+.social-feed-page #communityFeedList:not([data-post-view]) .feed-carousel-dots {
+  position: absolute;
+  bottom: 9px;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: rgb(11 18 32 / 72%);
+  pointer-events: none;
+}
+html body .social-feed-page #communityFeedList:not([data-post-view]) .feed-carousel-dots i { background: rgb(255 255 255 / 48%); }
+html body .social-feed-page #communityFeedList:not([data-post-view]) .feed-carousel-dots i.is-on { background: white; }
 html body #communityFeedList .feed-social-actions { gap: 16px; margin: 4px 14px 0; padding: 8px 0 10px; }
 html body #communityFeedList .feed-social-actions button { min-height: 40px; padding: 4px; background: transparent !important; box-shadow: none; }
 html body #communityFeedList .feed-social-actions button:hover svg { opacity: .7; }
 html body #communityFeedList .feed-post-text { padding: 10px 16px 16px; }
+.social-feed-page #communityFeedList:not([data-post-view]) .feed-social-actions {
+  margin: 0 4px;
+  padding: 5px 0;
+  gap: 12px;
+  border-color: var(--border-color);
+}
+.social-feed-page #communityFeedList:not([data-post-view]) .feed-post-text {
+  padding: 10px 5px 5px;
+  gap: 4px;
+}
+.social-feed-page #communityFeedList:not([data-post-view]) .feed-caption { line-height: 1.4; }
+.social-feed-page #communityFeedList:not([data-post-view]) .feed-read-more { font-size: .88rem; margin-top: 2px; min-height: 28px; align-items: center; }
 html body :is(.feed-social-actions .feed-save, .miu-save-btn) { background: transparent !important; box-shadow: none !important; border-radius: 50%; }
 html body :is(.feed-social-actions button, .miu-save-btn):focus:not(:focus-visible) { outline: none; }
 html body :is(.feed-social-actions button, .miu-save-btn):focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
