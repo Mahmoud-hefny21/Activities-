@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toWebp } from '../lib/webp.js';
 import { localInputValue, publishTime } from '../lib/publish-time.js';
 import { FeedMedia, siteTime } from './public-content.jsx';
+import { CollaboratorPicker, CollaboratorStatuses } from './collaboration.jsx';
 
 const REVIEWERS = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' };
 const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year Plan' };
@@ -14,15 +15,17 @@ const EDITABLE = ['draft', 'changes_requested', 'rejected'];
 const MODULES = [['event', 'event-form', 'Events'], ['feed', 'feed-form', 'Feed'], ['sponsor', 'sponsor-form', 'Sponsors'], ['booth', 'booth-form', 'Booths'], [null, 'club-content', 'All content']];
 const plainWords = value => (window.MiuUI?.plainWords || (text => String(text || '').replaceAll('_', ' ')))(value);
 const GROUPS = [
-  { key: 'action', label: 'Needs your action', test: status => EDITABLE.includes(status) },
+  { key: 'action', label: 'Needs your action', test: (status, item) => EDITABLE.includes(status) || (item ? needsNewTime(item) : false) },
   { key: 'review', label: 'In review', test: status => status.startsWith('pending_') },
   { key: 'scheduled', label: 'Approved & Scheduled', test: status => status === 'scheduled' },
-  { key: 'live', label: 'Published', test: status => ['published', 'approved'].includes(status) },
+  { key: 'live', label: 'Published', test: (status, item) => ['published', 'approved'].includes(status) && !(item && needsNewTime(item)) },
   { key: 'all', label: 'All', test: () => true }
 ];
 const PAGE = 6;
 // Content that can be scheduled: it goes live on approval, or at the chosen time if that is later.
 const SCHEDULABLE = ['event', 'feed', 'sponsor', 'booth'];
+// Content that can be published together with other clubs.
+const COLLABORATIVE = ['event', 'feed'];
 
 export const fileToDataUrl = async file => { const upload = await toWebp(file); return new Promise((resolve, reject) => {
   const reader = new FileReader();
@@ -95,6 +98,24 @@ function PermitItems({ item }) {
   );
 }
 
+// Approved, but the publication time chosen by the club passed before the final approval: it waits for a new time.
+const needsNewTime = item => item.status === 'approved' && ['event', 'feed'].includes(item.type) && Boolean(item.publishAt) && !item.publishedAt;
+
+function RescheduleForm({ item, actions }) {
+  const [at, setAt] = useState('');
+  return (
+    <div className="content-reschedule" role="group" aria-label="Choose a new publication time">
+      <p className="meta">{`Approved, but the time you chose (${publishTime(item.publishAt)}) passed before approval. It stays hidden until you pick a new time.`}</p>
+      <label htmlFor={`rescheduleAt${item.id}`}>New publication date and time
+        <input id={`rescheduleAt${item.id}`} type="datetime-local" value={at} min={localInputValue(new Date())} onChange={event => setAt(event.target.value)} /></label>
+      <div className="content-task-actions">
+        <button type="button" className="mini-btn" disabled={!at} onClick={() => actions.reschedule(item.id, new Date(at).toISOString())}>Schedule it</button>
+        <button type="button" className="mini-btn" onClick={() => actions.reschedule(item.id, null)}>Publish now</button>
+      </div>
+    </div>
+  );
+}
+
 function ContentCard({ item, role, heads, hidden, actions }) {
   const comment = activeComment(item);
   const image = item.type === 'sponsor' ? item.sponsorLogo || '' : item.image || '';
@@ -107,12 +128,15 @@ function ContentCard({ item, role, heads, hidden, actions }) {
         <strong>{item.title}</strong>
         <div className="meta"><span className={`type-badge type-${item.type}`}>{label}</span>{contentMeta(item) || 'no details'}</div>
         <PermitItems item={item} />
-        <div><span className={`status-badge status-${item.status}`} title="Request status">{item.status === 'scheduled' ? 'Approved & Scheduled' : plainWords(item.status)}</span></div>
+        <div><span className={`status-badge status-${item.status}`} title="Request status">{item.status === 'scheduled' ? 'Approved & Scheduled' : needsNewTime(item) ? 'Approved · needs a new time' : plainWords(item.status)}</span></div>
+        <CollaboratorStatuses collaborators={item.collaborators} />
+        {needsNewTime(item) && <RescheduleForm item={item} actions={actions} />}
         {item.publishAt && !['published', 'approved', 'deleted'].includes(item.status) && <p className="meta content-publish-time">{`${item.status === 'scheduled' ? 'Goes live' : 'Requested publication'}: ${publishTime(item.publishAt)}`}</p>}
         {item.clubNotice && <details className="content-review-update"><summary title="Open the full review update">Review update</summary><p>{window.MiuUI.facultyAdvisorText(item.clubNotice)}</p></details>}
         {comment && <section className="review-comments u-gap-above"><strong>Active comment</strong><p className="meta"><strong>{`${REVIEWERS[comment.role]}:`}</strong>{` ${comment.text}`}</p></section>}
         <div className="content-task-actions">
-          {item.workflow ? null : role === 'head'
+          {item.workflow ? (role !== 'head' && ['event', 'feed'].includes(item.type) && ['published', 'scheduled', 'approved'].includes(item.status)
+            ? <button className="mini-btn" data-delete={item.id} onClick={() => actions.remove(item.id)}>Delete</button> : null) : role === 'head'
             ? <a className="mini-btn" href={`/pages/${item.type.replace('_', '-')}-form.html?edit=${Number(item.id)}`}>Open assigned task</a>
             : <>
               {editable && <><button className="mini-btn" data-edit={item.id} onClick={() => actions.edit(item.id)}>Edit</button><button className="mini-btn" data-submit={item.id} onClick={() => actions.submit(item.id)}>Submit</button></>}
@@ -137,12 +161,12 @@ function SummaryList({ items, render }) {
   const cards = Array.isArray(items) ? items : [];
   const group = GROUPS.find(entry => entry.key === active);
   let shown = 0;
-  const hidden = cards.map(item => { const matches = group.test(item.status); const hide = !matches || shown >= limit; if (matches) shown += 1; return hide; });
+  const hidden = cards.map(item => { const matches = group.test(item.status, item); const hide = !matches || shown >= limit; if (matches) shown += 1; return hide; });
   const remaining = shown - Math.min(shown, limit);
   return (
     <>
       <div className="content-status-bar" role="group" aria-label="Filter your content by status" hidden={!cards.length}>
-        {GROUPS.filter(entry => entry.key !== 'scheduled' || cards.some(item => item.status === 'scheduled')).map(entry => <button key={entry.key} type="button" className={`content-status-chip is-${entry.key}${entry.key === active ? ' is-active' : ''}`} aria-pressed={String(entry.key === active)} onClick={() => { setActive(entry.key); setLimit(PAGE); }}>{`${entry.label} · ${cards.filter(item => entry.test(item.status)).length}`}</button>)}
+        {GROUPS.filter(entry => entry.key !== 'scheduled' || cards.some(item => item.status === 'scheduled')).map(entry => <button key={entry.key} type="button" className={`content-status-chip is-${entry.key}${entry.key === active ? ' is-active' : ''}`} aria-pressed={String(entry.key === active)} onClick={() => { setActive(entry.key); setLimit(PAGE); }}>{`${entry.label} · ${cards.filter(item => entry.test(item.status, item)).length}`}</button>)}
       </div>
       {render(hidden)}
       <button type="button" className="secondary-btn content-show-more" hidden={remaining <= 0} onClick={() => setLimit(value => value + PAGE)}>{`Show ${Math.min(remaining, PAGE)} more (${remaining} hidden)`}</button>
@@ -165,6 +189,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
   const [block, setBlock] = useState(null);
   const [publishLater, setPublishLater] = useState(false);
   const [publishAt, setPublishAt] = useState('');
+  const [collaborators, setCollaborators] = useState([]);
   const role = session.role;
 
   async function clubContent(fallback) {
@@ -179,6 +204,23 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
       setItems(type ? data.filter(item => item.type === type) : data);
     } catch (error) { setItems(error.message); }
   }
+  // The saved invitations only keep club names; fetch the logos so the picker shows them again.
+  async function withLogos(saved) {
+    if (!Array.isArray(saved) || !saved.length) return [];
+    let known = [];
+    try { known = await (await fetch('/api/club/collaboration/clubs', { cache: 'no-store' })).json(); } catch { /* names alone are enough */ }
+    return saved.map(entry => ({ id: entry.clubId, name: entry.clubName, image: known.find(club => club.id === entry.clubId)?.image || '' }));
+  }
+  async function reschedule(id, at) {
+    setFeedback('');
+    try {
+      const response = await fetch(`/api/club/content/${id}/reschedule`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ publishAt: at }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Could not reschedule this content.');
+      setFeedback(result.status === 'scheduled' ? 'Scheduled. It goes live at the new time.' : 'Published.');
+      await loadContent();
+    } catch (error) { setFeedback(error.message); }
+  }
   async function startEdit(id) {
     try {
       const item = (await clubContent('Could not load this content.')).find(entry => entry.id === id);
@@ -188,6 +230,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
       setAssigned(item.assignedHeadEmail || '');
       setPublishLater(Boolean(item.publishAt));
       setPublishAt(item.publishAt ? localInputValue(new Date(item.publishAt)) : '');
+      setCollaborators(await withLogos(item.collaborators));
       if (state.current.role === 'head') setFormOpen(true);
       setTitle(`Edit ${TYPE_LABELS[item.type] || 'content'}`);
       if (formRef.current) page.current.fill?.(formRef.current, item);
@@ -250,6 +293,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
     setAssigned('');
     setPublishLater(false);
     setPublishAt('');
+    setCollaborators([]);
     page.current.reset?.();
     if (state.current.role === 'head') setFormOpen(false);
     setFeedback('');
@@ -273,6 +317,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
     catch (error) { setFeedback(error.message || 'Could not upload this media. Try again.'); return; }
     if (role === 'president' && type !== 'entry_permit') payload.assignedHeadEmail = assigned;
     const refuse = (message, field) => { setFeedback(message); document.getElementById(field)?.focus(); };
+    if (COLLABORATIVE.includes(type)) payload.collaboratorIds = collaborators.map(club => club.id);
     if (SCHEDULABLE.includes(type)) {
       const at = publishLater ? new Date(publishAt) : null;
       if (publishLater && (!publishAt || Number.isNaN(at.getTime()))) return refuse('Choose the publication date and time.', 'publishAtInput');
@@ -341,15 +386,35 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
     return () => { live = false; if (embed) document.body.classList.remove('embed'); };
   }, []);
 
-  const actions = { edit: startEdit, submit: submitExisting, remove, assign };
-  const cards = hidden => (
-    <div className="content-list" id="contentList">
-      {typeof items === 'string' ? items
-        : Array.isArray(items) && (items.length
-          ? items.map((item, index) => <ContentCard key={item.id} item={item} role={role} heads={heads} hidden={hidden?.[index]} actions={actions} />)
-          : <p>{role === 'head' ? 'No content tasks have been assigned to you.' : 'No content yet.'}</p>)}
-    </div>
-  );
+  const actions = { edit: startEdit, submit: submitExisting, remove, assign, reschedule };
+  const isPublished = item => ['published', 'approved'].includes(item.status) && !needsNewTime(item);
+  const cards = hidden => {
+    if (typeof items === 'string') return <div className="content-list" id="contentList">{items}</div>;
+    if (!Array.isArray(items)) return <div className="content-list" id="contentList" />;
+    if (!items.length) return <div className="content-list" id="contentList"><p>{role === 'head' ? 'No content tasks have been assigned to you.' : 'No content yet.'}</p></div>;
+    if (summary) {
+      return (
+        <div className="content-list" id="contentList">
+          {items.map((item, index) => <ContentCard key={item.id} item={item} role={role} heads={heads} hidden={hidden?.[index]} actions={actions} />)}
+        </div>
+      );
+    }
+    const activeItems = items.filter(item => !isPublished(item));
+    const publishedItems = items.filter(isPublished);
+    return (
+      <div className="content-list" id="contentList">
+        {activeItems.map(item => <ContentCard key={item.id} item={item} role={role} heads={heads} actions={actions} />)}
+        {publishedItems.length > 0 && (
+          <details className="content-published-collapse">
+            <summary>{`Published (${publishedItems.length})`}</summary>
+            <div className="content-published-list">
+              {publishedItems.map(item => <ContentCard key={item.id} item={item} role={role} heads={heads} actions={actions} />)}
+            </div>
+          </details>
+        )}
+      </div>
+    );
+  };
   const studioTitle = !session.ready ? pageTitle : role === 'head' ? `${session.club} · Assigned content` : `${session.club} — ${pageTitle}`;
   return (
     <>
@@ -390,6 +455,8 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
               <form id="contentForm" ref={formRef} onSubmit={event => { event.preventDefault(); void save(false); }}>
                 {typeof children === 'function' ? children(setFeedback) : children}
                 {' '}
+                {COLLABORATIVE.includes(type) && role !== 'head' && <CollaboratorPicker value={collaborators} onChange={setCollaborators} />}
+                {' '}
                 {SCHEDULABLE.includes(type) && (
                   <fieldset className="feed-format-choice publish-timing-choice">
                     <legend>Publishing</legend>
@@ -397,19 +464,19 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
                     <label>
                       <input type="radio" name="publishTiming" value="approval" checked={!publishLater} onChange={() => setPublishLater(false)} />
                       {' '}
-                      <span><strong>Publish immediately after approval</strong>{' '}<small>Goes live as soon as the approval team approves it</small></span>
+                      <span><strong>Publish on approval</strong>{' '}<small>Goes live once approved</small></span>
                     </label>
                     {' '}
                     <label>
                       <input type="radio" name="publishTiming" value="later" checked={publishLater} onChange={() => setPublishLater(true)} />
                       {' '}
-                      <span><strong>Schedule for later</strong>{' '}<small>Goes live at the time you choose, after approval</small></span>
+                      <span><strong>Schedule for later</strong>{' '}<small>Goes live at chosen time</small></span>
                     </label>
                     {publishLater && (
                       <label className="publish-timing-time" htmlFor="publishAtInput">
                         Publication date and time
                         <input id="publishAtInput" type="datetime-local" required value={publishAt} min={localInputValue(new Date())} onChange={event => setPublishAt(event.target.value)} />
-                        <small>Only you and the approval team see this time. If approval comes later, it goes live on approval.</small>
+                        <small>Visible to reviewers only until live.</small>
                       </label>
                     )}
                   </fieldset>

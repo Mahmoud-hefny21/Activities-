@@ -134,8 +134,8 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, same
       }
       refreshAccount(verified);
       const message = req.body.password
-          ? 'Account saved and verified in the database; the password was checked. Sign in with the new password or MIU Google.'
-          : 'Dashboard role saved and verified in the database. Use MIU Google or the existing password; no new password was set.';
+          ? 'Account saved. Sign in with the new password or MIU Google.'
+          : 'Dashboard role saved. Sign in with MIU Google or the existing password.';
       res.json({ ...publicAccount(verified), savedToDatabase: true, passwordUpdated: Boolean(req.body.password), message });
     } catch (error) {
       res.status(error.code === 11000 ? 409 : 503).json({ message: writeAcknowledged
@@ -163,7 +163,7 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, same
       const remaining = await ClubAccount.findOne({ _id: account._id }).select('_id').lean();
       if (remaining) return res.status(503).json({ message: 'The database acknowledged deletion, but it could not be verified. Reload before retrying.' });
       removeAccount(account);
-      return res.json({ email, deletedFromDatabase: true, message: 'Staff dashboard roles were deleted and verified in the database.' });
+      return res.json({ email, deletedFromDatabase: true, message: 'Staff dashboard roles were removed.' });
     } catch {
       return res.status(503).json({ message: 'The account deletion could not be confirmed. Reload before retrying.' });
     }

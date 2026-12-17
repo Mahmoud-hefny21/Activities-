@@ -3,6 +3,7 @@
 // the dashboard content, and each page has its own dialog buttons (the Dean's return / delete buttons).
 // React draws the request queue (#requestsList), the status list (#statusOverviewList), the request details
 // (#requestDetails) and the review history (#reviewHistoryList); the frame buttons are set as before.
+import { CollaboratorStatuses } from './collaboration.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { whenReady } from '../when-ready.js';
@@ -112,6 +113,8 @@ function QueueCard({ item, r }) {
       {image && <img src={window.FeedMedia.poster(image)} alt={`${item.clubName || 'Club'} ${item.image || item.sponsorLogo ? 'request image' : 'logo'}`} loading="lazy" decoding="async" />}
       <div className="req-summary" style={{ flex: '1' }}>
         <strong>{item.title || 'Untitled request'}</strong><div className="req-meta">{listMeta(item)}</div>
+        {item.publishAt && <div className="req-meta content-publish-time">{`Requested publication: ${new Date(item.publishAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`}</div>}
+        <CollaboratorStatuses collaborators={item.collaborators} />
         {returned?.comment && <div className="status-overview-meta" style={{ whiteSpace: 'pre-wrap', color: '#92400e' }}>{`Dean's note for ${{ pr: 'PR', english: 'English', security: 'Security Office' }[role] || 'committee'}: ${returned.comment}`}</div>}
       </div>
       {item.clubNotice && <details className="content-review-update"><summary title="Open the full review update">Review update</summary><p>{window.MiuUI.facultyAdvisorText(item.clubNotice)}</p></details>}

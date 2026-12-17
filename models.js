@@ -213,6 +213,8 @@ const contentRequestSchema = new documents.Schema({
   image: { type: String, default: '' },
   // Feed posts: extra photos/videos after `image` (JSON payload only, no SQL column).
   images: { type: [String], default: undefined },
+  // Events and feed posts: invited collaborating clubs { clubId, clubName, status: pending|accepted|declined } (payload only).
+  collaborators: { type: [documents.Schema.Types.Mixed], default: undefined },
   // Feed requests: 'story' publishes into club.stories (24-hour stories) instead of club.posts. Payload only.
   format: { type: documents.Schema.Types.Mixed, default: undefined },
   permitItems: [{
@@ -442,6 +444,9 @@ const attendanceAssignmentSchema = new documents.Schema({
   memberName: { type: String, required: true, trim: true },
   committee: { type: String, required: true, trim: true },
   assignedBy: { type: String, required: true, lowercase: true, trim: true },
+  // { clubId, clubName } when the Primary Organizer assigns a member of a collaborating club (JSON payload only, no SQL
+  // column); unset = a member of clubId.
+  memberClub: { type: documents.Schema.Types.Mixed, default: undefined },
   status: { type: String, enum: ['assigned', 'accepted'], default: 'assigned', index: true },
   acceptedAt: { type: Date, default: null }
 }, { timestamps: true });

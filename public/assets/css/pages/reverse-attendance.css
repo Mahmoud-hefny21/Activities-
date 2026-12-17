@@ -11,7 +11,58 @@
   color: var(--text-main);
 }
 .reverse-attendance-page[data-reverse-attendance="student"] {
-  max-width: 600px;
+  max-width: 680px;
+  margin: 12px auto 32px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ra-student-surface {
+  padding: clamp(16px, 3vw, 24px);
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 22px;
+  background: var(--bg-panel);
+  box-shadow: var(--miu-card-shadow, var(--shadow-md));
+}
+.ra-student-section-heading {
+  margin: 0 0 14px;
+}
+.ra-student-section-heading .admin-eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--primary-700, #8e1b2c);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.ra-student-section-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -.02em;
+  color: var(--text-main);
+}
+.ra-student-section-heading h2::before {
+  content: "";
+  width: 4px;
+  height: 1.05em;
+  border-radius: 999px;
+  background: var(--primary-700, #8e1b2c);
+  flex: none;
+}
+.ra-student-section-heading p {
+  margin: 4px 0 0;
+  color: var(--text-muted);
+  font-size: .92rem;
+  line-height: 1.5;
 }
 .reverse-attendance-page [hidden] {
   display: none !important;
@@ -54,6 +105,91 @@
 }
 .ra-back-pill:hover {
   background: rgba(255, 255, 255, .22);
+}
+.reverse-attendance-page[data-reverse-attendance="student"] .ra-student-hero {
+  margin: 0 !important;
+  min-height: 128px !important;
+  height: auto !important;
+  padding: 18px 20px !important;
+  border-radius: 20px !important;
+  box-shadow: var(--miu-card-shadow, var(--shadow-md));
+}
+.reverse-attendance-page[data-reverse-attendance="student"] .ra-student-hero .miu-ref-hero-title {
+  margin: 2px 0 4px !important;
+  font-size: clamp(1.3rem, 4.8vw, 1.65rem) !important;
+}
+.reverse-attendance-page[data-reverse-attendance="student"] .ra-student-hero .miu-ref-hero-sub {
+  margin: 0 !important;
+  font-size: .88rem !important;
+  line-height: 1.4 !important;
+}
+.reverse-attendance-page[data-reverse-attendance="student"] .miu-listing-nav.ra-student-tabs {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  width: 100% !important;
+  box-sizing: border-box;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 14px;
+}
+.reverse-attendance-page[data-reverse-attendance="student"] .miu-listing-nav.ra-student-tabs > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 8px 12px;
+  text-align: center;
+  white-space: nowrap;
+}
+.ra-student-pass-card {
+  margin-top: 14px;
+  padding: clamp(18px, 3vw, 26px);
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 18px;
+  background: var(--bg-panel);
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.ra-student-pass-card.is-empty {
+  border-style: dashed;
+  background: var(--miu-blush, var(--bg-soft));
+}
+.ra-student-pass-card [data-ra-status] {
+  margin: 0;
+  max-width: 34ch;
+  font-size: .92rem;
+}
+.ra-student-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: rgba(142, 27, 44, .1);
+  color: var(--primary-700, #8e1b2c);
+}
+:root[data-theme="dark"] .ra-student-empty-icon {
+  background: rgba(244, 138, 151, .14);
+  color: #f48a97;
+}
+.ra-student-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+  width: 100%;
+}
+.ra-student-actions > :is(button, a) {
+  min-height: 42px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
 .ra-scanner-heading h1 {
   margin: 0;

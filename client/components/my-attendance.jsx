@@ -108,7 +108,7 @@ export function MyAttendance() {
   const registeredContent = error
     ? (error.signedOut ? <AttendanceSignIn /> : <p className="member-assignment-empty is-error">{String(error.message)}</p>)
     : registered.length ? registered.map((item, index) => <Card key={index} item={item} today={today} withQr />)
-      : <p className="member-assignment-empty">No registered events yet. Register from an event page, then your QR appears here.</p>;
+      : <div className="member-assignment-empty student-attendance-empty"><span className="student-attendance-empty-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4" /></svg></span><p>No registered events yet. Register from an event page, then your QR appears here.</p><div className="student-attendance-empty-actions"><a className="primary-btn" href="/pages/events.html">Explore events</a></div></div>;
   const historyContent = error ? null : data.history.length
     ? data.history.map((item, index) => <Card key={index} item={item} today={today} />)
     : <p className="member-assignment-empty">No other verified check-ins yet.</p>;

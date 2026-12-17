@@ -325,7 +325,7 @@ export async function loadClubReviewNotifications(showNotifications = true) {
     const moreButton = document.getElementById('approvalCheckpointMoreBtn');
     if (track) mountInHost(track, null);
     if (moreList) mountInHost(moreList, document.getElementById('approvalCheckpointMoreDialog')?.open
-      ? <p className="approval-checkpoint-empty">Could not sync request history from the database. Check your connection and reopen All requests to try again.</p> : null);
+      ? <p className="approval-checkpoint-empty">Could not sync request history. Check your connection and try again.</p> : null);
     moreButton?.classList.add('hidden');
     dialog.close();
     const status = document.getElementById('approvalCheckpointStatus');
@@ -366,7 +366,7 @@ export function initializeApprovalCheckpoints() {
     const dialog = document.getElementById('approvalCheckpointMoreDialog');
     const list = document.getElementById('approvalCheckpointMoreList');
     if (!dialog || !list) return;
-    mountInHost(list, <p className="approval-checkpoint-empty">Syncing all requests from the database…</p>);
+    mountInHost(list, <p className="approval-checkpoint-empty">Loading all requests…</p>);
     dialog.showModal();
     await loadClubReviewNotifications(false);
   });

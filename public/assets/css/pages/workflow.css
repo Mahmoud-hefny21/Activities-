@@ -206,8 +206,15 @@
 .workflow-media-tile button { min-height: 34px; font-size: .8rem; }
 .workflow-media-tile button.is-danger { color: var(--danger, #b3222f); }
 
-/* Notifications and delivery cards */
-[data-workflow-notifications] > h2 { margin: 0 0 14px; font-size: 1.15rem; font-weight: 850; color: var(--text-main); }
+/* Notifications and delivery cards (collapsible by default so page stays compact) */
+.workflow-notifications-collapse > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; user-select: none; }
+.workflow-notifications-collapse > summary::-webkit-details-marker { display: none; }
+.workflow-collapse-title { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.workflow-collapse-title h2 { margin: 0; font-size: 1.12rem; font-weight: 850; color: var(--text-main); }
+.workflow-collapse-count { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 24px; padding: 0 10px; border-radius: 999px; border: 1px solid var(--miu-line, var(--border-color)); background: var(--bg-panel); color: var(--primary-700, #8e1b2c); font-size: .76rem; font-weight: 800; white-space: nowrap; }
+.workflow-notifications-collapse > summary::after { content: 'Show'; flex: 0 0 auto; padding: 5px 14px; border-radius: 999px; border: 1px solid var(--miu-line, var(--border-color)); background: var(--bg-panel); color: var(--primary-700, #8e1b2c); font-size: .78rem; font-weight: 750; }
+.workflow-notifications-collapse[open] > summary::after { content: 'Hide'; }
+.workflow-notifications-body { margin-top: 14px; }
 [data-workflow-notifications] .workflow-row { display: grid; gap: 12px; padding: 16px; margin-bottom: 10px; border: 1px solid var(--miu-line, var(--border-color)); border-left: 1px solid var(--miu-line, var(--border-color)); border-radius: 16px; background: var(--bg-panel); box-shadow: 0 8px 20px -18px rgba(52, 24, 36, .35); }
 [data-workflow-notifications] .workflow-row:last-child { margin-bottom: 0; }
 [data-workflow-notifications] .workflow-row > div:first-child { display: grid; gap: 4px; }
@@ -215,6 +222,7 @@
 [data-workflow-notifications] .workflow-row .workflow-message-body { margin: 0; color: var(--text-main); font-size: .86rem; line-height: 1.45; opacity: .88; }
 [data-workflow-notifications] .workflow-row small { display: block; margin-top: 2px; color: var(--text-muted); font-size: .78rem; line-height: 1.4; }
 [data-workflow-notifications] .workflow-actions { margin: 0; padding-top: 10px; border-top: 1px solid var(--border-color); gap: 8px; }
-[data-workflow-notifications] .workflow-actions > a.secondary-btn { border: 0; background: linear-gradient(135deg, #8e1b2c, #57121f); color: #ffffff !important; border-radius: 999px; min-height: 36px; padding: 7px 16px; font-size: .82rem; font-weight: 750; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-[data-workflow-notifications] .workflow-actions > button.secondary-btn { border-radius: 999px; min-height: 36px; padding: 7px 16px; font-size: .82rem; font-weight: 750; }
+[data-workflow-notifications] .workflow-actions > a.primary-btn,
+[data-workflow-notifications] .workflow-actions > a.secondary-btn { border: 1px solid transparent !important; background: linear-gradient(135deg, #8e1b2c, #57121f) !important; color: #ffffff !important; border-radius: 999px !important; min-height: 36px; padding: 7px 16px; font-size: .82rem; font-weight: 750; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+[data-workflow-notifications] .workflow-actions > button.secondary-btn { border-radius: 999px !important; min-height: 36px; padding: 7px 16px; font-size: .82rem; font-weight: 750; }
 :root[data-theme="dark"] [data-workflow-notifications] .workflow-row { background: var(--bg-panel); border-color: var(--border-color); }

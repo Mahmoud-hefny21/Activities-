@@ -119,12 +119,7 @@ export function App({ standalone, onReady }) {
       {standalone && <a className="secondary-btn" href="/admin" data-history-back>← Back</a>}
       <h1>MIU event attendance</h1>
       <a className="secondary-btn" href="/pages/attendance-scanner.html">Open attendance scanner &amp; capacity</a>
-      <p className="miu-attendance-lead">Choose who takes attendance for an MIU event.</p>
-      <ol className="miu-attendance-steps" aria-label="How MIU event attendance works">
-        <li><b>Choose the event</b><span>Only today's published MIU events with attendance are listed.</span></li>
-        <li><b>Add one team per entrance</b><span><em>Faculty Advisor</em> (staff) reviews and approves the list. <em>Usher</em> (student or staff) scans students at the door.</span></li>
-        <li><b>Ushers start their task</b><span>Each usher accepts the task, taps <em>Take my attendance</em> for themselves, then opens the scanner.</span></li>
-      </ol>
+      <p className="miu-attendance-lead">Assign Faculty Advisors (approve) and Ushers (scan) per entrance.</p>
       <form id="miuAttendanceForm" className="miu-attendance-form" onSubmit={assign}>
         <label>MIU event
           <select id="miuAttendanceEvent" required value={eventId} onChange={e => setEventId(e.target.value)}>
@@ -138,15 +133,15 @@ export function App({ standalone, onReady }) {
             {selectedEvent && `${selectedEvent.attendanceAudience === 'members' ? 'MIU club members' : 'All university students'} · ${selectedEvent.location || 'MIU'}`}
           </small>
         </label>
-        <div className="miu-assignment-heading"><h2>Attendance teams</h2><p>One team for each check-in entrance, up to 20 teams.</p></div>
+        <div className="miu-assignment-heading"><h2>Attendance teams</h2><p>Up to 20 teams (one per entrance).</p></div>
         <div id="miuAttendanceAssignments" className="miu-assignment-list" ref={listRef}>
           {teams.map((team, index) => (
             <fieldset className="miu-assignment-row" key={team.id}>
               <legend>Team {index + 1}</legend>
-              <label><span className="miu-role-badge is-supervisor">Faculty Advisor</span> Reviews and approves · MIU staff email
+              <label><span className="miu-role-badge is-supervisor">Faculty Advisor</span>
                 <input data-supervisor-email type="email" required maxLength={254} autoComplete="email" placeholder="advisor@miuegypt.edu.eg" value={team.supervisor} onChange={e => updateTeam(team.id, 'supervisor', e.target.value)} />
               </label>
-              <label><span className="miu-role-badge is-usher">Usher</span> Scans students at the door · student or staff MIU email
+              <label><span className="miu-role-badge is-usher">Usher</span>
                 <input data-usher-email type="email" required maxLength={254} autoComplete="email" placeholder="student@miuegypt.edu.eg" value={team.usher} onChange={e => updateTeam(team.id, 'usher', e.target.value)} />
               </label>
               <button className="miu-remove-assignment secondary-btn" type="button" aria-label={`Remove team ${index + 1}`} hidden={teams.length === 1}
@@ -160,7 +155,7 @@ export function App({ standalone, onReady }) {
         </div>
       </form>
       <p id="miuAttendanceFeedback" role="status" aria-live="polite">{feedback}</p>
-      <p className="miu-attendance-note">Ushers find their task under <b>Attendance usher task</b> in their account menu. All teams fill one shared attendance list for the event.</p>
+      <p className="miu-attendance-note">Ushers open <b>Attendance usher task</b> in their menu. All teams share one list.</p>
       <section id="miuAttendanceQr" className={'attendance-qr-result' + (result ? '' : ' hidden')} aria-live="polite">
         <h2 id="miuAttendanceTitle">{result?.title}</h2>
         <p id="miuAttendanceAssignmentsResult">{result && `${count} attendance team${count === 1 ? '' : 's'} assigned. Each usher scans student QR codes in their assigned lane; duplicate attendance is prevented.`}</p>

@@ -123,7 +123,10 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
 
   app.get('/api/feed-interactions/:key/post', safe(async (req, res) => {
     const entry = await requireEntry(req.params.key, res);
-    if (entry) res.json(require('./public-content-pagination').serialize(entry, 'feed'));
+    if (!entry) return;
+    const result = require('./public-content-pagination').serialize(entry, 'feed');
+    await require('../database/public-content-pagination').addCollaborators([result]);
+    res.json(result);
   }));
 
   app.put('/api/feed-interactions/:key/like', write(async (req, res, _, accountKey) => {

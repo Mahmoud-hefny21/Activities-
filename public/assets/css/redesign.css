@@ -3537,8 +3537,11 @@ body.home-page:has(#clubView.active) .app-container {
   inset: 0 0 0 52% !important;
   width: 48% !important;
   height: 100% !important;
-  object-fit: cover !important;
+  object-fit: contain !important;
   object-position: center !important;
+  padding: 14px !important;
+  box-sizing: border-box !important;
+  background: var(--logo-tile-color, #fff) !important;
   border-radius: 48%0 0 18%/88%0 0 40%;
   box-shadow: -14px 0 0 0 rgba(168, 32, 47, .22)
 }
@@ -3850,6 +3853,7 @@ body.home-page:has(#clubView.active) .app-container {
   flex-direction: column !important;
   gap: 8px !important;
   padding: 14px !important;
+  box-sizing: border-box !important;
   border-radius: 16px !important;
   border: 1px solid var(--border-color) !important;
   background: radial-gradient(180px 100px at 100% 100%, rgba(251, 225, 228, .65), transparent 72%), var(--bg-panel) !important
@@ -6195,6 +6199,7 @@ html body .social-feed-page #communityFeedList>.feed-social-card {
   flex-direction: column;
   margin: 0 !important;
   padding: 14px !important;
+  box-sizing: border-box !important;
   border-radius: 18px !important;
   min-width: 0
 }
@@ -6398,6 +6403,7 @@ html body #clubView #clubDetail .club-ref-feed-card {
   flex-direction: column;
   gap: 8px;
   padding: 14px !important;
+  box-sizing: border-box !important;
   border: 1px solid #f1dcdc !important;
   border-radius: 18px !important;
   background: linear-gradient(160deg, #fff, #fdf3f2) !important;
@@ -6516,6 +6522,7 @@ html body #clubView #clubDetail .club-ref-mini-trigger {
 
   html body #clubView #clubDetail .detail-content-section {
     padding: 14px !important;
+  box-sizing: border-box !important;
     border-radius: 18px !important
   }
 
@@ -7265,6 +7272,7 @@ html body #myFormsView .my-form-card {
   display: grid !important;
   gap: 12px;
   padding: 14px !important;
+  box-sizing: border-box !important;
   border: 1px solid #f1dcdc !important;
   border-left: 1px solid #f1dcdc !important;
   border-radius: 18px !important;
@@ -7450,6 +7458,7 @@ html body #headDashboardView .president-quick-grid {
 html body #headDashboardView .president-quick-card {
   min-height: 0 !important;
   padding: 14px !important;
+  box-sizing: border-box !important;
   border-radius: 16px !important
 }
 
@@ -7714,6 +7723,7 @@ html body #myFormsView .student-dashboard-sidebar::after {
     gap: 12px !important;
     margin-bottom: 12px !important;
     padding: 14px !important;
+  box-sizing: border-box !important;
     border-radius: 20px !important
   }
 
@@ -7952,6 +7962,7 @@ html body .approval-checkpoint-history-heading {
   html body .bottom-bar-menu-head {
     margin: 0-8px 4px !important;
     padding: 14px !important;
+  box-sizing: border-box !important;
     border: 0 !important;
     border-radius: 20px 20px 0 0;
     background: linear-gradient(110deg, #341824, #722237) !important
@@ -9023,6 +9034,7 @@ html body .status-overview-list .req-card {
   gap: 4px 12px !important;
   margin: 0 !important;
   padding: 14px !important;
+  box-sizing: border-box !important;
   border: 1px solid var(--border-color) !important;
   border-radius: 20px !important;
   background: var(--bg-panel) !important;
@@ -12566,14 +12578,16 @@ html body .nav-profile-dropdown .nav-profile-item[aria-current="page"]::after {
   }
 }
 
-/* Ensure native checkboxes & radios always match the active site theme instead of OS dark mode */
+/* Ensure native checkboxes, radios & file pickers always match the active site theme instead of OS dark mode */
 :root:not([data-theme="dark"]) input[type="checkbox"],
-:root:not([data-theme="dark"]) input[type="radio"] {
+:root:not([data-theme="dark"]) input[type="radio"],
+:root:not([data-theme="dark"]) input[type="file"] {
   color-scheme: light;
   accent-color: var(--primary-700, #8e1b2c);
 }
 :root[data-theme="dark"] input[type="checkbox"],
-:root[data-theme="dark"] input[type="radio"] {
+:root[data-theme="dark"] input[type="radio"],
+:root[data-theme="dark"] input[type="file"] {
   color-scheme: dark;
   accent-color: #f48a97;
 }
@@ -12601,7 +12615,7 @@ select.miu-select-native {
   width: 100%;
   min-width: 0;
 }
-:is(label, .member-sort, .attendance-record-filter, .calendar-month-filter):has(> .miu-select-ui) > :not(.miu-select-ui):not(select) {
+:is(.member-sort, .attendance-record-filter, .calendar-month-filter):has(> .miu-select-ui) > :not(.miu-select-ui):not(select) {
   flex: 0 0 auto;
   white-space: nowrap;
 }
@@ -12748,4 +12762,1054 @@ select.miu-select-native {
   border-color: #8e1b2c !important;
   background: linear-gradient(135deg, #8e1b2c, #57121f) !important;
   color: #ffffff !important;
+}
+
+/* Student Portal My Attendance QR: same segmented tabs and cards as /pages/attendance-qr.html */
+[data-student-panel="my-attendance"] .student-section-heading {
+  margin-bottom: 14px;
+}
+[data-student-panel="my-attendance"] .student-attendance-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0 0 14px;
+  padding: 4px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 999px;
+  background: var(--miu-blush, var(--bg-soft));
+}
+[data-student-panel="my-attendance"] .student-attendance-tabs > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text-main);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+  text-decoration: none;
+}
+[data-student-panel="my-attendance"] .student-attendance-tabs > a[aria-current="page"] {
+  background: linear-gradient(135deg, #8e1b2c, #57121f);
+  color: #ffffff !important;
+  box-shadow: 0 6px 14px -6px rgba(87, 18, 31, 0.55);
+}
+:root[data-theme="dark"] [data-student-panel="my-attendance"] .student-attendance-tabs {
+  background: rgba(180, 42, 58, 0.16);
+}
+[data-student-panel="my-attendance"] .student-attendance-subtitle {
+  margin: 16px 0 8px;
+  font-size: 0.86rem;
+  font-weight: 750;
+  letter-spacing: 0;
+  color: var(--text-main);
+}
+/* Both empty states use the same dashed blush card as the QR page. */
+.my-forms-panel [data-student-panel="my-attendance"] .member-assignment-empty {
+  box-sizing: border-box;
+  text-align: center;
+  padding: 18px 16px;
+  border: 1px dashed var(--miu-line, var(--border-color));
+  border-radius: 18px;
+  background: var(--miu-blush, var(--bg-soft));
+  color: var(--text-muted);
+}
+.my-forms-panel [data-student-panel="my-attendance"] .student-attendance-empty {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: clamp(18px, 3vw, 26px) 16px;
+}
+.student-attendance-empty p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.92rem;
+}
+.student-attendance-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.student-attendance-empty-actions > a {
+  min-height: 42px;
+  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.student-attendance-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: rgba(142, 27, 44, 0.1);
+  color: var(--primary-700, #8e1b2c);
+}
+.student-attendance-empty-icon svg {
+  width: 28px;
+  height: 28px;
+}
+:root[data-theme="dark"] .student-attendance-empty-icon {
+  background: rgba(244, 138, 151, 0.14);
+  color: #f48a97;
+}
+/* Stack attendance cards vertically so long check-in/check-out status pills never crush the event title or overflow */
+.student-attendance-card {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 10px !important;
+  align-items: start !important;
+  padding: 14px 16px !important;
+  border: 1px solid var(--miu-line, var(--border-color)) !important;
+  border-radius: 16px !important;
+  background: var(--bg-panel) !important;
+  min-width: 0;
+  overflow: hidden;
+}
+.student-attendance-card .student-club-copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+.student-attendance-card .student-club-copy strong {
+  font-size: 0.96rem;
+  line-height: 1.3;
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere;
+}
+.student-attendance-card .student-club-copy span {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  white-space: normal !important;
+}
+.student-attendance-card .student-attendance-status {
+  justify-self: start !important;
+  max-width: 100%;
+  box-sizing: border-box;
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+  padding: 5px 11px !important;
+  border-radius: 10px !important;
+  font-size: 0.78rem !important;
+  font-weight: 700 !important;
+}
+.student-attendance-card > a.secondary-btn {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+
+/* Collaboration invitations panel (Content Studio) */
+.collab-invites {
+  margin-bottom: 18px;
+  padding: clamp(16px, 2.6vw, 24px) !important;
+  border: 1px solid var(--miu-line, var(--border-color)) !important;
+  border-radius: 20px !important;
+  background: var(--bg-panel) !important;
+  box-shadow: var(--miu-card-shadow, var(--shadow-md));
+}
+.collab-invites-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.collab-invites-head h2 {
+  margin: 2px 0 4px;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.collab-invites-head .collab-help {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+.collab-invites-count {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  background: var(--miu-blush, var(--bg-soft));
+  color: var(--primary-700, #8e1b2c);
+  font-size: 0.76rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.collab-status-banner {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(4, 120, 87, 0.22);
+  background: rgba(16, 185, 129, 0.08);
+  color: #065f46;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+:root[data-theme="dark"] .collab-status-banner {
+  background: rgba(16, 185, 129, 0.14);
+  color: #6ee7b7;
+}
+.collab-status-banner.is-error {
+  border-color: rgba(185, 28, 28, 0.25);
+  background: rgba(239, 68, 68, 0.08);
+  color: #b91c1c;
+}
+:root[data-theme="dark"] .collab-status-banner.is-error {
+  border-color: rgba(248, 113, 113, 0.28);
+  background: rgba(239, 68, 68, 0.14);
+  color: #fca5a5;
+}
+.collab-invites-list {
+  display: grid;
+  gap: 12px;
+}
+.collab-invite-card {
+  display: grid;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 16px;
+  background: var(--bg-panel);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+}
+.collab-invite-card:hover {
+  border-color: rgba(142, 27, 44, 0.28);
+  box-shadow: 0 10px 24px -18px rgba(52, 24, 36, 0.35);
+}
+.collab-invite-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.collab-invite-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.3;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.collab-invite-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.collab-invite-meta .collab-mark {
+  font-size: 0.86rem;
+  color: var(--text-main);
+}
+.collab-invite-meta .collab-mark img {
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--border-color);
+}
+.collab-invite-meta .type-badge {
+  margin-right: 0;
+}
+.collab-meta-sep {
+  opacity: 0.45;
+}
+.collab-invite-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 6px;
+  border-top: 1px solid var(--miu-line, var(--border-color));
+}
+.collab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 0 18px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+.collab-btn.is-accept {
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, #8e1b2c, #57121f);
+  color: #ffffff;
+}
+.collab-btn.is-accept:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+.collab-btn.is-accept.is-selected {
+  background: #dcfce7;
+  border-color: rgba(4, 120, 87, 0.25);
+  color: #047857;
+  opacity: 1;
+}
+.collab-btn.is-decline {
+  border: 1px solid var(--miu-line, var(--border-color));
+  background: var(--bg-panel);
+  color: var(--text-main);
+}
+.collab-btn.is-decline:hover:not(:disabled) {
+  border-color: rgba(185, 28, 28, 0.35);
+  background: #fef2f2;
+  color: #b91c1c;
+}
+.collab-btn:disabled:not(.is-selected) {
+  opacity: 0.55;
+  cursor: default;
+}
+:root[data-theme="dark"] .collab-invite-card {
+  background: var(--bg-soft);
+}
+:root[data-theme="dark"] .collab-btn.is-accept.is-selected {
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+}
+:root[data-theme="dark"] .collab-btn.is-decline {
+  background: var(--bg-panel);
+  color: var(--text-main);
+}
+@media (max-width: 520px) {
+  .collab-invite-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .collab-btn {
+    width: 100%;
+  }
+}
+
+/* --- Collaboration attribution pills & reviewer "Invited clubs" panel --- */
+.collab-statuses {
+  grid-column: 1 / -1;
+  margin-top: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 14px;
+  background: var(--miu-blush, var(--bg-soft));
+  font-size: 0.84rem;
+}
+.collab-statuses > strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--primary-700, #8e1b2c);
+}
+.collab-statuses ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0;
+}
+.collab-statuses li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 7px 0;
+  border-top: 1px solid var(--miu-line, var(--border-color));
+  font-weight: 650;
+  color: var(--text-main);
+}
+.collab-statuses li:first-child {
+  border-top: 0;
+  padding-top: 2px;
+}
+.collab-statuses > small {
+  display: block;
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
+.collab-attribution {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 6px;
+  margin: 4px 0 6px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  min-width: 0;
+}
+.collab-label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+.collab-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+}
+.collab-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.collab-and {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.collab-club {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 26px;
+  padding: 2px 9px 2px 3px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 999px;
+  background: var(--miu-blush, var(--bg-soft));
+  color: var(--primary-700, #8e1b2c);
+  font-size: 0.77rem;
+  font-weight: 750;
+  line-height: 1.2;
+  text-decoration: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+.collab-club:hover,
+.collab-club:focus-visible {
+  border-color: rgba(142, 27, 44, 0.35);
+  background: rgba(142, 27, 44, 0.1);
+  text-decoration: none;
+}
+.collab-club img {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: contain;
+  background: #ffffff;
+  border: 1px solid var(--border-color);
+  flex: none;
+}
+.feed-collab {
+  padding: 0 16px 10px;
+  margin: 0;
+}
+.club-ref-mini-card .collab-attribution,
+.portal-club-post-card .collab-attribution {
+  justify-content: flex-start;
+  text-align: left;
+  margin: 4px 0 6px;
+}
+.club-ref-section-head,
+.detail-section-head {
+  max-width: 100%;
+  min-width: 0;
+}
+:root[data-theme="dark"] .collab-club {
+  background: rgba(244, 138, 151, 0.12);
+  border-color: rgba(244, 138, 151, 0.24);
+  color: #f4a1aa;
+}
+
+/* --- Event Attendance dialog (#attendanceQrDialog): hide empty hidden panels, clean 6-col self-checkin grid, crisp Revoke pill --- */
+dialog#attendanceQrDialog .hidden {
+  display: none !important;
+}
+dialog#attendanceQrDialog .attendance-self-checkin-form {
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  align-items: end;
+}
+dialog#attendanceQrDialog .attendance-self-checkin-heading,
+dialog#attendanceQrDialog .attendance-self-checkin-who,
+dialog#attendanceQrDialog .attendance-self-checkin-form > p,
+dialog#attendanceQrDialog .attendance-self-checkin-form > label:has(#attendanceSelfCheckinEvent) {
+  grid-column: 1 / -1 !important;
+}
+dialog#attendanceQrDialog .attendance-self-checkin-form > label:not(:has(#attendanceSelfCheckinEvent)) {
+  grid-column: span 2;
+  min-width: 0;
+}
+dialog#attendanceQrDialog #attendanceSelfCheckinBtn {
+  grid-column: span 3 !important;
+  width: 100%;
+  margin: 0;
+}
+dialog#attendanceQrDialog #attendanceSelfCheckoutBtn {
+  grid-column: span 3 !important;
+  width: 100%;
+  margin: 0;
+}
+@media (max-width: 640px) {
+  dialog#attendanceQrDialog .attendance-self-checkin-form {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  dialog#attendanceQrDialog .attendance-self-checkin-form > label:not(:has(#attendanceSelfCheckinEvent)),
+  dialog#attendanceQrDialog #attendanceSelfCheckinBtn,
+  dialog#attendanceQrDialog #attendanceSelfCheckoutBtn {
+    grid-column: 1 / -1 !important;
+  }
+}
+dialog#attendanceQrDialog .attendance-delegation-assignments {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+dialog#attendanceQrDialog .attendance-delegation-assignments li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 11px 14px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 14px;
+  background: var(--bg-panel);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+dialog#attendanceQrDialog .attendance-delegation-assignments .mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 999px !important;
+  border: 1px solid rgba(185, 28, 28, 0.32) !important;
+  background: var(--bg-panel) !important;
+  color: #b91c1c !important;
+  font-size: 0.8rem !important;
+  font-weight: 750 !important;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+dialog#attendanceQrDialog .attendance-delegation-assignments .mini-btn:hover:not(:disabled) {
+  background: #fef2f2 !important;
+  border-color: rgba(185, 28, 28, 0.55) !important;
+}
+:root[data-theme="dark"] dialog#attendanceQrDialog .attendance-delegation-assignments .mini-btn {
+  background: rgba(239, 68, 68, 0.12) !important;
+  border-color: rgba(248, 113, 113, 0.32) !important;
+  color: #fca5a5 !important;
+}
+
+/* --- Extra polish: Attendance QR top form, Club Profile Feed alignment & heading, Reviewer status pill, Registered button --- */
+dialog#attendanceQrDialog .attendance-qr-form {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: end;
+}
+dialog#attendanceQrDialog .attendance-qr-form .attendance-all-students-option {
+  grid-column: 1 / -1 !important;
+}
+@media (max-width: 640px) {
+  dialog#attendanceQrDialog .attendance-qr-form,
+  dialog#attendanceQrDialog .attendance-delegation-form {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  dialog#attendanceQrDialog .attendance-qr-form > button[type="submit"],
+  dialog#attendanceQrDialog .attendance-delegation-form > button[type="submit"] {
+    width: 100%;
+  }
+}
+#clubDetail .club-ref-feed-card .portal-club-publisher {
+  justify-content: flex-start !important;
+  text-align: left !important;
+}
+#clubDetail .club-ref-feed-card .collab-attribution {
+  justify-content: flex-start !important;
+  text-align: left !important;
+  margin: 2px 0 8px !important;
+  padding: 0 !important;
+}
+#clubDetail .detail-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+}
+.supervisor-request-card .status-badge,
+.committee-request-card .status-badge,
+.request-card .status-badge {
+  justify-self: start;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+}
+.event-registration-form button.primary-btn:disabled {
+  background: rgba(16, 185, 129, 0.12) !important;
+  border: 1px solid rgba(4, 120, 87, 0.28) !important;
+  color: #047857 !important;
+  box-shadow: none !important;
+  opacity: 1 !important;
+  cursor: default;
+}
+:root[data-theme="dark"] .event-registration-form button.primary-btn:disabled {
+  background: rgba(16, 185, 129, 0.18) !important;
+  border-color: rgba(110, 231, 183, 0.28) !important;
+  color: #6ee7b7 !important;
+}
+
+/* --- Collaboration attribution inside dark burgundy popup headers (Event Info / Event Modal) --- */
+:is(.booth-sheet-head, .event-modal-head, .request-details-hero) .collab-attribution,
+:is(.booth-sheet-head, .event-modal-head, .request-details-hero) .collab-label,
+:is(.booth-sheet-head, .event-modal-head, .request-details-hero) .collab-and {
+  color: rgba(255, 240, 242, 0.86) !important;
+}
+:is(.booth-sheet-head, .event-modal-head, .request-details-hero) .collab-club {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.26) !important;
+  color: #ffffff !important;
+  backdrop-filter: blur(6px);
+}
+:is(.booth-sheet-head, .event-modal-head, .request-details-hero) .collab-club:hover,
+:is(.booth-sheet-head, .event-modal-head, .request-details-hero) .collab-club:focus-visible {
+  background: rgba(255, 255, 255, 0.24) !important;
+  border-color: rgba(255, 255, 255, 0.42) !important;
+}
+
+/* --- Dedicated Collaborations dialog in President & Vice President dashboard --- */
+dialog#collabInvitationsDialog {
+  width: min(640px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 22px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  box-shadow: 0 28px 60px -24px rgba(15, 23, 42, 0.55);
+  overflow: hidden;
+}
+dialog#collabInvitationsDialog::backdrop {
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+}
+.collab-dialog-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  max-height: calc(100dvh - 32px);
+}
+.collab-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 20px 22px;
+  background: radial-gradient(120% 140% at 100% 0, rgba(255, 255, 255, 0.14), transparent 55%), linear-gradient(110deg, #341824 0%, #722237 100%);
+  color: #ffffff;
+}
+.collab-dialog-eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: rgba(255, 232, 236, 0.82);
+}
+.collab-dialog-header h2 {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 850;
+  color: #ffffff !important;
+}
+.collab-dialog-header p {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: rgba(255, 240, 242, 0.86) !important;
+}
+.collab-dialog-body {
+  padding: 18px 20px 22px;
+  overflow-y: auto;
+}
+.collab-dialog-empty {
+  margin: 0;
+  padding: 24px 16px;
+  border: 1px dashed var(--miu-line, var(--border-color));
+  border-radius: 16px;
+  background: var(--miu-blush, var(--bg-soft));
+  color: var(--text-muted);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+/* --- Unified Dashboard Hero (President, Vice President, Committee Head & ALL Staff Dashboards):
+   exact 1:1 match with Club View page hero (curved flag on desktop, blurred cover on mobile) --- */
+@media (min-width: 961px) {
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top {
+    position: relative !important;
+    isolation: isolate !important;
+    overflow: hidden !important;
+    min-height: clamp(156px, 14vw, 196px) !important;
+    padding: 22px 28px !important;
+    border: 1px solid rgba(142, 27, 44, 0.1) !important;
+    border-radius: 22px !important;
+    background: linear-gradient(180deg, #ffffff 0%, #fff7f6 100%) !important;
+    color: var(--text-main) !important;
+    box-shadow: var(--miu-card-shadow, var(--shadow-md)) !important;
+  }
+  :root[data-theme="dark"] html body :is(#headDashboardView, .staff-dashboard) .committee-top {
+    background: var(--bg-panel) !important;
+    border-color: var(--border-color) !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top::before {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: 0 0 0 calc(52% - 22px) !important;
+    left: calc(52% - 22px) !important;
+    right: 0 !important;
+    width: auto !important;
+    z-index: -2 !important;
+    clip-path: ellipse(100% 150% at 100% 100%) !important;
+    background: linear-gradient(165deg, #f7dadf 0%, #e9aab3 55%, #d9808e 100%) !important;
+    filter: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    pointer-events: none !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: 0 0 0 52% !important;
+    left: 52% !important;
+    z-index: -1 !important;
+    clip-path: ellipse(100% 150% at 100% 100%) !important;
+    background:
+      linear-gradient(100deg, rgba(0, 0, 0, 0.28) 0%, rgba(255, 255, 255, 0.16) 14%, rgba(0, 0, 0, 0.30) 30%, rgba(255, 255, 255, 0.14) 47%, rgba(0, 0, 0, 0.26) 63%, rgba(255, 255, 255, 0.12) 79%, rgba(0, 0, 0, 0.34) 100%),
+      var(--club-flag, url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp")) center / cover no-repeat,
+      #3a1226 !important;
+    background-blend-mode: soft-light, normal, normal !important;
+    pointer-events: none !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.club-dashboard-identity, .miu-ref-hero-copy) {
+    position: relative !important;
+    z-index: 1 !important;
+    max-width: 52% !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.committee-label, .admin-eyebrow) {
+    color: var(--primary-700, #8e1b2c) !important;
+  }
+  :root[data-theme="dark"] html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.committee-label, .admin-eyebrow) {
+    color: var(--miu-dark-accent, #f48a97) !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
+    color: #172033 !important;
+    text-shadow: none !important;
+  }
+  :root[data-theme="dark"] html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
+    color: var(--text-main) !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.club-dashboard-subtitle, .head-hero-subtitle, .miu-ref-hero-sub, p) {
+    color: var(--text-muted) !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button),
+  html body #headDashboardView .committee-top #openContentStudioBtn {
+    border: 1px solid rgba(142, 27, 44, 0.24) !important;
+    background: var(--bg-panel, #ffffff) !important;
+    color: var(--primary-700, #8e1b2c) !important;
+    backdrop-filter: none !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button):hover,
+  html body #headDashboardView .committee-top #openContentStudioBtn:hover {
+    background: var(--miu-blush, #fff5f5) !important;
+    border-color: var(--primary-700, #8e1b2c) !important;
+  }
+}
+
+@media (max-width: 960px) {
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top {
+    position: relative !important;
+    isolation: isolate !important;
+    overflow: hidden !important;
+    min-height: 140px !important;
+    padding: 20px 18px !important;
+    gap: 14px !important;
+    border: 0 !important;
+    border-radius: 22px !important;
+    background: #3a1226 !important;
+    color: #ffffff !important;
+    box-shadow: 0 18px 36px -22px rgba(58, 18, 38, 0.65) !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top::before {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    z-index: -2 !important;
+    clip-path: none !important;
+    background: var(--club-flag, url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp")) center / cover no-repeat !important;
+    filter: blur(10px) saturate(1.1) !important;
+    opacity: 0.55 !important;
+    transform: scale(1.15) !important;
+    pointer-events: none !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    z-index: -1 !important;
+    clip-path: none !important;
+    background: linear-gradient(180deg, rgba(20, 12, 24, 0.35) 0%, rgba(60, 14, 30, 0.82) 55%, #5e1424 100%) !important;
+    background-blend-mode: normal !important;
+    pointer-events: none !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.club-dashboard-identity, .miu-ref-hero-copy, .top-actions) {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.committee-label, .admin-eyebrow) {
+    color: rgba(255, 224, 232, 0.9) !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
+    color: #ffffff !important;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.club-dashboard-subtitle, .head-hero-subtitle, .miu-ref-hero-sub, p) {
+    color: rgba(255, 238, 242, 0.88) !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button),
+  html body #headDashboardView .committee-top #openContentStudioBtn {
+    min-height: 40px !important;
+    padding: 8px 18px !important;
+    border: 1px solid rgba(255, 255, 255, 0.42) !important;
+    border-radius: 999px !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1)) !important;
+    color: #ffffff !important;
+    font-size: 0.86rem !important;
+    font-weight: 750 !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  html body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button):hover,
+  html body #headDashboardView .committee-top #openContentStudioBtn:hover {
+    background: rgba(255, 255, 255, 0.26) !important;
+  }
+}
+
+/* --- Approval team dashboards (PR, Dean, English, Security): clean 2-col card actions & unified Request Details modal --- */
+.staff-dashboard :is(.status-overview-item, .request-card) .req-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 12px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--miu-line, var(--border-color));
+}
+.staff-dashboard :is(.status-overview-item, .request-card) .req-actions > button {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 40px !important;
+  margin: 0 !important;
+  justify-content: center;
+  border-radius: 999px !important;
+  font-size: 0.84rem !important;
+  font-weight: 750 !important;
+}
+.staff-dashboard :is(.status-overview-item, .request-card) .req-actions > button:last-child:nth-child(odd) {
+  grid-column: 1 / -1 !important;
+}
+
+dialog#requestDialog {
+  width: min(680px, calc(100vw - 24px)) !important;
+  max-height: calc(100dvh - 28px) !important;
+  padding: 0 !important;
+  border: 1px solid var(--miu-line, var(--border-color)) !important;
+  border-radius: 22px !important;
+  background: var(--bg-panel) !important;
+  box-shadow: 0 28px 60px -24px rgba(15, 23, 42, 0.55) !important;
+  overflow: hidden !important;
+}
+dialog#requestDialog .request-dialog-inner {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: calc(100dvh - 28px);
+  padding: 0 !important;
+  margin: 0 !important;
+  background: var(--bg-panel) !important;
+}
+dialog#requestDialog .request-dialog-close-rail {
+  position: absolute !important;
+  top: 14px !important;
+  right: 14px !important;
+  z-index: 5 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+dialog#requestDialog .request-dialog-close {
+  width: 36px !important;
+  height: 36px !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  backdrop-filter: blur(6px);
+}
+dialog#requestDialog .request-dialog-close:hover {
+  background: rgba(255, 255, 255, 0.26) !important;
+}
+dialog#requestDialog .request-details-hero {
+  margin: 0 !important;
+  padding: 20px 58px 20px 20px !important;
+  background: radial-gradient(120% 140% at 100% 0, rgba(255, 255, 255, 0.14), transparent 55%), linear-gradient(110deg, #341824 0%, #722237 100%) !important;
+  color: #ffffff !important;
+  gap: 14px !important;
+}
+dialog#requestDialog .request-detail-image-wrap {
+  width: 60px !important;
+  height: 60px !important;
+  border-radius: 14px !important;
+  border: 2px solid rgba(255, 255, 255, 0.85) !important;
+  background: #ffffff !important;
+  overflow: hidden !important;
+}
+dialog#requestDialog .request-detail-image {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+dialog#requestDialog .request-details-hero .committee-label {
+  color: rgba(255, 232, 236, 0.85) !important;
+  font-size: 0.7rem !important;
+  letter-spacing: 0.09em !important;
+}
+dialog#requestDialog .request-details-hero #detailTitle {
+  color: #ffffff !important;
+  font-size: clamp(1.08rem, 2.8vw, 1.32rem) !important;
+  font-weight: 850 !important;
+  line-height: 1.25 !important;
+  margin: 2px 0 0 !important;
+}
+dialog#requestDialog #requestDetails.detail-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  padding: 16px 18px !important;
+  margin: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+dialog#requestDialog #requestDetails .detail-item {
+  margin: 0 !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--miu-line, var(--border-color)) !important;
+  border-radius: 12px !important;
+  background: var(--miu-blush, var(--bg-soft)) !important;
+  min-width: 0;
+}
+dialog#requestDialog #requestDetails .detail-item h3 {
+  margin: 0 0 3px !important;
+  font-size: 0.68rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--primary-700, #8e1b2c) !important;
+}
+dialog#requestDialog #requestDetails .detail-item p {
+  margin: 0 !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  color: var(--text-main) !important;
+  line-height: 1.4 !important;
+  overflow-wrap: anywhere;
+}
+dialog#requestDialog #requestDetails .detail-item.detail-wide {
+  grid-column: 1 / -1 !important;
+}
+dialog#requestDialog .dialog-actions {
+  margin: 0 !important;
+  padding: 12px 18px 16px !important;
+  border-top: 1px solid var(--miu-line, var(--border-color));
+  background: var(--bg-panel);
+}
+dialog#requestDialog .dialog-actions:empty {
+  display: none !important;
+}
+:root[data-theme="dark"] dialog#requestDialog #requestDetails .detail-item {
+  background: var(--bg-soft) !important;
+}
+:root[data-theme="dark"] dialog#requestDialog #requestDetails .detail-item h3 {
+  color: #f48a97 !important;
+}
+
+/* --- Global fix: inline Sort by / filter pill dropdowns (.miu-select-trigger sits seamlessly inside its pill wrapper) --- */
+:is(.miu-events-sort, .status-overview-sort, .member-sort, .attendance-record-filter, .calendar-month-filter) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 38px;
+}
+:is(.miu-events-sort, .status-overview-sort, .member-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+:is(.miu-events-sort, .status-overview-sort, .member-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui .miu-select-trigger {
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 2px 4px !important;
+  gap: 6px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-weight: 750 !important;
+  color: var(--text-main) !important;
+}
+:is(.miu-events-sort, .status-overview-sort, .member-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui.is-open .miu-select-trigger,
+:is(.miu-events-sort, .status-overview-sort, .member-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui .miu-select-trigger:focus-visible {
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--primary-700, #8e1b2c) !important;
+}
+.miu-all-card-foot:has(.collab-attribution),
+.miu-all-card-host:has(.collab-attribution) {
+  align-items: flex-start !important;
+}
+.miu-all-card-foot .collab-attribution {
+  margin: 6px 0 0 !important;
 }

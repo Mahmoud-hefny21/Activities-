@@ -144,7 +144,7 @@ function useAttendanceEvents({ student, onChange }) {
     <select data-ra-event="" disabled={selectDisabled} value={selected} {...props}
       onChange={event => { select(event.target.value); void onChange.current.change(); }}>
       {!groups ? <option value="">{status.signIn ? 'Sign in to view events' : loadError ? 'Could not load events' : placeholder}</option>
-        : !groups.length ? <option value="">No assigned events</option>
+        : !groups.length ? <option value="">{student ? 'No registered events' : 'No assigned events'}</option>
           : groups.map(group => <optgroup key={group.name} label={group.name}>{group.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</optgroup>)}
     </select>
   );
@@ -241,29 +241,52 @@ export function StudentQr() {
 
   return (
     <>
-      <header className="ra-scanner-heading ra-student-heading">
-        <div>
-          <a className="ra-back-pill" href="/?myForms=1">← My dashboard</a>
-          <span className="ra-hero-eyebrow">STUDENT ATTENDANCE</span>
-          <h1>My Attendance</h1>
-          <p>Show your QR pass at check-in. Refreshes every 15 seconds.</p>
+      <header className="miu-ref-hero student-dashboard-hero miu-campus-dashboard-hero ra-student-hero">
+        <div className="miu-ref-hero-copy">
+          <span className="admin-eyebrow">STUDENT ATTENDANCE</span>
+          <h1 className="miu-ref-hero-title">My Attendance</h1>
+          <p className="miu-ref-hero-sub">Show your QR pass at check-in. Refreshes every 15s.</p>
         </div>
       </header>{' '}
-      <nav className="miu-listing-nav" aria-label="Attendance pages">
-        <a className="miu-intro-link" href="/pages/attendance-qr.html" aria-current="page">QR Check-in</a>{' '}
-        <a className="miu-intro-link" href="/?myForms=1&section=my-attendance">Attendance History</a>
-      </nav>{' '}
-      <section className="ra-scanner-event" hidden={events.needsSignIn}>
-        <label>
-          Registered event
-          {events.eventSelect({ ref: selectRef }, 'Loading registered events…')}
-        </label>
-      </section>{' '}
-      {events.statusLine}{' '}
-      <p data-ra-clock="" className="ra-clock-pill" hidden={events.needsSignIn || !clock}>{clock}</p>{' '}
-      <div data-ra-qr="" className="reverse-qr" role="img" aria-label="Personal attendance QR" ref={qrRef} hidden={events.needsSignIn}></div>
-      <button type="button" className="secondary-btn" data-ra-refresh="" hidden={events.needsSignIn} disabled={events.refreshing}
-        onClick={() => void refresh()}>Refresh status</button>
+      <div className="ra-student-surface">
+        <div className="student-section-heading ra-student-section-heading">
+          <div>
+            <span className="admin-eyebrow">YOUR EVENTS</span>
+            <h2>My Attendance QR</h2>
+            <p>Registered events, QR check-in, and attendance history.</p>
+          </div>
+        </div>
+        <nav className="miu-listing-nav ra-student-tabs" aria-label="Attendance pages">
+          <a className="miu-intro-link" href="/pages/attendance-qr.html" aria-current="page">QR Check-in</a>{' '}
+          <a className="miu-intro-link" href="/?myForms=1&section=my-attendance">Attendance History</a>
+        </nav>{' '}
+        <section className="ra-scanner-event" hidden={events.needsSignIn}>
+          <label>
+            Registered event
+            {events.eventSelect({ ref: selectRef }, 'Loading registered events…')}
+          </label>
+        </section>{' '}
+        <section className={'ra-student-pass-card' + (!events.hasEvents && !events.needsSignIn ? ' is-empty' : '')}>
+          {!events.hasEvents && !events.needsSignIn && (
+            <div className="ra-student-empty-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+                <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"></path>
+              </svg>
+            </div>
+          )}
+          {events.statusLine}{' '}
+          <p data-ra-clock="" className="ra-clock-pill" hidden={events.needsSignIn || !clock}>{clock}</p>{' '}
+          <div data-ra-qr="" className="reverse-qr" role="img" aria-label="Personal attendance QR" ref={qrRef} hidden={events.needsSignIn || !events.hasEvents}></div>
+          <div className="ra-student-actions" hidden={events.needsSignIn}>
+            <button type="button" className="secondary-btn" data-ra-refresh="" disabled={events.refreshing}
+              onClick={() => void refresh()}>Refresh status</button>
+            {!events.hasEvents && <a className="primary-btn" href="/pages/events.html">Explore events</a>}
+          </div>
+        </section>
+      </div>
     </>
   );
 }
@@ -593,7 +616,7 @@ export function Scanner() {
         <div>
           <span className="ra-hero-eyebrow">EVENT ATTENDANCE</span>
           <h1>Attendance Scanner</h1>
-          <p>Scan student QR passes to check attendees in, and again when they leave to check them out.</p>
+          <p>Scan student QR passes for check-in and check-out.</p>
         </div>
         <button type="button" className="secondary-btn" data-ra-refresh="" disabled={events.refreshing}
           onClick={() => void events.loadEvents()}>Refresh events</button>

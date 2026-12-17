@@ -3,6 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FeedMedia, Pagination, StudentFeedbackForm, usePagedContent, useLiveRefresh, useSavedVersion } from '../../components/public-content.jsx';
 import { FeedComments, FeedShare, Notice, goToLogin, request, sharePost, signedIn, useFeedSummaries } from '../../components/feed-engagement.jsx';
 import { FeedStories } from '../../components/feed-stories.jsx';
+import { CollabAttribution } from '../../components/collaboration.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
@@ -178,6 +179,7 @@ function FeedCard({ entry, index, expanded, summary, onLike, onComments, onShare
         {feedKey && <details className="feed-post-menu" ref={menuRef}><summary aria-label="Post options">{icons.menu()}</summary>
           <button type="button" data-feed-action="copy" onClick={async () => { menuRef.current.open = false; setStatus(await sharePost(postOf(entry), true)); }}>Copy post link</button></details>}
       </header>
+      <CollabAttribution collaborators={item.collaborators} className="feed-collab" />
       {/* Card order: photos, actions row, then the title, a 2-line description and "Read more". */}
       <div className="feed-social-body"><Carousel entry={entry} title={title || 'Club post'} onPhoto={onPhoto} /></div>
       {feedKey ? <>

@@ -2,6 +2,7 @@
 // direct messages, blocked requests and the admin workflow editor.
 // Used by /pages/workflow.html (client/views/pages/workflow.jsx) and, through window.MiuWorkflow
 // (client/entries/workflow.jsx), by the admin dashboard and the custom-role dashboard.
+import { CollaboratorStatuses } from './collaboration.jsx';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { toWebp } from '../lib/webp.js';
 
@@ -70,7 +71,7 @@ export function BlockedRequests({ onReady }) {
   return (
     <section className="workflow-panel">
       <div className="workflow-section-heading"><h2>Blocked approval requests</h2><button type="button" className="secondary-btn" data-workflow-action="refresh-blocked" disabled={busy} onClick={() => void load(page, true)}>Refresh</button></div>
-      <p className="workflow-note">Requests stay at their current stage when reviewers are unavailable. Open a request to review on behalf of its role using the same review form, or manage staff assignments.</p>
+      <p className="workflow-note">Review on behalf of missing roles or update staff.</p>
       <div className="workflow-actions"><a className="secondary-btn" href="/admin/staff">Manage staff</a><a className="secondary-btn" href="/admin/custom-roles">Manage roles</a></div>
       <Feedback value={feedback} />
       <div data-blocked-results="">
@@ -129,7 +130,7 @@ function MessageComposer({ onSent }) {
   return (
     <section className="workflow-panel workflow-message-composer">
       <div className="workflow-section-heading"><h2>Send a message</h2><span className="workflow-badge">Direct message</span></div>
-      <p className="workflow-note">Email any address, or notify a registered staff member inside the site.</p>
+      <p className="workflow-note">Email any address or notify registered staff.</p>
       <form data-workflow-message="" onSubmit={submit}>
         <div className="workflow-grid">
           <label>Recipient email<input name="email" type="email" required maxLength="254" list="workflow-message-recipients" placeholder="name@example.com" autoComplete="off" />
@@ -139,7 +140,7 @@ function MessageComposer({ onSent }) {
         <p className="workflow-note" data-message-channel-hint="">{channel === 'email' ? 'Emails can be sent to any valid address.' : 'In-app notifications require a registered staff account with notification access.'}</p>
         <label>Subject<input name="title" required maxLength="160" placeholder="Message subject" /></label>
         <label>Message<textarea name="message" required maxLength="5000" rows="5" placeholder="Write your message" /></label>
-        <div className="workflow-actions"><button className="primary-btn" type="submit" disabled={busy}>Send message</button><span className="workflow-note">One recipient per message.</span></div>
+        <div className="workflow-actions"><button className="primary-btn" type="submit" disabled={busy}>Send message</button></div>
         <Feedback value={feedback} />
       </form>
     </section>
@@ -160,24 +161,33 @@ export function Notifications({ admin = false, reloadRef, onReady, wrap = true }
     catch (error) { setFailures(current => ({ ...current, [action + id]: error.message })); setBusy(''); }
   }
   const actionButton = (label, action, id) => <button type="button" className="secondary-btn" data-workflow-action={`${action}-${id}`} disabled={busy === action + id} onClick={() => act(action, id)}>{failures[action + id] || label}</button>;
+  const unreadCount = Array.isArray(items) ? items.filter(item => !item.readAt).length : 0;
+  const totalCount = Array.isArray(items) ? items.length : 0;
   const content = (
-    <>
-      <h2>Notifications and delivery</h2>
-      {items && (items.length ? items.map(item => (
-        <article key={item._id} className="workflow-row">
-          <div>
-            <strong>{item.title}</strong>
-            <p className="workflow-message-body">{item.message}</p>
-            <small>{`${admin ? item.recipientEmail + ' · ' : ''}${item.delivery?.channel === 'notification' ? 'In-app notification' : 'Email: ' + item.emailStatus}${item.delivery?.channel === 'both' ? ' · In-app notification available' : ''} · ${new Date(item.createdAt).toLocaleString()}`}</small>
-          </div>
-          <div className="workflow-actions">
-            {item.kind !== 'message' && <a className="secondary-btn" href={item.link}>Open request</a>}
-            {!item.readAt && !admin && actionButton('Mark read', 'read', item._id)}
-            {item.delivery?.channel !== 'notification' && ['failed', 'unconfigured'].includes(item.emailStatus) && actionButton('Retry email', 'retry', item._id)}
-          </div>
-        </article>
-      )) : <p>No notifications yet.</p>)}
-    </>
+    <details className="workflow-notifications-collapse">
+      <summary>
+        <span className="workflow-collapse-title">
+          <h2>Notifications and delivery</h2>
+          {items && <span className="workflow-collapse-count">{unreadCount ? `${unreadCount} unread` : `${totalCount}`}</span>}
+        </span>
+      </summary>
+      <div className="workflow-notifications-body">
+        {items && (items.length ? items.map(item => (
+          <article key={item._id} className="workflow-row">
+            <div>
+              <strong>{item.title}</strong>
+              <p className="workflow-message-body">{item.message}</p>
+              <small>{`${admin ? item.recipientEmail + ' · ' : ''}${item.delivery?.channel === 'notification' ? 'In-app notification' : 'Email: ' + item.emailStatus}${item.delivery?.channel === 'both' ? ' · In-app notification available' : ''} · ${new Date(item.createdAt).toLocaleString()}`}</small>
+            </div>
+            <div className="workflow-actions">
+              {item.kind !== 'message' && <a className="primary-btn" href={item.link}>Open request</a>}
+              {!item.readAt && !admin && actionButton('Mark read', 'read', item._id)}
+              {item.delivery?.channel !== 'notification' && ['failed', 'unconfigured'].includes(item.emailStatus) && actionButton('Retry email', 'retry', item._id)}
+            </div>
+          </article>
+        )) : <p className="workflow-empty">No notifications yet.</p>)}
+      </div>
+    </details>
   );
   return wrap ? <section className="workflow-panel" data-workflow-notifications="">{content}</section> : content;
 }
@@ -300,7 +310,7 @@ function StageEditor({ stage, index, config, data, type, saved, open, onToggle, 
           <label>Approvals needed<select name="approvalRule" value={stage.approvalRule} onChange={event => onChange({ approvalRule: event.target.value })}><Options items={[{ id: 'any', name: 'One reviewer' }, { id: 'all_roles', name: 'One reviewer from each role' }]} /></select></label>
         </div>
         <details className="workflow-settings" data-reviewer-settings=""><summary>Reviewers <span data-reviewer-summary="">{reviewers || 'Choose reviewers'}</span></summary><p className="workflow-note">Choose existing roles below. <a href="/admin/custom-roles">{'Create roles & assign staff'}</a>.</p><Checks items={roles} selected={stage.roles} name="roles" onChange={setRoles} /></details>
-        <details className="workflow-settings" data-correction-settings=""><summary>Fields allowed for corrections <span data-correction-count="">{stage.editableFields.length + ' selected'}</span></summary><p className="workflow-note">Reviewers can request changes to these fields. All other fields stay locked.</p><Checks items={fields} selected={stage.editableFields} name="editableFields" onChange={editableFields => onChange({ editableFields })} /></details>
+        <details className="workflow-settings" data-correction-settings=""><summary>Fields allowed for corrections <span data-correction-count="">{stage.editableFields.length + ' selected'}</span></summary><p className="workflow-note">Only selected fields can be sent back for edits.</p><Checks items={fields} selected={stage.editableFields} name="editableFields" onChange={editableFields => onChange({ editableFields })} /></details>
         <details className="workflow-settings" data-advanced-settings=""><summary>Advanced settings</summary>
           <div className="workflow-advanced-options">
             <label className="workflow-toggle"><input name="commentOnApprove" type="checkbox" checked={Boolean(stage.commentOnApprove)} onChange={event => onChange({ commentOnApprove: event.target.checked })} /> Require an approval comment</label>
@@ -397,7 +407,7 @@ export function AdminWorkflows({ onReady }) {
               <label>First stage<select name="start" value={config.start} onChange={event => updateConfig({ start: event.target.value })}><Options items={config.stages} /></select></label>
             </div>
             <label className="workflow-toggle"><input name="workflowEnabled" type="checkbox" checked={Boolean(config.enabled)} onChange={event => updateConfig({ enabled: event.target.checked })} /> Accept new requests</label>
-            <div className="workflow-section-heading"><h3>Review stages</h3><span className="workflow-note">Open a stage to edit it.</span></div>
+            <div className="workflow-section-heading"><h3>Review stages</h3></div>
             <div data-workflow-stages="">
               {config.stages.map((stage, index) => (
                 <StageEditor key={stage.id} stage={stage} index={index} count={config.stages.length} config={config} data={data} type={row.type}
@@ -693,6 +703,7 @@ function RequestView({ data, kind, id, reload }) {
         <p className="workflow-detail-meta">{data.clubName + ' · '}<StateBadge state={flow.state} />{' · ' + (stage ? 'Now with: ' + stage.name : 'Completed')}</p>
         <StageTracker flow={flow} />
         {data.publishAt && <p className="workflow-note workflow-publish-time">{`${data.status === 'scheduled' ? 'Approved & Scheduled · goes live' : data.status === 'published' ? 'Requested publication time' : 'Requested publication'}: ${new Date(data.publishAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`}</p>}
+        <CollaboratorStatuses collaborators={data.collaborators} />
         <p className="workflow-note">{`Workflow version ${flow.definitionVersion} · Request revision ${flow.revision}`}</p>
         <p className={'workflow-lock' + (lock[0] ? ' ' + lock[0] : '')} role="status">{lock[1]}</p>
         {flow.blocked && <p className="workflow-instruction" role="status">{blockedReason(flow.blocked)}</p>}

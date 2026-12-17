@@ -309,11 +309,11 @@ export function App({ standalone = true, onReady }) {
         {standalone && <a className="secondary-btn" href="/admin">Back to dashboard</a>}
       </header>{' '}
       {!data && feedbackLine}{' '}
-      <p className="staff-access-note">Administrator access uses the Software Development team dashboard role. Assign or change it below.</p>{' '}
+      <p className="staff-access-note">Admin access uses the Software Development role.</p>{' '}
       <form id="staffForm" className="supervisor-admin-form" hidden={!data} noValidate ref={formRef} onSubmit={save}>
         <div className="supervisor-form-heading">
           <h2>Assign dashboard roles</h2>
-          <p>One MIU Google account can have several dashboards. Saving changes signs out its current sessions.</p>
+          <p>Saving role changes signs out active sessions.</p>
         </div>{' '}
         <div className="supervisor-account-fields">
           <label htmlFor="staffEmail">
@@ -333,20 +333,19 @@ export function App({ standalone = true, onReady }) {
         <button id="staffAddRoleBtn" className="secondary-btn" type="button" hidden={!data || rows.length >= Object.keys(data.roles).length}
           onClick={() => { focusLastRow.current = true; setRows(current => [...current, newRow()]); }}>Add another dashboard</button>{' '}
         <div className="supervisor-form-footer">
-          <div id="staffSaveMessages"><p>Each dashboard checks its role and club scope on the server.</p>{data && feedbackLine}</div>
+          <div id="staffSaveMessages">{data && feedbackLine}</div>
           <button className="primary-btn" type="submit" disabled={saving}>Save dashboard roles</button>
         </div>
       </form>{' '}
       <section className="supervisor-management-section">
         <div className="supervisor-section-heading">
           <h2>Assigned staff</h2>
-          <p>Find an account and edit its role or club assignments.</p>
         </div>{' '}
         <div className="staff-directory-filters">
           <label htmlFor="staffSearch">
             Search staff
             <input id="staffSearch" type="search" placeholder="Email, role, or club" value={search} onChange={event => changeSearch(event.target.value)} />
-            <small>Searching a full MIU email shows the account across all roles.</small>
+            <small>Full MIU email searches across all roles.</small>
           </label>{' '}
           <label htmlFor="staffRoleFilter">
             Dashboard role

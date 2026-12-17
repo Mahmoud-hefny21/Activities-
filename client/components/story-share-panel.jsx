@@ -95,16 +95,23 @@ export function StorySharePanel({ mode = 'club', as: Tag = 'div', className = 'p
         </section>
       )}
       <section className="story-share-section">
-        <h3>{mode === 'miu' ? 'Share an MIU Hub post' : 'Share published content'}</h3>
-        <ul className="story-share-list" data-collapse-after="5">
-          {data.shareable.length ? data.shareable.map((item, index) => (
-            <li key={index} className="story-share-item">
-              {item.image ? <img src={image(item.image, 160)} alt="" loading="lazy" /> : <i className="story-share-thumb" aria-hidden="true"></i>}
-              <span><strong>{item.title}</strong><small>{item.kind}{item.date ? ' · ' + item.date : ''}</small></span>
-              {data.canPost && <button type="button" className="secondary-btn" data-story-share-item={index} onClick={() => share(item, index)}>Share to story</button>}
-            </li>
-          )) : <li className="story-share-empty">Nothing published yet.</li>}
-        </ul>
+        <details className="story-share-collapse">
+          <summary>
+            <span className="story-share-collapse-title">
+              <h3>{mode === 'miu' ? 'Share an MIU Hub post' : 'Share published content'}</h3>
+              <span className="story-share-count">{data.shareable.length}</span>
+            </span>
+          </summary>
+          <ul className="story-share-list" data-collapse-after="5">
+            {data.shareable.length ? data.shareable.map((item, index) => (
+              <li key={index} className="story-share-item">
+                {item.image ? <img src={image(item.image, 160)} alt="" loading="lazy" /> : <i className="story-share-thumb" aria-hidden="true"></i>}
+                <span><strong>{item.title}</strong><small>{item.kind}{item.date ? ' · ' + item.date : ''}</small></span>
+                {data.canPost && <button type="button" className="secondary-btn" data-story-share-item={index} onClick={() => share(item, index)}>Share to story</button>}
+              </li>
+            )) : <li className="story-share-empty">Nothing published yet.</li>}
+          </ul>
+        </details>
       </section>
       <p data-story-status="" role="status">{status}</p>
     </Tag>

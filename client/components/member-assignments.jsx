@@ -43,13 +43,13 @@ function UsherCard({ task, reload }) {
     if (inputs.some(input => !input.value.trim())) throw new Error('Enter your full name, MIU ID and major first.');
     setMessage({ text: 'Recording your attendance from this account and device…', error: false, role: 'status' });
     const result = await apiJson('/api/miu-attendance-task/check-in', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(details) });
-    if (result.savedToDatabase !== true) throw new Error('Your attendance was not confirmed in the database.');
+    if (result.savedToDatabase !== true) throw new Error('Could not confirm your attendance. Please try again.');
   });
   const checkOut = () => run(async () => {
     setMessage({ text: 'Recording your check-out from this account and device…', error: false, role: 'status' });
     const details = Object.fromEntries(['name', 'universityId', 'major'].map(key => [key, task.profile?.[key] || '']));
     const result = await apiJson('/api/miu-attendance-task/check-in', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...details, action: 'checkout' }) });
-    if (result.savedToDatabase !== true) throw new Error('Your check-out was not confirmed in the database.');
+    if (result.savedToDatabase !== true) throw new Error('Could not confirm your check-out. Please try again.');
   });
   return (
     <article className="member-assignment-card">
@@ -93,7 +93,7 @@ function AssignmentCard({ assignment, qrApi, reload }) {
   async function accept() {
     try {
       const result = await apiJson(`/api/member/attendance-assignments/${encodeURIComponent(assignment.id)}/accept`, { method: 'POST' });
-      if (result.savedToDatabase !== true) throw new Error('Your response was not confirmed in the database.');
+      if (result.savedToDatabase !== true) throw new Error('Could not confirm your response. Please try again.');
       await reload(true);
     } catch (error) { window.alert(error.message); }
   }
@@ -262,7 +262,7 @@ export function MemberAssignments() {
   const list = document.getElementById('memberAssignmentsList');
   if (!view || !list) return null;
   let content;
-  if (view.loading) content = <p className="member-assignment-empty">Loading your attendance requests from the database…</p>;
+  if (view.loading) content = <p className="member-assignment-empty">Loading your attendance requests…</p>;
   else if (view.error !== undefined) content = <p className="member-assignment-empty is-error">{view.error}</p>;
   else {
     content = (

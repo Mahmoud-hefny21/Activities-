@@ -127,7 +127,7 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
       if (Number(verified.sessionVersion || 0) !== Number(saved.sessionVersion || 0)) throw new Error('SUPERVISOR_SAVE_UNCONFIRMED');
       refreshAccount(verified);
       res.json({ email: verified.email, assignedClubIds: verified.assignedClubIds,
-        savedToDatabase: true, passwordUpdated: Boolean(req.body.password), message: req.body.password ? 'Account saved and verified in the database. Use the new password to sign in.' : account ? 'Assignments saved and verified in the database. The existing password was kept; MIU accounts can also use Google.' : 'Account saved and verified in the database. Use MIU Google sign-in; no portal password was set.' });
+        savedToDatabase: true, passwordUpdated: Boolean(req.body.password), message: req.body.password ? 'Account saved. Use the new password to sign in.' : account ? 'Assignments saved. The existing password was kept; MIU accounts can also use Google.' : 'Account saved. Use MIU Google sign-in.' });
     } catch (error) {
       res.status(error.code === 11000 ? 409 : 503).json({ message: writeAcknowledged
         ? 'The database acknowledged the assignment write, but the final saved state could not be verified. Reload before retrying.'

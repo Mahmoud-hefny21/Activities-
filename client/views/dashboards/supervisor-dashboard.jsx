@@ -3,6 +3,7 @@ import { Slot } from '../../lib/slot.js';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FeedMedia } from '../../components/public-content.jsx';
+import { CollaboratorStatuses } from '../../components/collaboration.jsx';
 import { SpeakerInvitations } from '../../components/speaker-invitations.jsx';
 import { RegistrationCards } from '../../components/registration-sheet-list.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles } from '../../components/page-head.jsx';
@@ -310,6 +311,8 @@ function ClubRequest({ item, ctl }) {
     <article className="supervisor-record req-card supervisor-request-card">
       <img src={item.clubImage || LOGO} alt={`${item.clubName || 'Club'} logo`} loading="lazy" />
       <div className="req-summary supervisor-request-heading"><strong>{item.title || 'Untitled request'}</strong><div className="req-meta">{[item.clubName, type, item.date].filter(Boolean).map(str).join(' · ')}</div><span className="badge-status">{plain(item.status)}</span></div>
+      {item.publishAt && <p className="req-meta content-publish-time">{'Requested publication: ' + new Date(item.publishAt).toLocaleString()}</p>}
+      <CollaboratorStatuses collaborators={item.collaborators} />
       {item.clubNotice && <details className="supervisor-request-notice"><summary title="Open the full review update">Review update</summary><p>{window.MiuUI.facultyAdvisorText(item.clubNotice)}</p></details>}
       <DecisionForm type="content" id={item.id} status={item.status} workflow={workflowOf(item)} ctl={ctl} />
     </article>

@@ -1,5 +1,6 @@
 import { CLUB_CONTENT_SECTIONS, clubBoothLiveStatus, compareClubNewest, compareClubUpcoming, formatClubCardDate } from '../lib/club-content.js';
 import { FeedMedia } from './public-content.jsx';
+import { CollabAttribution } from './collaboration.jsx';
 
 const arrow = '\u203a';
 const right = '\u2192';
@@ -30,10 +31,12 @@ function EventRow({ club, item, ordinal, original }) {
     <div className="club-card-content club-ref-event-info">
       <div className="club-name" title={title}>{title}</div>
       {place ? <div className="club-ref-event-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z" /><circle cx="12" cy="11" r="2.2" /></svg><span>{place}</span></div> : null}
+      {item.owner ? <p className="collab-by">{'By '}<a href={'/?club=' + item.owner.clubId} onClick={event => event.stopPropagation()}>{text(item.owner.name)}</a></p> : null}
+      <CollabAttribution collaborators={item.collaborators} />
       {time || !item.date ? <div className="club-ref-event-meta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg><span>{time || 'Time TBA'}</span></div> : null}
     </div>
     <button className="event-info-btn club-ref-row-arrow" type="button" data-info={'events-' + ordinal} data-content-section="events"
-      data-content-index={original} data-event-index={original} aria-label={'View details for ' + title}><span aria-hidden="true">{arrow}</span></button>
+      data-content-index={original} data-event-index={original} data-owner-club={item.owner?.clubId} data-owner-index={item.owner?.index} aria-label={'View details for ' + title}><span aria-hidden="true">{arrow}</span></button>
   </article>;
 }
 
@@ -64,23 +67,26 @@ function FeedCard({ club, item, section, ordinal, original }) {
   const copy = item.text || item.description;
   return <article className={'club-card feed-card club-content-card club-ref-feed-card' + (hasPhoto ? ' has-photo' : '')}>
     <div className="portal-club-publisher">
-      <img src={text((window.miuImage || String)(club.image, 96))} alt="" loading="lazy" />
-      <div><strong>{text(club.name)}</strong>{when ? <span>{when}</span> : null}</div>
+      <img src={text((window.miuImage || String)(item.owner?.image || club.image, 96))} alt="" loading="lazy" />
+      <div><strong>{text(item.owner?.name || club.name)}</strong>{when ? <span>{when}</span> : null}</div>
     </div>
+    <CollabAttribution collaborators={item.collaborators} />
     <div className="club-card-content">
       <div className="club-name" title={title}>{title}</div>
       {copy ? <p className="portal-club-post-copy">{text(copy)}</p> : null}
       {hasPhoto ? <div className="club-image-wrap"><FeedMedia source={image} title={title} className="club-image" /></div> : null}
       <div className="club-actions club-ref-feed-footer">
         <button className="event-info-btn" type="button" data-info={section.key + '-' + ordinal} data-content-section={section.key}
-          data-content-index={original}>View post <span aria-hidden="true">{right}</span></button>
+          data-content-index={original} data-owner-club={item.owner?.clubId}>View post <span aria-hidden="true">{right}</span></button>
       </div>
     </div>
   </article>;
 }
 
 export function ClubContentSections({ club }) {
-  const sections = CLUB_CONTENT_SECTIONS.filter(section => Array.isArray(club[section.key]) && club[section.key].length);
+  // Items other clubs published together with this one are listed after its own: same item, same links, same counts.
+  const listed = key => [...(Array.isArray(club[key]) ? club[key] : []), ...(Array.isArray(club.collaborations?.[key]) ? club.collaborations[key] : [])];
+  const sections = CLUB_CONTENT_SECTIONS.filter(section => listed(section.key).length);
   if (!sections.length) return <section className="detail-section detail-content-section is-empty" data-club-content-type="event" aria-label="Club events">
     <div className="detail-section-heading"><h3>Events</h3></div>
     <p className="detail-content-empty">No events or posts published yet.</p>
@@ -88,7 +94,7 @@ export function ClubContentSections({ club }) {
 
   return sections.map(section => {
     const heading = section.type === 'feed' ? 'Feed' : section.label + 's';
-    const records = club[section.key];
+    const records = listed(section.key);
     const sorted = [...records].sort(section.order === 'upcoming' ? compareClubUpcoming : compareClubNewest);
     const Card = section.type === 'event' ? EventRow : (section.type === 'feed' ? FeedCard : MiniCard);
     return <section key={section.key} className="detail-section detail-content-section" data-club-content-type={section.type} aria-label={'Club ' + heading}>

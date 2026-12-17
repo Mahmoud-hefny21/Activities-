@@ -141,7 +141,7 @@ export function AttendanceManager() {
     s.delegation = { loading: true }; rerender();
     try {
       const options = await apiJson('/api/club/attendance-assignment-options');
-      s.delegation = { members: options.members, events: options.events, draw: (s.delegation?.draw || 0) + 1 };
+      s.delegation = { members: options.members, events: options.events, collaboratorMembers: options.collaboratorMembers || [], assignments: options.assignments || [], draw: (s.delegation?.draw || 0) + 1 };
       s.delegationLoaded = true;
       s.delegationDate = cairoTodayKey();
     } catch (error) {
@@ -264,20 +264,25 @@ export function AttendanceManager() {
       finally { button.disabled = select.disabled; }
     };
     const onToggle = () => { if (delegationPanel.open && delegationStale()) loadDelegation(); };
+    // Members of a collaborating club are offered only for the events that club accepted.
+    const onDelegationEvent = event => { s.delegationEvent = event.target.value; rerender(); };
     const onDelegate = async event => {
       event.preventDefault();
-      const memberEmail = el('attendanceDelegationMember').value, activity = el('attendanceDelegationEvent').selectedOptions[0];
+      const memberOption = el('attendanceDelegationMember').selectedOptions[0], activity = el('attendanceDelegationEvent').selectedOptions[0];
+      const memberEmail = memberOption?.value;
       if (!memberEmail || !activity?.dataset.clubId) return;
       const button = el('sendAttendanceDelegationBtn'), message = el('attendanceDelegationFeedback');
       button.disabled = true;
-      say(message, 'Saving request to the database…');
+      say(message, 'Saving request…');
       try {
         const result = await apiJson('/api/club/attendance-assignments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-          memberEmail, clubId: Number(activity.dataset.clubId), itemType: activity.dataset.itemType, eventRequestId: Number(activity.dataset.eventRequestId)
+          memberEmail, clubId: Number(activity.dataset.clubId), itemType: activity.dataset.itemType, eventRequestId: Number(activity.dataset.eventRequestId),
+          ...(memberOption.dataset.memberClub ? { memberClubId: Number(memberOption.dataset.memberClub) } : {})
         }) });
         if (result.savedToDatabase !== true) throw new Error('The database did not confirm this request.');
         message.textContent = `Request sent to ${result.assignment.memberName} for ${result.assignment.eventTitle}.`;
         delegationForm.reset();
+        s.delegationEvent = '';
         s.delegationLoaded = false;
         await loadDelegation();
       } catch (error) { say(message, error.message, true); }
@@ -324,7 +329,7 @@ export function AttendanceManager() {
     const listeners = [
       [openButton, 'click', onOpen], [closeButton, 'click', onClose], [dialog(), 'close', onDialogClose], [document, 'visibilitychange', onVisible],
       [refreshButton, 'click', refreshDashboard], [filter, 'change', onFilter], [selfForm, 'submit', onSelfCheckin], [delegationPanel, 'toggle', onToggle],
-      [delegationForm, 'submit', onDelegate], [qrForm, 'submit', onCreateQr], [eventSelect, 'change', onEventChoice]
+      [delegationForm, 'submit', onDelegate], [qrForm, 'submit', onCreateQr], [eventSelect, 'change', onEventChoice], [el('attendanceDelegationEvent'), 'change', onDelegationEvent]
     ].filter(([target]) => target);
     let live = true;
     whenReady(() => { if (live) listeners.forEach(([target, type, listener]) => target.addEventListener(type, listener)); });
@@ -382,11 +387,28 @@ export function AttendanceManager() {
       : <p className="committee-head-empty">{s.filter === 'all' ? 'No one has checked in yet.' : 'No attendance has been recorded for this activity yet.'}</p>, host('attendanceRecordsList'), 'records'));
   }
   if (s.delegation) {
-    const { loading, error, members = [], events = [], draw } = s.delegation;
+    const { loading, error, members = [], events = [], collaboratorMembers = [], assignments = [], draw } = s.delegation;
+    const chosen = events.find(activity => optionValue(activity) === s.delegationEvent);
+    const guests = collaboratorMembers.filter(member => chosen?.collaboratorClubIds?.includes(member.clubId));
     portals.push(createPortal(loading ? <option value="">Loading members…</option> : error ? <option value="">Could not load members</option> : [
-      <option key={`${draw}:`} value="">{members.length ? 'Choose a member' : 'No eligible members'}</option>,
-      ...members.map(member => <option key={`${draw}:${member.email}`} value={member.email}>{member.name}</option>)
+      <option key={`${draw}:`} value="">{members.length || guests.length ? 'Choose a member' : 'No eligible members'}</option>,
+      ...members.map(member => <option key={`${draw}:${member.email}`} value={member.email}>{member.name}</option>),
+      ...guests.map(member => <option key={`${draw}:${member.clubId}:${member.email}`} value={member.email} data-member-club={String(member.clubId)}>{`${member.name} · ${member.clubName} (collaborating club)`}</option>)
     ], host('attendanceDelegationMember'), 'members'));
+    const list = host('attendanceDelegationList');
+    if (list && !loading && !error) portals.push(createPortal(assignments.length ? (
+      <ul className="attendance-delegation-assignments">
+        {assignments.map(task => (
+          <li key={task.id}>
+            <span>{`${task.memberName}${task.memberClubName ? ' · ' + task.memberClubName : ''} — ${task.eventTitle} (${task.status === 'accepted' ? 'accepted' : 'waiting for answer'})`}</span>
+            <button type="button" className="secondary-btn" onClick={async click => {
+              const button = click.currentTarget; button.disabled = true;
+              try { await apiJson('/api/club/attendance-assignments/' + encodeURIComponent(task.id), { method: 'DELETE' }); say(el('attendanceDelegationFeedback'), `Access removed for ${task.memberName}.`); s.delegationLoaded = false; await loadDelegation(); }
+              catch (failure) { say(el('attendanceDelegationFeedback'), failure.message, true); button.disabled = false; }
+            }}>Revoke</button>
+          </li>
+        ))}
+      </ul>) : <p className="committee-head-empty">No one is assigned today.</p>, list, 'assignments'));
     portals.push(createPortal(loading ? <option value="">Loading today’s activities…</option> : error ? <option value="">Could not load activities</option> : [
       <option key={`${draw}:`} value="">{events.length ? 'Choose today’s event or booth' : 'No events or booths today'}</option>,
       ...events.map(activity => (

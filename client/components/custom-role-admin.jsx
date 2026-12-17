@@ -140,7 +140,7 @@ function RoleForm({ role, data, onSaved, feedback: initialFeedback }) {
       <div className="workflow-section-heading">
         <h3>Assigned staff</h3><button type="button" className="secondary-btn" data-add-member="" onClick={addMember}>Add staff email</button>
       </div>
-      <p className="workflow-note">An existing account keeps its other roles and password. New staff use MIU Google.</p>
+      <p className="workflow-note">New staff sign in with MIU Google.</p>
       <div data-role-members="">
         {members.map(member => <MemberFields key={member.key} member={member} clubs={data.clubs} scope={scope}
           remove={() => setMembers(list => list.filter(row => row.key !== member.key))} />)}
@@ -166,7 +166,7 @@ export function CustomRoleAdmin({ initialData }) {
   return <>
     <section className="workflow-panel">
       <div className="workflow-section-heading">
-        <div><h2>Roles &amp; dashboards</h2><p className="workflow-note">Create a role, choose its tools, then assign staff emails. Staff sign in with MIU Google.</p></div>
+        <div><h2>Roles &amp; dashboards</h2></div>
         <button className="secondary-btn" type="button" data-new-role="" onClick={() => show(newRole())}>New role</button>
       </div>
       <div className="custom-role-list">

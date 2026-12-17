@@ -1601,7 +1601,7 @@ var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	else module.exports = require_react_jsx_runtime_development();
 })))();
 var VERSIONS = {
-	"/assets/css/base.css": "20261207hidden1",
+	"/assets/css/base.css": "20261218collab7",
 	"/assets/css/content-pagination.css": "20261202undo1",
 	"/assets/css/dark.css": "20261216webp1",
 	"/assets/css/event-modal.css": "20261207clean1",
@@ -1617,9 +1617,9 @@ var VERSIONS = {
 	"/assets/css/pages/attendance.css": "20261207ui1",
 	"/assets/css/pages/booths.css": "20261207clean1",
 	"/assets/css/pages/club-content.css": "20261217schedule1",
-	"/assets/css/pages/club-dashboard-ref.css": "20261216kpi2",
-	"/assets/css/pages/content-form.css": "20261217schedule2",
-	"/assets/css/pages/dashboard-hero.css": "20261207hero3",
+	"/assets/css/pages/club-dashboard-ref.css": "20261217blur6",
+	"/assets/css/pages/content-form.css": "20261217schedule3",
+	"/assets/css/pages/dashboard-hero.css": "20261217hero2",
 	"/assets/css/pages/dean-dashboard.css": "20261202cards1",
 	"/assets/css/pages/english-dashboard.css": "20261202cards1",
 	"/assets/css/pages/error-page.css": "20261119ui1",
@@ -1629,7 +1629,7 @@ var VERSIONS = {
 	"/assets/css/pages/help.css": "20261202undo1",
 	"/assets/css/pages/home-sections.css": "20261207clean1",
 	"/assets/css/pages/home.css": "20261207clean1",
-	"/assets/css/pages/miu-events-dashboard.css": "20261217schedule1",
+	"/assets/css/pages/miu-events-dashboard.css": "20261217schedule2",
 	"/assets/css/pages/miu-hub.css": "20261207clean1",
 	"/assets/css/pages/password-recovery.css": "20261202undo1",
 	"/assets/css/pages/portal-details.css": "20261207clean1",
@@ -1637,18 +1637,18 @@ var VERSIONS = {
 	"/assets/css/pages/pr-dashboard.css": "20261202cards1",
 	"/assets/css/pages/privacy-policy.css": "20261202undo1",
 	"/assets/css/pages/public-listings.css": "20261207clean1",
-	"/assets/css/pages/reverse-attendance.css": "20261216review2",
+	"/assets/css/pages/reverse-attendance.css": "20261217hero6",
 	"/assets/css/pages/saved.css": "20261202undo1",
 	"/assets/css/pages/speaker-requests.css": "20261207ui1",
 	"/assets/css/pages/sso-dashboard.css": "20261202undo1",
 	"/assets/css/pages/supervisor-dashboard.css": "20261207clean1",
 	"/assets/css/pages/supervisor-management.css": "20261207ref1",
-	"/assets/css/pages/workflow.css": "20261216wf2",
-	"/assets/css/redesign.css": "20261216check1",
+	"/assets/css/pages/workflow.css": "20261217wf3",
+	"/assets/css/redesign.css": "20261217logo1",
 	"/assets/css/responsive.css": "20261207vp1",
 	"/assets/css/sidebar-clean.css": "20261202undo1",
 	"/assets/css/site-polish.css": "20261207ui1",
-	"/assets/css/story-share-card.css": "20261202sharemenu",
+	"/assets/css/story-share-card.css": "20261217collapse1",
 	"/assets/js/admin-dashboard-editors.js": "20261207clubform1",
 	"/assets/js/admin-dashboard-features.js": "20261207noage1",
 	"/assets/js/attendance-qr-style.js": "20261120qr2",
@@ -1666,7 +1666,7 @@ var VERSIONS = {
 	"/assets/js/pwa-register.js": "20261207ui3",
 	"/assets/js/saved-content.js": "20261207confirm1",
 	"/assets/js/search-text.js": "20261202search1",
-	"/assets/js/shared.js": "20261217schedule1",
+	"/assets/js/shared.js": "20261217schedule2",
 	"/assets/js/site-loading.js": "20261216top1",
 	"/assets/js/story-layout-editor.js": "20261202sharemenu",
 	"/assets/js/story-share-card.js": "20261202sharemenu",
@@ -2985,6 +2985,692 @@ function Body$44() {
 		})
 	}) });
 }
+// node_modules/react-dom/cjs/react-dom.production.js
+/**
+* @license React
+* react-dom.production.js
+*
+* Copyright (c) Meta Platforms, Inc. and affiliates.
+*
+* This source code is licensed under the MIT license found in the
+* LICENSE file in the root directory of this source tree.
+*/
+var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
+	var React = require_react();
+	function formatProdErrorMessage(code) {
+		var url = "https://react.dev/errors/" + code;
+		if (1 < arguments.length) {
+			url += "?args[]=" + encodeURIComponent(arguments[1]);
+			for (var i = 2; i < arguments.length; i++) url += "&args[]=" + encodeURIComponent(arguments[i]);
+		}
+		return "Minified React error #" + code + "; visit " + url + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
+	}
+	function noop() {}
+	var Internals = {
+		d: {
+			f: noop,
+			r: function() {
+				throw Error(formatProdErrorMessage(522));
+			},
+			D: noop,
+			C: noop,
+			L: noop,
+			m: noop,
+			X: noop,
+			S: noop,
+			M: noop
+		},
+		p: 0,
+		findDOMNode: null
+	};
+	var REACT_PORTAL_TYPE = Symbol.for("react.portal");
+	var REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable");
+	var REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key");
+	function createPortal$1(children, containerInfo, implementation) {
+		var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
+		return {
+			$$typeof: REACT_PORTAL_TYPE,
+			key: null == key ? null : key === REACT_OPTIMISTIC_KEY ? REACT_OPTIMISTIC_KEY : "" + key,
+			children,
+			containerInfo,
+			implementation
+		};
+	}
+	var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+	function getCrossOriginStringAs(as, input) {
+		if ("font" === as) return "";
+		if ("string" === typeof input) return "use-credentials" === input ? input : "";
+	}
+	exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
+	exports.browser = function(reason) {
+		return {
+			$$typeof: REACT_RECOVERABLE_TYPE,
+			_reason: reason
+		};
+	};
+	exports.createPortal = function(children, container) {
+		var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
+		if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error(formatProdErrorMessage(299));
+		return createPortal$1(children, container, null, key);
+	};
+	exports.flushSync = function(fn) {
+		var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
+		try {
+			if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
+		} finally {
+			ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f();
+		}
+	};
+	exports.preconnect = function(href, options) {
+		"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
+	};
+	exports.prefetchDNS = function(href) {
+		"string" === typeof href && Internals.d.D(href);
+	};
+	exports.preinit = function(href, options) {
+		if ("string" === typeof href && options && "string" === typeof options.as) {
+			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
+			"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
+				crossOrigin,
+				integrity,
+				fetchPriority
+			}) : "script" === as && Internals.d.X(href, {
+				crossOrigin,
+				integrity,
+				fetchPriority,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0
+			});
+		}
+	};
+	exports.preinitModule = function(href, options) {
+		if ("string" === typeof href) if ("object" === typeof options && null !== options) {
+			if (null == options.as || "script" === options.as) {
+				var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
+				Internals.d.M(href, {
+					crossOrigin,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+				});
+			}
+		} else options ?? Internals.d.M(href);
+	};
+	exports.preload = function(href, options) {
+		if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
+			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin);
+			Internals.d.L(href, as, {
+				crossOrigin,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				type: "string" === typeof options.type ? options.type : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
+				referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
+				imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
+				imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
+				media: "string" === typeof options.media ? options.media : void 0
+			});
+		}
+	};
+	exports.preloadModule = function(href, options) {
+		if ("string" === typeof href) if (options) {
+			var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
+			Internals.d.m(href, {
+				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
+				crossOrigin,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+			});
+		} else Internals.d.m(href);
+	};
+	exports.requestFormReset = function(form) {
+		Internals.d.r(form);
+	};
+	exports.unstable_batchedUpdates = function(fn, a) {
+		return fn(a);
+	};
+	exports.useFormState = function(action, initialState, permalink) {
+		return ReactSharedInternals.H.useFormState(action, initialState, permalink);
+	};
+	exports.useFormStatus = function() {
+		return ReactSharedInternals.H.useHostTransitionStatus();
+	};
+	exports.version = "19.3.1";
+}));
+// node_modules/react-dom/cjs/react-dom.development.js
+/**
+* @license React
+* react-dom.development.js
+*
+* Copyright (c) Meta Platforms, Inc. and affiliates.
+*
+* This source code is licensed under the MIT license found in the
+* LICENSE file in the root directory of this source tree.
+*/
+var require_react_dom_development = /* @__PURE__ */ __commonJSMin(((exports) => {
+	"production" !== process.env.NODE_ENV && (function() {
+		function noop() {}
+		function testStringCoercion(value) {
+			return "" + value;
+		}
+		function createPortal$1(children, containerInfo, implementation) {
+			var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
+			if (null == key) key = null;
+			else if (key === REACT_OPTIMISTIC_KEY) key = REACT_OPTIMISTIC_KEY;
+			else {
+				try {
+					testStringCoercion(key);
+					var JSCompiler_inline_result = !1;
+				} catch (e) {
+					JSCompiler_inline_result = !0;
+				}
+				JSCompiler_inline_result && (console.error("The provided key is an unsupported type %s. This value must be coerced to a string before using it here.", "function" === typeof Symbol && Symbol.toStringTag && key[Symbol.toStringTag] || key.constructor.name || "Object"), testStringCoercion(key));
+				key = "" + key;
+			}
+			return {
+				$$typeof: REACT_PORTAL_TYPE,
+				key,
+				children,
+				containerInfo,
+				implementation
+			};
+		}
+		function getCrossOriginStringAs(as, input) {
+			if ("font" === as) return "";
+			if ("string" === typeof input) return "use-credentials" === input ? input : "";
+		}
+		function getValueDescriptorExpectingObjectForWarning(thing) {
+			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "something with type \"" + typeof thing + "\"";
+		}
+		function getValueDescriptorExpectingEnumForWarning(thing) {
+			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "string" === typeof thing ? JSON.stringify(thing) : "number" === typeof thing ? "`" + thing + "`" : "something with type \"" + typeof thing + "\"";
+		}
+		function resolveDispatcher() {
+			var dispatcher = ReactSharedInternals.H;
+			null === dispatcher && console.error("Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\n1. You might have mismatching versions of React and the renderer (such as React DOM)\n2. You might be breaking the Rules of Hooks\n3. You might have more than one copy of React in the same app\nSee https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.");
+			return dispatcher;
+		}
+		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
+		var React = require_react(), Internals = {
+			d: {
+				f: noop,
+				r: function() {
+					throw Error("Invalid form element. requestFormReset must be passed a form that was rendered by React.");
+				},
+				D: noop,
+				C: noop,
+				L: noop,
+				m: noop,
+				X: noop,
+				S: noop,
+				M: noop
+			},
+			p: 0,
+			findDOMNode: null
+		}, REACT_PORTAL_TYPE = Symbol.for("react.portal"), REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable"), REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key"), ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
+		"function" === typeof Map && null != Map.prototype && "function" === typeof Map.prototype.forEach && "function" === typeof Set && null != Set.prototype && "function" === typeof Set.prototype.clear && "function" === typeof Set.prototype.forEach || console.error("React depends on Map and Set built-in types. Make sure that you load a polyfill in older browsers. https://reactjs.org/link/react-polyfills");
+		exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
+		exports.browser = function(reason) {
+			return {
+				$$typeof: REACT_RECOVERABLE_TYPE,
+				_reason: reason
+			};
+		};
+		exports.createPortal = function(children, container) {
+			var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
+			if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error("Target container is not a DOM element.");
+			return createPortal$1(children, container, null, key);
+		};
+		exports.flushSync = function(fn) {
+			var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
+			try {
+				if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
+			} finally {
+				ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f() && console.error("flushSync was called from inside a lifecycle method. React cannot flush when React is already rendering. Consider moving this call to a scheduler task or micro task.");
+			}
+		};
+		exports.preconnect = function(href, options) {
+			"string" === typeof href && href ? null != options && "object" !== typeof options ? console.error("ReactDOM.preconnect(): Expected the `options` argument (second) to be an object but encountered %s instead. The only supported option at this time is `crossOrigin` which accepts a string.", getValueDescriptorExpectingEnumForWarning(options)) : null != options && "string" !== typeof options.crossOrigin && console.error("ReactDOM.preconnect(): Expected the `crossOrigin` option (second argument) to be a string but encountered %s instead. Try removing this option or passing a string value instead.", getValueDescriptorExpectingObjectForWarning(options.crossOrigin)) : console.error("ReactDOM.preconnect(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
+		};
+		exports.prefetchDNS = function(href) {
+			if ("string" !== typeof href || !href) console.error("ReactDOM.prefetchDNS(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			else if (1 < arguments.length) {
+				var options = arguments[1];
+				"object" === typeof options && options.hasOwnProperty("crossOrigin") ? console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. It looks like the you are attempting to set a crossOrigin property for this DNS lookup hint. Browsers do not perform DNS queries using CORS and setting this attribute on the resource hint has no effect. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options)) : console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options));
+			}
+			"string" === typeof href && Internals.d.D(href);
+		};
+		exports.preinit = function(href, options) {
+			"string" === typeof href && href ? null == options || "object" !== typeof options ? console.error("ReactDOM.preinit(): Expected the `options` argument (second) to be an object with an `as` property describing the type of resource to be preinitialized but encountered %s instead.", getValueDescriptorExpectingEnumForWarning(options)) : "style" !== options.as && "script" !== options.as && console.error("ReactDOM.preinit(): Expected the `as` property in the `options` argument (second) to contain a valid value describing the type of resource to be preinitialized but encountered %s instead. Valid values for `as` are \"style\" and \"script\".", getValueDescriptorExpectingEnumForWarning(options.as)) : console.error("ReactDOM.preinit(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
+			if ("string" === typeof href && options && "string" === typeof options.as) {
+				var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
+				"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
+					crossOrigin,
+					integrity,
+					fetchPriority
+				}) : "script" === as && Internals.d.X(href, {
+					crossOrigin,
+					integrity,
+					fetchPriority,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0
+				});
+			}
+		};
+		exports.preinitModule = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "script" !== options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingEnumForWarning(options.as) + ".");
+			if (encountered) console.error("ReactDOM.preinitModule(): Expected up to two arguments, a non-empty `href` string and, optionally, an `options` object with a valid `as` property.%s", encountered);
+			else switch (encountered = options && "string" === typeof options.as ? options.as : "script", encountered) {
+				case "script": break;
+				default: encountered = getValueDescriptorExpectingEnumForWarning(encountered), console.error("ReactDOM.preinitModule(): Currently the only supported \"as\" type for this function is \"script\" but received \"%s\" instead. This warning was generated for `href` \"%s\". In the future other module types will be supported, aligning with the import-attributes proposal. Learn more here: (https://github.com/tc39/proposal-import-attributes)", encountered, href);
+			}
+			if ("string" === typeof href) if ("object" === typeof options && null !== options) {
+				if (null == options.as || "script" === options.as) encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.M(href, {
+					crossOrigin: encountered,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+				});
+			} else options ?? Internals.d.M(href);
+		};
+		exports.preload = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			null == options || "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : "string" === typeof options.as && options.as || (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
+			encountered && console.error("ReactDOM.preload(): Expected two arguments, a non-empty `href` string and an `options` object with an `as` property valid for a `<link rel=\"preload\" as=\"...\" />` tag.%s", encountered);
+			if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
+				encountered = options.as;
+				var crossOrigin = getCrossOriginStringAs(encountered, options.crossOrigin);
+				Internals.d.L(href, encountered, {
+					crossOrigin,
+					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+					type: "string" === typeof options.type ? options.type : void 0,
+					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
+					referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
+					imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
+					imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
+					media: "string" === typeof options.media ? options.media : void 0
+				});
+			}
+		};
+		exports.preloadModule = function(href, options) {
+			var encountered = "";
+			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
+			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "string" !== typeof options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
+			encountered && console.error("ReactDOM.preloadModule(): Expected two arguments, a non-empty `href` string and, optionally, an `options` object with an `as` property valid for a `<link rel=\"modulepreload\" as=\"...\" />` tag.%s", encountered);
+			"string" === typeof href && (options ? (encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.m(href, {
+				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
+				crossOrigin: encountered,
+				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
+				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
+				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
+			})) : Internals.d.m(href));
+		};
+		exports.requestFormReset = function(form) {
+			Internals.d.r(form);
+		};
+		exports.unstable_batchedUpdates = function(fn, a) {
+			return fn(a);
+		};
+		exports.useFormState = function(action, initialState, permalink) {
+			return resolveDispatcher().useFormState(action, initialState, permalink);
+		};
+		exports.useFormStatus = function() {
+			return resolveDispatcher().useHostTransitionStatus();
+		};
+		exports.version = "19.3.1";
+		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
+	})();
+}));
+// client/lib/publish-time.js
+var import_react_dom = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
+	function checkDCE() {
+		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") return;
+		if (process.env.NODE_ENV !== "production") throw new Error("^_^");
+		try {
+			__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(checkDCE);
+		} catch (err) {
+			console.error(err);
+		}
+	}
+	if (process.env.NODE_ENV === "production") {
+		checkDCE();
+		module.exports = require_react_dom_production();
+	} else module.exports = require_react_dom_development();
+})))();
+var localInputValue = (date) => (/* @__PURE__ */ new Date(date.getTime() - date.getTimezoneOffset() * 6e4)).toISOString().slice(0, 16);
+var publishTime = (value) => new Date(value).toLocaleString(void 0, {
+	dateStyle: "medium",
+	timeStyle: "short"
+});
+// client/components/collaboration.jsx
+var logo$1 = (src, size = 64) => src ? String((window.miuImage || String)(src, size)) : "";
+var ANSWER = {
+	pending: "Invitation pending",
+	accepted: "Accepted",
+	declined: "Declined"
+};
+function ClubMark({ club }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+		className: "collab-mark",
+		children: [club.image ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+			src: logo$1(club.image),
+			alt: "",
+			loading: "lazy",
+			decoding: "async"
+		}) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: club.name })]
+	});
+}
+function CollaboratorPicker({ value, onChange }) {
+	const [query, setQuery] = (0, import_react.useState)("");
+	const [clubs, setClubs] = (0, import_react.useState)([]);
+	const [error, setError] = (0, import_react.useState)("");
+	const [open, setOpen] = (0, import_react.useState)(false);
+	const box = (0, import_react.useRef)(null);
+	const search = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		let live = true;
+		const timer = setTimeout(async () => {
+			try {
+				const response = await fetch("/api/club/collaboration/clubs?q=" + encodeURIComponent(query), { cache: "no-store" });
+				const data = await response.json();
+				if (!response.ok) throw new Error(data.message || "Could not load clubs.");
+				if (live) {
+					setClubs(data);
+					setError("");
+				}
+			} catch (failure) {
+				if (live) setError(failure.message);
+			}
+		}, 180);
+		return () => {
+			live = false;
+			clearTimeout(timer);
+		};
+	}, [query]);
+	(0, import_react.useEffect)(() => {
+		const close = (event) => {
+			if (box.current && !box.current.contains(event.target)) setOpen(false);
+		};
+		document.addEventListener("mousedown", close);
+		return () => document.removeEventListener("mousedown", close);
+	}, []);
+	const chosen = new Set(value.map((club) => club.id));
+	const choices = clubs.filter((club) => !chosen.has(club.id));
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
+		className: "collab-picker",
+		ref: box,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("legend", { children: ["Add Collaborators ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "collab-optional",
+				children: "(optional)"
+			})] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "collab-help",
+				children: "Invite other clubs to share this. Your club stays the Primary Organizer and keeps full control."
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				className: "collab-chosen",
+				"aria-label": "Selected collaborating clubs",
+				children: value.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubMark, { club }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "collab-remove",
+					"aria-label": `Remove ${club.name}`,
+					onClick: () => onChange(value.filter((item) => item.id !== club.id)),
+					children: "×"
+				})] }, club.id))
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				id: "collaboratorSearch",
+				ref: search,
+				type: "search",
+				value: query,
+				autoComplete: "off",
+				placeholder: "Search clubs by name",
+				"aria-label": "Search clubs to add as collaborators",
+				onFocus: () => setOpen(true),
+				onChange: (event) => {
+					setQuery(event.target.value);
+					setOpen(true);
+				}
+			}),
+			error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "collab-help",
+				role: "alert",
+				children: error
+			}),
+			open && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				className: "collab-results",
+				role: "listbox",
+				"aria-label": "Clubs you can add",
+				children: choices.length ? choices.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					role: "option",
+					"aria-selected": "false",
+					onClick: () => {
+						onChange([...value, club]);
+						setQuery("");
+						search.current?.focus();
+					},
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubMark, { club })
+				}) }, club.id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+					className: "collab-empty",
+					children: query ? "No matching club." : "No more clubs to add."
+				})
+			})
+		]
+	});
+}
+function CollaboratorStatuses({ collaborators }) {
+	if (!Array.isArray(collaborators) || !collaborators.length) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "collab-statuses",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Invited clubs" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { children: collaborators.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.clubName }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "collab-answer is-" + item.status,
+				children: ANSWER[item.status] || item.status
+			})] }, item.clubId)) }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Only clubs that accept are shown to the public." })
+		]
+	});
+}
+function CollaborationsDialog() {
+	const [open, setOpen] = (0, import_react.useState)(false);
+	const [list, setList] = (0, import_react.useState)(null);
+	const [loading, setLoading] = (0, import_react.useState)(false);
+	const [message, setMessage] = (0, import_react.useState)({
+		text: "",
+		error: false
+	});
+	const [busy, setBusy] = (0, import_react.useState)(0);
+	async function load() {
+		setLoading(true);
+		try {
+			const response = await fetch("/api/club/collaboration/invitations", {
+				credentials: "same-origin",
+				cache: "no-store"
+			});
+			const data = await response.json().catch(() => []);
+			if (!response.ok) {
+				const friendly = response.status === 404 || response.status >= 500 ? "Could not load collaboration invitations right now. Please refresh and try again." : data.message || "Could not load collaboration invitations.";
+				throw new Error(friendly);
+			}
+			setList(Array.isArray(data) ? data : []);
+		} catch (failure) {
+			setMessage({
+				text: failure.message,
+				error: true
+			});
+			setList([]);
+		} finally {
+			setLoading(false);
+		}
+	}
+	async function answer(item, choice) {
+		setBusy(item.requestId);
+		setMessage({
+			text: "",
+			error: false
+		});
+		try {
+			const response = await fetch("/api/club/collaboration/invitations/" + item.requestId, {
+				method: "POST",
+				credentials: "same-origin",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ response: choice })
+			});
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.message || "Could not save your answer.");
+			setMessage({
+				text: choice === "accept" ? `You are now a collaborator on "${item.title}".` : `You declined "${item.title}".`,
+				error: false
+			});
+			await load();
+		} catch (failure) {
+			setMessage({
+				text: failure.message,
+				error: true
+			});
+		} finally {
+			setBusy(0);
+		}
+	}
+	(0, import_react.useEffect)(() => {
+		const dialog = document.getElementById("collabInvitationsDialog");
+		if (!dialog) return void 0;
+		const closeBtn = dialog.querySelector("[data-collab-dialog-close]");
+		const onDocClick = (event) => {
+			if (!event.target.closest("[data-collab-dialog-open]")) return;
+			event.preventDefault();
+			setMessage({
+				text: "",
+				error: false
+			});
+			setOpen(true);
+			if (typeof dialog.showModal === "function") {
+				if (!dialog.open) dialog.showModal();
+			} else dialog.setAttribute("open", "");
+			load();
+		};
+		const onBackdrop = (event) => {
+			if (event.target === dialog) dialog.close();
+		};
+		const onClose = () => setOpen(false);
+		const onCloseBtn = () => dialog.close();
+		document.addEventListener("click", onDocClick);
+		dialog.addEventListener("click", onBackdrop);
+		dialog.addEventListener("close", onClose);
+		closeBtn?.addEventListener("click", onCloseBtn);
+		return () => {
+			document.removeEventListener("click", onDocClick);
+			dialog.removeEventListener("click", onBackdrop);
+			dialog.removeEventListener("close", onClose);
+			closeBtn?.removeEventListener("click", onCloseBtn);
+		};
+	}, []);
+	const host = typeof document !== "undefined" ? document.getElementById("collabInvitationsDialogBody") : null;
+	if (!host || !open) return null;
+	return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [message.text && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "collab-status-banner" + (message.error ? " is-error" : ""),
+		role: "status",
+		children: message.text
+	}), loading && !list?.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "collab-dialog-empty",
+		children: "Loading invitations…"
+	}) : list?.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "collab-invites-list",
+		children: list.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+			className: "collab-invite-card",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "collab-invite-top",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+						className: "collab-invite-title",
+						children: item.title
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "collab-answer is-" + item.response,
+						children: ANSWER[item.response]
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "collab-invite-meta",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubMark, { club: item.owner }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "collab-meta-sep",
+							"aria-hidden": "true",
+							children: "·"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "type-badge type-" + item.type,
+							children: item.type === "event" ? "Event" : "Feed"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "collab-invite-date",
+							children: [item.date, item.time].filter(Boolean).join(" · ") || "No date set"
+						})
+					]
+				}),
+				item.publishAt && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "meta content-publish-time",
+					children: "Requested publication: " + publishTime(item.publishAt)
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "collab-invite-actions",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "collab-btn is-accept" + (item.response === "accepted" ? " is-selected" : ""),
+						disabled: busy === item.requestId || item.response === "accepted",
+						onClick: () => answer(item, "accept"),
+						children: item.response === "accepted" ? "Accepted" : "Accept"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "collab-btn is-decline" + (item.response === "declined" ? " is-selected" : ""),
+						disabled: busy === item.requestId || item.response === "declined",
+						onClick: () => answer(item, "decline"),
+						children: item.response === "declined" ? "Declined" : "Decline"
+					})]
+				})
+			]
+		}, item.requestId))
+	}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		className: "collab-dialog-empty",
+		children: "No collaboration invitations yet."
+	})] }), host);
+}
+function CollabAttribution({ collaborators, className = "" }) {
+	if (!Array.isArray(collaborators) || !collaborators.length) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+		className: "collab-attribution " + className,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "collab-label",
+			children: "In collaboration with"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "collab-list",
+			children: collaborators.map((club, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+				className: "collab-item",
+				children: [index > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "collab-and",
+					children: index === collaborators.length - 1 ? " and " : ", "
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+					className: "collab-club",
+					href: `/?club=${encodeURIComponent(club.id)}`,
+					onClick: (event) => event.stopPropagation(),
+					children: [club.image ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+						src: logo$1(club.image, 48),
+						alt: "",
+						loading: "lazy",
+						decoding: "async"
+					}) : null, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: club.name })]
+				})]
+			}, club.id))
+		})]
+	});
+}
 // client/lib/webp.js
 async function toWebp(file, quality = .82) {
 	if (!file || !["image/png", "image/jpeg"].includes(file.type) || typeof createImageBitmap !== "function") return file;
@@ -3174,7 +3860,7 @@ function MessageComposer({ onSent }) {
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "workflow-note",
-				children: "Email any address, or notify a registered staff member inside the site."
+				children: "Email any address or notify registered staff."
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 				"data-workflow-message": "",
@@ -3238,17 +3924,14 @@ function MessageComposer({ onSent }) {
 						rows: "5",
 						placeholder: "Write your message"
 					})] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "workflow-actions",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							className: "primary-btn",
 							type: "submit",
 							disabled: busy,
 							children: "Send message"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "workflow-note",
-							children: "One recipient per message."
-						})]
+						})
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Feedback, { value: feedback })
 				]
@@ -3290,28 +3973,45 @@ function Notifications({ admin = false, reloadRef, onReady, wrap = true }) {
 		onClick: () => act(action, id),
 		children: failures[action + id] || label
 	});
-	const content = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Notifications and delivery" }), items && (items.length ? items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-		className: "workflow-row",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "workflow-message-body",
-				children: item.message
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${admin ? item.recipientEmail + " · " : ""}${item.delivery?.channel === "notification" ? "In-app notification" : "Email: " + item.emailStatus}${item.delivery?.channel === "both" ? " · In-app notification available" : ""} · ${new Date(item.createdAt).toLocaleString()}` })
-		] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "workflow-actions",
-			children: [
-				item.kind !== "message" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-					className: "secondary-btn",
-					href: item.link,
-					children: "Open request"
-				}),
-				!item.readAt && !admin && actionButton("Mark read", "read", item._id),
-				item.delivery?.channel !== "notification" && ["failed", "unconfigured"].includes(item.emailStatus) && actionButton("Retry email", "retry", item._id)
-			]
+	const unreadCount = Array.isArray(items) ? items.filter((item) => !item.readAt).length : 0;
+	const totalCount = Array.isArray(items) ? items.length : 0;
+	const content = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
+		className: "workflow-notifications-collapse",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+			className: "workflow-collapse-title",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Notifications and delivery" }), items && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "workflow-collapse-count",
+				children: unreadCount ? `${unreadCount} unread` : `${totalCount}`
+			})]
+		}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "workflow-notifications-body",
+			children: items && (items.length ? items.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+				className: "workflow-row",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "workflow-message-body",
+						children: item.message
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${admin ? item.recipientEmail + " · " : ""}${item.delivery?.channel === "notification" ? "In-app notification" : "Email: " + item.emailStatus}${item.delivery?.channel === "both" ? " · In-app notification available" : ""} · ${new Date(item.createdAt).toLocaleString()}` })
+				] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "workflow-actions",
+					children: [
+						item.kind !== "message" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+							className: "primary-btn",
+							href: item.link,
+							children: "Open request"
+						}),
+						!item.readAt && !admin && actionButton("Mark read", "read", item._id),
+						item.delivery?.channel !== "notification" && ["failed", "unconfigured"].includes(item.emailStatus) && actionButton("Retry email", "retry", item._id)
+					]
+				})]
+			}, item._id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "workflow-empty",
+				children: "No notifications yet."
+			}))
 		})]
-	}, item._id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "No notifications yet." }))] });
+	});
 	return wrap ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
 		className: "workflow-panel",
 		"data-workflow-notifications": "",
@@ -4175,6 +4875,7 @@ function RequestView({ data, kind, id, reload }) {
 						timeStyle: "short"
 					})}`
 				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollaboratorStatuses, { collaborators: data.collaborators }),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					className: "workflow-note",
 					children: `Workflow version ${flow.definitionVersion} · Request revision ${flow.revision}`
@@ -4545,362 +5246,7 @@ function App$38() {
 		})
 	] });
 }
-// node_modules/react-dom/cjs/react-dom.production.js
-/**
-* @license React
-* react-dom.production.js
-*
-* Copyright (c) Meta Platforms, Inc. and affiliates.
-*
-* This source code is licensed under the MIT license found in the
-* LICENSE file in the root directory of this source tree.
-*/
-var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
-	var React = require_react();
-	function formatProdErrorMessage(code) {
-		var url = "https://react.dev/errors/" + code;
-		if (1 < arguments.length) {
-			url += "?args[]=" + encodeURIComponent(arguments[1]);
-			for (var i = 2; i < arguments.length; i++) url += "&args[]=" + encodeURIComponent(arguments[i]);
-		}
-		return "Minified React error #" + code + "; visit " + url + " for the full message or use the non-minified dev environment for full errors and additional helpful warnings.";
-	}
-	function noop() {}
-	var Internals = {
-		d: {
-			f: noop,
-			r: function() {
-				throw Error(formatProdErrorMessage(522));
-			},
-			D: noop,
-			C: noop,
-			L: noop,
-			m: noop,
-			X: noop,
-			S: noop,
-			M: noop
-		},
-		p: 0,
-		findDOMNode: null
-	};
-	var REACT_PORTAL_TYPE = Symbol.for("react.portal");
-	var REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable");
-	var REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key");
-	function createPortal$1(children, containerInfo, implementation) {
-		var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
-		return {
-			$$typeof: REACT_PORTAL_TYPE,
-			key: null == key ? null : key === REACT_OPTIMISTIC_KEY ? REACT_OPTIMISTIC_KEY : "" + key,
-			children,
-			containerInfo,
-			implementation
-		};
-	}
-	var ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-	function getCrossOriginStringAs(as, input) {
-		if ("font" === as) return "";
-		if ("string" === typeof input) return "use-credentials" === input ? input : "";
-	}
-	exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
-	exports.browser = function(reason) {
-		return {
-			$$typeof: REACT_RECOVERABLE_TYPE,
-			_reason: reason
-		};
-	};
-	exports.createPortal = function(children, container) {
-		var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
-		if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error(formatProdErrorMessage(299));
-		return createPortal$1(children, container, null, key);
-	};
-	exports.flushSync = function(fn) {
-		var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
-		try {
-			if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
-		} finally {
-			ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f();
-		}
-	};
-	exports.preconnect = function(href, options) {
-		"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
-	};
-	exports.prefetchDNS = function(href) {
-		"string" === typeof href && Internals.d.D(href);
-	};
-	exports.preinit = function(href, options) {
-		if ("string" === typeof href && options && "string" === typeof options.as) {
-			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
-			"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
-				crossOrigin,
-				integrity,
-				fetchPriority
-			}) : "script" === as && Internals.d.X(href, {
-				crossOrigin,
-				integrity,
-				fetchPriority,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0
-			});
-		}
-	};
-	exports.preinitModule = function(href, options) {
-		if ("string" === typeof href) if ("object" === typeof options && null !== options) {
-			if (null == options.as || "script" === options.as) {
-				var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
-				Internals.d.M(href, {
-					crossOrigin,
-					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-				});
-			}
-		} else options ?? Internals.d.M(href);
-	};
-	exports.preload = function(href, options) {
-		if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
-			var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin);
-			Internals.d.L(href, as, {
-				crossOrigin,
-				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-				type: "string" === typeof options.type ? options.type : void 0,
-				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
-				referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
-				imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
-				imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
-				media: "string" === typeof options.media ? options.media : void 0
-			});
-		}
-	};
-	exports.preloadModule = function(href, options) {
-		if ("string" === typeof href) if (options) {
-			var crossOrigin = getCrossOriginStringAs(options.as, options.crossOrigin);
-			Internals.d.m(href, {
-				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
-				crossOrigin,
-				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-			});
-		} else Internals.d.m(href);
-	};
-	exports.requestFormReset = function(form) {
-		Internals.d.r(form);
-	};
-	exports.unstable_batchedUpdates = function(fn, a) {
-		return fn(a);
-	};
-	exports.useFormState = function(action, initialState, permalink) {
-		return ReactSharedInternals.H.useFormState(action, initialState, permalink);
-	};
-	exports.useFormStatus = function() {
-		return ReactSharedInternals.H.useHostTransitionStatus();
-	};
-	exports.version = "19.3.1";
-}));
-// node_modules/react-dom/cjs/react-dom.development.js
-/**
-* @license React
-* react-dom.development.js
-*
-* Copyright (c) Meta Platforms, Inc. and affiliates.
-*
-* This source code is licensed under the MIT license found in the
-* LICENSE file in the root directory of this source tree.
-*/
-var require_react_dom_development = /* @__PURE__ */ __commonJSMin(((exports) => {
-	"production" !== process.env.NODE_ENV && (function() {
-		function noop() {}
-		function testStringCoercion(value) {
-			return "" + value;
-		}
-		function createPortal$1(children, containerInfo, implementation) {
-			var key = 3 < arguments.length && void 0 !== arguments[3] ? arguments[3] : null;
-			if (null == key) key = null;
-			else if (key === REACT_OPTIMISTIC_KEY) key = REACT_OPTIMISTIC_KEY;
-			else {
-				try {
-					testStringCoercion(key);
-					var JSCompiler_inline_result = !1;
-				} catch (e) {
-					JSCompiler_inline_result = !0;
-				}
-				JSCompiler_inline_result && (console.error("The provided key is an unsupported type %s. This value must be coerced to a string before using it here.", "function" === typeof Symbol && Symbol.toStringTag && key[Symbol.toStringTag] || key.constructor.name || "Object"), testStringCoercion(key));
-				key = "" + key;
-			}
-			return {
-				$$typeof: REACT_PORTAL_TYPE,
-				key,
-				children,
-				containerInfo,
-				implementation
-			};
-		}
-		function getCrossOriginStringAs(as, input) {
-			if ("font" === as) return "";
-			if ("string" === typeof input) return "use-credentials" === input ? input : "";
-		}
-		function getValueDescriptorExpectingObjectForWarning(thing) {
-			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "something with type \"" + typeof thing + "\"";
-		}
-		function getValueDescriptorExpectingEnumForWarning(thing) {
-			return null === thing ? "`null`" : void 0 === thing ? "`undefined`" : "" === thing ? "an empty string" : "string" === typeof thing ? JSON.stringify(thing) : "number" === typeof thing ? "`" + thing + "`" : "something with type \"" + typeof thing + "\"";
-		}
-		function resolveDispatcher() {
-			var dispatcher = ReactSharedInternals.H;
-			null === dispatcher && console.error("Invalid hook call. Hooks can only be called inside of the body of a function component. This could happen for one of the following reasons:\n1. You might have mismatching versions of React and the renderer (such as React DOM)\n2. You might be breaking the Rules of Hooks\n3. You might have more than one copy of React in the same app\nSee https://react.dev/link/invalid-hook-call for tips about how to debug and fix this problem.");
-			return dispatcher;
-		}
-		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStart(Error());
-		var React = require_react(), Internals = {
-			d: {
-				f: noop,
-				r: function() {
-					throw Error("Invalid form element. requestFormReset must be passed a form that was rendered by React.");
-				},
-				D: noop,
-				C: noop,
-				L: noop,
-				m: noop,
-				X: noop,
-				S: noop,
-				M: noop
-			},
-			p: 0,
-			findDOMNode: null
-		}, REACT_PORTAL_TYPE = Symbol.for("react.portal"), REACT_RECOVERABLE_TYPE = Symbol.for("react.recoverable"), REACT_OPTIMISTIC_KEY = Symbol.for("react.optimistic_key"), ReactSharedInternals = React.__CLIENT_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE;
-		"function" === typeof Map && null != Map.prototype && "function" === typeof Map.prototype.forEach && "function" === typeof Set && null != Set.prototype && "function" === typeof Set.prototype.clear && "function" === typeof Set.prototype.forEach || console.error("React depends on Map and Set built-in types. Make sure that you load a polyfill in older browsers. https://reactjs.org/link/react-polyfills");
-		exports.__DOM_INTERNALS_DO_NOT_USE_OR_WARN_USERS_THEY_CANNOT_UPGRADE = Internals;
-		exports.browser = function(reason) {
-			return {
-				$$typeof: REACT_RECOVERABLE_TYPE,
-				_reason: reason
-			};
-		};
-		exports.createPortal = function(children, container) {
-			var key = 2 < arguments.length && void 0 !== arguments[2] ? arguments[2] : null;
-			if (!container || 1 !== container.nodeType && 9 !== container.nodeType && 11 !== container.nodeType) throw Error("Target container is not a DOM element.");
-			return createPortal$1(children, container, null, key);
-		};
-		exports.flushSync = function(fn) {
-			var previousTransition = ReactSharedInternals.T, previousUpdatePriority = Internals.p;
-			try {
-				if (ReactSharedInternals.T = null, Internals.p = 2, fn) return fn();
-			} finally {
-				ReactSharedInternals.T = previousTransition, Internals.p = previousUpdatePriority, Internals.d.f() && console.error("flushSync was called from inside a lifecycle method. React cannot flush when React is already rendering. Consider moving this call to a scheduler task or micro task.");
-			}
-		};
-		exports.preconnect = function(href, options) {
-			"string" === typeof href && href ? null != options && "object" !== typeof options ? console.error("ReactDOM.preconnect(): Expected the `options` argument (second) to be an object but encountered %s instead. The only supported option at this time is `crossOrigin` which accepts a string.", getValueDescriptorExpectingEnumForWarning(options)) : null != options && "string" !== typeof options.crossOrigin && console.error("ReactDOM.preconnect(): Expected the `crossOrigin` option (second argument) to be a string but encountered %s instead. Try removing this option or passing a string value instead.", getValueDescriptorExpectingObjectForWarning(options.crossOrigin)) : console.error("ReactDOM.preconnect(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
-			"string" === typeof href && (options ? (options = options.crossOrigin, options = "string" === typeof options ? "use-credentials" === options ? options : "" : void 0) : options = null, Internals.d.C(href, options));
-		};
-		exports.prefetchDNS = function(href) {
-			if ("string" !== typeof href || !href) console.error("ReactDOM.prefetchDNS(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
-			else if (1 < arguments.length) {
-				var options = arguments[1];
-				"object" === typeof options && options.hasOwnProperty("crossOrigin") ? console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. It looks like the you are attempting to set a crossOrigin property for this DNS lookup hint. Browsers do not perform DNS queries using CORS and setting this attribute on the resource hint has no effect. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options)) : console.error("ReactDOM.prefetchDNS(): Expected only one argument, `href`, but encountered %s as a second argument instead. This argument is reserved for future options and is currently disallowed. Try calling ReactDOM.prefetchDNS() with just a single string argument, `href`.", getValueDescriptorExpectingEnumForWarning(options));
-			}
-			"string" === typeof href && Internals.d.D(href);
-		};
-		exports.preinit = function(href, options) {
-			"string" === typeof href && href ? null == options || "object" !== typeof options ? console.error("ReactDOM.preinit(): Expected the `options` argument (second) to be an object with an `as` property describing the type of resource to be preinitialized but encountered %s instead.", getValueDescriptorExpectingEnumForWarning(options)) : "style" !== options.as && "script" !== options.as && console.error("ReactDOM.preinit(): Expected the `as` property in the `options` argument (second) to contain a valid value describing the type of resource to be preinitialized but encountered %s instead. Valid values for `as` are \"style\" and \"script\".", getValueDescriptorExpectingEnumForWarning(options.as)) : console.error("ReactDOM.preinit(): Expected the `href` argument (first) to be a non-empty string but encountered %s instead.", getValueDescriptorExpectingObjectForWarning(href));
-			if ("string" === typeof href && options && "string" === typeof options.as) {
-				var as = options.as, crossOrigin = getCrossOriginStringAs(as, options.crossOrigin), integrity = "string" === typeof options.integrity ? options.integrity : void 0, fetchPriority = "string" === typeof options.fetchPriority ? options.fetchPriority : void 0;
-				"style" === as ? Internals.d.S(href, "string" === typeof options.precedence ? options.precedence : void 0, {
-					crossOrigin,
-					integrity,
-					fetchPriority
-				}) : "script" === as && Internals.d.X(href, {
-					crossOrigin,
-					integrity,
-					fetchPriority,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0
-				});
-			}
-		};
-		exports.preinitModule = function(href, options) {
-			var encountered = "";
-			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
-			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "script" !== options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingEnumForWarning(options.as) + ".");
-			if (encountered) console.error("ReactDOM.preinitModule(): Expected up to two arguments, a non-empty `href` string and, optionally, an `options` object with a valid `as` property.%s", encountered);
-			else switch (encountered = options && "string" === typeof options.as ? options.as : "script", encountered) {
-				case "script": break;
-				default: encountered = getValueDescriptorExpectingEnumForWarning(encountered), console.error("ReactDOM.preinitModule(): Currently the only supported \"as\" type for this function is \"script\" but received \"%s\" instead. This warning was generated for `href` \"%s\". In the future other module types will be supported, aligning with the import-attributes proposal. Learn more here: (https://github.com/tc39/proposal-import-attributes)", encountered, href);
-			}
-			if ("string" === typeof href) if ("object" === typeof options && null !== options) {
-				if (null == options.as || "script" === options.as) encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.M(href, {
-					crossOrigin: encountered,
-					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-				});
-			} else options ?? Internals.d.M(href);
-		};
-		exports.preload = function(href, options) {
-			var encountered = "";
-			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
-			null == options || "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : "string" === typeof options.as && options.as || (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
-			encountered && console.error("ReactDOM.preload(): Expected two arguments, a non-empty `href` string and an `options` object with an `as` property valid for a `<link rel=\"preload\" as=\"...\" />` tag.%s", encountered);
-			if ("string" === typeof href && "object" === typeof options && null !== options && "string" === typeof options.as) {
-				encountered = options.as;
-				var crossOrigin = getCrossOriginStringAs(encountered, options.crossOrigin);
-				Internals.d.L(href, encountered, {
-					crossOrigin,
-					integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-					nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-					type: "string" === typeof options.type ? options.type : void 0,
-					fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0,
-					referrerPolicy: "string" === typeof options.referrerPolicy ? options.referrerPolicy : void 0,
-					imageSrcSet: "string" === typeof options.imageSrcSet ? options.imageSrcSet : void 0,
-					imageSizes: "string" === typeof options.imageSizes ? options.imageSizes : void 0,
-					media: "string" === typeof options.media ? options.media : void 0
-				});
-			}
-		};
-		exports.preloadModule = function(href, options) {
-			var encountered = "";
-			"string" === typeof href && href || (encountered += " The `href` argument encountered was " + getValueDescriptorExpectingObjectForWarning(href) + ".");
-			void 0 !== options && "object" !== typeof options ? encountered += " The `options` argument encountered was " + getValueDescriptorExpectingObjectForWarning(options) + "." : options && "as" in options && "string" !== typeof options.as && (encountered += " The `as` option encountered was " + getValueDescriptorExpectingObjectForWarning(options.as) + ".");
-			encountered && console.error("ReactDOM.preloadModule(): Expected two arguments, a non-empty `href` string and, optionally, an `options` object with an `as` property valid for a `<link rel=\"modulepreload\" as=\"...\" />` tag.%s", encountered);
-			"string" === typeof href && (options ? (encountered = getCrossOriginStringAs(options.as, options.crossOrigin), Internals.d.m(href, {
-				as: "string" === typeof options.as && "script" !== options.as ? options.as : void 0,
-				crossOrigin: encountered,
-				integrity: "string" === typeof options.integrity ? options.integrity : void 0,
-				nonce: "string" === typeof options.nonce ? options.nonce : void 0,
-				fetchPriority: "string" === typeof options.fetchPriority ? options.fetchPriority : void 0
-			})) : Internals.d.m(href));
-		};
-		exports.requestFormReset = function(form) {
-			Internals.d.r(form);
-		};
-		exports.unstable_batchedUpdates = function(fn, a) {
-			return fn(a);
-		};
-		exports.useFormState = function(action, initialState, permalink) {
-			return resolveDispatcher().useFormState(action, initialState, permalink);
-		};
-		exports.useFormStatus = function() {
-			return resolveDispatcher().useHostTransitionStatus();
-		};
-		exports.version = "19.3.1";
-		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
-	})();
-}));
 // client/when-ready.js
-var import_react_dom = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
-	function checkDCE() {
-		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") return;
-		if (process.env.NODE_ENV !== "production") throw new Error("^_^");
-		try {
-			__REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE(checkDCE);
-		} catch (err) {
-			console.error(err);
-		}
-	}
-	if (process.env.NODE_ENV === "production") {
-		checkDCE();
-		module.exports = require_react_dom_production();
-	} else module.exports = require_react_dom_development();
-})))();
 var whenReady = (start) => {
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
 	else start();
@@ -5917,6 +6263,14 @@ function QueueCard({ item, r }) {
 						className: "req-meta",
 						children: listMeta(item)
 					}),
+					item.publishAt && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "req-meta content-publish-time",
+						children: `Requested publication: ${new Date(item.publishAt).toLocaleString(void 0, {
+							dateStyle: "medium",
+							timeStyle: "short"
+						})}`
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollaboratorStatuses, { collaborators: item.collaborators }),
 					returned?.comment && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "status-overview-meta",
 						style: {
@@ -8748,7 +9102,7 @@ function Body$42() {
 							id: "attendanceReviewTitle",
 							children: "Attendance lists"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Attendance lists not yet approved by SSO. Add or remove people when needed. Approval is PR then SSO, and SSO approval is final." })
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Approval flow: PR → SSO (final)." })
 					] }) }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						"data-attendance-review-message": "",
@@ -8779,7 +9133,7 @@ function Body$42() {
 								id: "committeeAttendanceTitle",
 								children: "Attendance by event"
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Review check-ins grouped by event or booth after the club ends attendance." })
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Grouped by event after attendance ends." })
 						] })
 					}),
 					" ",
@@ -9223,12 +9577,6 @@ function Body$41() {
 function App$36() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}) });
 }
-// client/lib/publish-time.js
-var localInputValue = (date) => (/* @__PURE__ */ new Date(date.getTime() - date.getTimezoneOffset() * 6e4)).toISOString().slice(0, 16);
-var publishTime = (value) => new Date(value).toLocaleString(void 0, {
-	dateStyle: "medium",
-	timeStyle: "short"
-});
 var image$1 = (value, width) => (window.miuImage || String)(value, width);
 var siteTime$1 = (value) => value ? window.formatSiteTime?.(value) || value : "";
 var selecting = () => Boolean(window.getSelection?.().toString());
@@ -9581,7 +9929,7 @@ function FilterPills({ id, label, options, value, onChange, attr }) {
 		})] }, key))
 	});
 }
-function HubCard({ className = "", cover, pill, badge, title, meta, description, publisher, onOpen, ...rest }) {
+function HubCard({ className = "", cover, pill, badge, title, meta, description, publisher, attribution = null, onOpen, ...rest }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
 		className: "miu-hub-card miu-hub-event" + (className ? " " + className : ""),
 		...rest,
@@ -9628,7 +9976,11 @@ function HubCard({ className = "", cover, pill, badge, title, meta, description,
 							height: "36",
 							loading: "lazy",
 							decoding: "async"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: publisher.name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: publisher.role })] })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: publisher.name }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: publisher.role }),
+							attribution
+						] })]
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						className: "miu-hub-circle-btn",
@@ -9976,36 +10328,45 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 					})
 				]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
 				className: "story-share-section",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: mode === "miu" ? "Share an MIU Hub post" : "Share published content" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-					className: "story-share-list",
-					"data-collapse-after": "5",
-					children: data.shareable.length ? data.shareable.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-						className: "story-share-item",
-						children: [
-							item.image ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-								src: image$1(item.image, 160),
-								alt: "",
-								loading: "lazy"
-							}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
-								className: "story-share-thumb",
-								"aria-hidden": "true"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("small", { children: [item.kind, item.date ? " · " + item.date : ""] })] }),
-							data.canPost && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								className: "secondary-btn",
-								"data-story-share-item": index,
-								onClick: () => share(item, index),
-								children: "Share to story"
-							})
-						]
-					}, index)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
-						className: "story-share-empty",
-						children: "Nothing published yet."
-					})
-				})]
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
+					className: "story-share-collapse",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+						className: "story-share-collapse-title",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: mode === "miu" ? "Share an MIU Hub post" : "Share published content" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "story-share-count",
+							children: data.shareable.length
+						})]
+					}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+						className: "story-share-list",
+						"data-collapse-after": "5",
+						children: data.shareable.length ? data.shareable.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+							className: "story-share-item",
+							children: [
+								item.image ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+									src: image$1(item.image, 160),
+									alt: "",
+									loading: "lazy"
+								}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {
+									className: "story-share-thumb",
+									"aria-hidden": "true"
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: item.title }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("small", { children: [item.kind, item.date ? " · " + item.date : ""] })] }),
+								data.canPost && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									className: "secondary-btn",
+									"data-story-share-item": index,
+									onClick: () => share(item, index),
+									children: "Share to story"
+								})
+							]
+						}, index)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+							className: "story-share-empty",
+							children: "Nothing published yet."
+						})
+					})]
+				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				"data-story-status": "",
@@ -10970,7 +11331,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 										}),
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
 											id: "universityPublishedAsHint",
-											children: "Students see this name and logo on the post."
+											children: "Shown as the post author."
 										})
 									]
 								})
@@ -11031,7 +11392,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 							id: "universityOptionsField",
 							hidden: fields.interaction !== "poll",
-							children: ["Poll options (one per line, 2–20 options)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+							children: ["Poll options (one per line, 2–20)", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
 								id: "universityOptions",
 								required: fields.interaction === "poll"
 							})]
@@ -11039,7 +11400,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 						" ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "publisher-help",
-							children: "Students can update their response. Results are visible only to admin and PR."
+							children: "Results are visible to admin and PR only."
 						}),
 						" ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -11109,15 +11470,15 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 													value: "all_students",
-													children: "All university students, including non-members"
+													children: "All university students"
 												}),
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 													value: "members",
-													children: "Current members of any MIU club"
+													children: "Club members only"
 												})
 											]
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Member-only MIU events accept students with active membership in at least one club." })
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Member-only requires active membership in any club." })
 									]
 								}),
 								" ",
@@ -11210,7 +11571,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 											min: localInputValue(/* @__PURE__ */ new Date()),
 											onChange: (event) => setPublishAt(event.target.value)
 										}),
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Hidden from the website until then. Only MIU Events staff see this time." })
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Hidden from students until this time." })
 									]
 								})
 							]
@@ -11261,78 +11622,86 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 								children: publisher.name
 							})]
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Published updates appear in MIU Hub. Upcoming events also appear on Home and in the Calendar." })
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Appears in MIU Hub, Home, and Calendar." })
 					]
 				})
 			]
 		}),
 		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
 			className: "miu-post-records",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Published MIU updates" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Message$2, {
-					id: "universityPostListMessage",
-					message: listMessage,
-					children: "Loading updates"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					id: "universityPostRecords",
-					"data-collapse-after": "4",
-					className: "records",
-					children: posts && (posts.length ? posts.map((post) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-						className: "record",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "record-head",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-									className: "record-title",
-									children: post.title
-								}),
-								post.publishAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "record-meta miu-record-scheduled",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "status-badge status-scheduled",
-										children: "Scheduled"
-									}), ` Goes live ${publishTime(post.publishAt)}`]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "record-meta miu-record-publisher",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-										src: post.organization?.image || MIU.image,
-										alt: ""
-									}), post.organization?.name || MIU.name]
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "record-meta",
-									children: (post.type === "event" ? "Event" : "Announcement") + (post.date ? ` · ${post.date}` : "") + (post.time ? ` · ${window.formatSiteTime?.(post.time) || post.time}` : "") + (post.location ? ` · ${post.location}` : "")
-								}),
-								post.type === "event" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "record-meta",
-									children: (post.attendanceAudience === "members" ? "Current members of any MIU club" : "All university students") + (post.registrationEnabled ? ` · ${post.attendanceEnabled ? "Attendance will be recorded" : "Attendance will not be recorded"}` : "")
-								})
-							] }), !readOnly && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "record-actions",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									"data-edit-university-post": Number(post.id),
-									onClick: () => startEdit(post),
-									children: "Edit"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									className: "danger",
-									type: "button",
-									"data-delete-university-post": Number(post.id),
-									onClick: (event) => remove(post, event.currentTarget),
-									children: "Delete"
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
+				className: "miu-records-collapse",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+					className: "miu-records-collapse-title",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Published MIU updates" }), Array.isArray(posts) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "miu-records-count",
+						children: posts.length
+					})]
+				}) }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "miu-records-collapse-body",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Message$2, {
+						id: "universityPostListMessage",
+						message: listMessage,
+						children: "Loading updates"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						id: "universityPostRecords",
+						"data-collapse-after": "4",
+						className: "records",
+						children: posts && (posts.length ? posts.map((post) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+							className: "record",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "record-head",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+										className: "record-title",
+										children: post.title
+									}),
+									post.publishAt && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "record-meta miu-record-scheduled",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "status-badge status-scheduled",
+											children: "Scheduled"
+										}), ` Goes live ${publishTime(post.publishAt)}`]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+										className: "record-meta miu-record-publisher",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+											src: post.organization?.image || MIU.image,
+											alt: ""
+										}), post.organization?.name || MIU.name]
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "record-meta",
+										children: (post.type === "event" ? "Event" : "Announcement") + (post.date ? ` · ${post.date}` : "") + (post.time ? ` · ${window.formatSiteTime?.(post.time) || post.time}` : "") + (post.location ? ` · ${post.location}` : "")
+									}),
+									post.type === "event" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+										className: "record-meta",
+										children: (post.attendanceAudience === "members" ? "Current members of any MIU club" : "All university students") + (post.registrationEnabled ? ` · ${post.attendanceEnabled ? "Attendance will be recorded" : "Attendance will not be recorded"}` : "")
+									})
+								] }), !readOnly && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "record-actions",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										"data-edit-university-post": Number(post.id),
+										onClick: () => startEdit(post),
+										children: "Edit"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										className: "danger",
+										type: "button",
+										"data-delete-university-post": Number(post.id),
+										onClick: (event) => remove(post, event.currentTarget),
+										children: "Delete"
+									})]
 								})]
-							})]
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: post.description })]
-					}, post.id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "empty",
-						children: "No university posts have been published."
-					}))
-				})
-			]
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: post.description })]
+						}, post.id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							className: "empty",
+							children: "No university posts have been published."
+						}))
+					})]
+				})]
+			})
 		}),
 		" ",
 		stories ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StorySharePanel, {
@@ -11921,14 +12290,9 @@ function StudentAttendance() {
 				},
 				children: "Show more students"
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "sa-note",
-				children: [
-					"Counts only events where the student's check-in was recorded (QR scan or verified check-in). Registrations do not count, and rejected check-ins are excluded. Year and ID come from the MIU account, e.g. mahmoud",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "24" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "06700" }),
-					" = enrolled 2024, ID 06700."
-				]
+				children: "Counts recorded check-ins only (excludes unverified registrations and rejected check-ins)."
 			})
 		]
 	});
@@ -12341,7 +12705,7 @@ function Body$39() {
 										id: "studentAttendanceTitle",
 										children: "Events each student attended"
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Confirmed check-ins only, by MIU account. Download it as Excel." })
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Confirmed check-ins only · Excel export available." })
 								] })
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "studentAttendanceHost" })]
 						}),
@@ -12601,7 +12965,7 @@ function Body$39() {
 							id: "attendanceReviewTitle",
 							children: "Attendance processing"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "When a president or committee head ends attendance, the complete check-in list appears here for PR review." })
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Lists appear here after the club ends attendance." })
 					] }) }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						"data-attendance-review-message": "",
@@ -12631,7 +12995,7 @@ function Body$39() {
 								id: "committeeAttendanceTitle",
 								children: "Attendance by event"
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Review check-ins grouped by event or booth. Approvals open after the activity day ends." })
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Approvals open after the activity day ends." })
 						] })
 					}),
 					" ",
@@ -12843,7 +13207,7 @@ function Body$38() {
 									children: "SECURITY OFFICE"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Entry Permit Review" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Review Entry Permits from PR, then send each decision back to PR for final approval." }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Review PR-forwarded permits and return decisions to PR." }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 									className: "committee-overview-stats overview-grid-1",
 									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -13196,7 +13560,7 @@ function Body$37() {
 							id: "attendanceReviewTitle",
 							children: "Pending SSO review"
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "PR-approved check-in lists are grouped by event. Add or remove people if needed, then approve the full list: SSO approval is final." })
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "PR-approved lists · SSO approval is final." })
 					] }) }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						"data-attendance-review-message": "",
@@ -13227,7 +13591,7 @@ function Body$37() {
 								id: "committeeAttendanceTitle",
 								children: "Attendance by event"
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Review check-ins grouped by event or booth after the club ends attendance." })
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Grouped by event after attendance ends." })
 						] })
 					}),
 					" ",
@@ -13756,7 +14120,7 @@ function App$31({ standalone = true, onReady }) {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "staff-access-note",
-				children: "Administrator access uses the Software Development team dashboard role. Assign or change it below."
+				children: "Admin access uses the Software Development role."
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
@@ -13769,7 +14133,7 @@ function App$31({ standalone = true, onReady }) {
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "supervisor-form-heading",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Assign dashboard roles" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "One MIU Google account can have several dashboards. Saving changes signs out its current sessions." })]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Assign dashboard roles" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Saving role changes signs out active sessions." })]
 					}),
 					" ",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -13833,9 +14197,9 @@ function App$31({ standalone = true, onReady }) {
 					" ",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "supervisor-form-footer",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 							id: "staffSaveMessages",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Each dashboard checks its role and club scope on the server." }), data && feedbackLine]
+							children: data && feedbackLine
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							className: "primary-btn",
 							type: "submit",
@@ -13849,9 +14213,9 @@ function App$31({ standalone = true, onReady }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				className: "supervisor-management-section",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "supervisor-section-heading",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Assigned staff" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Find an account and edit its role or club assignments." })]
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Assigned staff" })
 					}),
 					" ",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -13868,7 +14232,7 @@ function App$31({ standalone = true, onReady }) {
 										value: search,
 										onChange: (event) => changeSearch(event.target.value)
 									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Searching a full MIU email shows the account across all roles." })
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Full MIU email searches across all roles." })
 								]
 							}),
 							" ",
@@ -14588,6 +14952,11 @@ function ClubRequest({ item, ctl }) {
 					})
 				]
 			}),
+			item.publishAt && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "req-meta content-publish-time",
+				children: "Requested publication: " + new Date(item.publishAt).toLocaleString()
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollaboratorStatuses, { collaborators: item.collaborators }),
 			item.clubNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
 				className: "supervisor-request-notice",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", {
@@ -15585,7 +15954,7 @@ function App$29({ standalone = true, onReady }) {
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "supervisor-form-heading",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Faculty Advisor account" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Use an existing Faculty Advisor email to update its assignments." })]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Faculty Advisor account" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Enter an existing email to update assignments." })]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "supervisor-account-fields",
@@ -15622,7 +15991,7 @@ function App$29({ standalone = true, onReady }) {
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "supervisor-form-footer",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Assign an MIU email and clubs; they sign in with Google." }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Advisors sign in with MIU Google." }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							className: "primary-btn",
 							type: "submit",
 							disabled: saving,
@@ -15634,12 +16003,12 @@ function App$29({ standalone = true, onReady }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				className: "supervisor-management-section",
 				"aria-labelledby": "clubSupervisorsHeading",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "supervisor-section-heading",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 						id: "clubSupervisorsHeading",
 						children: "Faculty Advisors"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Check coverage and manage each club's Faculty Advisor." })]
+					})
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					id: "supervisorClubAssignments",
 					children: data?.clubs.map((club) => {
@@ -15663,12 +16032,12 @@ function App$29({ standalone = true, onReady }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 				className: "supervisor-management-section",
 				"aria-labelledby": "supervisorAccountsHeading",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "supervisor-section-heading",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 						id: "supervisorAccountsHeading",
 						children: "Faculty Advisor accounts"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "All Faculty Advisors share the same dashboard and permissions." })]
+					})
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					id: "supervisorAccounts",
 					children: [data && !data.accounts.length && "No Faculty Advisors have been created.", data?.accounts.map((account) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
@@ -15942,6 +16311,8 @@ function AttendanceManager() {
 			s.delegation = {
 				members: options.members,
 				events: options.events,
+				collaboratorMembers: options.collaboratorMembers || [],
+				assignments: options.assignments || [],
 				draw: (s.delegation?.draw || 0) + 1
 			};
 			s.delegationLoaded = true;
@@ -16117,13 +16488,18 @@ function AttendanceManager() {
 		const onToggle = () => {
 			if (delegationPanel.open && delegationStale()) loadDelegation();
 		};
+		const onDelegationEvent = (event) => {
+			s.delegationEvent = event.target.value;
+			rerender();
+		};
 		const onDelegate = async (event) => {
 			event.preventDefault();
-			const memberEmail = el$2("attendanceDelegationMember").value, activity = el$2("attendanceDelegationEvent").selectedOptions[0];
+			const memberOption = el$2("attendanceDelegationMember").selectedOptions[0], activity = el$2("attendanceDelegationEvent").selectedOptions[0];
+			const memberEmail = memberOption?.value;
 			if (!memberEmail || !activity?.dataset.clubId) return;
 			const button = el$2("sendAttendanceDelegationBtn"), message = el$2("attendanceDelegationFeedback");
 			button.disabled = true;
-			say$1(message, "Saving request to the database…");
+			say$1(message, "Saving request…");
 			try {
 				const result = await apiJson$1("/api/club/attendance-assignments", {
 					method: "POST",
@@ -16132,12 +16508,14 @@ function AttendanceManager() {
 						memberEmail,
 						clubId: Number(activity.dataset.clubId),
 						itemType: activity.dataset.itemType,
-						eventRequestId: Number(activity.dataset.eventRequestId)
+						eventRequestId: Number(activity.dataset.eventRequestId),
+						...memberOption.dataset.memberClub ? { memberClubId: Number(memberOption.dataset.memberClub) } : {}
 					})
 				});
 				if (result.savedToDatabase !== true) throw new Error("The database did not confirm this request.");
 				message.textContent = `Request sent to ${result.assignment.memberName} for ${result.assignment.eventTitle}.`;
 				delegationForm.reset();
+				s.delegationEvent = "";
 				s.delegationLoaded = false;
 				await loadDelegation();
 			} catch (error) {
@@ -16258,6 +16636,11 @@ function AttendanceManager() {
 				eventSelect,
 				"change",
 				onEventChoice
+			],
+			[
+				el$2("attendanceDelegationEvent"),
+				"change",
+				onDelegationEvent
 			]
 		].filter(([target]) => target);
 		let live = true;
@@ -16363,20 +16746,55 @@ function AttendanceManager() {
 		}), host("attendanceRecordsList"), "records"));
 	}
 	if (s.delegation) {
-		const { loading, error, members = [], events = [], draw } = s.delegation;
+		const { loading, error, members = [], events = [], collaboratorMembers = [], assignments = [], draw } = s.delegation;
+		const chosen = events.find((activity) => optionValue(activity) === s.delegationEvent);
+		const guests = collaboratorMembers.filter((member) => chosen?.collaboratorClubIds?.includes(member.clubId));
 		portals.push((0, import_react_dom.createPortal)(loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 			value: "",
 			children: "Loading members…"
 		}) : error ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 			value: "",
 			children: "Could not load members"
-		}) : [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-			value: "",
-			children: members.length ? "Choose a member" : "No eligible members"
-		}, `${draw}:`), ...members.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-			value: member.email,
-			children: member.name
-		}, `${draw}:${member.email}`))], host("attendanceDelegationMember"), "members"));
+		}) : [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+				value: "",
+				children: members.length || guests.length ? "Choose a member" : "No eligible members"
+			}, `${draw}:`),
+			...members.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+				value: member.email,
+				children: member.name
+			}, `${draw}:${member.email}`)),
+			...guests.map((member) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+				value: member.email,
+				"data-member-club": String(member.clubId),
+				children: `${member.name} · ${member.clubName} (collaborating club)`
+			}, `${draw}:${member.clubId}:${member.email}`))
+		], host("attendanceDelegationMember"), "members"));
+		const list = host("attendanceDelegationList");
+		if (list && !loading && !error) portals.push((0, import_react_dom.createPortal)(assignments.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+			className: "attendance-delegation-assignments",
+			children: assignments.map((task) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: `${task.memberName}${task.memberClubName ? " · " + task.memberClubName : ""} — ${task.eventTitle} (${task.status === "accepted" ? "accepted" : "waiting for answer"})` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "secondary-btn",
+				onClick: async (click) => {
+					const button = click.currentTarget;
+					button.disabled = true;
+					try {
+						await apiJson$1("/api/club/attendance-assignments/" + encodeURIComponent(task.id), { method: "DELETE" });
+						say$1(el$2("attendanceDelegationFeedback"), `Access removed for ${task.memberName}.`);
+						s.delegationLoaded = false;
+						await loadDelegation();
+					} catch (failure) {
+						say$1(el$2("attendanceDelegationFeedback"), failure.message, true);
+						button.disabled = false;
+					}
+				},
+				children: "Revoke"
+			})] }, task.id))
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "committee-head-empty",
+			children: "No one is assigned today."
+		}), list, "assignments"));
 		portals.push((0, import_react_dom.createPortal)(loading ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 			value: "",
 			children: "Loading today’s activities…"
@@ -18601,9 +19019,57 @@ function MyAttendance() {
 		item,
 		today,
 		withQr: true
-	}, index)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-		className: "member-assignment-empty",
-		children: "No registered events yet. Register from an event page, then your QR appears here."
+	}, index)) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "member-assignment-empty student-attendance-empty",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "student-attendance-empty-icon",
+				"aria-hidden": "true",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+					width: "24",
+					height: "24",
+					viewBox: "0 0 24 24",
+					fill: "none",
+					stroke: "currentColor",
+					strokeWidth: "1.8",
+					strokeLinecap: "round",
+					strokeLinejoin: "round",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+							x: "3",
+							y: "3",
+							width: "7",
+							height: "7",
+							rx: "1.5"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+							x: "14",
+							y: "3",
+							width: "7",
+							height: "7",
+							rx: "1.5"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+							x: "3",
+							y: "14",
+							width: "7",
+							height: "7",
+							rx: "1.5"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4" })
+					]
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "No registered events yet. Register from an event page, then your QR appears here." }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "student-attendance-empty-actions",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					className: "primary-btn",
+					href: "/pages/events.html",
+					children: "Explore events"
+				})
+			})
+		]
 	});
 	const historyContent = error ? null : data.history.length ? data.history.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Card, {
 		item,
@@ -19737,6 +20203,10 @@ function EventModal() {
 						className: "booth-sheet-club",
 						children: event ? event.university ? event.organization?.name || "Misr International University" : event.clubName || "" : ""
 					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollabAttribution, {
+						collaborators: event?.collaborators,
+						className: "event-collab"
+					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 						id: "eventModalTitle",
 						children: event ? event.title || "Event" : ""
@@ -20280,7 +20750,7 @@ function UsherCard({ task, reload }) {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
 			body: JSON.stringify(details)
-		})).savedToDatabase !== true) throw new Error("Your attendance was not confirmed in the database.");
+		})).savedToDatabase !== true) throw new Error("Could not confirm your attendance. Please try again.");
 	});
 	const checkOut = () => run(async () => {
 		setMessage({
@@ -20300,7 +20770,7 @@ function UsherCard({ task, reload }) {
 				...details,
 				action: "checkout"
 			})
-		})).savedToDatabase !== true) throw new Error("Your check-out was not confirmed in the database.");
+		})).savedToDatabase !== true) throw new Error("Could not confirm your check-out. Please try again.");
 	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
 		className: "member-assignment-card",
@@ -20384,7 +20854,7 @@ function AssignmentCard({ assignment, qrApi, reload }) {
 	}, []);
 	async function accept() {
 		try {
-			if ((await apiJson(`/api/member/attendance-assignments/${encodeURIComponent(assignment.id)}/accept`, { method: "POST" })).savedToDatabase !== true) throw new Error("Your response was not confirmed in the database.");
+			if ((await apiJson(`/api/member/attendance-assignments/${encodeURIComponent(assignment.id)}/accept`, { method: "POST" })).savedToDatabase !== true) throw new Error("Could not confirm your response. Please try again.");
 			await reload(true);
 		} catch (error) {
 			window.alert(error.message);
@@ -20680,7 +21150,7 @@ function MemberAssignments() {
 	let content;
 	if (view.loading) content = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 		className: "member-assignment-empty",
-		children: "Loading your attendance requests from the database…"
+		children: "Loading your attendance requests…"
 	});
 	else if (view.error !== void 0) content = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 		className: "member-assignment-empty is-error",
@@ -22677,6 +23147,25 @@ function Body$33() {
 																	] })
 																}),
 																" ",
+																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+																	className: "miu-listing-nav student-attendance-tabs",
+																	"aria-label": "Attendance pages",
+																	children: [
+																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+																			className: "miu-intro-link",
+																			href: "/pages/attendance-qr.html",
+																			children: "QR Check-in"
+																		}),
+																		" ",
+																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+																			className: "miu-intro-link",
+																			href: "/?myForms=1&section=my-attendance",
+																			"aria-current": "page",
+																			children: "Attendance History"
+																		})
+																	]
+																}),
+																" ",
 																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 																	id: "studentMyAttendanceList",
 																	className: "student-attendance-list",
@@ -23787,7 +24276,7 @@ function Body$33() {
 																			id: "presidentClubStatusTitle",
 																			children: "Manage club status"
 																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Choose whether students can apply to your club." })
+																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Controls student applications." })
 																	]
 																}),
 																" ",
@@ -23847,7 +24336,7 @@ function Body$33() {
 																					children: "INTERVIEWS"
 																				}),
 																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Interview times" }),
-																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Add interview times and seats. Applicants book one when they apply." })
+																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Applicants pick a slot when applying." })
 																			]
 																		}),
 																		" ",
@@ -23981,7 +24470,7 @@ function Body$33() {
 																	]
 																}),
 																" ",
-																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "One head per committee. They see their committee’s applicants." }),
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "One head per committee · views their applicants." }),
 																" ",
 																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 																	className: "committee-availability-settings",
@@ -24836,6 +25325,36 @@ function Body$33() {
 																				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 																					className: "president-quick-text",
 																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Club QR code" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Download a QR with your logo; students scan it to apply" })]
+																				})]
+																			}),
+																			" ",
+																			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+																				className: "president-quick-card",
+																				type: "button",
+																				"data-president-only": "",
+																				"data-collab-dialog-open": "",
+																				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+																					className: "president-quick-icon",
+																					viewBox: "0 0 24 24",
+																					fill: "none",
+																					stroke: "currentColor",
+																					strokeWidth: "1.9",
+																					strokeLinecap: "round",
+																					strokeLinejoin: "round",
+																					"aria-hidden": "true",
+																					children: [
+																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" }),
+																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+																							cx: "9",
+																							cy: "7",
+																							r: "4"
+																						}),
+																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M22 21v-2a4 4 0 0 0-3-3.87" }),
+																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M16 3.13a4 4 0 0 1 0 7.75" })
+																					]
+																				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																					className: "president-quick-text",
+																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Collaborations" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Accept or decline club invitations" })]
 																				})]
 																			})
 																		]
@@ -25774,7 +26293,7 @@ function Body$33() {
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 											id: "attendanceActivityManagerTitle",
 											children: "Today’s events and booths"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "End attendance when check-in is complete. PR can then review the full list." })]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "End attendance to send the list to PR." })]
 									}),
 									" ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -25828,7 +26347,7 @@ function Body$33() {
 										placeholder: "Enter your major"
 									})] }),
 									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Your signed-in account email will be recorded with your attendance." }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Recorded with your signed-in MIU email." }),
 									" ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Today’s event or booth", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
 										id: "attendanceSelfCheckinEvent",
@@ -25875,7 +26394,7 @@ function Body$33() {
 												children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 													id: "attendanceDelegationTitle",
 													children: "Assign attendance"
-												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Send today’s check-in request to an eligible club member." })]
+												}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Delegate today’s check-in to a club member." })]
 											}),
 											" ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -25923,6 +26442,11 @@ function Body$33() {
 												id: "attendanceDelegationFeedback",
 												className: "admin-feedback",
 												"aria-live": "polite"
+											}),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												id: "attendanceDelegationList",
+												className: "attendance-delegation-list",
+												"aria-label": "Members assigned today"
 											})
 										]
 									})
@@ -26545,6 +27069,41 @@ function Body$33() {
 					})]
 				})
 			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
+			id: "collabInvitationsDialog",
+			className: "collab-invitations-dialog",
+			"aria-labelledby": "collabInvitationsTitle",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "collab-dialog-shell",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "collab-dialog-header",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "collab-dialog-eyebrow",
+							children: "MULTI-CLUB"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+							id: "collabInvitationsTitle",
+							children: "Collaboration invitations"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Accepting shows the item on your club page once approved." })
+					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "modal-close-rail",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: "modal-close-button",
+							"data-collab-dialog-close": "",
+							"aria-label": "Close collaboration invitations",
+							children: "×"
+						})
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					id: "collabInvitationsDialogBody",
+					className: "collab-dialog-body"
+				})]
+			})
 		})
 	] });
 }
@@ -26570,6 +27129,7 @@ function App$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EntryPermitDialog, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(InterviewSlots, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubQr, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollaborationsDialog, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventModal, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventInfoPopup, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MemberAssignments, {}),
@@ -28487,7 +29047,7 @@ function useAttendanceEvents({ student, onChange }) {
 			children: status.signIn ? "Sign in to view events" : loadError ? "Could not load events" : placeholder
 		}) : !groups.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 			value: "",
-			children: "No assigned events"
+			children: student ? "No registered events" : "No assigned events"
 		}) : groups.map((group) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("optgroup", {
 			label: group.name,
 			children: group.options.map((option) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
@@ -28630,72 +29190,142 @@ function StudentQr() {
 	}, []);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-			className: "ra-scanner-heading ra-student-heading",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-					className: "ra-back-pill",
-					href: "/?myForms=1",
-					children: "← My dashboard"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "ra-hero-eyebrow",
-					children: "STUDENT ATTENDANCE"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "My Attendance" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Show your QR pass at check-in. Refreshes every 15 seconds." })
-			] })
+			className: "miu-ref-hero student-dashboard-hero miu-campus-dashboard-hero ra-student-hero",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "miu-ref-hero-copy",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "admin-eyebrow",
+						children: "STUDENT ATTENDANCE"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+						className: "miu-ref-hero-title",
+						children: "My Attendance"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "miu-ref-hero-sub",
+						children: "Show your QR pass at check-in. Refreshes every 15s."
+					})
+				]
+			})
 		}),
 		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
-			className: "miu-listing-nav",
-			"aria-label": "Attendance pages",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "ra-student-surface",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-					className: "miu-intro-link",
-					href: "/pages/attendance-qr.html",
-					"aria-current": "page",
-					children: "QR Check-in"
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "student-section-heading ra-student-section-heading",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "admin-eyebrow",
+							children: "YOUR EVENTS"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "My Attendance QR" }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Registered events, QR check-in, and attendance history." })
+					] })
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+					className: "miu-listing-nav ra-student-tabs",
+					"aria-label": "Attendance pages",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+							className: "miu-intro-link",
+							href: "/pages/attendance-qr.html",
+							"aria-current": "page",
+							children: "QR Check-in"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+							className: "miu-intro-link",
+							href: "/?myForms=1&section=my-attendance",
+							children: "Attendance History"
+						})
+					]
 				}),
 				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-					className: "miu-intro-link",
-					href: "/?myForms=1&section=my-attendance",
-					children: "Attendance History"
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+					className: "ra-scanner-event",
+					hidden: events.needsSignIn,
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Registered event", events.eventSelect({ ref: selectRef }, "Loading registered events…")] })
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+					className: "ra-student-pass-card" + (!events.hasEvents && !events.needsSignIn ? " is-empty" : ""),
+					children: [
+						!events.hasEvents && !events.needsSignIn && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "ra-student-empty-icon",
+							"aria-hidden": "true",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+								width: "28",
+								height: "28",
+								viewBox: "0 0 24 24",
+								fill: "none",
+								stroke: "currentColor",
+								strokeWidth: "1.8",
+								strokeLinecap: "round",
+								strokeLinejoin: "round",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+										x: "3",
+										y: "3",
+										width: "7",
+										height: "7",
+										rx: "1.5"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+										x: "14",
+										y: "3",
+										width: "7",
+										height: "7",
+										rx: "1.5"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+										x: "3",
+										y: "14",
+										width: "7",
+										height: "7",
+										rx: "1.5"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4" })
+								]
+							})
+						}),
+						events.statusLine,
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							"data-ra-clock": "",
+							className: "ra-clock-pill",
+							hidden: events.needsSignIn || !clock,
+							children: clock
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							"data-ra-qr": "",
+							className: "reverse-qr",
+							role: "img",
+							"aria-label": "Personal attendance QR",
+							ref: qrRef,
+							hidden: events.needsSignIn || !events.hasEvents
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "ra-student-actions",
+							hidden: events.needsSignIn,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								className: "secondary-btn",
+								"data-ra-refresh": "",
+								disabled: events.refreshing,
+								onClick: () => void refresh(),
+								children: "Refresh status"
+							}), !events.hasEvents && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+								className: "primary-btn",
+								href: "/pages/events.html",
+								children: "Explore events"
+							})]
+						})
+					]
 				})
 			]
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-			className: "ra-scanner-event",
-			hidden: events.needsSignIn,
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Registered event", events.eventSelect({ ref: selectRef }, "Loading registered events…")] })
-		}),
-		" ",
-		events.statusLine,
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-			"data-ra-clock": "",
-			className: "ra-clock-pill",
-			hidden: events.needsSignIn || !clock,
-			children: clock
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"data-ra-qr": "",
-			className: "reverse-qr",
-			role: "img",
-			"aria-label": "Personal attendance QR",
-			ref: qrRef,
-			hidden: events.needsSignIn
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-			type: "button",
-			className: "secondary-btn",
-			"data-ra-refresh": "",
-			hidden: events.needsSignIn,
-			disabled: events.refreshing,
-			onClick: () => void refresh(),
-			children: "Refresh status"
 		})
 	] });
 }
@@ -29224,7 +29854,7 @@ function Scanner() {
 					children: "EVENT ATTENDANCE"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "Attendance Scanner" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Scan student QR passes to check attendees in, and again when they leave to check them out." })
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Scan student QR passes for check-in and check-out." })
 			] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 				type: "button",
 				className: "secondary-btn",
@@ -29565,6 +30195,10 @@ function Head$28() {
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "stylesheet",
+			href: asset("/assets/css/pages/dashboard-hero.css")
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
+			rel: "stylesheet",
 			href: asset("/assets/css/pages/reverse-attendance.css")
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", { src: asset("/assets/js/shared.js") }),
@@ -29741,7 +30375,7 @@ var GROUPS = [
 	{
 		key: "action",
 		label: "Needs your action",
-		test: (status) => EDITABLE.includes(status)
+		test: (status, item) => EDITABLE.includes(status) || (item ? needsNewTime(item) : false)
 	},
 	{
 		key: "review",
@@ -29756,7 +30390,7 @@ var GROUPS = [
 	{
 		key: "live",
 		label: "Published",
-		test: (status) => ["published", "approved"].includes(status)
+		test: (status, item) => ["published", "approved"].includes(status) && !(item && needsNewTime(item))
 	},
 	{
 		key: "all",
@@ -29771,6 +30405,7 @@ var SCHEDULABLE = [
 	"sponsor",
 	"booth"
 ];
+var COLLABORATIVE = ["event", "feed"];
 var fileToDataUrl = async (file) => {
 	const upload = await toWebp(file);
 	return new Promise((resolve, reject) => {
@@ -29909,6 +30544,46 @@ function PermitItems({ item }) {
 		})
 	});
 }
+var needsNewTime = (item) => item.status === "approved" && ["event", "feed"].includes(item.type) && Boolean(item.publishAt) && !item.publishedAt;
+function RescheduleForm({ item, actions }) {
+	const [at, setAt] = (0, import_react.useState)("");
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "content-reschedule",
+		role: "group",
+		"aria-label": "Choose a new publication time",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "meta",
+				children: `Approved, but the time you chose (${publishTime(item.publishAt)}) passed before approval. It stays hidden until you pick a new time.`
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+				htmlFor: `rescheduleAt${item.id}`,
+				children: ["New publication date and time", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					id: `rescheduleAt${item.id}`,
+					type: "datetime-local",
+					value: at,
+					min: localInputValue(/* @__PURE__ */ new Date()),
+					onChange: (event) => setAt(event.target.value)
+				})]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "content-task-actions",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "mini-btn",
+					disabled: !at,
+					onClick: () => actions.reschedule(item.id, new Date(at).toISOString()),
+					children: "Schedule it"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: "mini-btn",
+					onClick: () => actions.reschedule(item.id, null),
+					children: "Publish now"
+				})]
+			})
+		]
+	});
+}
 function ContentCard({ item, role, heads, hidden, actions }) {
 	const comment = activeComment(item);
 	const image = item.type === "sponsor" ? item.sponsorLogo || "" : item.image || "";
@@ -29940,8 +30615,13 @@ function ContentCard({ item, role, heads, hidden, actions }) {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					className: `status-badge status-${item.status}`,
 					title: "Request status",
-					children: item.status === "scheduled" ? "Approved & Scheduled" : plainWords(item.status)
+					children: item.status === "scheduled" ? "Approved & Scheduled" : needsNewTime(item) ? "Approved · needs a new time" : plainWords(item.status)
 				}) }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollaboratorStatuses, { collaborators: item.collaborators }),
+				needsNewTime(item) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RescheduleForm, {
+					item,
+					actions
+				}),
 				item.publishAt && ![
 					"published",
 					"approved",
@@ -29966,7 +30646,16 @@ function ContentCard({ item, role, heads, hidden, actions }) {
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "content-task-actions",
-					children: item.workflow ? null : role === "head" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					children: item.workflow ? role !== "head" && ["event", "feed"].includes(item.type) && [
+						"published",
+						"scheduled",
+						"approved"
+					].includes(item.status) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						className: "mini-btn",
+						"data-delete": item.id,
+						onClick: () => actions.remove(item.id),
+						children: "Delete"
+					}) : null : role === "head" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 						className: "mini-btn",
 						href: `/pages/${item.type.replace("_", "-")}-form.html?edit=${Number(item.id)}`,
 						children: "Open assigned task"
@@ -30018,7 +30707,7 @@ function SummaryList({ items, render }) {
 	const group = GROUPS.find((entry) => entry.key === active);
 	let shown = 0;
 	const hidden = cards.map((item) => {
-		const matches = group.test(item.status);
+		const matches = group.test(item.status, item);
 		const hide = !matches || shown >= limit;
 		if (matches) shown += 1;
 		return hide;
@@ -30038,7 +30727,7 @@ function SummaryList({ items, render }) {
 					setActive(entry.key);
 					setLimit(PAGE);
 				},
-				children: `${entry.label} · ${cards.filter((item) => entry.test(item.status)).length}`
+				children: `${entry.label} · ${cards.filter((item) => entry.test(item.status, item)).length}`
 			}, entry.key))
 		}),
 		render(hidden),
@@ -30080,6 +30769,7 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 	const [block, setBlock] = (0, import_react.useState)(null);
 	const [publishLater, setPublishLater] = (0, import_react.useState)(false);
 	const [publishAt, setPublishAt] = (0, import_react.useState)("");
+	const [collaborators, setCollaborators] = (0, import_react.useState)([]);
 	const role = session.role;
 	async function clubContent(fallback) {
 		const response = await fetch("/api/club/content");
@@ -30095,6 +30785,34 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 			setItems(error.message);
 		}
 	}
+	async function withLogos(saved) {
+		if (!Array.isArray(saved) || !saved.length) return [];
+		let known = [];
+		try {
+			known = await (await fetch("/api/club/collaboration/clubs", { cache: "no-store" })).json();
+		} catch {}
+		return saved.map((entry) => ({
+			id: entry.clubId,
+			name: entry.clubName,
+			image: known.find((club) => club.id === entry.clubId)?.image || ""
+		}));
+	}
+	async function reschedule(id, at) {
+		setFeedback("");
+		try {
+			const response = await fetch(`/api/club/content/${id}/reschedule`, {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify({ publishAt: at })
+			});
+			const result = await response.json();
+			if (!response.ok) throw new Error(result.message || "Could not reschedule this content.");
+			setFeedback(result.status === "scheduled" ? "Scheduled. It goes live at the new time." : "Published.");
+			await loadContent();
+		} catch (error) {
+			setFeedback(error.message);
+		}
+	}
 	async function startEdit(id) {
 		try {
 			const item = (await clubContent("Could not load this content.")).find((entry) => entry.id === id);
@@ -30107,6 +30825,7 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 			setAssigned(item.assignedHeadEmail || "");
 			setPublishLater(Boolean(item.publishAt));
 			setPublishAt(item.publishAt ? localInputValue(new Date(item.publishAt)) : "");
+			setCollaborators(await withLogos(item.collaborators));
 			if (state.current.role === "head") setFormOpen(true);
 			setTitle(`Edit ${TYPE_LABELS[item.type] || "content"}`);
 			if (formRef.current) page.current.fill?.(formRef.current, item);
@@ -30185,6 +30904,7 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 		setAssigned("");
 		setPublishLater(false);
 		setPublishAt("");
+		setCollaborators([]);
 		page.current.reset?.();
 		if (state.current.role === "head") setFormOpen(false);
 		setFeedback("");
@@ -30229,6 +30949,7 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 			setFeedback(message);
 			document.getElementById(field)?.focus();
 		};
+		if (COLLABORATIVE.includes(type)) payload.collaboratorIds = collaborators.map((club) => club.id);
 		if (SCHEDULABLE.includes(type)) {
 			const at = publishLater ? new Date(publishAt) : null;
 			if (publishLater && (!publishAt || Number.isNaN(at.getTime()))) return refuse("Choose the publication date and time.", "publishAtInput");
@@ -30336,19 +31057,60 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 		edit: startEdit,
 		submit: submitExisting,
 		remove,
-		assign
+		assign,
+		reschedule
 	};
-	const cards = (hidden) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-		className: "content-list",
-		id: "contentList",
-		children: typeof items === "string" ? items : Array.isArray(items) && (items.length ? items.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ContentCard, {
-			item,
-			role,
-			heads,
-			hidden: hidden?.[index],
-			actions
-		}, item.id)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: role === "head" ? "No content tasks have been assigned to you." : "No content yet." }))
-	});
+	const isPublished = (item) => ["published", "approved"].includes(item.status) && !needsNewTime(item);
+	const cards = (hidden) => {
+		if (typeof items === "string") return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "content-list",
+			id: "contentList",
+			children: items
+		});
+		if (!Array.isArray(items)) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "content-list",
+			id: "contentList"
+		});
+		if (!items.length) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "content-list",
+			id: "contentList",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: role === "head" ? "No content tasks have been assigned to you." : "No content yet." })
+		});
+		if (summary) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "content-list",
+			id: "contentList",
+			children: items.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ContentCard, {
+				item,
+				role,
+				heads,
+				hidden: hidden?.[index],
+				actions
+			}, item.id))
+		});
+		const activeItems = items.filter((item) => !isPublished(item));
+		const publishedItems = items.filter(isPublished);
+		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "content-list",
+			id: "contentList",
+			children: [activeItems.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ContentCard, {
+				item,
+				role,
+				heads,
+				actions
+			}, item.id)), publishedItems.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
+				className: "content-published-collapse",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: `Published (${publishedItems.length})` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "content-published-list",
+					children: publishedItems.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ContentCard, {
+						item,
+						role,
+						heads,
+						actions
+					}, item.id))
+				})]
+			})]
+		});
+	};
 	const studioTitle = !session.ready ? pageTitle : role === "head" ? `${session.club} · Assigned content` : `${session.club} — ${pageTitle}`;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
@@ -30437,6 +31199,11 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 									children: [
 										typeof children === "function" ? children(setFeedback) : children,
 										" ",
+										COLLABORATIVE.includes(type) && role !== "head" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollaboratorPicker, {
+											value: collaborators,
+											onChange: setCollaborators
+										}),
+										" ",
 										SCHEDULABLE.includes(type) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
 											className: "feed-format-choice publish-timing-choice",
 											children: [
@@ -30452,9 +31219,9 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 													}),
 													" ",
 													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Publish immediately after approval" }),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Publish on approval" }),
 														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Goes live as soon as the approval team approves it" })
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Goes live once approved" })
 													] })
 												] }),
 												" ",
@@ -30470,7 +31237,7 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Schedule for later" }),
 														" ",
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Goes live at the time you choose, after approval" })
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Goes live at chosen time" })
 													] })
 												] }),
 												publishLater && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
@@ -30486,7 +31253,7 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 															min: localInputValue(/* @__PURE__ */ new Date()),
 															onChange: (event) => setPublishAt(event.target.value)
 														}),
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Only you and the approval team see this time. If approval comes later, it goes live on approval." })
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Visible to reviewers only until live." })
 													]
 												})
 											]
@@ -31500,7 +32267,7 @@ function App$19() {
 		listTitle: "Your Entry Permits",
 		formNote: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 			className: "meta",
-			children: "Reviewed by PR, then Security, then PR final approval."
+			children: "Flow: PR → Security → PR final approval."
 		}), " "] }),
 		feedbackProps: {
 			role: "status",
@@ -31596,14 +32363,10 @@ function App$19() {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "entry-permit-items-heading",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
-									id: "permitItemsTitle",
-									children: "People and items to bring in"
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Add the requested quantity, number or ID, and clear details for every row." })
-							] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
+								id: "permitItemsTitle",
+								children: "People and items to bring in"
+							}) }),
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								id: "addEntryPermitRowBtn",
@@ -31848,14 +32611,7 @@ function App$18() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PickerInput, {
 				id: "dateInput",
-				label: "Event date",
-				"aria-describedby": "dateHint"
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
-				id: "dateHint",
-				className: "meta",
-				children: "Optional. The saved format is YYYY-MM-DD, for example 2026-10-20."
+				label: "Event date"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
@@ -31896,7 +32652,7 @@ function App$18() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
 				className: "meta",
-				children: "When enabled, students will see the registration form on the public event page."
+				children: "Shows a registration form on the event page."
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
@@ -31916,19 +32672,19 @@ function App$18() {
 					" ",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 						value: "all_students",
-						children: "All university students (club members and non-members)"
+						children: "All university students"
 					}),
 					" ",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 						value: "members",
-						children: "Members of this club only"
+						children: "Club members only"
 					})
 				]
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
 				className: "meta",
-				children: "This controls who can register and whose university account can check in using the event QR code."
+				children: "Controls who can register and scan QR."
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -31957,7 +32713,7 @@ function App$18() {
 					" ",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
 						className: "meta",
-						children: "With registration, only registered students can check in. Without registration, any student in the audience can check in."
+						children: "Requires QR check-in for eligible students."
 					})
 				]
 			}),
@@ -31984,7 +32740,7 @@ function App$18() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
 				className: "meta",
-				children: "Events published on the website need an image. Drafts can be saved without one."
+				children: "Required to submit; optional for drafts."
 			})
 		]
 	});
@@ -32117,7 +32873,7 @@ function EventReport({ event, role, onSave }) {
 				" · Verified attendance: ",
 				count(event.statistics.verified)
 			] }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Verified attendance counts recorded check-ins; it does not imply final administrative approval. Figures are calculated from existing records and cannot be entered manually." }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Auto-calculated from recorded check-ins (not final approval)." }),
 			report && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
 				"Submitted: ",
 				report.submittedAt ? when$1(report.submittedAt) : "Not submitted",
@@ -32856,14 +33612,21 @@ function App$16() {
 									]
 								}),
 								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-									id: "eventPageTitle",
-									children: event ? event.title || (university ? "University event" : "Event") : ""
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									id: "eventPageClub",
-									className: "event-detail-club",
-									children: view?.clubName
-								})] })
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+										id: "eventPageTitle",
+										children: event ? event.title || (university ? "University event" : "Event") : ""
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										id: "eventPageClub",
+										className: "event-detail-club",
+										children: view?.clubName
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollabAttribution, {
+										collaborators: event?.collaborators,
+										className: "event-collab"
+									})
+								] })
 							]
 						}),
 						" ",
@@ -33171,6 +33934,7 @@ function EventCard$3({ event, index, onError }) {
 			})
 		] }),
 		description: event.description || "",
+		attribution: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollabAttribution, { collaborators: event.collaborators }),
 		publisher: {
 			image: logo ? image$1(logo, 160) : "",
 			name: event.clubName || (event.university ? "Misr International University" : "Club"),
@@ -33583,7 +34347,7 @@ function App$14() {
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Story" }),
 							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Shows at the top of the Feed for 24 hours" })
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "24 hours" })
 						] })
 					] })
 				]
@@ -33607,14 +34371,7 @@ function App$14() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PickerInput, {
 				id: "dateInput",
-				label: "Post date",
-				"aria-describedby": "dateHint"
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
-				id: "dateHint",
-				className: "meta",
-				children: "Optional. The saved format is YYYY-MM-DD, for example 2026-10-20."
+				label: "Post date"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
@@ -33650,7 +34407,7 @@ function App$14() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
 				id: "feedMediaHint",
 				className: "meta",
-				children: "Add up to 10 photos or videos (images up to 10 MB, MP4 / WebM videos up to 50 MB). The first one is the cover; people swipe to see the rest. Drafts can be saved without media."
+				children: "Up to 10 photos or videos."
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -35541,6 +36298,10 @@ function FeedCard({ entry, index, expanded, summary, onLike, onComments, onShare
 					})
 				]
 			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollabAttribution, {
+				collaborators: item.collaborators,
+				className: "feed-collab"
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "feed-social-body",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Carousel, {
@@ -36127,11 +36888,11 @@ function App$12() {
 				children: "Forgot Password?"
 			}),
 			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Enter the email for your club or dashboard account. We’ll send a link to create and confirm a new password." }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Enter your club or dashboard email to receive a reset link." }),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "recovery-note",
-				children: "Student accounts use Google sign-in. If you need help with student access, contact the MIU IT Office."
+				children: "Students sign in with MIU Google."
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
@@ -36702,25 +37463,7 @@ function App$11({ standalone, onReady }) {
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "miu-attendance-lead",
-				children: "Choose who takes attendance for an MIU event."
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", {
-				className: "miu-attendance-steps",
-				"aria-label": "How MIU event attendance works",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "Choose the event" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Only today's published MIU events with attendance are listed." })] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "Add one team per entrance" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Faculty Advisor" }),
-						" (staff) reviews and approves the list. ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Usher" }),
-						" (student or staff) scans students at the door."
-					] })] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "Ushers start their task" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-						"Each usher accepts the task, taps ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Take my attendance" }),
-						" for themselves, then opens the scanner."
-					] })] })
-				]
+				children: "Assign Faculty Advisors (approve) and Ushers (scan) per entrance."
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 				id: "miuAttendanceForm",
@@ -36759,7 +37502,7 @@ function App$11({ standalone, onReady }) {
 					] }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "miu-assignment-heading",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Attendance teams" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "One team for each check-in entrance, up to 20 teams." })]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Attendance teams" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Up to 20 teams (one per entrance)." })]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						id: "miuAttendanceAssignments",
@@ -36769,40 +37512,32 @@ function App$11({ standalone, onReady }) {
 							className: "miu-assignment-row",
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("legend", { children: ["Team ", index + 1] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "miu-role-badge is-supervisor",
-										children: "Faculty Advisor"
-									}),
-									" Reviews and approves · MIU staff email",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										"data-supervisor-email": true,
-										type: "email",
-										required: true,
-										maxLength: 254,
-										autoComplete: "email",
-										placeholder: "advisor@miuegypt.edu.eg",
-										value: team.supervisor,
-										onChange: (e) => updateTeam(team.id, "supervisor", e.target.value)
-									})
-								] }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "miu-role-badge is-usher",
-										children: "Usher"
-									}),
-									" Scans students at the door · student or staff MIU email",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										"data-usher-email": true,
-										type: "email",
-										required: true,
-										maxLength: 254,
-										autoComplete: "email",
-										placeholder: "student@miuegypt.edu.eg",
-										value: team.usher,
-										onChange: (e) => updateTeam(team.id, "usher", e.target.value)
-									})
-								] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "miu-role-badge is-supervisor",
+									children: "Faculty Advisor"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									"data-supervisor-email": true,
+									type: "email",
+									required: true,
+									maxLength: 254,
+									autoComplete: "email",
+									placeholder: "advisor@miuegypt.edu.eg",
+									value: team.supervisor,
+									onChange: (e) => updateTeam(team.id, "supervisor", e.target.value)
+								})] }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+									className: "miu-role-badge is-usher",
+									children: "Usher"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									"data-usher-email": true,
+									type: "email",
+									required: true,
+									maxLength: 254,
+									autoComplete: "email",
+									placeholder: "student@miuegypt.edu.eg",
+									value: team.usher,
+									onChange: (e) => updateTeam(team.id, "usher", e.target.value)
+								})] }),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									className: "miu-remove-assignment secondary-btn",
 									type: "button",
@@ -36843,9 +37578,9 @@ function App$11({ standalone, onReady }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 				className: "miu-attendance-note",
 				children: [
-					"Ushers find their task under ",
+					"Ushers open ",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: "Attendance usher task" }),
-					" in their account menu. All teams fill one shared attendance list for the event."
+					" in their menu. All teams share one list."
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
@@ -38338,7 +39073,7 @@ function EditForm({ data, onOpenPhoto, onSaved }) {
 					htmlFor: "perParticipants",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Total participants (inside MIU)" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Everyone from MIU who took part, in one number." }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "All MIU attendees." }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							id: "perParticipants",
 							type: "number",
@@ -38353,7 +39088,7 @@ function EditForm({ data, onOpenPhoto, onSaved }) {
 					htmlFor: "perExternal",
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Total external beneficiaries" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "People from outside MIU who benefited." }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Non-MIU beneficiaries." }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							id: "perExternal",
 							type: "number",
@@ -38373,7 +39108,7 @@ function EditForm({ data, onOpenPhoto, onSaved }) {
 						className: "per-label",
 						children: `Event photos (${MAX_PHOTOS} max)`
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "PNG, JPG or WebP. Students see them after the Dean approves the report." }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "PNG/JPG/WebP · public after Dean approval." }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PhotoGrid, {
 						photos,
 						onOpen: onOpenPhoto,
@@ -38528,7 +39263,7 @@ function Detail({ data, version, onBack, onOpenPhoto, onSaved }) {
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "per-muted per-small",
-						children: "These details come from the approved event and cannot be changed here."
+						children: "Locked from the approved event."
 					})
 				]
 			}),
@@ -40154,7 +40889,7 @@ function App$4() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
 				className: "meta",
-				children: "Sponsors published on the website need a company logo. Drafts can be saved without one."
+				children: "Required to submit; optional for drafts."
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", { children: "Attachment/Agreement (optional)" }),
@@ -42014,7 +42749,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=4b8dee43e4",
+		"script": "/assets/react/attendance.js?v=7817aa7f89",
 		"preloads": [],
 		"spa": false
 	},
@@ -42038,73 +42773,75 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
-			"/assets/react/chunks/custom-role-B3wm7ZaM.js",
+			"/assets/react/chunks/collaboration-CJ5KQVHf.js",
+			"/assets/react/chunks/custom-role-B8lyA71p.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js",
+			"/assets/react/chunks/page-head-B01uYXbf.js",
+			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js",
-			"/assets/react/chunks/workflow-C5u3i_RS.js"
+			"/assets/react/chunks/workflow-Bb1swxA5.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=39a75be232",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=3e2b0e295e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=3291a4f493",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=af99ddb2df",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=812c56ca25",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=d0038d54ad",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=fdfc4af669",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=f514afd2bd",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=3291a4f493",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=af99ddb2df",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=b3465d7375",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=4f6dfbb62e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=c2eea44986",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=5a422d5638",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=9f0676dc2d",
+		"script": "/assets/react/index.js?v=71a7ce5367",
 		"preloads": [],
 		"spa": false
 	},
@@ -42116,43 +42853,44 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=b7265ee98a",
+		"script": "/assets/react/pages/admin-login.js?v=7a7be993cd",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=7b8b4225dc",
+		"script": "/assets/react/pages/applicant-login.js?v=2c5a90e4b7",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=29aef3ca36",
+		"script": "/assets/react/pages/ask-ai.js?v=adc14f0732",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=72ebf22936",
+		"script": "/assets/react/pages/attendance-qr.js?v=a27a566864",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=cc88e23dc6",
+		"script": "/assets/react/pages/attendance-scanner.js?v=0df9649a89",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
-			"/assets/react/chunks/booth-form-CKWovWg-.js",
-			"/assets/react/chunks/content-studio-BmbPfLxl.js",
+			"/assets/react/chunks/booth-form-DF95WEBX.js",
+			"/assets/react/chunks/collaboration-CJ5KQVHf.js",
+			"/assets/react/chunks/content-studio-CUNdLsh6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js",
-			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/page-head-B01uYXbf.js",
+			"/assets/react/chunks/public-content-tQ_vXNVy.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
@@ -42161,25 +42899,26 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
-			"/assets/react/chunks/booths-DhtpFV9u.js",
+			"/assets/react/chunks/booths-wNEHT6Gu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js",
-			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/page-head-B01uYXbf.js",
+			"/assets/react/chunks/public-content-tQ_vXNVy.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
-			"/assets/react/chunks/club-content-Bc5zY5V5.js",
-			"/assets/react/chunks/content-studio-BmbPfLxl.js",
+			"/assets/react/chunks/club-content-CzJY5_tv.js",
+			"/assets/react/chunks/collaboration-CJ5KQVHf.js",
+			"/assets/react/chunks/content-studio-CUNdLsh6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js",
-			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/page-head-B01uYXbf.js",
+			"/assets/react/chunks/public-content-tQ_vXNVy.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
@@ -42188,13 +42927,14 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
-			"/assets/react/chunks/content-studio-BmbPfLxl.js",
-			"/assets/react/chunks/entry-permit-form-B9--IFTk.js",
+			"/assets/react/chunks/collaboration-CJ5KQVHf.js",
+			"/assets/react/chunks/content-studio-CUNdLsh6.js",
+			"/assets/react/chunks/entry-permit-form-DZBPtTVx.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js",
-			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/page-head-B01uYXbf.js",
+			"/assets/react/chunks/public-content-tQ_vXNVy.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
@@ -42203,13 +42943,14 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
-			"/assets/react/chunks/content-studio-BmbPfLxl.js",
-			"/assets/react/chunks/event-form-C9Rf-3nB.js",
+			"/assets/react/chunks/collaboration-CJ5KQVHf.js",
+			"/assets/react/chunks/content-studio-CUNdLsh6.js",
+			"/assets/react/chunks/event-form-BVe6KzB1.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js",
-			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/page-head-B01uYXbf.js",
+			"/assets/react/chunks/public-content-tQ_vXNVy.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
@@ -42218,19 +42959,21 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
-			"/assets/react/chunks/event-BCrbbn6Q.js",
+			"/assets/react/chunks/collaboration-CJ5KQVHf.js",
+			"/assets/react/chunks/event-BXzZDnBL.js",
 			"/assets/react/chunks/event-registration-Bvf-HbEw.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js",
-			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/page-head-B01uYXbf.js",
+			"/assets/react/chunks/public-content-tQ_vXNVy.js",
+			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/saved-toast-D2c01EHZ.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
@@ -42238,27 +42981,30 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
-			"/assets/react/chunks/events-NuIVTGO-.js",
+			"/assets/react/chunks/collaboration-CJ5KQVHf.js",
+			"/assets/react/chunks/events-7VDlXI2z.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js",
-			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/page-head-B01uYXbf.js",
+			"/assets/react/chunks/public-content-tQ_vXNVy.js",
+			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
-			"/assets/react/chunks/content-studio-BmbPfLxl.js",
-			"/assets/react/chunks/feed-form-BqIl6dJw.js",
+			"/assets/react/chunks/collaboration-CJ5KQVHf.js",
+			"/assets/react/chunks/content-studio-CUNdLsh6.js",
+			"/assets/react/chunks/feed-form-CY9Y2gbm.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js",
-			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/page-head-B01uYXbf.js",
+			"/assets/react/chunks/public-content-tQ_vXNVy.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
-			"/assets/react/chunks/story-share-panel-DpRswIBf.js",
+			"/assets/react/chunks/story-share-panel-By5ocNFp.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
@@ -42266,19 +43012,21 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
-			"/assets/react/chunks/feed-DbNCn2kT.js",
+			"/assets/react/chunks/collaboration-CJ5KQVHf.js",
+			"/assets/react/chunks/feed-zzEa0UQf.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js",
-			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/page-head-B01uYXbf.js",
+			"/assets/react/chunks/public-content-tQ_vXNVy.js",
+			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=44b73aeb04",
+		"script": "/assets/react/pages/forgot-password.js?v=7cd07e059e",
 		"preloads": [],
 		"spa": false
 	},
@@ -42290,35 +43038,35 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-ODpP30hr.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js",
-			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/miu-hub-5Y4X_h8F.js",
+			"/assets/react/chunks/page-head-B01uYXbf.js",
+			"/assets/react/chunks/public-content-tQ_vXNVy.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/my-attendance-task-BLtgqgmz.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js"
+			"/assets/react/chunks/my-attendance-task-B6BXIvEl.js",
+			"/assets/react/chunks/page-head-B01uYXbf.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=fe6314c984",
+		"script": "/assets/react/pages/post-event-reports.js?v=1060570520",
 		"preloads": [],
 		"spa": false
 	},
@@ -42330,36 +43078,37 @@ var info = [
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=bf30440d29",
+		"script": "/assets/react/pages/report-downloads.js?v=1ea9cb2978",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=9b659e1327",
+		"script": "/assets/react/pages/reset-password.js?v=7e73304f54",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js",
-			"/assets/react/chunks/saved-C4icAPBp.js"
+			"/assets/react/chunks/page-head-B01uYXbf.js",
+			"/assets/react/chunks/saved-Xl93rwAP.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
-			"/assets/react/chunks/content-studio-BmbPfLxl.js",
+			"/assets/react/chunks/collaboration-CJ5KQVHf.js",
+			"/assets/react/chunks/content-studio-CUNdLsh6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js",
-			"/assets/react/chunks/public-content-CIkD9A-D.js",
+			"/assets/react/chunks/page-head-B01uYXbf.js",
+			"/assets/react/chunks/public-content-tQ_vXNVy.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
-			"/assets/react/chunks/sponsor-form-UznClqh-.js",
+			"/assets/react/chunks/sponsor-form-CY9F4s7g.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
@@ -42367,31 +43116,31 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=4f52ce4615",
+		"script": "/assets/react/app.js?v=d072d1c395",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DMuus4MI.js",
-			"/assets/react/chunks/public-content-CIkD9A-D.js",
-			"/assets/react/chunks/sponsors-DBREFoPs.js",
+			"/assets/react/chunks/page-head-B01uYXbf.js",
+			"/assets/react/chunks/public-content-tQ_vXNVy.js",
+			"/assets/react/chunks/sponsors-J7l-yfDF.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=0cf5147c72",
+		"script": "/assets/react/pages/workflow.js?v=eb98050cae",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=f129eaf94d",
+		"script": "/assets/react/speaker-intake.js?v=de4037d5b3",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=d42a1f3b4f",
+		"script": "/assets/react/speaker-request.js?v=36bf8f7b19",
 		"preloads": [],
 		"spa": false
 	},
@@ -42409,31 +43158,31 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=4b8dee43e4",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=39a75be232",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=3291a4f493",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=812c56ca25",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=fdfc4af669",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=3291a4f493",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=b3465d7375",
-	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=5635d39993",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=c2eea44986",
-	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=9f19a62684",
-	"index": "/assets/react/index.js?v=9f0676dc2d",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=b7265ee98a",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=7b8b4225dc",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=29aef3ca36",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=72ebf22936",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=cc88e23dc6",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=21aabeeac7",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=44b73aeb04",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=7c0e83b4ab",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=fe6314c984",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=bf30440d29",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=9b659e1327",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=0cf5147c72",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=f129eaf94d",
-	"speaker-request": "/assets/react/speaker-request.js?v=d42a1f3b4f",
+	"attendance": "/assets/react/attendance.js?v=7817aa7f89",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=3e2b0e295e",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=af99ddb2df",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=d0038d54ad",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=f514afd2bd",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=af99ddb2df",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=4f6dfbb62e",
+	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=2448e3fffc",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=5a422d5638",
+	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=d6dc8ebcfb",
+	"index": "/assets/react/index.js?v=71a7ce5367",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=7a7be993cd",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=2c5a90e4b7",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=adc14f0732",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=a27a566864",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=0df9649a89",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=6101ea003d",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=7cd07e059e",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=b2adb8f16d",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=1060570520",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=1ea9cb2978",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=7e73304f54",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=eb98050cae",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=de4037d5b3",
+	"speaker-request": "/assets/react/speaker-request.js?v=36bf8f7b19",
 	"admin-card-layout": "/assets/react/admin-card-layout.js?v=8a3d811076",
 	"admin-club-analytics": "/assets/react/admin-club-analytics.js?v=db38e803a4",
 	"admin-committee-registration": "/assets/react/admin-committee-registration.js?v=96cb5d4751",
@@ -42443,19 +43192,19 @@ var bundles = {
 	"admin-head-editor": "/assets/react/admin-head-editor.js?v=852a358586",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=b8e780246d",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=566d7ce3c8",
-	"custom-role-admin": "/assets/react/custom-role-admin.js?v=dcbaf58c01",
+	"custom-role-admin": "/assets/react/custom-role-admin.js?v=f7d64011df",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=31f644d201",
-	"event-modal": "/assets/react/event-modal.js?v=eea6e1e9c1",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=14133582b8",
+	"event-modal": "/assets/react/event-modal.js?v=90633b97a5",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=6216f3f102",
 	"install-welcome": "/assets/react/install-welcome.js?v=11398e7255",
 	"mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
 	"quiz": "/assets/react/quiz.js?v=99a4340e8f",
 	"report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=5395b929c7",
 	"staff-overview-card": "/assets/react/staff-overview-card.js?v=fd3ecd6ef6",
-	"student-attendance": "/assets/react/student-attendance.js?v=9a683bf26d",
+	"student-attendance": "/assets/react/student-attendance.js?v=49b8ca9300",
 	"student-feedback": "/assets/react/student-feedback.js?v=7347a18c61",
 	"swipe-back": "/assets/react/swipe-back.js?v=eb5357268b",
-	"workflow": "/assets/react/workflow.js?v=5e011da384"
+	"workflow": "/assets/react/workflow.js?v=3287796855"
 };
 var modules = [
 	_404_exports,

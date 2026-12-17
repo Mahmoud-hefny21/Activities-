@@ -68,7 +68,7 @@ function EventReport({ event, role, onSave }) {
       <h2>{event.title}</h2>
       <p>{event.date} · {report?.status || 'No report'}</p>
       <p>Registered attendees: {count(event.statistics.registered)} · Verified attendance: {count(event.statistics.verified)}</p>
-      <p>Verified attendance counts recorded check-ins; it does not imply final administrative approval. Figures are calculated from existing records and cannot be entered manually.</p>
+      <p>Auto-calculated from recorded check-ins (not final approval).</p>
       {report && <p>Submitted: {report.submittedAt ? when(report.submittedAt) : 'Not submitted'} · Updated: {when(report.updatedAt)}</p>}
       {!editable && Object.entries(FIELDS).map(([key, title]) => (
         <dl key={key}><dt>{title}</dt><dd>{report?.[key] || 'No report supplied'}</dd></dl>

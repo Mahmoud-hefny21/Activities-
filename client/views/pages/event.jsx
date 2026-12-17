@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { EventRegistration } from '../../components/event-registration.jsx';
 import { EventCompletion } from '../../components/event-completion.jsx';
 import { useLiveRefresh, siteTime } from '../../components/public-content.jsx';
+import { CollabAttribution } from '../../components/collaboration.jsx';
 import { StudentFeedbackForm } from '../../components/student-feedback.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
@@ -185,6 +186,7 @@ export function App() {
             <div>
               <h1 id="eventPageTitle">{event ? event.title || (university ? 'University event' : 'Event') : ''}</h1>
               <span id="eventPageClub" className="event-detail-club">{view?.clubName}</span>
+              <CollabAttribution collaborators={event?.collaborators} className="event-collab" />
             </div>
           </div>
           {' '}

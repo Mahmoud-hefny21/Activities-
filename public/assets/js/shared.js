@@ -1077,13 +1077,21 @@ document.addEventListener('load', (event) => {
     { label: '4:00 PM', value: () => '16:00' },
     { label: '6:00 PM', value: () => '18:00' }
   ];
+  const formatLocalDateTime = d => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  const DATETIME_PRESETS = [
+    { label: 'In 1 hour', value: () => { const d = new Date(Date.now() + 3600000); d.setSeconds(0, 0); return formatLocalDateTime(d); } },
+    { label: 'Tomorrow 10 AM', value: () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); return formatLocalDateTime(d); } },
+    { label: 'Tomorrow 2 PM', value: () => { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(14, 0, 0, 0); return formatLocalDateTime(d); } },
+    { label: 'In 3 days', value: () => { const d = new Date(); d.setDate(d.getDate() + 3); d.setHours(10, 0, 0, 0); return formatLocalDateTime(d); } }
+  ];
+  const isDateTimeType = type => type === 'date' || type === 'time' || type === 'datetime-local';
 
   // Close any open native date / time picker when clicking outside the input,
   // and open it only when clicking directly on the input (not its enclosing <label> or preset chips).
   document.addEventListener('pointerdown', (event) => {
     const active = document.activeElement;
     if (!(active instanceof HTMLInputElement)) return;
-    if (active.type !== 'date' && active.type !== 'time') return;
+    if (!isDateTimeType(active.type)) return;
     if (event.target === active) return;
     active.blur();
   }, true);
@@ -1091,7 +1099,7 @@ document.addEventListener('load', (event) => {
   document.addEventListener('click', (event) => {
     const input = event.target;
     if (!(input instanceof HTMLInputElement)) return;
-    if (input.type !== 'date' && input.type !== 'time') return;
+    if (!isDateTimeType(input.type)) return;
     if (input.disabled || input.readOnly) return;
     if (typeof input.showPicker === 'function') {
       try { input.showPicker(); } catch { /* Safari / unfocused fallback */ }
@@ -1101,7 +1109,7 @@ document.addEventListener('load', (event) => {
   const bars = new WeakMap();
   const isEligible = (input) => {
     if (!(input instanceof HTMLInputElement)) return false;
-    if (input.type !== 'date' && input.type !== 'time') return false;
+    if (!isDateTimeType(input.type)) return false;
     if (input.disabled || input.readOnly || input.hidden) return false;
     if (input.dataset.noPresets === 'true' || input.dataset.noPresets === '1') return false;
     if (input.closest('table, td, th, .filter-bar, .table-toolbar, .search-bar, .inline-filters')) return false;
@@ -1134,8 +1142,8 @@ document.addEventListener('load', (event) => {
     const bar = document.createElement('div');
     bar.className = 'miu-dt-presets';
     bar.setAttribute('role', 'group');
-    bar.setAttribute('aria-label', input.type === 'date' ? 'Quick date choices' : 'Quick time choices');
-    const presets = input.type === 'date' ? DATE_PRESETS : TIME_PRESETS;
+    bar.setAttribute('aria-label', input.type === 'date' ? 'Quick date choices' : input.type === 'datetime-local' ? 'Quick date and time choices' : 'Quick time choices');
+    const presets = input.type === 'date' ? DATE_PRESETS : input.type === 'datetime-local' ? DATETIME_PRESETS : TIME_PRESETS;
     presets.forEach(item => {
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -1170,7 +1178,7 @@ document.addEventListener('load', (event) => {
 
     bar._miuInput = input;
     bars.set(input, bar);
-    input.after(bar);
+    (input.closest('.date-time-picker') || input).after(bar);
     input.addEventListener('input', () => syncBar(input, bar));
     input.addEventListener('change', () => syncBar(input, bar));
     syncBar(input, bar);
@@ -1181,7 +1189,7 @@ document.addEventListener('load', (event) => {
       const linked = bar._miuInput;
       if (!linked || !linked.isConnected || !isEligible(linked)) bar.remove();
     });
-    document.querySelectorAll('input[type="date"], input[type="time"]').forEach(attach);
+    document.querySelectorAll('input[type="date"], input[type="time"], input[type="datetime-local"]').forEach(attach);
   };
 
   let queued = false;

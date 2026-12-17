@@ -17,6 +17,7 @@ export function Head() {
       <link rel="stylesheet" href={asset('/assets/css/mobile-sidebars.css')} />
       <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
       <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/dashboard-hero.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/reverse-attendance.css')} />
       <script src={asset('/assets/js/shared.js')}></script>
       <script src={asset('/assets/js/search-text.js')}></script>

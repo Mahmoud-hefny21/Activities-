@@ -73,7 +73,7 @@ export function Body() {
           <section id="committeeOverviewPanel" className="committee-overview-panel">
             <span className="committee-label">SECURITY OFFICE</span>
             <h2>Entry Permit Review</h2>
-            <p>Review Entry Permits from PR, then send each decision back to PR for final approval.</p>
+            <p>Review PR-forwarded permits and return decisions to PR.</p>
             <div className="committee-overview-stats overview-grid-1">
               <button className="overview-stat-card" type="button" data-dashboard-panel="pendingRequestsSection">
                 <span>Entry permits awaiting review</span>

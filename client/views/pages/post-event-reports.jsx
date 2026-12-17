@@ -311,14 +311,14 @@ function EditForm({ data, onOpenPhoto, onSaved }) {
       <h2>Your report</h2>
       {changes && <div className="per-banner is-blocked"><strong>Changes requested</strong><p>{changes.note}</p></div>}
       <div className="per-fields">
-        <label htmlFor="perParticipants"><span>Total participants (inside MIU)</span><small>Everyone from MIU who took part, in one number.</small>
+        <label htmlFor="perParticipants"><span>Total participants (inside MIU)</span><small>All MIU attendees.</small>
           <input id="perParticipants" type="number" min="0" step="1" inputMode="numeric" value={participants} onChange={event => setParticipants(event.target.value)} /></label>
-        <label htmlFor="perExternal"><span>Total external beneficiaries</span><small>People from outside MIU who benefited.</small>
+        <label htmlFor="perExternal"><span>Total external beneficiaries</span><small>Non-MIU beneficiaries.</small>
           <input id="perExternal" type="number" min="0" step="1" inputMode="numeric" value={external} onChange={event => setExternal(event.target.value)} /></label>
       </div>
       <div className="per-photo-field">
         <span className="per-label">{`Event photos (${MAX_PHOTOS} max)`}</span>
-        <small>PNG, JPG or WebP. Students see them after the Dean approves the report.</small>
+        <small>PNG/JPG/WebP · public after Dean approval.</small>
         <div><PhotoGrid photos={photos} onOpen={onOpenPhoto} onRemove={index => setPhotos(current => current.filter((_, i) => i !== index))} /></div>
         <label htmlFor="perPhotoInput" className="secondary-btn per-upload">Add photos</label>
         <input id="perPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" multiple className="visually-hidden" onChange={event => addPhotos(event.target)} />
@@ -377,7 +377,7 @@ function Detail({ data, version, onBack, onOpenPhoto, onSaved }) {
           {[['Club', event.clubName], ['Event', event.title], ['Date', formatDate(event.date)], ['Location', event.location || '—']]
             .map(([term, value]) => <Fragment key={term}><dt>{term}</dt><dd>{value}</dd></Fragment>)}
         </dl>
-        <p className="per-muted per-small">These details come from the approved event and cannot be changed here.</p>
+        <p className="per-muted per-small">Locked from the approved event.</p>
       </section>
       {data.canEdit ? <EditForm key={version} data={data} onOpenPhoto={onOpenPhoto} onSaved={onSaved} />
         : report && (

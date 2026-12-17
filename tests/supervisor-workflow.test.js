@@ -121,7 +121,7 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
   const source = fs.readFileSync(require.resolve('../server'), 'utf8');
   let record; let handler;
   const context = {
-    validateFeedMedia: require('../services/feed-video').validateFeedMedia, validateFeedMediaList: require('../services/feed-video').validateFeedMediaList, cloudinary: {}, cloudinaryCredentials: null, validSponsorAttachment: require('../services/attachment-validation').validSponsorAttachment,
+    collaboration: require('../services/collaboration'), validateFeedMedia: require('../services/feed-video').validateFeedMedia, validateFeedMediaList: require('../services/feed-video').validateFeedMediaList, cloudinary: {}, cloudinaryCredentials: null, validSponsorAttachment: require('../services/attachment-validation').validSponsorAttachment,
     console, dbReady: true, clubs: [{ id: 1, name: 'Test club' }],
     isClubOwner: account => ['president', 'vice_president'].includes(account?.role),
     canManageClubContent: account => ['president', 'vice_president'].includes(account?.role) || account?.role === 'head' && /\bmedia\b/i.test(String(account.committee || '')),
@@ -140,7 +140,7 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
       }
     },
     rejectIfEventReportsPending: async () => false,
-    requireClubAuth: () => {}, app: { put: (path, auth, callback) => { handler = callback; } }
+    requireClubAuth: () => {}, app: { put: (path, auth, callback) => { handler = callback; }, post() {} }
   };
   vm.createContext(context);
   const start = source.indexOf('async function createContentRequest(req, res, type)');

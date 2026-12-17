@@ -282,7 +282,7 @@ async function getApplicantPhoto(payload) {
 
 app.post('/api/uploads/cloudinary-signature', async (req, res) => {
   if (!cloudinaryConfigured) {
-    return res.status(503).json({ message: 'Cloudinary uploads are not configured. Add the Cloudinary credentials to the server environment.' });
+    return res.status(503).json({ message: 'Image uploads are temporarily unavailable. Please try again later.' });
   }
   const purpose = req.body?.purpose;
   if (!Object.hasOwn(cloudinaryFolders, purpose)) return res.status(400).json({ message: 'Unsupported image upload.' });
@@ -923,7 +923,7 @@ async function requireAdmin(req, res, next) {
     if (req.method === 'GET' && /^\/admin(?:\/|$)/.test(req.path)) {
       res.set('Cache-Control', 'no-store');
       return sendHttpErrorPage(res, 503, 'Admin access is temporarily unavailable',
-        'We could not verify your admin session. Please try again. If this continues, check that the database service is running.');
+        'We could not verify your admin session. Please try again shortly.');
     }
     return res.status(503).json({ message: 'Admin access is temporarily unavailable.' });
   }
@@ -2670,6 +2670,16 @@ async function readPublicClubList(req) {
       ratingAverage: ratingByClub.get(String(club._id))?.average || 0,
       ratingCount: ratingByClub.get(String(club._id))?.count || 0
     }));
+    // Items other clubs published together with a club are listed on its page too (the same item, owned by its publisher).
+    const byId = new Map(records.map(record => [record.id, record]));
+    const own = new Map(records.map(record => [record.id, collaboration.collaborationsFor(record, records)]));
+    for (const record of records) {
+      record.collaborations = own.get(record.id);
+      for (const collection of ['events', 'posts']) {
+        record[collection] = collaboration.decorateItems(record[collection], byId);
+        record.collaborations[collection] = collaboration.decorateItems(record.collaborations[collection], byId);
+      }
+    }
     return records;
   }
 }
@@ -3435,7 +3445,7 @@ app.get('/api/club/attendance-events', requireClubAuth, async (req, res) => {
     }));
   } catch (error) {
     console.error('Attendance events could not be loaded:', error.name);
-    res.status(503).json({ message: 'Could not load events from the database.' });
+    res.status(503).json({ message: 'Could not load events right now. Please try again.' });
   }
 });
 
@@ -3478,7 +3488,7 @@ app.post('/api/club/attendance-events/:clubId/:itemType/:eventRequestId/end', re
     }
     await AttendanceSession.updateMany({ ...key, active: true }, { $set: { active: false } });
     const closure = await AttendanceActivityClosure.findOne(key).lean();
-    if (!closure) throw new Error('Attendance closure could not be confirmed in the database.');
+    if (!closure) throw new Error('Could not confirm attendance closure. Please try again.');
     await notifyAttendanceWorkflow(key, 'pending_supervisor', 'submitted', closure.endedAt);
     res.setHeader('Cache-Control', 'no-store');
     res.json({ ended: true, alreadyEnded, endedAt: closure.endedAt });
@@ -3612,7 +3622,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
       });
       const confirmed = await AttendanceRecord.findById(record._id).select('email clubId eventRequestId').lean();
       if (!confirmed || confirmed.email !== email || confirmed.clubId !== clubId || confirmed.eventRequestId !== eventRequestId) {
-        throw new Error('Self check-in could not be confirmed in the database.');
+        throw new Error('Could not confirm your check-in. Please try again.');
       }
     } catch (error) {
       if (error.code === 11000) {
@@ -3826,7 +3836,7 @@ app.post('/api/member/attendance-assignments/:id/session', requireStudentAuth, a
       || confirmed.assignedMemberEmail !== String(assignment.memberEmail || '').trim().toLowerCase()
       || confirmed.assignedDeviceHash !== assignedDeviceHash) {
       await AttendanceSession.deleteOne({ _id: session._id }).catch(() => {});
-      return res.status(503).json({ message: 'The check-in QR session could not be confirmed in the database.' });
+      return res.status(503).json({ message: 'Could not start the check-in QR session. Please try again.' });
     }
     res.setHeader('Cache-Control', 'no-store');
     res.status(201).json({ token, eventTitle: title, eventDate: assignment.eventDate, itemType: assignment.itemType });
@@ -4132,11 +4142,14 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
 
     const assignedDeviceHash = await bindMemberAttendanceDevice(assignment, email, req, res);
     if (!assignedDeviceHash) return res.status(403).json({ message: 'This attendance task is tied to the device where you accepted it.' });
-    const [club, acceptedApplication] = await Promise.all([
+    // A member of a collaborating club, assigned by the Primary Organizer, belongs to that club, not the event's owner.
+    const memberClubId = Number(assignment.memberClub?.clubId) || assignment.clubId;
+    const [club, memberClub, acceptedApplication] = await Promise.all([
       Club.findOne({ id: assignment.clubId, archivedAt: null }).select('id name memberRoster events booths').lean(),
-      Application.findOne({ clubId: assignment.clubId, status: 'accepted', email }).select('id universityId major studentName').lean()
+      memberClubId === assignment.clubId ? null : Club.findOne({ id: memberClubId, archivedAt: null }).select('id memberRoster').lean(),
+      Application.findOne({ clubId: memberClubId, status: 'accepted', email }).select('id universityId major studentName').lean()
     ]);
-    const rosterMember = (club?.memberRoster || []).find((member) => String(member.email || '').trim().toLowerCase() === email);
+    const rosterMember = ((memberClub || club)?.memberRoster || []).find((member) => String(member.email || '').trim().toLowerCase() === email);
     if (!club || (!rosterMember && !acceptedApplication)) {
       return res.status(403).json({ message: 'Attendance is limited to current members of this club.' });
     }
@@ -4154,6 +4167,9 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
     const eventDate = cleanText(selected?.date || selected?.boothOpenDate, 80);
     if (!selected || eventTitle !== assignment.eventTitle || !isActivityScheduledToday(eventDate)) {
       return res.status(404).json({ message: 'The assigned event or booth is no longer available.' });
+    }
+    if (memberClubId !== assignment.clubId && !(selected.collaboratorIds || []).map(Number).includes(memberClubId)) {
+      return res.status(403).json({ message: 'Your club is no longer a collaborator on this event.' });
     }
     if (assignment.itemType === 'event' && selected.attendanceEnabled === false) return res.status(409).json({ message: 'This event was published without attendance tracking.' });
     const deviceHashes = attendanceDeviceHashes(req, res);
@@ -4197,7 +4213,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
       const confirmed = await AttendanceRecord.findById(record._id).select('email clubId itemType eventRequestId').lean();
       if (!confirmed || confirmed.email !== email || confirmed.clubId !== assignment.clubId
         || confirmed.itemType !== assignment.itemType || confirmed.eventRequestId !== assignment.eventRequestId) {
-        throw new Error('Member self check-in could not be confirmed in the database.');
+        throw new Error('Could not confirm your check-in. Please try again.');
       }
     } catch (error) {
       await AttendanceSession.deleteOne({ _id: session._id }).catch(() => {});
@@ -4239,7 +4255,7 @@ app.get('/api/club/attendance-records', requireClubAuth, async (req, res) => {
     }));
   } catch (error) {
     console.error('Attendance records could not be loaded:', error.name);
-    res.status(503).json({ message: 'Could not load attendance records from the database.' });
+    res.status(503).json({ message: 'Could not load attendance records right now. Please try again.' });
   }
 });
 
@@ -4313,7 +4329,7 @@ app.get('/api/committee/attendance-overview', requireClubAuth, async (req, res) 
     });
   } catch (error) {
     console.error('Committee attendance filters could not be loaded:', error.name);
-    res.status(503).json({ message: 'Could not load attendance filters from the database.' });
+    res.status(503).json({ message: 'Could not load attendance filters right now. Please try again.' });
   }
 });
 
@@ -4354,7 +4370,7 @@ app.get('/api/committee/attendance-records', requireClubAuth, async (req, res) =
     }));
   } catch (error) {
     console.error('Committee attendance records could not be loaded:', error.name);
-    res.status(503).json({ message: 'Could not load attendance records from the database.' });
+    res.status(503).json({ message: 'Could not load attendance records right now. Please try again.' });
   }
 });
 
@@ -4509,7 +4525,7 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
       .select('clubId itemType eventRequestId email').lean();
     if (!savedRecord || savedRecord.clubId !== session.clubId || savedRecord.itemType !== itemType
       || savedRecord.eventRequestId !== session.eventRequestId || savedRecord.email !== email) {
-      return res.status(503).json({ message: 'Attendance could not be confirmed in the database. Please retry only after checking your attendance status.' });
+      return res.status(503).json({ message: 'Attendance could not be confirmed. Please check your status before retrying.' });
     }
     clearAttendanceScanProofCookie(req, res);
     res.status(201).json({ savedToDatabase: true, message: 'Your attendance was recorded.' });
@@ -4748,7 +4764,8 @@ app.get('/api/club/attendance-assignment-options', requireClubAuth, async (req, 
         const requestId = Number(item.requestId);
         const legacyOffset = itemType === 'booth' ? 1_000_000 : 0;
         const eventRequestId = Number.isInteger(requestId) && requestId > 0 ? requestId : -(legacyOffset + itemIndex + 1);
-        return [{ clubId: club.id, clubName: club.name, itemType, eventRequestId, title, date, time: cleanText(item.time || item.boothOpenTime, 80) }];
+        return [{ clubId: club.id, clubName: club.name, itemType, eventRequestId, title, date, time: cleanText(item.time || item.boothOpenTime, 80),
+          collaboratorClubIds: itemType === 'event' && isPresident ? (Array.isArray(item.collaboratorIds) ? item.collaboratorIds.map(Number) : []) : [] }];
       });
     })).sort((left, right) => left.date.localeCompare(right.date) || left.title.localeCompare(right.title));
     const closures = allEvents.length ? await AttendanceActivityClosure.find({
@@ -4756,11 +4773,34 @@ app.get('/api/club/attendance-assignment-options', requireClubAuth, async (req, 
     }).select('clubId itemType eventRequestId').lean() : [];
     const closedKeys = new Set(closures.map(attendanceActivityKey));
     const events = allEvents.filter((activity) => !closedKeys.has(attendanceActivityKey(activity)));
+    // Members of clubs that accepted to collaborate: the Primary Organizer may pick them for that one event only.
+    const collaboratorClubIds = [...new Set(events.flatMap((activity) => activity.collaboratorClubIds))];
+    const collaboratorMembers = [];
+    if (collaboratorClubIds.length) {
+      const [collabClubs, collabApplications] = await Promise.all([
+        Club.find({ id: { $in: collaboratorClubIds }, archivedAt: null }).select('id name memberRoster').lean(),
+        Application.find({ clubId: { $in: collaboratorClubIds }, status: 'accepted' }).select('clubId studentName email').lean()
+      ]);
+      const seen = new Set();
+      for (const collab of collabClubs) {
+        for (const member of [...(collab.memberRoster || []), ...collabApplications.filter((application) => application.clubId === collab.id)]) {
+          const email = cleanText(member.email, 254).toLowerCase();
+          if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || seen.has(`${collab.id}:${email}`)) continue;
+          seen.add(`${collab.id}:${email}`);
+          collaboratorMembers.push({ name: cleanText(member.name || member.studentName, 160) || email.split('@')[0], email, clubId: collab.id, clubName: collab.name });
+        }
+      }
+      collaboratorMembers.sort((left, right) => left.clubName.localeCompare(right.clubName) || left.name.localeCompare(right.name));
+    }
+    const assignments = (await AttendanceAssignment.find({ clubId: { $in: databaseClubs.map((club) => club.id) }, status: { $in: ['assigned', 'accepted'] } }).sort({ createdAt: -1 }).limit(200).lean())
+      .filter((assignment) => isActivityScheduledToday(assignment.eventDate) && !closedKeys.has(attendanceActivityKey(assignment)))
+      .map((assignment) => ({ id: String(assignment._id), eventTitle: assignment.eventTitle, eventDate: assignment.eventDate, memberName: assignment.memberName, memberEmail: assignment.memberEmail,
+        memberClubName: assignment.memberClub?.clubName || '', status: assignment.status }));
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ members: [...membersByEmail.values()].sort((left, right) => left.name.localeCompare(right.name)), events });
+    res.json({ members: [...membersByEmail.values()].sort((left, right) => left.name.localeCompare(right.name)), collaboratorMembers, assignments, events });
   } catch (error) {
     console.error('Attendance delegation options could not be loaded:', error.name);
-    res.status(503).json({ message: 'Could not load eligible members and today’s events from the database.' });
+    res.status(503).json({ message: 'Could not load members and today’s events. Please try again.' });
   }
 });
 
@@ -4771,6 +4811,11 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
   const eventRequestId = Number(req.body.eventRequestId);
   const itemType = req.body.itemType === 'booth' ? 'booth' : req.body.itemType === 'event' ? 'event' : '';
   const memberEmail = cleanText(req.body.memberEmail, 254).toLowerCase();
+  // A member of a collaborating club: only the Primary Organizer's president, only for that club's accepted events.
+  const memberClubId = req.body.memberClubId === undefined || req.body.memberClubId === '' ? null : Number(req.body.memberClubId);
+  if (memberClubId !== null && (!Number.isSafeInteger(memberClubId) || memberClubId === clubId || !isPresident || itemType === 'booth')) {
+    return res.status(403).json({ message: 'Only the club president can give a collaborating club\u2019s member access to an event.' });
+  }
   if (!Number.isSafeInteger(clubId) || !Number.isSafeInteger(eventRequestId) || !itemType || !memberEmail) {
     return res.status(400).json({ message: 'Choose a member and an event or booth.' });
   }
@@ -4781,8 +4826,8 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
     if (!requireLiveDatabase(res)) return;
     const [activityClub, memberClub, acceptedMember] = await Promise.all([
       Club.findOne({ id: clubId, archivedAt: null }).select('id name events booths').lean(),
-      Club.findOne({ id: req.clubAccount.clubId }).select('memberRoster').lean(),
-      Application.findOne({ clubId: req.clubAccount.clubId, status: 'accepted', email: memberEmail })
+      Club.findOne({ id: memberClubId ?? req.clubAccount.clubId, ...(memberClubId ? { archivedAt: null } : {}) }).select('id name memberRoster').lean(),
+      Application.findOne({ clubId: memberClubId ?? req.clubAccount.clubId, status: 'accepted', email: memberEmail })
         .select('studentName email committee').lean()
     ]);
     const matchesEligibleCommittee = (member) => Boolean(member) && (isPresident || sameCommittee(member.committee, req.clubAccount.committee));
@@ -4803,6 +4848,9 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
     if (!activityClub || !selected || !eventTitle || !isActivityScheduledToday(eventDate)) {
       return res.status(404).json({ message: 'Choose an event or booth scheduled for today.' });
     }
+    if (memberClubId && !(selected.collaboratorIds || []).map(Number).includes(memberClubId)) {
+      return res.status(403).json({ message: 'That club is not a confirmed collaborator on this event.' });
+    }
     if (itemType === 'event' && selected.attendanceEnabled === false) return res.status(409).json({ message: 'This event was published without attendance tracking.' });
     if (await isAttendanceActivityManuallyEnded(clubId, itemType, eventRequestId)) {
       return res.status(409).json({ message: 'Attendance has ended for this event or booth.' });
@@ -4819,13 +4867,14 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
       clubId, clubName: activityClub.name, itemType, eventRequestId, eventTitle, eventDate,
       eventTime: cleanText(selected.time || selected.boothOpenTime, 80),
       memberEmail, memberName: cleanText(member.name || member.studentName, 160),
-      committee: cleanText(member.committee, 100), assignedBy: req.clubAccount.email, activeMemberDayKey
+      committee: cleanText(member.committee, 100) || 'Member', assignedBy: req.clubAccount.email, activeMemberDayKey,
+      ...(memberClubId ? { memberClub: { clubId: memberClubId, clubName: cleanText(memberClub?.name, 120) } } : {})
     });
     const saved = await AttendanceAssignment.findById(assignment._id).lean();
     if (!saved || saved.memberEmail !== memberEmail || saved.eventRequestId !== eventRequestId
       || saved.activeMemberDayKey !== activeMemberDayKey || !isActivityScheduledToday(saved.eventDate)) {
       await AttendanceAssignment.deleteOne({ _id: assignment._id }).catch(() => {});
-      return res.status(503).json({ message: 'The request could not be confirmed in the database.' });
+      return res.status(503).json({ message: 'The request could not be confirmed. Please try again.' });
     }
     res.setHeader('Cache-Control', 'no-store');
     res.status(201).json({ savedToDatabase: true, assignment: { id: String(saved._id), eventTitle: saved.eventTitle, eventDate: saved.eventDate, memberName: saved.memberName } });
@@ -4833,6 +4882,22 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
     if (error.code === 11000) return res.status(409).json({ message: 'This member already has an attendance assignment for today, or the activity is already assigned.' });
     console.error('Attendance assignment could not be saved:', error.name);
     res.status(503).json({ message: 'The request was not saved. Please try again.' });
+  }
+});
+
+// Revoking removes the task: the member's next check-in or QR request is refused (they no longer have a current task).
+app.delete('/api/club/attendance-assignments/:id', requireClubAuth, async (req, res) => {
+  if (!isClubOwner(req.clubAccount) && !isItCommitteeHead(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or IT committee head can change attendance tasks.' });
+  if (!persistence.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'This attendance task could not be found.' });
+  try {
+    if (!requireLiveDatabase(res)) return;
+    const assignment = await AttendanceAssignment.findOne({ _id: req.params.id }).select('clubId').lean();
+    if (!assignment || (isClubOwner(req.clubAccount) && assignment.clubId !== Number(req.clubAccount.clubId))) return res.status(404).json({ message: 'This attendance task could not be found.' });
+    await AttendanceAssignment.deleteOne({ _id: req.params.id });
+    res.json({ revoked: true });
+  } catch (error) {
+    console.error('Attendance assignment could not be revoked:', error.name);
+    res.status(503).json({ message: 'The task was not revoked. Please try again.' });
   }
 });
 
@@ -5096,7 +5161,7 @@ app.delete('/api/club/year-plan', requireClubAuth, requireClubPresident, async (
 });
 
 app.get('/api/club/heads', requireClubAuth, requireClubPresident, async (req, res) => {
-  if (!dbReady) return res.status(503).json({ message: 'Committee head records need the database.' });
+  if (!dbReady) return res.status(503).json({ message: 'Committee head records are temporarily unavailable. Please try again.' });
   try {
     const heads = await committeeHeads.listHeads(ClubAccount, req.clubAccount.clubId);
     res.json(heads.map(({ email, committee }) => ({ email, committee })));
@@ -5337,7 +5402,7 @@ app.post('/api/club/members', requireClubAuth, requireClubOwner, async (req, res
     }
     const savedMember = savedClub.memberRoster?.find((item) => item.id === member.id);
     if (!savedMember || savedMember.email !== member.email || savedMember.universityId !== member.universityId
-      || savedMember.interviewAnswers?.length !== member.interviewAnswers.length) return res.status(503).json({ message: 'The member was not confirmed in the database. Please retry.' });
+      || savedMember.interviewAnswers?.length !== member.interviewAnswers.length) return res.status(503).json({ message: 'Could not confirm the member was saved. Please retry.' });
     club.members = Number(savedClub.members) || (Number(club.members) || 0) + 1;
     club.memberRoster = [...(club.memberRoster || []), member];
     const memberPayload = savedMember.toObject ? savedMember.toObject() : member;
@@ -5487,7 +5552,7 @@ app.get('/api/committee/attendance-reviews', requireClubAuth, async (req, res) =
     res.json({ stage, reviews: [...reviews.values()] });
   } catch (error) {
     console.error('Attendance reviews could not be loaded:', error.name);
-    res.status(503).json({ message: 'Could not load attendance reviews from the database.' });
+    res.status(503).json({ message: 'Could not load attendance reviews right now. Please try again.' });
   }
 });
 
@@ -5670,6 +5735,8 @@ const contentClubField = { event: 'events', feed: 'posts', sponsor: 'sponsors', 
 const clubFieldFor = record => record?.type === 'feed' && record?.format === 'story' ? 'stories' : contentClubField[record?.type];
 
 const { contentPublishAt, SCHEDULABLE_CONTENT } = require('./services/content-schedule');
+const collaboration = require('./services/collaboration');
+const collaborationService = collaboration.registerCollaboration(app, { requireClubAuth, canManageClubContent, Club, ContentRequest, clubFieldFor });
 
 function isContentType(value) {
   return CONTENT_TYPES.includes(value);
@@ -5786,6 +5853,9 @@ function buildPublishedItem(record, club) {
     // Scheduled content shows (and stories count their 24 hours) from when it went live, not from the request date.
     ...(record.publishAt && record.publishedAt ? { publishedAt: record.publishedAt } : {})
   };
+  // Clubs that accepted the invitation share this one item on their View Club pages.
+  const collaboratorIds = collaboration.acceptedIds(record);
+  if (collaboratorIds.length && collaboration.allowsCollaborators(record.type, record.format)) item.collaboratorIds = collaboratorIds;
   if (record.type === 'event') {
     if (record.attendanceSettings) {
       item.attendanceSettings = record.attendanceSettings;
@@ -6054,6 +6124,9 @@ async function createContentRequest(req, res, type) {
       return res.status(400).json({ message: type === 'sponsor' ? 'Add the company logo before submitting this sponsor request.' : type === 'feed' ? 'Add an image or video before submitting this post.' : 'Add an image before submitting this content.' });
     }
     const club = clubs.find((item) => item.id === req.clubAccount.clubId);
+    const collaborators = req.body.collaboratorIds !== undefined && collaboration.allowsCollaborators(type, req.body.format)
+      ? await collaboration.resolveCollaborators(Club, req.body.collaboratorIds, req.clubAccount.clubId) : {};
+    if (collaborators.error) return res.status(422).json({ message: collaborators.error });
     const assignedHeadEmail = req.body.assignedHeadEmail
       ? await resolveContentHeadAssignment(req, type, req.body.assignedHeadEmail)
       : '';
@@ -6081,6 +6154,7 @@ async function createContentRequest(req, res, type) {
       ...(type === 'feed' && req.body.format === 'story' ? { format: 'story' } : {}),
       ...extractContentFields(type, req.body),
       ...(publishAt.value ? { publishAt: publishAt.value } : {}),
+      ...(collaborators.value?.length ? { collaborators: collaborators.value } : {}),
       status: req.body.submit === true ? 'pending_supervisor' : 'draft',
       clubNotice: req.body.submit === true ? `Club submitted a new ${contentSingularLabel(type)} for Faculty Advisor review.` : ''
     };
@@ -6195,6 +6269,11 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
     const publishAt = contentPublishAt(type, req.body.publishAt);
     if (publishAt.error) return res.status(422).json({ message: publishAt.error });
     if (publishAt.value !== undefined) record.publishAt = publishAt.value;
+    if (req.body.collaboratorIds !== undefined && collaboration.allowsCollaborators(type, record.format)) {
+      const collaborators = await collaboration.resolveCollaborators(Club, req.body.collaboratorIds, record.clubId, record.collaborators);
+      if (collaborators.error) return res.status(422).json({ message: collaborators.error });
+      if (collaborators.value) record.collaborators = collaborators.value;
+    }
     if (req.body.submit === true && !record.workflow && typeof dynamicWorkflowEngine !== 'undefined') {
       await dynamicWorkflowEngine.submitNew(record, { email: req.clubAccount.email, role: req.clubAccount.role });
       return res.json(shapeClubContentRecord(record.toObject()));
@@ -6230,6 +6309,21 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
   } catch (error) {
     console.error('Database operation failed:', error.name);
     res.status(503).json({ message: 'Could not update content right now.' });
+  }
+});
+
+// An approved event or post whose chosen publication time passed before final approval stays unpublished until the club
+// picks a new time (or none, which publishes it now).
+app.post('/api/club/content/:id/reschedule', requireClubAuth, async (req, res) => {
+  if (!canManageClubContent(req.clubAccount)) return res.status(403).json({ message: 'Only the club president, vice president and Head of Media can reschedule content.' });
+  try {
+    const publishAt = contentPublishAt('event', req.body?.publishAt === undefined ? null : req.body.publishAt);
+    if (publishAt.error) return res.status(422).json({ message: publishAt.error });
+    const saved = await dynamicWorkflowEngine.reschedule(req.params.id, req.clubAccount.clubId, publishAt.value);
+    res.json(shapeClubContentRecord(saved));
+  } catch (error) {
+    if (!error.status) console.error('Reschedule failed:', error.name);
+    res.status(error.status || 503).json({ message: error.status ? error.message : 'Could not reschedule this content right now.' });
   }
 });
 
@@ -7361,7 +7455,7 @@ async function requestClubPasswordReset(email) {
   }
 
   const savedToken = await PasswordResetToken.findOne({ accountType: 'club', email, tokenHash }).lean();
-  if (!savedToken || savedToken.expiresAt <= new Date()) throw new Error('The reset request could not be confirmed in the database.');
+  if (!savedToken || savedToken.expiresAt <= new Date()) throw new Error('Could not confirm the reset request. Please try again.');
 
   const resetUrl = new URL('/pages/reset-password.html', baseUrl);
   resetUrl.searchParams.set('token', token);
@@ -7697,10 +7791,10 @@ app.post('/api/admin/accounts/password', limitPasswordResetRequests, async (req,
     const accountIndex = clubAccounts.findIndex((account) => account.email === email);
     if (accountIndex >= 0) clubAccounts[accountIndex] = verifiedAccount;
     writePrivateClubAccountsFile();
-    return res.json({ message: 'The new password was saved and verified in the database. Share it with the account owner through a secure channel.' });
+    return res.json({ message: 'New password saved. Share it with the account owner securely.' });
   } catch (error) {
     console.error('Admin direct account password update failed:', error.name);
-    return res.status(503).json({ message: 'The password was not confirmed in the database. Please try again.' });
+    return res.status(503).json({ message: 'Could not confirm the password change. Please try again.' });
   }
 });
 
@@ -9259,7 +9353,7 @@ function sendHttpErrorPage(res, status, title, detail) {
 
 app.use((req, res) => {
   if (req.path.startsWith('/api/')) {
-    return res.status(404).json({ status: 404, code: 'API_NOT_FOUND', message: 'This API endpoint was not found.' });
+    return res.status(404).json({ status: 404, code: 'API_NOT_FOUND', message: 'The requested action is currently unavailable.' });
   }
   return sendHttpErrorPage(res, 404, 'We couldn’t find that page', 'The address may be incorrect, or the page may have moved.');
 });

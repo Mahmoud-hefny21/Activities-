@@ -170,6 +170,7 @@ function registerSupervisorDashboard(app, deps) {
         return [{ id: record.id, clubId, clubName: club.name, clubImage: club.image, type: record.type, status: 'pending_supervisor',
           title: values.title || values.sponsorName || values.boothName || record.title, date: values.date || values.boothOpenDate || '',
           clubNotice: record.clubNotice || '', ...values, workflowRevision: flow.revision,
+          collaborators: record.collaborators || [], publishAt: record.publishAt || null,
           workflowActions: (stage.permissions?.supervisor || []).filter(action => ['approve', 'reject', 'request_changes'].includes(action)),
           workflowEditableFields: (stage.editableFields || []).filter(key => Object.hasOwn(WorkflowPolicy.fields[record.type] || {}, key))
             .map(key => ({ id: key, label: WorkflowPolicy.fields[record.type][key][0] })),

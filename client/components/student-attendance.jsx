@@ -129,7 +129,7 @@ export function StudentAttendance() {
         {list?.rows.map(student => <Row key={`${list.draw}:${student.email}`} student={student} rank={list.rank.get(student.email)} max={list.max} />)}
       </ol>
       <button type="button" className="secondary-btn sa-more" data-sa-more="" hidden={!more} onClick={() => { s.shown += PAGE; draw(); }}>Show more students</button>
-      <p className="sa-note">Counts only events where the student's check-in was recorded (QR scan or verified check-in). Registrations do not count, and rejected check-ins are excluded. Year and ID come from the MIU account, e.g. mahmoud<b>24</b><b>06700</b> = enrolled 2024, ID 06700.</p>
+      <p className="sa-note">Counts recorded check-ins only (excludes unverified registrations and rejected check-ins).</p>
     </div>
   );
 }

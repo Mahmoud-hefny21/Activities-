@@ -82,9 +82,7 @@ export function Body() {
             <div>
               <span className="committee-label">PR APPROVED</span>
               <h2 id="attendanceReviewTitle">Pending SSO review</h2>
-              <p>
-                PR-approved check-in lists are grouped by event. Add or remove people if needed, then approve the full list: SSO approval is final.
-              </p>
+              <p>PR-approved lists · SSO approval is final.</p>
             </div>
           </header>
           <p data-attendance-review-message="" role="status" aria-live="polite"></p>
@@ -98,7 +96,7 @@ export function Body() {
             <div>
               <span className="admin-eyebrow">EVENT ATTENDANCE</span>
               <h2 id="committeeAttendanceTitle">Attendance by event</h2>
-              <p>Review check-ins grouped by event or booth after the club ends attendance.</p>
+              <p>Grouped by event after attendance ends.</p>
             </div>
           </header>
           {' '}

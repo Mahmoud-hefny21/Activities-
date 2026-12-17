@@ -1,17 +1,22 @@
 const runtime = require('./runtime');
 const { metadata, serialize } = require('../services/public-content-pagination');
 const { searchTerms } = require('../public/assets/js/search-text');
+const { decorateItems } = require('../services/collaboration');
 
 // Flatten published JSON arrays inside SQL Server. Only the selected page crosses
 // the connection; original array indexes remain intact for registration/media URLs.
+// A club also lists an item another club published with it (one row per item: the owner's), so a student who
+// follows several participating clubs still gets it once.
+const collaborates = ids => `EXISTS (SELECT 1 FROM OPENJSON(a.[value], '$.collaboratorIds') x WHERE TRY_CONVERT(BIGINT,x.[value]) IN (${ids}))`;
 function pageQuery(o) {
   const collections = o.section === 'feed' ? ['events', 'posts'] : o.section === 'updates' ? ['posts'] : [o.section];
   if (collections.some(name => !['events', 'posts', 'sponsors', 'booths'].includes(name))) throw new Error('Invalid content section.');
   const clubSources = collections.map(collection => `SELECT c.id AS clubId, c.name AS clubName,
     c.updatedAt, c._version AS sourceVersion, CAST(0 AS BIT) AS university, '${collection}' AS collection, TRY_CONVERT(INT,a.[key]) AS [index], a.[value] AS item
     FROM dbo.Club c CROSS APPLY OPENJSON(c._payload, '$.${collection}') a
-    WHERE c.archivedAt IS NULL AND a.[type]=5 ${o.clubId ? 'AND c.id=@clubId' : ''}
-    ${o.memberClubIds ? 'AND c.id IN (SELECT TRY_CONVERT(BIGINT,[value]) FROM OPENJSON(@memberClubIds))' : ''}`);
+    WHERE c.archivedAt IS NULL AND a.[type]=5
+    ${o.clubId ? `AND (c.id=@clubId OR ${collaborates('@clubId')})` : ''}
+    ${o.memberClubIds ? `AND (c.id IN (SELECT TRY_CONVERT(BIGINT,[value]) FROM OPENJSON(@memberClubIds)) OR ${collaborates('(SELECT TRY_CONVERT(BIGINT,[value]) FROM OPENJSON(@memberClubIds))')})` : ''}`);
   // Feed and Events are club-only; official MIU and faculty content is listed in MIU Hub.
   if (['updates', 'events'].includes(o.section) && !o.clubId) clubSources.push(`SELECT 0, N'Misr International University',
     NULL, u._version, CAST(1 AS BIT), CASE WHEN JSON_VALUE(u._payload,'$.type')='event' THEN 'events' ELSE 'posts' END, u.id, u._payload
@@ -80,6 +85,18 @@ async function readPublicContentPage(o, attempt = 0) {
     if (attempt < 2) return readPublicContentPage(o, attempt + 1);
     throw new Error('Published content changed during pagination.');
   }
-  return { items: result.recordsets[1].map(row => serialize(row, o.section)), pagination: metadata(summary.totalItems, summary.page, o.pageSize) };
+  const items = result.recordsets[1].map(row => serialize(row, o.section));
+  await addCollaborators(items);
+  return { items, pagination: metadata(summary.totalItems, summary.page, o.pageSize) };
 }
-module.exports = { pageQuery, readPublicContentPage };
+// Adds the name and logo of each accepted collaborating club to the items on this page.
+async function addCollaborators(entries) {
+  const ids = [...new Set(entries.flatMap(entry => entry.item?.collaboratorIds || []).map(Number).filter(Number.isSafeInteger))];
+  if (!ids.length) return;
+  const sql = runtime.driver();
+  const rows = (await runtime.request().input('ids', sql.NVarChar(sql.MAX), JSON.stringify(ids))
+    .query('SELECT id, name, image FROM dbo.Club WHERE archivedAt IS NULL AND id IN (SELECT TRY_CONVERT(BIGINT,[value]) FROM OPENJSON(@ids))')).recordset;
+  const byId = new Map(rows.map(row => [Number(row.id), { id: Number(row.id), name: row.name, image: row.image }]));
+  for (const entry of entries) entry.item = decorateItems([entry.item], byId)[0];
+}
+module.exports = { pageQuery, readPublicContentPage, addCollaborators };

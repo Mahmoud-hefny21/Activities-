@@ -144,7 +144,7 @@ export function App({ standalone = true, onReady }) {
       </header>
       <p id="supervisorAdminFeedback" role="status" aria-live="polite">{feedback}</p>
       <form id="supervisorAdminForm" className="supervisor-admin-form" hidden={!data} ref={formRef} onSubmit={save}>
-        <div className="supervisor-form-heading"><h2>Faculty Advisor account</h2><p>Use an existing Faculty Advisor email to update its assignments.</p></div>
+        <div className="supervisor-form-heading"><h2>Faculty Advisor account</h2><p>Enter an existing email to update assignments.</p></div>
         <div className="supervisor-account-fields">
           <label htmlFor="supervisorEmail">Faculty Advisor email
             <input id="supervisorEmail" ref={emailRef} type="email" required maxLength={254} autoComplete="off" placeholder="doctor@university.edu" value={email} onChange={event => setEmail(event.target.value)} />
@@ -162,12 +162,12 @@ export function App({ standalone = true, onReady }) {
           </div>
         </fieldset>
         <div className="supervisor-form-footer">
-          <p>Assign an MIU email and clubs; they sign in with Google.</p>
+          <p>Advisors sign in with MIU Google.</p>
           <button className="primary-btn" type="submit" disabled={saving}>Save Faculty Advisor</button>
         </div>
       </form>
       <section className="supervisor-management-section" aria-labelledby="clubSupervisorsHeading">
-        <div className="supervisor-section-heading"><h2 id="clubSupervisorsHeading">Faculty Advisors</h2><p>Check coverage and manage each club's Faculty Advisor.</p></div>
+        <div className="supervisor-section-heading"><h2 id="clubSupervisorsHeading">Faculty Advisors</h2></div>
         <div id="supervisorClubAssignments">
           {data?.clubs.map(club => {
             const owners = data.accounts.filter(account => account.assignedClubIds.includes(club.id));
@@ -184,7 +184,7 @@ export function App({ standalone = true, onReady }) {
         </div>
       </section>
       <section className="supervisor-management-section" aria-labelledby="supervisorAccountsHeading">
-        <div className="supervisor-section-heading"><h2 id="supervisorAccountsHeading">Faculty Advisor accounts</h2><p>All Faculty Advisors share the same dashboard and permissions.</p></div>
+        <div className="supervisor-section-heading"><h2 id="supervisorAccountsHeading">Faculty Advisor accounts</h2></div>
         <div id="supervisorAccounts">
           {data && !data.accounts.length && 'No Faculty Advisors have been created.'}
           {data?.accounts.map(account => (

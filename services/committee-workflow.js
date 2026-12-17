@@ -47,6 +47,9 @@ function shapeCommitteeWorkflowRequest(record, account, role, { activeOnly = fal
     const value = record[key];
     result[key] = ['image', 'sponsorLogo'].includes(key) && typeof value === 'string' && value.startsWith('data:') ? '' : value;
   }
+  // Reviewers see when the club asked to publish and every invited club's answer; only accepted clubs go public.
+  if (record.publishAt) result.publishAt = record.publishAt;
+  if (Array.isArray(record.collaborators) && record.collaborators.length) result.collaborators = record.collaborators.map(item => ({ clubId: item.clubId, clubName: item.clubName, status: item.status }));
   result.workflowHistory = (flow.history || []).map(event => ({ role: event.actorRole || (event.actorEmail === flow.ownerEmail ? 'club' : 'system'),
     action: event.action, comment: event.comment || '', createdAt: event.at, fromStatus: '', toStatus: '' }));
   return result;

@@ -1,0 +1,33 @@
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
+import { afterEach, expect, test, vi } from 'vitest';
+import { CollabAttribution, CollaboratorStatuses, InvitationsPanel } from '../../client/components/collaboration.jsx';
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+test('attribution names each confirmed club with a link to its View Club page, and renders nothing for single-club items', () => {
+  const { container } = render(<CollabAttribution collaborators={[{ id: 12, name: 'ACM MIU', image: '' }, { id: 13, name: 'Enactus MIU', image: '' }]} />);
+  expect(container.textContent).toBe('In collaboration withACM MIU and Enactus MIU');
+  expect([...container.querySelectorAll('a.collab-club')].map(link => link.getAttribute('href'))).toEqual(['/?club=12', '/?club=13']);
+  cleanup();
+  expect(render(<CollabAttribution collaborators={[]} />).container.innerHTML).toBe('');
+});
+
+test('invited clubs show their answers', () => {
+  const { container } = render(<CollaboratorStatuses collaborators={[{ clubId: 12, clubName: 'ACM MIU', status: 'accepted' }, { clubId: 13, clubName: 'Enactus MIU', status: 'pending' }]} />);
+  expect([...container.querySelectorAll('.collab-answer')].map(badge => [badge.className, badge.textContent]))
+    .toEqual([['collab-answer is-accepted', 'Accepted'], ['collab-answer is-pending', 'Invitation pending']]);
+});
+
+test('accepting an invitation posts the answer and reloads the list', async () => {
+  const invitation = { requestId: 8, title: 'Expo', type: 'event', date: '2026-12-18', time: '14:00', response: 'pending', owner: { id: 11, name: 'IEEE MIU', image: '' } };
+  const fetch = vi.fn(async (url, options = {}) => ({ ok: true, json: async () => (options.method === 'POST' ? { ok: true } : [invitation]) }));
+  vi.stubGlobal('fetch', fetch);
+  const { container } = render(<InvitationsPanel />);
+  await act(async () => {});
+  const accept = [...container.querySelectorAll('button')].find(button => button.textContent === 'Accept');
+  await act(async () => { fireEvent.click(accept); });
+  const post = fetch.mock.calls.find(([, options]) => options?.method === 'POST');
+  expect(post[0]).toBe('/api/club/collaboration/invitations/8');
+  expect(JSON.parse(post[1].body)).toEqual({ response: 'accept' });
+  expect(fetch.mock.calls.filter(([url, options]) => url === '/api/club/collaboration/invitations' && !options?.method).length).toBe(2);
+});

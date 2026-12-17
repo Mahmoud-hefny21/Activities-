@@ -72,8 +72,8 @@ export function App() {
     <section className="recovery-wrap" aria-labelledby="forgotTitle">
       <span className="admin-eyebrow">CLUB ACCOUNT RECOVERY</span>{' '}
       <h1 id="forgotTitle">Forgot Password?</h1>{' '}
-      <p>Enter the email for your club or dashboard account. We’ll send a link to create and confirm a new password.</p>{' '}
-      <p className="recovery-note">Student accounts use Google sign-in. If you need help with student access, contact the MIU IT Office.</p>{' '}
+      <p>Enter your club or dashboard email to receive a reset link.</p>{' '}
+      <p className="recovery-note">Students sign in with MIU Google.</p>{' '}
       <form id="forgotPasswordForm" noValidate ref={formRef} onSubmit={submit}>
         <div className="field-group">
           <label htmlFor="recoveryEmail">Email address</label>{' '}

@@ -8,6 +8,7 @@
     "client/styles/buttons.css",
     "client/styles/forms.css",
     "client/styles/components.css",
-    "client/styles/quiz.css"
+    "client/styles/quiz.css",
+    "client/styles/collaboration.css"
   ]
 }

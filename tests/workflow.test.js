@@ -455,11 +455,22 @@ test('scheduled publishing: a future time waits hidden after approval and publis
   assert.deepEqual(f.published, [1]);
   assert.deepEqual(await f.engine.publishDue(), { published: 0 }); assert.deepEqual(f.published, [1]);
 });
-test('scheduled publishing: a time that passed before approval, or no time, publishes on approval', async () => {
-  for (const publishAt of [new Date(Date.now() - 60 * 1000), null]) {
-    const f = fixture(); let row = (await f.create('feed', { publishAt })).toObject();
+test('scheduled publishing: no time publishes on approval', async () => {
+  const f = fixture(); let row = (await f.create('feed', { publishAt: null })).toObject();
+  for (const role of ['supervisor', 'pr', 'english', 'dean']) row = await f.decision(row, role);
+  assert.equal(row.status, 'published'); assert.deepEqual(f.published, [1]);
+});
+test('scheduled publishing: a time that passed before approval keeps the item unpublished until the club reschedules', async () => {
+  for (const [type, later] of [['feed', new Date(Date.now() + 60 * 60 * 1000)], ['event', null]]) {
+    const f = fixture(); let row = (await f.create(type, { publishAt: new Date(Date.now() - 60 * 1000) })).toObject();
     for (const role of ['supervisor', 'pr', 'english', 'dean']) row = await f.decision(row, role);
-    assert.equal(row.status, 'published'); assert.deepEqual(f.published, [1]);
+    assert.equal(row.status, 'approved'); assert.equal(row.workflow.state, 'approved'); assert.deepEqual(f.published, []); assert.equal(row.publishedAt, undefined);
+    assert.deepEqual(await f.engine.publishDue(), { published: 0 });
+    await assert.rejects(f.engine.reschedule(row.id, row.clubId + 1, later), /not waiting/);
+    row = await f.engine.reschedule(row.id, row.clubId, later);
+    if (later) { assert.equal(row.status, 'scheduled'); assert.deepEqual(f.published, []); }
+    else { assert.equal(row.status, 'published'); assert.ok(row.publishedAt); assert.deepEqual(f.published, [1]); }
+    await assert.rejects(f.engine.reschedule(row.id, row.clubId, null), /not waiting/);
   }
 });
 test('scheduled publishing: the club may change the time when it resubmits corrections', async () => {

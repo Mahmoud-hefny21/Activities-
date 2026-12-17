@@ -243,7 +243,7 @@ export function FilterPills({ id, label, options, value, onChange, attr }) {
 
 // A MIU Hub card (same markup as pages/miu-hub.js); the whole card opens the item unless
 // the click was on a control or text is being selected.
-export function HubCard({ className = '', cover, pill, badge, title, meta, description, publisher, onOpen, ...rest }) {
+export function HubCard({ className = '', cover, pill, badge, title, meta, description, publisher, attribution = null, onOpen, ...rest }) {
   return (
     <article className={'miu-hub-card miu-hub-event' + (className ? ' ' + className : '')} {...rest}
       onClick={event => { if (event.target.closest('a, button, input, select, textarea, label') || selecting()) return; onOpen(); }}>
@@ -257,7 +257,7 @@ export function HubCard({ className = '', cover, pill, badge, title, meta, descr
         <div className="miu-hub-meta-list">{meta}</div>
         {description && <p className="miu-hub-description">{description}</p>}
         <div className="miu-hub-card-footer">
-          <header className="miu-hub-publisher">{publisher.image && <img src={publisher.image} alt="" width="36" height="36" loading="lazy" decoding="async" />}<div><strong>{publisher.name}</strong><span>{publisher.role}</span></div></header>
+          <header className="miu-hub-publisher">{publisher.image && <img src={publisher.image} alt="" width="36" height="36" loading="lazy" decoding="async" />}<div><strong>{publisher.name}</strong><span>{publisher.role}</span>{attribution}</div></header>
           <button type="button" className="miu-hub-circle-btn" aria-haspopup="dialog" aria-label={`View details for ${title}`}
             onClick={event => { event.stopPropagation(); onOpen(); }}><span aria-hidden="true">→</span></button>
         </div>

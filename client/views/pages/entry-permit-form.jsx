@@ -65,7 +65,7 @@ export function App() {
   const picker = id => () => openPicker(document.getElementById(id));
   return (
     <ContentStudio type="entry_permit" pageTitle="Entry Permit" label="ENTRY PERMIT" formTitle="New Entry Permit" listTitle="Your Entry Permits"
-      formNote={<><p className="meta">Reviewed by PR, then Security, then PR final approval.</p>{' '}</>} feedbackProps={{ role: 'status', 'aria-live': 'polite' }}
+      formNote={<><p className="meta">Flow: PR → Security → PR final approval.</p>{' '}</>} feedbackProps={{ role: 'status', 'aria-live': 'polite' }}
       collect={collect} fill={fill} reset={reset}>
       <label htmlFor="titleInput">Request title</label>
       {' '}
@@ -99,8 +99,6 @@ export function App() {
         <div className="entry-permit-items-heading">
           <div>
             <h3 id="permitItemsTitle">People and items to bring in</h3>
-            {' '}
-            <p>Add the requested quantity, number or ID, and clear details for every row.</p>
           </div>
           {' '}
           <button id="addEntryPermitRowBtn" className="secondary-btn" type="button" onClick={() => setRows(list => [...list, newRow()])}>Add row</button>

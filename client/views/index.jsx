@@ -15,6 +15,7 @@ import { ApplicationEditor } from '../components/application-editor.jsx';
 import { StudentClubs } from '../components/student-clubs.jsx';
 import { MyAttendance } from '../components/my-attendance.jsx';
 import { ClubQr } from '../components/club-qr.jsx';
+import { CollaborationsDialog } from '../components/collaboration.jsx';
 import { EventInfoPopup } from '../components/event-info-popup.jsx';
 import { EventModal } from '../components/event-modal.jsx';
 import { EntryPermitDialog } from '../components/entry-permit-dialog.jsx';
@@ -663,6 +664,12 @@ export function Body() {
                       </div>
                     </div>
                     {' '}
+                    <nav className="miu-listing-nav student-attendance-tabs" aria-label="Attendance pages">
+                      <a className="miu-intro-link" href="/pages/attendance-qr.html">QR Check-in</a>
+                      {' '}
+                      <a className="miu-intro-link" href="/?myForms=1&section=my-attendance" aria-current="page">Attendance History</a>
+                    </nav>
+                    {' '}
                     <div id="studentMyAttendanceList" className="student-attendance-list" aria-live="polite">
                       <p className="member-assignment-empty">Loading your attendance…</p>
                     </div>
@@ -1071,7 +1078,7 @@ export function Body() {
                     <div className="president-club-status-copy">
                       <span className="admin-eyebrow">CLUB AVAILABILITY</span>
                       <h3 id="presidentClubStatusTitle">Manage club status</h3>
-                      <p>Choose whether students can apply to your club.</p>
+                      <p>Controls student applications.</p>
                     </div>
                     {' '}
                     <form id="presidentClubStatusForm" className="president-club-status-form">
@@ -1094,7 +1101,7 @@ export function Body() {
                       <div className="president-club-status-copy">
                         <span className="admin-eyebrow">INTERVIEWS</span>
                         <h3>Interview times</h3>
-                        <p>Add interview times and seats. Applicants book one when they apply.</p>
+                        <p>Applicants pick a slot when applying.</p>
                       </div>
                       {' '}
                       <form id="interviewSlotForm" className="interview-slot-form">
@@ -1157,7 +1164,7 @@ export function Body() {
                       <span id="committeeHeadCount" className="admin-club-count">0 heads</span>
                     </div>
                     {' '}
-                    <p>One head per committee. They see their committee’s applicants.</p>
+                    <p>One head per committee · views their applicants.</p>
                     {' '}
                     <section className="committee-availability-settings" aria-labelledby="committeeAvailabilityHeading">
                       <div className="admin-section-heading">
@@ -1545,6 +1552,19 @@ export function Body() {
                           <span className="president-quick-text">
                             <strong>Club QR code</strong>
                             <span>Download a QR with your logo; students scan it to apply</span>
+                          </span>
+                        </button>
+                        {' '}
+                        <button className="president-quick-card" type="button" data-president-only="" data-collab-dialog-open="">
+                          <svg className="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="9" cy="7" r="4"></circle>
+                            <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                          </svg>
+                          <span className="president-quick-text">
+                            <strong>Collaborations</strong>
+                            <span>Accept or decline club invitations</span>
                           </span>
                         </button>
                       </div>
@@ -1955,7 +1975,7 @@ export function Body() {
             <section className="attendance-activity-manager" aria-labelledby="attendanceActivityManagerTitle">
               <div className="attendance-activity-manager-heading">
                 <h3 id="attendanceActivityManagerTitle">Today’s events and booths</h3>
-                <p>End attendance when check-in is complete. PR can then review the full list.</p>
+                <p>End attendance to send the list to PR.</p>
               </div>
               {' '}
               <div id="attendanceActivityList" className="attendance-activity-list"></div>
@@ -1984,7 +2004,7 @@ export function Body() {
                 <input id="attendanceSelfCheckinMajor" name="major" type="text" maxLength="120" required placeholder="Enter your major" />
               </label>
               {' '}
-              <p>Your signed-in account email will be recorded with your attendance.</p>
+              <p>Recorded with your signed-in MIU email.</p>
               {' '}
               <label>
                 Today’s event or booth
@@ -2002,7 +2022,7 @@ export function Body() {
               <summary aria-labelledby="attendanceDelegationTitle">
                 <span className="attendance-delegation-summary-copy">
                   <strong id="attendanceDelegationTitle">Assign attendance</strong>
-                  <small>Send today’s check-in request to an eligible club member.</small>
+                  <small>Delegate today’s check-in to a club member.</small>
                 </span>
                 {' '}
                 <span className="attendance-delegation-tag">Club members</span>
@@ -2026,6 +2046,7 @@ export function Body() {
                 </form>
                 {' '}
                 <p id="attendanceDelegationFeedback" className="admin-feedback" aria-live="polite"></p>
+                <div id="attendanceDelegationList" className="attendance-delegation-list" aria-label="Members assigned today"></div>
               </div>
             </details>
             {' '}
@@ -2298,10 +2319,26 @@ export function Body() {
           <button className="secondary-btn" type="button" data-club-qr-close="">Close</button>
         </div>
       </dialog>
+      {' '}
+      <dialog id="collabInvitationsDialog" className="collab-invitations-dialog" aria-labelledby="collabInvitationsTitle">
+        <div className="collab-dialog-shell">
+          <div className="collab-dialog-header">
+            <div>
+              <span className="collab-dialog-eyebrow">MULTI-CLUB</span>
+              <h2 id="collabInvitationsTitle">Collaboration invitations</h2>
+              <p>Accepting shows the item on your club page once approved.</p>
+            </div>
+            <div className="modal-close-rail">
+              <button type="button" className="modal-close-button" data-collab-dialog-close="" aria-label="Close collaboration invitations">×</button>
+            </div>
+          </div>
+          <div id="collabInvitationsDialogBody" className="collab-dialog-body"></div>
+        </div>
+      </dialog>
     </>
   );
 }
 
 export function App() {
-  return <><HomepageCopy /><HomepageClubStats /><FeaturedClubs /><ClubFilters /><ClubGrid /><TodayEvents /><EventsSlideshow /><HomeCalendar /><MyForms /><ApplicantPhoto /><ApplicationEditor /><ApplicationSubmission /><StudentCheckinAuto /><StudentNextEvent /><StudentClubs /><MyAttendance /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /></>;
+  return <><HomepageCopy /><HomepageClubStats /><FeaturedClubs /><ClubFilters /><ClubGrid /><TodayEvents /><EventsSlideshow /><HomeCalendar /><MyForms /><ApplicantPhoto /><ApplicationEditor /><ApplicationSubmission /><StudentCheckinAuto /><StudentNextEvent /><StudentClubs /><MyAttendance /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><CollaborationsDialog /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /></>;
 }

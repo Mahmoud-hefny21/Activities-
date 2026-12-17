@@ -313,7 +313,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
                 <option value="miu">MIU — Misr International University</option>
                 {faculties.length > 0 && <optgroup label="Faculty">{faculties.map(faculty => <option key={faculty.key} value={faculty.key}>{faculty.name}</option>)}</optgroup>}
               </select>
-              <small id="universityPublishedAsHint">Students see this name and logo on the post.</small>
+              <small id="universityPublishedAsHint">Shown as the post author.</small>
             </label>
           </div>
           {' '}
@@ -342,13 +342,11 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
           </label>
           {' '}
           <label id="universityOptionsField" hidden={fields.interaction !== 'poll'}>
-            Poll options (one per line, 2–20 options)
+            Poll options (one per line, 2–20)
             <textarea id="universityOptions" required={fields.interaction === 'poll'} />
           </label>
           {' '}
-          <p className="publisher-help">
-            Students can update their response. Results are visible only to admin and PR.
-          </p>
+          <p className="publisher-help">Results are visible to admin and PR only.</p>
           {' '}
           <div className="form-row" id="universityEventFields" hidden={!isEvent}>
             <label htmlFor="universityPostDate">
@@ -378,10 +376,10 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
               Who can register and check in?
               <select id="universityPostAudience" name="attendanceAudience" defaultValue="" required={isEvent}>
                 <option value="" disabled>Choose the event audience</option>
-                <option value="all_students">All university students, including non-members</option>
-                <option value="members">Current members of any MIU club</option>
+                <option value="all_students">All university students</option>
+                <option value="members">Club members only</option>
               </select>
-              <small>Member-only MIU events accept students with active membership in at least one club.</small>
+              <small>Member-only requires active membership in any club.</small>
             </label>
             {' '}
             {/* Attendance can be taken with or without registration. */}
@@ -428,7 +426,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
                 <label htmlFor="universityPublishAt">
                   Publication date and time
                   <input id="universityPublishAt" type="datetime-local" required value={publishAt} min={localInputValue(new Date())} onChange={event => setPublishAt(event.target.value)} />
-                  <small>Hidden from the website until then. Only MIU Events staff see this time.</small>
+                  <small>Hidden from students until this time.</small>
                 </label>
               )}
             </fieldset>
@@ -445,32 +443,39 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
             <img id="universityPublisherLogo" src={publisher.image || MIU.image} alt="" />
             <strong id="universityPublisherName">{publisher.name}</strong>
           </div>
-          <p>
-            Published updates appear in MIU Hub. Upcoming events also appear on Home and in the Calendar.
-          </p>
+          <p>Appears in MIU Hub, Home, and Calendar.</p>
         </aside>
       </div>
       {' '}
       <section className="miu-post-records">
-        <h3>Published MIU updates</h3>
-        <Message id="universityPostListMessage" message={listMessage}>Loading updates</Message>
-        <div id="universityPostRecords" data-collapse-after="4" className="records">
-          {posts && (posts.length ? posts.map(post => (
-            <article key={post.id} className="record">
-              <div className="record-head">
-                <div>
-                  <h3 className="record-title">{post.title}</h3>
-                  {post.publishAt && <p className="record-meta miu-record-scheduled"><span className="status-badge status-scheduled">Scheduled</span>{` Goes live ${publishTime(post.publishAt)}`}</p>}
-                  <p className="record-meta miu-record-publisher"><img src={post.organization?.image || MIU.image} alt="" />{post.organization?.name || MIU.name}</p>
-                  <p className="record-meta">{(post.type === 'event' ? 'Event' : 'Announcement') + (post.date ? ` · ${post.date}` : '') + (post.time ? ` · ${window.formatSiteTime?.(post.time) || post.time}` : '') + (post.location ? ` · ${post.location}` : '')}</p>
-                  {post.type === 'event' && <p className="record-meta">{(post.attendanceAudience === 'members' ? 'Current members of any MIU club' : 'All university students') + (post.registrationEnabled ? ` · ${post.attendanceEnabled ? 'Attendance will be recorded' : 'Attendance will not be recorded'}` : '')}</p>}
-                </div>
-                {!readOnly && <div className="record-actions"><button type="button" data-edit-university-post={Number(post.id)} onClick={() => startEdit(post)}>Edit</button><button className="danger" type="button" data-delete-university-post={Number(post.id)} onClick={event => remove(post, event.currentTarget)}>Delete</button></div>}
-              </div>
-              <p>{post.description}</p>
-            </article>
-          )) : <p className="empty">No university posts have been published.</p>)}
-        </div>
+        <details className="miu-records-collapse">
+          <summary>
+            <span className="miu-records-collapse-title">
+              <h3>Published MIU updates</h3>
+              {Array.isArray(posts) && <span className="miu-records-count">{posts.length}</span>}
+            </span>
+          </summary>
+          <div className="miu-records-collapse-body">
+            <Message id="universityPostListMessage" message={listMessage}>Loading updates</Message>
+            <div id="universityPostRecords" data-collapse-after="4" className="records">
+              {posts && (posts.length ? posts.map(post => (
+                <article key={post.id} className="record">
+                  <div className="record-head">
+                    <div>
+                      <h3 className="record-title">{post.title}</h3>
+                      {post.publishAt && <p className="record-meta miu-record-scheduled"><span className="status-badge status-scheduled">Scheduled</span>{` Goes live ${publishTime(post.publishAt)}`}</p>}
+                      <p className="record-meta miu-record-publisher"><img src={post.organization?.image || MIU.image} alt="" />{post.organization?.name || MIU.name}</p>
+                      <p className="record-meta">{(post.type === 'event' ? 'Event' : 'Announcement') + (post.date ? ` · ${post.date}` : '') + (post.time ? ` · ${window.formatSiteTime?.(post.time) || post.time}` : '') + (post.location ? ` · ${post.location}` : '')}</p>
+                      {post.type === 'event' && <p className="record-meta">{(post.attendanceAudience === 'members' ? 'Current members of any MIU club' : 'All university students') + (post.registrationEnabled ? ` · ${post.attendanceEnabled ? 'Attendance will be recorded' : 'Attendance will not be recorded'}` : '')}</p>}
+                    </div>
+                    {!readOnly && <div className="record-actions"><button type="button" data-edit-university-post={Number(post.id)} onClick={() => startEdit(post)}>Edit</button><button className="danger" type="button" data-delete-university-post={Number(post.id)} onClick={event => remove(post, event.currentTarget)}>Delete</button></div>}
+                  </div>
+                  <p>{post.description}</p>
+                </article>
+              )) : <p className="empty">No university posts have been published.</p>)}
+            </div>
+          </div>
+        </details>
       </section>
       {' '}
       {stories ? <StorySharePanel mode="miu" as="section" className="story-share-panel miu-story-panel" /> : <section className="story-share-panel miu-story-panel" data-story-share="miu" hidden></section>}

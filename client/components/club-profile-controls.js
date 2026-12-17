@@ -94,11 +94,12 @@ export function bindClubProfileControls(clubDetail, club, applyForClub) {
     btn.addEventListener('click', () => {
       const section = CLUB_CONTENT_SECTIONS.find(section => section.key === btn.dataset.contentSection);
       const index = Number(btn.dataset.contentIndex);
-      const item = section && club[section.key]?.[index];
+      const item = section && [...(club[section.key] || []), ...(club.collaborations?.[section.key] || [])][index];
       if (!item) return;
       // Each card opens its real page: the event page, the post on the Feed, or the Sponsors / Booths list.
       const href = {
-        event: `/pages/event.html?club=${encodeURIComponent(club.id)}&event=${index}`,
+        // An item shared with this club opens as the Primary Organizer's one record (same page, registration and counts).
+        event: `/pages/event.html?club=${encodeURIComponent(item.owner?.clubId || club.id)}&event=${item.owner ? item.owner.index : index}`,
         feed: item.feedKey ? `/pages/feed.html?entry=${encodeURIComponent(item.feedKey)}` : '/pages/feed.html',
         sponsor: '/pages/sponsors.html',
         booth: '/pages/booths.html'

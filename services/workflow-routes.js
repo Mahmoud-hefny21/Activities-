@@ -65,6 +65,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
       type: record.type || 'speaker', clubId: record.clubId, clubName: record.clubName, updatedAt: record.updatedAt,
       // Requested publication time: only the requester and reviewers (who can open this request) see it.
       publishAt: record.publishAt || null, status: record.status,
+      collaborators: (record.collaborators || []).map(item => ({ clubId: item.clubId, clubName: item.clubName, status: item.status })),
       values: filterValues(P.visibleFields(record)), fields: P.descriptors(record.type || 'speaker').filter(field => viewFields.includes(field.id)), workflow: { ...flow, definition: displayDefinition(flow.definition), history },
       actions: [...new Set([...allowed, ...(allowed.includes('approve') && record.type === 'feed' ? ['remove_media'] : []), ...(actor.admin && flow.state === 'review' ? ['assign', ...(stage?.escalationTargets.length ? ['forward'] : [])] : [])])], canResubmit: !actor.admin && P.owner(actor, record) && flow.state === 'changes_requested',
       adminReviewRoles: actor.admin && stage && flow.state === 'review' ? stage.roles.map(role => ({ id: role, actions: [...new Set([...(stage.permissions[role] || []), 'assign', ...(stage.escalationTargets.length ? ['forward'] : [])])] })) : [],
@@ -213,8 +214,12 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
     if (!await ready()) return next();
     try {
       const kind = content ? 'content' : speaker ? 'speaker' : supervisor[1], id = content?.[1] || speaker?.[1] || supervisor[2];
-      const row = await engine.modelFor(kind).findOne(engine.filterFor(kind, id)).select('id clubId assignedHeadEmail requesterEmail workflow').lean();
+      const row = await engine.modelFor(kind).findOne(engine.filterFor(kind, id)).select('id clubId assignedHeadEmail requesterEmail workflow type status').lean();
       if (!row?.workflow) return next();
+      // After final approval the Primary Organizer may still delete its event or post, or give a held one a new time
+      // (the club routes check that the account belongs to the owning club).
+      if (content && ['event', 'feed'].includes(row.type) && ['published', 'scheduled', 'approved'].includes(row.status)
+        && (req.method === 'DELETE' && req.path === `/api/club/content/${id}` || req.method === 'POST' && req.path === `/api/club/content/${id}/reschedule`)) return next();
       const actor = await actorFor(req, res);
       if (!P.mayView(actor, row)) return res.status(404).json({ message: 'Request not found.' });
       res.status(409).json({ message: 'Open the workflow request to review or edit only the authorized fields.', workflowUrl: `/pages/workflow.html?kind=${kind}&id=${id}` });

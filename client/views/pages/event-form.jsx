@@ -79,11 +79,7 @@ export function App() {
       {' '}
       <label htmlFor="dateInput">Event date</label>
       {' '}
-      <PickerInput id="dateInput" label="Event date" aria-describedby="dateHint" />
-      {' '}
-      <small id="dateHint" className="meta">
-        Optional. The saved format is YYYY-MM-DD, for example 2026-10-20.
-      </small>
+      <PickerInput id="dateInput" label="Event date" />
       {' '}
       <label htmlFor="timeInput">Time</label>
       {' '}
@@ -101,23 +97,19 @@ export function App() {
         <option value="true">Yes, let students register</option>
       </select>
       {' '}
-      <small className="meta">
-        When enabled, students will see the registration form on the public event page.
-      </small>
+      <small className="meta">Shows a registration form on the event page.</small>
       {' '}
       <label htmlFor="eventAudienceInput">Who can attend this event?</label>
       {' '}
       <select id="eventAudienceInput" defaultValue="">
         <option value="" disabled>Choose the event audience</option>
         {' '}
-        <option value="all_students">All university students (club members and non-members)</option>
+        <option value="all_students">All university students</option>
         {' '}
-        <option value="members">Members of this club only</option>
+        <option value="members">Club members only</option>
       </select>
       {' '}
-      <small className="meta">
-        This controls who can register and whose university account can check in using the event QR code.
-      </small>
+      <small className="meta">Controls who can register and scan QR.</small>
       {' '}
       <div id="attendanceEnabledField">
         <label htmlFor="attendanceEnabledInput">Will attendance be recorded?</label>
@@ -128,9 +120,7 @@ export function App() {
           <option value="true">Yes, attendance will be recorded</option>
         </select>
         {' '}
-        <small className="meta">
-          With registration, only registered students can check in. Without registration, any student in the audience can check in.
-        </small>
+        <small className="meta">Requires QR check-in for eligible students.</small>
       </div>
       {' '}
       <label>Budget</label>
@@ -145,9 +135,7 @@ export function App() {
       {' '}
       <input id="imageInput" type="file" accept="image/*" />
       {' '}
-      <small className="meta">
-        Events published on the website need an image. Drafts can be saved without one.
-      </small>
+      <small className="meta">Required to submit; optional for drafts.</small>
     </ContentStudio>
   );
 }

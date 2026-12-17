@@ -134,7 +134,7 @@ export function App() {
             <span>
               <strong>Story</strong>
               {' '}
-              <small>Shows at the top of the Feed for 24 hours</small>
+              <small>24 hours</small>
             </span>
           </label>
         </fieldset>
@@ -145,11 +145,7 @@ export function App() {
         {' '}
         <label htmlFor="dateInput">Post date</label>
         {' '}
-        <PickerInput id="dateInput" label="Post date" aria-describedby="dateHint" />
-        {' '}
-        <small id="dateHint" className="meta">
-          Optional. The saved format is YYYY-MM-DD, for example 2026-10-20.
-        </small>
+        <PickerInput id="dateInput" label="Post date" />
         {' '}
         <label htmlFor="timeInput">Time</label>
         {' '}
@@ -163,9 +159,7 @@ export function App() {
         {' '}
         <input id="imageInput" type="file" multiple accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" aria-describedby="feedMediaHint" disabled={items.length >= MAX_ITEMS} onChange={event => add(event, say)} />
         {' '}
-        <small id="feedMediaHint" className="meta">
-          Add up to 10 photos or videos (images up to 10 MB, MP4 / WebM videos up to 50 MB). The first one is the cover; people swipe to see the rest. Drafts can be saved without media.
-        </small>
+        <small id="feedMediaHint" className="meta">Up to 10 photos or videos.</small>
         {' '}
         <div id="feedMediaPreview">
           {items.map((item, index) => {

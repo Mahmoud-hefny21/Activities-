@@ -3,6 +3,7 @@
 // React draws the panel in the same layout as the Sponsors / Booths popup (.booth-sheet), exactly as the
 // old script rebuilt it: the close button sits in the .modal-close-rail that MiuUI.initModalControls
 // would have moved it into. Registration uses client/components/event-registration.jsx.
+import { CollabAttribution } from './collaboration.jsx';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { EventRegistration } from './event-registration.jsx';
@@ -121,6 +122,7 @@ export function EventModal() {
         </button>
         <div className="booth-sheet-heading">
           <span id="eventModalClub" className="booth-sheet-club">{event ? (event.university ? (event.organization?.name || 'Misr International University') : event.clubName || '') : ''}</span>
+          <CollabAttribution collaborators={event?.collaborators} className="event-collab" />
           <h2 id="eventModalTitle">{event ? event.title || 'Event' : ''}</h2>
           <p id="eventModalAttendance" className="booth-sheet-status is-open" hidden={event?.attendanceEnabled !== true}>{event ? 'Attendance taken' : ''}</p>
         </div>

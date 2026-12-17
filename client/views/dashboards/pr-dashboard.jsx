@@ -160,7 +160,7 @@ export function Body() {
               <div>
                 <span className="committee-label">STUDENT ATTENDANCE</span>
                 <h2 id="studentAttendanceTitle">Events each student attended</h2>
-                <p>Confirmed check-ins only, by MIU account. Download it as Excel.</p>
+                <p>Confirmed check-ins only · Excel export available.</p>
               </div>
             </header>
             <div id="studentAttendanceHost"></div>
@@ -278,9 +278,7 @@ export function Body() {
             <div>
               <span className="committee-label">ATTENDANCE WORKFLOW</span>
               <h2 id="attendanceReviewTitle">Attendance processing</h2>
-              <p>
-                When a president or committee head ends attendance, the complete check-in list appears here for PR review.
-              </p>
+              <p>Lists appear here after the club ends attendance.</p>
             </div>
           </header>
           <p data-attendance-review-message="" role="status" aria-live="polite"></p>
@@ -294,7 +292,7 @@ export function Body() {
             <div>
               <span className="admin-eyebrow">EVENT ATTENDANCE</span>
               <h2 id="committeeAttendanceTitle">Attendance by event</h2>
-              <p>Review check-ins grouped by event or booth. Approvals open after the activity day ends.</p>
+              <p>Approvals open after the activity day ends.</p>
             </div>
           </header>
           {' '}

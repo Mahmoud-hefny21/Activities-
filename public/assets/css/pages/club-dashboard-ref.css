@@ -110,58 +110,21 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 @media (max-width: 1024px) { .president-sidebar-brand { display: none; } #headDashboardView .president-sidebar .president-sidebar-title { display: block; } }
 
 /* ---------- Header card with campus photo ---------- */
+/* Hero styling lives in redesign.css so President, Vice President, Committee Head, and all Staff Dashboards share the exact same 1:1 Club View hero on desktop and mobile. */
 #headDashboardView .committee-top {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 150px;
   margin: 0 0 14px !important;
-  padding: 22px 24px !important;
-  border: 1px solid rgba(142, 27, 44, .08);
-  border-radius: 22px;
-  background: linear-gradient(180deg, #fff 0%, #fff7f6 100%);
-  box-shadow: var(--cd-shadow);
-}
-:root[data-theme="dark"] #headDashboardView .committee-top { background: var(--bg-panel); border-color: var(--border-color); }
-@media (min-width: 1025px) {
-  #headDashboardView .committee-top::before,
-  #headDashboardView .committee-top::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 0 52%;
-    z-index: -1;
-    clip-path: ellipse(100% 150% at 100% 100%);
-  }
-  /* pink ribbon edge */
-  #headDashboardView .committee-top::before {
-    left: calc(52% - 22px);
-    z-index: -2;
-    background: linear-gradient(165deg, #f7dadf, #d9808e);
-  }
-  /* campus photo */
-  #headDashboardView .committee-top::after {
-    /* the club logo as a waving flag: soft light/dark folds blended over the logo */
-    background:
-      linear-gradient(100deg, rgba(0, 0, 0, .3) 0%, rgba(255, 255, 255, .18) 14%, rgba(0, 0, 0, .32) 30%, rgba(255, 255, 255, .16) 47%, rgba(0, 0, 0, .28) 63%, rgba(255, 255, 255, .14) 79%, rgba(0, 0, 0, .36) 100%),
-      var(--club-flag, url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp")) center / cover no-repeat,
-      #1b2340;
-    background-blend-mode: soft-light, normal, normal;
-  }
-  #headDashboardView .club-dashboard-identity { max-width: 52%; }
-  #headDashboardView .committee-top .top-actions { position: relative; z-index: 1; align-self: flex-end; }
 }
 #headDashboardView .club-dashboard-logo {
-  width: 76px !important;
-  height: 76px !important;
-  border: 3px solid #fff;
-  border-radius: 50% !important;
-  box-shadow: 0 8px 20px -10px rgba(27, 35, 64, .45);
+  width: 72px !important;
+  height: 72px !important;
+  border: 3px solid rgba(255, 255, 255, .92);
+  border-radius: 18px !important;
+  background: #ffffff;
+  box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .45);
   object-fit: cover;
 }
-:is(#headDashboardView, .staff-dashboard) .committee-label:not(.admin-eyebrow) { color: var(--cd-burgundy); font-size: .7rem; font-weight: 800; letter-spacing: .08em; }
-:root[data-theme="dark"] :is(#headDashboardView, .staff-dashboard) .committee-label:not(.admin-eyebrow) { color: var(--miu-dark-accent); }
-#headDashboardView #clubDashboardName { color: var(--cd-navy); font-size: clamp(1.4rem, 2.2vw, 1.9rem); font-weight: 850; letter-spacing: -.02em; }
-:root[data-theme="dark"] #headDashboardView #clubDashboardName { color: var(--text-main); }
+.staff-dashboard .committee-label:not(.admin-eyebrow) { color: var(--cd-burgundy); font-size: .7rem; font-weight: 800; letter-spacing: .08em; }
+:root[data-theme="dark"] .staff-dashboard .committee-label:not(.admin-eyebrow) { color: var(--miu-dark-accent); }
 
 /* ---------- Request timeline card ---------- */
 #headDashboardView .approval-checkpoints {

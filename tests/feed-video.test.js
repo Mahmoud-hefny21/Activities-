@@ -49,7 +49,7 @@ test('the actual create and publish workflow preserves video URLs in the existin
   const publish = code.slice(code.indexOf('function buildPublishedItem('), code.indexOf('// Shared type-aware notice'));
   const deps = fixture(); let stored, notifications = 0;
   const context = {
-    dbReady: true, validateFeedMedia, validateFeedMediaList, cloudinary: deps.cloudinary, cloudinaryCredentials: { cloud_name: 'demo' },
+    collaboration: require('../services/collaboration'), dbReady: true, validateFeedMedia, validateFeedMediaList, cloudinary: deps.cloudinary, cloudinaryCredentials: { cloud_name: 'demo' },
     contentTitle: (type, body) => body.title, cleanText: value => String(value || '').trim(), clubs: [{ id: 1, name: 'Club' }],
     extractContentFields: () => ({}), missingRequiredPublicContentImage: (type, body) => !body.image, contentPublishAt: require('../services/content-schedule').contentPublishAt,
     contentSingularLabel: type => type, appendWorkflowEvent: () => {}, notifyContentRequest: async () => { notifications++; }, console,
@@ -83,7 +83,7 @@ test('feed posts accept up to 9 extra verified photos/videos and keep already-sa
 });
 test('scheduled content is published with the time it went live; unscheduled items keep their old fields', () => {
   const code = fs.readFileSync(require.resolve('../server.js'), 'utf8');
-  const context = {}; vm.createContext(context);
+  const context = { collaboration: require('../services/collaboration') }; vm.createContext(context);
   vm.runInContext(code.slice(code.indexOf('function buildPublishedItem('), code.indexOf('// Shared type-aware notice')), context);
   const club = { name: 'Club', image };
   const live = new Date('2030-01-05T08:00:00Z'), createdAt = new Date('2030-01-01T08:00:00Z');

@@ -113,9 +113,7 @@ export function App() {
         {' '}
         <input id="sponsorLogoInput" type="file" accept="image/*" />
         {' '}
-        <small className="meta">
-          Sponsors published on the website need a company logo. Drafts can be saved without one.
-        </small>
+        <small className="meta">Required to submit; optional for drafts.</small>
         {' '}
         <label>Attachment/Agreement (optional)</label>
         {' '}

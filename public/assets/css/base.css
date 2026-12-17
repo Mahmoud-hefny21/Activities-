@@ -2808,3 +2808,50 @@ html.quiz-scroll-lock .quiz-launcher-circle,
 .u-end-note { text-align: right; margin-top: 10px; }
 .u-gap-below { margin: 0 0 12px; }
 .u-gap-above { margin-top: 10px; }
+/* Multi-club collaboration: Add Collaborators picker, invitation answers and "In collaboration with" attribution. */
+.collab-picker { position: relative; border: 1px solid var(--border-color); border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; background: var(--bg-panel); min-width: 0; }
+.collab-picker legend { font-weight: 800; padding: 0 6px; }
+.collab-optional { font-weight: 600; color: var(--text-light); font-size: .85em; }
+.collab-help { margin: 4px 0 8px; font-size: .85rem; color: var(--text-muted); }
+.collab-picker input[type="search"] { width: 100%; box-sizing: border-box; }
+.collab-chosen, .collab-results { list-style: none; margin: 0; padding: 0; }
+.collab-chosen { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.collab-chosen li { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; padding: 4px 6px 4px 8px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-soft); }
+.collab-mark { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font-weight: 700; }
+.collab-mark img { width: 28px; height: 28px; border-radius: 50%; object-fit: contain; background: #fff; flex: 0 0 auto; }
+.collab-mark span { overflow-wrap: anywhere; }
+.collab-remove { border: 0; background: transparent; color: var(--text-muted); font-size: 1.2rem; line-height: 1; min-width: 28px; min-height: 28px; cursor: pointer; border-radius: 50%; }
+.collab-remove:hover, .collab-remove:focus-visible { background: var(--primary-100); color: var(--primary-800); }
+.collab-results { position: absolute; left: 14px; right: 14px; z-index: 20; max-height: 260px; overflow: auto; margin-top: 4px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-panel); box-shadow: 0 12px 28px rgba(15, 23, 42, .18); }
+.collab-results button { width: 100%; display: flex; text-align: left; padding: 8px 12px; border: 0; background: transparent; cursor: pointer; color: inherit; min-height: 44px; }
+.collab-results button:hover, .collab-results button:focus-visible { background: var(--bg-soft); }
+.collab-empty { padding: 10px 12px; color: var(--text-muted); }
+.collab-statuses { grid-column: 1 / -1; font-size: .85rem; }
+.collab-statuses ul { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; }
+.collab-statuses li { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.collab-answer { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 800; background: var(--bg-strong); color: var(--text-main); }
+.collab-answer.is-accepted { background: var(--success-bg, #dcfce7); color: #047857; }
+.collab-answer.is-declined { background: var(--primary-100); color: var(--primary-800); }
+.collab-answer.is-pending { background: var(--accent-100); color: var(--accent-700); }
+.collab-invites { margin-bottom: 16px; }
+.content-reschedule { grid-column: 1 / -1; display: grid; gap: 8px; }
+.collab-attribution { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 2px 0 8px; font-size: .85rem; color: var(--text-muted); min-width: 0; }
+.collab-list { display: inline-flex; flex-wrap: wrap; align-items: center; min-width: 0; }
+.collab-item { display: inline-flex; align-items: center; white-space: pre-wrap; }
+.collab-club { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--primary-700); text-decoration: none; min-height: 28px; }
+.collab-club:hover, .collab-club:focus-visible { text-decoration: underline; }
+.collab-club img { width: 22px; height: 22px; border-radius: 50%; object-fit: contain; background: #fff; border: 1px solid var(--border-color); }
+.collab-by { margin: 0; font-size: .8rem; color: var(--text-muted); }
+.collab-by a { font-weight: 800; color: var(--primary-700); }
+.feed-collab { padding: 0 16px; }
+.miu-hub-publisher .collab-attribution { margin: 3px 0 0; font-size: .78rem; gap: 2px 6px; }
+@media (max-width: 640px) {
+  .collab-attribution { font-size: .8rem; }
+  .collab-results { left: 8px; right: 8px; }
+}
+/* Check-in delegated to members of collaborating clubs: today's assignments with a Revoke button. */
+.attendance-delegation-assignments { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+.attendance-delegation-assignments li { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 12px; }
+.attendance-delegation-assignments .secondary-btn { min-height: 36px; }
+/* The attendance dialog scrolls; its sections keep their full height instead of shrinking (the delegation panel was squeezed to 34px). */
+dialog#attendanceQrDialog .attendance-qr-dialog-inner > * { flex-shrink: 0; }
