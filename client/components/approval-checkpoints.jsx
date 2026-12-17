@@ -164,6 +164,11 @@ function CheckpointGroup({ title, requests }) {
   </>;
 }
 
+function showCheckpointPanel(visible) {
+  const owner = ['president', 'vice_president'].includes(state.clubAccount?.role);
+  document.getElementById('approvalCheckpointPanel')?.classList.toggle('hidden', !owner || !visible);
+}
+
 function renderApprovalCheckpoints(items, attendanceRecords = []) {
   const track = document.getElementById('approvalCheckpointTrack');
   const requestLabel = document.getElementById('approvalCheckpointRequest');
@@ -187,6 +192,7 @@ function renderApprovalCheckpoints(items, attendanceRecords = []) {
     ...items.map((data) => ({ kind: 'content', data, activity: latestActivity(data) })),
     ...groupAttendanceApprovalRecords(attendanceRecords).map((data) => ({ kind: 'attendance', data, activity: data.updatedAt }))
   ].sort((a, b) => b.activity - a.activity);
+  showCheckpointPanel(allRequests.length > 0);
   if (requestLabel) {
     requestLabel.textContent = requests.length
       ? `Current workflows · ${requests.length} active · ${allRequests.length} total`
@@ -197,17 +203,15 @@ function renderApprovalCheckpoints(items, attendanceRecords = []) {
   statusLabel.classList.add('is-live');
   moreButton.classList.toggle('hidden', allRequests.length === 0);
   moreButton.textContent = `All requests · ${allRequests.length}`;
-  mountInHost(track, requests.length ? <Checkpoint request={requests[0]} /> : <p className="approval-checkpoint-empty">
-    {allRequests.length ? 'No active requests. Open All requests to view the full history.'
-      : 'Club request and attendance workflows will appear here as soon as they are created.'}
-  </p>);
+  mountInHost(track, requests.length ? <Checkpoint request={requests[0]} />
+    : allRequests.length ? <p className="approval-checkpoint-empty">No active requests. Open All requests to view the full history.</p> : null);
   const historyRequests = allRequests.filter(request => request.kind === 'attendance'
     ? request.data.status === 'approved' && workflowDateHasPassed(request.data.eventDate)
     : isCompletedClubRequest(request.data));
-  mountInHost(moreList, <>
+  mountInHost(moreList, allRequests.length ? <>
     <CheckpointGroup title="In progress" requests={requests} />
     <CheckpointGroup title="History" requests={historyRequests} />
-  </>);
+  </> : <p className="approval-checkpoint-empty">No requests yet.</p>);
 }
 
 let approvalCheckpointRefreshTimer = null;
@@ -323,6 +327,7 @@ export async function loadClubReviewNotifications(showNotifications = true) {
     const track = document.getElementById('approvalCheckpointTrack');
     const moreList = document.getElementById('approvalCheckpointMoreList');
     const moreButton = document.getElementById('approvalCheckpointMoreBtn');
+    showCheckpointPanel(true);
     if (track) mountInHost(track, null);
     if (moreList) mountInHost(moreList, document.getElementById('approvalCheckpointMoreDialog')?.open
       ? <p className="approval-checkpoint-empty">Could not sync request history. Check your connection and try again.</p> : null);

@@ -589,3 +589,21 @@
 :root[data-theme="dark"] body #applicationView .application-section-title { color: var(--miu-dark-accent) !important; }
 :root[data-theme="dark"] body #applicationView :is(#applicationTitle, .application-club-heading .form-topline) { color: #fff !important; }
 :root[data-theme="dark"] body #applicationView #applicationFormIntro { color: rgba(255, 255, 255, .86) !important; }
+
+/* Collapse the empty timeline row between the club header and dashboard. */
+@media (min-width: 1025px) {
+  html body #headDashboardView.active > .committee-card:has(> #approvalCheckpointPanel.hidden):has(#presidentDashboardLayout.is-president) {
+    row-gap: 0 !important;
+  }
+}
+html[data-theme="dark"] body #headDashboardView #approvalCheckpointPanel {
+  background: var(--bg-panel);
+  border-color: var(--border-color);
+}
+html[data-theme="dark"] body #approvalCheckpointPanel :is(.approval-checkpoint-track, .approval-checkpoint-more-row) {
+  background: transparent !important;
+}
+html[data-theme="dark"] body #headDashboardView .approval-request-type,
+html[data-theme="dark"] body #headDashboardView .approval-request-step.is-complete::after {
+  color: var(--miu-dark-accent);
+}

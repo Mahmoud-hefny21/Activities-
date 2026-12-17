@@ -116,7 +116,7 @@ export async function openClubPortal(initialSession = null) {
     document.querySelectorAll('[data-club-owner-only]').forEach((item) => item.classList.toggle('hidden', !['president', 'vice_president'].includes(club.role)));
     // The vice president and Head of Media create events and posts and follow their reports like the president.
     if (club.canManageContent) document.querySelectorAll('[data-content-manager]').forEach(item => item.classList.remove('hidden'));
-    document.getElementById('approvalCheckpointPanel')?.classList.toggle('hidden', !isPresident);
+    document.getElementById('approvalCheckpointPanel')?.classList.add('hidden');
     document.getElementById('openMemberManagerBtn')?.classList.toggle('hidden', !['president', 'vice_president', 'head'].includes(club.role));
     const attendanceButton = document.getElementById('openAttendanceManagerBtn');
     attendanceButton?.classList.toggle('hidden', !canViewAttendanceHistory);

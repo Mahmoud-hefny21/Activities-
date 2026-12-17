@@ -1,14 +1,15 @@
-import { act, render } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
 import { loadClubReviewNotifications } from '../../client/components/approval-checkpoints.jsx';
 
-afterEach(() => { vi.unstubAllGlobals(); localStorage.clear(); });
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.clear(); });
 
 test('club workflow checkpoints preserve permit routes, attendance, history, notifications and sync errors', async () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
   const get = id => container.querySelector('#' + id);
+  const panel = get('approvalCheckpointPanel');
   const track = get('approvalCheckpointTrack');
   const history = get('approvalCheckpointMoreList');
   const notice = get('clubReviewNotifications');
@@ -32,6 +33,7 @@ test('club workflow checkpoints preserve permit routes, attendance, history, not
   vi.stubGlobal('formatSiteTime', () => '9:00 AM');
 
   await act(() => loadClubReviewNotifications());
+  expect(panel.classList.contains('hidden')).toBe(false);
   expect(track.querySelector('.approval-request-state').textContent).toBe('Waiting for PR final approval');
   expect(track.querySelector('.is-current [aria-label]').getAttribute('aria-label')).toBe('PR final approval');
   expect(history.querySelector('.is-attendance .approval-request-state').textContent).toContain('Waiting for SSO');
@@ -44,12 +46,45 @@ test('club workflow checkpoints preserve permit routes, attendance, history, not
   expect(JSON.parse(localStorage.getItem('miu-club-notifications-seen:1')).keys).toEqual(['7:13']);
 
   await act(() => loadClubReviewNotifications(false));
-  expect(track.textContent).toContain('workflows will appear here');
+  expect(panel.classList.contains('hidden')).toBe(true);
+  expect(track.childElementCount).toBe(0);
+  expect(history.textContent).toBe('No requests yet.');
   expect(get('approvalCheckpointMoreBtn').classList.contains('hidden')).toBe(true);
   historyDialog.open = true;
   await act(() => loadClubReviewNotifications(false));
   expect(track.childElementCount).toBe(0);
+  expect(panel.classList.contains('hidden')).toBe(false);
   expect(history.textContent).toContain('Could not sync request history');
   expect(get('approvalCheckpointStatus').title).toBe('Offline');
   expect(fetch.mock.calls.map(([url]) => url)).toEqual(Array.from({ length: 3 }, () => ['/api/club/content', '/api/club/attendance-records']).flat());
+});
+
+test('an empty dashboard shows the panel again for attendance or request history, only for club owners', async () => {
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
+  const panel = container.querySelector('#approvalCheckpointPanel');
+  const account = { id: 2, role: 'vice_president' };
+  const ok = data => ({ ok: true, json: async () => data });
+  const fetch = vi.fn();
+  vi.stubGlobal('state', { clubAccount: account });
+  vi.stubGlobal('formatSiteTime', () => '4:25 AM');
+  vi.stubGlobal('fetch', fetch);
+  async function refresh(items, records) {
+    fetch.mockResolvedValueOnce(ok(items)).mockResolvedValueOnce(ok(records));
+    await act(() => loadClubReviewNotifications(false));
+  }
+
+  await refresh([], []);
+  expect(panel.classList.contains('hidden')).toBe(true);
+  await refresh([], [{ eventRequestId: 5, eventTitle: 'Workshop', approvalStatus: 'pending_pr' }]);
+  expect(panel.classList.contains('hidden')).toBe(false);
+  expect(panel.textContent).toContain('Workshop attendance');
+  await refresh([], []);
+  expect(panel.classList.contains('hidden')).toBe(true);
+  const history = [{ id: 8, title: 'Past event', status: 'published', date: '2020-01-01', type: 'event' }];
+  await refresh(history, []);
+  expect(panel.classList.contains('hidden')).toBe(false);
+  expect(panel.textContent).toContain('All requests');
+  account.role = 'head';
+  await refresh(history, []);
+  expect(panel.classList.contains('hidden')).toBe(true);
 });
