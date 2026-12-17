@@ -12097,7 +12097,7 @@ body:has(#navLinks.open, .nav-profile-dropdown.open) .topbar-nav {
   background-color: rgba(240, 120, 128, 0.14) !important;
   border: 1px solid rgba(240, 120, 128, 0.22);
 }
-:root[data-theme="dark"] html body .nav-profile-dropdown #headerStudentSignoutBtn::before,
+html[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn::before,
 :root[data-theme="dark"] .nav-profile-dropdown #headerStudentSignoutBtn::before {
   background-color: rgba(225, 29, 72, 0.16) !important;
   border: 1px solid rgba(244, 63, 94, 0.26);
@@ -12112,16 +12112,21 @@ html body .nav-profile-dropdown .nav-profile-item[aria-current="page"]::after {
   white-space: nowrap !important;
   word-break: keep-all !important;
 }
-:root[data-theme="dark"] html body .nav-profile-dropdown .nav-profile-item[aria-current="page"]::after,
+html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-current="page"]::after,
 :root[data-theme="dark"] .nav-profile-item[aria-current="page"]::after {
   background: rgba(16, 185, 129, 0.18) !important;
   color: #86efac !important;
 }
-:root[data-theme="dark"] #topbarNav #navLinks .nav-link svg,
+:root[data-theme="dark"] #topbarNav #navLinks.open .nav-link svg,
 :root[data-theme="dark"] #bottomBarMenu .bottom-bar-menu-item svg {
   background: rgba(240, 120, 128, 0.15) !important;
   color: #f4a1aa !important;
   border: 1px solid rgba(240, 120, 128, 0.22);
+}
+:root[data-theme="dark"] #topbarNav #navLinks:not(.open) .nav-link svg {
+  background: transparent !important;
+  border: 0 !important;
+  color: currentColor !important;
 }
 
 /* --- 6. Native Mobile Pull-to-Refresh Indicator (Ref 10) --- */
@@ -13208,10 +13213,12 @@ select.miu-select-native {
 }
 .collab-club img {
   box-sizing: border-box;
-  width: 26px;
+  width: auto;
+  min-width: 26px;
+  max-width: 60px;
   height: 26px;
-  padding: 2px;
-  border-radius: 50%;
+  padding: 3px;
+  border-radius: 9px;
   object-fit: contain;
   background: #ffffff;
   border: 1px solid rgba(142, 27, 44, 0.14);
@@ -13481,9 +13488,12 @@ dialog#collabInvitationsDialog::backdrop {
     color: var(--text-main) !important;
     box-shadow: var(--miu-card-shadow, var(--shadow-md)) !important;
   }
-  :root[data-theme="dark"] html body :is(#headDashboardView, .staff-dashboard) .committee-top {
-    background: var(--bg-panel) !important;
-    border-color: var(--border-color) !important;
+  html[data-theme="dark"] body :is(#headDashboardView, .staff-dashboard) .committee-top {
+    background: linear-gradient(180deg, #1b2234 0%, #141927 100%) !important;
+    border-color: rgba(255, 255, 255, 0.1) !important;
+  }
+  html[data-theme="dark"] body :is(#headDashboardView, .staff-dashboard) .committee-top::before {
+    background: linear-gradient(165deg, #6e1829 0%, #4c111e 100%) !important;
   }
   html body :is(#headDashboardView, .staff-dashboard) .committee-top::before {
     content: "" !important;
@@ -13531,18 +13541,24 @@ dialog#collabInvitationsDialog::backdrop {
   html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.committee-label, .admin-eyebrow) {
     color: var(--primary-700, #8e1b2c) !important;
   }
-  :root[data-theme="dark"] html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.committee-label, .admin-eyebrow) {
+  html[data-theme="dark"] body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.committee-label, .admin-eyebrow) {
     color: var(--miu-dark-accent, #f48a97) !important;
   }
   html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
     color: #172033 !important;
     text-shadow: none !important;
   }
-  :root[data-theme="dark"] html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
-    color: var(--text-main) !important;
+  html[data-theme="dark"] body :is(#headDashboardView, .staff-dashboard) .committee-top :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
+    color: #f8fafc !important;
   }
   html body :is(#headDashboardView, .staff-dashboard) .committee-top :is(.club-dashboard-subtitle, .head-hero-subtitle, .miu-ref-hero-sub, p) {
     color: var(--text-muted) !important;
+  }
+  html[data-theme="dark"] body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button),
+  html[data-theme="dark"] body #headDashboardView .committee-top #openContentStudioBtn {
+    border-color: rgba(255, 255, 255, 0.18) !important;
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #f8fafc !important;
   }
   html body :is(#headDashboardView, .staff-dashboard) .committee-top .top-actions > :is(a, button),
   html body #headDashboardView .committee-top #openContentStudioBtn {
