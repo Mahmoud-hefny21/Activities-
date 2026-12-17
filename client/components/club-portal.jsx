@@ -73,14 +73,11 @@ export async function openClubPortal(initialSession = null) {
     const isPresident = ['president', 'vice_president'].includes(club.role);
     const canManageQuestions = ['president', 'vice_president', 'head'].includes(club.role);
     if (club.role === 'vice_president') document.getElementById('clubDashboardRoleLabel').textContent = 'VICE PRESIDENT DASHBOARD';
-    // Header picture: the club's logo shown as a flag (set through the CSSOM, no inline style attribute).
-    const dashboardHeader = document.querySelector('#headDashboardView .committee-top');
+    // Use the same resolved image for the foreground logo and both responsive covers.
+    const dashboardHeader = clubDashboardLogo.closest('.committee-top');
     if (dashboardHeader) {
-      if (club.image) {
-        dashboardHeader.style.setProperty('--club-flag', `url("${new URL(club.image, location.href).href.replace(/["\\\n]/g, '')}")`);
-        dashboardHeader.style.setProperty('--club-flag-size', 'contain');
-        dashboardHeader.style.setProperty('--club-flag-bg', '#fff');
-      } else ['--club-flag', '--club-flag-size', '--club-flag-bg'].forEach(name => dashboardHeader.style.removeProperty(name));
+      if (club.image) dashboardHeader.style.setProperty('--club-flag', 'url(' + JSON.stringify(clubDashboardLogo.src) + ')');
+      else dashboardHeader.style.removeProperty('--club-flag');
     }
     // Sidebar header: the club's logo, name and dashboard type.
     const sidebarLogo = document.getElementById('presidentSidebarLogo');

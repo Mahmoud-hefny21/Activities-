@@ -92,14 +92,12 @@
     gap: 12px !important;
     align-items: center;
     border-radius: 18px !important;
-    background: linear-gradient(115deg, #301627, #751b32) !important;
   }
-  html[data-theme="dark"] body #headDashboardView > .committee-card > .committee-top {
-    background: linear-gradient(115deg, #131e32, #322035 68%, #591c32) !important;
-  }
-  html body #headDashboardView > .committee-card > .committee-top::before,
   html body #headDashboardView > .committee-card > .committee-top::after {
-    display: none !important;
+    background: linear-gradient(105deg, rgba(24, 10, 23, .86), rgba(65, 12, 33, .68)) !important;
+  }
+  html[data-theme="dark"] body #headDashboardView > .committee-card > .committee-top::after {
+    background: linear-gradient(105deg, rgba(9, 17, 34, .9), rgba(50, 15, 36, .72)) !important;
   }
   html body #headDashboardView > .committee-card > .committee-top .club-dashboard-identity {
     align-items: center;
@@ -128,8 +126,5 @@
     margin: 3px 0 0;
     font-size: clamp(1.2rem, 5vw, 1.55rem) !important;
     line-height: 1.2;
-  }
-  html body #headDashboardView > .committee-card > .committee-top .top-actions:not(:has(> :not(.hidden, [hidden]))) {
-    display: none !important;
   }
 }

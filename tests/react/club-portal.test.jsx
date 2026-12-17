@@ -89,7 +89,11 @@ test('a committee head sees only their own tiles: president tools and Content St
     for (const id of ['clubDashboardName', 'clubDashboardLogo', 'presidentHeadManager', 'presidentFormManager', 'presidentSidebar', 'presidentDashboardLayout']) {
       vi.stubGlobal(id, document.getElementById(id));
     }
-    await act(() => openClubPortal({ authenticated: true, club: { id: 2, name: 'MUNAL', image: '/logo.png', ...club } }).catch(() => {}));
+    const image = club.image || '/logo.png';
+    await act(() => openClubPortal({ authenticated: true, club: { id: 2, name: 'MUNAL', image, ...club } }).catch(() => {}));
+    const hero = document.querySelector('#headDashboardView > .committee-card > .committee-top');
+    expect(hero.style.getPropertyValue('--club-flag')).toContain(new URL(image, location.href).href);
+    expect(hero.querySelector('#clubDashboardLogo').getAttribute('src')).toBe(image);
     const tile = text => [...document.querySelectorAll('.president-quick-card')].find(card => card.textContent.includes(text));
     return name => tile(name).classList.contains('hidden');
   };
@@ -99,13 +103,13 @@ test('a committee head sees only their own tiles: president tools and Content St
   hidden = await open({ role: 'head', committee: 'IT', hasAssignedContent: true });
   expect(hidden('Content Studio')).toBe(false);
   // The Head of Media creates events, works in Content Studio and writes post-event reports like the president; the QR code stays the owners'.
-  hidden = await open({ role: 'head', committee: 'Media & Press', canManageContent: true });
+  hidden = await open({ role: 'head', committee: 'Media & Press', canManageContent: true, name: 'Elwarshä', image: '/elwarsha.webp' });
   for (const name of ['Create an event', 'Content Studio', 'Post-event reports']) expect(hidden(name), name).toBe(false);
   expect(hidden('Club QR code')).toBe(true);
   expect(document.getElementById('openContentStudioBtn').textContent).toBe('Open Content Studio');
   // The president and the vice president get the same tiles and president tools.
   for (const role of ['president', 'vice_president']) {
-    hidden = await open({ role, committee: '', canManageContent: true });
+    hidden = await open({ role, committee: '', canManageContent: true, image: '/' + role + '.webp' });
     for (const name of ['Create an event', 'Content Studio', 'Post-event reports', 'Club QR code']) expect(hidden(name), role + ': ' + name).toBe(false);
     expect(document.getElementById('presidentHeadManager').classList.contains('hidden'), role).toBe(false);
   }

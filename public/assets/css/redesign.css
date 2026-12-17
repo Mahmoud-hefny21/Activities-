@@ -7727,10 +7727,6 @@ html body #myFormsView .student-dashboard-sidebar::after {
     border-radius: 20px !important
   }
 
-  html body #headDashboardView .committee-top::after, html body #headDashboardView .committee-top::before {
-    display: none !important
-  }
-
   html body #headDashboardView .club-dashboard-identity {
     display: grid !important;
     grid-template-columns: 52px minmax(0, 1fr) !important;
@@ -8230,13 +8226,6 @@ html body #headDashboardView .president-dashboard-section .stats-row .stat-box>s
 
 html body #headDashboardView .president-quick-grid {
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important
-}
-
-@media (min-width:1025px) {
-  html body #headDashboardView .committee-top::after {
-    background: linear-gradient(90deg, rgba(253, 243, 242, .35), transparent 40%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp)center 17%/cover no-repeat !important;
-    background-blend-mode: normal !important
-  }
 }
 
 html body .nav-profile-initial:empty::before {
@@ -13322,8 +13311,17 @@ html[data-theme="dark"] .my-forms-panel [data-student-panel="my-attendance"] .me
   color: var(--text-muted) !important;
 }
 
-/* --- Unified Dashboard Hero (President, Vice President, Committee Head & ALL Staff Dashboards):
-   exact 1:1 match with Club View page hero (curved flag on desktop, blurred cover on mobile) --- */
+/* Club roles share one header. Staff dashboards keep the campus photo. */
+#headDashboardView > .committee-card > .committee-top {
+  --club-flag: linear-gradient(115deg, #421626, #971e39);
+}
+#headDashboardView > .committee-card > .committee-top .club-dashboard-identity {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#headDashboardView > .committee-card > .committee-top .top-actions:not(:has(> :not(.hidden, [hidden]))) {
+  display: none !important;
+}
 @media (min-width: 961px) {
   html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) {
     position: relative !important;
@@ -13454,7 +13452,7 @@ html[data-theme="dark"] .my-forms-panel [data-student-panel="my-attendance"] .me
     color: #ffffff !important;
     box-shadow: 0 18px 36px -22px rgba(30, 8, 20, 0.72) !important;
   }
-  html body :is(.staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero)::before {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero)::before {
     content: "" !important;
     display: block !important;
     position: absolute !important;
@@ -13469,7 +13467,7 @@ html[data-theme="dark"] .my-forms-panel [data-student-panel="my-attendance"] .me
     transform: scale(1.08) !important;
     pointer-events: none !important;
   }
-  html body :is(.staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero)::after {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero)::after {
     content: "" !important;
     display: block !important;
     position: absolute !important;
