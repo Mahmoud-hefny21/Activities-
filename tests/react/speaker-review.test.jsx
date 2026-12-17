@@ -56,6 +56,9 @@ test('speaker requests: counts, search and status filter, and a Dean decision', 
 test('Dean speaker invitations use the Dean endpoints and keep the setup row classes', async () => {
   render(<Body />); render(<App />);
   await settle();
+  expect($('#speakerReviewPanel #deanSpeakerInviteSection')).toBeTruthy();
+  expect($('[data-dashboard-panel="deanSpeakerInviteSection"]')).toBeNull();
+  fireEvent.click($('#deanSpeakerInviteSection summary'));
   expect($('#deanSpeakerInviteClub').closest('div').className).toBe('speaker-form-actions speaker-invite-setup-actions');
   expect([...$('#deanSpeakerInviteClub').options].map(option => option.textContent)).toEqual(['Choose MIU or a club', 'Chess']);
   fireEvent.change($('#deanSpeakerInviteClub'), { target: { value: '3' } });

@@ -132,9 +132,11 @@ test('club attendance and registrations', async () => {
 
 test('speaker invitations: a club is required, then the permanent link is shown', async () => {
   await open();
-  await panel('speakerInvite');
+  await panel('speakers');
+  expect($('[data-panel="speakerInvite"]')).toBeNull();
+  fireEvent.click($('#deanSpeakerInvitePanel summary'));
   expect($('#deanSpeakerInvitePanel').hidden).toBe(false);
-  expect(content().hidden).toBe(true);
+  expect(content().hidden).toBe(false);
   expect([...$('#deanSpeakerInviteClub').options].map(option => option.textContent)).toEqual(['Choose MIU or a club', 'MIU', 'Robotics']);
   await act(async () => { fireEvent.click($('#deanGenerateSpeakerInvite')); });
   expect($('#deanSpeakerInviteMessage').textContent).toBe('Choose MIU or a hosting club first.');

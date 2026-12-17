@@ -13097,7 +13097,7 @@ dialog#attendanceQrDialog .hidden {
   display: none !important;
 }
 dialog#attendanceQrDialog .attendance-self-checkin-form {
-  display: grid !important;
+  display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
   gap: 12px !important;
   align-items: end;
@@ -13866,6 +13866,8 @@ html body #communityFeedList .feed-author-copy strong .collab-name:focus-visible
 
 /* Post-event reports (embedded inside dashboards & standalone): clean compact header, tinted status banners, airy spacing */
 html body #reportInlinePanel .per-page > .committee-card {
+  min-height: 0;
+  margin: 0;
   padding: 0 !important;
   border: 0 !important;
   border-radius: 0 !important;
@@ -13904,6 +13906,7 @@ html[data-theme="dark"] body .per-page .committee-top .committee-label {
   color: var(--miu-dark-accent, #f48a97) !important;
 }
 html body .per-page .per-title {
+  overflow-wrap: anywhere;
   margin: 0 !important;
   color: var(--text-main) !important;
   font-size: clamp(1.12rem, 2.2vw, 1.38rem) !important;
@@ -13911,6 +13914,7 @@ html body .per-page .per-title {
   line-height: 1.25 !important;
 }
 html body .per-page .per-banner {
+  overflow-wrap: anywhere;
   position: relative !important;
   overflow: hidden !important;
   gap: 4px !important;
@@ -14165,4 +14169,116 @@ html[data-theme="dark"] body dialog.feed-share-dialog .feed-share-options > [dat
     border-radius: 22px 22px 0 0 !important;
     border-bottom: 0 !important;
   }
+}
+
+/* Committee management */
+#presidentHeadManager .committee-availability-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+}
+#presidentHeadManager .committee-availability-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(108px, 42%);
+  align-items: center;
+  min-width: 0;
+  padding: 9px 12px;
+  gap: 8px;
+  margin: 0;
+}
+#presidentHeadManager .committee-availability-row > select:not(.miu-select-native) {
+  min-width: 0;
+  width: 100%;
+}
+#presidentHeadManager .committee-availability-row .miu-select-trigger {
+  min-height: 38px;
+  padding: 7px 10px !important;
+  font-size: .85rem;
+}
+#presidentHeadManager .admin-feedback:empty { display: none; }
+#presidentHeadManager :is(.committee-head-form, .committee-head-edit-form) {
+  align-items: start;
+  gap: 12px;
+}
+#presidentHeadManager .committee-head-details { overflow-wrap: anywhere; }
+#presidentHeadManager .committee-head-details span { font-size: .87rem; }
+#presidentHeadManager .committee-head-actions button { min-height: 38px; }
+@media (max-width: 700px) {
+  #presidentHeadManager :is(.committee-availability-settings, .committee-head-form, .committee-head-edit-form) {
+    padding: 12px;
+    margin-block: 12px;
+  }
+  #presidentHeadManager :is(.committee-head-form, .committee-head-edit-form) { grid-template-columns: minmax(0, 1fr); }
+  #presidentHeadManager .committee-head-row { align-items: stretch; padding: 12px; gap: 10px; }
+  #presidentHeadManager :is(.committee-head-actions, .committee-head-edit-actions) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px;
+  }
+}
+
+/* Date shortcuts belong below the picker, with the icon beside the input. */
+.entry-permit-fields { align-items: start; }
+.entry-permit-field { grid-template-columns: minmax(0, 1fr); }
+.entry-permit-picker input::-webkit-calendar-picker-indicator { display: none; }
+html body :is(.entry-permit-field, .date-time-picker + .miu-dt-presets) .miu-dt-chip {
+  width: auto !important;
+  min-width: 0;
+  min-height: 32px;
+  height: auto;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+.entry-permit-field .miu-dt-presets { margin: 0; }
+html[data-theme="dark"] .entry-permit-picker > button { color: var(--miu-dark-accent); }
+
+/* Keep the attendance cards at their natural height in the scrollable dialog. */
+#attendanceQrDialog .attendance-qr-dialog-inner > * { flex: none; min-width: 0; }
+#attendanceQrDialog :is(.attendance-qr-form, .attendance-self-checkin-form, .attendance-delegation-form) label {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+#attendanceQrDialog .miu-select-trigger-text { white-space: normal; overflow-wrap: anywhere; line-height: 1.35; }
+#attendanceQrDialog .attendance-all-students-option input { flex: none; width: 18px; height: 18px; accent-color: var(--primary-700); }
+dialog#attendanceQrDialog .attendance-delegation-details { padding: 0; }
+#attendanceQrDialog .attendance-self-checkin-heading { flex-wrap: wrap; }
+#attendanceQrDialog .attendance-self-checkin-who { overflow-wrap: anywhere; }
+#attendanceQrDialog .attendance-records-details summary { cursor: pointer; }
+html[data-theme="dark"] #attendanceQrDialog :is(.attendance-delegation-details, .attendance-records-details) > summary { color: var(--miu-dark-accent); }
+@media (max-width: 640px) {
+  dialog#attendanceQrDialog .attendance-qr-dialog-inner > :not(.modal-close-rail):not(.member-dialog-header) { margin: 12px 12px 0; }
+  dialog#attendanceQrDialog :is(.attendance-qr-form, .attendance-self-checkin-form, .attendance-activity-manager, .attendance-records-details) { padding: 12px; }
+  #attendanceQrDialog .attendance-records-toolbar { flex-direction: column; align-items: stretch; }
+  #attendanceQrDialog .attendance-record-filter { flex-wrap: wrap; }
+}
+
+/* Shared workflow cards and embedded post-event reports */
+.approval-request-checkpoint .approval-request-heading { flex-flow: row wrap; gap: 5px 10px; align-items: center; }
+.approval-request-checkpoint .approval-request-identity { max-width: 100%; flex: 1 1 145px; }
+.approval-request-checkpoint .approval-request-identity strong { white-space: normal; overflow-wrap: anywhere; }
+.approval-request-checkpoint .approval-request-state {
+  max-width: 100%;
+  padding: 4px 8px;
+  background: var(--bg-soft);
+  border-radius: 999px;
+  overflow-wrap: anywhere;
+}
+.approval-request-checkpoint .approval-request-track { min-width: 0; margin-block: 10px 4px; }
+.approval-request-checkpoint .approval-request-track.is-six-stage::before { left: 8.333%; width: 83.334%; }
+.approval-request-checkpoint:not(.is-approved):not(.is-failed) .approval-request-track::before {
+  background: linear-gradient(to right, var(--primary-700) 0 var(--request-progress), var(--border-color) var(--request-progress) 100%);
+}
+.approval-request-checkpoint .approval-request-step::after { display: none; }
+html[data-theme="dark"] .approval-request-step .approval-request-marker { background: #74869e; }
+html[data-theme="dark"] .approval-request-step:is(.is-complete, .is-current):not(.is-failed) .approval-request-marker {
+  background: var(--miu-dark-accent);
+  box-shadow: 0 0 0 1px var(--miu-dark-accent);
+}
+html[data-theme="dark"] .approval-request-step.is-failed .approval-request-marker { background: var(--danger); }
+.approval-request-checkpoint .approval-request-step > span:last-child { max-width: 100%; white-space: normal; overflow-wrap: anywhere; font-size: .7rem; line-height: 1.25; text-align: center; }
+.approval-checkpoint-more-row { flex-wrap: wrap; justify-content: space-between; }
+html body #reportInlinePanel:has(> .per-page) { height: auto; min-height: 0; }
+html body #reportInlinePanel .per-page { min-height: 0; padding: 0; width: 100%; }
+html body .per-page #perOverview { min-width: 0; }
+@media (max-width: 640px) {
+  .approval-request-checkpoint .approval-request-step > span:last-child { font-size: clamp(.59rem, 2.7vw, .7rem); }
+  #approvalCheckpointPanel .approval-checkpoint-more { font-size: .8rem; min-height: 36px; }
 }

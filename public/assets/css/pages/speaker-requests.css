@@ -169,3 +169,55 @@
   .speaker-request-card { padding: 13px; overflow-wrap: anywhere; }
   .speaker-invite-result input { min-width: 0; }
 }
+
+/* Invitations stay with the speaker requests for the current dashboard. */
+.speaker-link-panel {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+}
+#speakerContent[hidden], .speaker-link-panel:is(.hidden, [hidden]),
+.speaker-link-panel [hidden] { display: none !important; }
+.speaker-link-panel > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  list-style: none;
+  padding: 14px 16px;
+  border-radius: inherit;
+  background: var(--bg-soft);
+  color: var(--primary-700);
+  font-size: .94rem;
+  font-weight: 750;
+  cursor: pointer;
+}
+.speaker-link-panel > summary::-webkit-details-marker { display: none; }
+.speaker-link-panel > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin: 0 4px 4px auto;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.speaker-link-panel[open] > summary::after { transform: rotate(225deg); margin-block: 4px 0; }
+.speaker-link-panel[open] > summary { border-radius: 15px 15px 0 0; }
+.speaker-link-panel > summary:hover, .speaker-link-panel[open] > summary {
+  background: linear-gradient(115deg, #401a2a, #8e1b32);
+  color: white;
+}
+html[data-theme="dark"] .speaker-link-panel:not([open]) > summary:not(:hover) { color: var(--miu-dark-accent); }
+.speaker-link-panel > .speaker-panel { border: 0; padding: 16px; }
+.speaker-link-panel .speaker-invite-result, .speaker-link-panel .speaker-invite-result label { min-width: 0; }
+.speaker-link-panel .speaker-invite-qr { min-width: 0; max-width: 100%; }
+#speakerPageMessage:empty, .speaker-link-panel .speaker-message:empty { margin: 0; min-height: 0; padding: 0; }
+.speaker-link-panel .speaker-help { margin-top: 0; }
+#deanSpeakerInvitePanel.speaker-link-panel { margin-bottom: 16px; }
+@media (max-width: 760px) {
+  .speaker-link-panel button:not(.miu-select-trigger) { width: 100%; }
+}

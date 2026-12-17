@@ -3,7 +3,7 @@ import { Slot } from '../../lib/slot.js';
 import { AttendanceApprovals } from '../../components/attendance-approvals.jsx';
 import { CommitteeAttendance } from '../../components/committee-attendance.jsx';
 import { CommitteeReview } from '../../components/committee-review.jsx';
-import { SpeakerInvitations } from '../../components/speaker-invitations.jsx';
+import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/speaker-invitations.jsx';
 import { SpeakerReview } from '../../components/speaker-review.jsx';
 import { FeedbackReview } from '../../components/student-feedback.jsx';
 import { createPortal } from 'react-dom';
@@ -88,9 +88,6 @@ export function Body() {
           </button>
           {' '}
           <h3>SPEAKERS</h3>
-          <button className="committee-sidebar-link" type="button" data-dashboard-panel="deanSpeakerInviteSection">
-            Create speaker link
-          </button>
           <button className="committee-sidebar-link" type="button" data-dashboard-panel="speakerReviewPanel">
             External speaker requests
           </button>
@@ -164,11 +161,10 @@ export function Body() {
             </div>
           </section>
           {' '}
-          <section id="deanSpeakerInviteSection" className="committee-inline-panel speaker-dashboard-panel" hidden aria-labelledby="deanSpeakerInviteTitle">
-            <div id="deanSpeakerInvitePanel" className="speaker-panel"></div>
-          </section>
-          {' '}
           <section id="speakerReviewPanel" className="committee-inline-panel speaker-dashboard-panel" hidden aria-labelledby="speakerReviewTitle">
+            <SpeakerLinkPanel id="deanSpeakerInviteSection">
+              <div id="deanSpeakerInvitePanel" className="speaker-panel"></div>
+            </SpeakerLinkPanel>
             <div className="speaker-panel">
               <span className="committee-label">FINAL REVIEW</span>
               <h2 id="speakerReviewTitle">External speaker requests</h2>
@@ -356,7 +352,7 @@ export function App() {
   return (
     <>
       <CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><SpeakerReview /><FeedbackReview />
-      {createPortal(<SpeakerInvitations base="/api/dean/speaker-invites" setupClassName="speaker-form-actions speaker-invite-setup-actions" lazyPanel="deanSpeakerInviteSection" />, document.getElementById('deanSpeakerInvitePanel'))}
+      {createPortal(<SpeakerInvitations base="/api/dean/speaker-invites" setupClassName="speaker-form-actions speaker-invite-setup-actions" lazyPanel="speakerReviewPanel" />, document.getElementById('deanSpeakerInvitePanel'))}
     </>
   );
 }

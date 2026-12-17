@@ -193,6 +193,10 @@ function connectDashboardSidebar() {
     try { savedPanel = localStorage.getItem(panelStorageKey) || ''; } catch { /* Use the page default. */ }
     try { savedMeta = JSON.parse(localStorage.getItem(panelMetaKey) || 'null'); } catch { savedMeta = null; }
   }
+  if (savedPanel === 'deanSpeakerInviteSection' && document.getElementById('deanSpeakerInviteSection')) {
+    savedPanel = 'speakerReviewPanel';
+    document.getElementById('deanSpeakerInviteSection').open = true;
+  }
   const panelLinks = [...sidebar.querySelectorAll('[data-dashboard-panel]')];
   const savedPanelLink = (savedMeta && savedMeta.panelId === savedPanel
     ? panelLinks.find((link) => link.dataset.dashboardPanel === savedPanel

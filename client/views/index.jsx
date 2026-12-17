@@ -1,3 +1,4 @@
+import { SpeakerLinkPanel } from '../components/speaker-invitations.jsx';
 // The page at /index.html, served by Express (services/react-pages.js) from this file.
 import { AttendanceManager } from '../components/attendance-manager.jsx';
 import { DefaultHomepageTitle, defaultSubtitle, HomepageCopy } from '../components/homepage-copy.jsx';
@@ -1061,16 +1062,9 @@ export function Body() {
                       <rect x="9" y="2" width="6" height="12" rx="3"></rect>
                       <path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"></path>
                     </svg>
-                    <span className="sidebar-label">External speaker request</span>
+                    <span className="sidebar-label">External speaker requests</span>
                   </a>
                   {' '}
-                  <a href="#speakerInviteDashboardPanel" data-dashboard-section="speakerInviteDashboardPanel" data-speaker-manager-only="" data-president-only="">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                      <path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"></path>
-                      <path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"></path>
-                    </svg>
-                    <span className="sidebar-label">Create speaker link</span>
-                  </a>
                 </nav>
                 {' '}
                 <div className="president-dashboard-main">
@@ -1350,6 +1344,42 @@ export function Body() {
                     </p>
                     {' '}
                     <div id="speakerContent" className="speaker-dashboard-content" hidden>
+                      <SpeakerLinkPanel id="speakerInviteDashboardPanel" titleId="clubSpeakerInviteTitle" data-president-only="">
+                        <div className="speaker-panel">
+                          <div id="speakerInvitePanel" hidden>
+                            <p className="speaker-help">
+                              Share the link or QR code with the speaker. They can submit their details and supporting material securely.
+                            </p>
+                            {' '}
+                            <button id="generateSpeakerInvite" className="primary-btn" type="button">
+                              Generate speaker form link
+                            </button>
+                            {' '}
+                            <div id="speakerInviteResult" className="speaker-invite-result" hidden>
+                              <label>
+                                Speaker form link
+                                <input id="speakerInviteUrl" type="url" readOnly />
+                              </label>
+                              {' '}
+                              <div className="speaker-form-actions">
+                                <button id="copySpeakerInvite" className="secondary-btn" type="button">Copy link</button>
+                                <button id="downloadSpeakerInviteQr" className="secondary-btn" type="button">
+                                  Download QR
+                                </button>
+                                <button id="revokeSpeakerInvite" className="secondary-btn" type="button">
+                                  Revoke and generate another
+                                </button>
+                              </div>
+                              {' '}
+                              <div id="speakerInviteQr" className="speaker-invite-qr" aria-label="QR code for speaker form link"></div>
+                              {' '}
+                              <p id="speakerInviteExpiry" className="speaker-help"></p>
+                            </div>
+                            {' '}
+                            <p id="speakerInviteMessage" className="speaker-message" role="status" aria-live="polite"></p>
+                          </div>
+                        </div>
+                      </SpeakerLinkPanel>
                       <section className="speaker-panel">
                         <h2 id="speakerFormTitle">Propose a speaker</h2>
                         {' '}
@@ -1426,54 +1456,6 @@ export function Body() {
                         </p>
                         <div id="speakerRequestsList" className="speaker-request-list" aria-live="polite"></div>
                       </section>
-                    </div>
-                  </section>
-                  {' '}
-                  <section id="speakerInviteDashboardPanel" className="committee-head-manager speaker-dashboard-panel hidden" aria-labelledby="clubSpeakerInviteTitle">
-                    <div className="admin-section-heading">
-                      <div>
-                        <span className="admin-eyebrow">SPEAKERS</span>
-                        <h3 id="clubSpeakerInviteTitle">Create speaker link</h3>
-                      </div>
-                    </div>
-                    {' '}
-                    <p>Create an invitation link or QR code for a speaker.</p>
-                    {' '}
-                    <div className="speaker-panel">
-                      <div id="speakerInvitePanel" hidden>
-                        <h2>Invite an external speaker</h2>
-                        {' '}
-                        <p className="speaker-help">
-                          Share the link or QR code with the speaker. They can submit their details and supporting material securely.
-                        </p>
-                        {' '}
-                        <button id="generateSpeakerInvite" className="primary-btn" type="button">
-                          Generate speaker form link
-                        </button>
-                        {' '}
-                        <div id="speakerInviteResult" className="speaker-invite-result" hidden>
-                          <label>
-                            Speaker form link
-                            <input id="speakerInviteUrl" type="url" readOnly />
-                          </label>
-                          {' '}
-                          <div className="speaker-form-actions">
-                            <button id="copySpeakerInvite" className="secondary-btn" type="button">Copy link</button>
-                            <button id="downloadSpeakerInviteQr" className="secondary-btn" type="button">
-                              Download QR
-                            </button>
-                            <button id="revokeSpeakerInvite" className="secondary-btn" type="button">
-                              Revoke and generate another
-                            </button>
-                          </div>
-                          {' '}
-                          <div id="speakerInviteQr" className="speaker-invite-qr" aria-label="QR code for speaker form link"></div>
-                          {' '}
-                          <p id="speakerInviteExpiry" className="speaker-help"></p>
-                        </div>
-                        {' '}
-                        <p id="speakerInviteMessage" className="speaker-message" role="status" aria-live="polite"></p>
-                      </div>
                     </div>
                   </section>
                   {' '}

@@ -157,8 +157,9 @@ export async function openClubPortal(initialSession = null) {
           || '';
       } catch { /* Start at Overview when storage is unavailable. */ }
     }
-    setPresidentDashboardSection(allowedSections.has(savedSection) ? savedSection : 'presidentOverviewPanel');
-    if (location.hash === '#speakerRequestDashboardPanel' && canManageSpeakers) setPresidentDashboardSection('speakerRequestDashboardPanel');
+    const requestedSection = location.hash.slice(1);
+    const initialSection = allowedSections.has(requestedSection) ? requestedSection : savedSection;
+    setPresidentDashboardSection(allowedSections.has(initialSection) ? initialSection : 'presidentOverviewPanel');
     document.getElementById('interviewFormHeading').textContent = club.role !== 'head'
       ? 'Club interview questions'
       : `${club.committee} interview questions`;
@@ -210,8 +211,13 @@ export async function openClubPortal(initialSession = null) {
 }
 
 export function setPresidentDashboardSection(sectionId) {
-  if (['speakerRequestDashboardPanel', 'speakerInviteDashboardPanel'].includes(sectionId) && !['president', 'vice_president', 'head'].includes(state.clubAccount?.role)) sectionId = 'presidentOverviewPanel';
-  const sectionIds = ['presidentOverviewPanel', 'presidentClubStatusPanel', 'presidentHeadManager', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'clubRegistrationsPanel', 'speakerRequestDashboardPanel', 'speakerInviteDashboardPanel', 'reportInlinePanel'];
+  if (sectionId === 'speakerInviteDashboardPanel') {
+    sectionId = 'speakerRequestDashboardPanel';
+    const invite = document.getElementById('speakerInviteDashboardPanel');
+    if (invite && ['president', 'vice_president'].includes(state.clubAccount?.role)) invite.open = true;
+  }
+  if (sectionId === 'speakerRequestDashboardPanel' && !['president', 'vice_president', 'head'].includes(state.clubAccount?.role)) sectionId = 'presidentOverviewPanel';
+  const sectionIds = ['presidentOverviewPanel', 'presidentClubStatusPanel', 'presidentHeadManager', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'clubRegistrationsPanel', 'speakerRequestDashboardPanel', 'reportInlinePanel'];
   if (state.clubAccount?.id && ['president', 'vice_president', 'head'].includes(state.clubAccount.role) && sectionIds.includes(sectionId) && sectionId !== 'reportInlinePanel') {
     try {
       localStorage.setItem(`miu-club-dashboard-section:${state.clubAccount.id}:${state.clubAccount.role}`, sectionId);

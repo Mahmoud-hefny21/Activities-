@@ -1,10 +1,44 @@
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { loadClubEventRegistrations, openClubPortal } from '../../client/components/club-portal.jsx';
+import { loadClubEventRegistrations, openClubPortal, setPresidentDashboardSection } from '../../client/components/club-portal.jsx';
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+test('old speaker link opens the invitation inside the single requests panel', () => {
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
+  vi.stubGlobal('state', { clubAccount: { role: 'president' } });
+  vi.stubGlobal('presidentSidebar', container.querySelector('#presidentSidebar'));
+  vi.stubGlobal('toggleInterviewFormBtn', container.querySelector('#toggleInterviewFormBtn'));
+  vi.stubGlobal('scrollTo', vi.fn());
+  setPresidentDashboardSection('speakerInviteDashboardPanel');
+  const requests = container.querySelector('#speakerRequestDashboardPanel');
+  expect(requests.classList.contains('hidden')).toBe(false);
+  expect(requests.querySelector('#speakerInviteDashboardPanel').open).toBe(true);
+  expect(requests.querySelector('#generateSpeakerInvite')).toBeTruthy();
+  expect(container.querySelectorAll('[data-dashboard-section^="speaker"]')).toHaveLength(1);
+});
+
+test('entry permit presets sit outside the two-column picker and update the time', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { container } = render(<iframe title="Entry permit" />);
+  const frame = container.querySelector('iframe').contentWindow;
+  const doc = frame.document;
+  doc.body.innerHTML = renderToStaticMarkup(<Body />);
+  const shared = readFileSync('public/assets/js/shared.js', 'utf8');
+  frame.eval(shared.slice(shared.indexOf('// Easy date & time pickers'), shared.indexOf('// Global custom MIU dropdown')));
+  for (const id of ['dashboardPermitDate', 'dashboardPermitTime']) {
+    const picker = doc.getElementById(id).parentElement;
+    expect(picker.children).toHaveLength(2);
+    expect(picker.nextElementSibling.className).toBe('miu-dt-presets');
+  }
+  doc.querySelector('#dashboardPermitTime').parentElement.nextElementSibling.querySelector('button').click();
+  expect(doc.getElementById('dashboardPermitTime').value).toBe('10:00');
+});
 
 test('club dashboard offers retry and renders registration results and errors', async () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);

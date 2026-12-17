@@ -89,7 +89,7 @@ export function initializeBottomBar() {
     'attendance approvals': 'Attendance', 'attendance reviews': 'Attendance', 'entry permits': 'Permits', 'post-event reports': 'Reports',
     'club members': 'Members', 'student feedback': 'Feedback', 'event attendance': 'Check-ins', 'attendance sheets': 'Sheets',
     'open event attendance': 'Open events', 'miu event attendance': 'MIU events', 'event reports': 'Reports', 'activity reports': 'Activity',
-    'create speaker link': 'Speaker link', 'my clubs': 'My clubs', 'explore clubs': 'Explore', 'all attendance history': 'History', 'miu events & posts': 'Posts', 'take miu event attendance': 'Check-in', 'registrations': 'Sign-ups', 'external speaker requests': 'Speakers', 'content studio': 'Studio', 'applications': 'Review', 'applicants': 'Review' };
+    'my clubs': 'My clubs', 'explore clubs': 'Explore', 'all attendance history': 'History', 'miu events & posts': 'Posts', 'take miu event attendance': 'Check-in', 'registrations': 'Sign-ups', 'external speaker requests': 'Speakers', 'content studio': 'Studio', 'applications': 'Review', 'applicants': 'Review' };
   // Student dashboard sections get their own short names ("Applications" there means the student's own forms).
   const STUDENT_SHORT = { profile: 'Profile', clubs: 'Clubs', applications: 'Applied', attendance: 'Attendance', qr: 'My QR' };
   const shortLabel = (text) => { const clean = text.replace(/\s+\d+$/, '').trim(); return SHORT[clean.toLowerCase()] || clean.split(' ')[0]; };

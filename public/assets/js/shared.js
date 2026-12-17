@@ -1178,7 +1178,7 @@ document.addEventListener('load', (event) => {
 
     bar._miuInput = input;
     bars.set(input, bar);
-    (input.closest('.date-time-picker') || input).after(bar);
+    (input.closest('.date-time-picker, .entry-permit-picker') || input).after(bar);
     input.addEventListener('input', () => syncBar(input, bar));
     input.addEventListener('change', () => syncBar(input, bar));
     syncBar(input, bar);

@@ -2,6 +2,20 @@
 // its permanent link or QR code (React port of supervisor-speaker-invitations.js and the invite half of speaker-review.js).
 import { useEffect, useRef, useState } from 'react';
 
+export function SpeakerLinkPanel({ children, titleId, ...props }) {
+  return (
+    <details className="speaker-link-panel" {...props}>
+      <summary>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+          <path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1" />
+        </svg>
+        <span id={titleId}>Create speaker link</span>
+      </summary>
+      {children}
+    </details>
+  );
+}
+
 async function api(url, options = {}) {
   const response = await fetch(url, { cache: 'no-store', ...options });
   const data = await response.json().catch(() => ({}));

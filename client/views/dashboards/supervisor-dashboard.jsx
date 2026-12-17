@@ -4,7 +4,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FeedMedia } from '../../components/public-content.jsx';
 import { CollaboratorStatuses } from '../../components/collaboration.jsx';
-import { SpeakerInvitations } from '../../components/speaker-invitations.jsx';
+import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/speaker-invitations.jsx';
 import { RegistrationCards } from '../../components/registration-sheet-list.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
@@ -68,8 +68,6 @@ export function Body() {
           {' '}
           <h3>SPEAKERS</h3>
           {' '}
-          <button className="committee-sidebar-link" data-panel="speakerInvite">Create speaker link</button>
-          {' '}
           <button className="committee-sidebar-link" data-panel="speakers" data-unread-section="speakerRequests">
             External speaker requests
             {' '}
@@ -104,7 +102,9 @@ export function Body() {
           {' '}
           <p id="supervisorFeedback" role="status" aria-live="polite">Loading assigned clubs…</p>
           {' '}
-          <div id="deanSpeakerInvitePanel" className="speaker-panel" hidden></div>
+          <SpeakerLinkPanel id="deanSpeakerInvitePanel" hidden>
+            <div id="supervisorSpeakerLinkContent" className="speaker-panel"></div>
+          </SpeakerLinkPanel>
           {' '}
           <div id="supervisorContent" aria-busy="true"></div>
         </section>
@@ -581,11 +581,10 @@ export function App() {
   const busy = value => content().setAttribute('aria-busy', String(value));
   const refreshButton = disabled => { const btn = el('supervisorRefresh'); if (btn) btn.disabled = disabled; };
   const show = panel => setShown({ panel, key: ++st.key });
-  const panelsVisible = () => { el('deanSpeakerInvitePanel').hidden = st.panel !== 'speakerInvite'; content().hidden = st.panel === 'speakerInvite'; };
+  const panelsVisible = () => { el('deanSpeakerInvitePanel').hidden = st.panel !== 'speakers'; content().hidden = false; };
 
   function render() {
     panelsVisible();
-    if (st.panel === 'speakerInvite') { feedback(''); return; }
     // MIU attendance has its own data (the old code drew Activity reports here when a club load finished).
     if (st.panel === 'miuAttendance') { show('miuAttendance'); return; }
     const data = st.data;
@@ -660,8 +659,7 @@ export function App() {
     });
     const unreadSection = ({ requests: 'requests', speakers: 'speakerRequests', miuAttendance: 'miuAttendance' })[next];
     if (unreadSection) window.dashboardUnread?.activate(unreadSection);
-    if (next === 'speakerInvite') render();
-    else if (next === 'miuAttendance') void loadMiuAttendance();
+    if (next === 'miuAttendance') void loadMiuAttendance();
     else if (Date.now() - st.clubLoadedAt >= FRESH_MS) void loadClub(false);
     else render();
   }
@@ -694,6 +692,10 @@ export function App() {
       if (!isReload) return;
       let savedPanel = '';
       try { savedPanel = localStorage.getItem('miu-dashboard-panel:supervisor') || ''; } catch {}
+      if (savedPanel === 'speakerInvite') {
+        savedPanel = 'speakers';
+        el('deanSpeakerInvitePanel').open = true;
+      }
       if (savedPanel && savedPanel !== 'overview' && buttons.some(b => b.dataset.panel === savedPanel)) {
         selectPanel(savedPanel);
       }
@@ -709,7 +711,7 @@ export function App() {
   return (
     <>
       {createPortal(shown && <PanelContent key={shown.key} panel={shown.panel} ctl={ctl} />, content())}
-      {createPortal(<SpeakerInvitations base="/api/supervisor/speaker-invites" />, el('deanSpeakerInvitePanel'))}
+      {createPortal(<SpeakerInvitations base="/api/supervisor/speaker-invites" setupClassName="speaker-form-actions speaker-invite-setup-actions" />, el('supervisorSpeakerLinkContent'))}
       {createPortal(<RequestDialog open={dialog} ctl={ctl} />, el('supervisorRequestDialog'))}
     </>
   );
