@@ -23,7 +23,10 @@ function openAttendance() {
   const link = container.querySelector('a[data-report-mode="attendance"]');
   const panel = container.querySelector('#reportInlinePanel');
   expect(panel.hidden).toBe(true);
+  vi.stubGlobal('scrollY', 850);
+  window.scrollTo.mockClear();
   fireEvent.click(link);
+  expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' });
   expect(panel.hidden).toBe(false);
   expect(panel.getAttribute('aria-label')).toBe('Event reports and attendance sheets');
   expect(panel.querySelector('button').textContent).toBe('\u2190 Back to dashboard');

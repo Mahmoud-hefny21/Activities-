@@ -1,3 +1,4 @@
+import { scrollToPageStart } from './page-scroll.mjs';
 const pendingPanelScripts = new Map();
 const panelScriptFailures = new Map();
 
@@ -224,11 +225,7 @@ export function connectReportDashboardPanels() {
       sidebar.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     } else window.dashboardPanels?.show('reportInlinePanel');
     panel.hidden = false; panel.classList.remove('hidden');
-    // Inline report panels should open from the top of the dashboard content,
-    // regardless of how far down the previous section had been scrolled.
-    const scrollTarget = document.querySelector('.committee-main, .president-dashboard-main, #supervisorContent, .report-admin-layout, main') || panel;
-    const targetTop = scrollTarget.getBoundingClientRect().top + window.scrollY - 12;
-    window.scrollTo({ top: Math.max(0, targetTop), left: 0, behavior: 'instant' });
+    scrollToPageStart();
     sidebar.querySelectorAll('.is-active').forEach(item => item.classList.remove('is-active'));
     sidebar.querySelectorAll('[aria-current="page"]').forEach(item => item.removeAttribute('aria-current'));
     Object.values(links).forEach(item => item.removeAttribute('aria-current'));

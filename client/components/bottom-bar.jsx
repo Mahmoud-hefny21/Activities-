@@ -1,3 +1,4 @@
+import { scrollToPageStart } from '../lib/page-scroll.mjs';
 import { useLayoutEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
@@ -140,7 +141,7 @@ export function initializeBottomBar() {
       label: STUDENT_SHORT[link.dataset.studentSection] || shortLabel(labelOf(link)),
       icon: iconFor(link, link === overview),
       badgeFrom: link.querySelector('[data-unread-badge], .badge, .sidebar-badge'),
-      onClick: () => { link.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+      onClick: () => { link.click(); scrollToPageStart(); }
     });
     return [back(), fromLink(overview), ...picks.map(fromLink), { label: 'Menu', icon: 'menu', onClick: (event) => {
       // Admin has no slide-out drawer: list every section in the small pop-up menu instead.
@@ -169,7 +170,7 @@ export function initializeBottomBar() {
           const count = badge && !badge.hidden ? badge.textContent.replace(/[^0-9]/g, '') : '';
           if (count && Number(count) > 0) { const b = document.createElement('b'); b.className = 'bottom-bar-menu-badge'; b.textContent = count; el.append(b); }
           if (node.matches('.is-active, [aria-pressed="true"], [aria-current="page"]')) el.setAttribute('aria-current', 'page');
-          el.addEventListener('click', () => { closeSiteMenu(); node.click(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+          el.addEventListener('click', () => { closeSiteMenu(); node.click(); scrollToPageStart(); });
           entries.push(el);
         }
         // Drop headings that ended up with no items under them.

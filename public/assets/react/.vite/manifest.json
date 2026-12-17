@@ -444,6 +444,10 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
+  "_page-scroll-CIQB6Bsa.js": {
+    "file": "chunks/page-scroll-CIQB6Bsa.js",
+    "name": "page-scroll"
+  },
   "_password-input-OawpHny4.js": {
     "file": "chunks/password-input-OawpHny4.js",
     "name": "password-input",
@@ -560,6 +564,7 @@
     "src": "client/app/main.jsx",
     "isEntry": true,
     "imports": [
+      "_page-scroll-CIQB6Bsa.js",
       "_jsx-runtime-DU-12f7g.js",
       "_client-BqV-FI-Z.js",
       "_saved-toast-D2c01EHZ.js"
@@ -656,6 +661,7 @@
     "src": "client/entries/bottom-bar.jsx",
     "isEntry": true,
     "imports": [
+      "_page-scroll-CIQB6Bsa.js",
       "_jsx-runtime-DU-12f7g.js",
       "_client-BqV-FI-Z.js"
     ]
@@ -688,7 +694,8 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_client-BqV-FI-Z.js"
+      "_client-BqV-FI-Z.js",
+      "_page-scroll-CIQB6Bsa.js"
     ]
   },
   "client/entries/event-modal.jsx": {
@@ -708,6 +715,7 @@
     "src": "client/entries/homepage-copy.jsx",
     "isEntry": true,
     "imports": [
+      "_page-scroll-CIQB6Bsa.js",
       "_mount-CpR7ER-z.js",
       "_registration-sheet-list-DmoZjyd7.js",
       "_jsx-runtime-DU-12f7g.js",
@@ -757,7 +765,8 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_client-BqV-FI-Z.js"
+      "_client-BqV-FI-Z.js",
+      "_page-scroll-CIQB6Bsa.js"
     ]
   },
   "client/entries/staff-overview-card.jsx": {

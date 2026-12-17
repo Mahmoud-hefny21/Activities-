@@ -1,0 +1,1 @@
+function e(){window.scrollTo({top:0,left:0,behavior:`instant`})}export{e as t};

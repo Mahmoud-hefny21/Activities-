@@ -28,7 +28,9 @@ test('React home startup restores calendar deep links and keeps student navigati
   expect(calendar).toHaveBeenCalledWith(2035, 5, 10);
   expect(view.home.classList.contains('active')).toBe(true);
 
+  const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   act(() => setStudentDashboardSection('applications'));
+  expect(scroll).toHaveBeenCalledWith({ top: 0, left: 0, behavior: 'instant' });
   expect(document.querySelector('[data-student-panel=applications]').hidden).toBe(false);
   expect(document.querySelector('[data-student-panel=profile]').hidden).toBe(true);
   expect(new URL(location.href).searchParams.get('section')).toBe('forms');

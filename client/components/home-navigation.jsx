@@ -1,3 +1,4 @@
+import { scrollToPageStart } from '../lib/page-scroll.mjs';
 import { mountInHost } from '../mount.jsx';
 import { HomeLoadError } from './home-load-error.jsx';
 
@@ -58,6 +59,7 @@ export function setStudentDashboardSection(sectionName, { updateUrl = true } = {
     if (active) button.setAttribute('aria-current', 'page');
     else button.removeAttribute('aria-current');
   });
+  scrollToPageStart();
   void window.loadMemberAttendanceAssignments?.();
   if (section === 'profile') void window.loadStudentProfileView?.();
   if (section === 'my-attendance' || section === 'profile') void window.loadMyAttendance();
@@ -227,8 +229,8 @@ async function init() {
     }
     if (query.get('explore') === 'clubs') {
       showView('home');
-      requestAnimationFrame(() => {
-        const target = document.getElementById(location.hash === '#browseClubs' ? 'browseClubs' : 'clubGrid');
+      if (location.hash === '#browseClubs') requestAnimationFrame(() => {
+        const target = document.getElementById('browseClubs');
         if (!target) return;
         const stickyHeaderHeight = document.querySelector('.topbar-nav')?.getBoundingClientRect().height || 0;
         const targetTop = target.getBoundingClientRect().top + window.scrollY - stickyHeaderHeight - 16;

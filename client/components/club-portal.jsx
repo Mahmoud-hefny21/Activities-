@@ -1,3 +1,4 @@
+import { scrollToPageStart } from '../lib/page-scroll.mjs';
 import { mountInHost } from '../mount.jsx';
 import { RegistrationCards } from './registration-sheet-list.jsx';
 
@@ -224,6 +225,7 @@ export function setPresidentDashboardSection(sectionId) {
   });
   const unreadSection = ({ presidentHeadManager: 'committeeHeads', presidentApplicantsPanel: 'applicants' })[sectionId];
   window.dashboardUnread?.activate(unreadSection || '');
+  scrollToPageStart();
   if (sectionId === 'clubRegistrationsPanel') loadClubEventRegistrations();
 }
 

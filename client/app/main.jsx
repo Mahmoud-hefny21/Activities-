@@ -1,3 +1,4 @@
+import { scrollToPageStart } from '../lib/page-scroll.mjs';
 // The React app: every page listed in routes.js shares one page load. The header and footer
 // are rendered once and stay; moving between these pages swaps only the page (and its
 // stylesheets) through React Router, without reloading. Links to any other page load normally.
@@ -37,6 +38,12 @@ function Root() {
   const location = useLocation();
   const type = useNavigationType();
   const previous = useRef(null);
+  // ScrollRestoration handles history and anchors. Override smooth scrolling for new pages.
+  useLayoutEffect(() => {
+    if (location.hash) return;
+    if (type === 'POP' && (previous.current !== null || performance.getEntriesByType?.('navigation')[0]?.type === 'back_forward')) return;
+    scrollToPageStart();
+  }, [location, type]);
   useEffect(() => {
     const url = location.pathname + location.search + location.hash;
     if (previous.current !== null && previous.current !== url) {

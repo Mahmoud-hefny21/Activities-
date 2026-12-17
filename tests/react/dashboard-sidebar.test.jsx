@@ -34,7 +34,10 @@ test('the dashboard sidebar preserves navigation, inline panels and actionable u
   expect(badge.dataset.badgeState).toBe('new');
   const change = vi.fn();
   window.addEventListener('dashboard:panel-change', change, { once: true });
+  vi.stubGlobal('scrollY', 850);
+  window.scrollTo.mockClear();
   fireEvent.click(requests);
+  expect(window.scrollTo).toHaveBeenLastCalledWith({ top: 0, left: 0, behavior: 'instant' });
   expect(pending.hidden).toBe(false);
   expect(overview.hidden).toBe(true);
   expect(requests.getAttribute('aria-current')).toBe('page');
