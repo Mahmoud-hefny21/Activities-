@@ -319,3 +319,42 @@ body:has(#clubView.active, #myFormsView.active .portal-profile:not([hidden])) .q
   .dedicated-event-page #regForm { max-width: 400px; }
 
 }
+
+/* View Club events share one left edge for the title, details and organizers. */
+#clubView #clubDetail .club-ref-event-row .club-ref-event-info {
+  flex-flow: column nowrap !important;
+  align-items: stretch !important;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+#clubView #clubDetail .club-ref-event-row .club-ref-event-info > * {
+  flex: none !important;
+  text-align: left !important;
+  white-space: normal;
+}
+#clubView #clubDetail .club-ref-event-row .club-ref-event-meta {
+  justify-content: flex-start;
+}
+#clubView #clubDetail .club-ref-event-row .club-ref-row-arrow {
+  min-height: 32px !important;
+}
+
+@media (max-width: 640px) {
+  html body #clubView #clubDetail .club-ref-event-row {
+    grid-template-columns: 46px 42px minmax(0, 1fr) 32px !important;
+    gap: 9px !important;
+    padding: 12px 10px !important;
+  }
+  html body #clubView #clubDetail .club-ref-event-row .portal-date {
+    width: 46px !important;
+  }
+  html body #clubView #clubDetail .club-ref-event-row .club-ref-event-thumb {
+    width: 42px !important;
+    height: 42px !important;
+  }
+}
+@media (max-width: 380px) {
+  html body #clubView #clubDetail .club-ref-event-row {
+    grid-template-columns: 46px minmax(0, 1fr) 32px !important;
+  }
+}

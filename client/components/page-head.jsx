@@ -33,7 +33,7 @@ const VERSIONS = {
   '/assets/css/pages/miu-events-dashboard.css': '20261217schedule2',
   '/assets/css/pages/miu-hub.css': '20261217collab1',
   '/assets/css/pages/password-recovery.css': '20261202undo1',
-  '/assets/css/pages/portal-details.css': '20261207clean1',
+  '/assets/css/pages/portal-details.css': '20261217club1',
   '/assets/css/pages/post-event-reports.css': '20261202undo1',
   '/assets/css/pages/pr-dashboard.css': '20261202cards1',
   '/assets/css/pages/privacy-policy.css': '20261202undo1',
