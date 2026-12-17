@@ -1,29 +1,18 @@
-# Changed database scripts (branch `mahmoud`)
+# Updating an existing MIU SQL Server database
 
-You already have a database: run **one file**, `sync-original-database.sql`, on it **before** deploying the new code.
-It brings your original database up to date with this branch. It adds four columns, allows one new status, and deletes nothing.
-Running it a second time changes nothing.
+Use **sync-original-database.sql** for an existing MIU v1 database from the original SQL Server schema or a later release through 020. It requires compatibility level 130 or later. A database with custom constraints, triggers or divergent tables needs separate review.
 
-```
-sqlcmd -S localhost,14330 -d <your database> -i "sync-original-database.sql"
-```
+1. Make a verified backup and test on a restored copy first. Pause app writes for the update. Index and constraint changes can lock tables.
+2. In SSMS, select the target database, verify its name and execute the entire file in a fresh query window. No other SQL file is required.
+3. Confirm the final result shows the expected database name and **syncResult = OK**. The attendance count is provisional until then. On error, check the failing step and resolve the cause before retrying.
 
-(Or open it in SSMS, choose your database, and press Execute.)
+The script checks the platform version, runs the upgrade in one transaction and checks required column names and the scheduled status before committing. It rolls back on failure. It does not compare every data type or custom constraint. Existing rows that conflict with new unique indexes or constraints can prevent the upgrade.
 
-At the end it prints four checks. All must say `OK`.
-
-## What is inside
-
-| File | What it is |
-|---|---|
-| `sync-original-database.sql` | **The one to run.** 018 + 019 + 020 below, in order, in one file. |
-| `018-attendance-checkout.sql` | Adds the nullable column `AttendanceRecord.checkedOutAt` (check-out time). Already inside the sync file. |
-| `019-attendance-sso-final.sql` | Attendance approval is now PR → SSO, and SSO's approval is final. Marks every list still "Waiting for Dean" as approved and prints how many records changed. Already inside the sync file. |
-| `020-scheduled-publishing.sql` | Scheduled publishing: adds the nullable column `ContentRequest.publishAt` (when approved content goes live; empty = on approval) and allows the status `scheduled` ("Approved & Scheduled"); adds `UniversityContent.publishAt` and `publishedAt` for MIU Events posts scheduled for later. Existing rows are not changed. Already inside the sync file. |
-| `convert-stored-images-to-webp.cjs` | **Optional, run after the sync file.** Turns PNG/JPEG images saved inside the database as text (base64) into smaller WebP. Not SQL: it is a Node script (see below). |
-| `001-platform.sql` | Reference only: the full schema for a **new, empty** database. Do not run it on a database that already has data. |
-
-Do not run 018, 019 or 020 as well as the sync file: they are the same changes (running them again would do nothing).
+- Covers 002 through 020. The custom role rule in 008 supersedes 004. The destructive age cleanup in 017 is intentionally excluded. Legacy age data remains in place.
+- **019 changes existing records.** Attendance waiting for Dean approval becomes approved under the SSO-final workflow. The script returns the number affected.
+- The script can be rerun. It refreshes public revision triggers and some checks, and processes any newly pending Dean attendance records.
+- 001-platform.sql is for an empty target only. The individual 018, 019 and 020 files here are included for reference.
+- To rebuild the standalone script from the repository, run `node scripts/build-original-sync.cjs`. The generator reads files only and writes the SQL file locally.
 
 ## Shrinking images already stored in the database (optional)
 
