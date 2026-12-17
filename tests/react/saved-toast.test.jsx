@@ -5,7 +5,7 @@ import { ToastViewport, showSavedToast } from '../../client/components/saved-toa
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });
 
-test('ToastViewport displays compact pill toast, pauses on hover, and auto-dismisses at 3800ms', () => {
+test('ToastViewport displays compact pill toast, pauses on hover, and auto-dismisses at 3000ms', () => {
   render(<ToastViewport />);
   const region = document.querySelector('.saved-toast-region');
   expect(region.getAttribute('aria-live')).toBe('polite');
@@ -23,15 +23,15 @@ test('ToastViewport displays compact pill toast, pauses on hover, and auto-dismi
   act(() => { vi.advanceTimersByTime(5000); });
   expect(document.querySelector('.saved-toast')).not.toBeNull();
 
-  // Leaving resumes the 3800ms timer.
+  // Leaving resumes the 3000ms timer.
   fireEvent.mouseLeave(pill);
-  act(() => { vi.advanceTimersByTime(3799); });
+  act(() => { vi.advanceTimersByTime(2999); });
   expect(document.querySelector('.saved-toast')).not.toBeNull();
-  act(() => { vi.advanceTimersByTime(2); });
+  act(() => { vi.advanceTimersByTime(1); });
   expect(document.querySelector('.saved-toast')).toBeNull();
 });
 
-test('ToastViewport handles error variant, action button, and real async Undo with 6500ms timer', async () => {
+test('ToastViewport handles error variant, action button, and real async Undo', async () => {
   render(<ToastViewport />);
 
   act(() => { showSavedToast({ title: 'Could not save', variant: 'error' }); });
@@ -60,8 +60,7 @@ test('ToastViewport handles error variant, action button, and real async Undo wi
   const undoBtn = document.querySelector('.saved-toast-undo');
   expect(undoBtn).not.toBeNull();
 
-  // Still visible past 3800ms (uses 6500ms for undo toasts).
-  act(() => { vi.advanceTimersByTime(5000); });
+  act(() => { vi.advanceTimersByTime(2999); });
   expect(document.querySelector('.saved-toast')).not.toBeNull();
 
   // Click Undo: disables button, shows 'Undoing…', pauses auto-dismiss while in-flight.
@@ -89,4 +88,17 @@ test('ToastViewport handles error variant, action button, and real async Undo wi
   });
   expect(document.querySelector('.saved-toast').classList.contains('is-error')).toBe(true);
   expect(document.querySelector('.saved-toast-title').textContent).toBe('Restore failed');
+});
+
+test.each([
+  { title: 'Saved', href: '/pages/saved.html' },
+  { title: 'Removed from saved', onUndo: vi.fn() },
+  { title: 'Could not save', variant: 'error' }
+])('$title disappears at three seconds', options => {
+  render(<ToastViewport />);
+  act(() => { showSavedToast(options); });
+  act(() => { vi.advanceTimersByTime(2999); });
+  expect(document.querySelector('.saved-toast')).not.toBeNull();
+  act(() => { vi.advanceTimersByTime(1); });
+  expect(document.querySelector('.saved-toast')).toBeNull();
 });

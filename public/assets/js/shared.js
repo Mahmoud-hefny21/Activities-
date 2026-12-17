@@ -483,7 +483,7 @@ document.addEventListener('click', event => {
   function scheduleHide(opts) {
     clearToastTimer();
     if (!opts || hovered || undoing) return;
-    timer = setTimeout(hide, opts.onUndo ? 6500 : 3800);
+    timer = setTimeout(hide, 3000);
   }
 
   function showSavedToast(rawOptions) {

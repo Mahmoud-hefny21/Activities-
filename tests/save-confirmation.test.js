@@ -91,3 +91,17 @@ test('failed writes preserve edits and confirmed deletes, feedback and applicati
   await request('/api/applications', 'POST', { application: { id: 10 }, managementToken: 'token' }, 201);
   assert.deepEqual(notices.slice(2).map(notice => notice.title), ['Deleted', 'Feedback submitted', 'Application submitted']);
 });
+
+test('standalone save notifications use three seconds for success, undo and errors', t => {
+  const { form } = setup(t);
+  const win = form.ownerDocument.defaultView;
+  win.__miuToastViewportActive = false;
+  const timer = t.mock.method(win, 'setTimeout', () => 1);
+  for (const options of [{ title: 'Saved' }, { onUndo() {} }, { variant: 'error' }]) {
+    win.MiuSaveFeedback.showSavedToast(options);
+    const [dismiss, delay] = timer.mock.calls.at(-1).arguments;
+    assert.equal(delay, 3000);
+    dismiss();
+    assert.equal(win.document.querySelector('.saved-toast'), null);
+  }
+});

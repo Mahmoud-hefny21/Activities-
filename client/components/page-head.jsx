@@ -67,7 +67,7 @@ const VERSIONS = {
   '/assets/js/pwa-register.js': '20261207ui3',
   '/assets/js/saved-content.js': '20261207confirm1',
   '/assets/js/search-text.js': '20261202search1',
-  '/assets/js/shared.js': '20261217schedule2',
+  '/assets/js/shared.js': '20261217toast3s',
   '/assets/js/site-loading.js': '20261216top1',
   '/assets/js/story-layout-editor.js': '20261202sharemenu',
   '/assets/js/story-share-card.js': '20261202sharemenu',

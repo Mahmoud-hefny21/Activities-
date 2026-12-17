@@ -88,10 +88,9 @@ export function ToastViewport() {
   const scheduleDismiss = item => {
     clearTimer();
     if (!item || hoveredRef.current || undoingRef.current) return;
-    const ms = item.onUndo ? 6500 : 3800;
     timerRef.current = window.setTimeout(() => {
       setToast(current => (current?.id === item.id ? null : current));
-    }, ms);
+    }, 3000);
   };
 
   useEffect(() => {
