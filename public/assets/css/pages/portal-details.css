@@ -320,25 +320,29 @@ body:has(#clubView.active, #myFormsView.active .portal-profile:not([hidden])) .q
 
 }
 
-/* View Club: the date badge and image share the first grid cell. */
+/* View Club: reserve the bottom of the photo column for the calendar. */
 html body #clubView #clubDetail .club-ref-event-row {
+  --calendar-height: 42px;
   display: grid !important;
-  grid-template-columns: clamp(72px, 26%, 144px) minmax(0, 1fr) 32px !important;
-  gap: clamp(9px, 2.6vw, 16px) !important;
+  grid-template-columns: clamp(76px, 28%, 144px) minmax(0, 1fr) 32px !important;
+  align-items: center !important;
+  gap: clamp(10px, 2.6vw, 16px) !important;
   padding: 0 10px 0 0 !important;
   overflow: hidden;
   background: var(--bg-card, white) !important;
   border: 1px solid var(--border-color) !important;
+  border-radius: 16px !important;
   box-shadow: 0 3px 10px rgb(30 22 32 / 5%) !important;
 }
 html body #clubView #clubDetail .club-ref-event-row .club-ref-event-thumb {
   grid-area: 1 / 1;
   display: block !important;
-  align-self: stretch;
+  align-self: stretch !important;
   position: relative;
   width: 100% !important;
   height: auto !important;
-  min-height: 116px;
+  min-height: 78px;
+  margin: 0 0 var(--calendar-height) !important;
   aspect-ratio: auto !important;
   padding: 0 !important;
   border: 0 !important;
@@ -351,37 +355,47 @@ html body #clubView #clubDetail .club-ref-event-row .club-ref-event-thumb img {
   inset: 0;
   width: 100% !important;
   height: 100% !important;
+  padding: 0 !important;
   object-fit: cover !important;
 }
 html body #clubView #clubDetail .club-ref-event-row .club-ref-event-thumb img.university-brand-image {
   object-fit: contain !important;
-  padding: 6px 6px 48px !important;
+  padding: 6px !important;
 }
 html body #clubView #clubDetail .club-ref-event-row .portal-date {
   grid-area: 1 / 1;
-  place-self: end center;
-  z-index: 1;
+  place-self: end stretch;
   grid-template-columns: auto auto;
-  gap: 2px 5px;
-  width: auto !important;
-  height: auto !important;
+  justify-items: start;
+  gap: 2px 7px;
+  width: 100% !important;
+  height: var(--calendar-height) !important;
   min-height: 0 !important;
   min-width: 0;
-  margin: 0 0 8px;
-  padding: 6px 8px;
-  border-radius: 9px !important;
-  background: white;
-  color: #941c30;
-  box-shadow: 0 2px 8px rgb(18 22 40 / 18%);
-  font-size: .61rem;
+  margin: 0;
+  padding: 0;
+  border-radius: 0 !important;
+  background: linear-gradient(115deg, #aa2035, #811328) !important;
+  color: white;
+  font-size: .68rem;
   font-weight: 800;
+  letter-spacing: .045em;
 }
 #clubView #clubDetail .club-ref-event-row .portal-date strong {
   grid-area: 1 / 1 / 3;
   align-self: center;
-  font-size: 1.23rem;
+  padding-right: 7px;
+  border-right: 1px solid rgb(255 255 255 / 35%);
+  color: white !important;
+  font-size: 1.42rem;
+  font-weight: 850;
+  letter-spacing: -.03em;
 }
-#clubView #clubDetail .club-ref-event-row .portal-date span:last-child { color: #515970; }
+#clubView #clubDetail .club-ref-event-row .portal-date span:first-child { color: white !important; }
+#clubView #clubDetail .club-ref-event-row .portal-date span:last-child {
+  color: #ffe1e5 !important;
+  font-weight: 600;
+}
 #clubView #clubDetail .club-ref-event-row .club-ref-event-info {
   display: flex !important;
   padding: 13px 0 !important;
@@ -406,9 +420,6 @@ html body #clubView #clubDetail .club-ref-event-row .portal-date {
   order: 2;
   border-top: 1px solid var(--border-color);
   padding-top: 7px;
-}
-html[data-theme="dark"] body #clubView #clubDetail .club-ref-event-row .portal-date strong {
-  color: #941c30 !important;
 }
 html[data-theme="dark"] body #clubView #clubDetail .club-ref-event-row :is(.club-ref-event-meta svg, .collab-by a) {
   color: var(--miu-dark-accent, #ff97a4) !important;
