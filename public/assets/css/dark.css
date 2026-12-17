@@ -35,7 +35,18 @@
   --text-muted: #b2bfd0;
   --text-light: #91a0b5;
   --border-color: #2a3a51;
-  --border-focus: #e5434e;
+  --border-focus: #ff8fa0;
+
+  /* The redesign layer also uses these names on cards, forms and dashboards. */
+  --bg-card: var(--bg-panel);
+  --miu-navy: var(--text-main);
+  --miu-navy-soft: var(--text-muted);
+  --miu-line: var(--border-color);
+  --miu-ivory: var(--bg-main);
+  --miu-blush: #302233;
+  --miu-blush-2: #402739;
+  --miu-card-shadow: var(--shadow-sm);
+  --miu-card-shadow-hover: var(--shadow-md);
 
   --success: #4ade9a;
   --success-bg: rgba(22, 163, 74, .16);
@@ -186,7 +197,7 @@
   color: var(--text-main) !important;
   border-color: #344760 !important;
 }
-:root[data-theme="dark"] body :is(input, textarea)::placeholder { color: #8798af; opacity: 1; }
+:root[data-theme="dark"] body :is(input, textarea)::placeholder { color: var(--text-muted); opacity: 1; }
 :root[data-theme="dark"] body :is(input, select, textarea):focus-visible { outline-color: #ed626c; border-color: #ed626c !important; box-shadow: 0 0 0 3px rgba(237, 98, 108, .18); }
 :root[data-theme="dark"] option { background: #111b2b; color: #edf2f8; }
 :root[data-theme="dark"] input[type="file"]::file-selector-button { border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-soft); color: var(--text-main); padding: 7px 10px; }
@@ -404,3 +415,36 @@
 /* Loading screen in dark mode: navy backdrop and the white MIU logo. */
 html[data-theme="dark"].site-startup-pending::before { background: #0b1220; }
 html[data-theme="dark"].site-startup-pending::after { background-image: url("/assets/img/brand/miu-logo-dark.webp?v=20261202small1"); }
+
+/* Keep burgundy for filled controls. Use the lighter accent for foregrounds. */
+html[data-theme="dark"] body :is(
+  .help-link-card .help-arrow, .empty-state-icon, .avatar-box, .member-type-pill,
+  .member-directory-level, .event-participation-status, .collab-by a, .collab-answer.is-declined,
+  .workflow-instruction, .workflow-step, .workflow-stage-order button[data-workflow-action^="remove"],
+  .workflow-stages li.is-current, .workflow-history details > summary, .workflow-collapse-count,
+  .supervisor-main [role="alert"]
+),
+html[data-theme="dark"] body .workflow-notifications-collapse > summary::after,
+html[data-theme="dark"] body .supervisor-management #supervisorAdminFeedback,
+html[data-theme="dark"] body #myFormsView .student-clubs-preview .miu-section-heading button,
+html[data-theme="dark"] body #homeView .miu-section-heading > :is(a, button),
+html[data-theme="dark"] body #clubView #clubDetail :is(.detail-read-more, .club-ref-event-meta svg, .collab-by a),
+html[data-theme="dark"] body #communityFeedList .feed-post-text .feed-read-more {
+  color: var(--miu-dark-accent) !important;
+}
+html[data-theme="dark"] body .workflow-stages li.is-done { color: var(--success); }
+html[data-theme="dark"] body :is(.attachment-preview-close, .club-detail-close, .club-review-notice-close, .calendar-close-btn, .modal-close-rail button) {
+  background: var(--bg-soft) !important;
+  color: var(--text-main) !important;
+  border-color: var(--border-color) !important;
+}
+html[data-theme="dark"] body :is(.attachment-preview-close, .club-detail-close, .club-review-notice-close, .calendar-close-btn, .modal-close-rail button):hover {
+  background: var(--bg-strong) !important;
+}
+html[data-theme="dark"] body #clubView #clubDetail .club-ref-event-row .portal-date {
+  background: var(--bg-main) !important;
+  color: var(--text-main) !important;
+}
+html[data-theme="dark"] body #clubView #clubDetail .club-ref-event-row .portal-date span:last-child {
+  color: var(--text-muted) !important;
+}

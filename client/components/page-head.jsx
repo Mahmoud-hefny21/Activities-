@@ -4,7 +4,7 @@
 const VERSIONS = {
   '/assets/css/base.css': '20261218collab7',
   '/assets/css/content-pagination.css': '20261202undo1',
-  '/assets/css/dark.css': '20261216webp1',
+  '/assets/css/dark.css': '20261217contrast1',
   '/assets/css/event-modal.css': '20261207clean1',
   '/assets/css/features.css': '20261216review1',
   '/assets/css/mobile-sidebars.css': '20261207bar3',
