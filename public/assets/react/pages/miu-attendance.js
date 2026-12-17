@@ -1,1 +1,1 @@
-import{r as e,t}from"../chunks/miu-attendance-Dp5fcDJ3.js";import{n}from"../chunks/mount-CpR7ER-z.js";n({App:t,panel:e},!new URL(import.meta.url).searchParams.has(`inline`));
+import{r as e,t}from"../chunks/miu-attendance-BhE7sXWM.js";import{n}from"../chunks/mount-CpR7ER-z.js";n({App:t,panel:e},!new URL(import.meta.url).searchParams.has(`inline`));

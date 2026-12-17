@@ -61,7 +61,7 @@ const VERSIONS = {
   '/assets/js/google-signin-button.js': '20261201pill2',
   '/assets/js/inline-actions.js': '20261122csp1',
   '/assets/js/layout.js': '20261216wf3',
-  '/assets/js/offline-theme.js': '20261202logo4',
+  '/assets/js/offline-theme.js': '20261217paint1',
   '/assets/js/pages/admin-dashboard-v2.js': '20261207ui1',
   '/assets/js/public-live-data.js': '20261207local1',
   '/assets/js/pwa-register.js': '20261207ui3',

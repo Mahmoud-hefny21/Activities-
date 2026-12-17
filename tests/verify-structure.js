@@ -57,8 +57,9 @@ for (const [page, source] of documents) {
     .map(match => match[1].split(/[?#]/)[0]);
   const usesShared = dependencies.some(url => url.startsWith('/assets/js/') && read(path.join(publicRoot, url)).includes('window.MiuUI.'));
   if (usesShared) {
-    const sharedIndex = source.indexOf('/assets/js/shared.js');
-    assert.ok(sharedIndex >= 0 && sharedIndex < source.indexOf('<script') + 100, `${page} must load shared primitives before feature scripts`);
+    const features = source.replace(/<script src="\/assets\/js\/offline-theme\.js[^"]*"><\/script>/, '');
+    const sharedIndex = features.indexOf('/assets/js/shared.js');
+    assert.ok(sharedIndex >= 0 && sharedIndex < features.indexOf('<script') + 100, `${page} must load shared primitives before feature scripts`);
     assert.match(source, /<script src="\/assets\/js\/shared\.js[^"\s]*"><\/script>/, `${page} shared script must be synchronous`);
   }
 }
