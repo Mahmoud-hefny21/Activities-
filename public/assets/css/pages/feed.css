@@ -72,6 +72,23 @@
 }
 .feed-author-copy { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
 .feed-author-copy strong { color: var(--text-main); font-size: .88rem; line-height: 1.25; }
+#communityFeedList .feed-author-copy strong.feed-group-name { white-space: normal !important; overflow-wrap: anywhere; }
+#communityFeedList .feed-group-name button {
+  background: none; border: 0; padding: 0; color: inherit; font: inherit;
+  white-space: nowrap; cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+}
+#communityFeedList .feed-club-list {
+  list-style: none; margin: 0 12px 12px; padding: 4px 0;
+  border-block: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+#communityFeedList .feed-club-list a {
+  display: flex; align-items: center; gap: 10px; min-height: 44px;
+  color: var(--text-main); font-weight: 700; font-size: .88rem; overflow-wrap: anywhere;
+}
+#communityFeedList .feed-club-list :is(img, span) {
+  display: grid; place-items: center; width: 32px; height: 32px; flex: none;
+  border-radius: 50%; object-fit: cover; background: #96172a; color: white;
+}
 .feed-author-copy > span { min-height: 1em; color: var(--text-muted); font-size: .72rem; line-height: 1.2; }
 .feed-post-menu { position: relative; flex: none; }
 .feed-post-menu summary {

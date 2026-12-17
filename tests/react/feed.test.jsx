@@ -42,6 +42,23 @@ async function page(search = '') {
   return document.getElementById('communityFeedList');
 }
 
+test.each([2, 3])('feed shows and toggles all clubs with %i collaborators', async count => {
+  const collaborators = ['MSP', 'IEEE', 'MUN'].slice(0, count).map((name, i) => ({ id: i + 1, name, image: i ? logo : '' }));
+  items = [{ ...post, collaborators }];
+  const list = await page();
+  const toggle = list.querySelector('.feed-group-name button');
+  expect(toggle.textContent).toBe(count + ' others');
+  expect(list.querySelector('.feed-club-list')).toBeNull();
+  await act(async () => toggle.click());
+  expect(toggle.getAttribute('aria-expanded')).toBe('true');
+  const links = list.querySelectorAll('.feed-club-list a');
+  expect(links.length).toBe(count + 1);
+  expect(links[1].getAttribute('href')).toBe('/?club=1');
+  expect(links[count].textContent).toBe(collaborators[count - 1].name);
+  await act(async () => toggle.click());
+  expect(list.querySelector('.feed-club-list')).toBeNull();
+});
+
 test('paginated university events load immediately and retain deep-link focus', async () => {
   items = [post];
   const list = await page('?post=17');
