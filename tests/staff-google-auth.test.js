@@ -68,7 +68,8 @@ test('Google sign-in endpoint verifies the credential before assigning the store
     verifyGoogleRequest: async () => { if (invalidCredential) throw new Error('GOOGLE_ACCOUNT_NOT_ALLOWED'); return identity; },
     getConfiguredAdminEmail: () => null,
     require: () => ({ resolveStaffGoogleAccount }), ClubAccount: staffModel('dean').model,
-    StudentAccount: { create: async () => { createdStudent++; } },
+    StudentAccount: { create: async () => { createdStudent++; }, findOne: () => ({ lean: async () => null }) },
+    getStaffDashboardOptions: () => [{ role: 'dean' }],
     clearLoginSourceFailures: async () => true, recordSuccessfulSignIn: async () => {},
     setClubSessionCookie: (req, res, account) => { staffCookie = account.role; },
     clearGoogleNonceCookie: () => {}, secureCookieSuffix: () => '', countLoginSourceFailure: async () => false,
@@ -80,6 +81,15 @@ test('Google sign-in endpoint verifies the credential before assigning the store
   await handler({ body: { credential: 'test-only', role: 'admin' } }, res);
   assert.equal(body.role, 'dean'); assert.equal(body.redirect, STAFF_ROUTES.dean);
   assert.equal(staffCookie, 'dean'); assert.equal(createdStudent, 0);
+  // Several dashboards: no redirect, so the login page returns to the page they signed in from.
+  context.getStaffDashboardOptions = () => [{ role: 'dean' }, { role: 'pr' }];
+  await handler({ body: { credential: 'test-only' } }, res);
+  assert.equal(body.role, 'dean'); assert.equal(body.redirect, null);
+  // One dashboard plus a linked student account counts as several too.
+  context.getStaffDashboardOptions = () => [{ role: 'dean' }];
+  context.StudentAccount.findOne = () => ({ lean: async () => ({ email: identity.email }) });
+  await handler({ body: { credential: 'test-only' } }, res);
+  assert.equal(body.redirect, null); assert.equal(createdStudent, 0);
   invalidCredential = true; staffCookie = null;
   await handler({ body: { credential: 'unverified', role: 'dean' } }, res);
   assert.equal(status, 401); assert.equal(staffCookie, null);

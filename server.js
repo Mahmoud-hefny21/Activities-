@@ -6963,7 +6963,10 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
       res.append('Set-Cookie', `miu_admin=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
       res.append('Set-Cookie', `miu_student=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
       clearGoogleNonceCookie(req, res);
-      return res.json({ authenticated: true, role: staff.account.role, redirect: staff.redirect });
+      // Several dashboards (or a linked student account): stay on the page they signed in from and switch from there.
+      const multiRole = getStaffDashboardOptions(staff.account).length > 1
+        || Boolean(await StudentAccount.findOne({ email: staff.account.email }).lean().catch(() => null));
+      return res.json({ authenticated: true, role: staff.account.role, redirect: multiRole ? null : staff.redirect });
     }
     const accountBySubject = await StudentAccount.findOne({ googleSub: identity.googleSub }).lean();
     const accountByEmail = accountBySubject ? null : await StudentAccount.findOne({ email: identity.email }).lean();
