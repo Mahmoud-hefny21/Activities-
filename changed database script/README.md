@@ -44,3 +44,19 @@ node "changed database script/give-badge-access.cjs" --apply --database <your da
 
 The first command changes nothing and lists who would get access. Check the names before running the second one.
 It never removes access, and running it again does nothing.
+
+## Removing the Rawi "[UI Test]" sample content
+
+Rawi has a sample event, post, booth and sponsor whose titles start with "[UI Test]". While the sample event waits for a
+post-event report, Rawi cannot publish new events. This script removes them. Run it from the project folder with the
+same `.env` settings the site uses:
+
+```
+node "changed database script/remove-ui-test-content.cjs"
+node "changed database script/remove-ui-test-content.cjs" --apply --database <your database name>
+```
+
+The first command changes nothing and lists what it would remove. Check the list before running the second one.
+It only touches the Rawi club and only items whose title starts with "[UI Test]". A linked request is kept as "deleted"
+with its history, like the admin's Delete button. Running it again does nothing. The administrator can also delete these
+items one by one from Admin → Published website content.
