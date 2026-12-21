@@ -180,3 +180,21 @@ test('scheduled publishing: the club chooses a time, sends it, and sees the sche
   expect(sent[0].body.publishAt).toBe(new Date('2030-01-05T10:00').toISOString());
   expect($('input[name="publishTiming"][value="approval"]').checked).toBe(true);
 });
+
+test('an approved event that waits for a report says so and links to it, and the form still sends new events', async () => {
+  content = [{ id: 5, type: 'event', title: 'Held', status: 'scheduled', date: '2026-12-30' },
+    { id: 6, type: 'event', title: 'Timed', status: 'scheduled', date: '2026-12-30', publishAt: new Date(Date.now() + 864e5).toISOString() }];
+  const answer = window.fetch;
+  window.fetch = async (url, init) => (String(url) === '/api/post-event-reports/block-status'
+    ? reply({ blocked: true, message: 'They go live after the report.', pendingReports: [{ title: 'Expo', statusLabel: 'Report Required', link: '/pages/post-event-reports.html?club=1&event=request%3A1' }] })
+    : answer(url, init));
+  render(<EventForm />);
+  await settle();
+  expect($('.post-event-block-banner strong').textContent).toBe('Your new events are waiting for a report');
+  expect($('.post-event-block-banner a').textContent).toBe('Expo — Report Required');
+  const labels = [...document.querySelectorAll('.status-badge')].map(node => node.textContent);
+  expect(labels).toEqual(['Approved · waiting for your event report', 'Approved & Scheduled']);
+  expect(document.querySelectorAll('.content-report-wait a')).toHaveLength(1);
+  expect($('.content-report-wait a').getAttribute('href')).toBe('/pages/post-event-reports.html');
+  expect($('#contentForm button[type="submit"], #contentForm .primary-btn').disabled).toBe(false);
+});
