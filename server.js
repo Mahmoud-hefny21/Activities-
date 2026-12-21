@@ -8116,6 +8116,8 @@ app.post('/api/admin/accounts/password', limitPasswordResetRequests, async (req,
 });
 
 require('./services/university-content-admin').registerUniversityContentAdmin(app, universityPublishingDeps, '/api/admin/university-content');
+require('./services/admin-published-content').registerAdminPublishedContent(app, { Club, ContentRequest, sameOrigin: isSameOriginRequest,
+  ready: () => dbReady, adminEmail: getConfiguredAdminEmail, removePublishedItem, appendWorkflowEvent, contentNotice });
 
 app.get('/api/admin/visitor-analytics', async (req, res) => {
   if (!dbReady || persistence.connection.readyState !== 1) {

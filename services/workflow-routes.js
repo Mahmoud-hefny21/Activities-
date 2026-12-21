@@ -51,6 +51,15 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
   function requireNotifications(actor) {
     if (actor.role?.startsWith('custom_') && !actor.customRoles?.some(role => role.key === actor.role && role.enabled && role.modules.includes('notifications'))) P.fail(403, 'Notifications are not enabled for this role.');
   }
+  // A club following its own request sees where it stands and the comments sent to it, but not who reviews it:
+  // reviewer emails and assignments stay with the reviewers (and the admin) of that request.
+  const reviewsRecord = (actor, record) => actor.admin || record.workflow.definition.stages.some(stage => stage.roles.some(role => P.scoped(actor, role, record)));
+  function hideReviewers(flow, actor) {
+    const { blocked, ...rest } = flow;
+    return { ...rest, ...(blocked ? { blocked: { ...blocked, assignedEmails: [] } } : {}), assignedEmails: [],
+      approvals: (flow.approvals || []).map(({ email, ...approval }) => approval),
+      history: flow.history.map(event => event.actorEmail && event.actorEmail !== actor.email ? { ...event, actorEmail: '' } : event) };
+  }
   async function shape(kind, record, actor) {
     const flow = record.workflow, stage = flow.definition.stages.find(item => item.id === flow.stageId);
     const allowed = stage && flow.state === 'review' ? actor.admin ? stage.roles.flatMap(role => stage.permissions[role] || []) : P.eligibleRoles(actor, record, stage).flatMap(role => (stage.permissions[role] || []).filter(action => P.permitted(actor, role, action))) : [];
@@ -66,7 +75,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
       // Requested publication time: only the requester and reviewers (who can open this request) see it.
       publishAt: record.publishAt || null, status: record.status,
       collaborators: (record.collaborators || []).map(item => ({ clubId: item.clubId, clubName: item.clubName, status: item.status })),
-      values: filterValues(P.visibleFields(record)), fields: P.descriptors(record.type || 'speaker').filter(field => viewFields.includes(field.id)), workflow: { ...flow, definition: displayDefinition(flow.definition), history },
+      values: filterValues(P.visibleFields(record)), fields: P.descriptors(record.type || 'speaker').filter(field => viewFields.includes(field.id)), workflow: (flow => reviewsRecord(actor, record) ? flow : hideReviewers(flow, actor))({ ...flow, definition: displayDefinition(flow.definition), history }),
       actions: [...new Set([...allowed, ...(allowed.includes('approve') && record.type === 'feed' ? ['remove_media'] : []), ...(actor.admin && flow.state === 'review' ? ['assign', ...(stage?.escalationTargets.length ? ['forward'] : [])] : [])])], canResubmit: !actor.admin && P.owner(actor, record) && flow.state === 'changes_requested',
       adminReviewRoles: actor.admin && stage && flow.state === 'review' ? stage.roles.map(role => ({ id: role, actions: [...new Set([...(stage.permissions[role] || []), 'assign', ...(stage.escalationTargets.length ? ['forward'] : [])])] })) : [],
       eligibleReviewers: stage && (actor.admin || allowed.includes('assign')) ? (await engine.eligible({ ...record, workflow: { ...flow, assignedEmails: [] } }, stage)).map(account => account.email) : [],
@@ -127,10 +136,10 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
         && (!req.query.type || (row.workflow.definition.type || row.type || 'speaker') === req.query.type)
         && (!req.query.clubId || Number(row.clubId) === Number(req.query.clubId))
         && (!req.query.stage || row.workflow.stageId === req.query.stage)
-        && (!req.query.reviewer || row.workflow.assignedEmails?.includes(req.query.reviewer))) {
+        && (!req.query.reviewer || reviewsRecord(actor, row) && row.workflow.assignedEmails?.includes(req.query.reviewer))) {
         const stage = row.workflow.definition.stages.find(item => item.id === row.workflow.stageId);
         all.push({ kind, id: String(kind === 'content' ? row.id : row._id), title: (row.format === 'story' ? 'Story · ' : '') + (row.title || row.proposedTopic), type: row.type || 'speaker', clubName: row.clubName,
-          state: row.workflow.state, stage: displayStageName(stage) || 'Completed', roles: stage?.roles || [], assignedEmails: row.workflow.assignedEmails || [], updatedAt: row.updatedAt,
+          state: row.workflow.state, stage: displayStageName(stage) || 'Completed', roles: stage?.roles || [], assignedEmails: reviewsRecord(actor, row) ? row.workflow.assignedEmails || [] : [], updatedAt: row.updatedAt,
           resubmitted: row.workflow.history.some(event => event.action === 'resubmitted'), revision: row.workflow.revision });
         }
       }

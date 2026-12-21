@@ -356,10 +356,10 @@ export function Body() {
                 <div className="v2-tools-tabs" role="tablist" aria-label="Management tool sections">
                   <button type="button" role="tab" data-tools-tab="all" className="is-active" aria-selected="true">All</button>
                   <button type="button" role="tab" data-tools-tab="staff" aria-selected="false">{"Staff & access"}</button>
-                  <button type="button" role="tab" data-tools-tab="content" aria-selected="false">{"Website & clubs"}</button>
+                  <button type="button" role="tab" data-tools-tab="website" aria-selected="false">{"Website & clubs"}</button>
                   <button type="button" role="tab" data-tools-tab="people" aria-selected="false">{"People & access"}</button>
-                  <button type="button" role="tab" data-tools-tab="events" aria-selected="false">{"Events & attendance"}</button>
-                  <button type="button" role="tab" data-tools-tab="system" aria-selected="false">{"Insights & system"}</button>
+                  <button type="button" role="tab" data-tools-tab="attendance" aria-selected="false">{"Events & attendance"}</button>
+                  <button type="button" role="tab" data-tools-tab="insights" aria-selected="false">{"Insights & system"}</button>
                 </div>
                 <div className="v2-layout-controls">
                   <button type="button" id="arrangeCards" className="v2-action secondary" aria-pressed="false" aria-controls="widgetGrid" disabled>

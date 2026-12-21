@@ -173,14 +173,47 @@
     } else if (id === 'website-content') {
       const [clubs, university] = await Promise.all(['/api/admin/dashboard-content-clubs', '/api/admin/university-content'].map(read));
       const type = params().get('type') || '';
-      const rows = clubs.flatMap(club => ['events', 'posts', 'booths', 'sponsors'].flatMap(kind => (club[kind] || []).map(item => ({ ...item, clubName: club.name, kind }))));
+      const rows = clubs.flatMap(club => ['events', 'posts', 'booths', 'sponsors'].flatMap(kind => (club[kind] || []).map((item, index) => ({ ...item, clubName: club.name, clubId: club.id, index, kind }))));
       rows.push(...university.map(item => ({ ...item, clubName: 'MIU', kind: 'university' })));
+      const shown = rows.filter(item => (!type || item.kind === type) && matches(item.title, item.sponsorCompany, item.boothName, item.clubName, item.description));
+      const shownTitle = item => item.title || item.sponsorCompany || item.boothName || '';
+      const editable = ['title', 'sponsorCompany', 'sponsorName', 'boothName', 'date', 'time', 'location', 'boothLocation', 'description', 'sponsorDescription', 'boothDescription'];
+      // Club items edit here; MIU posts keep their own editor in University publishing.
+      const controls = (item, at) => item.kind === 'university'
+        ? `<div class="v2-record-actions"><a href="${link('publishing')}">Edit in University publishing</a><button type="button" data-content-delete="${at}">Delete</button></div>`
+        : `<div class="v2-record-actions"><button type="button" data-content-edit="${at}" aria-expanded="false">Edit</button><button type="button" data-content-delete="${at}">Delete</button></div>`
+          + `<form class="v2-form" data-content-form="${at}" hidden>${editable.filter(key => item[key] != null).map(key => /description/i.test(key)
+            ? `<label>${escape(words(key))}<textarea name="${key}" maxlength="2000">${escape(item[key])}</textarea></label>`
+            : input(key, escape(words(key)), item[key], key === 'date' ? 'date' : key === 'time' ? 'time' : 'text', 'maxlength="140"')).join('')}<button class="v2-action" type="submit">Save changes</button></form>`;
       host.innerHTML = filters(`<label>Content type<select name="type"><option value="">All content</option>${['events', 'posts', 'booths', 'sponsors', 'university'].map(kind => `<option ${type === kind ? 'selected' : ''}>${kind}</option>`).join('')}</select></label>`)
-        + `<div class="v2-feature-grid">${rows.filter(item => (!type || item.kind === type) && matches(item.title, item.sponsorCompany, item.boothName, item.clubName, item.description)).map(item => panel(item.title || item.sponsorCompany || item.boothName || 'Published item',
+        + `<div class="v2-feature-grid">${shown.map((item, at) => panel(item.title || item.sponsorCompany || item.boothName || 'Published item',
           `${safeUrl(item.image || item.sponsorLogo) ? window.FeedMedia.render(item.image || item.sponsorLogo, item.title, 'v2-content-image') : ''}`
           + details([['Club', item.clubName], ['Type', item.kind], ['Status', item.status || 'Published'], ['Date', item.date || item.boothOpenDate], ['Time', item.time], ['Location', item.location || item.boothLocation], ['Description', item.description || item.boothDescription || item.sponsorDescription],
             ...['registrationEnabled', 'attendanceEnabled', 'attendanceAudience', 'budget', 'sponsorCompany', 'sponsorContact', 'sponsorEmail', 'sponsorPhone', 'sponsorType', 'sponsorAmount', 'sponsorBenefits', 'sponsorNotes', 'boothPurpose', 'boothSize', 'boothEquipment', 'boothSetupDate', 'boothCloseDate', 'boothContact', 'boothNotes'].filter(key => item[key] != null && item[key] !== '').map(key => [key, item[key]])])
-          + (safeDocumentUrl(item.sponsorAttachment) ? `<a class="v2-action secondary" href="${escape(item.sponsorAttachment)}" target="_blank" rel="noopener noreferrer">View sponsor attachment</a>` : ''))).join('') || '<p class="v2-panel-note">No matching published content.</p>'}</div>`;
+          + (safeDocumentUrl(item.sponsorAttachment) ? `<a class="v2-action secondary" href="${escape(item.sponsorAttachment)}" target="_blank" rel="noopener noreferrer">View sponsor attachment</a>` : '') + controls(item, at))).join('') || '<p class="v2-panel-note">No matching published content.</p>'}</div>`;
+      const rerender = () => window.renderAdminDashboardFeature({ id, data, request, read, escape, list, record, saveForm });
+      const itemUrl = item => `/api/admin/published-content/${encodeURIComponent(item.clubId)}/${item.kind}/${item.index}`;
+      host.querySelectorAll('[data-content-edit]').forEach(button => button.addEventListener('click', () => {
+        const form = host.querySelector(`[data-content-form="${button.dataset.contentEdit}"]`);
+        form.hidden = !form.hidden; button.setAttribute('aria-expanded', String(!form.hidden));
+        if (!form.hidden) form.querySelector('input, textarea')?.focus();
+      }));
+      host.querySelectorAll('[data-content-form]').forEach(form => form.addEventListener('submit', event => saveForm(event, async () => {
+        const item = shown[Number(form.dataset.contentForm)];
+        await request(itemUrl(item), { method: 'PUT', body: JSON.stringify({ ...Object.fromEntries(new FormData(form)), expectedTitle: shownTitle(item) }) });
+        window.adminDashboardData?.invalidate?.(); await rerender();
+        $('toolFeedback').classList.remove('is-error'); $('toolFeedback').textContent = 'Changes saved.';
+        return 'Changes saved.';
+      })));
+      host.querySelectorAll('[data-content-delete]').forEach(button => button.addEventListener('click', () => {
+        const item = shown[Number(button.dataset.contentDelete)];
+        void action(button, `Delete "${shownTitle(item) || 'this item'}"? It is removed from the website.`, async () => {
+          await request(item.kind === 'university' ? `/api/admin/university-content/${encodeURIComponent(item.id)}` : itemUrl(item),
+            { method: 'DELETE', body: item.kind === 'university' ? undefined : JSON.stringify({ expectedTitle: shownTitle(item) }) });
+          window.adminDashboardData?.invalidate?.(); await rerender();
+          $('toolFeedback').classList.remove('is-error'); $('toolFeedback').textContent = 'Deleted.';
+        });
+      }));
     } else if (id === 'profile') {
       const [account, photo] = await Promise.all(['/api/site/account-session', '/api/site/account-photo'].map(read));
       host.innerHTML = panel('Administrator account', details([['Name', account.name || 'Administrator'], ['Email', account.email], ['Role', account.role || 'admin']]))

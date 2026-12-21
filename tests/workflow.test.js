@@ -498,3 +498,20 @@ test('scheduled publishing: the club may change the time when it resubmits corre
   for (const role of ['supervisor', 'pr', 'english', 'dean']) row = await f.decision(row, role);
   assert.equal(row.status, 'scheduled'); assert.deepEqual(f.published, []);
 });
+
+test('a club following its own request does not see who reviews it, while the reviewer still does', async t => {
+  const f = fixture(); let row = await f.create();
+  row = await f.decision(row, 'supervisor', 'comment');
+  const app = express(); app.use(express.json());
+  registerWorkflowRoutes(app, { engine: f.engine, actorFor: req => req.get('x-test-role') === 'president' ? owner : actor(req.get('x-test-role')), ready: async () => true, sameOrigin: () => true, requireAdmin: (req, res) => res.status(403).end() });
+  const server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const get = async (path, role) => (await fetch(`http://127.0.0.1:${server.address().port}${path}`, { headers: { 'x-test-role': role } })).json();
+  const url = '/api/workflow/requests/content/' + row.id;
+  const own = await get(url, 'president');
+  assert.deepEqual(own.workflow.history.map(event => event.actorEmail), [owner.email, '']);
+  assert.ok(own.workflow.history[1].comment, 'the comment sent to the club stays visible');
+  assert.deepEqual(own.workflow.assignedEmails, []);
+  assert.ok((await get(url, 'supervisor')).workflow.history.some(event => event.actorEmail === 'supervisor@example.test'));
+  assert.equal((await get('/api/workflow/requests?reviewer=supervisor@example.test', 'president')).total, 0);
+});

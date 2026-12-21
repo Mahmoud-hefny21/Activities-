@@ -194,6 +194,8 @@ export function Notifications({ admin = false, reloadRef, onReady, wrap = true }
 
 const STATE_FILTERS = [{ id: '', name: 'All statuses' }, { id: 'new', name: 'New requests' }, { id: 'review', name: 'Awaiting review' }, { id: 'changes_requested', name: 'Awaiting corrections' }, { id: 'resubmitted', name: 'Resubmitted' }, { id: 'approved', name: 'Approved' }, { id: 'rejected', name: 'Rejected' }];
 const TYPE_FILTERS = [{ id: '', name: 'All types' }, { id: 'event', name: 'Events' }, { id: 'feed', name: 'Feed posts' }, { id: 'sponsor', name: 'Sponsors' }, { id: 'booth', name: 'Booths' }, { id: 'entry_permit', name: 'Entry permits' }, { id: 'speaker', name: 'Club speakers' }, { id: 'speaker_miu', name: 'MIU speakers' }, { id: 'speaker_public', name: 'External speakers' }];
+// Club owners follow their own requests here; they do not filter by reviewer.
+const CLUB_ROLES = ['president', 'vice_president', 'head'];
 const QUICK_TABS = [['review', 'Waiting for review'], ['changes_requested', 'Needs corrections'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['', 'All']];
 
 // context: { admin, types, modules, embedNotifications } as the dashboards pass it.
@@ -242,9 +244,9 @@ export function Board({ context = {}, onReady }) {
           <label>Type<select name="type" value={filters.type} onChange={event => change({ type: event.target.value })}><Options items={types} /></select></label>
           <label>Club<select name="clubId" value={filters.clubId} onChange={event => change({ clubId: event.target.value })}><Options items={[{ id: '', name: 'All clubs' }, ...choices.clubs]} /></select></label>
           <label>Review stage<select name="stage" value={filters.stage} onChange={event => change({ stage: event.target.value })}><Options items={[{ id: '', name: 'All stages' }, ...choices.stages]} /></select></label>
-          <label>Assigned reviewer<input name="reviewer" type="email" value={filters.reviewer}
+          {!CLUB_ROLES.includes(context.role) && <label>Assigned reviewer<input name="reviewer" type="email" value={filters.reviewer}
             onChange={event => setFilters(current => ({ ...current, reviewer: event.target.value }))}
-            onBlur={event => { if (event.target.value !== applied.current) change({ reviewer: event.target.value }); }} /></label>
+            onBlur={event => { if (event.target.value !== applied.current) change({ reviewer: event.target.value }); }} /></label>}
           <button className="secondary-btn" hidden>Apply filters</button>
         </form>
         <Feedback value={feedback} />
@@ -732,7 +734,7 @@ function RequestView({ data, kind, id, reload }) {
         <ol className="workflow-history">
           {flow.history.map((event, index) => (
             <li key={index} className={`workflow-history-${event.action}`}>
-              <strong>{historyLabels[event.action] || plainWords(event.action)}</strong>{' · ' + event.actorEmail}
+              <strong>{historyLabels[event.action] || plainWords(event.action)}</strong>{' · ' + (event.actorEmail || roleName(event.actorRole || 'admin'))}
               {event.comment && <p>{event.comment}</p>}
               <small>{(flow.definition.stages.find(item => item.id === event.stageId)?.name || event.stageId || '') + (event.stageId ? ' · ' : '') + when(event.at)}</small>
               {event.fields && <p>{'Fields: ' + event.fields.join(', ')}</p>}

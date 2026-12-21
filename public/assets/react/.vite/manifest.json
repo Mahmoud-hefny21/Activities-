@@ -6,7 +6,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -22,7 +22,7 @@
       "_speaker-invitations-DfAjJhY1.js",
       "_jsx-runtime-DU-12f7g.js",
       "_student-feedback-BrvdJrld.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -34,7 +34,7 @@
     "imports": [
       "_slot-BvRk9kiK.js",
       "_committee-review-DsjWK85O.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_jsx-runtime-DU-12f7g.js",
       "_mount-CpR7ER-z.js"
     ]
@@ -50,7 +50,7 @@
       "_jsx-runtime-DU-12f7g.js",
       "_story-share-panel-CjV0Z4FT.js",
       "_registration-sheet-list-DmoZjyd7.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -68,7 +68,7 @@
       "_when-ready-BJ12tVp0.js",
       "_student-attendance-DtbKIN2x.js",
       "_student-feedback-BrvdJrld.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -80,7 +80,7 @@
     "imports": [
       "_slot-BvRk9kiK.js",
       "_committee-review-DsjWK85O.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_jsx-runtime-DU-12f7g.js",
       "_mount-CpR7ER-z.js"
     ]
@@ -93,7 +93,7 @@
     "imports": [
       "_slot-BvRk9kiK.js",
       "_attendance-approvals-DpQm2pHu.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_jsx-runtime-DU-12f7g.js",
       "_mount-CpR7ER-z.js"
     ]
@@ -104,7 +104,7 @@
     "src": ".tmp-react-entries/dashboards/staff-management.jsx",
     "isEntry": true,
     "imports": [
-      "_staff-management-CcVshPB4.js",
+      "_staff-management-BrTSb2k5.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -120,7 +120,7 @@
       "_collaboration-Bx2qrS8K.js",
       "_speaker-invitations-DfAjJhY1.js",
       "_registration-sheet-list-DmoZjyd7.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -130,7 +130,7 @@
     "src": ".tmp-react-entries/dashboards/supervisor-management.jsx",
     "isEntry": true,
     "imports": [
-      "_supervisor-management-f76z0VRe.js",
+      "_supervisor-management-BH0Xp-Wx.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -149,7 +149,7 @@
       "_collaboration-Bx2qrS8K.js",
       "_event-modal-BFnzU1nJ.js",
       "_slot-BvRk9kiK.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -162,7 +162,7 @@
       "_jsx-runtime-DU-12f7g.js",
       "_return-target-CIi0QBWS.js",
       "_password-input-OawpHny4.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -175,7 +175,7 @@
       "_jsx-runtime-DU-12f7g.js",
       "_return-target-CIi0QBWS.js",
       "_password-input-OawpHny4.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -186,7 +186,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -198,7 +198,7 @@
     "imports": [
       "_slot-BvRk9kiK.js",
       "_reverse-attendance-C69Pu3rb.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_jsx-runtime-DU-12f7g.js",
       "_mount-CpR7ER-z.js"
     ]
@@ -211,7 +211,7 @@
     "imports": [
       "_slot-BvRk9kiK.js",
       "_reverse-attendance-C69Pu3rb.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_jsx-runtime-DU-12f7g.js",
       "_mount-CpR7ER-z.js"
     ]
@@ -222,7 +222,7 @@
     "src": ".tmp-react-entries/pages/event-reports.jsx",
     "isEntry": true,
     "imports": [
-      "_event-reports-BrJA5aYZ.js",
+      "_event-reports-BIRvZtht.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -233,7 +233,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -243,7 +243,7 @@
     "src": ".tmp-react-entries/pages/miu-attendance.jsx",
     "isEntry": true,
     "imports": [
-      "_miu-attendance-BgvyK2SW.js",
+      "_miu-attendance-scL09iCe.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -255,7 +255,7 @@
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "_webp-CBBmVoVu.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -266,7 +266,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -278,7 +278,7 @@
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "_password-input-OawpHny4.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -289,8 +289,8 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_workflow-DEwXuU0O.js",
-      "_page-head-BRa9xvdk.js",
+      "_workflow-BtnbbhfG.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -301,7 +301,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -312,7 +312,7 @@
     "isEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_mount-CpR7ER-z.js"
     ]
   },
@@ -388,12 +388,12 @@
       "_saved-toast-CWwFfMYi.js"
     ]
   },
-  "_event-reports-BrJA5aYZ.js": {
-    "file": "chunks/event-reports-BrJA5aYZ.js",
+  "_event-reports-BIRvZtht.js": {
+    "file": "chunks/event-reports-BIRvZtht.js",
     "name": "event-reports",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "_home-calendar-NdCH6xhJ.js": {
@@ -422,12 +422,12 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "_miu-attendance-BgvyK2SW.js": {
-    "file": "chunks/miu-attendance-BgvyK2SW.js",
+  "_miu-attendance-scL09iCe.js": {
+    "file": "chunks/miu-attendance-scL09iCe.js",
     "name": "miu-attendance",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "_mount-CpR7ER-z.js": {
@@ -438,8 +438,8 @@
       "_client-BqV-FI-Z.js"
     ]
   },
-  "_page-head-BRa9xvdk.js": {
-    "file": "chunks/page-head-BRa9xvdk.js",
+  "_page-head-CzAvu3FJ.js": {
+    "file": "chunks/page-head-CzAvu3FJ.js",
     "name": "page-head",
     "imports": [
       "_jsx-runtime-DU-12f7g.js"
@@ -504,12 +504,12 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "_staff-management-CcVshPB4.js": {
-    "file": "chunks/staff-management-CcVshPB4.js",
+  "_staff-management-BrTSb2k5.js": {
+    "file": "chunks/staff-management-BrTSb2k5.js",
     "name": "staff-management",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "_story-share-panel-CjV0Z4FT.js": {
@@ -534,12 +534,12 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "_supervisor-management-f76z0VRe.js": {
-    "file": "chunks/supervisor-management-f76z0VRe.js",
+  "_supervisor-management-BH0Xp-Wx.js": {
+    "file": "chunks/supervisor-management-BH0Xp-Wx.js",
     "name": "supervisor-management",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "_webp-CBBmVoVu.js": {
@@ -550,8 +550,8 @@
     "file": "chunks/when-ready-BJ12tVp0.js",
     "name": "when-ready"
   },
-  "_workflow-DEwXuU0O.js": {
-    "file": "chunks/workflow-DEwXuU0O.js",
+  "_workflow-BtnbbhfG.js": {
+    "file": "chunks/workflow-BtnbbhfG.js",
     "name": "workflow",
     "imports": [
       "_collaboration-Bx2qrS8K.js",
@@ -572,11 +572,11 @@
     ],
     "dynamicImports": [
       "client/views/pages/saved.jsx",
-      "_event-reports-BrJA5aYZ.js",
-      "_miu-attendance-BgvyK2SW.js",
+      "_event-reports-BIRvZtht.js",
+      "_miu-attendance-scL09iCe.js",
       "client/views/pages/my-attendance-task.jsx",
-      "_supervisor-management-f76z0VRe.js",
-      "_staff-management-CcVshPB4.js",
+      "_supervisor-management-BH0Xp-Wx.js",
+      "_staff-management-BrTSb2k5.js",
       "client/views/pages/events.jsx",
       "client/views/pages/event.jsx",
       "client/views/pages/sponsors.jsx",
@@ -817,78 +817,78 @@
     "isEntry": true,
     "imports": [
       "_mount-CpR7ER-z.js",
-      "_workflow-DEwXuU0O.js",
+      "_workflow-BtnbbhfG.js",
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
   "client/views/dashboards/custom-role.jsx": {
-    "file": "chunks/custom-role-0D3j9dOI.js",
+    "file": "chunks/custom-role-DWHOmDju.js",
     "name": "custom-role",
     "src": "client/views/dashboards/custom-role.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_workflow-DEwXuU0O.js",
-      "_page-head-BRa9xvdk.js"
+      "_workflow-BtnbbhfG.js",
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "client/views/pages/booth-form.jsx": {
-    "file": "chunks/booth-form-C8lSmYP7.js",
+    "file": "chunks/booth-form-BVTAW9cd.js",
     "name": "booth-form",
     "src": "client/views/pages/booth-form.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_content-studio-o1-jQgYh.js",
-      "_page-head-BRa9xvdk.js",
+      "_page-head-CzAvu3FJ.js",
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
   "client/views/pages/booths.jsx": {
-    "file": "chunks/booths-Bh3Hqhrm.js",
+    "file": "chunks/booths-CvVgnovc.js",
     "name": "booths",
     "src": "client/views/pages/booths.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "_public-content-CxK7Cyuc.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "client/views/pages/club-content.jsx": {
-    "file": "chunks/club-content-NepE7JgI.js",
+    "file": "chunks/club-content-BizMVba5.js",
     "name": "club-content",
     "src": "client/views/pages/club-content.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_content-studio-o1-jQgYh.js",
       "_jsx-runtime-DU-12f7g.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "client/views/pages/entry-permit-form.jsx": {
-    "file": "chunks/entry-permit-form-C7_q0awG.js",
+    "file": "chunks/entry-permit-form-CMdq0I4a.js",
     "name": "entry-permit-form",
     "src": "client/views/pages/entry-permit-form.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "_content-studio-o1-jQgYh.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "client/views/pages/event-form.jsx": {
-    "file": "chunks/event-form-VTp7hY_-.js",
+    "file": "chunks/event-form-DNS5s8vx.js",
     "name": "event-form",
     "src": "client/views/pages/event-form.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "_content-studio-o1-jQgYh.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "client/views/pages/event.jsx": {
-    "file": "chunks/event-gp_8NcdA.js",
+    "file": "chunks/event-DR99WnUW.js",
     "name": "event",
     "src": "client/views/pages/event.jsx",
     "isDynamicEntry": true,
@@ -898,11 +898,11 @@
       "_public-content-CxK7Cyuc.js",
       "_collaboration-Bx2qrS8K.js",
       "_student-feedback-BrvdJrld.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "client/views/pages/events.jsx": {
-    "file": "chunks/events-Cn9UY7L1.js",
+    "file": "chunks/events-BGkTLoyl.js",
     "name": "events",
     "src": "client/views/pages/events.jsx",
     "isDynamicEntry": true,
@@ -910,11 +910,11 @@
       "_jsx-runtime-DU-12f7g.js",
       "_public-content-CxK7Cyuc.js",
       "_collaboration-Bx2qrS8K.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "client/views/pages/feed-form.jsx": {
-    "file": "chunks/feed-form-Clae_9O1.js",
+    "file": "chunks/feed-form-D0JBY_1b.js",
     "name": "feed-form",
     "src": "client/views/pages/feed-form.jsx",
     "isDynamicEntry": true,
@@ -922,11 +922,11 @@
       "_jsx-runtime-DU-12f7g.js",
       "_content-studio-o1-jQgYh.js",
       "_story-share-panel-CjV0Z4FT.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "client/views/pages/feed.jsx": {
-    "file": "chunks/feed-CtbHhMd5.js",
+    "file": "chunks/feed-BhjL7N-g.js",
     "name": "feed",
     "src": "client/views/pages/feed.jsx",
     "isDynamicEntry": true,
@@ -935,11 +935,11 @@
       "_public-content-CxK7Cyuc.js",
       "_student-feedback-BrvdJrld.js",
       "_collaboration-Bx2qrS8K.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "client/views/pages/miu-hub.jsx": {
-    "file": "chunks/miu-hub-CUIQKEh3.js",
+    "file": "chunks/miu-hub-CmbhW13I.js",
     "name": "miu-hub",
     "src": "client/views/pages/miu-hub.jsx",
     "isDynamicEntry": true,
@@ -947,49 +947,49 @@
       "_jsx-runtime-DU-12f7g.js",
       "_student-feedback-BrvdJrld.js",
       "_public-content-CxK7Cyuc.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "client/views/pages/my-attendance-task.jsx": {
-    "file": "chunks/my-attendance-task-BX1vKO7c.js",
+    "file": "chunks/my-attendance-task-DXZrT29_.js",
     "name": "my-attendance-task",
     "src": "client/views/pages/my-attendance-task.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "client/views/pages/saved.jsx": {
-    "file": "chunks/saved-CCgtRicr.js",
+    "file": "chunks/saved-DWHIl-Dn.js",
     "name": "saved",
     "src": "client/views/pages/saved.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "client/views/pages/sponsor-form.jsx": {
-    "file": "chunks/sponsor-form-CtIiPIw8.js",
+    "file": "chunks/sponsor-form-Bk3jsMVm.js",
     "name": "sponsor-form",
     "src": "client/views/pages/sponsor-form.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "_content-studio-o1-jQgYh.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   },
   "client/views/pages/sponsors.jsx": {
-    "file": "chunks/sponsors-DWJcf4nI.js",
+    "file": "chunks/sponsors-Dx5QUPy8.js",
     "name": "sponsors",
     "src": "client/views/pages/sponsors.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "_public-content-CxK7Cyuc.js",
-      "_page-head-BRa9xvdk.js"
+      "_page-head-CzAvu3FJ.js"
     ]
   }
 }

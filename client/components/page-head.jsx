@@ -51,7 +51,7 @@ const VERSIONS = {
   '/assets/css/site-polish.css': '20261207ui1',
   '/assets/css/story-share-card.css': '20261217collapse1',
   '/assets/js/admin-dashboard-editors.js': '20261207clubform1',
-  '/assets/js/admin-dashboard-features.js': '20261207noage1',
+  '/assets/js/admin-dashboard-features.js': '20261222edit1',
   '/assets/js/attendance-qr-style.js': '20261120qr2',
   '/assets/js/auth-route-pending.js': '20261122csp1',
   '/assets/js/cloudinary-upload.js': '20261123formats1',
