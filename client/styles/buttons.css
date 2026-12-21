@@ -5,7 +5,6 @@
 .primary-btn,
 .secondary-btn,
 .submit-btn,
-.logout-btn,
 .delete-btn,
 .action-btn {
   display: inline-flex;
@@ -84,7 +83,6 @@
 }
 
 .delete-btn,
-.logout-btn,
 .action-btn.danger {
   background-color: var(--danger-bg);
   color: var(--danger);
@@ -92,7 +90,6 @@
 }
 
 .delete-btn:hover,
-.logout-btn:hover,
 .action-btn.danger:hover {
   background-color: var(--danger);
   color: #ffffff;

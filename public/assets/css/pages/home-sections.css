@@ -29,7 +29,6 @@
   grid-template-rows: auto 1fr auto;
   align-items: start;
   gap: 6px 14px;
-  min-height: clamp(154px, 11vw, 181px);
   padding: 15px 17px !important;
   border: 1px solid rgb(143 65 82 / .42);
   border-radius: 17px;
@@ -47,8 +46,6 @@
   z-index: 0;
   grid-area: 1 / 2 / 3;
   align-self: center;
-  width: clamp(76px, 8vw, 105px);
-  height: auto;
   aspect-ratio: 1;
   object-fit: contain;
   object-position: center;
@@ -76,13 +73,12 @@
 }
 #homeView #featuredClubsTrack .miu-featured-status::before { width: 6px; height: 6px; background: currentColor; }
 #homeView #featuredClubsTrack .miu-featured-status.status-open { border-color: #d6e8d6; background: #edf6eb; color: #285638; }
-#homeView #featuredClubsTrack .miu-featured-copy { grid-area: 2 / 1; align-self: start; gap: 4px; min-width: 0; }
+#homeView #featuredClubsTrack .miu-featured-copy { grid-area: 2 / 1; align-self: start; gap: 4px; }
 #homeView #featuredClubsTrack .miu-featured-details { color: #fff; }
 #homeView #featuredClubsTrack .miu-featured-copy strong {
   font-size: clamp(.97rem, 1.7vw, 1.38rem);
   font-weight: 820;
   text-shadow: none;
-  overflow-wrap: anywhere;
 }
 #homeView #featuredClubsTrack .miu-featured-copy > span {
   display: -webkit-box;
@@ -162,7 +158,6 @@
 
 @media (min-width: 741px) and (max-width: 960px) {
   #homeView #featuredClubsTrack .miu-featured-card { column-gap: 9px; padding: 11px !important; }
-  #homeView #featuredClubsTrack .miu-featured-image { width: 64px; }
   #homeView #featuredClubsTrack .miu-featured-count { font-size: .69rem; }
   #homeView #featuredClubsTrack .miu-featured-apply { gap: 4px; padding-inline: 8px; font-size: .69rem; }
 }
@@ -174,7 +169,7 @@
   #homeView .miu-home-spotlights { gap: 10px; }
   #homeView #featuredClubsTrack .miu-featured-card { min-height: 147px; padding: 12px !important; }
   #homeView #eventsSlideshowTrack:has(.event-slide) { height: auto; min-height: 0; max-height: none; }
-  #homeView #eventsSlideshowTrack .event-slide { min-height: 128px; height: auto; max-height: none; padding-block: 10px; }
+  #homeView #eventsSlideshowTrack .event-slide { height: auto; max-height: none; padding-block: 10px; }
   #homeView #eventsSlideshowTrack .event-slide-copy .event-attendance-status { align-self: flex-start; font-size: .65rem; }
 }
 
@@ -381,7 +376,6 @@
 }
 @media (max-width: 740px) {
   #homeView #eventsSlideshowTrack .event-slide { gap: 10px 12px; min-height: 147px; padding: 12px !important; }
-  #homeView #eventsSlideshowTrack .event-slide .miu-slide-image { width: 64px !important; height: 64px !important; }
   #homeView #eventsSlideshowTrack .event-slide .miu-slide-date { width: 52px; min-height: 64px; }
   #homeView #eventsSlideshowTrack .event-slide .event-slide-copy h3 { font-size: .98rem; }
 }
@@ -400,7 +394,6 @@
   padding: 16px 18px 14px;
   border: 1px solid rgb(143 65 82 / .42);
   border-radius: 20px;
-  background: linear-gradient(120deg, #8a1929 0%, #a8202f 55%, #b8303e 100%);
   box-shadow: 0 14px 30px -14px rgb(110 18 34 / .55);
   color: #fff;
 }
@@ -581,20 +574,10 @@
   #homeView .today-events-sub { display: none; }
   #homeView .today-event-time svg { display: none; }
 }
-
-:root[data-theme="dark"] body #homeView .today-events {
-  border-color: rgb(143 65 82 / .42) !important;
-  background: linear-gradient(110deg, #341824 0%, #722237 100%) !important;
-}
 :root[data-theme="dark"] body #homeView .today-events-label { color: #fff !important; }
 :root[data-theme="dark"] body #homeView .today-events-viewport .today-event-chip {
-  border: 0 !important;
-  background: #172438 !important;
   color: var(--text-main) !important;
 }
-:root[data-theme="dark"] body #homeView .today-events-viewport .today-event-chip:hover { background: #1d2c44 !important; }
-:root[data-theme="dark"] body #homeView .today-events-viewport .today-event-title { color: var(--text-main) !important; }
-:root[data-theme="dark"] body #homeView .today-event-time { border-left-color: #344760; color: var(--text-muted); }
 :root[data-theme="dark"] body #homeView :is(.today-event-go, .today-events-viewport .today-event-chip img) { background: #2a1d2b; color: var(--miu-dark-accent); }
 
 /* Dark theme: keep the event card pill and button the same as Featured Clubs

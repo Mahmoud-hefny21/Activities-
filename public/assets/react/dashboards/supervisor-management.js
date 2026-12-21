@@ -1,1 +1,1 @@
-import{n as e,t}from"../chunks/supervisor-management-BH0Xp-Wx.js";import{n}from"../chunks/mount-CpR7ER-z.js";n({App:t,panel:e},!new URL(import.meta.url).searchParams.has(`inline`));
+import{n as e,t}from"../chunks/supervisor-management-CYlPlzQF.js";import{n}from"../chunks/mount-CpR7ER-z.js";n({App:t,panel:e},!new URL(import.meta.url).searchParams.has(`inline`));

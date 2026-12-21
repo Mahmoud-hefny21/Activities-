@@ -153,12 +153,12 @@ h1, h2 {
   box-shadow: var(--shadow-xl) !important
 }
 
-.btn-primary, .button-primary, .nav-profile-avatar, .primary-btn, button.primary {
+.nav-profile-avatar, .primary-btn, button.primary {
   background: var(--miu-grad) !important;
   color: #fff !important
 }
 
-.btn-primary, .button-primary, .primary-btn, button.primary {
+.primary-btn, button.primary {
   border: 0 !important;
   border-radius: 999px !important;
   font-weight: 700;
@@ -166,16 +166,16 @@ h1, h2 {
   transition: transform .18s var(--miu-ease), box-shadow .18s var(--miu-ease), filter .18s var(--miu-ease)
 }
 
-.btn-primary:hover:not(:disabled), .primary-btn:hover:not(:disabled) {
+.primary-btn:hover:not(:disabled) {
   filter: brightness(1.06);
   transform: translateY(-1px)
 }
 
-.btn-primary:active:not(:disabled), .primary-btn:active:not(:disabled) {
+.primary-btn:active:not(:disabled) {
   transform: translateY(0) scale(.98)
 }
 
-.btn-secondary, .secondary-btn {
+.secondary-btn {
   border-radius: 999px !important;
   font-weight: 650;
   transition: background-color .18s var(--miu-ease), border-color .18s var(--miu-ease), transform .18s var(--miu-ease)
@@ -222,7 +222,7 @@ h1, h2 {
   }
 }
 
-.admin-header h2, .events-slideshow-head h2, .section-title, .student-dashboard-section>h2, .student-dashboard-section>header h2, .summary-card {
+.admin-header h2, .events-slideshow-head h2, .section-title, .student-dashboard-section>h2, .student-dashboard-section>header h2 {
   position: relative
 }
 
@@ -243,7 +243,7 @@ h1, h2 {
   font-weight: 800
 }
 
-.category-chips button, .chip, .filter-chip, .tab-button, [role=tab] {
+.category-chips button, .chip, [role=tab] {
   border-radius: 999px !important;
   font-weight: 650;
   transition: background-color .18s var(--miu-ease), color .18s var(--miu-ease), box-shadow .18s var(--miu-ease)
@@ -455,7 +455,7 @@ table {
   overflow: auto
 }
 
-.event-modal-panel, .member-dialog, .modal, .modal-content, dialog {
+.event-modal-panel, .member-dialog, .modal, dialog {
   border-radius: 22px !important
 }
 
@@ -470,7 +470,7 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion:no-preference) {
-  .modal.open .modal-content, dialog[open] {
+  dialog[open] {
     animation: miu-pop .22s var(--miu-ease)
   }
 }
@@ -776,7 +776,7 @@ body.admin-v2 .v2-nav button {
 }
 
 /* Dark hero highlight: rose to soft peach, the site's accent with a warm finish. */
-:root[data-theme=dark] #homeView .miu-hero-line em, :root[data-theme=dark] .miu-ref-hero.miu-hero-wide .miu-ref-hero-title em {
+:root[data-theme=dark] #homeView .miu-hero-line em {
   color: var(--miu-dark-accent);
   background: linear-gradient(100deg, #ff7f95 0%, #ffb3a1 100%);
   -webkit-background-clip: text;
@@ -1389,8 +1389,7 @@ body.admin-v2 .v2-nav button {
   }
 
   .miu-home-stat {
-    gap: 2px;
-    padding: 8px 3px
+    gap: 2px
   }
 
   .miu-home-stat svg {
@@ -1472,11 +1471,6 @@ body.admin-v2 .v2-nav button {
     border-radius: 0 0 48px !important
   }
 
-  #homeView>.miu-home-hero::before {
-    left: 30%;
-    background-position: center 53%
-  }
-
   #homeView>.miu-home-hero::after {
     background: linear-gradient(90deg, #fbeeed 34%, rgb(251 238 237/.92) 41%, rgb(251 238 237/.44) 55%, transparent 73%), linear-gradient(0deg, rgb(117 21 34/.14), transparent 65%)
   }
@@ -1514,11 +1508,6 @@ body.admin-v2 .v2-nav button {
     margin: 12px 0 15px
   }
 
-  .miu-home-stats {
-    margin: 13px 0 9px;
-    border-radius: 18px
-  }
-
   .miu-home-stat {
     display: grid;
     grid-template-columns: auto minmax(0, max-content);
@@ -1526,25 +1515,16 @@ body.admin-v2 .v2-nav button {
     align-content: center;
     justify-content: center;
     column-gap: clamp(6px, 1.15vw, 17px);
-    row-gap: 3px;
-    min-height: 65px;
-    padding: 9px 5px;
     text-align: left
   }
 
   .miu-home-stat svg {
     grid-row: 1/-1;
-    width: clamp(19px, 2vw, 29px);
     height: auto
   }
 
-  .miu-home-stat strong {
-    font-size: clamp(1.02rem, 1.55vw, 1.33rem)
-  }
-
   .miu-home-stat>span {
-    max-width: none;
-    font-size: clamp(.65rem, .9vw, .79rem)
+    max-width: none
   }
 
   .miu-home-spotlights {
@@ -1832,7 +1812,7 @@ body.admin-v2 .v2-nav button {
   margin: 0
 }
 
-.miu-event-card, .miu-events-listing .events-empty {
+.miu-events-listing .events-empty {
   border: 1px solid var(--border-color);
   background: var(--bg-panel)
 }
@@ -2218,14 +2198,10 @@ body.admin-v2 .v2-nav button {
   }
 
   #calendarModal .calendar-day {
-    min-height: 36px;
-    padding: 3px;
     text-align: center
   }
 
   #calendarModal .calendar-day>strong {
-    width: 23px;
-    height: 23px;
     display: grid;
     place-items: center;
     margin: 0 auto
@@ -2356,7 +2332,6 @@ html.clubs-page #browseClubs>.miu-section-heading {
   #homeView>.miu-home-hero::before {
     left: 42%;
     background-size: cover;
-    background-position: center 38%;
     -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%);
     mask-image: linear-gradient(90deg, transparent 0, #000 26%)
   }
@@ -2370,14 +2345,7 @@ html.clubs-page #browseClubs>.miu-section-heading {
 
 @media (min-width:741px) {
   #homeView>.miu-home-hero::before {
-    background-size: cover !important;
-    background-position: 75% 60% !important
-  }
-}
-
-@media (min-width:1000px) {
-  #homeView>.miu-home-hero::before {
-    background-position: 70% 58% !important
+    background-size: cover !important
   }
 }
 
@@ -2635,7 +2603,7 @@ html.clubs-page #browseClubs>.miu-section-heading {
   }
 }
 
-.social-feed-page .feed-photo-grid-1 .feed-photo img, html body #clubView #clubDetail .club-ref-event-thumb img, html body #clubView #clubDetail .club-ref-mini-logo img {
+html body #clubView #clubDetail .club-ref-event-thumb img, html body #clubView #clubDetail .club-ref-mini-logo img {
   width: 100%;
   height: 100%;
   object-fit: contain
@@ -2662,9 +2630,7 @@ html.clubs-page #browseClubs>.miu-section-heading {
 
   .social-feed-page #communityFeedList {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-    align-items: stretch;
-    gap: 18px
+    align-items: stretch
   }
 
   .social-feed-page #communityFeedList>.feed-social-card {
@@ -2785,17 +2751,12 @@ footer.site-footer .footer-bottom {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background: radial-gradient(circle at 104% -12%, transparent 32%, rgba(168, 32, 47, .82) 32.6%, rgba(125, 20, 38, .82) 38%, transparent 38.6%), linear-gradient(90deg, #fdf3f2 0, #fdf3f2 32%, rgba(253, 243, 242, .92) 44%, rgba(253, 243, 242, .35) 64%, rgba(253, 243, 242, 0) 82%)
+  z-index: -1
 }
 
 :root[data-theme=dark] .miu-ref-hero {
   background: #21161c;
   border-color: var(--border-color)
-}
-
-:root[data-theme=dark] .miu-ref-hero::after {
-  background: radial-gradient(circle at 104% -12%, transparent 32%, rgba(180, 42, 58, .7) 32.6%, rgba(130, 22, 40, .7) 38%, transparent 38.6%), linear-gradient(90deg, #1f141a 0, #1f141a 34%, rgba(31, 20, 26, .9) 48%, rgba(31, 20, 26, .45) 68%, rgba(31, 20, 26, .18) 100%)
 }
 
 .miu-ref-hero-copy {
@@ -2835,7 +2796,7 @@ footer.site-footer .footer-bottom {
   color: #fff4f4
 }
 
-:root[data-theme=dark] .miu-ref-event-row svg, :root[data-theme=dark] .miu-ref-hero-title em, :root[data-theme=dark] .miu-ref-hero-title.is-burgundy, :root[data-theme=dark] .miu-ref-section-head .miu-ref-section-meta {
+:root[data-theme=dark] .miu-ref-hero-title em, :root[data-theme=dark] .miu-ref-hero-title.is-burgundy, :root[data-theme=dark] .miu-ref-section-head .miu-ref-section-meta {
   color: var(--miu-dark-accent)
 }
 
@@ -2970,14 +2931,6 @@ footer.site-footer .footer-bottom {
   .miu-ref-hero::before {
     inset: 0;
     background-position: 75%center
-  }
-
-  .miu-ref-hero::after {
-    background: linear-gradient(90deg, rgba(253, 243, 242, .96)0, rgba(253, 243, 242, .88) 56%, rgba(253, 243, 242, .35) 100%)
-  }
-
-  :root[data-theme=dark] .miu-ref-hero::after {
-    background: linear-gradient(90deg, rgba(31, 20, 26, .96)0, rgba(31, 20, 26, .88) 56%, rgba(31, 20, 26, .42) 100%)
   }
 
   .miu-ref-hero-title {
@@ -3188,7 +3141,6 @@ html.clubs-page #clubGrid.clubs-ref-grid {
 }
 
 html.clubs-page #clubGrid .clubs-banner-card {
-  --banner-tint: #7a2a35;
   --banner-tint-rgb: 122 42 53;
   position: relative;
   isolation: isolate;
@@ -3202,9 +3154,7 @@ html.clubs-page #clubGrid .clubs-banner-card {
   margin: 0;
   padding: 14px 16px !important;
   overflow: clip !important;
-  border: 1px solid rgba(255, 255, 255, .1) !important;
   border-radius: 20px !important;
-  background: linear-gradient(135deg, rgba(255, 255, 255, .07), rgba(0, 0, 0, .18)), var(--banner-tint) !important;
   color: #fff;
   box-shadow: 0 12px 28px -14px rgba(27, 16, 20, .55) !important;
   cursor: pointer;
@@ -3230,10 +3180,7 @@ html.clubs-page #clubGrid .clubs-banner-media {
   margin: 0 !important;
   padding: 0 !important;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, .18) !important;
-  border-radius: 14px !important;
-  background: rgba(255, 255, 255, .08) !important;
-  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .42)
+  border-radius: 14px !important
 }
 
 html.clubs-page #clubGrid .clubs-banner-media .club-image, html.clubs-page #clubGrid .clubs-banner-media .club-image.club-image-contain {
@@ -3300,9 +3247,7 @@ html.clubs-page #clubGrid .clubs-banner-card .club-pin-label {
 
 html.clubs-page #clubGrid .clubs-banner-card .club-tagline {
   line-clamp: 2;
-  overflow: clip;
   margin: 0 !important;
-  color: rgba(255, 248, 248, .88) !important;
   font-size: .84rem !important;
   line-height: 1.38
 }
@@ -3320,9 +3265,7 @@ html.clubs-page #clubGrid .clubs-banner-status {
   gap: 5px;
   flex: 0 0 auto;
   padding: 3px 10px !important;
-  border: 1px solid rgba(255, 255, 255, .24) !important;
   border-radius: 999px !important;
-  background: rgba(15, 18, 28, .36) !important;
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   text-shadow: 0 1px 3px rgba(0, 0, 0, .3);
@@ -3421,8 +3364,7 @@ html.clubs-page #clubGrid .clubs-banner-view-btn:hover {
 }
 
 html.clubs-page #clubGrid .clubs-banner-apply-btn {
-  border: 0;
-  background: #fff5f4
+  border: 0
 }
 
 html.clubs-page #clubGrid .clubs-banner-apply-btn:hover {
@@ -3730,10 +3672,6 @@ body.home-page:has(#clubView.active) .app-container {
 }
 
 #clubDetail .detail-section-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
   margin-bottom: 14px !important
 }
 
@@ -3770,14 +3708,7 @@ body.home-page:has(#clubView.active) .app-container {
 #clubDetail [data-club-content-type=event] .club-ref-event-row {
   flex-direction: row !important;
   align-items: center !important;
-  gap: 14px !important;
-  border: 1px solid var(--border-color) !important;
-  background: #fff9f9 !important;
-  box-shadow: 0 2px 10px -6px rgba(110, 18, 34, .14) !important
-}
-
-:root[data-theme=dark] #clubDetail [data-club-content-type=event] .club-ref-event-row {
-  background: var(--bg-soft) !important
+  gap: 14px !important
 }
 
 #clubDetail [data-club-content-type=event] .club-ref-event-row:hover {
@@ -3834,8 +3765,6 @@ body.home-page:has(#clubView.active) .app-container {
   padding: 0 !important;
   margin: 0 !important;
   border-radius: 50% !important;
-  border: 1px solid var(--border-color) !important;
-  background: var(--miu-blush) !important;
   color: var(--miu-burgundy) !important;
   font-size: 1.25rem !important;
   line-height: 1
@@ -3864,8 +3793,7 @@ body.home-page:has(#clubView.active) .app-container {
 }
 
 #clubDetail [data-club-content-type=feed] .club-ref-feed-footer {
-  margin-top: auto;
-  border-top: 1px solid var(--border-color)
+  margin-top: auto
 }
 
 #clubDetail :is([data-club-content-type=sponsor], [data-club-content-type=booth]) .detail-carousel-controls {
@@ -3981,15 +3909,6 @@ body.home-page:has(#clubView.active) .app-container {
 }
 
 @media (max-width:640px) {
-  #clubDetail .club-profile-banner {
-    padding: 14px 16px 20px !important
-  }
-
-  #clubDetail .club-ref-event-thumb {
-    flex-basis: 82px;
-    width: 82px;
-    height: 56px
-  }
 
   #clubDetail .detail-stats {
     padding: 10px 4px !important
@@ -4242,8 +4161,7 @@ body.home-page:has(#clubView.active) .app-container {
   }
 
   #clubDetail .club-detail-hero>.club-detail-actions {
-    margin-top: 0 !important;
-    padding-top: 10px
+    margin-top: 0 !important
   }
 }
 
@@ -4491,7 +4409,7 @@ body.home-page:has(#clubView.active) .app-container {
   }
 }
 
-#featuredClubsTrack .miu-featured-tagline, html.clubs-page #clubGrid .clubs-banner-card .club-tagline {
+html.clubs-page #clubGrid .clubs-banner-card .club-tagline {
   overflow: hidden !important;
   max-height: calc(2*1.38em)
 }
@@ -4547,7 +4465,7 @@ body.home-page:has(#clubView.active) .app-container {
   box-shadow: 0 4px 12px -8px rgba(27, 16, 20, .3)
 }
 
-.miu-all-card, .miu-events-sort select {
+.miu-events-sort select {
   color: var(--text-main);
   font: inherit;
   cursor: pointer
@@ -4636,7 +4554,7 @@ body.home-page:has(#clubView.active) .app-container {
     gap: 5px
   }
 
-  .social-feed-page #communityFeedList .feed-open-event, .social-feed-page #communityFeedList .feed-social-actions :is(button, a) {
+  .social-feed-page #communityFeedList .feed-social-actions :is(button, a) {
     min-height: 30px;
     padding: 3px 10px;
     font-size: .72rem
@@ -4789,22 +4707,6 @@ body.home-page:has(#clubView.active) .app-container {
 }
 
 @media (max-width:740px) {
-  .miu-ref-hero:not(.miu-hero-wide) {
-    min-height: 170px
-  }
-
-  .miu-ref-hero:not(.miu-hero-wide)::before {
-    inset: 0;
-    background-position: 62% 30%
-  }
-
-  .miu-ref-hero:not(.miu-hero-wide)::after {
-    background: linear-gradient(90deg, #fdf3f2 0, rgb(253 243 242/.94) 45%, rgb(253 243 242/.35) 80%, rgb(253 243 242/.1) 100%) !important
-  }
-
-  :root[data-theme=dark] .miu-ref-hero:not(.miu-hero-wide)::after {
-    background: linear-gradient(90deg, #0b1220 0, rgb(11 18 32/.92) 50%, rgb(11 18 32/.4) 100%) !important
-  }
 
   .miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-title {
     padding-inline-start: 0
@@ -4981,11 +4883,6 @@ body.home-page:has(#clubView.active) .app-container {
 
   #calendarModal .calendar-day.is-selected {
     border-color: #a8202f
-  }
-
-  :root[data-theme=dark] #calendarModal .calendar-day:has(.calendar-event) {
-    border-color: #344760;
-    background: #172438
   }
 
   #calendarModal .calendar-day:has(.calendar-more) {
@@ -5234,8 +5131,7 @@ body.home-page:has(#clubView.active) .app-container {
 }
 
 #communityFeedList .feed-carousel {
-  position: relative;
-  background: #111
+  position: relative
 }
 
 #communityFeedList .feed-carousel-track {
@@ -5285,7 +5181,6 @@ body.home-page:has(#clubView.active) .app-container {
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background: rgb(255 255 255/.9);
   color: #1b2340;
   line-height: 1;
   transform: translateY(-50%);
@@ -5309,8 +5204,7 @@ body.home-page:has(#clubView.active) .app-container {
   bottom: 10px;
   left: 50%;
   display: flex;
-  gap: 5px;
-  transform: translateX(-50%)
+  gap: 5px
 }
 
 #communityFeedList .feed-carousel-dots i {
@@ -5588,7 +5482,6 @@ html.clubs-page #browseClubs #categoryChips {
   padding-bottom: 8px !important;
   -webkit-mask-image: none !important;
   mask-image: none !important;
-  scrollbar-width: thin !important;
   scrollbar-color: #d9a7ad transparent
 }
 
@@ -6582,8 +6475,6 @@ html body #clubView #clubDetail .club-ref-event-row>* {
 
 html body #clubView #clubDetail .club-ref-feed-card .portal-club-publisher {
   display: flex !important;
-  justify-content: flex-start !important;
-  text-align: left !important;
   gap: 8px
 }
 
@@ -6635,19 +6526,13 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet {
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head {
   position: relative;
   display: grid;
-  align-items: center;
-  gap: 16px;
-  padding: 22px;
   color: #fff;
   background: radial-gradient(120% 140%at 100%0, rgba(255, 255, 255, .12), transparent 55%), linear-gradient(110deg, #341824, #722237)
 }
 
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-logo {
-  width: 76px;
-  height: 76px;
   padding: 6px;
   box-sizing: border-box;
-  border-radius: 18px;
   background: #fff;
   box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .55)
 }
@@ -6662,23 +6547,16 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-logo img {
 
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-heading {
   display: grid;
-  gap: 4px;
   min-width: 0
 }
 
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-club {
-  color: rgba(255, 240, 242, .82);
-  font-size: .74rem;
-  font-weight: 800;
-  letter-spacing: .08em;
   text-transform: uppercase
 }
 
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-heading h2 {
   margin: 0;
   color: #fff !important;
-  font-size: 1.5rem;
-  line-height: 1.15;
   overflow-wrap: anywhere
 }
 
@@ -6687,12 +6565,9 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 2px;
-  padding: 3px 10px 3px 8px;
   border-radius: 999px;
   background: #f9edeb;
   color: #671f31;
-  font-size: .72rem;
   font-weight: 750
 }
 
@@ -6734,8 +6609,6 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-body {
 
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
   margin: 0
 }
 
@@ -6769,17 +6642,13 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-icon svg {
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts dt {
   margin: 0;
   color: var(--text-muted);
-  font-size: .68rem;
   font-weight: 750;
-  letter-spacing: .06em;
   text-transform: uppercase
 }
 
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts dd {
   margin: 2px 0 0;
   color: var(--text-main);
-  font-size: .9rem;
-  font-weight: 700;
   overflow-wrap: anywhere
 }
 
@@ -6828,20 +6697,12 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-cta:hover 
 }
 
 @media (max-width:640px) {
-  html body :is(#boothDetail, #sponsorDetail, #eventModal).event-modal {
-    align-items: flex-end !important;
-    padding: 0 !important
-  }
 
   html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet {
-    width: 100% !important;
-    max-height: 88dvh;
-    border-radius: 24px 24px 0 0 !important;
-    padding-bottom: env(safe-area-inset-bottom) !important
+    max-height: 88dvh
   }
 
   html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head {
-    grid-template-columns: 60px minmax(0, 1fr) 34px;
     gap: 12px;
     padding: 18px 16px
   }
@@ -6885,7 +6746,6 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet>* {
 }
 
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head {
-  grid-template-columns: 76px minmax(0, 1fr) !important;
   padding-right: 64px !important
 }
 
@@ -7136,7 +6996,6 @@ html body .nav-profile-dropdown .nav-profile-item[aria-current=page]::after {
 
 html body .nav-profile-dropdown .nav-profile-dashboard-choices {
   margin: 4px 0 !important;
-  padding: 6px 0 !important;
   border-top: 1px solid #f3e4e4;
   border-bottom: 1px solid #f3e4e4
 }
@@ -7408,13 +7267,6 @@ html body #myFormsView .my-form-locked::before {
   border-color: rgba(255, 143, 156, .35) !important
 }
 
-@media (min-width:741px) {
-  html body.home-page:has(#headDashboardView.active, #myFormsView.active) .app-container {
-    max-width: 100% !important;
-    padding-inline: clamp(16px, 3vw, 40px) !important
-  }
-}
-
 html body #headDashboardView .committee-card {
   max-width: none !important;
   width: 100% !important
@@ -7631,35 +7483,15 @@ html body #myFormsView .student-dashboard-sidebar::after {
     overscroll-behavior: contain
   }
 
-  html body .bottom-bar-menu-item {
-    min-height: 42px !important;
-    gap: 10px !important;
-    font-size: .88rem !important;
-    font-weight: 650 !important
-  }
-
   html body .bottom-bar-menu-item svg {
     box-sizing: content-box;
     width: 16px !important;
     height: 16px !important;
-    padding: 7px;
-    border-radius: 9px;
-    background: #f9edeb;
-    color: #8e1b2c !important
-  }
-
-  html body .bottom-bar-menu-item:hover, html body .bottom-bar-menu-item[aria-current=page] {
-    background: #fdf3f2 !important;
-    color: #781724 !important
+    border-radius: 9px
   }
 
   :root[data-theme=dark] body .bottom-bar-menu {
     border-color: rgba(255, 255, 255, .1) !important
-  }
-
-  :root[data-theme=dark] body .bottom-bar-menu-item svg {
-    background: rgba(180, 42, 58, .22);
-    color: #ffb3bd !important
   }
 
   :root[data-theme=dark] body .bottom-bar-menu-item:hover, :root[data-theme=dark] body .bottom-bar-menu-item[aria-current=page] {
@@ -7669,26 +7501,9 @@ html body #myFormsView .student-dashboard-sidebar::after {
 }
 
 @media (max-width:640px) {
-  html body #headDashboardView .committee-top {
-    padding: 14px !important
-  }
-
-  html body #headDashboardView .club-dashboard-identity {
-    gap: 12px !important
-  }
-
-  html body #headDashboardView .club-dashboard-logo {
-    width: 56px !important;
-    height: 56px !important
-  }
 
   html body #headDashboardView .committee-label {
-    font-size: .62rem !important;
     letter-spacing: .06em !important
-  }
-
-  html body #headDashboardView #clubDashboardName {
-    font-size: 1.4rem !important
   }
 
   html body #headDashboardView .club-dashboard-subtitle {
@@ -7787,8 +7602,6 @@ html body #myFormsView .student-dashboard-sidebar::after {
 @media (max-width:760px) {
   html body .bottom-bar-menu-heading {
     display: block;
-    padding: 10px 12px 4px;
-    color: var(--text-muted);
     font-size: .66rem;
     font-weight: 800;
     letter-spacing: .08em;
@@ -7805,7 +7618,6 @@ html body #myFormsView .student-dashboard-sidebar::after {
   }
 
   html body .bottom-bar-menu-badge {
-    margin-left: auto;
     min-width: 20px;
     padding: 2px 6px;
     border-radius: 999px;
@@ -7851,8 +7663,7 @@ html body .approval-checkpoint-history-heading {
     z-index: 1;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    background: var(--bg-panel, #fff)
+    justify-content: space-between
   }
 
   html body .bottom-bar-menu-head strong {
@@ -7867,9 +7678,7 @@ html body .approval-checkpoint-history-heading {
     place-items: center;
     width: 32px;
     height: 32px;
-    border: 0;
     border-radius: 50%;
-    background: #f9edeb;
     font-size: 1.2rem;
     line-height: 1;
     cursor: pointer
@@ -7885,7 +7694,6 @@ html body .approval-checkpoint-history-heading {
     position: relative;
     min-width: 0;
     border-radius: 14px !important;
-    background: #fdf9f8 !important;
     line-height: 1.25;
     text-align: left
   }
@@ -8096,7 +7904,7 @@ html body .committee-overview-stats {
     gap: 10px !important
   }
 
-  html body #headDashboardView .president-recent-applicant::before, html body.has-bottom-bar .committee-card .top-actions .home-btn, html body.has-bottom-bar .committee-card .top-actions a[href="/"], html body.has-bottom-bar .top-actions>a.secondary-btn[href="/"], html body.has-bottom-bar .top-actions>a.secondary-btn[href^="/?explore"] {
+  html body #headDashboardView .president-recent-applicant::before, html body.has-bottom-bar .committee-card .top-actions a[href="/"], html body.has-bottom-bar .top-actions>a.secondary-btn[href="/"], html body.has-bottom-bar .top-actions>a.secondary-btn[href^="/?explore"] {
     display: none !important
   }
 
@@ -8308,26 +8116,16 @@ html:has(.nav-profile-backdrop:not([hidden])) {
 
 /* Desktop dashboard navigation fits below the sticky header and scrolls independently. */
 @media (min-width: 1025px) {
-  :root body main.committee-dashboard-layout {
-    width: 100% !important; max-width: none !important; margin: 0 !important;
+  :root body main.committee-dashboard-layout { margin: 0 !important;
     padding: 0 clamp(16px, 3vw, 40px) 0 0 !important;
-    grid-template-columns: var(--dashboard-sidebar-width) minmax(0, 1fr) !important;
-    column-gap: 22px;
   }
-  :root body main.committee-dashboard-layout > :is(.committee-card, .sso-content) { margin-block: 24px 40px; min-width: 0; }
+  :root body main.committee-dashboard-layout > :is(.committee-card, .sso-content) { margin-block: 24px 40px; }
   :root body main.committee-dashboard-layout > .committee-sidebar,
   :root body #headDashboardView #presidentDashboardLayout.is-president > #presidentSidebar,
   :root body #myFormsView .student-dashboard-layout > .student-dashboard-sidebar {
-    position: sticky !important;
-    top: var(--sticky-site-header-height, 63px) !important;
-    align-self: start !important;
-    height: calc(100dvh - var(--sticky-site-header-height, 63px)) !important;
-    min-height: 0;
-    max-height: none !important;
     min-width: 0;
     box-sizing: border-box;
     margin: 0 !important;
-    overflow: hidden auto !important;
     overscroll-behavior-y: contain;
     scrollbar-width: thin;
     scrollbar-color: color-mix(in srgb, currentColor 45%, transparent) transparent;
@@ -8343,8 +8141,7 @@ html:has(.nav-profile-backdrop:not([hidden])) {
   #presidentDashboardLayout.is-president > #presidentSidebar > * {
     flex-shrink: 0;
   }
-  body main.app-container:has(#headDashboardView.active .president-dashboard-layout.is-president) {
-    width: 100% !important; max-width: none !important; margin: 0 !important; padding-block: 0 !important; padding-left: 0 !important;
+  body main.app-container:has(#headDashboardView.active .president-dashboard-layout.is-president) { margin: 0 !important; padding-block: 0 !important; padding-left: 0 !important;
   }
   body #headDashboardView.active:has(.president-dashboard-layout.is-president),
   body #headDashboardView.active:has(.president-dashboard-layout.is-president) > .committee-card {
@@ -8391,7 +8188,6 @@ html:has(.nav-profile-backdrop:not([hidden])) {
     max-width: 1680px !important;
     margin-inline: auto !important;
     padding-inline: clamp(18px, 2.5vw, 40px) !important;
-    align-items: start !important;
     grid-template-columns: var(--dashboard-sidebar-width) minmax(0, 1fr) !important;
     grid-template-rows: none !important;
     grid-auto-rows: auto !important;
@@ -8480,49 +8276,25 @@ html:has(.nav-profile-backdrop:not([hidden])) {
     margin-inline: 0 !important;
   }
 
-  html body #headDashboardView .president-dashboard-layout.is-president > .president-sidebar {
-    grid-row: 1 !important;
-  }
-
   html body #myFormsView.active .student-dashboard-layout > .student-dashboard-sidebar,
   html body #myFormsView.active .student-dashboard-main {
     grid-row: 2 !important;
   }
 
   html body .report-admin-layout {
-    align-items: start !important;
     grid-auto-rows: auto !important;
   }
 
   html body #adminTabs.report-admin-sidebar {
     position: static !important;
     top: auto !important;
-    align-self: start !important;
-    height: max-content !important;
     min-height: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
     overscroll-behavior: auto !important;
-  }
-
-  html body.admin-v2 .v2-workspace {
-    flex: 0 0 auto !important;
-    align-items: flex-start !important;
   }
 
   html body.admin-v2 .v2-sidebar {
     position: static !important;
     top: auto !important;
-    align-self: flex-start !important;
-    height: max-content !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
-  html body.admin-v2 .v2-sidebar-bottom {
-    margin-top: 24px !important;
-    padding-top: 18px !important;
   }
 
   :root body main.committee-dashboard-layout,
@@ -8545,9 +8317,6 @@ html:has(.nav-profile-backdrop:not([hidden])) {
   :root body #myFormsView .student-dashboard-layout > .student-dashboard-sidebar {
     position: static !important;
     top: auto !important;
-    align-self: start !important;
-    height: max-content !important;
-    max-height: none !important;
     overflow: visible !important;
   }
 }
@@ -8623,8 +8392,6 @@ html:has(.nav-profile-backdrop:not([hidden])) {
   }
 
   html body #headDashboardView.active:has(.president-dashboard-layout.is-president) {
-    display: flex !important;
-    flex: 1 0 auto !important;
     flex-direction: column !important;
   }
 
@@ -8635,16 +8402,6 @@ html:has(.nav-profile-backdrop:not([hidden])) {
 
   html body #headDashboardView.active:has(.president-dashboard-layout.is-president) {
     flex: 0 0 auto !important;
-  }
-
-  html body #headDashboardView .president-dashboard-layout.is-president {
-    align-content: start !important;
-    grid-template-rows: auto auto !important;
-    row-gap: 18px !important;
-  }
-
-  html body #headDashboardView .president-dashboard-layout.is-president > .president-sidebar {
-    grid-row: 1 / span 2 !important;
   }
 
   html body #myFormsView.active {
@@ -9431,7 +9188,6 @@ html body :is(#communityFeedList, .feed-post-view-body) .feed-carousel .feed-pho
   object-position: center;
 }
 html body .miu-hub-cover > img.university-brand-image,
-html body .miu-hub-announcement-media img,
 html body :is(#communityFeedList, .feed-post-view-body) .feed-carousel .feed-photo img.university-brand-image,
 html body .feed-story-share-card img {
   object-fit: contain !important;
@@ -9570,9 +9326,6 @@ html[data-theme="dark"] .miu-dt-chip.is-active {
 /* Keep the floating quiz launcher below every modal/popup backdrop so it blurs with the page. */
 .quiz-launcher {
   z-index: 55 !important;
-}
-body:has(.event-modal:not(.hidden), .modal:not(.hidden), .modal-overlay:not(.hidden), .calendar-modal:not(.hidden), .quiz-overlay:not(.hidden), dialog[open]) .quiz-launcher {
-  pointer-events: none;
 }
 
 /* Unified popup design across Event, Booth, and Sponsor popups (.booth-sheet). */
@@ -9716,281 +9469,11 @@ html body #eventModal .booth-sheet-body:has(form:not([hidden])) .booth-sheet-cta
 
 /* Club Quiz modal (.fq-dialog): match MIU Activities burgundy header & warm blush cards. */
 .fq-dialog {
-  width: min(500px, calc(100vw - 24px));
   max-height: min(90dvh, 720px);
-  padding: 0;
-  border: 1px solid rgba(143, 65, 82, 0.22);
-  border-radius: 24px;
-  background: var(--bg-panel, #ffffff);
-  color: var(--text-main, #1b2340);
-  box-shadow: 0 24px 60px rgba(28, 11, 18, 0.34);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-
-.fq-dialog::backdrop {
-  background: rgba(15, 12, 24, 0.62);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-}
-
-.fq-card {
-  padding: 0 20px 18px;
-  display: grid;
-  gap: 14px;
-}
-
-.fq-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin: 0 -20px 2px;
-  padding: 15px 20px;
-  background: linear-gradient(110deg, #341824 0%, #722237 100%);
-  color: #ffffff;
-}
-
-.fq-step {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #fff4f2;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.fq-close {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  background: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.12s ease;
-}
-
-.fq-close:hover {
-  background: rgba(255, 255, 255, 0.24);
-}
-
-.fq-progress {
-  height: 6px;
-  border-radius: 999px;
-  background: #f5e5e7;
-  overflow: hidden;
-}
-
-.fq-progress i {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, #8e1b2c, #5c0f1c);
-  border-radius: inherit;
-  transition: width 0.25s ease;
-}
-
-.fq-question {
-  margin: 2px 0 0;
-  color: #1b2340;
-  font-size: clamp(1.18rem, 3.6vw, 1.38rem);
-  font-weight: 850;
-  line-height: 1.25;
-  letter-spacing: -0.02em;
-}
-
-.fq-options {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.fq-option {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-height: 54px;
-  padding: 10px 13px;
-  border: 1px solid #f1dcdc;
-  border-radius: 16px;
-  background: #fdf7f6;
-  color: #1b2340;
-  font-size: 0.92rem;
-  font-weight: 700;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
-}
-
-.fq-option:hover,
-.fq-option:focus-visible {
-  border-color: #8e1b2c;
-  background: #fbe9eb;
-  color: #671321;
-  outline: none;
-}
-
-.fq-option.is-picked {
-  border-color: #722237;
-  background: linear-gradient(110deg, #4a1524 0%, #8e1b2c 100%);
-  color: #ffffff;
-  transform: scale(0.985);
-}
-
-.fq-icon {
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 10px;
-  background: rgba(142, 27, 44, 0.08);
-  font-size: 1.15rem;
-  line-height: 1;
-}
-
-.fq-option.is-picked .fq-icon {
-  background: rgba(255, 255, 255, 0.18);
-}
-
-.fq-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  padding-top: 10px;
-  border-top: 1px solid #f1dcdc;
-}
-
-.fq-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 6px 12px;
-  border: 1px solid #f1dcdc;
-  border-radius: 999px;
-  background: #fdf7f6;
-  color: #8e1b2c;
-  font-size: 0.82rem;
-  font-weight: 750;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.fq-link:hover {
-  background: #fbe9eb;
-  border-color: rgba(142, 27, 44, 0.35);
-}
-
-.fq-hint {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: #7a6b70;
-}
-
-.fq-result {
-  border: 1px solid #f1dcdc;
-  border-radius: 16px;
-  background: #fdf7f6;
-}
-
-.fq-result:first-child {
-  border-color: rgba(142, 27, 44, 0.38);
-  background: #fbe9eb;
 }
 
 .fq-match {
-  display: inline-flex;
-  align-items: center;
   width: fit-content;
-  padding: 2px 8px;
-  border-radius: 999px;
-  border: 1px solid #d6e8d6;
-  background: #edf6eb;
-  color: #285638;
-  font-size: 0.72rem;
-  font-weight: 800;
-}
-
-.fq-dialog a.fq-view {
-  border-radius: 999px !important;
-  background: linear-gradient(110deg, #5c0f1c, #8e1b2c) !important;
-  color: #ffffff !important;
-  font-weight: 800;
-  box-shadow: none !important;
-}
-
-@media (max-width: 460px) {
-  .fq-card { padding: 0 16px 16px; gap: 12px; }
-  .fq-head { margin: 0 -16px 2px; padding: 14px 16px; }
-  .fq-options { grid-template-columns: 1fr; gap: 8px; }
-  .fq-option { min-height: 50px; padding: 9px 12px; }
-}
-
-html[data-theme="dark"] .fq-dialog {
-  background: #171822;
-  border-color: rgba(255, 255, 255, 0.12);
-  color: #f3e8ea;
-}
-
-html[data-theme="dark"] .fq-question {
-  color: #ffffff;
-}
-
-html[data-theme="dark"] .fq-progress {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-html[data-theme="dark"] .fq-option {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.11);
-  color: #f3e8ea;
-}
-
-html[data-theme="dark"] .fq-option:hover,
-html[data-theme="dark"] .fq-option:focus-visible {
-  background: rgba(180, 42, 58, 0.18);
-  border-color: rgba(224, 90, 109, 0.55);
-  color: #ffffff;
-}
-
-html[data-theme="dark"] .fq-icon {
-  background: rgba(255, 255, 255, 0.08);
-}
-
-html[data-theme="dark"] .fq-foot {
-  border-top-color: rgba(255, 255, 255, 0.1);
-}
-
-html[data-theme="dark"] .fq-link {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.14);
-  color: #ffb3be;
-}
-
-html[data-theme="dark"] .fq-hint {
-  color: #a9a4b0;
-}
-
-html[data-theme="dark"] .fq-result {
-  background: rgba(255, 255, 255, 0.04);
-  border-color: rgba(255, 255, 255, 0.11);
-}
-
-html[data-theme="dark"] .fq-result:first-child {
-  background: rgba(180, 42, 58, 0.16);
-  border-color: rgba(224, 90, 109, 0.45);
 }
 
 /* Club Quiz modal (.fq-dialog): match MIU Activities burgundy header & warm blush cards. */
@@ -10887,10 +10370,6 @@ dialog#attendanceQrDialog #attendanceActivityList > p {
   color: var(--text-muted);
   font-size: 0.84rem;
   text-align: center;
-}
-dialog#attendanceQrDialog .attendance-self-checkin-form {
-  display: grid;
-  gap: 12px;
 }
 dialog#attendanceQrDialog .attendance-self-checkin-heading {
   display: grid;
@@ -12248,8 +11727,6 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
 }
 
 /* Question Builder cards (Application form & Interview questions) */
-#presidentApplicationFieldsList,
-#interviewFormSections,
 .qb-question-list {
   display: grid;
   gap: 12px;
@@ -13085,7 +12562,6 @@ select.miu-select-native {
   color: var(--text-muted);
   font-size: 0.76rem;
 }
-.club-ref-section-head,
 .detail-section-head {
   max-width: 100%;
   min-width: 0;
@@ -13210,25 +12686,11 @@ dialog#attendanceQrDialog .attendance-qr-form .attendance-all-students-option {
   min-width: 0;
 }
 .supervisor-request-card .status-badge,
-.committee-request-card .status-badge,
 .request-card .status-badge {
   justify-self: start;
   align-self: flex-start;
   width: fit-content;
   max-width: 100%;
-}
-.event-registration-form button.primary-btn:disabled {
-  background: rgba(16, 185, 129, 0.12) !important;
-  border: 1px solid rgba(4, 120, 87, 0.28) !important;
-  color: #047857 !important;
-  box-shadow: none !important;
-  opacity: 1 !important;
-  cursor: default;
-}
-:root[data-theme="dark"] .event-registration-form button.primary-btn:disabled {
-  background: rgba(16, 185, 129, 0.18) !important;
-  border-color: rgba(110, 231, 183, 0.28) !important;
-  color: #6ee7b7 !important;
 }
 
 
@@ -13789,9 +13251,6 @@ html[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn {
 html[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn:hover {
   background: rgba(225, 29, 72, 0.16) !important;
   color: #fecdd3 !important;
-}
-html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-head {
-  border: 1px solid rgba(255, 255, 255, 0.1) !important;
 }
 html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item::before {
   background-color: rgba(255, 255, 255, 0.06) !important;

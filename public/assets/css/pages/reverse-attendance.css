@@ -89,23 +89,6 @@
   letter-spacing: .09em;
   text-transform: uppercase;
 }
-.ra-back-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 10px;
-  padding: 5px 12px;
-  border: 1px solid rgba(255, 255, 255, .26);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .12);
-  color: #ffffff !important;
-  font-size: .8rem;
-  font-weight: 700;
-  text-decoration: none;
-}
-.ra-back-pill:hover {
-  background: rgba(255, 255, 255, .22);
-}
 .reverse-attendance-page[data-reverse-attendance="student"] .ra-student-hero {
   margin: 0 !important;
   min-height: 128px !important;

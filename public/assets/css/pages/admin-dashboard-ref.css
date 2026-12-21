@@ -49,7 +49,6 @@
 /* ---------- Page heading ---------- */
 .admin-v2 .v2-heading h1 { color: var(--ref-navy); font-size: clamp(1.4rem, 2.1vw, 1.85rem); font-weight: 850; }
 :root[data-theme="dark"] .admin-v2 .v2-heading h1 { color: var(--text-main); }
-.admin-v2 .v2-heading p { color: var(--text-muted); }
 
 /* ---------- Stat cards ---------- */
 .admin-v2 .v2-stat-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
@@ -127,7 +126,6 @@
 /* No recent activity: the events chart takes its place. */
 .admin-v2 .v2-dash-grid:has([aria-labelledby="recentActivityTitle"][hidden]) { grid-template-areas: "approvals approvals clubs" "events events status"; }
 .admin-v2 .v2-dash-grid .v2-overview-panel {
-  padding: 16px 18px;
   border: 1px solid rgba(142, 27, 44, .08);
   border-radius: 18px;
   background: var(--bg-panel);
@@ -404,7 +402,7 @@ body.admin-v2 .v2-sidebar { margin: 0 !important; left: 0; }
 }
 
 /* Overview: "Needs your attention", the first thing under the numbers. */
-.admin-v2 .v2-attention { margin: 18px 0 4px; padding: 18px 20px; border: 1px solid var(--border-color); border-radius: 18px; background: var(--bg-panel); box-shadow: 0 10px 28px -22px rgba(52, 24, 36, .45); }
+.admin-v2 .v2-attention { border: 1px solid var(--border-color); border-radius: 18px; background: var(--bg-panel); box-shadow: 0 10px 28px -22px rgba(52, 24, 36, .45); }
 .admin-v2 .v2-attention .miu-section-heading { margin-bottom: 12px; }
 .admin-v2 .v2-attention h2 { margin: 0; font-size: 1.05rem; }
 .admin-v2 .v2-attention-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
@@ -790,7 +788,6 @@ body.admin-v2 .v2-sidebar { margin: 0 !important; left: 0; }
   background: rgba(180, 42, 58, .22);
   color: #ffb3bc;
 }
-:root[data-theme="dark"] .admin-v2 .v2-refresh,
 :root[data-theme="dark"] .admin-v2 .v2-action.secondary {
   border-color: var(--border-color);
   background: var(--bg-panel);

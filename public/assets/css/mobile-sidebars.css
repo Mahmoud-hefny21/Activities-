@@ -15,7 +15,6 @@
   .mobile-dashboard-drawer.drawer-open,
   #adminTabs.mobile-dashboard-drawer.drawer-open { transform: translateX(0); visibility: visible; }
   .mobile-dashboard-drawer > :is(a, button), #adminTabs.mobile-dashboard-drawer > * { width: 100% !important; flex: 0 0 auto !important; min-height: 44px; text-align: left; white-space: normal !important; }
-  .mobile-dashboard-drawer > :is(h2, h3, .president-sidebar-title, .president-sidebar-group-title) { display: block !important; }
   .mobile-dashboard-drawer > .dashboard-drawer-heading,
   #adminTabs.mobile-dashboard-drawer > .dashboard-drawer-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 0 0 12px; margin-bottom: 8px; border-bottom: 1px solid var(--border-color); font-size: 16px; }
   .mobile-dashboard-drawer .dashboard-drawer-close { display: grid; place-items: center; width: 40px; height: 40px; min-height: 40px; padding: 0; margin: 0; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-soft); color: var(--text-main); font: inherit; font-size: 24px; line-height: 1; box-shadow: none; cursor: pointer; }
@@ -276,9 +275,8 @@
 @media (max-width: 1024px) {
   .bottom-bar {
     position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); z-index: 60;
-    display: grid; grid-auto-flow: column; grid-auto-columns: 68px; gap: 2px;
-    width: auto; max-width: calc(100vw - 24px); padding: 5px; box-sizing: border-box;
-    border: 1px solid var(--border-color, #e2e8f0); border-radius: 22px;
+    display: grid; grid-auto-flow: column; gap: 2px; box-sizing: border-box;
+    border: 1px solid var(--border-color, #e2e8f0);
     background: color-mix(in srgb, var(--bg-panel, #fff) 92%, transparent);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     box-shadow: 0 10px 30px rgba(15, 23, 42, .16);
@@ -287,9 +285,9 @@
   }
   .bottom-bar.is-away { transform: translate(-50%, calc(100% + 24px)); opacity: 0; pointer-events: none; }
   .bottom-bar-item {
-    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-    min-width: 0; min-height: 50px; padding: 5px 2px; border: 0; border-radius: 16px;
-    background: transparent; color: var(--text-muted, #64748b); font: inherit; font-size: .7rem; font-weight: 650;
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-width: 0; border: 0;
+    background: transparent; color: var(--text-muted, #64748b); font: inherit;
     text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
     transition: background-color .2s ease, color .2s ease;
   }
@@ -318,7 +316,6 @@
   body.has-bottom-bar .mobile-dashboard-drawer.as-sheet.drawer-open { transform: translateY(0); }
   body.has-bottom-bar .mobile-dashboard-drawer.as-sheet > .dashboard-drawer-heading::before { content: ""; position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--border-color, #cbd5e1); }
   body.has-bottom-bar .mobile-dashboard-drawer.as-sheet > .dashboard-drawer-heading { position: relative; padding-top: 10px; }
-  body.has-bottom-bar.dashboard-drawer-open .bottom-bar { transform: translate(-50%, calc(100% + 24px)); opacity: 0; pointer-events: none; }
 }
 @media (max-width: 1024px) {
   body.has-bottom-bar .mobile-dashboard-drawer.as-sheet > h2 { display: none !important; }
@@ -385,14 +382,11 @@
 /* Short pages (nothing to scroll): the bar sits at the top of the content as a row of pill buttons. */
 @media (max-width: 1024px) {
   .bottom-bar.is-inline {
-    position: static; left: auto; bottom: auto; z-index: auto; transform: none !important; opacity: 1 !important; pointer-events: auto !important;
-    display: flex; flex-wrap: wrap; gap: 8px; width: auto; max-width: none; margin: 0 0 12px; padding: 0;
+    position: static; left: auto; bottom: auto; z-index: auto; transform: none !important; opacity: 1 !important; pointer-events: auto !important; width: auto; margin: 0 0 12px; padding: 0;
     border: 0; border-radius: 0; background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
     grid-column: 1 / -1;
   }
-  .bottom-bar.is-inline .bottom-bar-item {
-    flex-direction: row; gap: 7px; min-height: 40px; padding: 7px 14px; border: 1px solid var(--border-color, #e2e8f0);
-    border-radius: 999px; background: var(--bg-panel, #fff); color: var(--text-main); font-size: .84rem; font-weight: 650;
+  .bottom-bar.is-inline .bottom-bar-item { border: 1px solid var(--border-color, #e2e8f0); background: var(--bg-panel, #fff); color: var(--text-main); font-weight: 650;
   }
   .bottom-bar.is-inline .bottom-bar-item.is-active { background: var(--primary-50, #fdeced); border-color: var(--primary-200, #f3c3c6); color: var(--primary-800); }
   .bottom-bar.is-inline .bottom-bar-icon, .bottom-bar.is-inline .bottom-bar-icon svg { width: 18px; height: 18px; }
@@ -407,11 +401,9 @@
 @media (max-width: 640px) {
   .bottom-bar.is-inline { flex-wrap: nowrap; gap: 6px; overflow-x: auto; scrollbar-width: none; }
   .bottom-bar.is-inline::-webkit-scrollbar { display: none; }
-  .bottom-bar.is-inline .bottom-bar-item { flex: 0 0 auto; gap: 5px; min-height: 38px; padding: 6px 11px; font-size: .8rem; }
-  .bottom-bar.is-inline .bottom-bar-icon, .bottom-bar.is-inline .bottom-bar-icon svg { width: 16px; height: 16px; }
 }
 @media (max-width: 640px) {
-  .bottom-bar.is-inline .bottom-bar-item { flex: 1 1 0; min-width: 0; justify-content: center; padding: 6px 6px; }
+  .bottom-bar.is-inline .bottom-bar-item { flex: 1 1 0; min-width: 0; justify-content: center; }
 }
 @media (max-width: 640px) {
   .bottom-bar.is-inline .bottom-bar-item { flex-direction: column; gap: 2px; min-height: 52px; padding: 6px 4px; border-radius: 16px; font-size: .72rem; }
@@ -428,11 +420,8 @@
 
 /* ===== Bottom bar v2: compact width, Menu card for the remaining pages ===== */
 @media (max-width: 1024px) {
-  .bottom-bar:not(.is-inline) { width: auto; max-width: calc(100vw - 24px); grid-auto-columns: 62px; padding: 4px; gap: 0; }
-  .bottom-bar:not(.is-inline) .bottom-bar-item { min-height: 48px; padding: 4px 2px; font-size: .66rem; }
-  .bottom-bar:not(.is-inline) .bottom-bar-icon, .bottom-bar:not(.is-inline) .bottom-bar-icon svg { width: 20px; height: 20px; }
   .bottom-bar-menu {
-    position: fixed; z-index: 61; right: max(12px, calc(50vw - 155px)); bottom: calc(max(10px, env(safe-area-inset-bottom)) + 64px);
+    position: fixed;
     display: flex; flex-direction: column; gap: 2px; width: min(230px, calc(100vw - 24px)); padding: 6px;
     max-height: min(70dvh, 560px); overflow-y: auto; overscroll-behavior: contain;
     border: 1px solid var(--border-color, #e2e8f0); border-radius: 18px; background: var(--bg-panel, #fff);
@@ -450,13 +439,10 @@
 @keyframes bottomMenuIn { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .bottom-bar-menu { animation: none; } }
 @media (max-width: 1024px) { .bottom-bar-menu { z-index: 10002; } body:has(.bottom-bar-menu:not([hidden])) :is(.quiz-launcher-circle, .quiz-launcher-bubble) { opacity: 0; pointer-events: none; } }
-@media (max-width: 1024px) { .bottom-bar:not(.is-inline) { padding: 3px; } .bottom-bar:not(.is-inline) .bottom-bar-item { min-height: 42px; padding: 3px 2px; gap: 1px; font-size: .64rem; } .bottom-bar:not(.is-inline) .bottom-bar-icon, .bottom-bar:not(.is-inline) .bottom-bar-icon svg { width: 18px; height: 18px; } .bottom-bar-menu { bottom: calc(max(10px, env(safe-area-inset-bottom)) + 56px); } }
+@media (max-width: 1024px) { .bottom-bar:not(.is-inline) .bottom-bar-icon, .bottom-bar:not(.is-inline) .bottom-bar-icon svg { width: 18px; height: 18px; } }
 
 /* The quiz icon and its "Can't find your club?" text share one position, so the text always comes out of
    the icon. With the floating bar showing, both sit just above the bar. */
-@media (max-width: 1024px) {
-  body.has-bottom-bar:not(.bottom-bar-away):not(:has(.bottom-bar.is-inline)) .quiz-launcher { --quiz-launcher-bottom: calc(max(10px, env(safe-area-inset-bottom, 0px)) + 62px); }
-}
 @media (max-width: 1024px) { :is(.quiz-launcher-circle, .quiz-launcher-bubble) { transition: bottom .45s cubic-bezier(.22, .8, .25, 1); } }
 
 /* Swipe back: a dimmed backdrop shows behind the page while it slides. */
@@ -467,8 +453,7 @@ html.swipe-back-active body { overflow-x: hidden; box-shadow: -12px 0 28px rgba(
 @media (max-width: 1024px) {
   :root { --bb-bottom: max(8px, calc(env(safe-area-inset-bottom, 0px) - 14px)); --bb-col: clamp(56px, 16vw, 68px); --bb-item-h: 48px; --bb-icon: 21px; }
   .bottom-bar:not(.is-inline) {
-    bottom: var(--bb-bottom); width: auto; max-width: calc(100vw - 24px);
-    grid-auto-columns: var(--bb-col); gap: 2px; padding: 4px; border-radius: 26px;
+    bottom: var(--bb-bottom); max-width: calc(100vw - 24px); gap: 2px; padding: 4px; border-radius: 26px;
   }
   .bottom-bar:not(.is-inline) .bottom-bar-item { min-height: var(--bb-item-h); padding: 5px 2px; gap: 3px; border-radius: 22px; font-size: .7rem; font-weight: 650; }
   .bottom-bar .bottom-bar-icon, .bottom-bar .bottom-bar-icon svg { width: var(--bb-icon); height: var(--bb-icon); }
@@ -492,7 +477,7 @@ html.swipe-back-active body { overflow-x: hidden; box-shadow: -12px 0 28px rgba(
 /* Phones in landscape (short screens): a slimmer bar with icon and label side by side. */
 @media (max-width: 1024px) and (max-height: 500px) {
   :root { --bb-item-h: 40px; --bb-icon: 18px; --bb-col: auto; }
-  .bottom-bar:not(.is-inline) { grid-auto-columns: auto; width: max-content; }
+  .bottom-bar:not(.is-inline) { width: max-content; }
   .bottom-bar:not(.is-inline) .bottom-bar-item { flex-direction: row; gap: 6px; padding: 4px 12px; font-size: .74rem; }
   .bottom-bar:not(.is-inline) .bottom-bar-label { max-width: none; overflow: visible; }
 }

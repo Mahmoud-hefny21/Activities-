@@ -1,11 +1,11 @@
-body.admin-v2 { margin: 0; display: flex; flex-direction: row; min-height: 100vh; background: var(--bg-main, #f7f8fc); color: var(--text-main, #182230); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+body.admin-v2 { margin: 0; display: flex; min-height: 100vh; background: var(--bg-main, #f7f8fc); color: var(--text-main, #182230); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
 body.admin-v2 { flex-direction: column; }
 /* Native controls follow the workspace theme even when the OS prefers dark. */
 html.admin-v2-shell { color-scheme: light; }
 html.admin-v2-shell[data-theme="dark"] { color-scheme: dark; }
 .admin-v2 #site-header, .admin-v2 #site-footer { width: 100%; }
 .v2-workspace { display: flex; flex: 1; width: 100%; }
-.admin-v2 .v2-sidebar { top: 72px; height: calc(100dvh - 72px); }
+.admin-v2 .v2-sidebar { height: calc(100dvh - 72px); }
 .admin-v2 .v2-main { padding-bottom: 32px; }
 .v2-tool-page { padding-block: 28px; }
 .v2-tool-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-block: 12px 24px; }
@@ -27,7 +27,7 @@ html.admin-v2-shell[data-theme="dark"] { color-scheme: dark; }
 @media (max-width: 759px) {
   #adminNavRefresh { display: none; }
   .v2-workspace { display: block; }
-  .admin-v2 .v2-sidebar { top: 0; height: auto; }
+  .admin-v2 .v2-sidebar { top: 0; }
   .v2-tool-heading { flex-wrap: wrap; }
 }
 .admin-v2 *, .admin-v2 *::before, .admin-v2 *::after { box-sizing: border-box; }
@@ -116,9 +116,8 @@ html.admin-v2-shell[data-theme="dark"] { color-scheme: dark; }
 @media (prefers-reduced-motion: reduce) { .v2-widget { transition: none; }.v2-widget:hover { transform: none; } }
 
 /* Keep scrolling accessible without adding visible scroll tracks to the workspace. */
-html.admin-v2-shell, .admin-v2, .v2-sidebar, .v2-nav, .v2-dialog { scrollbar-width: none; }
-html.admin-v2-shell::-webkit-scrollbar, .admin-v2::-webkit-scrollbar,
-.v2-sidebar::-webkit-scrollbar, .v2-nav::-webkit-scrollbar, .v2-dialog::-webkit-scrollbar { display: none; }
+html.admin-v2-shell, .admin-v2, .v2-sidebar, .v2-nav { scrollbar-width: none; }
+html.admin-v2-shell::-webkit-scrollbar, .admin-v2::-webkit-scrollbar, .v2-sidebar::-webkit-scrollbar, .v2-nav::-webkit-scrollbar { display: none; }
 .v2-widget-arrow svg { width: 18px; height: 18px; color: var(--text-muted); }
 .v2-layout-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
 .v2-layout-controls .v2-action { margin: 0; min-height: 40px; font-family: inherit; }

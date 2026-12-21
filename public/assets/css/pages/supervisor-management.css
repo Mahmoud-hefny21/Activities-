@@ -10,7 +10,7 @@
 .supervisor-management-heading > a { flex-shrink: 0; }
 .supervisor-management #supervisorAdminFeedback { color: var(--primary-700); line-height: 1.5; overflow-wrap: anywhere; }
 .supervisor-management #supervisorAdminFeedback:empty { display: none; }
-.supervisor-management .supervisor-admin-form { max-width: none; gap: 24px; padding: 24px; margin-top: 24px; border: 1px solid var(--border-color); border-radius: 18px; background: var(--bg-soft); }
+.supervisor-management .supervisor-admin-form { max-width: none; gap: 24px; }
 .supervisor-management .supervisor-admin-form[hidden] { display: none; }
 .supervisor-form-heading h2, .supervisor-section-heading h2 { margin: 0 0 6px; font-size: 1.2rem; }
 .supervisor-account-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
@@ -32,14 +32,14 @@
 .supervisor-management .supervisor-assignment input { width: 17px; height: 17px; padding: 0; margin: 0; flex: 0 0 17px; accent-color: var(--primary-700); cursor: pointer; }
 .supervisor-form-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .supervisor-form-footer p { margin: 0; font-size: .85rem; color: var(--text-muted); }
-.supervisor-management .primary-btn { padding: 12px 20px; min-height: 46px; border: 0; border-radius: 10px; background: var(--primary-700); color: #fff; font: inherit; font-size: .92rem; font-weight: 700; cursor: pointer; }
+.supervisor-management .primary-btn { border: 0; color: #fff; font: inherit; font-size: .92rem; cursor: pointer; }
 .supervisor-management .primary-btn:disabled { opacity: .6; cursor: wait; }
 .supervisor-management-section { margin-top: 32px; padding-top: 28px; border-top: 1px solid var(--border-color); }
 .supervisor-section-heading { margin-bottom: 18px; }
 #supervisorClubAssignments { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 #supervisorAccounts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .supervisor-management .supervisor-record { margin: 0; padding: 20px; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
-.supervisor-management .supervisor-record h3 { font-size: 1rem; line-height: 1.5; }
+.supervisor-management .supervisor-record h3 { line-height: 1.5; }
 .supervisor-management .supervisor-record p { margin: 0 0 18px; color: var(--text-muted); font-size: .87rem; line-height: 1.6; }
 .supervisor-management .supervisor-record .staff-account-updated { margin-top: auto; margin-bottom: 12px; font-size: .78rem; }
 .supervisor-management .supervisor-record button { margin-top: auto; min-height: 40px; font-size: .85rem; }
@@ -82,7 +82,7 @@
 .staff-role-clubs .supervisor-assignment:has(input:checked) { border-color: var(--primary-700); background: color-mix(in srgb, var(--primary-700) 5%, var(--bg-panel)); }
 .staff-role-clubs input { width: 17px; height: 17px; margin: 0; accent-color: var(--primary-700); }
 .staff-role-committee { max-width: 560px; }
-.supervisor-management #staffAddRoleBtn { width: 100%; min-height: 48px; border-style: dashed; border-radius: 12px; background: var(--bg-panel); font-weight: 700; }
+.supervisor-management #staffAddRoleBtn { width: 100%; min-height: 48px; border-style: dashed; }
 .supervisor-management #staffFeedback { margin: 16px 0 0; color: var(--text-muted); line-height: 1.5; }
 .supervisor-management #staffFeedback.is-error { color: var(--danger); }
 .supervisor-management #staffFeedback:empty { display: none; }

@@ -461,12 +461,8 @@
   gap: 14px;
 }
 .president-dashboard-section .stat-box {
-  display: flex;
-  min-height: 112px;
   flex-direction: column;
   justify-content: center;
-  gap: 8px;
-  padding: 18px 20px;
   border: 1px solid var(--border-color);
   border-top: 3px solid var(--primary-700);
   border-radius: var(--radius-lg);
@@ -482,7 +478,6 @@
 }
 .president-dashboard-section .stat-box strong {
   color: var(--primary-800);
-  font-size: 2rem;
   font-weight: 900;
   line-height: 1;
 }
@@ -723,8 +718,8 @@
   .approval-request-track,
   .approval-request-track.is-attendance { width: 100%; min-width: 0; grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .approval-request-track.is-six-stage { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .approval-request-step { min-width: 0; font-size: .58rem; text-align: center; white-space: normal; }
-  .approval-request-step > span:last-child { max-width: 100%; overflow-wrap: anywhere; text-wrap: balance; }
+  .approval-request-step { min-width: 0; text-align: center; white-space: normal; }
+  .approval-request-step > span:last-child { max-width: 100%; text-wrap: balance; }
   .approval-request-heading { flex-direction: column; gap: 3px; }
   .approval-request-state { flex: 0 1 auto; max-width: 100%; overflow-wrap: anywhere; }
   .approval-request-track,
@@ -759,7 +754,6 @@
 
 .applicant-filter-bar {
   display: grid;
-  grid-template-columns: minmax(220px, 1.5fr) repeat(2, minmax(160px, .8fr));
   gap: 12px;
   margin-bottom: 16px;
   padding: 14px;

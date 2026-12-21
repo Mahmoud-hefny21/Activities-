@@ -38,7 +38,7 @@
 .help-contact-note { display: grid; gap: 5px; margin-top: 20px; padding: 14px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-panel); }
 .help-contact-note strong { color: var(--text-main); font-size: .84rem; }
 .help-contact-note span { color: var(--text-muted); font-size: .82rem; line-height: 1.6; }
-.help-policy-link { display: inline-flex; align-items: center; gap: 8px; margin-top: 20px; font-size: .88rem; }
+.help-policy-link { gap: 8px; margin-top: 20px; font-size: .88rem; }
 @media (max-width: 850px) { .help-lower-grid { grid-template-columns: 1fr; } }
 @media (max-width: 600px) { .help-page { padding: 20px 12px 44px; } .help-hero { border-radius: var(--radius-lg); } .help-hero::after { right: -190px; } .help-section, .help-lower-grid { margin-top: 30px; } .help-link-grid { grid-template-columns: 1fr; gap: 10px; } .help-link-card { min-height: 86px; padding: 14px; } }
 @media (prefers-reduced-motion: reduce) { .help-link-card { transition: none; } }

@@ -7,7 +7,7 @@
       .admin-login-panel .field-group label, .club-login-panel .field-group label { margin-bottom: 5px; }
       .admin-login-panel .field-group input, .club-login-panel .field-group input { min-height: 44px; padding: 10px 14px; }
       #adminLoginForm { text-align: left; }
-      #adminLoginForm .primary-btn, #unifiedLoginForm .primary-btn, #clubLoginForm .primary-btn { width: 100%; min-height: 44px; padding: 10px 12px; font-size: .95rem; border-radius: var(--radius-md); }
+      #adminLoginForm .primary-btn, #unifiedLoginForm .primary-btn { width: 100%; min-height: 44px; padding: 10px 12px; font-size: .95rem; border-radius: var(--radius-md); }
       .admin-google-signin { margin-top: 11px; }
       
       
@@ -75,21 +75,6 @@
 
 /* Keep the club snapshot compact and visually grouped on wide screens. */
 
-
-
-
-
-
-
-
-@media (max-width: 760px) {
-  
-}
-
-@media (max-width: 360px) {
-  
-}
-
 #applicationView .app-form-card { position: relative; }
 #applicationView .app-form-card > .application-exit {
   position: sticky;
@@ -108,8 +93,6 @@
 
 /* Keep the featured event readable and balanced across viewport sizes. */
 #homeView > .events-slideshow {
-  box-sizing: border-box;
-  min-height: 150px;
   padding: 11px 52px 8px 20px;
 }
 
@@ -122,8 +105,6 @@
 
 #homeView .events-slideshow .slide-prev { left: auto; right: 50px; }
 #homeView .events-slideshow .slide-next { right: 12px; }
-
-#homeView .events-slideshow-track { min-height: 112px; }
 
 /* Hold the empty club slot open so late public data cannot pull the footer
    from the viewport while the grid is being populated. */
@@ -158,7 +139,6 @@
 }
 
 #homeView .event-slide {
-  min-height: 78px;
   gap: 14px;
 }
 
@@ -245,16 +225,10 @@
     margin-top: 10px;
     margin-bottom: 12px;
     box-sizing: border-box;
-    height: auto;
-    min-height: 0;
-    max-height: none;
     overflow: hidden;
-    padding: 11px 14px 8px;
   }
   #homeView .events-slideshow-track {
     touch-action: pan-y;
-    height: auto;
-    min-height: 166px;
   }
   #homeView .events-slideshow-head h2 { font-size: 1rem; }
   #homeView .event-slide {
@@ -265,21 +239,16 @@
     max-height: none;
     min-width: 0;
     overflow: visible;
-    align-items: flex-start;
     gap: 9px;
-    padding-inline: 8px;
   }
   #homeView .event-slide img { width: 54px !important; height: 54px !important; flex-basis: 54px; }
   #homeView .event-slide-copy {
     flex: 1 1 0;
     min-width: 0;
-    height: auto;
     justify-items: start;
-    align-content: start;
     align-items: start;
     grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "club" "badge" "title" "meta" "attendance" "description" "cta";
-    row-gap: 3px;
   }
   #homeView .event-slide-copy:not(.has-attendance) {
     grid-template-areas: "club" "badge" "title" "meta" "description" "cta";
@@ -317,14 +286,13 @@
     display: -webkit-box;
     white-space: normal;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
   }
   #homeView .event-slide-copy .event-attendance-status {
     align-self: center;
     font-size: .72rem;
     white-space: nowrap;
   }
-  #homeView .event-slide-copy .event-slide-cta { justify-self: end; align-self: end; }
+  #homeView .event-slide-copy .event-slide-cta { justify-self: end; }
 }
 
 /* Keep the featured carousel stable as its slides auto-advance between items
@@ -505,12 +473,6 @@
 .detail-content-empty { margin: 0; padding: 18px 20px; border: 1px dashed var(--border, #d6dbe3); border-radius: 14px; color: var(--muted, #5b6472); background: var(--surface-2, transparent); }
 
 /* Home stats on phones: compact 2 × 2 tiles, number on top, label below. */
-@media (max-width: 640px) {
-  
-  
-  
-  
-}
 
 /* Club application form: the same look as the club page it opens from: burgundy banner
    (.club-profile-banner), white card (.club-profile-overview), section headings with the burgundy

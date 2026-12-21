@@ -57,7 +57,7 @@
   line-height: 1.35;
 }
 body.has-bottom-bar #eventBackLink.page-back-control { display: inline-flex !important; }
-.miu-hub-toolbar .miu-hub-filters button, .miu-listing-nav .miu-intro-link { box-shadow: var(--shadow-sm); }
+.miu-listing-nav .miu-intro-link { box-shadow: var(--shadow-sm); }
 .miu-hub-event .miu-hub-cover { border-bottom: 1px solid var(--border-color); }
 .miu-hub-event .miu-hub-cover > .miu-hub-media.university-brand-image { object-fit: contain; padding: 14px; background: #fff; }
 .miu-hub-event .miu-hub-cover-campus { background-position: center 60%; }
@@ -192,7 +192,7 @@ body.dedicated-event-body { background: var(--bg-main) !important; }
 }
 .club-profile-overview { align-items: start; margin-bottom: 12px; }
 #clubDetail .detail-section { margin: 0 !important; }
-#clubDetail .detail-info, #clubDetail .detail-requirements { margin: 0; }
+#clubDetail .detail-info { margin: 0; }
 #clubDetail .detail-description { margin-top: 6px; color: var(--text-main); font-size: .85rem; line-height: 1.5; }
 #clubDetail :is(.detail-section, .detail-requirements) h3 {
   margin: 0;

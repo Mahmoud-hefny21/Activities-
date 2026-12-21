@@ -144,7 +144,7 @@
 /* white panel set inside the card, overlapping the wave */
 
 /* Upcoming Events timeline: a sliding row (3 / 2 / 1 per view) with dots + arrows. */
-#upcomingEventsSection[hidden], .ev-timeline-nav[hidden], #allEventsHead[hidden] { display: none !important; }
+#allEventsHead[hidden] { display: none !important; }
 #allEventsHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 #allEventsHead h2 { margin: 0; font-size: clamp(.9rem, 4vw, 1.2rem); }
 /* Sort control: a compact pill like the filter pills, with room before the first card. */

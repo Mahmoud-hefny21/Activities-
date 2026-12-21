@@ -90,7 +90,7 @@ body :is(.badge, .status-pill, .feed-post-type) { border-radius: 999px; font-wei
 .topbar-nav { box-shadow: 0 1px 8px rgba(17, 31, 52, .07); }
 .nav-link { min-height: 42px; border-radius: 11px; }
 .nav-link.active { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary-700) 14%, transparent); }
-.mobile-menu-toggle, .nav-refresh-btn, .nav-profile-trigger { border-radius: 12px; }
+.mobile-menu-toggle, .nav-profile-trigger { border-radius: 12px; }
 
 /* Event calendar modal: MIU Hub burgundy header, guaranteed 7-column grid on every page. */
 #calendarModal .calendar-panel {
