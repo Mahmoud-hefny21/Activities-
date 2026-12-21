@@ -6370,6 +6370,9 @@ async function resolveContentHeadAssignment(req, type, rawEmail) {
   return heads.some(head => head.email === email) ? email : null;
 }
 
+// An event that reviewers sent back for changes is not new; one they rejected is, even after it was saved as a draft.
+const isNewEventRequest = record => record.status === 'rejected' || record.workflow?.state === 'rejected' || record.status === 'draft' && !record.workflow;
+
 // A club cannot request a new event while a completed event still lacks a fully approved report.
 async function rejectIfEventReportsPending(res, clubId) {
   const status = await postEventReports.blockStatus(Number(clubId));
@@ -6485,8 +6488,8 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
     }
     // The content type is fixed by the module that created the request.
     const type = record.type;
-    // Sending a never-submitted event draft for review counts as a new event request.
-    if (type === 'event' && req.body.submit === true && record.status === 'draft' && !record.workflow
+    // Sending a never-submitted event draft, or a rejected event again, counts as a new event request.
+    if (type === 'event' && req.body.submit === true && isNewEventRequest(record)
       && await rejectIfEventReportsPending(res, record.clubId)) return;
     let media;
     let extraMedia;

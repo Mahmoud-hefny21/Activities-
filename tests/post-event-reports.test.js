@@ -298,3 +298,11 @@ test('the vice president and Head of Media write reports like the president; oth
   assert.equal((await call('PUT', reportPath, { as: 'vice', body: { ...submission, revision: reports[0].revision } })).status, 200);
   assert.equal(reports[0].history.at(-1).role, 'vice_president');
 });
+
+test('a rejected event sent again counts as a new event request; one returned for changes does not', () => {
+  const server = require('node:fs').readFileSync(require.resolve('../server'), 'utf8');
+  const isNew = require('node:vm').runInNewContext(server.match(/const isNewEventRequest = (.*);/)[1]);
+  for (const record of [{ status: 'draft' }, { status: 'rejected' }, { status: 'draft', workflow: { state: 'rejected' } }]) assert.equal(isNew(record), true, JSON.stringify(record));
+  for (const record of [{ status: 'changes_requested' }, { status: 'draft', workflow: { state: 'changes_requested' } }]) assert.equal(isNew(record), false, JSON.stringify(record));
+  assert.match(server, /isNewEventRequest\(record\)\s+&& await rejectIfEventReportsPending/);
+});
