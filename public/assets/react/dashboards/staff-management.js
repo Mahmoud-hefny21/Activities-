@@ -1,1 +1,1 @@
-import{n as e,t}from"../chunks/staff-management-r8_93VkM.js";import{n}from"../chunks/mount-CpR7ER-z.js";n({App:t,panel:e},!new URL(import.meta.url).searchParams.has(`inline`));
+import{n as e,t}from"../chunks/staff-management-CcVshPB4.js";import{n}from"../chunks/mount-CpR7ER-z.js";n({App:t,panel:e},!new URL(import.meta.url).searchParams.has(`inline`));

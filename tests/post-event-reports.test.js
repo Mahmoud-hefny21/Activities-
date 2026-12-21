@@ -152,7 +152,7 @@ test('one combined participant number, verified photos, server-side validation a
   assert.equal((await call('PUT', reportPath, { as: 'president', body: submission })).status, 409, 'a stale revision cannot create a second report');
   const submitted = await call('PUT', reportPath, { as: 'president', body: { ...submission, revision: 1 } });
   assert.equal(submitted.status, 200);
-  assert.equal(submitted.body.report.status, 'pending_supervisor');
+  assert.equal(submitted.body.report.status, 'pending_dean');
   assert.equal(reports.length, 1);
   assert.equal(reports[0].totalParticipants, 140);
   assert.equal(reports[0].eventRequestId, 10);
@@ -160,27 +160,35 @@ test('one combined participant number, verified photos, server-side validation a
   assert.equal((await call('PUT', reportPath, { as: 'otherPresident', body: submission })).status, 403);
 });
 
-test('reviews run Supervisor, PR, English, Dean in order; changes requested return to the president and restart review', async (t) => {
+test('a report goes straight to the Dean, whose approval completes it; changes requested return it to the club', async (t) => {
   const { call, reports } = await harness(t);
   await call('PUT', reportPath, { as: 'president', body: submission });
   const decide = (as, action = 'approve', comment = '') => call('POST', `${reportPath}/decision`, { as, body: { action, comment, revision: reports[0].revision } });
-  for (const outOfOrder of ['pr', 'dean']) assert.equal((await decide(outOfOrder)).status, 409);
-  assert.equal((await decide('english')).status, 403, 'English cannot see a report before it reaches its stage');
-  assert.equal((await decide('otherSupervisor')).status, 403, 'unassigned supervisors cannot see the report');
-  assert.equal((await decide('supervisor', 'request_changes')).status, 400, 'a comment is mandatory');
-  assert.equal((await decide('supervisor', 'request_changes', 'Add more photos')).status, 200);
+  for (const as of ['president', 'supervisor', 'pr', 'english', 'otherSupervisor', 'admin']) assert.equal((await decide(as)).status, 403, as);
+  assert.equal((await decide('dean', 'request_changes')).status, 400, 'a comment is mandatory');
+  assert.equal((await decide('dean', 'request_changes', 'Add more photos')).status, 200);
   assert.equal(reports[0].status, 'changes_requested');
-  const view = await call('GET', reportPath, { as: 'president' });
-  assert.equal(view.body.canEdit, true);
+  assert.equal((await call('GET', reportPath, { as: 'president' })).body.canEdit, true);
   assert.equal((await call('PUT', reportPath, { as: 'president', body: { ...submission, revision: reports[0].revision } })).status, 200);
-  for (const [as, next] of [['supervisor', 'pending_pr'], ['pr', 'pending_english'], ['english', 'pending_dean'], ['dean', 'approved']]) {
-    assert.equal((await decide(as)).status, 200);
-    assert.equal(reports[0].status, next);
-  }
-  assert.deepEqual(reports[0].approvals.map((approval) => approval.role), ['supervisor', 'pr', 'english', 'dean']);
+  assert.equal((await decide('dean')).status, 200);
+  assert.equal(reports[0].status, 'approved');
+  assert.deepEqual(reports[0].approvals.map((approval) => approval.role), ['dean']);
   assert.ok(reports[0].fullyApprovedAt);
-  assert.deepEqual(reports[0].history.map((entry) => entry.action), ['submitted', 'changes_requested', 'resubmitted', 'approved', 'approved', 'approved', 'approved']);
+  assert.deepEqual(reports[0].history.map((entry) => entry.action), ['submitted', 'changes_requested', 'resubmitted', 'approved']);
   assert.equal((await decide('dean')).status, 409, 'nothing left to approve');
+});
+
+test('a report already waiting for Faculty Advisor, PR or English under the old order now waits for the Dean', async (t) => {
+  for (const status of ['pending_supervisor', 'pending_pr', 'pending_english']) {
+    const { call, reports } = await harness(t);
+    await call('PUT', reportPath, { as: 'president', body: submission });
+    reports[0].status = status;
+    const queue = await call('GET', '/api/post-event-reports/overview', { as: 'dean' });
+    assert.deepEqual([queue.body.reports[0].statusLabel, queue.body.reports[0].awaitingYou, queue.body.counts.pending_dean], ['Pending Dean', true, 1]);
+    assert.equal((await call('PUT', reportPath, { as: 'president', body: { ...submission, revision: reports[0].revision } })).status, 409, 'still locked');
+    assert.equal((await call('POST', `${reportPath}/decision`, { as: 'dean', body: { action: 'approve', revision: reports[0].revision } })).status, 200);
+    assert.equal(reports[0].status, 'approved');
+  }
 });
 
 test('the club owes a report until every required report is fully approved', async (t) => {
@@ -193,10 +201,7 @@ test('the club owes a report until every required report is fully approved', asy
   assert.match(status.body.pendingReports[0].link, /post-event-reports\.html\?club=1&event=request%3A10/);
   assert.equal((await call('GET', '/api/post-event-reports/block-status', { as: 'head' })).body.blocked, true, 'applies to the whole club');
   await call('PUT', reportPath, { as: 'president', body: submission });
-  for (const as of ['supervisor', 'pr', 'english']) {
-    await call('POST', `${reportPath}/decision`, { as, body: { action: 'approve', revision: reports[0].revision } });
-    assert.equal((await call('GET', '/api/post-event-reports/block-status', { as: 'president' })).body.blocked, true);
-  }
+  assert.equal((await call('GET', '/api/post-event-reports/block-status', { as: 'president' })).body.blocked, true, 'sending it is not enough');
   await call('POST', `${reportPath}/decision`, { as: 'dean', body: { action: 'approve', revision: reports[0].revision } });
   status = await call('GET', '/api/post-event-reports/block-status', { as: 'president' });
   assert.equal(status.body.blocked, false);
@@ -222,7 +227,7 @@ test('students evaluate completed events once, can edit, and see photos only aft
   assert.equal(view.body.reportStatus, 'missing');
   await call('PUT', reportPath, { as: 'president', body: submission });
   assert.equal((await call('GET', feedback, {})).body.reportStatus, 'in_review');
-  for (const as of ['supervisor', 'pr', 'english', 'dean']) await call('POST', `${reportPath}/decision`, { as, body: { action: 'approve', revision: reports[0].revision } });
+  await call('POST', `${reportPath}/decision`, { as: 'dean', body: { action: 'approve', revision: reports[0].revision } });
   view = await call('GET', feedback, {});
   assert.deepEqual(view.body.photos, [{ url: photo.url }]);
   assert.equal(view.body.reportStatus, 'approved');
@@ -267,18 +272,19 @@ test('only students with verified attendance can evaluate; registration alone is
 });
 
 test('evaluation results follow role scope', async (t) => {
-  const { call, reports } = await harness(t);
-  await call('PUT', reportPath, { as: 'president', body: submission });
-  for (const as of ['president', 'supervisor', 'pr', 'dean', 'admin']) assert.equal((await call('GET', reportPath, { as })).status, 200, as);
-  assert.equal((await call('GET', reportPath, { as: 'english' })).status, 403, 'English sees reports once they reach its stage');
+  const { call } = await harness(t);
+  await call('PUT', reportPath, { as: 'president', body: { ...submission, submit: false } });
+  assert.equal((await call('GET', reportPath, { as: 'english' })).status, 403, 'English does not see drafts');
+  await call('PUT', reportPath, { as: 'president', body: { ...submission, revision: 1 } });
+  for (const as of ['president', 'supervisor', 'pr', 'english', 'dean', 'admin']) assert.equal((await call('GET', reportPath, { as })).status, 200, as);
   for (const as of ['otherPresident', 'otherSupervisor']) assert.equal((await call('GET', reportPath, { as })).status, 403, as);
   assert.equal((await call('GET', reportPath, {})).status, 401);
-  for (const as of ['supervisor', 'pr']) await call('POST', `${reportPath}/decision`, { as, body: { action: 'approve', revision: reports[0].revision } });
-  assert.equal((await call('GET', reportPath, { as: 'english' })).status, 200);
   const admin = await call('GET', '/api/post-event-reports/overview', { as: 'admin' });
   assert.deepEqual(admin.body.blockedClubs, [{ id: 1, name: 'Debate Club', pending: 1 }]);
-  const queue = await call('GET', '/api/post-event-reports/overview', { as: 'english' });
-  assert.equal(queue.body.reports[0].awaitingYou, true);
+  for (const [as, waiting] of [['english', false], ['supervisor', false], ['pr', false], ['dean', true]]) {
+    const queue = await call('GET', '/api/post-event-reports/overview', { as });
+    assert.equal(queue.body.reports[0].awaitingYou, waiting, as);
+  }
 });
 
 test('evaluation answers are validated and summaries are anonymous aggregates', () => {
@@ -311,18 +317,14 @@ test('the vice president and Head of Media write reports like the president; oth
 
 const videoUrl = 'https://res.cloudinary.com/demo/video/upload/miu-feed-media/v.mp4';
 const feed = { choice: 'post', title: ' Great night ', text: 'Thank you all.', media: [photo, { url: videoUrl, publicId: 'miu-feed-media/ok' }] };
-async function approveAll(call, reports) {
-  let last;
-  for (const as of ['supervisor', 'pr', 'english', 'dean']) last = await call('POST', `${reportPath}/decision`, { as, body: { action: 'approve', revision: reports[0].revision } });
-  return last;
-}
+const approve = (call, reports) => call('POST', `${reportPath}/decision`, { as: 'dean', body: { action: 'approve', revision: reports[0].revision } });
 
 test('a club can turn the report into a Feed post with its own text, published once with the final approval', async (t) => {
   const { call, reports, posts, released } = await harness(t);
   assert.equal((await call('PUT', reportPath, { as: 'president', body: { ...submission, feed } })).status, 200);
   assert.deepEqual(reports[0].feedPost, { choice: 'post', title: 'Great night', text: 'Thank you all.', media: [{ url: photo.url, publicId: photo.publicId }, { url: videoUrl, publicId: 'miu-feed-media/ok' }] });
   assert.equal(posts.length, 0, 'nothing is public before the final approval');
-  const result = await approveAll(call, reports);
+  const result = await approve(call, reports);
   assert.match(result.body.message, /on the Feed/);
   assert.equal(posts.length, 1); assert.equal(posts[0].text, 'Thank you all.'); assert.equal(posts[0].date, '2026-12-10');
   assert.equal(reports[0].feedPost.contentId, 900);
@@ -343,13 +345,13 @@ test('a report without a Feed post publishes nothing, and incomplete posts are r
   }
   assert.equal(reports.length, 0);
   assert.equal((await call('PUT', reportPath, { as: 'president', body: { ...submission, feed: { choice: 'none' } } })).status, 200);
-  await approveAll(call, reports);
+  await approve(call, reports);
   assert.equal(posts.length, 0); assert.equal(released.length, 1); assert.equal(reports[0].status, 'approved');
 });
 
 test('a Feed post that cannot be published leaves the report waiting for the Dean', async (t) => {
   const { call, reports, posts } = await harness(t, { publishFails: true });
   await call('PUT', reportPath, { as: 'president', body: { ...submission, feed } });
-  assert.equal((await approveAll(call, reports)).status, 503);
+  assert.equal((await approve(call, reports)).status, 503);
   assert.equal(posts.length, 0); assert.equal(reports[0].status, 'pending_dean');
 });

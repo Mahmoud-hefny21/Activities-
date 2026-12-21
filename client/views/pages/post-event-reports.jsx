@@ -41,16 +41,16 @@ export function Body() {
 }
 
 // React logic: renders into <main data-react-root>. Presidents report on finished events;
-// Faculty Advisor, PR, English and Dean review them in order. ?club=&event= opens one report.
+// the Dean reviews them; Faculty Advisor, PR and English can read them. ?club=&event= opens one report.
 export const panel = 'mountPostEventReports';
 const MAX_PHOTOS = 12;
 const MAX_FEED_MEDIA = 10;
 const isVideo = url => /\/video\/upload\//.test(url || '');
 const STATUS_CLASS = {
   missing: 'is-required', draft: 'is-draft', changes_requested: 'is-changes', approved: 'is-approved',
-  pending_supervisor: 'is-pending', pending_pr: 'is-pending', pending_english: 'is-pending', pending_dean: 'is-pending'
+  pending_dean: 'is-pending'
 };
-const CHIPS = [['missing', 'Missing'], ['draft', 'Drafts'], ['pending_supervisor', 'Pending Faculty Advisor'], ['pending_pr', 'Pending PR'], ['pending_english', 'Pending English'], ['pending_dean', 'Pending Dean'], ['changes_requested', 'Changes Requested'], ['approved', 'Fully Approved']];
+const CHIPS = [['missing', 'Missing'], ['draft', 'Drafts'], ['pending_dean', 'Pending Dean'], ['changes_requested', 'Changes Requested'], ['approved', 'Fully Approved']];
 const HISTORY_LABELS = { draft_saved: 'Draft saved', submitted: 'Submitted', resubmitted: 'Resubmitted', approved: 'Approved', changes_requested: 'Changes requested' };
 const HISTORY_ROLES = { president: 'Club President', vice_president: 'Club Vice President', head: 'Head of Media', supervisor: 'Faculty Advisor', pr: 'PR', english: 'English', dean: 'Dean' };
 const LOADING_REPORTS = 'Loading reports…';
@@ -232,7 +232,7 @@ function Overview({ overview, onOpen }) {
       <div className="per-stats">
         {chips.map(([status, label]) => <div key={status} className="per-stat"><strong>{String(overview.counts[status] || 0)}</strong><span>{label}</span></div>)}
       </div>
-      {!admin && <>
+      {overview.role === 'dean' && <>
         <h2 className="per-section-title">{`Awaiting your decision (${awaiting.length})`}</h2>
         {awaiting.length ? <ul className="per-list">{awaiting.map(card)}</ul> : <p className="per-empty">Nothing is waiting for you right now.</p>}
       </>}
@@ -392,7 +392,7 @@ function EditForm({ data, onOpenPhoto, onSaved }) {
       externalBeneficiaries: external === '' ? null : Number(external), photos,
       feed: feed.choice === 'post' ? { choice: 'post', title: feed.title, text: feed.text, media } : { choice: feed.choice } }) });
     if (!Number.isSafeInteger(result?.report?.revision) || result.report.revision !== (report?.revision || 0) + 1
-      || result.report.status !== (submit ? 'pending_supervisor' : 'draft')) {
+      || result.report.status !== (submit ? 'pending_dean' : 'draft')) {
       throw new Error('Could not confirm the report was saved. Check its current status before retrying.');
     }
     await onSaved(result.message);
@@ -436,7 +436,7 @@ function DecisionForm({ data, onSaved }) {
         body: JSON.stringify({ action, comment, revision: data.event.report.revision }) });
       const report = result?.report;
       const expectedStatus = action === 'request_changes' ? report?.status === 'changes_requested'
-        : report?.status === 'approved' || /^pending_/.test(report?.status || '');
+        : report?.status === 'approved';
       if (!expectedStatus || report.revision !== data.event.report.revision + 1) {
         throw new Error('Could not confirm the report decision. Check its current status before retrying.');
       }
@@ -570,7 +570,7 @@ export function App({ standalone = true } = {}) {
 
   const overview = overviewRef.current;
   const title = view?.kind === 'detail' ? view.data.event.title
-    : view?.kind === 'overview' ? (view.data.role === 'president' ? `${view.data.club.name} — post-event reports` : view.data.role === 'admin' ? 'Post-event reports — oversight' : 'Post-event reports to review')
+    : view?.kind === 'overview' ? (view.data.role === 'president' ? `${view.data.club.name} — post-event reports` : view.data.role === 'admin' ? 'Post-event reports — oversight' : view.data.role === 'dean' ? 'Post-event reports to review' : 'Post-event reports')
       : 'Post-event reports';
 
   return (

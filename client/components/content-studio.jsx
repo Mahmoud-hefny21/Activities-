@@ -133,7 +133,7 @@ function ContentCard({ item, role, heads, hidden, actions }) {
         <div><span className={`status-badge status-${item.status}`} title="Request status">{waitsForReport(item) ? 'Approved · waiting for your event report' : item.status === 'scheduled' ? 'Approved & Scheduled' : needsNewTime(item) ? 'Approved · needs a new time' : plainWords(item.status)}</span></div>
         <CollaboratorStatuses collaborators={item.collaborators} />
         {needsNewTime(item) && <RescheduleForm item={item} actions={actions} />}
-        {waitsForReport(item) && <p className="meta content-report-wait">It goes live on its own once the report of your previous event is approved. <a href="/pages/post-event-reports.html">Open reports</a></p>}
+        {waitsForReport(item) && <p className="meta content-report-wait">It goes live on its own once the Dean approves the report of your previous event. <a href="/pages/post-event-reports.html">Open reports</a></p>}
         {item.publishAt && !waitsForReport(item) && !['published', 'approved', 'deleted'].includes(item.status) && <p className="meta content-publish-time">{`${item.status === 'scheduled' ? 'Goes live' : 'Requested publication'}: ${publishTime(item.publishAt)}`}</p>}
         {item.clubNotice && <details className="content-review-update"><summary title="Open the full review update">Review update</summary><p>{window.MiuUI.facultyAdvisorText(item.clubNotice)}</p></details>}
         {comment && <section className="review-comments u-gap-above"><strong>Active comment</strong><p className="meta"><strong>{`${REVIEWERS[comment.role]}:`}</strong>{` ${comment.text}`}</p></section>}

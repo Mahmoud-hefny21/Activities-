@@ -432,7 +432,7 @@ document.addEventListener('click', event => {
       const report = result?.report;
       if (!Number.isSafeInteger(body?.revision) || report?.revision !== body.revision + 1) return null;
       if (verb === 'PUT') {
-        if (body.submit === true) return report.status === 'pending_supervisor' ? 'Report submitted for review' : null;
+        if (body.submit === true) return report.status === 'pending_dean' ? 'Report submitted for review' : null;
         return report.status === 'draft' ? 'Report saved as draft' : null;
       }
       if (body.action === 'request_changes') return report.status === 'changes_requested' ? 'Changes requested' : null;

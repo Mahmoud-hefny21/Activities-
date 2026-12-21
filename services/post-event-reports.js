@@ -3,13 +3,13 @@ const documents = require('../database/document');
 const { EventReport, eventsFor, date } = require('./event-reports');
 const { assignedIds } = require('./supervisor-dashboard');
 
-// Post-event reports: after an approved event ends, the president reports on it, the report passes
-// Supervisor -> PR -> English -> Dean, and students evaluate the event.
-const STAGES = ['supervisor', 'pr', 'english', 'dean'];
-const STAGE_LABELS = { supervisor: 'Faculty Advisor', pr: 'PR', english: 'English', dean: 'Dean' };
+// Post-event reports: after an approved event ends, the president reports on it, the report goes
+// straight to the Dean, whose approval completes it, and students evaluate the event.
+const STAGES = [{ stage: 'dean', label: 'Dean' }];
+// Reports sent when Faculty Advisor, PR and English also reviewed them; they now wait for the Dean like any other.
+const PENDING = ['pending_dean', 'pending_supervisor', 'pending_pr', 'pending_english'];
 const STATUS_LABELS = {
-  missing: 'Report Required', draft: 'Draft', pending_supervisor: 'Pending Faculty Advisor', pending_pr: 'Pending PR',
-  pending_english: 'Pending English', pending_dean: 'Pending Dean', changes_requested: 'Changes Requested',
+  missing: 'Report Required', draft: 'Draft', pending_dean: 'Pending Dean', changes_requested: 'Changes Requested',
   approved: 'Fully Approved', submitted: 'Earlier report', reviewed: 'Earlier report'
 };
 const EDITABLE = ['missing', 'draft', 'changes_requested', 'submitted', 'reviewed'];
@@ -20,7 +20,7 @@ const EVALUATION_WINDOW_DAYS = 30;
 const MAX_PHOTOS = 12;
 const MAX_FEED_MEDIA = 10; // the same limit as any feed post
 const MAX_COUNT = 1000000;
-const BLOCKED_MESSAGE = 'You can still request new events and get them approved. They go live on the website after the reports of your completed events are fully approved.';
+const BLOCKED_MESSAGE = 'You can still request new events and get them approved. They go live on the website after the reports of your completed events are approved by the Dean.';
 const SURVEY = [
   { id: 'satisfaction', text: 'How satisfied were you with the event?', kind: 'scale' },
   { id: 'organization', text: 'How well was the event organized?', kind: 'scale' },
@@ -131,27 +131,12 @@ function canViewReport(account, clubId, report) {
   if (account.role === 'admin' || account.role === 'pr' || account.role === 'dean') return true;
   if (account.role === 'president') return Number(account.clubId) === clubId;
   if (account.role === 'supervisor') return assignedIds(account).includes(clubId);
-  // English sees reports that reached its stage.
-  if (account.role === 'english') return Boolean(report) && (['pending_english', 'pending_dean', 'approved'].includes(report.status)
-    || (report.approvals || []).some((approval) => approval.role === 'english'));
+  // English sees reports once they are sent.
+  if (account.role === 'english') return ['pending_dean', 'approved'].includes(report?.status);
   return false;
 }
 
-function currentStage(report) {
-  const stage = String(report?.status || '').replace(/^pending_/, '');
-  return STAGES.includes(stage) && report.status.startsWith('pending_') ? stage : null;
-}
-
-function canDecide(account, report) {
-  const stage = currentStage(report);
-  if (!stage || account?.role !== stage) return false;
-  return stage !== 'supervisor' || assignedIds(account).includes(report.clubId);
-}
-
-function nextStatusAfterApproval(report) {
-  const index = STAGES.indexOf(currentStage(report));
-  return index >= 0 && index < STAGES.length - 1 ? `pending_${STAGES[index + 1]}` : 'approved';
-}
+const canDecide = (account, report) => account?.role === 'dean' && report?.status === 'pending_dean';
 
 function shapeReport(report) {
   if (!report) return null;
@@ -222,7 +207,7 @@ function createPostEventReports(deps) {
     const events = eventsFor(club);
     const requestIds = events.filter((event) => event.attendanceId > 0).map((event) => event.attendanceId);
     // One after the other: approvals run this inside a transaction, whose connection takes one query at a time.
-    const reports = await Report.find({ clubId: club.id }).lean();
+    const reports = (await Report.find({ clubId: club.id }).lean()).map((report) => (PENDING.includes(report.status) ? { ...report, status: 'pending_dean' } : report));
     const closures = requestIds.length && AttendanceActivityClosure
       ? await AttendanceActivityClosure.find({ clubId: club.id, itemType: 'event', eventRequestId: { $in: requestIds } }).select('eventRequestId').lean()
       : [];
@@ -351,7 +336,7 @@ function createPostEventReports(deps) {
         evaluation: await evaluationSummary(clubId, event.key),
         canEdit: req.reportAccount.role === 'president' && event.completed && EDITABLE.includes(reportStatus(event.report)),
         canDecide: Boolean(event.report && canDecide(req.reportAccount, event.report)),
-        stages: STAGES.map((stage) => ({ stage, label: STAGE_LABELS[stage] }))
+        stages: STAGES
       });
     } catch (error) {
       console.error('Post-event report lookup failed:', error.name);
@@ -389,12 +374,12 @@ function createPostEventReports(deps) {
       }
       const feedPost = await readFeedPost(body.feed, photos, current, submit);
       const at = now();
-      const status = submit ? 'pending_supervisor' : 'draft';
+      const status = submit ? 'pending_dean' : 'draft';
       const values = {
         eventRequestId: event.attendanceId > 0 ? event.attendanceId : null,
         eventTitle: event.title, eventDate: event.date, eventLocation: event.location,
         totalParticipants, externalBeneficiaries, photos, feedPost, status, updatedBy: account.email,
-        // A new submission is reviewed again from the first stage.
+        // A new submission is reviewed again.
         ...(submit ? { submittedAt: at, approvals: [] } : {})
       };
       const history = { action: submit ? (current?.status === 'changes_requested' ? 'resubmitted' : 'submitted') : 'draft_saved', actor: account.email, role: account.reportRole || 'president', at, note: '' };
@@ -408,7 +393,7 @@ function createPostEventReports(deps) {
         if (!saved) return res.status(409).json({ message: 'This report changed or is under review. Reload before saving.' });
       }
       const report = typeof saved.toObject === 'function' ? saved.toObject() : saved;
-      res.json({ report: shapeReport(report), message: submit ? 'Report submitted to the Faculty Advisor.' : 'Draft saved.' });
+      res.json({ report: shapeReport(report), message: submit ? 'Report submitted to the Dean.' : 'Draft saved.' });
     } catch (error) {
       if (error.status === 400) return res.status(400).json({ message: error.message });
       if (error.code === 11000) return res.status(409).json({ message: 'A report for this event already exists. Reload before saving.' });
@@ -429,17 +414,14 @@ function createPostEventReports(deps) {
       if (!found) return;
       const { clubId, club, event } = found;
       const report = event.report;
-      if (!report || !currentStage(report)) return res.status(409).json({ message: 'This report is not waiting for a review decision.' });
-      if (!canDecide(account, report)) {
-        return res.status(STAGES.includes(account.role) ? 409 : 403).json({ message: `This report is waiting for ${STAGE_LABELS[currentStage(report)]}. Reviews happen in order: Faculty Advisor, PR, English, then Dean.` });
-      }
+      if (account.role !== 'dean') return res.status(403).json({ message: 'Only the Dean decides on post-event reports.' });
+      if (!canDecide(account, report)) return res.status(409).json({ message: 'This report is not waiting for a review decision.' });
       const at = now();
-      const stage = currentStage(report);
-      const status = body.action === 'approve' ? nextStatusAfterApproval(report) : 'changes_requested';
+      const status = body.action === 'approve' ? 'approved' : 'changes_requested';
       const update = { $set: { status, ...(status === 'approved' ? { fullyApprovedAt: at } : {}) }, $inc: { revision: 1 },
-        $push: { history: { action: body.action === 'approve' ? 'approved' : 'changes_requested', actor: account.email, role: stage, at, note: comment } } };
-      if (body.action === 'approve') update.$push.approvals = { role: stage, email: account.email, at, comment };
-      const filter = { clubId, eventKey: event.key, revision: body.revision, status: report.status };
+        $push: { history: { action: body.action === 'approve' ? 'approved' : 'changes_requested', actor: account.email, role: 'dean', at, note: comment } } };
+      if (body.action === 'approve') update.$push.approvals = { role: 'dean', email: account.email, at, comment };
+      const filter = { clubId, eventKey: event.key, revision: body.revision, status: { $in: PENDING } };
       const posts = status === 'approved' && report.feedPost?.choice === 'post' && publishPost;
       let post = null;
       // The approval and its Feed post are saved together or not at all.
@@ -454,8 +436,7 @@ function createPostEventReports(deps) {
       if (status === 'approved') await afterFinalApproval(post).catch(error => console.error('Publishing after the report approval failed; it is retried:', error.name));
       const result = typeof saved.toObject === 'function' ? saved.toObject() : saved;
       res.json({ report: shapeReport(result), message: status === 'approved' ? post ? 'Report fully approved. Its post is on the Feed.' : 'Report fully approved.'
-        : status === 'changes_requested' ? 'Changes requested. The report was returned to the club president.'
-          : `Approved and sent to ${STAGE_LABELS[currentStage(result)]}.` });
+        : 'Changes requested. The report was returned to the club president.' });
     } catch (error) {
       if (error.status === 409) return res.status(409).json({ message: 'This report changed. Reload before deciding.' });
       console.error('Post-event report decision failed:', error.name);
@@ -561,5 +542,5 @@ function registerPostEventReports(app, deps) {
 module.exports = {
   registerPostEventReports, createPostEventReports, EventEvaluation, SURVEY, STAGES, STATUS_LABELS, BLOCKED_MESSAGE,
   REPORTS_REQUIRED_FROM, eventEndKey, isEventCompleted, blockingEvents, summarizeEvaluations, validateEvaluation,
-  canViewReport, canDecide, nextStatusAfterApproval, cairoMinuteKey
+  canViewReport, canDecide, cairoMinuteKey
 };

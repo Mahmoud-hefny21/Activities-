@@ -16,7 +16,7 @@ beforeEach(() => {
   window.scrollTo = () => {};
   window.uploadFeedVideo = vi.fn(async () => video);
   vi.stubGlobal('fetch', vi.fn(async (url, options = {}) => {
-    if (options.method === 'PUT') { const body = JSON.parse(options.body); sent.push(body); return answer({ message: 'Sent.', report: { revision: 2, status: body.submit ? 'pending_supervisor' : 'draft' } }); }
+    if (options.method === 'PUT') { const body = JSON.parse(options.body); sent.push(body); return answer({ message: 'Sent.', report: { revision: 2, status: body.submit ? 'pending_dean' : 'draft' } }); }
     return answer(url.endsWith('/overview') ? { role: 'president', club: detail.club, events: [], block: { blocked: true, message: 'They go live later.' }, requiredFrom: '2026-11-19' } : detail);
   }));
 });
