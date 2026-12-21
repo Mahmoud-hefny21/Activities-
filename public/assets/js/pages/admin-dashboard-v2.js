@@ -393,13 +393,47 @@
   const record = (title, detail, actions = '') => `<article class="v2-record"><div><strong>${escape(title)}</strong><p>${escape(detail)}</p></div>${actions ? `<div class="v2-record-actions">${actions}</div>` : ''}</article>`;
   const list = items => `<div class="v2-record-list">${items.length ? items.join('') : '<p class="v2-panel-note">No records to display.</p>'}</div>`;
   let panelVersion = 0;
+  let activeConfirmClose = null;
   window.miuConfirmAction = message => new Promise(resolve => {
-    const host = $('inlineConfirmation');
-    host.hidden = false;
-    host.innerHTML = `<p>${escape(message)}</p><div><button class="v2-action" type="button" data-decision="yes">Confirm</button><button class="v2-action secondary" type="button" data-decision="no">Cancel</button></div>`;
-    host.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-    host.querySelector('[data-decision=no]').focus();
-    host.onclick = event => { const button = event.target.closest('[data-decision]'); if (!button) return; host.hidden = true; host.onclick = null; resolve(button.dataset.decision === 'yes'); };
+    if (activeConfirmClose) { const prev = activeConfirmClose; activeConfirmClose = null; prev(false); }
+    let dialog = document.getElementById('adminConfirmDialog');
+    if (!dialog) {
+      dialog = document.createElement('dialog');
+      dialog.id = 'adminConfirmDialog';
+      dialog.className = 'v2-confirm-dialog';
+      document.body.appendChild(dialog);
+    }
+    const isDelete = /delete|remove|archive/i.test(String(message || ''));
+    dialog.innerHTML = `<div class="v2-confirm-head"><h2>${isDelete ? 'Confirm removal' : 'Confirm action'}</h2><button type="button" class="v2-confirm-close" data-decision="no" aria-label="Close">×</button></div>`
+      + `<div class="v2-confirm-body"><p>${escape(message)}</p></div>`
+      + `<div class="v2-confirm-actions"><button class="v2-action secondary" type="button" data-decision="no">Cancel</button><button class="v2-action${isDelete ? ' v2-danger' : ''}" type="button" data-decision="yes">${isDelete ? 'Delete' : 'Confirm'}</button></div>`;
+    let settled = false;
+    const finish = result => {
+      if (settled) return;
+      settled = true;
+      if (activeConfirmClose === finish) activeConfirmClose = null;
+      dialog.onclick = null;
+      dialog.oncancel = null;
+      if (dialog.open) dialog.close();
+      resolve(Boolean(result));
+    };
+    activeConfirmClose = finish;
+    dialog.onclick = event => {
+      if (event.target === dialog) { finish(false); return; }
+      const button = event.target.closest('[data-decision]');
+      if (button) finish(button.dataset.decision === 'yes');
+    };
+    dialog.oncancel = event => { event.preventDefault(); finish(false); };
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+      dialog.querySelector('[data-decision="yes"]')?.focus();
+    } else {
+      const host = $('inlineConfirmation');
+      host.hidden = false;
+      host.innerHTML = `<p>${escape(message)}</p><div><button class="v2-action" type="button" data-decision="yes">Confirm</button><button class="v2-action secondary" type="button" data-decision="no">Cancel</button></div>`;
+      host.scrollIntoView({ block: 'center', behavior: 'instant' });
+      host.onclick = event => { const button = event.target.closest('[data-decision]'); if (!button) return; host.hidden = true; host.onclick = null; finish(button.dataset.decision === 'yes'); };
+    }
   });
   async function showTool(id) {
     const tool = tools.find(item => item.id === id);

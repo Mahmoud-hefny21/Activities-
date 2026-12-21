@@ -16,9 +16,9 @@ function setup({ events, record = null, origin = true }) {
     appendWorkflowEvent: (rec, role, action) => history.push([role, action]),
     contentNotice: (who, action) => `${who} ${action}`
   });
-  const call = async (method, index, body) => {
+  const call = async (method, index, body, query = {}) => {
     const res = { statusCode: 200, headers: {}, setHeader() {}, status(code) { this.statusCode = code; return this; }, json(value) { this.body = value; return this; }, end() { return this; } };
-    await routes[method]({ params: { clubId: '7', kind: 'events', index: String(index) }, body }, res);
+    await routes[method]({ params: { clubId: '7', kind: 'events', index: String(index) }, body, query }, res);
     return res;
   };
   return { club, history, call };
@@ -57,4 +57,12 @@ test('cross-origin writes are refused', async () => {
   const { club, call } = Object.assign(setup({ events: [{ title: 'A' }], origin: false }));
   assert.equal((await call('delete', 0, { expectedTitle: 'A' })).statusCode, 403);
   assert.equal(club.events.length, 1);
+});
+
+test('delete also accepts expectedTitle in the query string when DELETE body is empty', async () => {
+  const { club, call } = setup({ events: [{ title: 'AI & Cloud Hackathon 2026' }] });
+  const res = await call('delete', 0, undefined, { expectedTitle: 'AI & Cloud Hackathon 2026' });
+  assert.equal(res.statusCode, 204);
+  assert.equal(club.events.length, 0);
+  assert.equal(club.saved, 1);
 });

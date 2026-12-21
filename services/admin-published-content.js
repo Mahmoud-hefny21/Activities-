@@ -31,7 +31,8 @@ function registerAdminPublishedContent(app, { Club, ContentRequest, sameOrigin, 
     if (!Number.isSafeInteger(clubId) || clubId < 1 || !KINDS[kind] || !Number.isSafeInteger(index) || index < 0) throw Object.assign(new Error('Item not found.'), { status: 404 });
     const club = await Club.findOne({ id: clubId });
     const item = club && (club[kind] || [])[index];
-    if (!item || shownTitle(item) !== String(req.body?.expectedTitle ?? '')) throw Object.assign(new Error('This item changed or was removed. Reload the list and try again.'), { status: 409 });
+    const expected = req.body?.expectedTitle ?? req.query?.expectedTitle ?? '';
+    if (!item || shownTitle(item) !== String(expected)) throw Object.assign(new Error('This item changed or was removed. Reload the list and try again.'), { status: 409 });
     const record = item.requestId ? await ContentRequest.findOne({ id: Number(item.requestId) }) : null;
     return { club, kind, index, item: plain(item), record: record?.status === 'deleted' ? null : record };
   }
