@@ -8268,6 +8268,13 @@ html body #clubDetail .detail-logo-frame .detail-logo, html body #clubGrid .club
   transform: none
 }
 
+/* Keep the fitted club logo inside its square frame: a tall trimmed copy must not grow past it. */
+html body #clubDetail .detail-logo-frame .detail-logo {
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100%
+}
+
 html body #myFormsView .my-form-logo {
   padding: 1px !important
 }
