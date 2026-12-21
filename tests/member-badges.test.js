@@ -1,0 +1,90 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const badgesService = require('../services/member-badges');
+
+const member = (id, position, committee) => ({ id, name: id, email: id + '@miuegypt.edu.eg', position, committee, memberType: 'new' });
+function world(roster, accepted = []) {
+  const db = { roster: structuredClone(roster), accepted: structuredClone(accepted), saves: 0 };
+  const query = value => ({ select() { return this; }, session() { return this; }, lean: async () => JSON.parse(JSON.stringify(value)), then: (ok, no) => Promise.resolve(value).then(ok, no) });
+  const update = (filter, change) => { const item = db.accepted.find(app => app.id === filter.id); if (item) Object.assign(item, change.$set); return item || null; };
+  return { db,
+    Club: { findOne: () => query({ id: 1, memberRoster: db.roster, async save() { db.saves += 1; } }) },
+    Application: { find: () => query(db.accepted), updateOne: async (filter, change) => update(filter, change), findOneAndUpdate: async (filter, change) => update(filter, change) } };
+}
+
+test('Board badges are the president, vice, co-vice and officers; heads belong to a committee', () => {
+  for (const name of ['President', 'Vice President', 'Vice-President', 'Co-Vice President', 'Co-Vice', 'vice', 'Treasurer', 'Secretary']) assert.equal(badgesService.isBoardBadge(name), true, name);
+  for (const name of ['Head of IT', 'Co-Head of PR', 'Member', 'Writer', '']) assert.equal(badgesService.isBoardBadge(name), false, name);
+});
+
+test('a committee has one Head and shares its dashboard with co-heads', async () => {
+  const w = world([member('a', 'Head of IT', 'IT'), member('b', 'Member', 'PR')], [{ id: 5, email: 'b@miuegypt.edu.eg', committee: 'PR', memberPosition: 'Member' }]);
+  const badges = await badgesService.openBadges({ ...w, clubId: 1, session: null });
+  const heads = [{ email: 'a@miuegypt.edu.eg', committee: 'IT' }];
+  assert.throws(() => badgesService.requireFreeHead(heads, badges, 'it', []), { status: 409 });
+  badgesService.requireFreeHead(heads, badges, 'it', ['a@miuegypt.edu.eg']);
+  badgesService.requireFreeHead(heads, badges, 'PR', []);
+  await badgesService.giveHeadBadge(badges, 'b@miuegypt.edu.eg', 'Co-Head', 'IT');
+  assert.deepEqual([w.db.roster[1].position, w.db.roster[1].committee, w.db.roster[1].memberType], ['Co-Head of IT', 'IT', 'senior']);
+  assert.deepEqual([w.db.accepted[0].memberPosition, w.db.accepted[0].committee], ['Co-Head of IT', 'IT']);
+  assert.equal(badgesService.headTitle(badges.get('b@miuegypt.edu.eg')), 'Co-Head');
+  // An existing matching badge keeps its wording.
+  const saves = w.db.saves;
+  await badgesService.giveHeadBadge(badges, 'a@miuegypt.edu.eg', 'Head', 'IT');
+  assert.equal(w.db.saves, saves);
+  await assert.rejects(badgesService.giveHeadBadge(badges, 'stranger@miuegypt.edu.eg', 'Co-Head', 'IT'), { status: 400 });
+});
+
+test('editing a badge: officers move to the Board, and a head cannot give Board badges', async () => {
+  const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+  const start = server.indexOf("app.patch('/api/club/members/:memberId'"), source = server.slice(start, server.indexOf("require('./services/club-member-removal')", start));
+  const w = world([member('a', 'Member', 'IT')]);
+  let handler;
+  vm.runInNewContext(source, { console, Number, app: { patch: (_path, _auth, run) => { handler = run; } }, requireClubAuth: null, requireLiveDatabase: () => true,
+    require: name => require(name.replace('./', '../')), cleanText: (value, max) => String(value ?? '').trim().slice(0, max), clubs: [], applications: [],
+    isClubOwner: account => account.role !== 'head', applyBadgeAccess: async () => {}, sameCommittee: (a, b) => a === b, clubCommitteeNames: () => ['General', 'IT', 'PR'], Club: w.Club, Application: w.Application });
+  const edit = async (role, body) => { const res = { code: 200, status(code) { this.code = code; return this; }, json(value) { this.body = value; return this; } };
+    await handler({ params: { memberId: 'a' }, body, clubAccount: { role, clubId: 1, committee: 'IT' } }, res); return res; };
+  assert.equal((await edit('head', { position: 'Vice President' })).code, 403);
+  assert.equal((await edit('head', { position: 'Writer' })).body.member.position, 'Writer');
+  const vice = await edit('president', { position: 'Vice President', committee: 'IT' });
+  assert.deepEqual([vice.body.member.committee, vice.body.member.position], ['Board', 'Vice President']);
+  assert.equal((await edit('vice_president', { position: 'Member', committee: 'PR' })).body.member.committee, 'PR');
+});
+
+test('Vice President and Head badges give and take their dashboard, only from those allowed to', async () => {
+  for (const name of ['Vice President', 'Vice president', 'vice-president', 'Co-Vice President', 'Second Vice President', 'VP', 'vice']) assert.equal(badgesService.isViceBadge(name), true, name);
+  for (const name of ['President', 'Assistant to the VP', 'Vice Head of IT', 'Vice President Assistant', 'Member', '']) assert.equal(badgesService.isViceBadge(name), false, name);
+  for (const name of ['Head of IT', 'Co-Head of PR', 'Human Resource Head', 'Head']) assert.equal(badgesService.isHeadTitle(name), true, name);
+  for (const name of ['Vice Head of IT', 'Assistant Head', 'Head to be', 'Member', '']) assert.equal(badgesService.isHeadTitle(name), false, name);
+  const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+  const source = server.slice(server.indexOf('const vicePresidentOnlyByPresident'), server.indexOf('// The Committee Heads change, called for a badge'));
+  const roles = { v: ['vice_president', ''], h: ['head', 'IT'], odd: ['vice_president', ''], p: ['president', ''] };
+  const w = world([member('a', 'Member', 'IT'), member('g', 'Member', 'General'), member('v', 'Vice President', 'Board'), member('h', 'Head of IT', 'IT'), member('odd', 'Human Resource Head', 'HR'), member('p', 'Head of IT', 'IT')]);
+  const run = async (role, id, position, committee = '') => {
+    const calls = [];
+    const apply = vm.runInNewContext(source + '; applyBadgeAccess', { memberBadges: badgesService, Club: w.Club, Application: w.Application, isClubOwner: account => account.role !== 'head',
+      sameCommittee: (a, b) => a === b, require: () => ({ staffRoleAssignments: account => account ? [{ role: account.role[0], clubId: 1, committee: account.role[1] }] : [] }),
+      ClubAccount: { findOne: ({ email }) => ({ lean: async () => { const held = roles[email.split('@')[0]]; return held ? { role: held } : null; } }) },
+      saveVicePresident: async change => { calls.push(change.add ? 'vice+' : 'vice-'); }, saveHeadBadge: async change => { calls.push(`${change.mode}:${change.committee}`); } });
+    await apply({ role, clubId: 1 }, id, position, committee);
+    return calls;
+  };
+  assert.deepEqual(await run('president', 'a', 'Vice President'), ['vice+']);
+  assert.deepEqual(await run('president', 'v', 'Member'), ['vice-']);
+  assert.deepEqual(await run('president', 'v', 'Head of PR', 'PR'), ['vice-', 'add:PR']);
+  assert.deepEqual(await run('president', 'v', 'Co-Vice President'), []);
+  assert.deepEqual(await run('vice_president', 'a', 'Head of IT'), ['add:IT']);
+  assert.deepEqual(await run('president', 'h', 'Head of IT'), []);
+  assert.deepEqual(await run('president', 'h', 'Head of PR', 'PR'), ['update:PR']);
+  assert.deepEqual(await run('president', 'h', 'Writer'), ['remove:']);
+  assert.deepEqual(await run('vice_president', 'a', 'Writer'), []);
+  // A role whose badge never matched it is left alone.
+  assert.deepEqual(await run('president', 'odd', 'Writer'), []);
+  assert.deepEqual(await run('president', 'p', 'Writer'), []);
+  await assert.rejects(run('president', 'g', 'Head of PR'), { status: 400 });
+  for (const role of ['vice_president', 'head']) for (const [id, position] of [['a', 'Vice President'], ['v', 'Member']]) await assert.rejects(run(role, id, position), { status: 403 });
+  for (const [id, position] of [['a', 'Head of IT'], ['h', 'Writer']]) await assert.rejects(run('head', id, position), { status: 403 });
+});

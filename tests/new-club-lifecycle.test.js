@@ -216,7 +216,7 @@ test('existing supervisor retains Google identity, other roles and clubs; existi
   const state=fixture();const existing=new ClubAccount({email:'supervisor@miuegypt.edu.eg',role:'dean',clubId:0,salt:'kept',passwordHash:'kept',googleSub:'kept-sub',sessionVersion:3,
     roleAssignments:[{role:'dean',clubId:0},{role:'supervisor',clubId:50,assignedClubIds:[50]}]}).toObject();state.dbAccounts.push(existing);
   assert.equal((await state.call('POST','/api/admin/clubs',{body:{...state.payload,supervisorEmail:existing.email}})).code,201);
-  assert.equal(existing.role,'dean');assert.equal(existing.googleSub,'kept-sub');assert.equal(existing.passwordHash,'kept');assert.equal(existing.sessionVersion,4);
+  assert.equal(existing.role,'dean');assert.equal(existing.googleSub,'kept-sub');assert.equal(existing.passwordHash,'kept');assert.equal(existing.sessionVersion,3);
   assert.deepEqual(existing.roleAssignments.find(item=>item.role==='supervisor').assignedClubIds,[50,51]);
   const conflict=fixture();conflict.dbAccounts.push(new ClubAccount({email:conflict.payload.clubLoginEmail,role:'president',clubId:50,salt:'kept',passwordHash:'kept'}).toObject());
   assert.equal((await conflict.call('POST','/api/admin/clubs')).code,409);assert.equal(conflict.dbClubs.length,1);assert.equal(conflict.aborted(),1);

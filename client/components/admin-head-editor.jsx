@@ -63,6 +63,7 @@ export function AdminHeadEditor({ head, clubs, request, saveForm }) {
     <label>Head MIU Google email<input name="email" type="email" defaultValue={head?.email || ''} required maxLength={254}
       pattern="[a-zA-Z0-9._%+-]+@miuegypt[.]edu[.]eg" autoCapitalize="none" spellCheck={false} /></label>
     <label>Committee<input name="committee" type="text" defaultValue={head?.committee || ''} required maxLength={100} /></label>
+    {current ? null : <label>Role<select name="title"><option value="head">Head</option><option value="co_head">Co-Head</option></select></label>}
     <p className="v2-panel-note">The head signs in with this MIU Google account. No password is needed.</p>
     <button className="v2-action" type="submit">Save head</button>
   </form>;

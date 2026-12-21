@@ -23,6 +23,8 @@
       promptKeys.delete(next.key);
       schedulePrompt();
     }, { once: true });
+    // A prompt that opened by itself is not work in progress: it must not hold back a role change.
+    if (!next.requested) next.dialog.dataset.startupPrompt = '';
     next.dialog.showModal();
     window.dispatchEvent(new CustomEvent('miu:startup-prompt-open', { detail: { key: next.key, dialog: next.dialog } }));
     startupPromptShown = true;

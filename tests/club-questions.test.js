@@ -74,7 +74,7 @@ test('a head of committees in several clubs manages the committee of the dashboa
   // (services/committee-heads.js refuses a second one), and a role assignment is per club.
   const stored = { _id: 'multi-head', email: 'multi.head@example.test', role: 'head', clubId: 1, committee: 'IT', sessionVersion: 0, roleAssignments: [
     { role: 'head', clubId: 1, committee: 'IT', assignedClubIds: [] }, { role: 'head', clubId: 2, committee: 'Media', assignedClubIds: [] }] };
-  const context = { crypto, Buffer, Date, console, sessionSecret: 'head-scope-secret', dbReady: true, clubAccounts: [], ensureReady: async () => {}, secureCookieSuffix: () => '',
+  const context = { crypto, Buffer, Date, console, sessionSecret: 'head-scope-secret', dbReady: true, clubAccounts: [], clubs: { some: () => true }, ensureReady: async () => {}, secureCookieSuffix: () => '',
     ClubAccount: { findOne: filter => ({ lean: async () => (filter.email === stored.email && (filter.clubId === undefined || filter.clubId === stored.clubId) ? structuredClone(stored) : null) }) },
     require: name => require(name.startsWith('./') ? '.' + name : name) };
   vm.createContext(context);
@@ -198,7 +198,7 @@ test('interview save rejects invalid choices and preserves removed questions and
   let handler;
   vm.runInNewContext(source.slice(begin, end), {
     require: () => require('../services/club-questions'), app: { patch(_path, _guard, callback) { handler = callback; } }, requireClubAuth() {},
-    applications: [record], accountCanReviewApplication: () => true, dbReady: true,
+    findReviewedApplication: async () => record, accountCanReviewApplication: () => true, dbReady: true,
     reviewableApplicationFilter: (account, id) => ({ id }),
     Club: { findOne: () => query({ interviewForms: [] }) }, getInterviewFormScope: () => 'IT', getInterviewFormSections: () => [{ questions: [question] }],
     requireLiveDatabase: () => true, Application: { findOne: () => query({ status: 'pending' }), findOneAndUpdate(_filter, { $set }) { Object.assign(record, $set); return query(record); } },

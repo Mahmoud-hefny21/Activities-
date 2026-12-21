@@ -116,8 +116,10 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, same
         if (existing.sessionVersion == null) versionMatch.push({ sessionVersion: { $exists: false } }, { sessionVersion: null });
         const accountVersionFilter = { _id: existing._id, email: value.email, $or: versionMatch };
         if (existing.sessionVersion != null) accountVersionFilter.sessionVersion = currentSessionVersion;
+        if (existing.updatedAt) accountVersionFilter.updatedAt = existing.updatedAt;
+        // Only a new password signs the person out: every request reads the roles again, so a role change needs no new sign-in.
         saved = await ClubAccount.findOneAndUpdate(accountVersionFilter,
-          { $set: { ...value, ...passwordFields }, $inc: { sessionVersion: 1 } }, { new: true, runValidators: true }).lean();
+          { $set: { ...value, ...passwordFields }, ...(req.body.password ? { $inc: { sessionVersion: 1 } } : {}) }, { new: true, runValidators: true }).lean();
         if (!saved) return res.status(409).json({ message: 'This account changed while saving. Reload its current roles and try again.' });
         writeAcknowledged = true;
       } else {

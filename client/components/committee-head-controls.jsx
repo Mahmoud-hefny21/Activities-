@@ -1,7 +1,7 @@
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { mountInHost } from '../mount.jsx';
-import { CommitteeAvailability, CommitteeHeads } from './committee-heads.jsx';
+import { CommitteeAvailability, CommitteeHeads, VicePresidents } from './committee-heads.jsx';
 
 const headRoots = new WeakMap();
 let revision = 0;
@@ -23,6 +23,35 @@ export async function loadCommitteeHeads() {
   }
   flushSync(() => root.render(<CommitteeHeads key={++revision} heads={heads}
     onSave={saveCommitteeHead} onDelete={deleteCommitteeHead} onCancel={() => loadCommitteeHeads()} />));
+}
+
+function vicePresidentFeedback(message, isError = false) {
+  const feedback = document.getElementById('vicePresidentFeedback');
+  feedback.textContent = message;
+  feedback.classList.toggle('is-error', isError);
+}
+
+async function vicePresidentRequest(path, options, failure) {
+  const response = await fetch('/api/club/vice-presidents' + path, options);
+  const result = response.status === 204 ? {} : await response.json();
+  if (!response.ok) throw new Error(result.message || failure);
+  return result;
+}
+
+export async function loadVicePresidents() {
+  try {
+    const people = await vicePresidentRequest('', { cache: 'no-store' }, 'Could not load vice presidents.');
+    mountInHost(document.getElementById('vicePresidentList'), <VicePresidents people={people} onDelete={deleteVicePresident} />);
+  } catch (error) { vicePresidentFeedback(error.message, true); }
+}
+
+async function deleteVicePresident(email) {
+  if (!window.confirm(`Remove vice president access from ${email}?`)) return;
+  try {
+    await vicePresidentRequest('/' + encodeURIComponent(email), { method: 'DELETE' }, 'Could not remove this vice president.');
+    vicePresidentFeedback('Vice president access removed.');
+    await loadVicePresidents();
+  } catch (error) { vicePresidentFeedback(error.message, true); }
 }
 
 async function loadCommitteeAvailability() {
@@ -53,7 +82,8 @@ async function saveCommitteeHead(head, event) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         committee: formData.get('committee'),
-        email: formData.get('email')
+        email: formData.get('email'),
+        title: formData.get('title')
       })
     });
     const result = response.status === 204 ? {} : await response.json();
@@ -112,6 +142,25 @@ export function initializeCommitteeHeads() {
     }
   });
 
+  document.getElementById('createVicePresidentForm')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const button = form.querySelector('button');
+    button.disabled = true;
+    vicePresidentFeedback('');
+    try {
+      const { email } = await vicePresidentRequest('', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: new FormData(form).get('email') })
+      }, 'Could not add this vice president.');
+      form.reset();
+      vicePresidentFeedback(`${email} is now a vice president. They can sign in with their MIU Google account now.`);
+      await loadVicePresidents();
+    } catch (error) { vicePresidentFeedback(error.message, true); }
+    finally { button.disabled = false; }
+  });
+
   document.getElementById('createCommitteeHeadForm')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const form = event.currentTarget;
@@ -124,13 +173,14 @@ export function initializeCommitteeHeads() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           committee: formData.get('committee'),
-          email: formData.get('email')
+          email: formData.get('email'),
+          title: formData.get('title')
         })
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not create this committee head.');
       form.reset();
-      committeeHeadFeedback.textContent = `Head added for ${result.committee}. They can sign in with their MIU Google account now.`;
+      committeeHeadFeedback.textContent = `${formData.get('title') === 'co_head' ? 'Co-head' : 'Head'} added for ${result.committee}. They can sign in with their MIU Google account now.`;
       await loadCommitteeHeads();
     } catch (error) {
       committeeHeadFeedback.textContent = error.message;

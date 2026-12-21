@@ -161,7 +161,7 @@ test('cross-origin review writes are rejected', async t => {
   assert.equal(result.status, 403); assert.equal(writes.length, 0);
 });
 
-test('admin assignments require existing clubs, preserve other roles and revoke sessions', async t => {
+test('admin assignments require existing clubs, preserve other roles and keep sessions', async t => {
   const app = express(); app.use(express.json());
   app.use('/api/admin', (req, res, next) => req.headers['x-admin'] === 'yes' ? next() : res.status(403).json({ message: 'Admin required' }));
   const updates = [];
@@ -189,7 +189,7 @@ test('admin assignments require existing clubs, preserve other roles and revoke 
   assert.equal((await request([1, 1])).status, 400);
   const saved = await request([1]);
   assert.equal(saved.status, 200); assert.equal((await saved.json()).savedToDatabase, true);
-  assert.equal(updates[0].update.$inc.sessionVersion, 1);
+  assert.equal(updates[0].update.$inc, undefined);
   assert.deepEqual(updates[0].update.$set.assignedClubIds, [1]);
   existing = { ...existing, role: 'dean', roleAssignments: [{ role: 'dean', clubId: 0, assignedClubIds: [], committee: '' }] };
   const savedAgain = await request([1]);
@@ -204,7 +204,7 @@ test('real session validation accepts signed supervisor accounts on another inst
   const start = source.indexOf('function createClubSession(account');
   const end = source.indexOf('function setClubSessionCookie', start);
   let account = { _id: 'doctor', clubId: 1, email: 'doctor@example.edu', role: 'supervisor', sessionVersion: 2, assignedClubIds: [1] };
-  const context = { crypto, Buffer, Date, dbReady: true, sessionSecret: 'unit-test-only', clubAccounts: [],
+  const context = { crypto, Buffer, Date, dbReady: true, sessionSecret: 'unit-test-only', clubAccounts: [], clubs: { some: () => true },
     require: name => name === './services/staff-google-auth' ? require('../services/staff-google-auth') : require(name),
     ClubAccount: { findOne: () => query(account) } };
   vm.createContext(context); vm.runInContext(source.slice(start, end), context);
@@ -241,7 +241,7 @@ test('signed dashboard choice grants only the saved role and its exact scope', a
       { role: 'supervisor', clubId: 0, assignedClubIds: [1, 2], committee: '' },
       { role: 'dean', clubId: 0, assignedClubIds: [], committee: '' }
     ] };
-  const context = { crypto, Buffer, Date, dbReady: true, sessionSecret: 'unit-test-only', clubAccounts: [],
+  const context = { crypto, Buffer, Date, dbReady: true, sessionSecret: 'unit-test-only', clubAccounts: [], clubs: { some: () => true },
     require: name => name === './services/staff-google-auth' ? require('../services/staff-google-auth') : require(name),
     ClubAccount: { findOne: () => query(account) } };
   vm.createContext(context); vm.runInContext(source.slice(start, end), context);

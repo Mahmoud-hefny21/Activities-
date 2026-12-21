@@ -36,6 +36,12 @@ test('club member roster keeps search, badge edits, removal feedback and intervi
   expect(get('memberSearchStatus').textContent).toContain('No members match');
   fireEvent.keyDown(get('memberSearchInput'), { key: 'Escape' });
   expect(list.querySelector('article').hidden).toBe(false);
+  // Closing the window, by the button or by Escape, clears the search for the next opening.
+  fireEvent.input(get('memberSearchInput'), { target: { value: 'missing' } });
+  get('memberManagerDialog').dispatchEvent(new Event('close'));
+  expect(get('memberSearchInput').value).toBe('');
+  expect(list.querySelector('article').hidden).toBe(false);
+  expect(get('memberSearchStatus').hidden).toBe(true);
 
   await act(async () => { fireEvent.click(get('openMemberManagerBtn')); });
   expect(get('memberManagerDialog').showModal).toHaveBeenCalled();
@@ -69,4 +75,45 @@ test('club member roster keeps search, badge edits, removal feedback and intervi
     ['/api/club/members/7', 'PATCH'], ['/api/club/members', 'GET'], ['/api/club/members/7', 'DELETE'],
     ['/api/club/members/7', 'DELETE'], ['/api/club/members', 'GET']
   ]);
+});
+
+test('a badge saved while the list is loading still shows, cancel keeps the list, and the note explains titles', async () => {
+  document.body.innerHTML = renderToStaticMarkup(<Body />);
+  const list = document.getElementById('clubMemberList');
+  const data = position => ({ members: [{ id: 7, name: 'Test Member', committee: 'IT', position }], committees: ['IT', 'PR'], badges: ['Member'], totalCount: 1, canManage: true });
+  let position = 'Member', release;
+  const fetch = vi.fn(async (_url, options) => {
+    if (options?.method === 'PATCH') { position = JSON.parse(options.body).position; return { ok: true, json: async () => ({ member: { id: 7 } }) }; }
+    const seen = position;
+    if (release === null) await new Promise(resolve => { release = resolve; });
+    return { ok: true, json: async () => data(seen) };
+  });
+  vi.stubGlobal('fetch', fetch);
+  vi.stubGlobal('state', { clubAccount: { role: 'president' } });
+  await act(() => loadClubMembers(true));
+  const edit = () => fireEvent.click(list.querySelector('.member-role-edit-btn'));
+  edit();
+  const calls = fetch.mock.calls.length;
+  fireEvent.click([...list.querySelectorAll('.member-role-edit-form button')].find(button => button.textContent === 'Cancel'));
+  expect(list.querySelector('form')).toBeNull();
+  expect(fetch.mock.calls.length).toBe(calls);
+
+  edit();
+  const card = list.querySelector('article');
+  fireEvent.change(list.querySelector('[name=position]'), { target: { value: 'Head of IT' } });
+  expect(list.querySelector('.member-role-edit-note').textContent).toContain('opens the dashboard of the chosen committee');
+  fireEvent.change(list.querySelector('[name=position]'), { target: { value: 'Vice President' } });
+  expect(list.querySelector('.member-role-edit-note').textContent).toContain('opens the Vice President dashboard');
+  fireEvent.change(list.querySelector('[name=position]'), { target: { value: 'Head of IT' } });
+  window.loadVicePresidents = vi.fn();
+  release = null; // a background refresh starts first and answers with the old badge
+  let background;
+  await act(async () => { background = loadClubMembers(true); await Promise.resolve(); });
+  await act(async () => { fireEvent.submit(list.querySelector('form')); });
+  await act(async () => { const done = release; release = undefined; done(); await background; await new Promise(resolve => setTimeout(resolve, 20)); });
+  expect(list.querySelector('form')).toBeNull();
+  expect(list.querySelector('.member-roster-card p').textContent).toBe('Head of IT');
+  expect(window.loadVicePresidents).toHaveBeenCalled(); // the Vice Presidents list follows the badge
+  delete window.loadVicePresidents;
+  expect(list.querySelector('article')).toBe(card); // the list is refreshed in place, not rebuilt
 });

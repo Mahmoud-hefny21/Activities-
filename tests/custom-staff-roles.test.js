@@ -51,14 +51,14 @@ test('assigning or removing a custom role preserves existing built-in roles, cre
   assert.equal(f.ClubAccount.rows[0].passwordHash, 'original-hash');
   await f.service.save(created.key, { ...body(), version: 1, members: [] }, admin);
   assert.deepEqual(staffRoleAssignments(f.ClubAccount.rows[0]).map(item => item.role), ['pr']);
-  assert.equal(f.ClubAccount.rows[0].salt, 'original'); assert.equal(f.ClubAccount.rows[0].sessionVersion, 5);
+  assert.equal(f.ClubAccount.rows[0].salt, 'original'); assert.equal(f.ClubAccount.rows[0].sessionVersion, 3);
 });
 
 test('legacy staff records without a stored session counter can receive a custom role safely', async () => {
   const f = fixture(); await f.ClubAccount.create({ email: body().members[0].email, role: 'pr', clubId: 0, salt: 'legacy', passwordHash: 'retained' });
   const created = await f.service.save(null, body(), admin);
   assert.deepEqual(staffRoleAssignments(f.ClubAccount.rows[0]).map(item => item.role), ['pr', created.key]);
-  assert.equal(f.ClubAccount.rows[0].sessionVersion, 1); assert.equal(f.ClubAccount.rows[0].passwordHash, 'retained');
+  assert.equal(f.ClubAccount.rows[0].sessionVersion, undefined); assert.equal(f.ClubAccount.rows[0].passwordHash, 'retained');
 });
 test('removing the only role or disabling it prevents an old custom session from regaining fallback access', async () => {
   const f = fixture(), created = await f.service.save(null, body(), admin);

@@ -28,7 +28,7 @@ async function assignNewClubRole({ ClubAccount, session, email, clubId, role }) 
   const primary = roleAssignments[0];
   if (existing) {
     const saved = await ClubAccount.findOneAndUpdate({ _id: existing._id, sessionVersion: existing.sessionVersion || 0 },
-      { $set: { ...primary, roleAssignments }, $inc: { sessionVersion: 1 } }, { session, new: true, runValidators: true }).lean();
+      { $set: { ...primary, roleAssignments } }, { session, new: true, runValidators: true }).lean();
     if (!saved) { const error = new Error('The staff account changed. Refresh and try again.'); error.status = 409; throw error; }
     return saved;
   }
@@ -65,7 +65,7 @@ async function removeClubRoleAssignment({ ClubAccount, session, email, clubId, r
 
   const primary = remaining[0];
   const saved = await ClubAccount.findOneAndUpdate(filter,
-    { $set: { ...primary, roleAssignments: remaining }, $inc: { sessionVersion: 1 } },
+    { $set: { ...primary, roleAssignments: remaining } },
     { session, new: true, runValidators: true }).lean();
   if (!saved) {
     const error = new Error('The staff account changed. Refresh and try again.');

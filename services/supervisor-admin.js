@@ -16,6 +16,9 @@ async function verifyAssignments(ClubAccount, email, expected) {
   return account;
 }
 
+// Refuses the write when another change was saved after this account was read.
+const unchanged = account => account.updatedAt ? { updatedAt: account.updatedAt } : {};
+
 function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, databaseReady, sameOrigin, refreshAccount, removeAccount = () => {}, isAdminEmail = () => false }) {
   app.delete('/api/admin/supervisors', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -33,9 +36,8 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
       const remaining = assignments.filter(item => item.role !== 'supervisor');
       if (remaining.length) {
         const primary = remaining[0];
-        const saved = await ClubAccount.findOneAndUpdate({ _id: account._id, sessionVersion: account.sessionVersion || 0 }, {
-          $set: { role: primary.role, clubId: primary.clubId, assignedClubIds: primary.assignedClubIds, committee: primary.committee, roleAssignments: remaining },
-          $inc: { sessionVersion: 1 }
+        const saved = await ClubAccount.findOneAndUpdate({ _id: account._id, sessionVersion: account.sessionVersion || 0, ...unchanged(account) }, {
+          $set: { role: primary.role, clubId: primary.clubId, assignedClubIds: primary.assignedClubIds, committee: primary.committee, roleAssignments: remaining }
         }, { new: true, runValidators: true }).lean();
         if (!saved) return res.status(409).json({ message: 'This account changed. Reload the list.' });
         writeAcknowledged = true;
@@ -92,17 +94,17 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
       let saved;
       const passwordFields = req.body.password ? await hashAccountPassword(req.body.password) : {};
       if (account) {
-        // Assignment changes revoke existing sessions; the next login uses fresh assignments.
+        // Assignment changes apply at the next request without signing out; a new password ends every session.
         const assignments = staffRoleAssignments(account);
         const supervisorAssignment = { role: 'supervisor', assignedClubIds: ids, clubId: ids[0] || 0, committee: '' };
         const updatedAssignments = assignments.some(item => item.role === 'supervisor')
           ? assignments.map(item => item.role === 'supervisor' ? supervisorAssignment : item)
           : [...assignments, supervisorAssignment];
         const primary = updatedAssignments[0];
-        saved = await ClubAccount.findOneAndUpdate({ _id: account._id, sessionVersion: account.sessionVersion || 0 },
+        saved = await ClubAccount.findOneAndUpdate({ _id: account._id, sessionVersion: account.sessionVersion || 0, ...unchanged(account) },
           { $set: { role: primary.role, clubId: primary.clubId, assignedClubIds: primary.assignedClubIds,
             committee: primary.committee, roleAssignments: updatedAssignments,
-            ...(primary.role === 'supervisor' ? { assignedClubIds: ids, clubId: ids[0] || 0 } : {}), ...passwordFields }, $inc: { sessionVersion: 1 } },
+            ...(primary.role === 'supervisor' ? { assignedClubIds: ids, clubId: ids[0] || 0 } : {}), ...passwordFields }, ...(req.body.password ? { $inc: { sessionVersion: 1 } } : {}) },
           { new: true, runValidators: true });
         writeAcknowledged = Boolean(saved);
       } else {

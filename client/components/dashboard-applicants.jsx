@@ -1,5 +1,5 @@
 const text = value => String(value ?? '');
-const detailOr = value => text(value || 'Not provided');
+export const detailOr = value => text(value || 'Not provided');
 
 export function RecentApplicants({ applications, committee, formatDate, onReview }) {
   if (!applications.length) return <p className="president-recent-empty">No applicants yet. New submissions will appear here.</p>;

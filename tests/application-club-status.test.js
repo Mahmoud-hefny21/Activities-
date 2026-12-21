@@ -14,7 +14,7 @@ function routeWith(clubStatus) {
     requireLiveDatabase: () => true,
     Club: { findOne: () => ({ read() { return this; }, readConcern() { return this; }, lean: async () => ({ id: 4, name: 'DIMAS', status: clubStatus }) }) },
     cleanText: value => String(value || '').trim(),
-    getManagedCommittees: () => { reached.push('committee check'); return []; },
+    refreshClubCommittees: async () => {}, getManagedCommittees: () => { reached.push('committee check'); return []; },
     console
   };
   vm.createContext(context);

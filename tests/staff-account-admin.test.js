@@ -146,14 +146,14 @@ test('staff account API persists multiple dashboard assignments under one Google
   assert.deepEqual(result.body.assignments.map(item => item.role), ['supervisor', 'head', 'dean']);
   assert.equal(result.body.role, 'supervisor');
 });
-test('changing a role revokes old sessions and preserves the linked Google identity and password', async t => {
+test('changing a role keeps the person signed in and preserves the linked Google identity and password', async t => {
   const state = await fixture(t);
   state.set({ _id: 'existing', email: base.email, role: 'supervisor', sessionVersion: 8,
     googleSub: 'verified-subject', passwordHash: 'existing-hash', salt: 'existing-salt', assignedClubIds: [1] });
   const result = await state.request({ ...base, role: 'pr', assignedClubIds: [] });
   assert.equal(result.status, 200); assert.equal(result.body.savedToDatabase, true); assert.equal(result.body.role, 'pr');
   assert.ok(Number.isFinite(Date.parse(result.body.updatedAt)));
-  assert.equal(state.writes[0].update.$inc.sessionVersion, 1);
+  assert.equal(state.writes[0].update.$inc, undefined);
   assert.equal(state.writes[0].update.$set.googleSub, undefined);
   assert.equal(state.writes[0].update.$set.passwordHash, undefined);
   assert.equal(state.writes[0].filter.sessionVersion, 8);

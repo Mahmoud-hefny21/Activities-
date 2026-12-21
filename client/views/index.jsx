@@ -1158,7 +1158,7 @@ export function Body() {
                       <span id="committeeHeadCount" className="admin-club-count">0 heads</span>
                     </div>
                     {' '}
-                    <p>One head per committee · views their applicants.</p>
+                    <p>One head per committee, plus co-heads · they share the same committee dashboard.</p>
                     {' '}
                     <section className="committee-availability-settings" aria-labelledby="committeeAvailabilityHeading">
                       <div className="admin-section-heading">
@@ -1190,6 +1190,15 @@ export function Body() {
                       </div>
                       {' '}
                       <div className="field-group">
+                        <label htmlFor="committeeHeadTitle">Role</label>
+                        {' '}
+                        <select id="committeeHeadTitle" name="title">
+                          <option value="head">Head</option>
+                          <option value="co_head">Co-Head</option>
+                        </select>
+                      </div>
+                      {' '}
+                      <div className="field-group">
                         <label htmlFor="committeeHeadEmail">Head MIU Google email</label>
                         {' '}
                         <input id="committeeHeadEmail" name="email" type="email" maxLength="254" pattern="[a-zA-Z0-9._%+-]+@miuegypt[.]edu[.]eg" autoComplete="off" autoCapitalize="none" spellCheck="false" required />
@@ -1203,6 +1212,32 @@ export function Body() {
                     <p id="committeeHeadFeedback" className="admin-feedback" aria-live="polite"></p>
                     {' '}
                     <div id="committeeHeadList" className="committee-head-list"></div>
+                    {' '}
+                    <section id="vicePresidentManager" className="hidden" aria-labelledby="vicePresidentHeading">
+                      <div className="admin-section-heading">
+                        <div>
+                          <h4 id="vicePresidentHeading">Vice Presidents</h4>
+                          {' '}
+                          <p>Vice and co-vice presidents get the full club dashboard, like you.</p>
+                        </div>
+                      </div>
+                      {' '}
+                      <form id="createVicePresidentForm" className="committee-head-form">
+                        <div className="field-group">
+                          <label htmlFor="vicePresidentEmail">Vice president MIU Google email</label>
+                          {' '}
+                          <input id="vicePresidentEmail" name="email" type="email" maxLength="254" pattern="[a-zA-Z0-9._%+-]+@miuegypt[.]edu[.]eg" autoComplete="off" autoCapitalize="none" spellCheck="false" required />
+                          {' '}
+                          <small>Signs in with MIU Google.</small>
+                        </div>
+                        {' '}
+                        <button className="primary-btn" type="submit">Add vice president</button>
+                      </form>
+                      {' '}
+                      <p id="vicePresidentFeedback" className="admin-feedback" aria-live="polite"></p>
+                      {' '}
+                      <div id="vicePresidentList" className="committee-head-list"></div>
+                    </section>
                   </section>
                   {' '}
                   <section id="presidentFormManager" className="committee-head-manager president-form-manager hidden">
@@ -2214,6 +2249,8 @@ export function Body() {
               </div>
             </div>
           </div>
+          {' '}
+          <div id="modalApplicantDetails" className="head-applicant-details"></div>
           {' '}
           <div id="modalInterviewQuestions" className="modal-interview-questions hidden"></div>
           {' '}

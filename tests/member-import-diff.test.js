@@ -56,3 +56,23 @@ test("a club's own import only accepts its club and may leave out the club colum
   assert.equal(json.rows[0].status, 'added');
   assert.equal(json.rows[0].club, 'Tuners');
 });
+
+test('a Vice President badge in the sheet gives the access; only the president may, and a sheet never takes it away', async () => {
+  const vice = { ...same, id: 'v1', email: 'vice2400004@miuegypt.edu.eg', position: 'Vice President', committee: 'Board', memberType: 'senior' };
+  const grid = [header, row('Sara Ali', same.email, 'Media', 'Vice President'), row('Sara Ali', vice.email, 'HR')];
+  const run = async (canAddVice, add = async () => {}) => {
+    const { Club, Application, club } = models({ roster: [same, vice] }), added = [];
+    const vicePresidents = { emails: async () => new Set([vice.email]), add: async (clubId, email, badge) => { added.push([clubId, email, badge.position]); await add(); } };
+    const { json } = await runMemberImport({ Club, Application, body: { grid }, vicePresidents, canAddVice });
+    return { added, club, row: json.rows.find(item => item.email === same.email), kept: club.memberRoster.find(entry => entry.email === vice.email) };
+  };
+  const president = await run(true);
+  assert.deepEqual(president.added, [[7, same.email, 'Vice President']]);
+  assert.match(president.row.message, /Vice President dashboard/);
+  assert.deepEqual([president.kept.position, president.kept.committee], ['Vice President', 'Board']);
+  const other = await run(false);
+  assert.deepEqual([other.added, other.row.status], [[], 'error']);
+  const refused = await run(true, async () => { throw Object.assign(new Error('Already a vice president elsewhere.'), { status: 409 }); });
+  assert.match(refused.row.message, /not as vice president: Already/);
+  assert.equal(refused.club.memberRoster.find(entry => entry.email === same.email).position, 'Member');
+});

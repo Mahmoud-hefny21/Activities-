@@ -1010,6 +1010,16 @@ async function getSignedClubAccountFromRequest(req, res = null) {
   let payload;
   let account;
   let selectedRole = '';
+  // The role this session was opened with was removed. The session and page checks move it to another role the
+  // person still holds (same club first); every other request is refused, so an open tab never writes elsewhere.
+  const remainingRole = (storedAccount) => {
+    if (!req.allowDashboardFallback) return null;
+    const assignments = require('./services/staff-google-auth').staffRoleAssignments(storedAccount);
+    const next = assignments.find(item => item.clubId === Number(clubIdText)) || assignments[0];
+    if (!next) return null;
+    if (res && !res.headersSent) setClubSessionCookie(req, res, storedAccount, next);
+    return { ...storedAccount, role: next.role, clubId: next.clubId, committee: next.committee, assignedClubIds: next.assignedClubIds };
+  };
   const complete = (resolvedAccount, assignment = null) => {
     // Keep an actively used club session alive, while still requiring a fresh
     // sign-in after 30 days without activity.
@@ -1064,26 +1074,29 @@ async function getSignedClubAccountFromRequest(req, res = null) {
   }
   if (!account && dbReady && [5, 6].includes(cookieParts.length)) {
     const email = Buffer.from(cookieParts[1], 'base64url').toString('utf8').toLowerCase();
-    account = await ClubAccount.findOne(cookieParts.length === 6 ? { email } : { clubId: Number(clubIdText), email }).lean();
+    account = await ClubAccount.findOne({ email }).lean();
+    // The account was closed with its last role: formerStaffStudent() keeps the person signed in as a student.
+    if (!account) req.closedStaffSession = { email, version };
   }
   if (!account || ['supervisor', 'miu_events', 'software_development'].includes(account.role) && ![5, 6].includes(cookieParts.length)) return null;
   if (dbReady) {
-    let storedAccount = await ClubAccount.findOne(cookieParts.length === 6
-      ? { email: account.email } : { clubId: Number(clubIdText), email: account.email }).lean();
+    let storedAccount = await ClubAccount.findOne({ email: account.email }).lean();
+    if (!storedAccount) req.closedStaffSession = { email: account.email, version };
     if (!storedAccount || Number(storedAccount.sessionVersion) !== version) return null;
     if (storedAccount.role?.startsWith('custom_') || storedAccount.roleAssignments?.some(item => item.role.startsWith('custom_'))) {
       storedAccount = await require('./services/custom-staff-access').decorateCustomStaff(storedAccount);
       if (!storedAccount) return null;
     }
-    const accountIndex = clubAccounts.findIndex((item) => item.clubId === storedAccount.clubId && item.email === storedAccount.email);
+    const accountIndex = clubAccounts.findIndex((item) => item.email === storedAccount.email);
     if (accountIndex >= 0) clubAccounts[accountIndex] = storedAccount;
     else clubAccounts.push(storedAccount);
     if (selectedRole) {
       const assignment = require('./services/staff-google-auth')
         .resolveStaffDashboardAssignment(storedAccount, selectedRole, Number(clubIdText));
-      if (!assignment) return null;
+      if (!assignment) return remainingRole(storedAccount);
       return complete(storedAccount, assignment);
     }
+    if (Number(storedAccount.clubId) !== Number(clubIdText)) return remainingRole(storedAccount);
     return complete(storedAccount);
   }
   if (Number(account.sessionVersion || 0) !== version) return null;
@@ -1096,10 +1109,26 @@ async function getSignedClubAccountFromRequest(req, res = null) {
   return complete(account);
 }
 
+// The club list is read at startup. A club created since then by another server instance is added when it is first needed.
+async function loadMissingClubs(ids) {
+  const missing = [...new Set(ids.map(Number))].filter(id => Number.isSafeInteger(id) && id > 0 && !clubs.some(club => Number(club.id) === id));
+  if (!missing.length || !dbReady) return;
+  for (const record of await Club.find({ id: { $in: missing } }).lean()) {
+    if (!clubs.some(club => Number(club.id) === Number(record.id))) clubs.push(toApiRecord(record));
+  }
+}
+
+const withLoadedClub = pickId => async (req, res, next) => {
+  await loadMissingClubs([pickId(req)]).catch(error => console.error('Club could not be loaded:', error.name));
+  next();
+};
+
 async function getClubAccountFromRequest(req, res = null) {
   if (req.verifiedDashboardAccount) return req.verifiedDashboardAccount;
-  const account = await getSignedClubAccountFromRequest(req, res);
-  return typeof resolveAdminActingAccount === 'function' ? resolveAdminActingAccount(req, res, account) : account;
+  const signed = await getSignedClubAccountFromRequest(req, res);
+  const account = typeof resolveAdminActingAccount === 'function' ? await resolveAdminActingAccount(req, res, signed) : signed;
+  if (account) await loadMissingClubs([account.clubId, ...(account.roleAssignments || []).map(item => item.clubId)]);
+  return account;
 }
 
 function setClubSessionCookie(req, res, account, assignment = null) {
@@ -1429,6 +1458,38 @@ app.post('/api/site/visitor-ping', async (req, res) => {
   }
 });
 
+// When a person's last staff role is removed their staff account is closed. Their student record is made ready and the
+// last session versions are logged, so only a session that was still valid at that moment continues as a student, and
+// not after they log out. The Google link moves along (never onto an account with its own password), so the next
+// Google sign-in finds their student account.
+const STAFF_ACCOUNT_CLOSED = 'staff_account_closed';
+async function recordClosedStaffAccount(account, session) {
+  if (!account?.googleSub || await ClubAccount.findOne({ email: account.email }).session(session).lean()) return;
+  const student = await StudentAccount.findOne({ email: account.email }).session(session).lean();
+  if (student?.googleSub && student.googleSub !== account.googleSub) return;
+  const subjectOwner = await StudentAccount.findOne({ googleSub: account.googleSub }).session(session).lean();
+  if (subjectOwner && subjectOwner.email !== account.email) return;
+  if (!student) await StudentAccount.create([{ email: account.email, googleSub: account.googleSub, name: String(account.name || account.email.split('@')[0]).slice(0, 160) }], { session });
+  else if (!student.googleSub && !student.passwordHash) await StudentAccount.updateOne({ email: account.email }, { $set: { googleSub: account.googleSub } }, { session });
+  await AuditLog.create([{ id: Date.now() * 1000 + crypto.randomInt(1000), actorEmail: account.email, actorRole: 'student', action: STAFF_ACCOUNT_CLOSED,
+    targetType: 'staff', targetName: account.email, details: JSON.stringify({ version: Number(account.sessionVersion) || 0, student: Number(student?.sessionVersion) || 0 }), timestamp: new Date() }], { session });
+}
+
+async function formerStaffStudent(req, res) {
+  const closed = req.closedStaffSession;
+  if (!closed || !dbReady) return null;
+  const entry = await AuditLog.findOne({ action: STAFF_ACCOUNT_CLOSED, actorEmail: closed.email }).sort({ timestamp: -1 }).lean();
+  const logged = entry && JSON.parse(entry.details);
+  if (logged?.version !== closed.version) return null;
+  const student = await StudentAccount.findOne({ email: closed.email }).lean();
+  if (!student || (Number(student.sessionVersion) || 0) !== logged.student) return null;
+  if (res && !res.headersSent) {
+    setStudentSessionCookie(req, res, student);
+    res.append('Set-Cookie', `miu_club=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
+  }
+  return student;
+}
+
 async function getGoogleStudentAccountFromRequest(req, res = null) {
   const staff = await getClubAccountFromRequest(req, res);
   let identity = staff;
@@ -1436,7 +1497,8 @@ async function getGoogleStudentAccountFromRequest(req, res = null) {
     const admin = await loadAdminAuthState();
     if (admin?.email === getConfiguredAdminEmail()) identity = admin;
   }
-  if (!identity?.googleSub) return null;
+  if (!identity) return formerStaffStudent(req, res);
+  if (!identity.googleSub) return null;
   return require('./services/university-account-session').resolveUniversityStudentProfile(StudentAccount, identity);
 }
 
@@ -1548,6 +1610,7 @@ app.use(async (req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
   const access = require('./services/page-access');
   if (!access.pageRule(req.path, req.query)) return next();
+  req.allowDashboardFallback = true;
   try {
     if (await adminIdentityFromRequest(req, res) || await isAdminSessionValid(req, res)) return next();
     const account = await getClubAccountFromRequest(req, res);
@@ -2596,6 +2659,9 @@ require('./services/public-data-stream').registerPublicDataStream(app, {
 // Any successful change request bumps globalThis.miuDataVersion, so edits show at once.
 // Embedded base64 media is always replaced by /api/public-club-media links, so the
 // list stays small; `?media=links` is still accepted for existing callers.
+app.use(['/api/clubs/:id', '/api/admin/clubs/:id'], withLoadedClub(req => req.params.id));
+app.use('/api/admin/club-heads', withLoadedClub(req => req.body?.clubId || req.query.clubId));
+
 app.get('/api/clubs', async (req, res) => {
   try {
     if (!dbReady) await ensureReady();
@@ -2804,6 +2870,7 @@ require('./services/account-photo').registerAccountPhotoRoutes(app, {
 
 app.get('/api/site/account-session', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  req.allowDashboardFallback = true;
   try {
     if ((!dbReady || persistence.connection.readyState !== 1) && !await ensureReady()) {
       return res.status(503).json({ authenticated: false, message: 'Account status is temporarily unavailable.' });
@@ -2849,6 +2916,8 @@ app.get('/api/site/account-session', async (req, res) => {
         dashboards: admin ? await adminDashboardChoices(admin) : await staffDashboardOptionsWithNames(clubAccount)
       });
     }
+    const former = await formerStaffStudent(req, res);
+    if (former) return res.json({ authenticated: true, type: 'student', role: 'student', name: former.name || '', email: former.email, hasStudentDashboard: true, dashboards: [] });
     return res.json({ authenticated: false });
   } catch (error) {
     console.error('Site account session check failed:', databaseErrorReason(error));
@@ -3164,9 +3233,13 @@ async function headHasAssignedContent(account) {
 }
 
 app.get('/api/club-auth/session', async (req, res) => {
-  let account;
+  let account, student = null;
+  req.allowDashboardFallback = true;
   try {
     account = await getClubAccountFromRequest(req, res);
+    // Signed in, but without any staff role (any more): the dashboard sends them to their student page.
+    if (!account) student = await getStudentAccountFromRequest(req, res);
+    if (student && await require('./services/staff-google-auth').findStaffForVerifiedStudent(ClubAccount, student)) student = null;
   } catch (error) {
     console.error('Club session validation failed:', error.name);
     return res.status(503).json({ message: 'Club access is temporarily unavailable.' });
@@ -3180,10 +3253,17 @@ app.get('/api/club-auth/session', async (req, res) => {
     });
   }
   const club = account && clubs.find((item) => item.id === account.clubId);
+  try {
+    // The name, logo and status may have been changed on another server instance.
+    if (club) Object.assign(club, toApiRecord(await Club.findOne({ id: club.id }).select('id name image status').lean() || {}));
+  } catch (error) {
+    console.error('Club refresh failed:', error.name);
+  }
   const hasAssignedContent = await headHasAssignedContent(account);
   res.json({
     configured: clubAccounts.length > 0,
     authenticated: Boolean(account && club),
+    ...(student ? { student: true } : {}),
     club: account && club ? {
       id: club.id,
       name: club.name,
@@ -4592,11 +4672,28 @@ app.get('/api/clubs/:id/committees', (req, res) => {
   res.json(getManagedCommittees(clubId));
 });
 
+// Heads and committee statuses may have been changed on another server instance: read them again before offering committees.
+async function refreshClubCommittees(clubId) {
+  if (!dbReady || !Number.isSafeInteger(clubId)) return;
+  const [heads, club] = await Promise.all([committeeHeads.listHeads(ClubAccount, clubId),
+    Club.findOne({ id: clubId }).select('committeeAvailability').lean()]);
+  const { staffRoleAssignments } = require('./services/staff-google-auth');
+  const cached = clubAccounts.filter(account => staffRoleAssignments(account).some(item => item.role === 'head' && item.clubId === clubId));
+  const key = (email, committee) => `${email}|${committee}`;
+  const stored = new Set(heads.map(head => key(head.email, head.committee)));
+  const known = new Set(committeeHeads.headsOf(cached, clubId).map(head => key(head.email, head.committee)));
+  const changed = [...stored].filter(item => !known.has(item)).concat([...known].filter(item => !stored.has(item)));
+  if (changed.length) await refreshCachedClubAccounts(changed.map(item => item.slice(0, item.indexOf('|'))));
+  const cachedClub = clubs.find(item => item.id === clubId);
+  if (cachedClub && club) cachedClub.committeeAvailability = club.committeeAvailability || [];
+}
+
 function getManagedCommittees(clubId) {
   const names = new Map();
   const add = (value) => {
-    const name = String(value || '').trim();
-    if (!name) return;
+    // Students join committees: "Head of HR" is the HR committee, and Vice President or Board is not a committee.
+    const name = require('./services/committee-match').withoutHeadTitle(value);
+    if (!name || require('./services/member-badges').isBoardBadge(name)) return;
     if (!names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
   };
   clubAccounts
@@ -4942,10 +5039,12 @@ app.post('/api/member/attendance-assignments/:id/accept', requireStudentAuth, as
   }
 });
 
+const committeeStatusKey = committee => require('./services/committee-match').withoutHeadTitle(committee).toLowerCase();
+
 function getCommitteeAvailability(clubId) {
   const club = clubs.find((item) => item.id === clubId);
   if (!club) return null;
-  const saved = new Map((club.committeeAvailability || []).map((item) => [String(item.committee).toLowerCase(), item.status]));
+  const saved = new Map((club.committeeAvailability || []).map((item) => [committeeStatusKey(item.committee), item.status]));
   return getManagedCommittees(clubId).map((committee) => ({
     committee,
     status: ['open', 'full', 'closed'].includes(saved.get(committee.toLowerCase()))
@@ -4956,7 +5055,7 @@ function getCommitteeAvailability(clubId) {
 
 function getCommitteeApplicationStatus(club, committee) {
   const setting = (club?.committeeAvailability || []).find((item) =>
-    String(item.committee).toLowerCase() === String(committee).toLowerCase());
+    committeeStatusKey(item.committee) === committeeStatusKey(committee));
   return ['open', 'full', 'closed'].includes(setting?.status) ? setting.status : 'open';
 }
 
@@ -4971,14 +5070,20 @@ function normalizeCommitteeAvailability(clubId, entries) {
     requested.set(key, entry.status);
   }
   const current = new Map((clubs.find((item) => item.id === clubId)?.committeeAvailability || [])
-    .map((item) => [String(item.committee).toLowerCase(), item.status]));
+    .map((item) => [committeeStatusKey(item.committee), item.status]));
   return allowedCommittees.map((committee) => ({
     committee,
     status: requested.get(committee.toLowerCase()) || current.get(committee.toLowerCase()) || 'open'
   }));
 }
 
-app.get('/api/clubs/:id/application-committees', (req, res) => {
+// Reads the committees again first; if the database is briefly unavailable the last known list is used.
+async function withFreshCommittees(req, res, next) {
+  await refreshClubCommittees(Number(req.params.id || req.clubAccount?.clubId)).catch(error => console.error('Committee refresh failed:', error.name));
+  next();
+}
+
+app.get('/api/clubs/:id/application-committees', withFreshCommittees, (req, res) => {
   const clubId = Number(req.params.id);
   const availability = getCommitteeAvailability(clubId);
   if (!availability) return res.status(404).json({ message: 'Club not found.' });
@@ -5019,14 +5124,14 @@ async function updateCommitteeAvailability(clubId, entries, res) {
   }
 }
 
-app.get('/api/club/committee-availability', requireClubAuth, requireClubPresident, (req, res) => {
+app.get('/api/club/committee-availability', requireClubAuth, requireClubPresident, withFreshCommittees, (req, res) => {
   const availability = getCommitteeAvailability(req.clubAccount.clubId);
   if (!availability) return res.status(404).json({ message: 'Club not found.' });
   res.setHeader('Cache-Control', 'no-store');
   res.json(availability);
 });
 
-app.put('/api/club/committee-availability', requireClubAuth, requireClubPresident, async (req, res) => {
+app.put('/api/club/committee-availability', requireClubAuth, requireClubPresident, withFreshCommittees, async (req, res) => {
   await updateCommitteeAvailability(req.clubAccount.clubId, req.body.committees, res);
 });
 
@@ -5163,8 +5268,10 @@ app.delete('/api/club/year-plan', requireClubAuth, requireClubPresident, async (
 app.get('/api/club/heads', requireClubAuth, requireClubPresident, async (req, res) => {
   if (!dbReady) return res.status(503).json({ message: 'Committee head records are temporarily unavailable. Please try again.' });
   try {
-    const heads = await committeeHeads.listHeads(ClubAccount, req.clubAccount.clubId);
-    res.json(heads.map(({ email, committee }) => ({ email, committee })));
+    const clubId = Number(req.clubAccount.clubId);
+    const [heads, badges] = await Promise.all([committeeHeads.listHeads(ClubAccount, clubId),
+      memberBadges.openBadges({ Club, Application, clubId, session: null })]);
+    res.json(heads.map(({ email, committee }) => ({ email, committee, title: memberBadges.headTitle(badges.get(email)) })));
   } catch (error) {
     console.error('Committee head lookup failed:', error.name);
     res.status(503).json({ message: 'Could not load this club’s committee heads.' });
@@ -5297,10 +5404,13 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
   const requestedCommittee = cleanText(req.body.committee, 100);
   if (!position) return res.status(400).json({ message: 'Enter the member role.' });
   if (requestedCommittee && !isClubOwner(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can move a member to another committee.' });
+  // The president, vice presidents and other officers are on the Board, whatever committee they were in.
+  const boardBadge = require('./services/member-badges').isBoardBadge(position);
+  if (boardBadge && !isClubOwner(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can give a Board badge.' });
   try {
     if (!requireLiveDatabase(res)) return;
-    let committee = '';
-    if (requestedCommittee) {
+    let committee = boardBadge ? 'Board' : '';
+    if (requestedCommittee && !boardBadge) {
       const [rosterClub, accepted] = await Promise.all([
         Club.findOne({ id: req.clubAccount.clubId }).select('memberRoster.committee committeeAvailability applicationFields').lean(),
         Application.find({ clubId: req.clubAccount.clubId, status: 'accepted' }).select('committee').lean()
@@ -5309,6 +5419,8 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
         .find(name => name.toLowerCase() === requestedCommittee.toLowerCase()) || '';
       if (!committee) return res.status(400).json({ message: 'Choose a committee of this club.' });
     }
+    // Vice President and Head badges are given and taken away together with their dashboard.
+    await applyBadgeAccess(req.clubAccount, memberId, position, committee);
     if (memberId.startsWith('application-')) {
       const applicationId = Number(memberId.slice('application-'.length));
       if (!Number.isSafeInteger(applicationId)) return res.status(400).json({ message: 'Invalid member.' });
@@ -5323,6 +5435,8 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
         $set: { memberPosition: position, memberType, ...(committee ? { committee } : {}) }
       }, { new: true, runValidators: true });
       if (!application) return res.status(404).json({ message: 'Accepted member not found in your committee.' });
+      const cached = applications.find((item) => item.id === applicationId);
+      if (cached) Object.assign(cached, { memberPosition: position, memberType, committee: application.committee });
       return res.json({ member: { id: memberId, name: application.studentName, email: application.email, committee: application.committee, position: application.memberPosition, memberType: application.memberType } });
     }
 
@@ -5339,13 +5453,28 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
     if (cachedClub) cachedClub.memberRoster = club.memberRoster || [];
     return res.json({ member: { id: member.id, name: member.name, email: member.email, committee: member.committee, position: member.position, memberType: member.memberType } });
   } catch (error) {
+    if (error.status) return res.status(error.status).json({ message: error.message });
     console.error('Database operation failed:', error.name);
     return res.status(503).json({ message: 'Could not update this member right now.' });
   }
 });
 
 require('./services/club-member-removal').registerClubMemberRemoval(app, {
-  requireClubAuth, requireClubPresident, requireLiveDatabase, persistence, Club, Application, clubs, applications
+  requireClubAuth, requireClubPresident, requireLiveDatabase, persistence, Club, Application, clubs, applications,
+  // A vice president or head who is removed from the club also loses its dashboard; only the president removes a vice president.
+  async removeAccess({ account, email, session }) {
+    const clubId = Number(account.clubId), roles = (await clubRolesOf(clubId, email)).map(item => item.role);
+    if (roles.includes('vice_president')) {
+      if (account.role !== 'president') throw vicePresidentOnlyByPresident();
+      await revokeVicePresident({ session, clubId, email });
+    }
+    if (roles.includes('head')) {
+      const previousAccount = await ClubAccount.findOne({ email }).session(session).lean();
+      await committeeHeads.removeHead({ ClubAccount, session, clubId, email });
+      await recordClosedStaffAccount(previousAccount, session);
+    }
+  },
+  afterRemoval: email => refreshCachedClubAccounts([email])
 });
 
 async function getClubMemberDirectory() {
@@ -5385,6 +5514,14 @@ app.post('/api/club/members', requireClubAuth, requireClubOwner, async (req, res
         req.body || {}, committees, questions, require('./services/club-questions').validateAnswers
       );
     } catch (error) { return res.status(400).json({ message: error.message }); }
+    const { isBoardBadge, isViceBadge, isHeadTitle } = require('./services/member-badges');
+    if (isBoardBadge(memberDetails.position)) memberDetails.committee = 'Board';
+    // A new vice president or head is saved as a plain member first; the badge and its dashboard then come together.
+    const vice = isViceBadge(memberDetails.position);
+    const accessBadge = vice || isHeadTitle(memberDetails.position) ? { position: memberDetails.position, committee: memberDetails.committee } : null;
+    if (vice && req.clubAccount.role !== 'president') return res.status(403).json({ message: vicePresidentOnlyByPresident().message });
+    if (accessBadge && !vice && memberDetails.committee.toLowerCase() === 'general') return res.status(400).json({ message: 'Choose the committee this head will manage.' });
+    if (accessBadge) Object.assign(memberDetails, { position: 'Member', committee: vice ? 'General' : memberDetails.committee });
     const existingRosterMember = await Club.exists({ id: req.clubAccount.clubId, 'memberRoster.email': memberDetails.email });
     const existingAcceptedApplication = await Application.exists({ clubId: req.clubAccount.clubId, email: memberDetails.email, status: 'accepted' });
     if (existingRosterMember || existingAcceptedApplication) return res.status(409).json({ message: 'This person is already listed as a member of the club.' });
@@ -5407,6 +5544,15 @@ app.post('/api/club/members', requireClubAuth, requireClubOwner, async (req, res
     club.memberRoster = [...(club.memberRoster || []), member];
     const memberPayload = savedMember.toObject ? savedMember.toObject() : member;
     await require('./services/student-profile-sync').syncStudentProfileFromMember(StudentAccount, memberPayload);
+    if (accessBadge) {
+      try {
+        await applyBadgeAccess(req.clubAccount, member.id, accessBadge.position, accessBadge.committee);
+        Object.assign(memberPayload, accessBadge);
+      } catch (error) {
+        if (!error.status) console.error('Badge access change failed:', error.name);
+        return res.status(error.status || 503).json({ message: `${member.name} was added as a member, but not as ${accessBadge.position}: ${error.status ? error.message : 'please set the badge again.'}` });
+      }
+    }
     res.status(201).json({ member: memberPayload, totalCount: club.members });
   } catch (error) {
     console.error('Database operation failed:', error.name);
@@ -5419,31 +5565,80 @@ require('./services/club-questions').registerClubQuestions(app, {
 });
 
 const committeeHeads = require('./services/committee-heads');
+const memberBadges = require('./services/member-badges');
+
+// After a head or vice president change: the cached roster and applications show the new badge and committee.
+function refreshCachedBadges(clubId, badges, emails) {
+  const club = clubs.find(item => item.id === clubId);
+  if (club) club.memberRoster = badges.roster;
+  for (const email of emails.filter(Boolean)) {
+    const badge = badges.get(email);
+    for (const application of applications) {
+      if (badge && application.clubId === clubId && application.status === 'accepted' && String(application.email || '').toLowerCase() === email) {
+        Object.assign(application, { memberPosition: badge.position, committee: badge.committee });
+      }
+    }
+  }
+}
+
+async function refreshCachedClubAccounts(emails) {
+  for (const changedEmail of new Set(emails.filter(Boolean))) {
+    const account = await ClubAccount.findOne({ email: changedEmail }).lean().catch(() => undefined);
+    if (account === undefined) continue;
+    const index = clubAccounts.findIndex((item) => item.email === changedEmail);
+    if (account) { if (index >= 0) clubAccounts[index] = account; else clubAccounts.push(account); }
+    else if (index >= 0) clubAccounts.splice(index, 1);
+  }
+  try { writePrivateClubAccountsFile(); } catch (error) { console.error('Club credential cache update failed:', error.name); }
+}
 
 // Shared by the president and admin head routes. Head roles are per-club role
 // assignments, so one MIU Google account can head committees in several clubs.
-async function changeCommitteeHead(req, res, { clubId, mode, clubName }) {
+// onlyPerson: one head moves to another committee; the old committee's applications stay where they are.
+async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerson = false }) {
   const oldEmail = String(req.params.email || '').trim().toLowerCase();
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : oldEmail;
-  const committee = cleanText(req.body?.committee, 100);
+  const committee = require('./services/committee-match').withoutHeadTitle(cleanText(req.body?.committee, 100));
   if (mode !== 'remove') {
     if ((mode === 'add' || email !== oldEmail) && (email.length > 254 || !MIU_GOOGLE_EMAIL.test(email))) {
       return res.status(400).json({ message: 'Enter the head\'s MIU Google email (@miuegypt.edu.eg).' });
     }
     if (!committee) return res.status(400).json({ message: 'Enter the committee this head will manage.' });
+    if (memberBadges.isBoardBadge(committee)) return res.status(400).json({ message: `${committee} is a Board position, not a committee. Add a vice president in the Vice Presidents section instead.` });
   }
+  const requestedTitle = { head: 'Head', co_head: 'Co-Head' }[req.body?.title];
   if (!requireLiveDatabase(res)) return;
-  let oldCommittee = '';
+  let oldCommittee = '', badges;
   try {
     const session = await persistence.startSession();
     try {
       session.startTransaction();
       const args = { ClubAccount, session, clubId, committee, blockedEmail: emailMatches };
-      if (mode === 'add') await committeeHeads.addHead({ ...args, email });
-      else if (mode === 'remove') await committeeHeads.removeHead({ ...args, email: oldEmail });
-      else {
-        oldCommittee = (await committeeHeads.listHeads(ClubAccount, clubId, session)).find((head) => head.email === oldEmail)?.committee || '';
+      await session.pending;
+      badges = await memberBadges.openBadges({ Club, Application, clubId, session });
+      const heads = await committeeHeads.listHeads(ClubAccount, clubId, session);
+      const previousAccount = await ClubAccount.findOne({ email: oldEmail }).session(session).lean();
+      const dropHeadBadge = async (address) => {
+        const badge = badges.get(address);
+        if (badge && memberBadges.isHeadBadge(badge.position)) await badges.set(address, 'Member', badge.committee);
+      };
+      if (mode === 'add') {
+        const title = requestedTitle || 'Head';
+        if (title === 'Head') memberBadges.requireFreeHead(heads, badges, committee, [email]);
+        await committeeHeads.addHead({ ...args, email });
+        await memberBadges.giveHeadBadge(badges, email, title, committee);
+      } else if (mode === 'remove') {
+        await committeeHeads.removeHead({ ...args, email: oldEmail });
+        await dropHeadBadge(oldEmail);
+      } else {
+        oldCommittee = heads.find((head) => head.email === oldEmail)?.committee || '';
+        const previousTitle = memberBadges.headTitle(badges.get(oldEmail)), title = requestedTitle || previousTitle;
+        const moved = oldCommittee.trim().toLowerCase() !== committee.toLowerCase();
+        if (onlyPerson) oldCommittee = '';
+        if (title === 'Head' && (moved || previousTitle !== 'Head')) memberBadges.requireFreeHead(heads, badges, committee, [oldEmail, email]);
         await committeeHeads.updateHead({ ...args, oldEmail, email });
+        if (email !== oldEmail) await dropHeadBadge(oldEmail);
+        if (email !== oldEmail || moved || title !== previousTitle) await memberBadges.giveHeadBadge(badges, email, title, committee);
         if (oldCommittee && oldCommittee !== committee) {
           const remaining = await committeeHeads.listHeads(ClubAccount, clubId, session);
           if (!remaining.some(head => head.committee.trim().toLowerCase() === oldCommittee.trim().toLowerCase()
@@ -5452,6 +5647,7 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName }) {
           }
         }
       }
+      await recordClosedStaffAccount(previousAccount, session);
       await session.commitTransaction();
     } catch (error) {
       await session.abortTransaction().catch(() => {});
@@ -5471,14 +5667,8 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName }) {
       if (application.clubId === clubId && application.committee === oldCommittee) application.committee = committee;
     }
   }
-  for (const changedEmail of new Set([oldEmail, email].filter(Boolean))) {
-    const account = await ClubAccount.findOne({ email: changedEmail }).lean().catch(() => undefined);
-    if (account === undefined) continue;
-    const index = clubAccounts.findIndex((item) => item.email === changedEmail);
-    if (account) { if (index >= 0) clubAccounts[index] = account; else clubAccounts.push(account); }
-    else if (index >= 0) clubAccounts.splice(index, 1);
-  }
-  try { writePrivateClubAccountsFile(); } catch (error) { console.error('Club credential cache update failed:', error.name); }
+  await refreshCachedClubAccounts([oldEmail, email]);
+  refreshCachedBadges(clubId, badges, [oldEmail, email]);
   if (mode === 'remove') return res.status(204).end();
   res.status(mode === 'add' ? 201 : 200).json({ clubId, ...(clubName ? { clubName } : {}), email, committee, role: 'head' });
 }
@@ -5491,6 +5681,113 @@ app.patch('/api/club/heads/:email', requireClubAuth, requireClubPresident, (req,
 
 app.delete('/api/club/heads/:email', requireClubAuth, requireClubPresident, (req, res) =>
   changeCommitteeHead(req, res, { clubId: req.clubAccount.clubId, mode: 'remove' }));
+
+// Only the president appoints vice presidents, so one vice president cannot add or remove another.
+function requirePresidentOnly(req, res, next) {
+  if (req.clubAccount?.role !== 'president') return res.status(403).json({ message: 'Only the club president can manage vice presidents.' });
+  next();
+}
+
+const vicePresidentOnlyByPresident = () => Object.assign(new Error('Only the club president can give or remove the Vice President badge.'), { status: 403 });
+const clubRolesOf = async (clubId, email) => require('./services/staff-google-auth').staffRoleAssignments(email ? await ClubAccount.findOne({ email }).lean() : null)
+  .filter(item => item.clubId === clubId);
+
+// Before a member's badge is saved: a Vice President or Head badge gives its dashboard, and taking that badge away
+// closes it. Someone whose badge never matched their role keeps the role.
+async function applyBadgeAccess(account, memberId, position, committee) {
+  const clubId = Number(account.clubId);
+  const application = memberId.startsWith('application-')
+    && await Application.findOne({ id: Number(memberId.slice('application-'.length)), clubId, status: 'accepted' }).select('email committee memberPosition').lean();
+  const member = application ? { ...application, position: application.memberPosition }
+    : (await Club.findOne({ id: clubId }).select('memberRoster').lean())?.memberRoster?.find(item => item.id === memberId);
+  if (!member) return;
+  const email = String(member.email || '').trim().toLowerCase();
+  const held = await clubRolesOf(clubId, email);
+  const isVice = held.some(item => item.role === 'vice_president'), wantsVice = memberBadges.isViceBadge(position);
+  const viceChanges = wantsVice ? !isVice : isVice && memberBadges.isViceBadge(member.position);
+  let headMode = '', headCommittee = '';
+  if (!wantsVice && (viceChanges || !held.some(item => ['president', 'vice_president'].includes(item.role)))) {
+    const head = held.find(item => item.role === 'head');
+    if (memberBadges.isHeadTitle(position)) {
+      headCommittee = committee || member.committee || '';
+      if (!head || !sameCommittee(head.committee, headCommittee) || memberBadges.headTitle(member) !== memberBadges.headTitle({ position })) headMode = head ? 'update' : 'add';
+    } else if (head && memberBadges.isHeadBadge(member.position)) headMode = 'remove';
+  }
+  if (viceChanges && account.role !== 'president') throw vicePresidentOnlyByPresident();
+  if (headMode && !isClubOwner(account)) throw Object.assign(new Error('Only the club president or vice president can give or remove a Head badge.'), { status: 403 });
+  if (headMode && headMode !== 'remove' && /^\s*(general|board)?\s*$/i.test(headCommittee)) throw Object.assign(new Error('Choose the committee this head will manage.'), { status: 400 });
+  if (viceChanges) await saveVicePresident({ clubId, email, add: wantsVice, badge: { position, committee: committee || 'General' } });
+  if (headMode) await saveHeadBadge({ clubId, mode: headMode, email, committee: headCommittee, position });
+}
+
+// The Committee Heads change, called for a badge: a refusal is thrown instead of answered.
+async function saveHeadBadge({ clubId, mode, email, committee, position }) {
+  const res = { code: 200, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; }, end() { return this; } };
+  await changeCommitteeHead({ params: { email }, body: { email, committee, title: memberBadges.headTitle({ position }) === 'Co-Head' ? 'co_head' : 'head' } }, res, { clubId, mode, onlyPerson: true });
+  if (res.code >= 400) throw Object.assign(new Error(res.body.message), { status: res.code });
+}
+
+async function revokeVicePresident({ session, clubId, email }) {
+  const previousAccount = await ClubAccount.findOne({ email }).session(session).lean();
+  await committeeHeads.removeVicePresident({ ClubAccount, session, clubId, email });
+  await recordClosedStaffAccount(previousAccount, session);
+}
+
+// Access and badge change in one transaction. `badge` is the new badge; the Vice Presidents section leaves it out.
+async function saveVicePresident({ clubId, email, add, badge }) {
+  if (add && !MIU_GOOGLE_EMAIL.test(email)) throw Object.assign(new Error('A vice president needs an MIU Google email (@miuegypt.edu.eg).'), { status: 400 });
+  let badges;
+  const session = await persistence.startSession();
+  try {
+    session.startTransaction();
+    await session.pending;
+    badges = await memberBadges.openBadges({ Club, Application, clubId, session });
+    if (add) await committeeHeads.addVicePresident({ ClubAccount, session, clubId, email, blockedEmail: emailMatches });
+    else await revokeVicePresident({ session, clubId, email });
+    const next = badge || (add ? { position: 'Vice President', committee: 'Board' }
+      : memberBadges.isBoardBadge(badges.get(email)?.position) && { position: 'Member', committee: 'General' });
+    if (next) await badges.set(email, next.position, next.committee);
+    await session.commitTransaction();
+  } catch (error) {
+    await session.abortTransaction().catch(() => {});
+    throw error;
+  } finally {
+    await session.endSession();
+  }
+  await refreshCachedClubAccounts([email]);
+  refreshCachedBadges(clubId, badges, [email]);
+}
+
+async function changeVicePresident(req, res, mode) {
+  const email = String((mode === 'add' ? req.body?.email : req.params.email) || '').trim().toLowerCase();
+  if (mode === 'add' && (email.length > 254 || !MIU_GOOGLE_EMAIL.test(email))) {
+    return res.status(400).json({ message: 'Enter the vice president\'s MIU Google email (@miuegypt.edu.eg).' });
+  }
+  if (!requireLiveDatabase(res)) return;
+  try {
+    await saveVicePresident({ clubId: Number(req.clubAccount.clubId), email, add: mode === 'add' });
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ message: error.message });
+    console.error('Vice president change failed:', error.name);
+    return res.status(error.code === 11000 ? 409 : 503).json({
+      message: error.code === 11000 ? 'That email changed at the same time. Refresh and try again.' : 'Could not save this vice president.'
+    });
+  }
+  if (mode === 'remove') return res.status(204).end();
+  res.status(201).json({ email });
+}
+
+app.get('/api/club/vice-presidents', requireClubAuth, requirePresidentOnly, async (req, res) => {
+  if (!requireLiveDatabase(res)) return;
+  try {
+    res.json(await committeeHeads.listVicePresidents(ClubAccount, Number(req.clubAccount.clubId)));
+  } catch (error) {
+    console.error('Vice president lookup failed:', error.name);
+    res.status(503).json({ message: 'Could not load this club’s vice presidents.' });
+  }
+});
+app.post('/api/club/vice-presidents', requireClubAuth, requirePresidentOnly, (req, res) => changeVicePresident(req, res, 'add'));
+app.delete('/api/club/vice-presidents/:email', requireClubAuth, requirePresidentOnly, (req, res) => changeVicePresident(req, res, 'remove'));
 
 function requireCommitteeRole(req, res, next) {
   const role = req.clubAccount?.role;
@@ -6069,12 +6366,8 @@ async function resolveContentHeadAssignment(req, type, rawEmail) {
   const email = cleanText(rawEmail, 254).toLowerCase();
   if (!email) return '';
   if (type === 'entry_permit' || !isClubOwner(req.clubAccount)) return null;
-  const head = await ClubAccount.findOne({
-    clubId: req.clubAccount.clubId,
-    role: 'head',
-    email
-  }).select('_id').lean();
-  return head ? email : null;
+  const heads = await committeeHeads.listHeads(ClubAccount, req.clubAccount.clubId);
+  return heads.some(head => head.email === email) ? email : null;
 }
 
 // A club cannot request a new event while a completed event still lacks a fully approved report.
@@ -7644,8 +7937,13 @@ require('./services/quiz-analytics').registerQuizAnalytics(app, {
   }
 });
 app.use('/api/admin', requireAdmin);
-require('./services/admin-member-import').registerAdminMemberImport(app, { Club, Application, StudentAccount, requireLiveDatabase, isSameOriginRequest });
-require('./services/admin-member-import').registerClubMemberImport(app, { Club, Application, StudentAccount, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest });
+// A Vice President badge in a members sheet gives the dashboard too, like the same badge in the members list.
+const importVicePresidents = {
+  emails: async clubId => new Set((await committeeHeads.listVicePresidents(ClubAccount, clubId)).map(person => person.email.toLowerCase())),
+  add: (clubId, email, badge) => saveVicePresident({ clubId, email, add: true, badge })
+};
+require('./services/admin-member-import').registerAdminMemberImport(app, { Club, Application, StudentAccount, requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents });
+require('./services/admin-member-import').registerClubMemberImport(app, { Club, Application, StudentAccount, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents });
 require('./services/drive-logo').registerDriveLogoImport(app, { cloudinary, cloudinaryConfigured: () => cloudinaryConfigured, folder: cloudinaryFolders.club, isSameOriginRequest });
 app.get('/api/site/homepage', (req, res) => {
   res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
@@ -8800,6 +9098,7 @@ app.post('/api/applications', async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
     selectedClub = await Club.findOne({ id: clubId, archivedAt: null }).lean();
+    if (selectedClub) await refreshClubCommittees(clubId);
   } catch (error) {
     console.error('Database operation failed:', error.name);
     return res.status(503).json({ message: 'The data store is temporarily unavailable.' });
@@ -9223,11 +9522,28 @@ app.delete('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
   }
 });
 
+// The application as saved in the database (it may have been sent to another server instance), also refreshed in memory.
+async function findReviewedApplication(id, res) {
+  if (!requireLiveDatabase(res)) return null;
+  let record;
+  try { record = await Application.findOne({ id }).lean(); }
+  catch (error) {
+    console.error('Application lookup failed:', error.name);
+    res.status(503).json({ message: 'The data store is temporarily unavailable.' });
+    return null;
+  }
+  record = record && toApiRecord(record);
+  const index = applications.findIndex(item => item.id === id);
+  if (!record) { if (index >= 0) applications.splice(index, 1); return null; }
+  if (index < 0) { applications.push(record); return record; }
+  return Object.assign(applications[index], record);
+}
+
 app.patch('/api/applications/:id/status', requireClubAuth, async (req, res) => {
   const appId = Number(req.params.id);
   const { status, notes, rating } = req.body;
-  const app = applications.find(item => item.id === appId);
-
+  const app = await findReviewedApplication(appId, res);
+  if (res.headersSent) return;
   if (!app) {
     return res.status(404).json({ message: 'Application not found' });
   }
@@ -9290,9 +9606,9 @@ app.patch('/api/applications/:id/status', requireClubAuth, async (req, res) => {
 
 app.delete('/api/applications/:id', requireClubAuth, async (req, res) => {
   const appId = Number(req.params.id);
-  const applicationIndex = applications.findIndex((item) => item.id === appId);
-  if (applicationIndex < 0) return res.status(404).json({ message: 'Application not found.' });
-  const application = applications[applicationIndex];
+  const application = await findReviewedApplication(appId, res);
+  if (res.headersSent) return;
+  if (!application) return res.status(404).json({ message: 'Application not found.' });
   if (!accountCanReviewApplication(req.clubAccount, application)) {
     return res.status(403).json({ message: 'This account cannot access applications for another committee.' });
   }

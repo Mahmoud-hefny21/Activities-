@@ -3,7 +3,7 @@ import { initializeClubPortal, openClubPortal, setPresidentDashboardSection } fr
 import { initializeApprovalCheckpoints, loadClubReviewNotifications, startApprovalCheckpointLiveUpdates } from '../components/approval-checkpoints.jsx';
 import { deleteApplication, initializeHomeNavigation, loadApplicationCommittees, persistCurrentViewState, setStudentDashboardSection, showView, startHomePage } from '../components/home-navigation.jsx';
 import { initializeMemberRoster, loadClubMembers } from '../components/member-roster-controls.jsx';
-import { initializeCommitteeHeads, loadCommitteeHeads } from '../components/committee-head-controls.jsx';
+import { initializeCommitteeHeads, loadCommitteeHeads, loadVicePresidents } from '../components/committee-head-controls.jsx';
 import { initializeInterviewReview, openReviewModal } from '../components/interview-review-controls.jsx';
 import { initializeDashboardApplicants, renderHeadDashboard } from '../components/dashboard-applicant-controls.jsx';
 import { initializeQuestionBuilders } from '../components/question-builder-controls.jsx';
@@ -74,6 +74,7 @@ initializeDashboardApplicants();
 window.openReviewModal = openReviewModal;
 initializeInterviewReview();
 window.loadCommitteeHeads = loadCommitteeHeads;
+window.loadVicePresidents = loadVicePresidents;
 initializeCommitteeHeads();
 window.loadClubMembers = loadClubMembers;
 initializeMemberRoster();

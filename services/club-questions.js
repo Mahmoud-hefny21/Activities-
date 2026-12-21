@@ -1,5 +1,6 @@
 const crypto = require('node:crypto');
 const managerRoles = new Set(['president', 'vice_president', 'head']);
+const { withoutHeadTitle } = require('./committee-match');
 const norm = value => String(value || '').trim().toLowerCase();
 function invalid(message, status = 400) { throw Object.assign(new Error(message), { status }); }
 function text(value, max, name) {
@@ -37,7 +38,7 @@ function validateSections(sections) {
   });
 }
 function applicationQuestions(club, committee) {
-  return (club?.applicationFields || []).filter(field => !field.committee || norm(field.committee) === norm(committee));
+  return (club?.applicationFields || []).filter(field => !field.committee || norm(withoutHeadTitle(field.committee)) === norm(withoutHeadTitle(committee)));
 }
 function validateAnswers(questions, submitted) {
   if (!Array.isArray(submitted) || submitted.some(a => !a || typeof a.key !== 'string' || typeof a.value !== 'string')

@@ -51,7 +51,13 @@ function MemberDetails({ member }) {
   </details>;
 }
 
-function EditBadge({ member, options, reload }) {
+// Vice President and Head badges come and go with their dashboard; other badges are titles only
+// (same patterns as isViceBadge and isHeadTitle in services/member-badges.js).
+const badgeNote = badge => /\bhead\b/i.test(badge) ? /\b(vice|deputy|assistant|former|ex|to|for)\b/i.test(badge) ? 'This changes the title only.' : 'This badge also opens the dashboard of the chosen committee. Taking it away closes that dashboard.'
+  : /^\s*(co[\s-]*|first\s+|second\s+)?(vice([\s-]*president)?|vp)\s*$/i.test(badge) ? 'On the Board, not in a committee. This badge also opens the Vice President dashboard, so only the president can give or remove it.'
+  : /\b(vice|president)\b/i.test(badge) ? 'On the Board, not in a committee. This changes the title only.' : '';
+
+function EditBadge({ member, options, reload, cancel }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const initialPosition = member.position || 'Member';
@@ -77,6 +83,7 @@ function EditBadge({ member, options, reload }) {
     const values = new FormData(event.currentTarget);
     const committee = values.get('committee');
     setBusy(true);
+    setError('');
     try {
       const response = await fetch(`/api/club/members/${encodeURIComponent(member.id)}`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
@@ -158,9 +165,10 @@ function EditBadge({ member, options, reload }) {
         ) : null}
       </div>
     </label>
+    {options.canManage && badgeNote(badgeValue) ? <small className="member-role-edit-note">{badgeNote(badgeValue)}</small> : null}
     <div className="member-role-edit-actions">
       <button type="submit" className="primary-btn" disabled={busy}>Save</button>
-      <button type="button" className="secondary-btn" onClick={reload}>Cancel</button>
+      <button type="button" className="secondary-btn" disabled={busy} onClick={cancel}>Cancel</button>
     </div>
     {error ? <p className="member-role-edit-error">{error}</p> : null}
   </form>;
@@ -213,7 +221,7 @@ function MemberCard({ member, options, president, reload, reloadAfterRemoval }) 
     member.position, member.major, member.phone].filter(Boolean).join(' '));
   const badge = committeePill(member.committee);
   return <article className="member-roster-card" data-member-search={search} data-member-committee={String(member.committee || '').trim().toLowerCase()}>
-    {mode === 'edit' ? <EditBadge member={member} options={options} reload={reload} />
+    {mode === 'edit' ? <EditBadge member={member} options={options} cancel={() => setMode('')} reload={async () => { await reload(); setMode(''); }} />
       : mode === 'remove' ? <RemoveMember member={member} reload={reloadAfterRemoval} cancel={() => {
         focusRemove.current = true;
         setMode('');

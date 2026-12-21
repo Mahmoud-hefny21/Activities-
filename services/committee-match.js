@@ -3,14 +3,18 @@
 // written differently: "IT", "IT Committee", "it committee ", "Innovation & Technology", "Information Technology".
 const FILLER = new Set(['and', 'of', 'the', 'for', 'committee', 'committees', 'team', 'department', 'dept']);
 
+// A head is saved with the committee they lead, not their title: "Head of HR", "Co-Head of HR", "HR Head" -> "HR".
+const withoutHeadTitle = value => String(value || '').trim()
+  .replace(/^(co[\s-]*)?head\s+of\s+(the\s+)?/i, '').replace(/\s+(co[\s-]*)?head$/i, '');
+
 // "IT Committee" -> "it"; "Media & Press" -> "mediapress".
 function committeeKey(value) {
-  return String(value || '').toLowerCase().replace(/\bcommittees?\b/g, '').replace(/[^a-z0-9؀-ۿ]+/g, '');
+  return withoutHeadTitle(value).toLowerCase().replace(/\bcommittees?\b/g, '').replace(/[^a-z0-9؀-ۿ]+/g, '');
 }
 
 // "Innovation & Technology" -> "it"; "Human Resources" -> "hr". Only names of two words or more have initials.
 function committeeInitials(value) {
-  const words = String(value || '').toLowerCase().split(/[^a-z0-9؀-ۿ]+/).filter(word => word && !FILLER.has(word));
+  const words = withoutHeadTitle(value).toLowerCase().split(/[^a-z0-9؀-ۿ]+/).filter(word => word && !FILLER.has(word));
   return words.length > 1 ? words.map(word => word[0]).join('') : '';
 }
 
@@ -23,4 +27,4 @@ function sameCommittee(left, right) {
   return (ia !== '' && ia === b) || (ib !== '' && ib === a);
 }
 
-module.exports = { committeeKey, sameCommittee };
+module.exports = { committeeKey, sameCommittee, withoutHeadTitle };

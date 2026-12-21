@@ -103,7 +103,7 @@ function createCustomRoleService({ database, ClubAccount, Club, AuditLog, roles 
         const accountFields = { ...primary, roleAssignments: assignments };
         if (account && JSON.stringify(staffRoleAssignments(account)) === JSON.stringify(assignments)) continue;
         if (account) {
-          const savedAccount = await ClubAccount.findOneAndUpdate(accountMatch, { $set: accountFields, $inc: { sessionVersion: 1 } }, { new: true, runValidators: true }).session(session).lean();
+          const savedAccount = await ClubAccount.findOneAndUpdate(accountMatch, { $set: accountFields }, { new: true, runValidators: true }).session(session).lean();
           if (!savedAccount) P.fail(409, 'A staff account changed. Reload before saving.');
           changed.push(savedAccount);
         } else {

@@ -44,11 +44,14 @@ test('an existing president can also become a head in another club, keeping the 
   assert.deepEqual(ClubAccount.byEmail(head).roleAssignments.map(item => [item.role, item.clubId]), [['president', 5], ['head', 2]]);
 });
 
-test('duplicates are rejected: same person twice in one club, or a committee that already has a head', async () => {
+test('one person heads one committee per club; the president and vice presidents head none', async () => {
   const ClubAccount = fakeModel();
   await heads.addHead({ ...base, ClubAccount, email: head, clubId: 1, committee: 'IT' });
   await assert.rejects(heads.addHead({ ...base, ClubAccount, email: head, clubId: 1, committee: 'PR' }), { status: 409 });
-  await assert.rejects(heads.addHead({ ...base, ClubAccount, email: 'other@miuegypt.edu.eg', clubId: 1, committee: ' it ' }), { status: 409 });
+  for (const role of ['president', 'vice_president']) {
+    ClubAccount.accounts.push({ _id: role, email: role + '@miuegypt.edu.eg', role, clubId: 1, sessionVersion: 0 });
+    await assert.rejects(heads.addHead({ ...base, ClubAccount, email: role + '@miuegypt.edu.eg', clubId: 1, committee: 'PR' }), { status: 409 }, role);
+  }
   await assert.rejects(heads.addHead({ ...base, ClubAccount, email: 'admin@miuegypt.edu.eg', clubId: 1, committee: 'HR' }), { status: 400 });
 });
 
@@ -58,7 +61,7 @@ test('removing one club keeps the other head roles; removing the last role delet
   await heads.addHead({ ...base, ClubAccount, email: head, clubId: 2, committee: 'Media' });
   await heads.removeHead({ ...base, ClubAccount, email: head, clubId: 1 });
   assert.deepEqual(await heads.listHeads(ClubAccount), [{ clubId: 2, email: head, committee: 'Media' }]);
-  assert.equal(ClubAccount.byEmail(head).sessionVersion, 1);
+  assert.equal(ClubAccount.byEmail(head).sessionVersion, 0, 'the person stays signed in to their other roles');
   await heads.removeHead({ ...base, ClubAccount, email: head, clubId: 2 });
   assert.equal(ClubAccount.byEmail(head), null);
   await assert.rejects(heads.removeHead({ ...base, ClubAccount, email: head, clubId: 2 }), { status: 404 });
@@ -79,7 +82,7 @@ test('an authorized co-head shares the same committee scope without replacing th
   const ClubAccount = fakeModel();
   const other = 'cohead@miuegypt.edu.eg';
   await heads.addHead({ ...base, ClubAccount, email: head, clubId: 1, committee: 'IT' });
-  await heads.addHead({ ...base, ClubAccount, email: other, clubId: 1, committee: 'IT', shareCommittee: true });
+  await heads.addHead({ ...base, ClubAccount, email: other, clubId: 1, committee: 'IT' });
   assert.deepEqual(await heads.listHeads(ClubAccount, 1), [
     { clubId: 1, email: head, committee: 'IT' }, { clubId: 1, email: other, committee: 'IT' }
   ]);
@@ -87,4 +90,78 @@ test('an authorized co-head shares the same committee scope without replacing th
   assert.deepEqual(await heads.listHeads(ClubAccount, 1), [
     { clubId: 1, email: head, committee: 'IT' }, { clubId: 1, email: 'new@miuegypt.edu.eg', committee: 'IT' }
   ]);
+});
+
+test('the president gives vice and co-vice presidents the vice_president role, and takes it back', async () => {
+  const ClubAccount = fakeModel([{ email: head, role: 'head', clubId: 1, committee: 'IT' }]);
+  const vice = 'vice@miuegypt.edu.eg';
+  await heads.addVicePresident({ ...base, ClubAccount, email: vice, clubId: 1 });
+  await heads.addVicePresident({ ...base, ClubAccount, email: head, clubId: 1 });
+  assert.deepEqual((await heads.listVicePresidents(ClubAccount, 1)).map(item => item.email).sort(), [head, vice]);
+  // Vice presidents are not committee heads: a promoted head gives up the committee.
+  assert.equal(ClubAccount.byEmail(head).role, 'vice_president');
+  assert.deepEqual(ClubAccount.byEmail(head).roleAssignments.map(item => item.role), ['vice_president']);
+  assert.deepEqual(await heads.listHeads(ClubAccount, 1), []);
+  await assert.rejects(heads.removeVicePresident({ ...base, ClubAccount, email: vice, clubId: 2 }), { status: 404 });
+  await heads.removeVicePresident({ ...base, ClubAccount, email: head, clubId: 1 });
+  assert.equal(ClubAccount.byEmail(head), null);
+  await heads.removeVicePresident({ ...base, ClubAccount, email: vice, clubId: 1 });
+  assert.equal(ClubAccount.byEmail(vice), null);
+});
+
+test('a vice president must be free: not the president, advisor, admin, or already a vice president', async () => {
+  const ClubAccount = fakeModel([
+    { email: 'president@miuegypt.edu.eg', role: 'president', clubId: 1 },
+    { email: 'advisor@miuegypt.edu.eg', role: 'supervisor', clubId: 1, assignedClubIds: [1] },
+    { email: 'other-vice@miuegypt.edu.eg', role: 'vice_president', clubId: 2 }
+  ]);
+  for (const [email, status] of [['president', 409], ['advisor', 409], ['other-vice', 409], ['admin', 400]]) {
+    await assert.rejects(heads.addVicePresident({ ...base, ClubAccount, email: email + '@miuegypt.edu.eg', clubId: 1 }), { status }, email);
+  }
+});
+
+test('only the president reaches the vice president routes', () => {
+  const server = require('node:fs').readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+  const routes = server.match(/^app\.\w+\('\/api\/club\/vice-presidents.*$/gm);
+  assert.equal(routes?.length, 3);
+  for (const route of routes) assert.match(route, /requireClubAuth, requirePresidentOnly,/);
+  const guard = server.slice(server.indexOf('function requirePresidentOnly('), server.indexOf('async function changeVicePresident('));
+  const run = role => { let result = 'next'; new Function(guard + 'return requirePresidentOnly;')()({ clubAccount: { role } },
+    { status: code => ({ json: () => { result = code; } }) }, () => {}); return result; };
+  assert.equal(run('president'), 'next');
+  for (const role of ['vice_president', 'head', undefined]) assert.equal(run(role), 403);
+});
+
+test('head titles are read as their committee, and board positions are refused as committees', () => {
+  const { sameCommittee, withoutHeadTitle } = require('../services/committee-match');
+  assert.deepEqual(['Head of HR', 'Co-Head of HR', 'HR Head', 'HR'].map(withoutHeadTitle), ['HR', 'HR', 'HR', 'HR']);
+  assert.equal(sameCommittee('HR', 'Head of HR'), true);
+  assert.equal(sameCommittee('PR', 'Head of HR'), false);
+});
+
+test('a person whose last staff role was removed continues as a student only with the session that role had', async () => {
+  const vm = require('node:vm');
+  const source = require('node:fs').readFileSync(require.resolve('../server'), 'utf8');
+  const start = source.indexOf('async function formerStaffStudent');
+  const query = value => ({ sort() { return this; }, lean: async () => value });
+  const cookies = [];
+  let studentVersion = 1;
+  const context = {
+    dbReady: true, STAFF_ACCOUNT_CLOSED: 'staff_account_closed', secureCookieSuffix: () => '',
+    AuditLog: { findOne: ({ actorEmail }) => query(actorEmail === head ? { details: '{"version":3,"student":1}' } : null) },
+    StudentAccount: { findOne: ({ email }) => query({ email, sessionVersion: studentVersion }) },
+    setStudentSessionCookie: (req, res, student) => cookies.push(student.email)
+  };
+  vm.createContext(context);
+  vm.runInContext(source.slice(start, source.indexOf('async function getGoogleStudentAccountFromRequest', start)), context);
+  const res = { headersSent: false, append: (name, value) => cookies.push(value.split(';')[0]) };
+  const open = closedStaffSession => context.formerStaffStudent({ closedStaffSession }, res);
+  assert.equal(await open(undefined), null);
+  assert.equal(await open({ email: head, version: 2 }), null, 'a session ended earlier is not revived');
+  assert.equal(await open({ email: 'never.staff@miuegypt.edu.eg', version: 3 }), null);
+  assert.deepEqual(cookies, []);
+  assert.equal((await open({ email: head, version: 3 })).email, head);
+  assert.deepEqual(cookies, [head, 'miu_club=']);
+  studentVersion = 2;
+  assert.equal(await open({ email: head, version: 3 }), null, 'logging out ends every copy of the old staff session');
 });

@@ -18,6 +18,7 @@ test.each([
   const question = { key: 'q1', label: 'Decision', type: 'select', options: ['One', 'Two'], required: true };
   const saved = { key: 'q1', label: 'Decision', value: 'Two' };
   const app = { id: 17, studentName: 'Applicant', email: 'fixture@example.test', interviewed: true,
+    universityId: '2024/06700', phone: '01000000000', major: 'Computer Science', committee: 'Design', slot: 'Saturday 1:00 PM - 1:10 PM',
     answers: [{ label: 'Why apply?', value: 'To learn & help' }],
     interviewEvaluations: [{ scope: 'Design', answers: [saved], history: [{ answers: [{ ...saved, value: '' }] }] }]
   };
@@ -40,6 +41,8 @@ test.each([
   expect(get('saveReviewBtn').disabled).toBe(true);
   expect(get('modalInterviewFeedback').textContent).toContain('Close and reopen this interview to retry.');
   await act(() => openReviewModal(17));
+  expect([...get('modalApplicantDetails').children].map(row => row.textContent)).toEqual(['MIU ID2024/06700', 'Phone01000000000',
+    'FacultyComputer Science', 'CommitteeDesign', 'Interview slotSaturday 1:00 PM - 1:10 PM']);
   const questions = get('modalInterviewQuestions');
   const answer = questions.querySelector('[data-interview-answer="q1"]');
   expect(questions.querySelector('h4').textContent).toBe('Decisions');

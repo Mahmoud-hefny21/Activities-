@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { loadClubEventRegistrations, openClubPortal, setPresidentDashboardSection } from '../../client/components/club-portal.jsx';
+import { initializeClubPortal, loadClubEventRegistrations, openClubPortal, setPresidentDashboardSection } from '../../client/components/club-portal.jsx';
 
 afterEach(() => {
   cleanup();
@@ -55,6 +55,7 @@ test('club dashboard offers retry and renders registration results and errors', 
     .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Unavailable' }) });
   const showView = vi.fn();
   vi.stubGlobal('fetch', fetch);
+  vi.stubGlobal('state', {});
   vi.stubGlobal('views', { authLoading });
   vi.stubGlobal('showView', showView);
   await act(() => openClubPortal());
@@ -74,6 +75,52 @@ test('club dashboard offers retry and renders registration results and errors', 
   expect(notice.classList.contains('is-error')).toBe(true);
   expect(list.childElementCount).toBe(0);
   expect(fetch.mock.calls[2]).toEqual(['/api/club/event-registrations', { credentials: 'same-origin', cache: 'no-store' }]);
+});
+
+test('an open dashboard follows a role change, but never interrupts an open window', async () => {
+  document.body.innerHTML = renderToStaticMarkup(<Body />);
+  document.getElementById('headDashboardView').classList.add('active');
+  const reload = vi.fn(), loadApplications = vi.fn();
+  const head = { id: 2, role: 'head', committee: 'HR' };
+  let session = { authenticated: true, club: head };
+  vi.stubGlobal('location', { ...window.location, reload });
+  vi.stubGlobal('state', { clubAccount: { ...head } });
+  vi.stubGlobal('loadApplications', loadApplications);
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => session })));
+  initializeClubPortal();
+  const sync = () => act(async () => { window.dispatchEvent(new Event('focus')); await new Promise(resolve => setTimeout(resolve)); });
+  await sync();
+  expect(reload).not.toHaveBeenCalled();
+  expect(loadApplications).toHaveBeenCalledOnce();
+  session = { authenticated: false };
+  await sync();
+  expect(reload).not.toHaveBeenCalled();
+  session = { authenticated: true, club: { id: 2, role: 'vice_president', committee: '' } };
+  document.getElementById('memberManagerDialog').setAttribute('open', '');
+  await sync();
+  expect(reload).not.toHaveBeenCalled();
+  document.getElementById('memberManagerDialog').removeAttribute('open');
+  // A prompt that opened by itself ("Add a photo") is not work in progress.
+  document.body.insertAdjacentHTML('beforeend', '<dialog open data-startup-prompt></dialog>');
+  await sync();
+  expect(reload).toHaveBeenCalledOnce();
+  session = { authenticated: false, student: true };
+  await sync();
+  expect(reload).toHaveBeenCalledTimes(2);
+  // A role that changes while the dashboard is still loading opens the right dashboard instead of an error.
+  const showView = vi.fn();
+  vi.stubGlobal('views', { authLoading: document.getElementById('authLoadingView') });
+  vi.stubGlobal('showView', showView);
+  session = { authenticated: true, club: { id: 2, role: 'vice_president', committee: '' } };
+  await act(() => openClubPortal({ authenticated: true, club: head }));
+  expect(reload).toHaveBeenCalledTimes(3);
+  expect(showView).not.toHaveBeenCalledWith('authLoading');
+  session = { authenticated: false, student: true };
+  // After the reload, a person with no staff role left opens their student page, not the sign-in page.
+  const replace = vi.fn();
+  vi.stubGlobal('location', { ...window.location, replace });
+  await openClubPortal(session);
+  expect(replace).toHaveBeenCalledWith('/?myForms=1');
 });
 
 test('a committee head sees only their own tiles: president tools and Content Studio stay hidden until assigned', async () => {
@@ -115,4 +162,24 @@ test('a committee head sees only their own tiles: president tools and Content St
   }
   // The phone layout of these tiles uses display:grid !important; hidden tiles must still be hidden there.
   expect(readFileSync('public/assets/css/pages/club-dashboard-ref.css', 'utf8')).toMatch(/#headDashboardView \.president-quick-actions \.president-quick-card\.hidden \{ display: none !important; \}/);
+});
+
+test('a vice president loads the same dashboard tools as the president, but cannot appoint vice presidents', async () => {
+  const loaders = ['loadApplications', 'loadInterviewForm', 'loadPresidentApplicationForm', 'loadCommitteeHeads', 'loadVicePresidents', 'loadClubMembers', 'loadClubReviewNotifications', 'startApprovalCheckpointLiveUpdates'];
+  const open = async role => {
+    document.body.innerHTML = renderToStaticMarkup(<Body />);
+    vi.stubGlobal('views', { authLoading: document.getElementById('authLoadingView') });
+    vi.stubGlobal('state', {});
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({}) })));
+    for (const name of ['showView', ...loaders]) vi.stubGlobal(name, vi.fn(async () => {}));
+    vi.stubGlobal('siteStartup', { afterStartup: run => run() });
+    for (const id of ['clubDashboardName', 'clubDashboardLogo', 'presidentHeadManager', 'presidentFormManager', 'presidentSidebar', 'presidentDashboardLayout', 'interviewFormManager', 'toggleInterviewFormBtn']) {
+      vi.stubGlobal(id, document.getElementById(id));
+    }
+    vi.stubGlobal('scrollTo', vi.fn());
+    await act(() => openClubPortal({ authenticated: true, club: { id: 2, name: 'MUNAL', image: '/logo.png', role, committee: '' } }).catch(() => {}));
+    return { called: loaders.filter(name => window[name].mock.calls.length), hidden: document.getElementById('vicePresidentManager').classList.contains('hidden') };
+  };
+  expect(await open('president')).toEqual({ called: loaders, hidden: false });
+  expect(await open('vice_president')).toEqual({ called: loaders.filter(name => name !== 'loadVicePresidents'), hidden: true });
 });

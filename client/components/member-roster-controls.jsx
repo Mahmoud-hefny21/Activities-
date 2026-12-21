@@ -4,7 +4,7 @@ import { mountInHost } from '../mount.jsx';
 import { DirectMemberQuestions, MemberRoster, normalizeMemberSearch, sortMembers } from './member-roster.jsx';
 
 let clubMembersLoadedAt = 0;
-let clubMembersRequestPending = false;
+let clubMembersRequest = null;
 let directMemberInterviewSections = [];
 let directMemberInterviewLoaded = false;
 let directMemberInterviewRequestPending = false;
@@ -128,16 +128,27 @@ function renderMemberCommitteeFilter(members, committees) {
   );
   host.hidden = false;
 }
+// A forced reload (after a badge edit) waits for a load already running, then reads again, so the change always shows.
 export async function loadClubMembers(force = false) {
-  if (clubMembersRequestPending) return;
+  if (clubMembersRequest) {
+    if (!force) return clubMembersRequest;
+    await clubMembersRequest;
+  }
   if (!force && clubMembersLoadedAt && Date.now() - clubMembersLoadedAt < 25_000) return;
-  clubMembersRequestPending = true;
+  clubMembersRequest = readClubMembers(force);
+  try { await clubMembersRequest; } finally { clubMembersRequest = null; }
+}
+
+async function readClubMembers(force) {
   const list = document.getElementById('clubMemberList');
   const count = document.getElementById('memberRosterCount');
   const committeeSelect = document.getElementById('clubMemberCommittee');
-  if (!list || !count || !committeeSelect) { clubMembersRequestPending = false; return; }
-  renderRoster(list, null);
-  count.textContent = 'Loading members…';
+  if (!list || !count || !committeeSelect) return;
+  // Refreshing after an edit keeps the list, so the page does not jump back to the top.
+  if (!force || !clubMembersLoadedAt) {
+    renderRoster(list, null);
+    count.textContent = 'Loading members…';
+  }
   try {
     const response = await fetch('/api/club/members');
     const data = await response.json();
@@ -185,7 +196,7 @@ export async function loadClubMembers(force = false) {
     if (memberSearch) memberSearch.hidden = members.length === 0;
     const sortControl = document.getElementById('memberSort');
     if (sortControl) sortControl.hidden = members.length < 2;
-    const reload = () => loadClubMembers(true);
+    const reload = () => { refreshAccessLists(); return loadClubMembers(true); };
     const president = ['president', 'vice_president'].includes(state.clubAccount?.role);
     drawRoster = () => renderRoster(list, <MemberRoster members={sortMembers(members, memberSortMode)} options={clubMemberOptions}
       president={president} notice={notice} reload={reload}
@@ -203,7 +214,12 @@ export async function loadClubMembers(force = false) {
     count.textContent = 'Members could not be loaded';
     renderRoster(list, <p className="member-roster-empty">{error.message}</p>);
   }
-  clubMembersRequestPending = false;
+}
+
+// Vice President and Head badges also give access, so those lists follow the member list.
+function refreshAccessLists() {
+  if (state.clubAccount?.role === 'president') window.loadVicePresidents?.();
+  if (['president', 'vice_president'].includes(state.clubAccount?.role)) window.loadCommitteeHeads?.();
 }
 
 const rosterRoots = new WeakMap();
@@ -273,6 +289,12 @@ export function initializeMemberRoster() {
     loadClubMembers();
   });
   document.getElementById('closeMemberManagerBtn')?.addEventListener('click', () => memberManagerDialog?.close());
+  // Every opening starts with the full list, however the window was closed.
+  memberManagerDialog?.addEventListener('close', () => {
+    if (memberSearchInput) memberSearchInput.value = '';
+    document.querySelector('#memberCommitteeFilter .member-committee-chip')?.click();
+    applyMemberSearch();
+  });
   const membersExcelButton = document.getElementById('downloadMembersExcelBtn');
   membersExcelButton?.addEventListener('click', async () => {
     const label = membersExcelButton.textContent;
@@ -321,7 +343,7 @@ export function initializeMemberRoster() {
       window.mountAdminMemberImport({
         request, escape: escapeHtml, host, endpoint: '/api/club/members/import',
         clubName: document.getElementById('clubDashboardName')?.textContent.trim() || 'your club',
-        refresh: () => { clubMembersLoadedAt = 0; return loadClubMembers(true); }
+        refresh: () => { clubMembersLoadedAt = 0; refreshAccessLists(); return loadClubMembers(true); }
       });
     } catch (error) {
       host.textContent = error.message;
@@ -469,6 +491,7 @@ export function initializeMemberRoster() {
       form.classList.add('hidden');
       document.getElementById('clubMemberPosition').placeholder = 'Enter their committee position';
       feedback.textContent = `${result.member.name} was added to ${result.member.committee} as ${result.member.position}. The club will show on their student dashboard when they sign in with ${result.member.email}.`;
+      refreshAccessLists();
       await loadClubMembers(true);
     } catch (error) {
       feedback.textContent = error.message;

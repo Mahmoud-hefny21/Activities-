@@ -23,7 +23,7 @@ function queue(storage = new Map()) {
   });
   const dialog = () => {
     const listeners = {};
-    const value = { open: false, shows: 0,
+    const value = { open: false, shows: 0, dataset: {},
       addEventListener: (name, fn) => { listeners[name] = fn; },
       showModal() { assert.equal(dialogs.some(d => d.open), false); this.open = true; this.shows++; },
       close() { this.open = false; listeners.close?.(); }
@@ -43,6 +43,7 @@ test('only one automatic prompt opens per tab session and a requested prompt can
   q.window.queueSitePrompt('account-photo', photo);
   q.window.queueSitePrompt('install', install);
   q.tick(); assert.equal(photo.open, true); assert.equal(notifications.open, false);
+  assert.equal(photo.dataset.startupPrompt, '', 'marked, so an open dashboard still follows a role change behind it');
   photo.close(); q.tick(); q.tick();
   assert.equal(notifications.shows, 0);
   assert.equal(install.shows, 0);

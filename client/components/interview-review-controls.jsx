@@ -1,4 +1,5 @@
 import { mountInHost } from '../mount.jsx';
+import { detailOr } from './dashboard-applicants.jsx';
 import { InterviewAnswers, InterviewQuestions } from './interview-review.jsx';
 
 export async function openReviewModal(appId) {
@@ -14,6 +15,10 @@ export async function openReviewModal(appId) {
   document.getElementById('modalPhoto').value = '';
   modalName.textContent = app.studentName;
   modalEmail.textContent = app.email;
+  mountInHost(document.getElementById('modalApplicantDetails'), Object.entries({
+    'MIU ID': window.MiuStudentFields?.displayMiuId(app.universityId, app.email) ?? app.universityId,
+    Phone: app.phone, Faculty: app.major, Committee: app.committee, 'Interview slot': app.slot || 'Not selected'
+  }).map(([label, value]) => <div key={label}><span>{label}</span><strong>{detailOr(value)}</strong></div>));
   modalMotivation.value = app.motivation || '';
   modalNotes.value = app.notes || '';
   modalRating.value = String(app.rating || 4);

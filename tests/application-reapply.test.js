@@ -17,7 +17,7 @@ function harness({ status = 'removed', signedIn = true, failRelease = false, fai
     Club: { findOne: () => query({ id: 1, status: 'open', applicationFields: [] }) },
     clubAccounts: [{ clubId: 1, role: 'head', committee: 'IT' }],
     personNameCase: require('../services/excel-autofix').personNameCase, cleanText: value => String(value || '').trim(), studentFields: require('../public/assets/js/student-fields'),
-    getManagedCommittees: () => ['IT'], getCommitteeApplicationStatus: () => 'open',
+    refreshClubCommittees: async () => {}, getManagedCommittees: () => ['IT'], getCommitteeApplicationStatus: () => 'open',
     getStudentAccountFromRequest: async () => signedIn ? { _id: 'student', email: 'member@example.test', sessionVersion: 1 } : null,
     getApplicantPhoto: async () => ({ url: '/photo.png', publicId: '' }),
     generateMyFormCode: () => 'fixture-token', hashMyFormToken: () => 'fixture-hash',

@@ -7,7 +7,7 @@ const source = fs.readFileSync(require.resolve('../server'), 'utf8');
 test('staff session renews during use, survives a day of inactivity, and still enforces revocation and inactivity expiry', async () => {
   let now = Date.now();
   let account = { email: 'fixture@example.test', clubId: 1, role: 'president', sessionVersion: 3 };
-  const context = { crypto, Buffer, Date: { now: () => now }, sessionSecret: 'fixture-stable-secret', dbReady: true, clubAccounts: [],
+  const context = { crypto, Buffer, Date: { now: () => now }, sessionSecret: 'fixture-stable-secret', dbReady: true, clubAccounts: [], clubs: { some: () => true },
     ClubAccount: { findOne: () => ({ lean: async () => account }) },
     ensureReady: async () => { context.dbReady = true; },
     secureCookieSuffix: () => '',
@@ -66,4 +66,21 @@ test('active administrator sessions renew before expiry and retain the same revo
   const token = renewedCookie.match(/miu_admin=([^;]+)/)[1];
   assert.equal(Number(token.split('.')[1]) - now, 30 * 24 * 60 * 60 * 1000);
   assert.equal(Number(token.split('.')[2]), 9);
+});
+
+test('a club created by another server instance is loaded once, when it is first needed', async () => {
+  const vm = require('node:vm');
+  const source = require('node:fs').readFileSync(require.resolve('../server'), 'utf8');
+  const start = source.indexOf('async function loadMissingClubs');
+  const queries = [], clubs = [{ id: 1 }];
+  const context = { dbReady: true, clubs, toApiRecord: ({ _id, ...record }) => record,
+    Club: { find: ({ id }) => { queries.push([...id.$in]); return { lean: async () => id.$in.filter(value => value === 2).map(value => ({ _id: 'x', id: value, name: 'New club' })) }; } } };
+  vm.createContext(context);
+  vm.runInContext(source.slice(start, source.indexOf('const withLoadedClub', start)), context);
+  await context.loadMissingClubs([1, 0, undefined, 'abc']);
+  assert.deepEqual(queries, []);
+  await Promise.all([context.loadMissingClubs([2, 2, 1]), context.loadMissingClubs(['2'])]);
+  assert.deepEqual(clubs, [{ id: 1 }, { id: 2, name: 'New club' }]);
+  await context.loadMissingClubs([2]);
+  assert.deepEqual(queries, [[2], [2]]);
 });

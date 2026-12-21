@@ -1,6 +1,6 @@
 const normalizeEmail = value => String(value || '').trim().toLowerCase();
 
-function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident, requireLiveDatabase, persistence, Club, Application, clubs, applications }) {
+function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident, requireLiveDatabase, persistence, Club, Application, clubs, applications, removeAccess = async () => {}, afterRemoval = async () => {} }) {
   app.delete('/api/club/members/:memberId', requireClubAuth, requireClubPresident, async (req, res) => {
     const memberId = String(req.params.memberId || '').trim();
     if (!memberId || memberId.length > 100) return res.status(400).json({ message: 'Invalid member.' });
@@ -23,6 +23,7 @@ function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident,
         const target = applicationId === null ? roster.find(member => member.id === memberId) : accepted.find(member => member.id === applicationId);
         if (!target) return;
         const email = normalizeEmail(target.email);
+        await removeAccess({ account: req.clubAccount, email, session });
         const matches = member => member === target || (email && normalizeEmail(member.email) === email);
         const removedApplications = accepted.filter(matches).map(member => member.id);
         // An accepted application grants membership throughout the site. Revoke that
@@ -42,7 +43,7 @@ function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident,
         }];
         club.members = identities.size;
         await club.save({ session });
-        result = { memberRoster: remainingRoster, removedMembers: club.removedMembers, totalCount: club.members, removedApplications };
+        result = { email, memberRoster: remainingRoster, removedMembers: club.removedMembers, totalCount: club.members, removedApplications };
       });
       if (!result) return res.status(404).json({ message: 'Member not found in your club.' });
       const cachedClub = clubs.find(club => club.id === req.clubAccount.clubId);
@@ -53,8 +54,10 @@ function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident,
           delete application.studentClubKey;
         }
       }
+      await afterRemoval(result.email);
       return res.json({ deleted: true, message: 'Member removed from this club.', totalCount: result.totalCount });
     } catch (error) {
+      if (error.status) return res.status(error.status).json({ message: error.message });
       console.error('Club member removal failed:', { name: error.name, code: error.code, number: error.number, fields: Object.keys(error.errors || {}) });
       return res.status(503).json({ message: 'Could not remove this member right now. Refresh the list before retrying.' });
     } finally {

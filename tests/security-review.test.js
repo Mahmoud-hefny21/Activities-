@@ -36,14 +36,16 @@ test('public application committees require a head while internal member filters
   const roster = [{ committee: 'Former team' }];
   const ctx = vm.createContext({
     clubs: [{ id: 1, memberRoster: roster, applicationFields: [{ committee: 'Old form' }] }],
-    clubAccounts: [{ clubId: 1, role: 'head', committee: 'General' }, { clubId: 1, role: 'head', committee: 'Operations' }]
+    require: name => require(name.replace('./', '../')),
+    clubAccounts: [{ clubId: 1, role: 'head', committee: 'General' }, { clubId: 1, role: 'head', committee: 'Head of Operations' },
+      { clubId: 1, role: 'head', committee: 'Vice President' }, { clubId: 1, role: 'head', committee: 'Board' }]
   });
   vm.runInContext(slice('function getManagedCommittees', '// Badge names already used'), ctx);
   assert.deepEqual([...ctx.getManagedCommittees(1)], ['General', 'Operations']);
   assert.deepEqual([...ctx.clubCommitteeNames(1, roster)], ['Former team', 'General', 'Old form', 'Operations']);
 });
 
-test('adding a club member or editing a badge does not manage staff login roles', () => {
+test('adding a club member or editing a badge changes staff access only through the president-only vice president helpers', () => {
   const edit = slice("app.patch('/api/club/members/:memberId'", "require('./services/club-member-removal')");
   const add = slice("app.post('/api/club/members'", "require('./services/club-questions')");
   for (const route of [edit, add]) assert.doesNotMatch(route, /ClubAccount|staffRoleAssignments|syncMemberBadgeRole/);

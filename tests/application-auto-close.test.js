@@ -104,7 +104,7 @@ test('the real backend handler responds 201 only after database creation finishe
     const records = [], chain = value => ({ read() { return this; }, readConcern() { return this; }, select() { return this; }, lean: async () => value });
     const context = { require: name => require(require('node:path').resolve(__dirname, '..', name)), app: { post: (_path, callback) => { handler = callback; } }, applications: records,
       requireLiveDatabase: () => true, Club: { findOne: () => chain({ id: 1, status: 'open', applicationFields: [] }) },
-      clubAccounts: [{ clubId: 1, role: 'head', committee: 'IT' }], getManagedCommittees: () => ['IT'], getCommitteeApplicationStatus: () => 'open',
+      clubAccounts: [{ clubId: 1, role: 'head', committee: 'IT' }], refreshClubCommittees: async () => {}, getManagedCommittees: () => ['IT'], getCommitteeApplicationStatus: () => 'open',
       personNameCase: require('../services/excel-autofix').personNameCase, cleanText: value => String(value || '').trim(), studentFields: require('../public/assets/js/student-fields'), getStudentAccountFromRequest: async () => null,
       getApplicantPhoto: async () => ({ url: '/fixture.png' }), generateMyFormCode: () => 'fixture-token', hashMyFormToken: () => 'fixture-hash',
       Application: { findOne: () => chain(null), create: () => new Promise((resolve, reject) => { finishSave = () => fails ? reject(new Error('Database failed')) : resolve(); }) },

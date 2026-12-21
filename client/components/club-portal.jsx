@@ -26,6 +26,8 @@ export async function openClubPortal(initialSession = null) {
       document.documentElement.classList.remove('auth-route-pending');
       state.clubAccount = null;
       state.applications = [];
+      // Their last staff role was removed: they are still signed in, as a student.
+      if (session.student) { window.location.replace('/?myForms=1'); return; }
       window.location.replace('/pages/applicant-login.html?redirect=%2Fclub-dashboard');
       return;
     }
@@ -105,6 +107,8 @@ export async function openClubPortal(initialSession = null) {
     const canManageAttendanceTools = isPresident || isItCommitteeHead;
     const canViewAttendanceHistory = isPresident || club.role === 'head';
     presidentHeadManager.classList.toggle('hidden', !isPresident);
+    // Only the president appoints vice presidents.
+    document.getElementById('vicePresidentManager')?.classList.toggle('hidden', club.role !== 'president');
     presidentFormManager.classList.toggle('hidden', !canManageQuestions);
     const canViewClubOperations = canManageQuestions;
     presidentSidebar.classList.toggle('hidden', !canViewClubOperations);
@@ -168,7 +172,8 @@ export async function openClubPortal(initialSession = null) {
     const dashboardLoads = ['president', 'vice_president'].includes(club.role)
       ? [loadApplications()]
       : [loadApplications(), loadInterviewForm(), loadPresidentApplicationForm()];
-    if (club.role === 'president') {
+    if (isPresident) {
+      if (club.role === 'president') window.siteStartup?.afterStartup?.(() => loadVicePresidents());
       // Paint the overview first; prepare its nested management sections in
       // ordered background stages so they are ready before the user opens them.
       window.siteStartup?.afterStartup?.(async () => {
@@ -194,13 +199,15 @@ export async function openClubPortal(initialSession = null) {
         }
       });
     } else {
-      if (['head', 'vice_president'].includes(club.role)) window.siteStartup?.afterStartup?.(() => loadClubMembers());
+      if (club.role === 'head') window.siteStartup?.afterStartup?.(() => loadClubMembers());
     }
     await Promise.all(dashboardLoads);
     if (['president', 'vice_president'].includes(club.role)) startApprovalCheckpointLiveUpdates();
     // Dialogs no longer reopen on reload: drop the key older versions saved.
     try { sessionStorage.removeItem(`miu-club-dashboard-dialog:${club.id}`); } catch {}
   } catch (error) {
+    // The role changed while the dashboard was loading: open the right one instead of an error.
+    if (state.clubAccount && await followRoleChange().catch(() => false)) return;
     document.documentElement.classList.remove('auth-route-pending');
     renderClubPortalError(error.message || 'Could not load your club dashboard. Please try again.');
     showView('authLoading');
@@ -256,6 +263,18 @@ export async function loadClubEventRegistrations() {
     mountInHost(list, null);
   }
 }
+// A role changed by the president or an administrator applies to the open dashboard, without signing in again.
+async function followRoleChange() {
+  const response = await fetch('/api/club-auth/session', { cache: 'no-store' });
+  if (!response.ok) return false;
+  const session = await response.json();
+  const current = state.clubAccount;
+  if (!session.authenticated && !session.student) return false;
+  if (session.authenticated && ['id', 'role', 'committee'].every(key => session.club?.[key] === current[key])) return false;
+  window.location.reload();
+  return true;
+}
+
 export function initializeClubPortal() {
   document.getElementById('refreshClubRegistrationsBtn')?.addEventListener('click', loadClubEventRegistrations);
 
@@ -284,7 +303,10 @@ export function initializeClubPortal() {
     const reviewModal = document.getElementById('reviewModal');
     if (reviewModal && !reviewModal.classList.contains('hidden')) return;
     appsSyncBusy = true;
-    try { await loadApplications(); } catch { /* Quiet background sync. */ }
+    try {
+      if (!document.querySelector('dialog[open]:not([data-startup-prompt])') && await followRoleChange()) return;
+      await loadApplications();
+    } catch { /* Quiet background sync. */ }
     finally { appsSyncBusy = false; }
   };
   window.setInterval(syncClubApplications, 15000);

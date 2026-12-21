@@ -18,8 +18,55 @@
       .panel textarea { min-height: 90px; }
       .content-form-assignment { display: grid !important; gap: 6px; margin: 14px 0 8px !important; font-size: .9rem !important; }
       .content-form-assignment select { box-sizing: border-box; min-height: 42px; }
-      .content-form-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-      .content-form-actions > button { min-height: 44px; }
+      .content-form-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid var(--border-color, #f0d7d7);
+      }
+      .content-form-actions > button {
+        min-height: 44px;
+        padding: 10px 20px;
+        border-radius: 999px;
+        font-size: .88rem;
+        font-weight: 700;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .content-form-actions > #submitReviewBtn {
+        order: 1;
+        border: 0;
+        background: linear-gradient(110deg, #5c1627 0%, #8e1b2c 52%, #a8202f 100%);
+        color: #ffffff;
+        box-shadow: 0 8px 18px rgba(142, 27, 44, .22);
+      }
+      .content-form-actions > #submitReviewBtn:hover { filter: brightness(1.06); }
+      .content-form-actions > button[value="draft"] {
+        order: 2;
+        border: 1px solid rgba(142, 27, 44, .28);
+        background: var(--bg-panel, #ffffff);
+        color: var(--primary-700, #8e1b2c);
+        box-shadow: none;
+      }
+      .content-form-actions > button[value="draft"]:hover {
+        background: var(--miu-blush, #fff5f5);
+        border-color: var(--primary-700, #8e1b2c);
+      }
+      .content-form-actions > #resetFormBtn {
+        order: 3;
+        margin-inline-start: auto;
+        border: 1px solid var(--border-color, #e5cfd0);
+        background: var(--bg-soft, #faf7f7);
+        color: var(--text-muted, #64748b);
+        box-shadow: none;
+      }
+      .content-form-actions > #resetFormBtn:hover {
+        color: var(--text-main, #1f2937);
+        border-color: rgba(142, 27, 44, .26);
+      }
       .content-list { display: flex; flex-direction: column; gap: 12px; }
       .content-task-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: 8px; min-width: 0; margin-top: 6px; }
       .content-task-actions > :is(button, a) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; text-align: center; overflow-wrap: anywhere; }
@@ -65,9 +112,10 @@
         .content-layout, .content-layout > .panel { min-width: 0; max-width: 100%; }
         .panel input, .panel select, .panel textarea { min-height: 44px; font-size: 16px; }
         .content-form-assignment, .content-form-assignment select { box-sizing: border-box; width: 100%; min-width: 0; }
-        .content-form-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-        .content-form-actions > button { width: 100%; min-width: 0; padding-inline: 8px; white-space: normal; }
-        .content-form-actions > button:first-child { grid-column: 1 / -1; }
+        .content-form-actions { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr); gap: 10px; }
+        .content-form-actions > button { width: 100%; min-width: 0; padding: 10px 14px; white-space: nowrap; }
+        .content-form-actions > #submitReviewBtn { grid-column: 1 / -1; min-height: 46px; }
+        .content-form-actions > #resetFormBtn { margin-inline-start: 0; }
         .content-list, .content-card, .content-card-body { min-width: 0; max-width: 100%; }
         .content-card { flex-wrap: wrap; overflow-wrap: anywhere; }
         .content-card-body { flex: 1 1 100%; }

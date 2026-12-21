@@ -51,7 +51,7 @@ function sessionFixture(staff, admin = null) {
     getClubAccountFromRequest: async req => req.headers.cookie?.includes('valid-staff') ? staff : null,
     isAdminSessionValid: async req => Boolean(admin && req.headers.cookie?.includes('valid-admin')),
     loadAdminAuthState: async () => admin, getConfiguredAdminEmail: () => identity.email,
-    require: () => ({ resolveUniversityStudentProfile })
+    formerStaffStudent: async () => null, require: () => ({ resolveUniversityStudentProfile })
   };
   vm.createContext(context); vm.runInContext(source.slice(start, end), context);
   return { db, get: context.getStudentAccountFromRequest };
