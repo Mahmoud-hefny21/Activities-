@@ -139,7 +139,6 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
         return record;
       }
     },
-    rejectIfEventReportsPending: async () => false, isNewEventRequest: record => record.status !== 'changes_requested',
     requireClubAuth: () => {}, app: { put: (path, auth, callback) => { handler = callback; }, post() {} }
   };
   vm.createContext(context);

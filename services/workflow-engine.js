@@ -4,7 +4,7 @@ const P = require('./workflow-policy');
 const { staffRoleAssignments } = require('./staff-google-auth');
 const { WorkflowDefinition, WorkflowNotification } = require('./workflow-models');
 const pending = role => ({ supervisor: 'pending_supervisor', english: 'pending_english', security: 'pending_security', dean: 'pending_dean', president: 'pending_club', head: 'pending_club' }[role] || 'pending_pr');
-function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, publish, validatePatch, transport, afterCommit = async () => {}, env = process.env,
+function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, publish, validatePatch, transport, afterCommit = async () => {}, owesEventReport = async () => false, env = process.env,
   definitions = WorkflowDefinition, notifications = WorkflowNotification, customRoles = null, adminEmail = () => env.ADMIN_EMAIL || '' }) {
   // Approved content with a future publishAt waits as 'scheduled'. Content that was live before (publishedAt set) never
   // goes back to waiting, so approval does not hide live content.
@@ -14,6 +14,9 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
   // club picks a new time (reschedule below). Other content types still publish at once.
   const scheduleMissed = record => ['event', 'feed'].includes(record.type) && !record.publishedAt
     && record.publishAt && new Date(record.publishAt).getTime() <= Date.now();
+  // A club's new event is approved as usual, but waits as 'scheduled' while an earlier event still owes its report.
+  // Content that was live before is never hidden again.
+  const waitsForReport = async record => record?.type === 'event' && !record.publishedAt && await owesEventReport(record.clubId);
   const modelFor = kind => kind === 'content' ? ContentRequest : kind === 'speaker' ? SpeakerRequest : P.fail(404, 'Request not found.');
   const filterFor = (kind, id) => kind === 'content' ? { id: Number(id) } : { _id: id };
   async function transaction(fn) { const session = await database.startSession(); try { let result; await session.withTransaction(async () => { result = await fn(session); }); return result; } finally { await session.endSession(); } }
@@ -113,7 +116,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
       const eventKey = crypto.createHash('sha256').update(`${kind}:${ref}:${created}:${record.workflow.revision}:${email}`).digest('hex');
       await notifications.create([{ eventKey, recipientEmail: email, kind, requestRef: ref,
         title: `${record.clubName || 'MIU'}: ${record.title || record.speakerName}`,
-        message: `${event.action}. Status: ${record.workflow.state}. Stage: ${stage?.name || 'Completed'}.${selected ? ' Requested fields: ' + selected + '.' : ''}${event.comment ? '\n' + event.comment : ''}`,
+        message: `${event.action}. Status: ${record.workflow.state}. Stage: ${stage?.name || 'Completed'}.${record.status === 'scheduled' && !record.publishAt ? ' It goes live on the website after the report of the previous event is approved.' : ''}${selected ? ' Requested fields: ' + selected + '.' : ''}${event.comment ? '\n' + event.comment : ''}`,
         link: `/pages/workflow.html?kind=${kind}&id=${encodeURIComponent(ref)}`,
         emailStatus: transport() && env.EMAIL_FROM && (env.SITE_URL || env.ONESIGNAL_SITE_URL) ? 'pending' : 'unconfigured' }], { session });
     }
@@ -133,7 +136,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     flow.stageId = stage?.id || ''; flow.state = stage ? 'review' : 'approved';
     if (!preserve || previousStage !== flow.stageId) { flow.approvals = []; flow.assignedEmails = []; }
     if (!preserve || previousStage !== flow.stageId) delete flow.blocked;
-    if (!stage) record.status = record.type === 'entry_permit' || !record.type || scheduleMissed(record) ? 'approved' : waitsForSchedule(record) ? 'scheduled' : 'published';
+    if (!stage) record.status = record.type === 'entry_permit' || !record.type || scheduleMissed(record) ? 'approved' : waitsForSchedule(record) || await waitsForReport(record) ? 'scheduled' : 'published';
     else record.status = record.type ? (['president', 'vice_president', 'head'].includes(stage.roles[0]) ? 'pending_pr' : pending(stage.roles[0]))
       : ['president', 'vice_president', 'head'].includes(stage.roles[0]) ? 'pending_club' : stage.roles[0] === 'supervisor' ? 'pending_supervisor' : 'pending_dean';
     if (stage) await requireReviewers(record, stage, session);
@@ -331,19 +334,20 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     })();
     try { return await reconciling; } finally { reconciling = null; }
   }
-  // Publishes scheduled content whose time has come. Each row is claimed with a conditional update inside its own
+  // Publishes scheduled content whose time has come, and events that waited for a report that is now approved. Each row is claimed with a conditional update inside its own
   // transaction, so two servers (or the timer and a request) never publish the same row twice.
   let publishingDue = null;
   async function publishDue() {
     if (publishingDue) return publishingDue;
     publishingDue = (async () => {
-      const rows = await ContentRequest.find({ status: 'scheduled', publishAt: { $lte: new Date() } }).select('id').lean();
+      const rows = await ContentRequest.find({ status: 'scheduled', $or: [{ publishAt: { $lte: new Date() } }, { publishAt: null }] }).select('id type clubId publishAt').lean();
       let published = 0;
       for (const row of rows) {
         try {
+          if (await waitsForReport(row)) continue;
           const saved = await transaction(async session => {
             const record = await ContentRequest.findOneAndUpdate({ id: row.id, status: 'scheduled' },
-              { $set: { status: 'published', publishedAt: new Date() } }, { new: true }).session(session).lean();
+              { $set: { status: 'published', publishAt: row.publishAt || new Date(), publishedAt: new Date() } }, { new: true }).session(session).lean();
             if (record) await publish(record, session);
             return record;
           });
@@ -355,15 +359,17 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     try { return await publishingDue; } finally { publishingDue = null; }
   }
   // The club's answer to an approved event or post whose time passed: a new future time (it waits as 'scheduled'), or
-  // none (it goes live now). Only the approved-but-held status can be rescheduled.
+  // none (it goes live now, or once the club's owed report is approved). Only the approved-but-held status can be rescheduled.
   async function reschedule(id, clubId, publishAt) {
     const future = publishAt && publishAt.getTime() > Date.now();
+    const wanted = { id: Number(id), clubId: Number(clubId) };
+    const held = !future && await waitsForReport(await ContentRequest.findOne(wanted).select('type clubId publishedAt').lean());
     const saved = await transaction(async session => {
-      const patch = future ? { publishAt, status: 'scheduled' } : { publishAt: null, status: 'published', publishedAt: new Date() };
-      const record = await ContentRequest.findOneAndUpdate({ id: Number(id), clubId: Number(clubId), type: { $in: ['event', 'feed'] }, status: 'approved', 'workflow.state': 'approved' },
+      const patch = future ? { publishAt, status: 'scheduled' } : held ? { publishAt: null, status: 'scheduled' } : { publishAt: null, status: 'published', publishedAt: new Date() };
+      const record = await ContentRequest.findOneAndUpdate({ ...wanted, type: { $in: ['event', 'feed'] }, status: 'approved', 'workflow.state': 'approved' },
         { $set: patch }, { new: true }).session(session).lean();
       if (!record) P.fail(409, 'This request is not waiting for a new publication time.');
-      if (!future) await publish(record, session);
+      if (record.status === 'published') await publish(record, session);
       return record;
     });
     if (saved.status === 'published') await afterCommit(saved).catch(error => console.error('Publication notification failed:', error.name));

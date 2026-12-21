@@ -702,6 +702,7 @@ function RequestView({ data, kind, id, reload }) {
         <h2>{data.title}</h2>
         <p className="workflow-detail-meta">{data.clubName + ' · '}<StateBadge state={flow.state} />{' · ' + (stage ? 'Now with: ' + stage.name : 'Completed')}</p>
         <StageTracker flow={flow} />
+        {data.status === 'scheduled' && !data.publishAt && <p className="workflow-note workflow-publish-time">Approved · goes live after the report of the club’s previous event is approved.</p>}
         {data.publishAt && <p className="workflow-note workflow-publish-time">{`${data.status === 'scheduled' ? 'Approved & Scheduled · goes live' : data.status === 'published' ? 'Requested publication time' : 'Requested publication'}: ${new Date(data.publishAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`}</p>}
         <CollaboratorStatuses collaborators={data.collaborators} />
         <p className="workflow-note">{`Workflow version ${flow.definitionVersion} · Request revision ${flow.revision}`}</p>

@@ -1838,16 +1838,19 @@ async function workflowActor(req, res) {
   const student = await getStudentAccountFromRequest(req, res, false);
   return student ? { email: student.email.toLowerCase(), role: 'student', assignments: [] } : null;
 }
+async function announcePublishedContent(record) {
+  if (!record.type || record.status !== 'published') return;
+  const activeClub = await Club.findOne({ id: record.clubId, archivedAt: null }).select('id').lean();
+  // An event that waited for a report past its own day appears without announcing it as something new to attend.
+  if (record.type === 'event' && /^\d{4}-\d{2}-\d{2}/.test(record.date || '') && record.date.slice(0, 10) < new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date())) return;
+  if (activeClub) await dispatchPublishedContentNotifications({ source: 'club', contentId: record.id, revision: record.publishedAt?.getTime() || Date.now(), type: record.type, title: record.title });
+}
 const dynamicWorkflowEngine = require('./services/workflow-engine').createWorkflowEngine({
   database: persistence, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, adminEmail: getConfiguredAdminEmail,
   customRoles: require('./services/custom-staff-role-model').CustomStaffRole,
   transport: getPasswordRecoveryTransport,
-  afterCommit: async record => {
-    if (record.type && record.status === 'published') {
-      const activeClub = await Club.findOne({ id: record.clubId, archivedAt: null }).select('id').lean();
-      if (activeClub) await dispatchPublishedContentNotifications({ source: 'club', contentId: record.id, revision: record.publishedAt?.getTime() || Date.now(), type: record.type, title: record.title });
-    }
-  },
+  afterCommit: announcePublishedContent,
+  owesEventReport: async clubId => (await postEventReports.blockStatus(Number(clubId))).blocked,
   publish: async (record, session) => {
     if (record.type === 'entry_permit') return;
     if (missingRequiredPublicContentImage(record.type, record)) throw new (require('./services/workflow-policy').WorkflowError)(422, 'Add the required image before final approval.');
@@ -6370,21 +6373,9 @@ async function resolveContentHeadAssignment(req, type, rawEmail) {
   return heads.some(head => head.email === email) ? email : null;
 }
 
-// An event that reviewers sent back for changes is not new; one they rejected is, even after it was saved as a draft.
-const isNewEventRequest = record => record.status === 'rejected' || record.workflow?.state === 'rejected' || record.status === 'draft' && !record.workflow;
-
-// A club cannot request a new event while a completed event still lacks a fully approved report.
-async function rejectIfEventReportsPending(res, clubId) {
-  const status = await postEventReports.blockStatus(Number(clubId));
-  if (!status.blocked) return false;
-  res.status(409).json({ code: 'EVENT_REPORTS_PENDING', message: status.message, pendingReports: status.pendingReports, link: status.pendingReports[0]?.link || '' });
-  return true;
-}
-
 async function createContentRequest(req, res, type) {
   try {
     if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
-    if (type === 'event' && await rejectIfEventReportsPending(res, req.clubAccount.clubId)) return;
     let media;
     let extraMedia = [];
     try {
@@ -6488,9 +6479,6 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
     }
     // The content type is fixed by the module that created the request.
     const type = record.type;
-    // Sending a never-submitted event draft, or a rejected event again, counts as a new event request.
-    if (type === 'event' && req.body.submit === true && isNewEventRequest(record)
-      && await rejectIfEventReportsPending(res, record.clubId)) return;
     let media;
     let extraMedia;
     try {
@@ -6897,7 +6885,10 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
     // Older requests on this route also honour a later publication time: they wait as 'scheduled' (published when due).
     const waitsForSchedule = nextStatus === 'published' && action === 'approve' && SCHEDULABLE_CONTENT.includes(record.type)
       && !record.publishedAt && record.publishAt && new Date(record.publishAt).getTime() > Date.now();
-    if (waitsForSchedule) nextStatus = 'scheduled';
+    // A new event stays off the website while the club still owes the report of an earlier one.
+    const waitsForReport = nextStatus === 'published' && action === 'approve' && record.type === 'event' && !record.publishedAt
+      && (await postEventReports.blockStatus(Number(record.clubId))).blocked;
+    if (waitsForSchedule || waitsForReport) nextStatus = 'scheduled';
     record.status = nextStatus;
     if (action === 'request_edit') {
       record.resubmitTo = expected;
@@ -6923,7 +6914,9 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
     }
     if (action === 'approve' && req.clubAccount.role === 'english') record.clubNotice = `English Department approved the ${contentSingularLabel(record.type)} and sent it to the Dean.`;
     if (action === 'approve' && req.clubAccount.role === 'security' && record.type === 'entry_permit') record.clubNotice = 'Security Office approved the Entry Permit and sent it back to PR for final approval.';
-    if (action === 'approve' && req.clubAccount.role === 'dean' && record.type !== 'entry_permit') record.clubNotice = waitsForSchedule
+    if (action === 'approve' && req.clubAccount.role === 'dean' && record.type !== 'entry_permit') record.clubNotice = waitsForReport
+      ? 'Dean approved the event. It goes live after the report of your previous event is approved.'
+      : waitsForSchedule
       ? `Dean approved the ${contentSingularLabel(record.type)}. It goes live at the scheduled time.`
       : `Dean approved the ${contentSingularLabel(record.type)}. It is now published.`;
     if (action === 'delete') {
@@ -8026,7 +8019,27 @@ function verifyEventReportPhoto(photo) {
 const postEventReports = require('./services/post-event-reports').registerPostEventReports(app, {
   Club, AttendanceActivityClosure, AttendanceRecord, EventRegistration, getAccount: getClubAccountFromRequest, isAdminSessionValid,
   getStudentAccount: getStudentAccountFromRequest, requireStudentAuth, sameOrigin: isSameOriginRequest,
-  databaseReady: () => dbReady, verifyPhoto: verifyEventReportPhoto
+  databaseReady: () => dbReady, verifyPhoto: verifyEventReportPhoto,
+  verifyVideo: video => validateFeedMedia('feed', { image: video?.url, videoPublicId: video?.publicId }, '', { cloudinary, cloudName: cloudinaryCredentials?.cloud_name }),
+  transaction: async work => {
+    const session = await persistence.startSession();
+    try { let result; await session.withTransaction(async () => { result = await work(session); }); return result; }
+    finally { await session.endSession(); }
+  },
+  // The report was reviewed together with its post, so the post goes live with the final approval.
+  publishPost: async (post, club, session) => {
+    const last = await ContentRequest.findOne().sort({ id: -1 }).session(session).lean();
+    const [image, ...images] = post.media.map(item => item.url);
+    const [record] = await ContentRequest.create([{ id: (last?.id || 0) + 1, clubId: club.id, clubName: club.name, type: 'feed', title: post.title, description: post.text,
+      date: post.date, image, images, status: 'published', publishedAt: new Date(), clubNotice: 'Posted from your approved event report.' }], { session });
+    const saved = record.toObject();
+    await require('./services/workflow-content-publisher').publishApprovedContent(saved, session, { Club, contentClubField, clubFieldFor, buildPublishedItem, publishYearPlan });
+    return saved;
+  },
+  afterFinalApproval: async post => {
+    if (post) await announcePublishedContent(post);
+    await dynamicWorkflowEngine.publishDue();
+  }
 });
 require('./services/supervisor-dashboard').registerSupervisorDashboard(app, {
   getAccount: getClubAccountFromRequest, databaseReady: () => dbReady,

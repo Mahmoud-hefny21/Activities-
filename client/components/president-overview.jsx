@@ -77,7 +77,7 @@ export function PresidentOverview() {
   if (needsReview > 0) items.push(<Item key="review" tone="warning" title={`${needsReview} applicant${needsReview === 1 ? '' : 's'} waiting for review`} detail="Interview, accept or reject new applications." action="Review" onClick={() => openSection('presidentApplicantsPanel')} />);
   if (president && remote.block?.blocked) {
     const count = remote.block.pendingReports.length;
-    items.push(<Item key="reports" tone="danger" title={`${count} post-event report${count === 1 ? '' : 's'} needed`} detail="New event requests are paused until these reports are fully approved." action="Open reports" href={remote.block.pendingReports[0]?.link || '/pages/post-event-reports.html'} />);
+    items.push(<Item key="reports" tone="danger" title={`${count} post-event report${count === 1 ? '' : 's'} needed`} detail="Your new events go live on the website after these reports are fully approved." action="Open reports" href={remote.block.pendingReports[0]?.link || '/pages/post-event-reports.html'} />);
   }
   if (president && ['closed', 'full'].includes(account.status)) items.push(<Item key="status" tone="info" title={`Applications are ${account.status}`} detail="Students cannot apply to your club right now." action="Change status" onClick={() => openSection('presidentClubStatusPanel')} />);
   if (president && remote.heads && !remote.heads.length) items.push(<Item key="heads" tone="info" title="No committee heads yet" detail="Add a head for each committee so applicants reach the right person." action="Add heads" onClick={() => openSection('presidentHeadManager')} />);

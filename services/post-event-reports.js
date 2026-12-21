@@ -13,13 +13,14 @@ const STATUS_LABELS = {
   approved: 'Fully Approved', submitted: 'Earlier report', reviewed: 'Earlier report'
 };
 const EDITABLE = ['missing', 'draft', 'changes_requested', 'submitted', 'reviewed'];
-// Only events ending on or after this day need an approved report before new event requests.
+// Only events ending on or after this day need an approved report before the club's next events go live.
 const REPORTS_REQUIRED_FROM = /^\d{4}-\d{2}-\d{2}$/.test(process.env.POST_EVENT_REPORTS_FROM || '')
   ? process.env.POST_EVENT_REPORTS_FROM : '2026-11-19';
 const EVALUATION_WINDOW_DAYS = 30;
 const MAX_PHOTOS = 12;
+const MAX_FEED_MEDIA = 10; // the same limit as any feed post
 const MAX_COUNT = 1000000;
-const BLOCKED_MESSAGE = 'New event requests are unavailable until all previous completed event reports have received final approval.';
+const BLOCKED_MESSAGE = 'You can still request new events and get them approved. They go live on the website after the reports of your completed events are fully approved.';
 const SURVEY = [
   { id: 'satisfaction', text: 'How satisfied were you with the event?', kind: 'scale' },
   { id: 'organization', text: 'How well was the event organized?', kind: 'scale' },
@@ -174,6 +175,32 @@ function createPostEventReports(deps) {
   const Report = deps.Report || EventReport;
   const Evaluation = deps.Evaluation || EventEvaluation;
   const { AttendanceRecord, EventRegistration } = deps;
+  const { verifyVideo, publishPost, transaction = work => work(null), afterFinalApproval = async () => {} } = deps;
+
+  // The Feed post the club wants from this report. Its photos are the report's own photos; videos are checked uploads.
+  async function readFeedPost(feed, photos, current, submit) {
+    if (feed === undefined) return current?.feedPost || null;
+    const fail = message => { throw Object.assign(new Error(message), { status: 400 }); };
+    const choice = feed?.choice;
+    if (submit && !['post', 'none'].includes(choice)) fail('Choose whether to share this event on the Feed.');
+    if (choice !== 'post') return choice === 'none' ? { choice } : null;
+    const title = typeof feed.title === 'string' ? feed.title.trim() : '', text = typeof feed.text === 'string' ? feed.text.trim() : '';
+    if (title.length > 160 || text.length > 2000) fail('Keep the Feed title within 160 characters and the text within 2,000.');
+    if (!Array.isArray(feed.media) || feed.media.length > MAX_FEED_MEDIA) fail(`Choose up to ${MAX_FEED_MEDIA} photos and videos for the Feed post.`);
+    if (submit && (!title || !text)) fail('Write a title and text for the Feed post.');
+    if (submit && !feed.media.length) fail('Choose at least one photo or video for the Feed post.');
+    const known = new Map([...photos, ...(current?.feedPost?.media || []).filter(item => /\/video\//.test(item.url))].map(item => [item.url, item]));
+    const media = [];
+    for (const item of feed.media) {
+      let saved = known.get(item?.url);
+      if (!saved) {
+        if (!verifyVideo || !/\/video\//.test(String(item?.url))) fail('Choose photos from this report, or upload the video again.');
+        saved = { url: await verifyVideo(item), publicId: item.publicId };
+      }
+      if (!media.some(entry => entry.url === saved.url)) media.push({ url: saved.url, publicId: saved.publicId || '' });
+    }
+    return { choice, title, text, media };
+  }
 
   // Verified attendance is the only proof of presence: a QR / verified check-in recorded for this
   // event's attendance identity that a reviewer has not rejected. Registration alone never counts.
@@ -194,12 +221,11 @@ function createPostEventReports(deps) {
   async function clubEvents(club) {
     const events = eventsFor(club);
     const requestIds = events.filter((event) => event.attendanceId > 0).map((event) => event.attendanceId);
-    const [reports, closures] = await Promise.all([
-      Report.find({ clubId: club.id }).lean(),
-      requestIds.length && AttendanceActivityClosure
-        ? AttendanceActivityClosure.find({ clubId: club.id, itemType: 'event', eventRequestId: { $in: requestIds } }).select('eventRequestId').lean()
-        : []
-    ]);
+    // One after the other: approvals run this inside a transaction, whose connection takes one query at a time.
+    const reports = await Report.find({ clubId: club.id }).lean();
+    const closures = requestIds.length && AttendanceActivityClosure
+      ? await AttendanceActivityClosure.find({ clubId: club.id, itemType: 'event', eventRequestId: { $in: requestIds } }).select('eventRequestId').lean()
+      : [];
     const closed = new Set(closures.map((closure) => Number(closure.eventRequestId)));
     const current = now();
     return events.map((event) => ({ ...event, completed: isEventCompleted(event, closed, current), report: reports.find((report) => report.eventKey === event.key) || null }));
@@ -361,12 +387,13 @@ function createPostEventReports(deps) {
         if (!verified) return res.status(400).json({ message: 'One of the photos could not be verified. Upload it again.' });
         if (!photos.some((item) => item.url === verified.url)) photos.push({ url: verified.url, publicId: verified.publicId || '' });
       }
+      const feedPost = await readFeedPost(body.feed, photos, current, submit);
       const at = now();
       const status = submit ? 'pending_supervisor' : 'draft';
       const values = {
         eventRequestId: event.attendanceId > 0 ? event.attendanceId : null,
         eventTitle: event.title, eventDate: event.date, eventLocation: event.location,
-        totalParticipants, externalBeneficiaries, photos, status, updatedBy: account.email,
+        totalParticipants, externalBeneficiaries, photos, feedPost, status, updatedBy: account.email,
         // A new submission is reviewed again from the first stage.
         ...(submit ? { submittedAt: at, approvals: [] } : {})
       };
@@ -383,6 +410,7 @@ function createPostEventReports(deps) {
       const report = typeof saved.toObject === 'function' ? saved.toObject() : saved;
       res.json({ report: shapeReport(report), message: submit ? 'Report submitted to the Faculty Advisor.' : 'Draft saved.' });
     } catch (error) {
+      if (error.status === 400) return res.status(400).json({ message: error.message });
       if (error.code === 11000) return res.status(409).json({ message: 'A report for this event already exists. Reload before saving.' });
       console.error('Post-event report save failed:', error.name);
       res.status(503).json({ message: 'The report could not be saved. Reload to check its status before retrying.' });
@@ -399,7 +427,7 @@ function createPostEventReports(deps) {
     try {
       const found = await resolve(req, res);
       if (!found) return;
-      const { clubId, event } = found;
+      const { clubId, club, event } = found;
       const report = event.report;
       if (!report || !currentStage(report)) return res.status(409).json({ message: 'This report is not waiting for a review decision.' });
       if (!canDecide(account, report)) {
@@ -411,13 +439,25 @@ function createPostEventReports(deps) {
       const update = { $set: { status, ...(status === 'approved' ? { fullyApprovedAt: at } : {}) }, $inc: { revision: 1 },
         $push: { history: { action: body.action === 'approve' ? 'approved' : 'changes_requested', actor: account.email, role: stage, at, note: comment } } };
       if (body.action === 'approve') update.$push.approvals = { role: stage, email: account.email, at, comment };
-      const saved = await Report.findOneAndUpdate({ clubId, eventKey: event.key, revision: body.revision, status: report.status }, update, { new: true, runValidators: true });
+      const filter = { clubId, eventKey: event.key, revision: body.revision, status: report.status };
+      const posts = status === 'approved' && report.feedPost?.choice === 'post' && publishPost;
+      let post = null;
+      // The approval and its Feed post are saved together or not at all.
+      const saved = !posts ? await Report.findOneAndUpdate(filter, update, { new: true, runValidators: true }) : await transaction(async session => {
+        post = await publishPost({ ...report.feedPost, date: cairoMinuteKey(at).slice(0, 10) }, club, session);
+        update.$set.feedPost = { ...report.feedPost, contentId: post.id };
+        const row = await Report.findOneAndUpdate(filter, update, { new: true, runValidators: true, session });
+        if (!row) throw Object.assign(new Error('Report changed.'), { status: 409 });
+        return row;
+      });
       if (!saved) return res.status(409).json({ message: 'This report changed. Reload before deciding.' });
+      if (status === 'approved') await afterFinalApproval(post).catch(error => console.error('Publishing after the report approval failed; it is retried:', error.name));
       const result = typeof saved.toObject === 'function' ? saved.toObject() : saved;
-      res.json({ report: shapeReport(result), message: status === 'approved' ? 'Report fully approved.'
+      res.json({ report: shapeReport(result), message: status === 'approved' ? post ? 'Report fully approved. Its post is on the Feed.' : 'Report fully approved.'
         : status === 'changes_requested' ? 'Changes requested. The report was returned to the club president.'
           : `Approved and sent to ${STAGE_LABELS[currentStage(result)]}.` });
     } catch (error) {
+      if (error.status === 409) return res.status(409).json({ message: 'This report changed. Reload before deciding.' });
       console.error('Post-event report decision failed:', error.name);
       res.status(503).json({ message: 'The decision could not be saved. Reload and try again.' });
     }

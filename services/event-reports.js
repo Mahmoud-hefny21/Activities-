@@ -20,6 +20,8 @@ const schema = new documents.Schema({
   externalBeneficiaries: { type: Number, min: 0, default: null },
   photos: { type: [documents.Schema.Types.Mixed], default: [] },
   approvals: { type: [documents.Schema.Types.Mixed], default: [] },
+  // The club's answer to "share this event on the Feed?": { choice: 'post' | 'none', title, text, media: [{ url, publicId }], contentId }.
+  feedPost: { type: documents.Schema.Types.Mixed, default: null },
   fullyApprovedAt: { type: Date, default: null }
 }, { timestamps: true });
 schema.index({ clubId: 1, eventKey: 1 }, { unique: true });

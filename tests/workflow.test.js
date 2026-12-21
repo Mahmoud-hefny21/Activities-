@@ -47,7 +47,7 @@ function fixture(options = {}) {
   }, async endSession() {} }; } };
   const engine = createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, definitions, notifications, customRoles,
     publish: async record => { published.push(record.id); }, validatePatch: async () => {}, transport: () => options.transport || null,
-    adminEmail: () => admin.email, env: options.env || {} });
+    adminEmail: () => admin.email, owesEventReport: async () => options.owes === true, env: options.env || {} });
   const create = (type = 'event', overrides = {}) => engine.createNew('content', { id: ContentRequest.rows.length + 1, type, title: 'Club event', clubId: 1, clubName: 'Club One', description: 'Original description', date: '2030-10-20', time: '10:00', location: 'Main hall', status: 'pending_supervisor', ...overrides }, owner);
   const decision = (row, role, action = 'approve', extra = {}) => engine.decide('content', row.id, actor(role), { revision: row.workflow.revision, action, comment: 'Review instructions', ...extra });
   return { engine, create, decision, ContentRequest, SpeakerRequest, definitions, notifications, AuditLog, ClubAccount, published, customRoles };
@@ -454,6 +454,22 @@ test('scheduled publishing: a future time waits hidden after approval and publis
   assert.equal(f.ContentRequest.rows[0].status, 'published'); assert.ok(f.ContentRequest.rows[0].publishedAt);
   assert.deepEqual(f.published, [1]);
   assert.deepEqual(await f.engine.publishDue(), { published: 0 }); assert.deepEqual(f.published, [1]);
+});
+test('an owed event report holds only new events: approvals go on and the event goes live once the report is approved', async () => {
+  const options = { owes: true }, f = fixture(options); const approve = async row => { for (const role of ['supervisor', 'pr', 'english', 'dean']) row = await f.decision(row, role); return row; };
+  const event = await approve((await f.create('event')).toObject());
+  assert.equal(event.status, 'scheduled'); assert.equal(event.workflow.state, 'approved'); assert.deepEqual(f.published, []);
+  assert.match(f.notifications.rows.at(-1).message, /after the report of the previous event/);
+  const past = await approve((await f.create('event', { publishAt: new Date(Date.now() - 60 * 1000) })).toObject());
+  assert.equal(past.status, 'approved');
+  assert.equal((await f.engine.reschedule(past.id, past.clubId, null)).status, 'scheduled', '"Publish now" does not skip the report');
+  assert.deepEqual(await f.engine.publishDue(), { published: 0 });
+  const post = await approve((await f.create('feed')).toObject());
+  assert.equal(post.status, 'published', 'posts are not held'); assert.deepEqual(f.published, [post.id]);
+  options.owes = false;
+  assert.deepEqual(await f.engine.publishDue(), { published: 2 }); assert.deepEqual(f.published, [post.id, event.id, past.id]);
+  assert.ok(f.ContentRequest.rows[0].publishedAt);
+  assert.deepEqual(await f.engine.publishDue(), { published: 0 });
 });
 test('scheduled publishing: no time publishes on approval', async () => {
   const f = fixture(); let row = (await f.create('feed', { publishAt: null })).toObject();

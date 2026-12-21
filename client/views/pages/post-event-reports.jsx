@@ -44,6 +44,8 @@ export function Body() {
 // Faculty Advisor, PR, English and Dean review them in order. ?club=&event= opens one report.
 export const panel = 'mountPostEventReports';
 const MAX_PHOTOS = 12;
+const MAX_FEED_MEDIA = 10;
+const isVideo = url => /\/video\/upload\//.test(url || '');
 const STATUS_CLASS = {
   missing: 'is-required', draft: 'is-draft', changes_requested: 'is-changes', approved: 'is-approved',
   pending_supervisor: 'is-pending', pending_pr: 'is-pending', pending_english: 'is-pending', pending_dean: 'is-pending'
@@ -100,6 +102,80 @@ function PhotoGrid({ photos, onOpen, onRemove }) {
   );
 }
 
+// The club decides whether this event also becomes a Feed post, and writes it. It goes live with the report's final approval.
+function FeedShare({ feed, onChange, photos, onVideos }) {
+  const media = feedMedia(feed, photos);
+  const toggle = url => onChange({ skipped: feed.skipped.includes(url) ? feed.skipped.filter(item => item !== url) : [...feed.skipped, url] });
+  const option = (value, title, hint) => (
+    <label className="per-choice">
+      <input type="radio" name="perFeedChoice" value={value} checked={feed.choice === value} onChange={() => onChange({ choice: value })} />
+      <span><strong>{title}</strong><small>{hint}</small></span>
+    </label>
+  );
+  return (
+    <fieldset className="per-share">
+      <legend className="per-label">Share this event on the Feed?</legend>
+      <div className="per-choices">
+        {option('post', 'Yes, post it', 'Goes live after Dean approval')}
+        {option('none', 'No, report only', 'Nothing appears on the Feed')}
+      </div>
+      {feed.choice === 'post' && <>
+        <label htmlFor="perFeedTitle"><span>Post title</span>
+          <input id="perFeedTitle" type="text" maxLength="160" value={feed.title} onChange={event => onChange({ title: event.target.value })} /></label>
+        <label htmlFor="perFeedText"><span>Post text</span><small>What students will read on the Feed.</small>
+          <textarea id="perFeedText" rows="4" maxLength="2000" value={feed.text} onChange={event => onChange({ text: event.target.value })} /></label>
+        <div className="per-photo-field">
+          <span className="per-label">{`Photos and videos in the post (${media.length} of ${MAX_FEED_MEDIA})`}</span>
+          <small>Your event photos are included. Untick any you do not want. MP4/WebM videos up to 50 MB.</small>
+          {photos.length + feed.videos.length > 0 && (
+            <ul className="per-photos">
+              {photos.map((photo, index) => (
+                <li key={photo.url}>
+                  <label className="per-pick">
+                    <img src={photo.url} alt={`Event photo ${index + 1}`} loading="lazy" />
+                    <input type="checkbox" aria-label={`Include photo ${index + 1} in the post`} checked={!feed.skipped.includes(photo.url)} onChange={() => toggle(photo.url)} />
+                  </label>
+                </li>
+              ))}
+              {feed.videos.map((video, index) => (
+                <li key={video.url}>
+                  <div className="per-pick"><video src={video.url} aria-label={`Event video ${index + 1}`} controls playsInline preload="metadata" /></div>
+                  <button type="button" className="per-photo-remove" aria-label={`Remove video ${index + 1}`} onClick={() => onChange({ videos: feed.videos.filter(item => item !== video) })}>Remove</button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <label htmlFor="perVideoInput" className="secondary-btn per-upload">Add videos</label>
+          <input id="perVideoInput" type="file" accept="video/mp4,video/webm" multiple className="visually-hidden" onChange={event => onVideos(event.target)} />
+        </div>
+      </>}
+    </fieldset>
+  );
+}
+const feedMedia = (feed, photos) => [...photos.filter(photo => !feed.skipped.includes(photo.url)), ...feed.videos].map(({ url, publicId }) => ({ url, publicId }));
+function initialFeed(data) {
+  const saved = data.event.report?.feedPost, media = saved?.media || [];
+  const urls = media.map(item => item.url);
+  return { choice: saved?.choice || '', title: saved?.title ?? data.event.title, text: saved?.text || '', videos: media.filter(item => isVideo(item.url)),
+    skipped: saved?.choice === 'post' ? (data.event.report.photos || []).map(photo => photo.url).filter(url => !urls.includes(url)) : [] };
+}
+
+// The Feed post as reviewers see it before approving the report.
+function FeedPostPreview({ post, onOpenPhoto }) {
+  if (!post) return null;
+  if (post.choice !== 'post') return <><h3>Feed post</h3><p className="per-muted">The club chose not to share this event on the Feed.</p></>;
+  const videos = post.media.filter(item => isVideo(item.url));
+  return (
+    <>
+      <h3>Feed post</h3>
+      <p className="per-muted per-small">{post.contentId ? 'Published on the Feed.' : 'Goes live on the Feed with the final approval.'}</p>
+      <div className="per-post"><strong>{post.title}</strong><p>{post.text}</p></div>
+      {post.media.length > videos.length && <PhotoGrid photos={post.media.filter(item => !isVideo(item.url))} onOpen={onOpenPhoto} />}
+      {videos.length > 0 && <ul className="per-photos">{videos.map((video, index) => <li key={video.url}><div className="per-pick"><video src={video.url} aria-label={`Post video ${index + 1}`} controls playsInline preload="metadata" /></div></li>)}</ul>}
+    </>
+  );
+}
+
 function reportActionLabel(event) {
   if (event.status === 'missing') return 'Submit event report';
   if (event.status === 'draft') return 'Edit draft';
@@ -136,13 +212,13 @@ function Overview({ overview, onOpen }) {
     return (
       <div id="perOverview">
         {block.blocked
-          ? <div className="per-banner is-blocked" role="alert"><strong>New event requests are paused</strong><p>{`${block.message} Submit the reports marked “Report Required” or fix those with “Changes Requested”.`}</p></div>
-          : <div className="per-banner is-clear"><strong>New event requests are open</strong><p>All required post-event reports are fully approved.</p></div>}
+          ? <div className="per-banner is-blocked" role="alert"><strong>Your new events are waiting for a report</strong><p>{`${block.message} Submit the reports marked “Report Required” or fix those with “Changes Requested”.`}</p></div>
+          : <div className="per-banner is-clear"><strong>Your new events can go live</strong><p>All required post-event reports are fully approved.</p></div>}
         <h2 className="per-section-title">Completed events</h2>
         {overview.events.length
           ? <ul className="per-list">{overview.events.map(event => <EventCard key={event.key} event={event} overview={overview} onOpen={onOpen} />)}</ul>
           : <p className="per-empty">No completed events yet. After an approved event ends, you can report on it here.</p>}
-        <p className="per-muted per-small">{`Reports are required for events ending on or after ${formatDate(overview.requiredFrom)}. Earlier events can still be reported but do not pause new requests.`}</p>
+        <p className="per-muted per-small">{`Reports are required for events ending on or after ${formatDate(overview.requiredFrom)}. Earlier events can still be reported but do not hold new events back.`}</p>
       </div>
     );
   }
@@ -161,10 +237,10 @@ function Overview({ overview, onOpen }) {
         {awaiting.length ? <ul className="per-list">{awaiting.map(card)}</ul> : <p className="per-empty">Nothing is waiting for you right now.</p>}
       </>}
       {overview.blockedClubs && <>
-        <h2 className="per-section-title">{`Clubs paused from new event requests (${overview.blockedClubs.length})`}</h2>
+        <h2 className="per-section-title">{`Clubs whose new events are on hold (${overview.blockedClubs.length})`}</h2>
         {overview.blockedClubs.length
           ? <ul className="per-blocked">{overview.blockedClubs.map(club => <li key={club.name}>{`${club.name} — ${club.pending} report${club.pending === 1 ? '' : 's'} not fully approved`}</li>)}</ul>
-          : <p className="per-empty">No club is paused.</p>}
+          : <p className="per-empty">No club is on hold.</p>}
       </>}
       <div className="per-section-head">
         <h2 className="per-section-title">All reports</h2>
@@ -280,6 +356,7 @@ function EditForm({ data, onOpenPhoto, onSaved }) {
   const [participants, setParticipants] = useState(String(report?.totalParticipants ?? ''));
   const [external, setExternal] = useState(String(report?.externalBeneficiaries ?? ''));
   const [photos, setPhotos] = useState(() => [...(report?.photos || [])]);
+  const [feed, setFeed] = useState(() => initialFeed(data));
   const { busy, feedback, setFeedback, run } = useAction();
   const changes = report?.status === 'changes_requested' ? [...(report.history || [])].reverse().find(entry => entry.action === 'changes_requested') : null;
 
@@ -294,11 +371,26 @@ function EditForm({ data, onOpenPhoto, onSaved }) {
     setFeedback(`${files.length} photo${files.length === 1 ? '' : 's'} added. Save or submit to keep them.`);
   }
 
+  async function addVideos(input) {
+    const files = [...input.files]; input.value = '';
+    for (const [index, file] of files.entries()) {
+      setFeedback(`Uploading video ${index + 1} of ${files.length}…`);
+      try { const video = await window.uploadFeedVideo(file); setFeed(current => ({ ...current, videos: [...current.videos, video] })); }
+      catch (error) { setFeedback(error.message); return; }
+    }
+    setFeedback(`${files.length} video${files.length === 1 ? '' : 's'} added. Save or submit to keep them.`);
+  }
+
   const save = (submit, button) => run(button, async () => {
+    const media = feedMedia(feed, photos);
+    if (submit && !feed.choice) throw new Error('Choose whether to share this event on the Feed.');
+    if (submit && feed.choice === 'post' && (!feed.title.trim() || !feed.text.trim())) throw new Error('Write a title and text for the Feed post.');
+    if (feed.choice === 'post' && media.length > MAX_FEED_MEDIA) throw new Error(`A Feed post holds up to ${MAX_FEED_MEDIA} photos and videos. Untick ${media.length - MAX_FEED_MEDIA}.`);
     setFeedback(submit ? 'Submitting…' : 'Saving…');
     const result = await api(`/reports/${data.club.id}/${encodeURIComponent(data.event.key)}`, { method: 'PUT', body: JSON.stringify({
       revision: report?.revision || 0, submit, totalParticipants: participants === '' ? null : Number(participants),
-      externalBeneficiaries: external === '' ? null : Number(external), photos }) });
+      externalBeneficiaries: external === '' ? null : Number(external), photos,
+      feed: feed.choice === 'post' ? { choice: 'post', title: feed.title, text: feed.text, media } : { choice: feed.choice } }) });
     if (!Number.isSafeInteger(result?.report?.revision) || result.report.revision !== (report?.revision || 0) + 1
       || result.report.status !== (submit ? 'pending_supervisor' : 'draft')) {
       throw new Error('Could not confirm the report was saved. Check its current status before retrying.');
@@ -323,6 +415,7 @@ function EditForm({ data, onOpenPhoto, onSaved }) {
         <label htmlFor="perPhotoInput" className="secondary-btn per-upload">Add photos</label>
         <input id="perPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" multiple className="visually-hidden" onChange={event => addPhotos(event.target)} />
       </div>
+      <FeedShare feed={feed} photos={photos} onVideos={addVideos} onChange={change => { setFeedback(''); setFeed(current => ({ ...current, ...change })); }} />
       <div className="per-actions">
         <button type="button" className="secondary-btn" disabled={busy} onClick={event => save(false, event.currentTarget)}>Save draft</button>
         <button type="button" className="primary-btn" disabled={busy} onClick={event => save(true, event.currentTarget)}>{report?.status === 'changes_requested' ? 'Resubmit report' : 'Submit report'}</button>
@@ -390,6 +483,7 @@ function Detail({ data, version, onBack, onOpenPhoto, onSaved }) {
             </dl>
             <h3>Event photos</h3>
             <PhotoGrid photos={report.photos || []} onOpen={onOpenPhoto} />
+            <FeedPostPreview post={report.feedPost} onOpenPhoto={onOpenPhoto} />
           </section>
         )}
       {!data.canEdit && !report && <p className="per-empty">The club president has not submitted this report yet.</p>}

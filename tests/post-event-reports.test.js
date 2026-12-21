@@ -5,7 +5,13 @@ const {
   registerPostEventReports, eventEndKey, isEventCompleted, blockingEvents, summarizeEvaluations, validateEvaluation, BLOCKED_MESSAGE
 } = require('../services/post-event-reports');
 
-const query = (value) => ({ select() { return this; }, lean: async () => value });
+// With oneAtATime it behaves like the database inside a transaction, which refuses a second query while one runs.
+let reading = false, oneAtATime = false;
+const query = (value) => ({ select() { return this; }, lean: async () => {
+  if (oneAtATime) assert.equal(reading, false, 'two queries ran at the same time');
+  reading = true;
+  await new Promise((resolve) => setImmediate(resolve)); reading = false; return value;
+} });
 const NOW = new Date('2026-12-10T12:00:00Z'); // 14:00 in Cairo
 const goodEvaluation = { rating: 4, answers: { satisfaction: 5, organization: 4, usefulness: 4, attendAgain: 'Yes', improvements: 'More seats' }, comment: 'Great' };
 
@@ -19,8 +25,8 @@ function matches(row, filter) {
   });
 }
 
-async function harness(t, { events, closures = [], attendance, registrations = [] } = {}) {
-  const reports = [], evaluations = [];
+async function harness(t, { events, closures = [], attendance, registrations = [], publishFails = false } = {}) {
+  const reports = [], evaluations = [], posts = [], released = [];
   // Verified check-ins for the finished event (request 10); tests can replace them.
   const checkIns = attendance || [
     { clubId: 1, itemType: 'event', eventRequestId: 10, email: 'a@miu.edu', approvalStatus: 'pending_supervisor' },
@@ -80,7 +86,10 @@ async function harness(t, { events, closures = [], attendance, registrations = [
       req.studentAccount = { email: req.headers['x-student'] }; next();
     },
     sameOrigin: () => true, databaseReady: () => true,
-    verifyPhoto: async (photo) => (photo?.publicId === 'miu-event-reports/ok' ? { url: photo.url, publicId: photo.publicId } : null)
+    verifyPhoto: async (photo) => (photo?.publicId === 'miu-event-reports/ok' ? { url: photo.url, publicId: photo.publicId } : null),
+    verifyVideo: async (video) => { if (video.publicId !== 'miu-feed-media/ok') throw Object.assign(new Error('Choose a valid MP4 or WebM video.'), { status: 400 }); return video.url; },
+    publishPost: async (post) => { if (publishFails) throw new Error('database'); const saved = { ...post, id: 900 }; posts.push(saved); return saved; },
+    afterFinalApproval: async (post) => { released.push(post); }
   });
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   t.after(() => new Promise((resolve) => server.close(resolve)));
@@ -91,7 +100,7 @@ async function harness(t, { events, closures = [], attendance, registrations = [
     });
     return { status: response.status, body: await response.json() };
   }
-  return { call, reports, evaluations };
+  return { call, reports, evaluations, posts, released };
 }
 
 const reportPath = '/api/post-event-reports/reports/1/request%3A10';
@@ -174,8 +183,9 @@ test('reviews run Supervisor, PR, English, Dean in order; changes requested retu
   assert.equal((await decide('dean')).status, 409, 'nothing left to approve');
 });
 
-test('the club is blocked until every required report is fully approved, then unblocked', async (t) => {
+test('the club owes a report until every required report is fully approved', async (t) => {
   const { call, reports } = await harness(t);
+  oneAtATime = true; t.after(() => { oneAtATime = false; }); // approvals read this inside their transaction
   let status = await call('GET', '/api/post-event-reports/block-status', { as: 'president' });
   assert.equal(status.body.blocked, true);
   assert.equal(status.body.message, BLOCKED_MESSAGE);
@@ -299,10 +309,47 @@ test('the vice president and Head of Media write reports like the president; oth
   assert.equal(reports[0].history.at(-1).role, 'vice_president');
 });
 
-test('a rejected event sent again counts as a new event request; one returned for changes does not', () => {
-  const server = require('node:fs').readFileSync(require.resolve('../server'), 'utf8');
-  const isNew = require('node:vm').runInNewContext(server.match(/const isNewEventRequest = (.*);/)[1]);
-  for (const record of [{ status: 'draft' }, { status: 'rejected' }, { status: 'draft', workflow: { state: 'rejected' } }]) assert.equal(isNew(record), true, JSON.stringify(record));
-  for (const record of [{ status: 'changes_requested' }, { status: 'draft', workflow: { state: 'changes_requested' } }]) assert.equal(isNew(record), false, JSON.stringify(record));
-  assert.match(server, /isNewEventRequest\(record\)\s+&& await rejectIfEventReportsPending/);
+const videoUrl = 'https://res.cloudinary.com/demo/video/upload/miu-feed-media/v.mp4';
+const feed = { choice: 'post', title: ' Great night ', text: 'Thank you all.', media: [photo, { url: videoUrl, publicId: 'miu-feed-media/ok' }] };
+async function approveAll(call, reports) {
+  let last;
+  for (const as of ['supervisor', 'pr', 'english', 'dean']) last = await call('POST', `${reportPath}/decision`, { as, body: { action: 'approve', revision: reports[0].revision } });
+  return last;
+}
+
+test('a club can turn the report into a Feed post with its own text, published once with the final approval', async (t) => {
+  const { call, reports, posts, released } = await harness(t);
+  assert.equal((await call('PUT', reportPath, { as: 'president', body: { ...submission, feed } })).status, 200);
+  assert.deepEqual(reports[0].feedPost, { choice: 'post', title: 'Great night', text: 'Thank you all.', media: [{ url: photo.url, publicId: photo.publicId }, { url: videoUrl, publicId: 'miu-feed-media/ok' }] });
+  assert.equal(posts.length, 0, 'nothing is public before the final approval');
+  const result = await approveAll(call, reports);
+  assert.match(result.body.message, /on the Feed/);
+  assert.equal(posts.length, 1); assert.equal(posts[0].text, 'Thank you all.'); assert.equal(posts[0].date, '2026-12-10');
+  assert.equal(reports[0].feedPost.contentId, 900);
+  assert.equal(released.length, 1, 'waiting events are released');
+  assert.equal((await call('POST', `${reportPath}/decision`, { as: 'dean', body: { action: 'approve', revision: reports[0].revision } })).status >= 400, true);
+  assert.equal(posts.length, 1);
+});
+
+test('a report without a Feed post publishes nothing, and incomplete posts are refused', async (t) => {
+  const { call, reports, posts, released } = await harness(t);
+  for (const [bad, message] of [
+    [{}, /Choose whether/], [{ ...feed, text: ' ' }, /title and text/], [{ ...feed, media: [] }, /at least one/],
+    [{ ...feed, media: Array(11).fill(photo) }, /up to 10/], [{ ...feed, media: [{ url: 'https://evil.example/a.jpg' }] }, /photos from this report/],
+    [{ ...feed, media: [{ url: 'https://evil.example/video/upload/x.mp4', publicId: 'x' }] }, /valid MP4/], [{ ...feed, title: 'x'.repeat(161) }, /160/]
+  ]) {
+    const refused = await call('PUT', reportPath, { as: 'president', body: { ...submission, feed: bad } });
+    assert.equal(refused.status, 400); assert.match(refused.body.message, message);
+  }
+  assert.equal(reports.length, 0);
+  assert.equal((await call('PUT', reportPath, { as: 'president', body: { ...submission, feed: { choice: 'none' } } })).status, 200);
+  await approveAll(call, reports);
+  assert.equal(posts.length, 0); assert.equal(released.length, 1); assert.equal(reports[0].status, 'approved');
+});
+
+test('a Feed post that cannot be published leaves the report waiting for the Dean', async (t) => {
+  const { call, reports, posts } = await harness(t, { publishFails: true });
+  await call('PUT', reportPath, { as: 'president', body: { ...submission, feed } });
+  assert.equal((await approveAll(call, reports)).status, 503);
+  assert.equal(posts.length, 0); assert.equal(reports[0].status, 'pending_dean');
 });

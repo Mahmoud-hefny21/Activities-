@@ -53,7 +53,7 @@
 .per-form label, .per-photo-field { display: grid; gap: 4px; }
 .per-form label > span, .per-label { font-weight: 700; }
 .per-form small { color: var(--text-muted); }
-.per-form input[type="number"], .per-form textarea { width: 100%; box-sizing: border-box; min-height: 42px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-panel); color: var(--text-main); font: inherit; }
+.per-form input[type="number"], .per-form input[type="text"], .per-form textarea { width: 100%; box-sizing: border-box; min-height: 42px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-panel); color: var(--text-main); font: inherit; }
 .per-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .per-upload { justify-self: start; cursor: pointer; }
 .per-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
@@ -68,6 +68,24 @@
 .per-photo-dialog::backdrop { background: rgba(5, 11, 22, .8); }
 .per-photo-dialog img { display: block; max-width: 100%; max-height: calc(100dvh - 120px); margin: 0 auto; object-fit: contain; }
 .per-photo-dialog .close-btn { position: absolute !important; top: 8px !important; right: 8px; }
+
+/* The Feed question: the same two-card choice as Feed Studio. */
+.per-share { display: grid; gap: 12px; min-width: 0; margin: 0; padding: 14px 0 0; border: 0; border-top: 1px solid var(--border-color); }
+.per-share legend { float: left; width: 100%; padding: 0; }
+.per-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; clear: both; }
+.per-form .per-choice { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-panel); cursor: pointer; }
+.per-form .per-choice:has(input:checked) { border-color: var(--miu-burgundy, #8e1b2c); box-shadow: 0 0 0 2px rgb(142 27 44 / .15); }
+:root[data-theme="dark"] .per-form .per-choice:has(input:checked) { border-color: var(--miu-dark-accent); }
+.per-choice:focus-within, .per-pick:focus-within { outline: 3px solid var(--primary-700); outline-offset: 2px; }
+.per-choice input, .per-pick input { width: auto !important; min-width: 0; min-height: 0 !important; margin: 3px 0 0; padding: 0 !important; flex: none; accent-color: var(--miu-burgundy, #8e1b2c); }
+.per-choice span { display: grid; gap: 2px; min-width: 0; font-weight: 400; }
+.per-photos .per-pick { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-soft); }
+.per-pick img, .per-pick video { display: block; width: 100%; height: 100%; object-fit: cover; }
+label.per-pick { cursor: pointer; }
+.per-pick input { position: absolute; top: 8px; right: 8px; width: 22px !important; height: 22px; margin: 0; }
+.per-pick:has(input:not(:checked)) img { opacity: .4; }
+.per-post { padding: 12px 14px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-soft); overflow-wrap: anywhere; }
+.per-post p { margin: 4px 0 0; white-space: pre-line; }
 
 .per-bars { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .per-bars li { display: grid; grid-template-columns: 4.5em 1fr 6em; align-items: center; gap: 8px; font-size: .85rem; }

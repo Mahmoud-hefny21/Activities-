@@ -36,7 +36,7 @@ function ApprovalRequest({ request }) {
     : status === 'changes_requested'
       ? `Changes requested · ${roleLabels[request.editRequestedBy] || 'review team'}`
       : status === 'rejected' ? `Rejected by ${roleLabels[lastEvent?.role] || 'review team'}`
-        : status === 'approved' ? 'Approved · Internal only' : status === 'scheduled' ? 'Approved & Scheduled' : (window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(status);
+        : status === 'approved' ? 'Approved · Internal only' : status === 'scheduled' ? request.publishAt ? 'Approved & Scheduled' : 'Approved · waiting for the previous event report' : (window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(status);
   const approved = ['approved', 'published', 'scheduled'].includes(status);
   return <article className={`approval-request-checkpoint${isEntryPermit ? ' is-entry-permit' : ''}${approved ? ' is-approved' : ''}${terminalClass ? ' ' + terminalClass : ''}`}>
     <div className="approval-request-heading">
