@@ -58,7 +58,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
     const { blocked, ...rest } = flow;
     return { ...rest, ...(blocked ? { blocked: { ...blocked, assignedEmails: [] } } : {}), assignedEmails: [],
       approvals: (flow.approvals || []).map(({ email, ...approval }) => approval),
-      history: flow.history.map(event => event.actorEmail && event.actorEmail !== actor.email ? { ...event, actorEmail: '' } : event) };
+      history: flow.history.map(({ assignedEmails, ...event }) => event.actorEmail && event.actorEmail !== actor.email ? { ...event, actorEmail: '' } : event) };
   }
   async function shape(kind, record, actor) {
     const flow = record.workflow, stage = flow.definition.stages.find(item => item.id === flow.stageId);

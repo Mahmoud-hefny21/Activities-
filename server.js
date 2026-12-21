@@ -1826,9 +1826,12 @@ function speakerInviteResponse(invite, token, reused) {
 }
 
 async function workflowActor(req, res) {
-  const admin = await adminIdentityFromRequest(req, res);
+  // An administrator acting as a club role sees that club's requests only, exactly as the club does.
+  const acting = await getClubAccountFromRequest(req, res);
+  const actingClub = acting?.adminActing && require('./services/admin-acting').CLUB_ROLES.includes(acting.role);
+  const admin = actingClub ? null : await adminIdentityFromRequest(req, res);
   if (admin) return { admin: true, email: admin.email, assignments: [{ role: 'admin' }] };
-  const account = await getClubAccountFromRequest(req, res);
+  const account = acting;
   if (account) {
     const assignments = require('./services/staff-google-auth').staffRoleAssignments(account);
     if (account.role.startsWith('custom_')) return { email: account.email.toLowerCase(), role: account.role,

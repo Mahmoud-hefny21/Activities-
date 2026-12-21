@@ -512,6 +512,7 @@ test('a club following its own request does not see who reviews it, while the re
   assert.deepEqual(own.workflow.history.map(event => event.actorEmail), [owner.email, '']);
   assert.ok(own.workflow.history[1].comment, 'the comment sent to the club stays visible');
   assert.deepEqual(own.workflow.assignedEmails, []);
+  assert.ok(own.workflow.history.every(event => !event.assignedEmails));
   assert.ok((await get(url, 'supervisor')).workflow.history.some(event => event.actorEmail === 'supervisor@example.test'));
   assert.equal((await get('/api/workflow/requests?reviewer=supervisor@example.test', 'president')).total, 0);
 });

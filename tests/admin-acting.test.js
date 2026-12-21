@@ -200,6 +200,14 @@ test('workflow administrator actions retain the signed-in developer email', asyn
   assert.equal((await h.context.workflowActor(h.cookie(h.adminCookie()))).email, ADMIN);
 });
 
+test('an administrator acting as a club president sees workflows with only that club\'s scope', async () => {
+  const h = harness();
+  const actor = await h.context.workflowActor(h.cookie(h.adminCookie(), h.act({ role: 'president', clubId: 2 })));
+  assert.equal(actor.admin, false);
+  assert.equal(actor.role, 'president');
+  assert.deepEqual(actor.assignments.map(item => [item.role, Number(item.clubId)]), [['president', 2]]);
+});
+
 test('presidents, heads, advisors and students gain nothing from acting choices or the switcher', async () => {
   const h = harness();
   const forged = h.act({ role: 'dean' }, 'president@example.test');
