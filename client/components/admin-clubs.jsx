@@ -1,7 +1,7 @@
 // Clubs of the admin dashboard: the list, the editor, the archive and the order on the home page.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CLUB_GAPS, clubGaps, clubLeaders, confirmAction, homeOrder, isPinned, mailName, mayOpen, number, openDashboard, orderGroup, request, runAll, saveClub, send, shortDate, smallImage, toast, toastError } from '../lib/admin-api.mjs';
-import { Avatar, Button, DataList, Dialog, Empty, Field, Icon, Loaded, Menu, Notice, PageActions, Panel, RowTitle, STATUS_LABELS, useAddress, useData, useSave } from './admin-ui.jsx';
+import { Avatar, Button, DataList, Dialog, Empty, Field, Icon, Loaded, Menu, MiuEmail, Notice, PageActions, Panel, RowTitle, STATUS_LABELS, useAddress, useData, useSave } from './admin-ui.jsx';
 
 const CLUBS = '/api/clubs?media=links', STATUSES = ['open', 'opening-soon', 'full', 'closed'];
 const statusOptions = STATUSES.map(value => ({ value, label: STATUS_LABELS[value] }));
@@ -74,7 +74,6 @@ const StatusSelect = ({ club, onChange }) => <select className="ad-state" data-n
   {statusOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
 </select>;
 
-const EMAIL = '[a-zA-Z0-9._%+\\-]+@miuegypt[.]edu[.]eg';
 const sameName = value => String(value || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en-US');
 function ClubEditor({ id, clubs, leaders, onClose, onSaved }) {
   const adding = id === 'new', row = clubs.find(club => String(club.id) === id);
@@ -126,8 +125,8 @@ function ClubEditor({ id, clubs, leaders, onClose, onSaved }) {
       <Field wide optional label="Introduction to the application" hint="Students read it before the questions"><textarea name="applicationIntro" defaultValue={club.applicationIntro} maxLength="240" rows="2" /></Field>
       <Field wide optional label="Social media links" hint="One link per line, up to 8. Each must start with https://"><textarea name="socialLinks" defaultValue={(club.socialLinks || []).join('\n')} rows="3" placeholder="https://www.instagram.com/…" /></Field>
       {adding ? <><h3>Who runs it</h3><p>You can also do this later in Staff accounts.</p>
-        <Field optional label="President’s MIU email"><input name="clubLoginEmail" type="email" maxLength="254" pattern={EMAIL} title="An @miuegypt.edu.eg address" placeholder="name@miuegypt.edu.eg" autoCapitalize="none" spellCheck="false" /></Field>
-        <Field optional label="Faculty Advisor’s MIU email"><input name="supervisorEmail" type="email" maxLength="254" pattern={EMAIL} title="An @miuegypt.edu.eg address" placeholder="advisor@miuegypt.edu.eg" autoCapitalize="none" spellCheck="false" /></Field></>
+        <Field optional label="President’s MIU email"><MiuEmail name="clubLoginEmail" required={false} /></Field>
+        <Field optional label="Faculty Advisor’s MIU email"><MiuEmail name="supervisorEmail" required={false} /></Field></>
         : <><h3>Who runs it</h3><ul className="ad-lines is-wide">{[['president', 'President'], ['vice_president', 'Vice President'], ['supervisor', 'Faculty Advisor']].map(([role, label]) => <li key={role}><div><strong>{(people[role] || []).join(', ') || 'Nobody yet'}</strong><span>{label}</span></div>
           <Button small href={people[role] ? `/admin/staff?email=${encodeURIComponent(people[role][0])}` : `/admin/staff?email=new&club=${id}&role=${role}`}>{people[role] ? 'Change' : 'Add'}</Button></li>)}</ul></>}
     </form>}</Loaded>

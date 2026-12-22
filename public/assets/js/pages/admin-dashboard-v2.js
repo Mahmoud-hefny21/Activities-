@@ -52,7 +52,7 @@
   const activeTool = document.body.dataset.tool;
   // The shared frame, the overview and the tools already moved to React: client/entries/admin-dashboard.jsx.
   if (window.adminNativeTool) return;
-  const specialized = new Set(['staff', 'supervisors', 'publishing', 'miu-attendance', 'secure-attendance', 'reports', 'attendance', 'open-attendance']);
+  const specialized = new Set(['publishing', 'miu-attendance', 'secure-attendance', 'reports', 'attendance', 'open-attendance']);
   async function request(url, options = {}) {
     const send = () => fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options,
       headers: { 'Content-Type': 'application/json', ...options.headers } });
@@ -73,8 +73,7 @@
   const read = url => request(url);
   const invalidate = () => window.adminDashboardData.invalidate();
   function feedback(id, message = '', error = false) { $(id).textContent = message; $(id).classList.toggle('is-error', error); }
-  const urls = { applications: '/api/admin/applications', heads: '/api/admin/club-heads',
-    homepage: '/api/admin/homepage', members: '/api/admin/club-members',
+  const urls = { homepage: '/api/admin/homepage',
     analytics: '/api/admin/visitor-analytics', 'quiz-points': '/api/admin/quiz-points', data: '/api/admin/system/data-status' };
 
   // Plain-words name for an activity-log entry (shared by the overview and the activity log tools).
@@ -142,24 +141,6 @@
         window.mountAdminExcelImport({ read, request, escape, invalidate, refresh: () => {} });
       } else if (id === 'member-import') {
         window.mountAdminMemberImport({ request, escape, invalidate, refresh: () => {} });
-      } else if (id === 'heads') {
-        await window.renderAdminHeadEditor({ data, request, read, escape, list, record, saveForm });
-      } else if (id === 'applications') {
-        await window.renderAdminDashboardFeature({ id, data, request, read, escape, list, record, saveForm });
-      } else if (id === 'members') {
-        // Clubs with members first (largest first); empty clubs are listed once at the end instead of one empty box each.
-        const q = (new URLSearchParams(location.search).get('q') || '').toLowerCase();
-        const count = club => Number(club.totalCount ?? club.members?.length ?? 0);
-        const withMembers = data.filter(club => count(club) > 0).sort((a, b) => count(b) - count(a));
-        const empty = data.filter(club => count(club) === 0);
-        const total = withMembers.reduce((sum, club) => sum + count(club), 0);
-        const people = club => (club.members || []).filter(member => window.MiuSearch.matchesSearch(q, member.name, member.studentName, member.email, member.committee));
-        $('toolContent').innerHTML = `<form method="get" class="v2-filter-form"><label>Search members<input name="q" type="search" value="${escape(q)}" placeholder="Name, email or committee"></label><button type="submit" class="v2-action secondary">Search</button></form>`
-          + `<a class="v2-action" href="/api/admin/club-members.xlsx" download title="One sheet per club, plus a summary and an all-members sheet">Download all clubs' members (Excel)</a>`
-          + `<p class="v2-panel-note">${total.toLocaleString()} members in ${withMembers.length} club${withMembers.length === 1 ? '' : 's'}${empty.length ? ` · ${empty.length} clubs have no members yet` : ''}.</p>`
-          + withMembers.map(club => { const shown = people(club); return shown.length || !q ? `<details class="v2-member-club" ${q ? 'open' : ''}><summary><strong>${escape(club.name)}</strong> <span>${count(club)} members</span></summary>${list(shown.map(member => record(member.name || member.studentName || member.email, [member.email, member.committee, member.position, member.memberType].filter(Boolean).join(' · '))))}</details>` : ''; }).join('')
-          + (empty.length && !q ? `<p class="v2-panel-note"><strong>No members yet:</strong> ${empty.map(club => escape(club.name)).join(', ')}</p>` : '')
-          || '<p class="v2-panel-note">No clubs to display.</p>';
       } else if (id === 'quiz-points') {
         const number = value => Number(value || 0).toLocaleString();
         const maximum = Math.max(1, ...data.clubs.map(club => club.points));
@@ -232,24 +213,12 @@
     catch (error) { if (version === panelVersion) feedback('toolFeedback', error.message, true); }
     finally { button.disabled = false; }
   }
-  $('toolContent').addEventListener('click', async event => {
+  $('toolContent').addEventListener('click', event => {
     const activityToggle = event.target.closest('[data-activity-toggle]');
     if (activityToggle) {
       const panel = $(activityToggle.dataset.activityToggle);
       if (panel) { panel.hidden = !panel.hidden; activityToggle.setAttribute('aria-expanded', String(!panel.hidden)); }
-      return;
     }
-    const button = event.target.closest('[data-application]');
-    if (!button || button.disabled) return;
-    if (!await window.miuConfirmAction(`Change this application to ${button.dataset.status}?`)) return;
-    const version = panelVersion;
-    const actions = [...button.parentElement.querySelectorAll('button')]; actions.forEach(item => { item.disabled = true; });
-    try {
-      await request(`/api/admin/applications/${encodeURIComponent(button.dataset.application)}/status`, { method: 'PATCH', body: JSON.stringify({ status: button.dataset.status }) });
-      invalidate();
-      if (version === panelVersion) { await showTool('applications'); feedback('toolFeedback', 'Application updated.'); }
-    } catch (error) { if (version === panelVersion) feedback('toolFeedback', error.message, true); }
-    finally { actions.forEach(item => { item.disabled = false; }); }
   });
   for (const name of ['input', 'change']) $('toolContent').addEventListener(name, event => {
     const form = event.target.form;

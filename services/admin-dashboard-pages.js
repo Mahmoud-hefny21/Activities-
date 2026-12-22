@@ -3,7 +3,7 @@ const tools = require('../client/lib/admin-dashboard-tools.mjs').default;
 const toolIds = tools.map(tool => tool.id);
 const text = value => value.replaceAll('&', '&amp;');
 // Tools rebuilt in React (client/entries/admin-dashboard.jsx) do not load the old admin styles.
-const rebuilt = ['', 'clubs', 'archives', 'club-order', 'committees', 'application-forms'];
+const rebuilt = ['', 'clubs', 'archives', 'club-order', 'committees', 'application-forms', 'applications', 'heads', 'members', 'staff', 'supervisors'];
 const oldStyles = /<link rel="stylesheet" href="\/assets\/css\/pages\/admin-dashboard-(?:v2|ref)\.css[^>]*>\s*/g;
 function renderDashboardPage(root, tool = '') {
   let html = privatePage('admin-dashboard-v2');
@@ -21,10 +21,7 @@ function renderDashboardPage(root, tool = '') {
   if (tool === 'student-attendance') modules.push(bundleUrl('student-attendance')); // window.MiuStudentAttendance (client/entries/student-attendance.jsx)
   if (['workflows', 'blocked-requests'].includes(tool)) { modules.push(bundleUrl('workflow')); assets.push('workflow'); } // window.MiuWorkflow (client/entries/workflow.jsx)
   if (tool === 'custom-roles') { modules.push(bundleUrl('custom-role-admin')); assets.push('workflow'); }
-  if (['staff', 'supervisors'].includes(tool)) {
-    content = reactTool(`dashboards/${tool === 'staff' ? 'staff' : 'supervisor'}-management`, ' class="supervisor-main supervisor-management v2-management-content"');
-    assets.push('supervisor-dashboard', 'supervisor-management');
-  } else if (tool === 'publishing') {
+  if (tool === 'publishing') {
     // The MIU Events dashboard's React App draws into #miuEventsPanel (client/views/dashboards/miu-events-dashboard.jsx).
     content = '<div class="miu-events-dashboard-page v2-publishing-content"><span id="miuEventsCount" hidden></span><section id="miuEventsPanel" class="committee-overview-panel"></section>' + reactTool('dashboards/miu-events-dashboard', ' hidden') + '</div>';
     assets.push('event-reports', 'miu-events-dashboard'); scripts.push('cloudinary-upload');
@@ -41,7 +38,7 @@ function renderDashboardPage(root, tool = '') {
   html = html.replace('data-tool=""', `data-tool="${tool}"`)
     .replace(`data-nav-tool="${tool}"`, `data-nav-tool="${tool}" aria-current="page"`)
     .replace('<!-- TOOL_CONTENT -->', content)
-    .replace('<!-- TOOL_STYLES -->', assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css?v=${name === 'miu-events-dashboard' ? '20261119hub4' : name === 'workflow' ? '20261207clubs1' : name === 'supervisor-management' ? '20261207ref2' : name === 'reverse-attendance' ? '20261207circle1' : '20261207ref2'}">`).join('\n'))
+    .replace('<!-- TOOL_STYLES -->', assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css?v=${name === 'miu-events-dashboard' ? '20261119hub4' : name === 'workflow' ? '20261207clubs1' : name === 'reverse-attendance' ? '20261207circle1' : '20261207ref2'}">`).join('\n'))
     .replace('<!-- TOOL_SCRIPTS -->', modules.map(src => `<script type="module" src="${src}"></script>
 `).join('') + scripts.map(name => `<script src="/assets/js/${name}.js?v=${['pages/admin-excel-import', 'import-templates'].includes(name) ? '20261203advisor1' : name === 'pages/admin-member-import' ? '20261201owner2' : name === 'miu-events-dashboard' ? '20261123attn1' : '20261017clubimport2'}" defer></script>`).join('\n'));
   if (tool) {
@@ -67,6 +64,9 @@ function registerAdminDashboardPages(app, { root, requireAdmin, Club }) {
     res.set('Cache-Control', 'no-store').redirect(308, '/admin' + (tool ? '/' + tool : '') + search);
   });
   app.get('/admin/global', (req, res) => res.set('Cache-Control', 'no-store').redirect(308, '/admin'));
+  // These two pages became tools of the dashboard.
+  app.get('/dashboards/staff-management.html', (req, res) => res.set('Cache-Control', 'no-store').redirect(308, '/admin/staff'));
+  app.get('/dashboards/supervisor-management.html', (req, res) => res.set('Cache-Control', 'no-store').redirect(308, '/admin/supervisors'));
   if (Club) app.get('/api/admin/dashboard-content-clubs', requireAdmin, async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try { res.json(await Club.find({ archivedAt: null }).select('id name image events posts sponsors booths -_id').lean()); }

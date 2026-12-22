@@ -25,61 +25,7 @@
       catch (error) { $('toolFeedback').textContent = error.message; $('toolFeedback').classList.add('is-error'); }
       finally { button.disabled = false; }
     };
-    if (id === 'applications') {
-      const clubs = await read('/api/clubs?media=links');
-      const clubName = clubId => clubs.find(club => Number(club.id) === Number(clubId))?.name || `Club ${clubId}`;
-      const selected = data.find(item => String(item.id) === params().get('application'));
-      if (params().has('application') && !selected) throw new Error('Application not found. Return to Applications to select another record.');
-      if (!selected) {
-        const status = params().get('status') || '';
-        const clubId = params().get('club') || '';
-        const choices = `<label>Status<select name="status"><option value="">All statuses</option>${['pending', 'accepted', 'rejected'].map(value => `<option ${value === status ? 'selected' : ''}>${value}</option>`).join('')}</select></label><label>Club<select name="club"><option value="">All clubs</option>${clubs.map(club => `<option value="${escape(club.id)}" ${String(club.id) === clubId ? 'selected' : ''}>${escape(club.name)}</option>`).join('')}</select></label>`;
-        const shown = data.filter(item => (!status || item.status === status) && (!clubId || String(item.clubId) === clubId) && matches(item.studentName, item.email, item.universityId, item.committee));
-        host.innerHTML = filters(choices) + `<p class="v2-panel-note">${shown.length} of ${data.length} applications</p>` + list(shown.map(item => record(item.studentName || item.email,
-          `${item.email || ''} · ${clubName(item.clubId)} · ${item.committee || 'General'} · ${item.status}`,
-          `<a href="${link(id, 'application=' + encodeURIComponent(item.id))}">Full application</a>` + ['pending', 'accepted', 'rejected'].filter(status => status !== item.status).map(status => `<button type="button" data-application="${escape(item.id)}" data-status="${status}">${{ pending: 'Set pending', accepted: 'Accept', rejected: 'Reject' }[status]}</button>`).join(''))));
-        return;
-      }
-      const photo = safeUrl(selected.photo);
-      const answers = Array.isArray(selected.answers) ? selected.answers.map(answer => [answer.label || answer.key || 'Question', answer.value ?? answer.answer]) : Object.entries(selected.answers || {});
-      const fields = window.MiuStudentFields;
-      const filled = pairs => pairs.filter(([, value]) => value != null && value !== '');
-      const statusLabel = { pending: 'Pending', accepted: 'Accepted', rejected: 'Rejected' };
-      const name = selected.studentName || selected.email || 'Applicant';
-      const initial = escape(String(name).trim().charAt(0).toUpperCase() || 'A');
-      // Who applied, where, and where the application stands, before any detail.
-      const header = `<section class="v2-feature-card v2-applicant-head">
-          ${photo ? `<img class="v2-applicant-photo" src="${escape(photo)}" alt="Photo of ${escape(name)}">` : `<span class="v2-applicant-photo" aria-hidden="true">${initial}</span>`}
-          <div class="v2-applicant-id"><h2>${escape(name)}</h2><p>${escape(selected.email || '')}</p>
-            <p class="v2-applicant-meta">${escape(clubName(selected.clubId))} · ${escape(selected.committee || 'General')}</p></div>
-          <span class="v2-status-badge is-${escape(selected.status || 'pending')}">${escape(statusLabel[selected.status] || selected.status || 'Pending')}</span>
-        </section>`;
-      const student = filled([
-        ['University ID', fields ? fields.displayMiuId(selected.universityId, selected.email) : selected.universityId],
-        ['Major', selected.major], ['Phone', selected.phone]
-      ]);
-      const application = filled([
-        ['Club', clubName(selected.clubId)], ['Committee', selected.committee], ['Position', selected.memberPosition],
-        ['Member type', selected.memberType ? words(selected.memberType).replace(/^./, c => c.toUpperCase()) : ''],
-        ['Interview slot', selected.slot], ['Interviewed', typeof selected.interviewed === 'boolean' ? selected.interviewed : undefined],
-        ['Submitted', selected.createdAt], ['Last updated', selected.updatedAt]
-      ]);
-      host.innerHTML = header
-        + `<div class="v2-feature-grid">${panel('Student', student.length ? details(student) : '<p class="v2-panel-note">No student details.</p>')}${panel('Application', details(application))}</div>`
-        + (selected.motivation ? panel('Motivation', `<p class="v2-long-text">${escape(selected.motivation)}</p>`) : '')
-        + panel('Application answers', answers.length ? details(answers) : '<p class="v2-panel-note">No additional answers.</p>')
-        + (selected.interviewEvaluations?.length ? panel('Interview evaluations', details(selected.interviewEvaluations.map((evaluation, index) => [`Evaluation ${index + 1}`, evaluation]))) : '')
-        + panel('Interview & decision', `<form id="applicationReviewForm" class="v2-form v2-review-form"><label>Status<select name="status">${['pending', 'accepted', 'rejected'].map(status => `<option value="${status}" ${status === selected.status ? 'selected' : ''}>${statusLabel[status]}</option>`).join('')}</select></label>${input('rating', 'Rating (0–5)', selected.rating || 0, 'number', 'min="0" max="5" step="1" required')}<label class="v2-review-notes">Interview notes<textarea name="notes" maxlength="2000" placeholder="What stood out in the interview?">${escape(selected.notes)}</textarea></label><button class="v2-action" type="submit">Save review</button></form>`)
-        + panel('Remove application', '<p class="v2-panel-note">Deleting removes this application and its managed applicant photo through the existing workflow.</p><button class="v2-action v2-danger" id="deleteApplication" type="button">Delete application</button>');
-      $('applicationReviewForm').addEventListener('submit', event => saveForm(event, async form => {
-        const body = { ...Object.fromEntries(new FormData(form)), rating: Number(form.elements.rating.value) };
-        await request(`/api/admin/applications/${encodeURIComponent(selected.id)}/status`, { method: 'PATCH', body: JSON.stringify(body) });
-        return 'Application review saved.';
-      }));
-      $('deleteApplication').onclick = event => action(event.currentTarget, 'Permanently delete this application and its photo?', async () => {
-        await request(`/api/admin/applications/${encodeURIComponent(selected.id)}`, { method: 'DELETE' }); location.replace(link(id));
-      });
-    } else if (['club-feedback', 'university-feedback'].includes(id)) {
+    if (['club-feedback', 'university-feedback'].includes(id)) {
       const rows = await read(`/api/feedback/results/${id === 'club-feedback' ? 'club' : 'university'}`);
       const selected = rows.find(row => String(row.id) === params().get('target'));
       if (selected) {

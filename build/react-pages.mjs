@@ -1443,7 +1443,7 @@ var VERSIONS = {
 	"/assets/css/mobile-sidebars.css": "20261222clean1",
 	"/assets/css/modal-controls.css": "20261207clean1",
 	"/assets/css/offline.css": "20261216webp1",
-	"/assets/css/pages/admin.css": "20261222admin2",
+	"/assets/css/pages/admin.css": "20261222people1",
 	"/assets/css/pages/admin-dashboard-ref.css": "20261222content1",
 	"/assets/css/pages/admin-dashboard-v2.css": "20261222clean1",
 	"/assets/css/pages/admin-login.css": "20261202undo1",
@@ -1477,14 +1477,13 @@ var VERSIONS = {
 	"/assets/css/pages/speaker-requests.css": "20261222clean1",
 	"/assets/css/pages/sso-dashboard.css": "20261202undo1",
 	"/assets/css/pages/supervisor-dashboard.css": "20261207clean1",
-	"/assets/css/pages/supervisor-management.css": "20261222clean1",
 	"/assets/css/pages/workflow.css": "20261222clean1",
 	"/assets/css/redesign.css": "20261222logo2",
 	"/assets/css/responsive.css": "20261222clean1",
 	"/assets/css/sidebar-clean.css": "20261202undo1",
 	"/assets/css/site-polish.css": "20261222clean1",
 	"/assets/css/story-share-card.css": "20261217collapse1",
-	"/assets/js/admin-dashboard-features.js": "20261222content1",
+	"/assets/js/admin-dashboard-features.js": "20261222people1",
 	"/assets/js/attendance-qr-style.js": "20261120qr2",
 	"/assets/js/auth-route-pending.js": "20261122csp1",
 	"/assets/js/cloudinary-upload.js": "20261123formats1",
@@ -1495,7 +1494,7 @@ var VERSIONS = {
 	"/assets/js/inline-actions.js": "20261122csp1",
 	"/assets/js/layout.js": "20261216wf3",
 	"/assets/js/offline-theme.js": "20261217paint1",
-	"/assets/js/pages/admin-dashboard-v2.js": "20261222confirm1",
+	"/assets/js/pages/admin-dashboard-v2.js": "20261222people1",
 	"/assets/js/public-live-data.js": "20261207local1",
 	"/assets/js/pwa-register.js": "20261207ui3",
 	"/assets/js/saved-content.js": "20261207confirm1",
@@ -1823,12 +1822,12 @@ function ErrorCard({ status, title, detail, help, reference, spaced = false, chi
 }
 // client/views/404.jsx
 var _404_exports = /* @__PURE__ */ __exportAll({
-	Body: () => Body$49,
-	Head: () => Head$46,
-	htmlProps: () => htmlProps$46
+	Body: () => Body$47,
+	Head: () => Head$44,
+	htmlProps: () => htmlProps$44
 });
-var htmlProps$46 = { "lang": "en" };
-function Head$46() {
+var htmlProps$44 = { "lang": "en" };
+function Head$44() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "manifest",
@@ -1871,7 +1870,7 @@ function Head$46() {
 		})
 	] });
 }
-function Body$49() {
+function Body$47() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ErrorCard, {
 		status: "404",
 		title: "We couldn’t find that page",
@@ -1895,12 +1894,12 @@ function Body$49() {
 }
 // client/views/500.jsx
 var _500_exports = /* @__PURE__ */ __exportAll({
-	Body: () => Body$48,
-	Head: () => Head$45,
-	htmlProps: () => htmlProps$45
+	Body: () => Body$46,
+	Head: () => Head$43,
+	htmlProps: () => htmlProps$43
 });
-var htmlProps$45 = { "lang": "en" };
-function Head$45() {
+var htmlProps$43 = { "lang": "en" };
+function Head$43() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "manifest",
@@ -1943,7 +1942,7 @@ function Head$45() {
 		})
 	] });
 }
-function Body$48() {
+function Body$46() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ErrorCard, {
 		status: "500",
 		title: "Something went wrong",
@@ -1976,13 +1975,13 @@ function Body$48() {
 }
 // client/views/attendance.jsx
 var attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$39,
-	Body: () => Body$47,
-	Head: () => Head$44,
-	htmlProps: () => htmlProps$44
+	App: () => App$37,
+	Body: () => Body$45,
+	Head: () => Head$42,
+	htmlProps: () => htmlProps$42
 });
-var htmlProps$44 = { "lang": "en" };
-function Head$44() {
+var htmlProps$42 = { "lang": "en" };
+function Head$42() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "manifest",
@@ -2034,7 +2033,7 @@ function Head$44() {
 		})
 	] });
 }
-function Body$47() {
+function Body$45() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 			className: "club-login-panel attendance-checkin",
@@ -2051,7 +2050,7 @@ function Body$47() {
 	] });
 }
 var LOGO$4 = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
-function App$39() {
+function App$37() {
 	const { token, qrCode } = (0, import_react.useMemo)(() => {
 		const params = new URLSearchParams(window.location.search);
 		return {
@@ -2241,10 +2240,10 @@ function Slot$1() {
 Slot$1.htmlComment = true;
 // client/views/components/event-popup.jsx
 var event_popup_exports = /* @__PURE__ */ __exportAll({
-	Body: () => Body$46,
+	Body: () => Body$44,
 	fragment: () => true
 });
-function Body$46() {
+function Body$44() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 		className: "event-modal hidden",
 		id: "eventModal",
@@ -2256,10 +2255,10 @@ function Body$46() {
 }
 // client/views/components/site-footer.jsx
 var site_footer_exports = /* @__PURE__ */ __exportAll({
-	Body: () => Body$45,
+	Body: () => Body$43,
 	fragment: () => true
 });
-function Body$45() {
+function Body$43() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("footer", {
 		className: "site-footer",
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -2381,10 +2380,10 @@ function Body$45() {
 }
 // client/views/components/site-header.jsx
 var site_header_exports = /* @__PURE__ */ __exportAll({
-	Body: () => Body$44,
+	Body: () => Body$42,
 	fragment: () => true
 });
-function Body$44() {
+function Body$42() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
 		className: "topbar-nav",
 		id: "topbarNav",
@@ -5016,15 +5015,15 @@ function Detail$3({ kind, id, onReady, onError }) {
 }
 // client/views/dashboards/custom-role.jsx
 var custom_role_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$38,
-	Body: () => Body$43,
-	Head: () => Head$43,
+	App: () => App$36,
+	Body: () => Body$41,
+	Head: () => Head$41,
 	bodyProps: () => bodyProps$11,
-	htmlProps: () => htmlProps$43
+	htmlProps: () => htmlProps$41
 });
-var htmlProps$43 = { "lang": "en" };
+var htmlProps$41 = { "lang": "en" };
 var bodyProps$11 = { "className": "custom-role-page staff-dashboard" };
-function Head$43() {
+function Head$41() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "utf-8" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -5076,7 +5075,7 @@ function Head$43() {
 		})
 	] });
 }
-function Body$43() {
+function Body$41() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
@@ -5094,7 +5093,7 @@ var HELP = {
 	requests: "Review requests and requested corrections",
 	notifications: "Open your workflow updates"
 };
-async function api$7(url) {
+async function api$5(url) {
 	const response = await fetch(url, {
 		credentials: "same-origin",
 		cache: "no-store"
@@ -5103,7 +5102,7 @@ async function api$7(url) {
 	if (!response.ok) throw Error(data.message || "Dashboard access could not be confirmed.");
 	return data;
 }
-function App$38() {
+function App$36() {
 	const [role, setRole] = (0, import_react.useState)(null);
 	const [total, setTotal] = (0, import_react.useState)(null);
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading your assigned tools…");
@@ -5112,12 +5111,12 @@ function App$38() {
 	(0, import_react.useEffect)(() => {
 		let live = true;
 		(async () => {
-			const data = await api$7("/api/custom-dashboard/" + encodeURIComponent(new URLSearchParams(location.search).get("role")));
+			const data = await api$5("/api/custom-dashboard/" + encodeURIComponent(new URLSearchParams(location.search).get("role")));
 			if (!live) return;
 			document.title = data.name + " · MIU Activities";
 			setRole(data);
 			if (data.modules.includes("requests")) {
-				const listing = await api$7("/api/workflow/requests");
+				const listing = await api$5("/api/workflow/requests");
 				if (live) setTotal(listing.total);
 			}
 			if (live) setFeedback("");
@@ -7588,7 +7587,7 @@ function SpeakerLinkPanel({ children, titleId, ...props }) {
 		})] }), children]
 	});
 }
-async function api$6(url, options = {}) {
+async function api$4(url, options = {}) {
 	const response = await fetch(url, {
 		cache: "no-store",
 		...options
@@ -7615,7 +7614,7 @@ function SpeakerInvitations({ base, setupClassName = "speaker-form-actions", laz
 		const load = () => {
 			if (loaded) return;
 			loaded = true;
-			return api$6(`${base}/clubs`).then(setClubs, (error) => {
+			return api$4(`${base}/clubs`).then(setClubs, (error) => {
 				if (lazyPanel) loaded = false;
 				say(error.message, true);
 			});
@@ -7642,7 +7641,7 @@ function SpeakerInvitations({ base, setupClassName = "speaker-form-actions", laz
 		setBusy(rotate ? "rotate" : "generate");
 		say(rotate ? "Creating a new permanent link…" : "Preparing the permanent link…");
 		try {
-			const invite = await api$6(base, {
+			const invite = await api$4(base, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
@@ -7804,7 +7803,7 @@ function SpeakerInvitations({ base, setupClassName = "speaker-form-actions", laz
 }
 // client/components/speaker-review.jsx
 var el$5 = (id) => document.getElementById(id);
-async function api$5(url, options = {}) {
+async function api$3(url, options = {}) {
 	const response = await fetch(url, {
 		cache: "no-store",
 		...options
@@ -7844,7 +7843,7 @@ function SpeakerCard({ item, hidden, feedback, reload }) {
 	async function download(attachment) {
 		setBusy("cv" + attachment.index);
 		try {
-			const result = await api$5(`/api/speaker-requests/${encodeURIComponent(item.id)}/cv?${new URLSearchParams({ attachmentIndex: String(attachment.index) })}`);
+			const result = await api$3(`/api/speaker-requests/${encodeURIComponent(item.id)}/cv?${new URLSearchParams({ attachmentIndex: String(attachment.index) })}`);
 			window.location.assign(result.url);
 		} catch (error) {
 			feedback(error.message, true);
@@ -7859,7 +7858,7 @@ function SpeakerCard({ item, hidden, feedback, reload }) {
 		}
 		setBusy(action);
 		try {
-			await api$5(`/api/dean/speaker-requests/${encodeURIComponent(item.id)}/decision`, {
+			await api$3(`/api/dean/speaker-requests/${encodeURIComponent(item.id)}/decision`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({
@@ -7962,8 +7961,8 @@ function SpeakerReview() {
 		feedback("Loading speaker requests…");
 		setRecords(null);
 		try {
-			if ((await api$5("/api/club-auth/session")).club?.role !== "dean") throw new Error("Sign in with the Dean committee account to review these requests.");
-			const items = await api$5("/api/dean/speaker-requests");
+			if ((await api$3("/api/club-auth/session")).club?.role !== "dean") throw new Error("Sign in with the Dean committee account to review these requests.");
+			const items = await api$3("/api/dean/speaker-requests");
 			s.items = items;
 			el$5("speakerReviewTools").hidden = false;
 			el$5("speakerReviewExport").disabled = !items.length;
@@ -8416,15 +8415,15 @@ function FeedbackReview() {
 }
 // client/views/dashboards/dean-dashboard.jsx
 var dean_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$37,
-	Body: () => Body$42,
-	Head: () => Head$42,
+	App: () => App$35,
+	Body: () => Body$40,
+	Head: () => Head$40,
 	bodyProps: () => bodyProps$10,
-	htmlProps: () => htmlProps$42
+	htmlProps: () => htmlProps$40
 });
-var htmlProps$42 = { "lang": "en" };
+var htmlProps$40 = { "lang": "en" };
 var bodyProps$10 = { "className": "staff-dashboard" };
-function Head$42() {
+function Head$40() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
@@ -8479,7 +8478,7 @@ function Head$42() {
 		})
 	] });
 }
-function Body$42() {
+function Body$40() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		" ",
@@ -9199,7 +9198,7 @@ function Body$42() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
 	] });
 }
-function App$37() {
+function App$35() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}),
@@ -9215,15 +9214,15 @@ function App$37() {
 }
 // client/views/dashboards/english-dashboard.jsx
 var english_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$36,
-	Body: () => Body$41,
-	Head: () => Head$41,
+	App: () => App$34,
+	Body: () => Body$39,
+	Head: () => Head$39,
 	bodyProps: () => bodyProps$9,
-	htmlProps: () => htmlProps$41
+	htmlProps: () => htmlProps$39
 });
-var htmlProps$41 = { "lang": "en" };
+var htmlProps$39 = { "lang": "en" };
 var bodyProps$9 = { "className": "staff-dashboard" };
-function Head$41() {
+function Head$39() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
@@ -9268,7 +9267,7 @@ function Head$41() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" })
 	] });
 }
-function Body$41() {
+function Body$39() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		" ",
@@ -9590,7 +9589,7 @@ function Body$41() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
 	] });
 }
-function App$36() {
+function App$34() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}) });
 }
 var image$1 = (value, width) => (window.miuImage || String)(value, width);
@@ -10750,15 +10749,15 @@ function RegistrationCards({ events, emptyText = "No club events are available y
 }
 // client/views/dashboards/miu-events-dashboard.jsx
 var miu_events_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$35,
-	Body: () => Body$40,
-	Head: () => Head$40,
+	App: () => App$33,
+	Body: () => Body$38,
+	Head: () => Head$38,
 	bodyProps: () => bodyProps$8,
-	htmlProps: () => htmlProps$40
+	htmlProps: () => htmlProps$38
 });
-var htmlProps$40 = { "lang": "en" };
+var htmlProps$38 = { "lang": "en" };
 var bodyProps$8 = { "className": "miu-events-dashboard-page staff-dashboard" };
-function Head$40() {
+function Head$38() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "utf-8" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -10827,7 +10826,7 @@ function Head$40() {
 		})
 	] });
 }
-function Body$40() {
+function Body$38() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		" ",
@@ -11796,7 +11795,7 @@ function RegistrationsPanel({ openRef }) {
 		})
 	] });
 }
-function App$35({ standalone = true }) {
+function App$33({ standalone = true }) {
 	const [posts, setPosts] = (0, import_react.useState)(null);
 	const [readOnly, setReadOnly] = (0, import_react.useState)(false);
 	const [listMessage, setListMessage] = (0, import_react.useState)({ text: null });
@@ -12340,15 +12339,15 @@ function PrStudentAttendance() {
 }
 // client/views/dashboards/pr-dashboard.jsx
 var pr_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$34,
-	Body: () => Body$39,
-	Head: () => Head$39,
+	App: () => App$32,
+	Body: () => Body$37,
+	Head: () => Head$37,
 	bodyProps: () => bodyProps$7,
-	htmlProps: () => htmlProps$39
+	htmlProps: () => htmlProps$37
 });
-var htmlProps$39 = { "lang": "en" };
+var htmlProps$37 = { "lang": "en" };
 var bodyProps$7 = { "className": "staff-dashboard" };
-function Head$39() {
+function Head$37() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
@@ -12399,7 +12398,7 @@ function Head$39() {
 		})
 	] });
 }
-function Body$39() {
+function Body$37() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		" ",
@@ -13058,7 +13057,7 @@ function Body$39() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
 	] });
 }
-function App$34() {
+function App$32() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}),
@@ -13070,15 +13069,15 @@ function App$34() {
 }
 // client/views/dashboards/security-dashboard.jsx
 var security_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$33,
-	Body: () => Body$38,
-	Head: () => Head$38,
+	App: () => App$31,
+	Body: () => Body$36,
+	Head: () => Head$36,
 	bodyProps: () => bodyProps$6,
-	htmlProps: () => htmlProps$38
+	htmlProps: () => htmlProps$36
 });
-var htmlProps$38 = { "lang": "en" };
+var htmlProps$36 = { "lang": "en" };
 var bodyProps$6 = { "className": "staff-dashboard" };
-function Head$38() {
+function Head$36() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
@@ -13123,7 +13122,7 @@ function Head$38() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" })
 	] });
 }
-function Body$38() {
+function Body$36() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		" ",
@@ -13397,20 +13396,20 @@ function Body$38() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
 	] });
 }
-function App$33() {
+function App$31() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}) });
 }
 // client/views/dashboards/sso-dashboard.jsx
 var sso_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$32,
-	Body: () => Body$37,
-	Head: () => Head$37,
+	App: () => App$30,
+	Body: () => Body$35,
+	Head: () => Head$35,
 	bodyProps: () => bodyProps$5,
-	htmlProps: () => htmlProps$37
+	htmlProps: () => htmlProps$35
 });
-var htmlProps$37 = { "lang": "en" };
+var htmlProps$35 = { "lang": "en" };
 var bodyProps$5 = { "className": "staff-dashboard" };
-function Head$37() {
+function Head$35() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
@@ -13456,7 +13455,7 @@ function Head$37() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" })
 	] });
 }
-function Body$37() {
+function Body$35() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		" ",
@@ -13656,688 +13655,20 @@ function Body$37() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
 	] });
 }
-function App$32() {
+function App$30() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeAttendance, {})] });
-}
-// client/views/dashboards/staff-management.jsx
-var staff_management_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$31,
-	Body: () => Body$36,
-	Head: () => Head$36,
-	htmlProps: () => htmlProps$36,
-	panel: () => panel$6
-});
-var htmlProps$36 = { "lang": "en" };
-function Head$36() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Staff roles · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/pages/supervisor-dashboard.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/pages/supervisor-management.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: asset("/assets/js/theme.js"),
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: asset("/assets/js/layout.js"),
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/modal-controls.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/site-polish.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/redesign.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/sidebar-clean.css")
-		})
-	] });
-}
-function Body$36() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-			className: "app-container supervisor-main supervisor-management",
-			"data-react-root": true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
-	] });
-}
-var panel$6 = "mountStaffManagement";
-var MIU_EMAIL = /^[a-z0-9._%+-]+@miuegypt\.edu\.eg$/i;
-var ONE_CLUB = [
-	"president",
-	"vice_president",
-	"head"
-];
-var SCOPED = [...ONE_CLUB, "supervisor"];
-async function api$4(options = {}, query = "") {
-	const response = await fetch(`/api/admin/staff-accounts${query}`, {
-		credentials: "same-origin",
-		cache: "no-store",
-		...options
-	});
-	const result = await response.json();
-	if (!response.ok) throw new Error(result.message || "Staff account management is unavailable.");
-	return result;
-}
-function currentAssignments(account) {
-	if (Array.isArray(account.assignments) && account.assignments.length) return account.assignments;
-	return [{
-		role: account.role,
-		clubId: account.clubId,
-		assignedClubIds: account.assignedClubIds || [],
-		committee: account.committee || ""
-	}];
-}
-function formatLastUpdated(value) {
-	const date = value ? new Date(value) : null;
-	return date && Number.isFinite(date.getTime()) ? new Intl.DateTimeFormat(void 0, {
-		dateStyle: "medium",
-		timeStyle: "short"
-	}).format(date) : "Not available";
-}
-var rowKey = 1;
-function newRow$1(assignment = {}) {
-	const clubIds = assignment.role === "supervisor" ? assignment.assignedClubIds || [] : ONE_CLUB.includes(assignment.role) && assignment.clubId ? [assignment.clubId] : [];
-	return {
-		key: rowKey++,
-		role: assignment.role || "",
-		clubIds: clubIds.map(Number),
-		committee: assignment.committee || ""
-	};
-}
-function AssignmentRow({ row, index, count, data, occupied, onChange, onRemove }) {
-	const scoped = SCOPED.includes(row.role);
-	const toggleClub = (id, checked) => {
-		if (checked) onChange({ clubIds: ONE_CLUB.includes(row.role) ? [id] : [...row.clubIds, id] });
-		else onChange({ clubIds: row.clubIds.filter((item) => item !== id) });
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "staff-role-assignment",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "staff-role-assignment-heading",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: `Dashboard ${index + 1}` }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					className: "text-button",
-					disabled: count === 1,
-					onClick: onRemove,
-					children: "Remove"
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "supervisor-account-fields",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Dashboard role", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-					required: true,
-					value: row.role,
-					onChange: (event) => onChange({ role: event.target.value }),
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-						value: "",
-						children: "Choose a role"
-					}), Object.entries(data.roles).filter(([value]) => !occupied.has(value) || value === row.role).map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-						value,
-						children: label
-					}, value))]
-				})] })
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
-				className: "staff-role-clubs",
-				hidden: !scoped,
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Assigned clubs" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "club-picker-grid",
-					children: data.clubs.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-						className: "supervisor-assignment",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "checkbox",
-							value: club.id,
-							checked: row.clubIds.includes(Number(club.id)),
-							onChange: (event) => toggleClub(Number(club.id), event.target.checked)
-						}), club.name]
-					}, club.id))
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-				className: "staff-role-committee",
-				hidden: row.role !== "head",
-				children: ["Committee name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-					maxLength: 100,
-					placeholder: "For example: IT",
-					required: row.role === "head",
-					value: row.committee,
-					onChange: (event) => onChange({ committee: event.target.value })
-				})]
-			})
-		]
-	});
-}
-function App$31({ standalone = true, onReady }) {
-	const [data, setData] = (0, import_react.useState)(null);
-	const [rows, setRows] = (0, import_react.useState)([]);
-	const [email, setEmail] = (0, import_react.useState)("");
-	const [emailNote, setEmailNote] = (0, import_react.useState)(null);
-	const [feedback, setFeedback] = (0, import_react.useState)({
-		text: "Loading staff accounts…",
-		error: false
-	});
-	const [search, setSearch] = (0, import_react.useState)("");
-	const [searchStatus, setSearchStatus] = (0, import_react.useState)("");
-	const [roleFilter, setRoleFilter] = (0, import_react.useState)("");
-	const [saving, setSaving] = (0, import_react.useState)(false);
-	const [deleting, setDeleting] = (0, import_react.useState)(() => /* @__PURE__ */ new Set());
-	const formRef = (0, import_react.useRef)(null);
-	const emailRef = (0, import_react.useRef)(null);
-	const rowsRef = (0, import_react.useRef)(null);
-	const accountsRef = (0, import_react.useRef)(null);
-	const focusLastRow = (0, import_react.useRef)(false);
-	const lookups = (0, import_react.useRef)({
-		email: 0,
-		emailTimer: 0,
-		directory: 0,
-		directoryTimer: 0
-	});
-	(0, import_react.useEffect)(() => {
-		const startup = api$4().then((result) => {
-			setData(result);
-			setRows([newRow$1()]);
-			setFeedback({
-				text: "",
-				error: false
-			});
-		}).catch((error) => setFeedback({
-			text: error.message,
-			error: false
-		}));
-		window.siteStartup?.track(startup.finally(() => onReady?.()));
-	}, []);
-	(0, import_react.useEffect)(() => {
-		if (focusLastRow.current) {
-			focusLastRow.current = false;
-			rowsRef.current?.lastElementChild?.querySelector("select")?.focus();
-		}
-	}, [rows]);
-	const summary = (item) => {
-		const clubNames = (item.role === "supervisor" ? item.assignedClubIds || [] : ONE_CLUB.includes(item.role) && item.clubId ? [item.clubId] : []).map((id) => data.clubs.find((club) => club.id === Number(id))?.name || `Club #${id}`);
-		return [
-			data.roles[item.role] || item.role,
-			item.committee,
-			...clubNames
-		].filter(Boolean).join(" · ");
-	};
-	const replaceAccount = (accounts, account, term) => {
-		const rest = accounts.filter((item) => item.email.toLowerCase() !== term);
-		return account ? [...rest, account] : rest;
-	};
-	function emailStatus() {
-		if (emailNote !== null) return emailNote;
-		const term = email.trim().toLowerCase();
-		if (!data || !term) return "";
-		const exact = data.accounts.find((account) => account.email.toLowerCase() === term);
-		if (exact) {
-			const assignments = currentAssignments(exact);
-			return `Saved dashboard role${assignments.length === 1 ? "" : "s"}: ${assignments.map(summary).join(" · ")}`;
-		}
-		const matches = data.accounts.filter((account) => account.email.toLowerCase().includes(term)).slice(0, 3);
-		return matches.length ? `Matching staff: ${matches.map((account) => `${account.email} — ${currentAssignments(account).map(summary).join(", ")}`).join(" | ")}` : "No saved staff role matches this email yet.";
-	}
-	function changeEmail(value) {
-		setEmail(value);
-		setEmailNote(null);
-		const term = value.trim().toLowerCase();
-		const revision = ++lookups.current.email;
-		if (!MIU_EMAIL.test(term)) return;
-		setRoleFilter("");
-		setEmailNote("Checking saved staff roles…");
-		clearTimeout(lookups.current.emailTimer);
-		lookups.current.emailTimer = setTimeout(async () => {
-			try {
-				const result = await api$4({}, `?email=${encodeURIComponent(term)}`);
-				if (revision !== lookups.current.email || emailRef.current?.value.trim().toLowerCase() !== term) return;
-				setData((current) => ({
-					...current,
-					accounts: replaceAccount(current.accounts, result.account, term)
-				}));
-				setEmailNote(null);
-			} catch {
-				if (revision === lookups.current.email) setEmailNote("Could not check saved staff roles. Try again in a moment.");
-			}
-		}, 300);
-	}
-	function changeSearch(value) {
-		setSearch(value);
-		const term = value.trim().toLowerCase();
-		const revision = ++lookups.current.directory;
-		clearTimeout(lookups.current.directoryTimer);
-		setSearchStatus("");
-		if (!data || !MIU_EMAIL.test(term)) return;
-		setRoleFilter("");
-		setSearchStatus("Checking this email in the database…");
-		lookups.current.directoryTimer = setTimeout(async () => {
-			try {
-				const result = await api$4({}, `?email=${encodeURIComponent(term)}`);
-				if (revision !== lookups.current.directory) return;
-				setData((current) => ({
-					...current,
-					accounts: replaceAccount(current.accounts, result.account, term)
-				}));
-				setSearchStatus(result.account ? "Dashboard roles loaded from the database." : "No saved dashboard roles were found for this email in the database.");
-			} catch (error) {
-				if (revision === lookups.current.directory) setSearchStatus(error.message || "Could not check this email in the database.");
-			}
-		}, 250);
-	}
-	function edit(account) {
-		setEmail(account.email);
-		setEmailNote(null);
-		const editable = currentAssignments(account).filter((item) => Object.hasOwn(data.roles, item.role));
-		setRows(editable.length ? editable.map(newRow$1) : [newRow$1()]);
-		formRef.current?.scrollIntoView({
-			block: "start",
-			behavior: "auto"
-		});
-		emailRef.current?.focus({ preventScroll: true });
-		setFeedback({
-			text: `Editing ${account.email}`,
-			error: false
-		});
-	}
-	async function remove(account) {
-		if (!await (window.miuConfirmAction || window.confirm)(`Delete all dashboard roles for ${account.email}? This removes this account's staff dashboard access.`)) return;
-		setDeleting((current) => new Set(current).add(account.email));
-		try {
-			const result = await api$4({
-				method: "DELETE",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ email: account.email })
-			});
-			if (result.deletedFromDatabase !== true) throw new Error("The database did not confirm the deletion.");
-			setData((current) => ({
-				...current,
-				accounts: current.accounts.filter((item) => item.email.toLowerCase() !== account.email.toLowerCase())
-			}));
-			if (emailRef.current?.value.trim().toLowerCase() === account.email.toLowerCase()) {
-				setEmail("");
-				setRows([newRow$1()]);
-			}
-			setEmailNote(null);
-			setFeedback({
-				text: result.message,
-				error: false
-			});
-		} catch (error) {
-			setFeedback({
-				text: error.message,
-				error: true
-			});
-		} finally {
-			setDeleting((current) => {
-				const next = new Set(current);
-				next.delete(account.email);
-				return next;
-			});
-		}
-	}
-	async function save(event) {
-		event.preventDefault();
-		const fail = (text, focus) => {
-			setFeedback({
-				text,
-				error: true
-			});
-			focus?.focus();
-		};
-		setFeedback({
-			text: "",
-			error: false
-		});
-		const form = formRef.current;
-		const invalid = form.querySelector(":invalid");
-		if (invalid) {
-			fail(invalid === emailRef.current ? "Enter a valid MIU Google email." : invalid.matches("select") ? "Choose a dashboard role for every assignment." : "Complete the highlighted field.", invalid);
-			return;
-		}
-		const sections = [...rowsRef.current.querySelectorAll(".staff-role-assignment")];
-		const assignments = rows.map((row) => ({
-			role: row.role,
-			assignedClubIds: row.clubIds,
-			committee: row.committee.trim()
-		}));
-		for (const [index, item] of assignments.entries()) {
-			if (!item.role) return fail("Choose a dashboard role for every assignment.", rowsRef.current.querySelector("select:invalid"));
-			if (SCOPED.includes(item.role) && !item.assignedClubIds.length) return fail(`Select at least one club for ${data.roles[item.role]}.`, sections[index]?.querySelector(".staff-role-clubs input"));
-			if (ONE_CLUB.includes(item.role) && item.assignedClubIds.length !== 1) return fail(`Select exactly one club for ${data.roles[item.role]}.`);
-			if (item.role === "head" && !item.committee) return fail("Enter the committee for the committee head role.", sections[index]?.querySelector(".staff-role-committee input"));
-		}
-		setSaving(true);
-		setFeedback({
-			text: "Saving dashboard roles…",
-			error: false
-		});
-		lookups.current.email++;
-		clearTimeout(lookups.current.emailTimer);
-		lookups.current.directory++;
-		clearTimeout(lookups.current.directoryTimer);
-		setRoleFilter("");
-		let saved;
-		try {
-			saved = await api$4({
-				method: "PUT",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					email,
-					assignments
-				})
-			});
-			if (saved.savedToDatabase !== true) throw new Error("The database did not confirm this save. Your changes were not reported as saved.");
-		} catch (error) {
-			setFeedback({
-				text: error.message,
-				error: true
-			});
-			setSaving(false);
-			return;
-		}
-		const account = {
-			...saved,
-			email: saved.email || email.trim().toLowerCase()
-		};
-		const message = saved.message || "Dashboard roles were saved and verified in the database.";
-		form.dataset.miuDirty = "false";
-		setData((current) => ({
-			...current,
-			accounts: replaceAccount(current.accounts, account, account.email.toLowerCase()).sort((a, b) => a.email.localeCompare(b.email))
-		}));
-		setSearch(account.email);
-		setSearchStatus(`Saved roles confirmed in the database for ${account.email}.`);
-		setEmail(account.email);
-		setEmailNote(null);
-		setFeedback({
-			text: message,
-			error: false
-		});
-		setSaving(false);
-		requestAnimationFrame(() => accountsRef.current?.scrollIntoView({
-			block: "nearest",
-			behavior: "smooth"
-		}));
-		try {
-			const latest = await api$4();
-			let confirmed = latest.accounts.find((item) => item.email.toLowerCase() === account.email.toLowerCase());
-			if (!confirmed) {
-				confirmed = (await api$4({}, `?email=${encodeURIComponent(account.email)}`)).account;
-				if (confirmed) latest.accounts.push(confirmed);
-			}
-			if (!confirmed) throw new Error("The role was verified during save, but the refreshed account list did not return it.");
-			latest.accounts.sort((a, b) => a.email.localeCompare(b.email));
-			setData(latest);
-			setSearchStatus(`Saved roles confirmed in the database for ${account.email}.`);
-			setFeedback({
-				text: message,
-				error: false
-			});
-		} catch {
-			setFeedback({
-				text: "Dashboard roles were saved and verified in the database. The account list could not refresh; the saved roles are still shown above.",
-				error: false
-			});
-		}
-	}
-	const feedbackLine = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-		id: "staffFeedback",
-		className: feedback.error ? "is-error" : void 0,
-		role: "status",
-		"aria-live": "polite",
-		children: feedback.text
-	});
-	const term = search.trim().toLowerCase();
-	const visible = data ? data.accounts.filter((account) => window.MiuSearch.matchesSearch(term, account.email, currentAssignments(account).map(summary)) && (!roleFilter || currentAssignments(account).some((item) => item.role === roleFilter))).sort((left, right) => (Date.parse(right.updatedAt || "") || 0) - (Date.parse(left.updatedAt || "") || 0) || left.email.localeCompare(right.email)) : [];
-	const note = emailStatus();
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "committee-card supervisor-management-shell",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-				className: "supervisor-management-heading",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "committee-label",
-						children: "ADMINISTRATION"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "Staff accounts & roles" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Assign an MIU Google email to its dashboard and club responsibilities." })
-				] }), standalone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-					className: "secondary-btn",
-					href: "/admin",
-					children: "Back to dashboard"
-				})]
-			}),
-			" ",
-			!data && feedbackLine,
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "staff-access-note",
-				children: "Admin access uses the Software Development role."
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-				id: "staffForm",
-				className: "supervisor-admin-form",
-				hidden: !data,
-				noValidate: true,
-				ref: formRef,
-				onSubmit: save,
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "supervisor-form-heading",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Assign dashboard roles" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Saving role changes signs out active sessions." })]
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "supervisor-account-fields",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							htmlFor: "staffEmail",
-							children: [
-								"MIU Google email",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									id: "staffEmail",
-									type: "email",
-									required: true,
-									maxLength: "254",
-									placeholder: "staff@miuegypt.edu.eg",
-									autoComplete: "off",
-									ref: emailRef,
-									value: email,
-									onChange: (event) => changeEmail(event.target.value)
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
-									id: "staffEmailRoleStatus",
-									className: "staff-email-role-status",
-									role: "status",
-									"aria-live": "polite",
-									hidden: !note,
-									children: note
-								})
-							]
-						})
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						id: "staffRoleAssignments",
-						className: "staff-role-assignments",
-						ref: rowsRef,
-						children: data && rows.map((row, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AssignmentRow, {
-							row,
-							index,
-							count: rows.length,
-							data,
-							occupied: new Set(rows.filter((other) => other !== row).map((other) => other.role).filter(Boolean)),
-							onChange: (patch) => setRows((current) => current.map((item) => item === row ? {
-								...item,
-								...patch
-							} : item)),
-							onRemove: () => setRows((current) => current.filter((item) => item !== row))
-						}, row.key))
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						id: "staffAddRoleBtn",
-						className: "secondary-btn",
-						type: "button",
-						hidden: !data || rows.length >= Object.keys(data.roles).length,
-						onClick: () => {
-							focusLastRow.current = true;
-							setRows((current) => [...current, newRow$1()]);
-						},
-						children: "Add another dashboard"
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "supervisor-form-footer",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							id: "staffSaveMessages",
-							children: data && feedbackLine
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							className: "primary-btn",
-							type: "submit",
-							disabled: saving,
-							children: "Save dashboard roles"
-						})]
-					})
-				]
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "supervisor-management-section",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "supervisor-section-heading",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Assigned staff" })
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "staff-directory-filters",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								htmlFor: "staffSearch",
-								children: [
-									"Search staff",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										id: "staffSearch",
-										type: "search",
-										placeholder: "Email, role, or club",
-										value: search,
-										onChange: (event) => changeSearch(event.target.value)
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Full MIU email searches across all roles." })
-								]
-							}),
-							" ",
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								htmlFor: "staffRoleFilter",
-								children: ["Dashboard role", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-									id: "staffRoleFilter",
-									value: roleFilter,
-									onChange: (event) => setRoleFilter(event.target.value),
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										value: "",
-										children: "All dashboard roles"
-									}), data && Object.entries(data.roles).map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-										value,
-										children: label
-									}, value))]
-								})]
-							})
-						]
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						id: "staffSearchStatus",
-						className: "staff-search-status",
-						role: "status",
-						"aria-live": "polite",
-						children: searchStatus
-					}),
-					" ",
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						id: "staffAccounts",
-						className: "staff-account-grid",
-						ref: accountsRef,
-						children: [data && visible.map((account) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-							className: "supervisor-record",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: account.email }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "staff-role-badges",
-									children: currentAssignments(account).map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "supervisor-status",
-										children: data.roles[item.role] || item.role
-									}, index))
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: currentAssignments(account).map(summary).join(" | ") }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "staff-account-updated",
-									children: `Last updated: ${formatLastUpdated(account.updatedAt)}`
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "staff-account-actions",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										className: "secondary-btn",
-										onClick: () => edit(account),
-										children: "Edit dashboards"
-									}), account.isGlobalAdmin ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Administrator access comes from the Software Development role." }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										className: "text-button staff-delete-account",
-										"aria-label": `Delete staff roles for ${account.email}`,
-										disabled: deleting.has(account.email),
-										onClick: () => remove(account),
-										children: "Delete account"
-									})]
-								})
-							]
-						}, account.email)), data && !visible.length && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: roleFilter ? `No accounts match “${data.roles[roleFilter] || "this role"}” and the current search.` : "No matching staff accounts." }), roleFilter && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							className: "secondary-btn",
-							onClick: () => setRoleFilter(""),
-							children: "Clear role filter"
-						})] })]
-					})
-				]
-			})
-		]
-	});
 }
 // client/views/dashboards/supervisor-dashboard.jsx
 var supervisor_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$30,
-	Body: () => Body$35,
-	Head: () => Head$35,
+	App: () => App$29,
+	Body: () => Body$34,
+	Head: () => Head$34,
 	bodyProps: () => bodyProps$4,
-	htmlProps: () => htmlProps$35
+	htmlProps: () => htmlProps$34
 });
-var htmlProps$35 = { "lang": "en" };
+var htmlProps$34 = { "lang": "en" };
 var bodyProps$4 = { "className": "staff-dashboard" };
-function Head$35() {
+function Head$34() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -14395,7 +13726,7 @@ function Head$35() {
 		})
 	] });
 }
-function Body$35() {
+function Body$34() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		" ",
@@ -15508,7 +14839,7 @@ function RequestDialog({ open, ctl }) {
 		]
 	});
 }
-function App$30() {
+function App$29() {
 	const [shown, setShown] = (0, import_react.useState)(null);
 	const [dialog, setDialog] = (0, import_react.useState)(null);
 	const s = (0, import_react.useRef)(null);
@@ -15756,332 +15087,6 @@ function App$30() {
 			ctl
 		}), el$3("supervisorRequestDialog"))
 	] });
-}
-// client/views/dashboards/supervisor-management.jsx
-var supervisor_management_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$29,
-	Body: () => Body$34,
-	Head: () => Head$34,
-	htmlProps: () => htmlProps$34,
-	panel: () => panel$5
-});
-var htmlProps$34 = { "lang": "en" };
-function Head$34() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "UTF-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Manage Faculty Advisors · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/pages/supervisor-dashboard.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/pages/supervisor-management.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: asset("/assets/js/theme.js"),
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: asset("/assets/js/layout.js"),
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/modal-controls.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AppIcons, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/site-polish.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/redesign.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/sidebar-clean.css")
-		})
-	] });
-}
-function Body$34() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-			className: "app-container supervisor-main supervisor-management",
-			"data-react-root": true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
-	] });
-}
-var panel$5 = "mountSupervisorManagement";
-async function api$3(options) {
-	const response = await fetch("/api/admin/supervisors", {
-		credentials: "same-origin",
-		cache: "no-store",
-		...options
-	});
-	const result = await response.json();
-	if (!response.ok) throw new Error(result.message || "Faculty Advisor management is unavailable.");
-	return result;
-}
-var confirmAction$1 = (message) => (window.miuConfirmAction || window.confirm)(message);
-function App$29({ standalone = true, onReady }) {
-	const [data, setData] = (0, import_react.useState)(null);
-	const [feedback, setFeedback] = (0, import_react.useState)("Loading assignments…");
-	const [email, setEmail] = (0, import_react.useState)("");
-	const [selected, setSelected] = (0, import_react.useState)(() => /* @__PURE__ */ new Set());
-	const [saving, setSaving] = (0, import_react.useState)(false);
-	const [deleting, setDeleting] = (0, import_react.useState)("");
-	const formRef = (0, import_react.useRef)(null);
-	const emailRef = (0, import_react.useRef)(null);
-	const assignmentsRef = (0, import_react.useRef)(null);
-	async function load() {
-		try {
-			setData(await api$3());
-			setFeedback("");
-			return true;
-		} catch (error) {
-			setFeedback(error.message);
-			return false;
-		}
-	}
-	(0, import_react.useEffect)(() => {
-		window.siteStartup?.track(load().finally(() => onReady?.()));
-	}, []);
-	function resetForm() {
-		setEmail("");
-		setSelected(/* @__PURE__ */ new Set());
-		if (formRef.current) formRef.current.dataset.miuDirty = "false";
-	}
-	function openForm(nextEmail, clubIds) {
-		setEmail(nextEmail);
-		setSelected(new Set(clubIds));
-		formRef.current?.scrollIntoView({
-			block: "start",
-			behavior: "auto"
-		});
-		emailRef.current?.focus({ preventScroll: true });
-	}
-	function toggleClub(id, checked) {
-		setSelected((current) => {
-			const next = new Set(current);
-			if (checked) next.add(id);
-			else next.delete(id);
-			return next;
-		});
-	}
-	async function save(event) {
-		event.preventDefault();
-		const assignedClubIds = data.clubs.map((club) => club.id).filter((id) => selected.has(id));
-		if (!assignedClubIds.length) {
-			setFeedback("Select at least one club for this Faculty Advisor.");
-			assignmentsRef.current?.querySelector("input")?.focus();
-			return;
-		}
-		setSaving(true);
-		setFeedback("Saving Faculty Advisor…");
-		try {
-			const result = await api$3({
-				method: "PUT",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({
-					email,
-					assignedClubIds
-				})
-			});
-			if (result.savedToDatabase !== true) throw new Error("The database did not confirm this save. Your changes were not reported as saved.");
-			resetForm();
-			const message = result.message || "Faculty Advisor assignments were saved and verified in the database.";
-			setFeedback(message);
-			if (!await load()) setFeedback("Assignments were saved and verified in the database, but the account list could not refresh. Reload to see the latest list.");
-			else setFeedback(message);
-		} catch (error) {
-			setFeedback(error.message);
-		} finally {
-			setSaving(false);
-		}
-	}
-	async function remove(account) {
-		if (!await confirmAction$1(`Delete Faculty Advisor account ${account.email}? This removes its dashboard access. Previous review history will be kept.`)) return;
-		setDeleting(account.email);
-		setFeedback("Deleting Faculty Advisor account…");
-		try {
-			const result = await api$3({
-				method: "DELETE",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ email: account.email })
-			});
-			if (result.savedToDatabase !== true || result.deleted !== true) throw new Error("The database did not confirm removing this Faculty Advisor role.");
-			if (email.trim().toLowerCase() === account.email) resetForm();
-			const message = result.accountDeleted ? "Faculty Advisor account deleted from the database. Previous review history has been kept." : "Faculty Advisor access was removed from this account. Its other dashboard roles remain active.";
-			setFeedback(message);
-			if (!await load()) setFeedback(message + " The change is saved, but the list could not refresh. Reload to see it.");
-		} catch (error) {
-			setFeedback(error.message);
-		} finally {
-			setDeleting("");
-		}
-	}
-	const clubName = (id) => data.clubs.find((club) => club.id === id)?.name || `Club #${id}`;
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		className: "committee-card supervisor-management-shell",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-				className: "supervisor-management-heading",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "committee-label",
-						children: "ADMINISTRATION"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "Manage Faculty Advisors" }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Create Faculty Advisor accounts and assign the clubs they review." }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-						href: standalone ? "/dashboards/staff-management.html" : "/admin/staff",
-						children: "Manage all staff roles"
-					})
-				] }), standalone && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-					className: "secondary-btn",
-					href: "/admin",
-					children: "Back to dashboard"
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				id: "supervisorAdminFeedback",
-				role: "status",
-				"aria-live": "polite",
-				children: feedback
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-				id: "supervisorAdminForm",
-				className: "supervisor-admin-form",
-				hidden: !data,
-				ref: formRef,
-				onSubmit: save,
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "supervisor-form-heading",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Faculty Advisor account" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Enter an existing email to update assignments." })]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "supervisor-account-fields",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-							htmlFor: "supervisorEmail",
-							children: ["Faculty Advisor email", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								id: "supervisorEmail",
-								ref: emailRef,
-								type: "email",
-								required: true,
-								maxLength: 254,
-								autoComplete: "off",
-								placeholder: "doctor@university.edu",
-								value: email,
-								onChange: (event) => setEmail(event.target.value)
-							})]
-						})
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
-						id: "supervisorAssignments",
-						ref: assignmentsRef,
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Assigned clubs" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "club-picker-grid",
-							children: data?.clubs.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-								className: "supervisor-assignment",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "checkbox",
-									value: club.id,
-									checked: selected.has(club.id),
-									onChange: (event) => toggleClub(club.id, event.target.checked)
-								}), club.name]
-							}, club.id))
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "supervisor-form-footer",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Advisors sign in with MIU Google." }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							className: "primary-btn",
-							type: "submit",
-							disabled: saving,
-							children: "Save Faculty Advisor"
-						})]
-					})
-				]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "supervisor-management-section",
-				"aria-labelledby": "clubSupervisorsHeading",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "supervisor-section-heading",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						id: "clubSupervisorsHeading",
-						children: "Faculty Advisors"
-					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					id: "supervisorClubAssignments",
-					children: data?.clubs.map((club) => {
-						const owners = data.accounts.filter((account) => account.assignedClubIds.includes(club.id));
-						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-							className: "supervisor-record",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: club.name }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: owners.length ? owners.map((account) => account.email).join(", ") : "No Faculty Advisor assigned — new requests will wait for assignment." }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									className: "secondary-btn",
-									onClick: () => owners.length ? openForm(owners[0].email, owners[0].assignedClubIds) : openForm("", [club.id]),
-									children: owners.length ? "Edit Faculty Advisor" : "Add Faculty Advisor"
-								})
-							]
-						}, club.id);
-					})
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-				className: "supervisor-management-section",
-				"aria-labelledby": "supervisorAccountsHeading",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "supervisor-section-heading",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-						id: "supervisorAccountsHeading",
-						children: "Faculty Advisor accounts"
-					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					id: "supervisorAccounts",
-					children: [data && !data.accounts.length && "No Faculty Advisors have been created.", data?.accounts.map((account) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-						className: "supervisor-record",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: account.email }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: account.assignedClubIds.map(clubName).join(", ") || "No assigned clubs" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "supervisor-account-actions",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									className: "secondary-btn",
-									disabled: deleting === account.email,
-									onClick: () => openForm(account.email, account.assignedClubIds),
-									children: "Edit assignments"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-									type: "button",
-									className: "delete-btn",
-									disabled: deleting === account.email,
-									onClick: () => remove(account),
-									children: "Delete"
-								})]
-							})
-						]
-					}, account.email))]
-				})]
-			})
-		]
-	});
 }
 // client/components/attendance-manager.jsx
 var el$2 = (id) => document.getElementById(id);
@@ -42749,7 +41754,6 @@ function Head$1() {
 			src: asset("/assets/js/layout.js"),
 			defer: true
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:admin-head-editor" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
 			src: asset("/assets/js/admin-dashboard-features.js"),
 			defer: true
@@ -43079,7 +42083,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=bdf1b9a5d1",
+		"script": "/assets/react/attendance.js?v=efef559a90",
 		"preloads": [],
 		"spa": false
 	},
@@ -43103,12 +42107,12 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/custom-role-D4wJ7nWv.js",
+			"/assets/react/chunks/custom-role-CcIlgpmA.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js",
+			"/assets/react/chunks/page-head-DqVuH-zO.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js",
 			"/assets/react/chunks/workflow-BtnbbhfG.js"
@@ -43117,61 +42121,49 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=4db2561170",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=057a613429",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=2fc03d57a0",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=72ee708586",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=6b0e510722",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=44bf8a11f1",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=2e2f256a78",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=9a5538435c",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=2fc03d57a0",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=72ee708586",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=4b5e48b6cc",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=fbed9664b7",
 		"preloads": [],
 		"spa": false
-	},
-	{
-		"key": "/dashboards/staff-management.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
-		"preloads": [],
-		"spa": true
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=5d17184ddc",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=52562b7e2e",
 		"preloads": [],
 		"spa": false
 	},
 	{
-		"key": "/dashboards/supervisor-management.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
-		"preloads": [],
-		"spa": true
-	},
-	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=08c6684aaf",
+		"script": "/assets/react/index.js?v=dbc9915788",
 		"preloads": [],
 		"spa": false
 	},
@@ -43183,43 +42175,43 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=43d5e737ad",
+		"script": "/assets/react/pages/admin-login.js?v=249dca7f70",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=096b77cde1",
+		"script": "/assets/react/pages/applicant-login.js?v=bb3d1665f1",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=0327d5b9aa",
+		"script": "/assets/react/pages/ask-ai.js?v=7efed76404",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=2cc5e7e47a",
+		"script": "/assets/react/pages/attendance-qr.js?v=4a884286e4",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=88a094729c",
+		"script": "/assets/react/pages/attendance-scanner.js?v=28ddb229b1",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
-			"/assets/react/chunks/booth-form-BTT6bKMN.js",
+			"/assets/react/chunks/booth-form-BC69wC0u.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
 			"/assets/react/chunks/content-studio-o1-jQgYh.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js",
+			"/assets/react/chunks/page-head-DqVuH-zO.js",
 			"/assets/react/chunks/public-content-CxK7Cyuc.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js",
@@ -43229,11 +42221,11 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
-			"/assets/react/chunks/booths-pLjYQIJf.js",
+			"/assets/react/chunks/booths-70mwEzON.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js",
+			"/assets/react/chunks/page-head-DqVuH-zO.js",
 			"/assets/react/chunks/public-content-CxK7Cyuc.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
@@ -43241,13 +42233,13 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
-			"/assets/react/chunks/club-content-D6O70E2b.js",
+			"/assets/react/chunks/club-content-D-28c9yD.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
 			"/assets/react/chunks/content-studio-o1-jQgYh.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js",
+			"/assets/react/chunks/page-head-DqVuH-zO.js",
 			"/assets/react/chunks/public-content-CxK7Cyuc.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js",
@@ -43257,13 +42249,13 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
 			"/assets/react/chunks/content-studio-o1-jQgYh.js",
-			"/assets/react/chunks/entry-permit-form-D6qKOzMc.js",
+			"/assets/react/chunks/entry-permit-form-CtfKMp5p.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js",
+			"/assets/react/chunks/page-head-DqVuH-zO.js",
 			"/assets/react/chunks/public-content-CxK7Cyuc.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js",
@@ -43273,13 +42265,13 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
 			"/assets/react/chunks/content-studio-o1-jQgYh.js",
-			"/assets/react/chunks/event-form-CaC4yS-m.js",
+			"/assets/react/chunks/event-form-C-3X67Nl.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js",
+			"/assets/react/chunks/page-head-DqVuH-zO.js",
 			"/assets/react/chunks/public-content-CxK7Cyuc.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js",
@@ -43289,19 +42281,19 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/event-CdsafiHy.js",
+			"/assets/react/chunks/event-DhIk-A-E.js",
 			"/assets/react/chunks/event-registration-DpB_l6D0.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js",
+			"/assets/react/chunks/page-head-DqVuH-zO.js",
 			"/assets/react/chunks/public-content-CxK7Cyuc.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/saved-toast-CWwFfMYi.js",
@@ -43311,12 +42303,12 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/events-DATFILgk.js",
+			"/assets/react/chunks/events-DAoDdvFY.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js",
+			"/assets/react/chunks/page-head-DqVuH-zO.js",
 			"/assets/react/chunks/public-content-CxK7Cyuc.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js"
@@ -43325,13 +42317,13 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
 			"/assets/react/chunks/content-studio-o1-jQgYh.js",
-			"/assets/react/chunks/feed-form-B6Tf0w0H.js",
+			"/assets/react/chunks/feed-form-l7za9JvV.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js",
+			"/assets/react/chunks/page-head-DqVuH-zO.js",
 			"/assets/react/chunks/public-content-CxK7Cyuc.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/story-share-panel-CjV0Z4FT.js",
@@ -43342,12 +42334,12 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/feed-ZDbaisDi.js",
+			"/assets/react/chunks/feed-gxxIp-qO.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js",
+			"/assets/react/chunks/page-head-DqVuH-zO.js",
 			"/assets/react/chunks/public-content-CxK7Cyuc.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js"
@@ -43356,7 +42348,7 @@ var info = [
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=e1adddbb51",
+		"script": "/assets/react/pages/forgot-password.js?v=274ef3190c",
 		"preloads": [],
 		"spa": false
 	},
@@ -43368,17 +42360,17 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-DfwQC91p.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js",
+			"/assets/react/chunks/miu-hub-pe0F-m0L.js",
+			"/assets/react/chunks/page-head-DqVuH-zO.js",
 			"/assets/react/chunks/public-content-CxK7Cyuc.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
@@ -43386,17 +42378,17 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/my-attendance-task-D8yC0-qV.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js"
+			"/assets/react/chunks/my-attendance-task-BBaSLaod.js",
+			"/assets/react/chunks/page-head-DqVuH-zO.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=7b1bc7a71a",
+		"script": "/assets/react/pages/post-event-reports.js?v=ebd11d3369",
 		"preloads": [],
 		"spa": false
 	},
@@ -43408,37 +42400,37 @@ var info = [
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=15ed21b99d",
+		"script": "/assets/react/pages/report-downloads.js?v=f7993c415c",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=8a10879b72",
+		"script": "/assets/react/pages/reset-password.js?v=fc72fb95fe",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js",
-			"/assets/react/chunks/saved-DREDVfv8.js"
+			"/assets/react/chunks/page-head-DqVuH-zO.js",
+			"/assets/react/chunks/saved-dlvOq31Z.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
 			"/assets/react/chunks/content-studio-o1-jQgYh.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js",
+			"/assets/react/chunks/page-head-DqVuH-zO.js",
 			"/assets/react/chunks/public-content-CxK7Cyuc.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
-			"/assets/react/chunks/sponsor-form-B-8wwNUr.js",
+			"/assets/react/chunks/sponsor-form-B8gXdmNs.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
@@ -43446,31 +42438,31 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=e27a30f8c9",
+		"script": "/assets/react/app.js?v=0068ae73e4",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CRHuRBTM.js",
+			"/assets/react/chunks/page-head-DqVuH-zO.js",
 			"/assets/react/chunks/public-content-CxK7Cyuc.js",
-			"/assets/react/chunks/sponsors-BrWgFOCP.js",
+			"/assets/react/chunks/sponsors-MLUybyv7.js",
 			"/assets/react/chunks/student-feedback-BrvdJrld.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=8bea181821",
+		"script": "/assets/react/pages/workflow.js?v=4a0931c46f",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=a1c1837022",
+		"script": "/assets/react/speaker-intake.js?v=fd05d51030",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=5f8d06dad8",
+		"script": "/assets/react/speaker-request.js?v=aba350711f",
 		"preloads": [],
 		"spa": false
 	},
@@ -43488,37 +42480,34 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=bdf1b9a5d1",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=4db2561170",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=2fc03d57a0",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=6b0e510722",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=2e2f256a78",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=2fc03d57a0",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=4b5e48b6cc",
-	"dashboards/staff-management": "/assets/react/dashboards/staff-management.js?v=eefe5a6c21",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=5d17184ddc",
-	"dashboards/supervisor-management": "/assets/react/dashboards/supervisor-management.js?v=f228304ca7",
-	"index": "/assets/react/index.js?v=08c6684aaf",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=43d5e737ad",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=096b77cde1",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=0327d5b9aa",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=2cc5e7e47a",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=88a094729c",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=1648e48cac",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=e1adddbb51",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=4f40bb572a",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=7b1bc7a71a",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=15ed21b99d",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=8a10879b72",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=8bea181821",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=a1c1837022",
-	"speaker-request": "/assets/react/speaker-request.js?v=5f8d06dad8",
+	"attendance": "/assets/react/attendance.js?v=efef559a90",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=057a613429",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=72ee708586",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=44bf8a11f1",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=9a5538435c",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=72ee708586",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=fbed9664b7",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=52562b7e2e",
+	"index": "/assets/react/index.js?v=dbc9915788",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=249dca7f70",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=bb3d1665f1",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=7efed76404",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=4a884286e4",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=28ddb229b1",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=3a04a4bc97",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=274ef3190c",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=639b7d1eb8",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=ebd11d3369",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=f7993c415c",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=fc72fb95fe",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=4a0931c46f",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=fd05d51030",
+	"speaker-request": "/assets/react/speaker-request.js?v=aba350711f",
 	"admin-club-analytics": "/assets/react/admin-club-analytics.js?v=3b22bc014c",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
 	"admin-dashboard-tools": "/assets/react/admin-dashboard-tools.js?v=18774b8454",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=c81891a4df",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=e23e3294bf",
 	"admin-event-analytics": "/assets/react/admin-event-analytics.js?v=5454c42c72",
-	"admin-head-editor": "/assets/react/admin-head-editor.js?v=835f281e36",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=0186851e26",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=566d7ce3c8",
 	"custom-role-admin": "/assets/react/custom-role-admin.js?v=c7028af9a8",
@@ -43549,9 +42538,7 @@ var modules = [
 	pr_dashboard_exports,
 	security_dashboard_exports,
 	sso_dashboard_exports,
-	staff_management_exports,
 	supervisor_dashboard_exports,
-	supervisor_management_exports,
 	views_exports,
 	offline_exports,
 	admin_login_exports,

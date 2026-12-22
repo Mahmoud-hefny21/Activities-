@@ -12,9 +12,6 @@ const ROLE_DASHBOARDS = {
   '/dashboards/english-dashboard.html': anyOf('english'),
   '/dashboards/supervisor-dashboard.html': anyOf('supervisor'),
   '/dashboards/miu-events-dashboard.html': anyOf('miu_events'),
-  // Account management lives in the admin dashboard only.
-  '/dashboards/staff-management.html': () => false,
-  '/dashboards/supervisor-management.html': () => false,
   '/pages/event-reports.html': anyOf('president', 'vice_president', 'supervisor'),
   '/pages/post-event-reports.html': role => anyOf('president', 'vice_president', 'supervisor', 'pr', 'english', 'dean')(role) || isMediaHead(role),
   '/pages/report-downloads.html': anyOf('president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events'),

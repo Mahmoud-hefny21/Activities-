@@ -22,9 +22,9 @@ const TONES = { open: 'good', 'opening-soon': 'warn', full: 'info', closed: 'off
 export const STATUS_LABELS = { open: 'Open', 'opening-soon': 'Opening soon', full: 'Full', closed: 'Closed', pending: 'Pending', accepted: 'Accepted', rejected: 'Rejected' };
 export const Status = ({ value, tone, children }) => <span className={`ad-status is-${tone || TONES[value] || 'off'}`}>{children || STATUS_LABELS[value] || plain(value)}</span>;
 
-export function Avatar({ name, src }) {
+export function Avatar({ name, src, photo }) {
   const [broken, setBroken] = useState(false);
-  return src && !broken ? <img className="ad-avatar" src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
+  return src && !broken ? <img className={'ad-avatar' + (photo ? ' is-photo' : '')} src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken(true)} />
     : <span className="ad-avatar" aria-hidden="true">{String(name || '?').trim().charAt(0).toUpperCase()}</span>;
 }
 
@@ -36,8 +36,8 @@ export const Panel = ({ title, note, actions, children, className = '' }) => <se
   {(title || actions) && <header className="ad-panel-head"><div>{title && <h2>{title}</h2>}{note && <p>{note}</p>}</div>{actions && <div className="ad-panel-actions">{actions}</div>}</header>}
   {children}
 </section>;
-export const Details = ({ items }) => <dl className="ad-details">{items.filter(([, value]) => value != null && value !== '' && value !== '—').map(([label, value]) =>
-  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
+export const Details = ({ items }) => <dl className="ad-details">{items.filter(([, value]) => value != null && value !== '' && value !== '—').map(([label, value], index) =>
+  <div key={index}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
 export const Stats = ({ items, label = 'Totals' }) => <section className="ad-stats" aria-label={label}>{items.map(({ label, value, note, href, icon }) => {
   const body = <>{icon && <Icon name={icon} />}<strong>{value}</strong><span>{label}</span>{note && <small>{note}</small>}</>;
   return href ? <a key={label} href={href}>{body}</a> : <div key={label}>{body}</div>;
@@ -47,6 +47,12 @@ export const Loading = ({ children = 'Loading…' }) => <div className="ad-loadi
 export const Field = ({ label, hint, optional, wide, children }) => <label className={'ad-field' + (wide ? ' is-wide' : '')}>
   <span className="ad-label">{label}{optional && <em>optional</em>}</span>{children}{hint && <small>{hint}</small>}
 </label>;
+// An MIU account. list: [[email, name]] offers people while typing a name or an email.
+export function MiuEmail({ list, ...props }) {
+  const id = useId();
+  return <><input type="email" required maxLength="254" pattern="[a-zA-Z0-9._%+\-]+@miuegypt[.]edu[.]eg" title="An @miuegypt.edu.eg address" placeholder="name@miuegypt.edu.eg" autoComplete="off" autoCapitalize="none" spellCheck="false" list={list?.length ? id : undefined} {...props} />
+    {list?.length > 0 && <datalist id={id}>{list.map(([email, name]) => <option key={email} value={email}>{name}</option>)}</datalist>}</>;
+}
 // One choice out of a few, always visible (committee open / full / closed, status filters).
 export const Segmented = ({ label, value, options, onChange, disabled }) => <div className="ad-segmented" role="group" aria-label={label}>
   {options.map(option => <button key={option.value} type="button" aria-pressed={option.value === value} disabled={disabled} data-tone={TONES[option.value]} onClick={() => option.value !== value && onChange(option.value)}>
@@ -88,6 +94,7 @@ export function markSaved(form) {
   form.dataset.miuDirty = 'false';
   window.MiuSaveFeedback?.markClean(form);
 }
+export const mayLeave = async scope => !isEdited(scope) || confirmAction({ title: 'Discard your changes?', message: 'What you typed here has not been saved.', confirm: 'Discard changes', cancel: 'Keep editing', danger: true });
 // Open popups, the top one last. The site's own scripts close a popup on Escape or an outside click without asking
 // (layout.js, shared.js), so the top popup answers both itself.
 const openPopups = [];
@@ -99,10 +106,7 @@ export function Dialog({ title, note, onClose, side = false, wide = false, foote
     if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
     return () => { dialog.close?.(); if (opener?.isConnected) opener.focus?.({ preventScroll: true }); };
   }, []);
-  const close = async () => {
-    if (isEdited(ref.current) && !await confirmAction({ title: 'Discard your changes?', message: 'What you typed here has not been saved.', confirm: 'Discard changes', cancel: 'Keep editing', danger: true })) return;
-    onClose();
-  };
+  const close = async () => { if (await mayLeave(ref.current)) onClose(); };
   closing.current = close;
   useEffect(() => {
     const own = ref.current;
@@ -286,8 +290,8 @@ export function DataList({ rows, columns, getKey = row => row.id, search, search
   </section>;
 }
 // The clickable name in the first column (also the keyboard way to open a row).
-export const RowTitle = ({ title, note, image, avatar, onClick, href }) => {
+export const RowTitle = ({ title, note, image, avatar, photo, onClick, href }) => {
   const Tag = href ? 'a' : onClick ? 'button' : 'span';
-  return <span className="ad-row-title">{avatar && <Avatar name={title} src={image} />}<span>
+  return <span className="ad-row-title">{avatar && <Avatar name={title} src={image} photo={photo} />}<span>
     <Tag className="ad-row-name" {...(Tag === 'button' ? { type: 'button', onClick } : href ? { href } : {})}>{title}</Tag>{note && <small>{note}</small>}</span></span>;
 };

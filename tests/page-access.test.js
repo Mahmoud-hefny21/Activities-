@@ -15,7 +15,6 @@ test('each role dashboard opens only for its own role', () => {
     }
     assert.equal(canOpenPage(page, {}, []), false, `student on ${page}`);
   }
-  assert.equal(canOpenPage('/dashboards/staff-management.html', {}, as('dean')), false, 'account management is the admin\'s');
 });
 
 test('club pages follow the club roles; the Head of Media writes post-event reports', () => {

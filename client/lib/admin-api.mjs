@@ -177,4 +177,7 @@ export function clubLeaders(accounts = []) {
   }
   return leaders;
 }
-export const mailName = email => String(email || '').split('@')[0];
+// "alaa.hamdy@…" reads as Alaa Hamdy; student emails end with an ID and stay as they are.
+export const mailName = email => { const name = String(email || '').split('@')[0]; return /^[a-z]+([._-][a-z]+)+$/i.test(name) ? name.split(/[._-]/).map(part => part[0].toUpperCase() + part.slice(1)).join(' ') : name; };
+// Staff lists hold emails only; the club rosters know most people's names.
+export const peopleNames = (directory = []) => new Map(directory.flatMap(club => (club.members || []).filter(member => member.email).map(member => [member.email.toLowerCase(), member.name || member.studentName])));

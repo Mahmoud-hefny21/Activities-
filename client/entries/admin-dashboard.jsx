@@ -10,7 +10,12 @@ const native = {
   archives: () => import('../components/admin-clubs.jsx').then(module => module.ArchivedClubs),
   'club-order': () => import('../components/admin-clubs.jsx').then(module => module.ClubOrder),
   committees: () => import('../components/admin-committees.jsx').then(module => module.Committees),
-  'application-forms': () => import('../components/admin-questions.jsx').then(module => module.Questions)
+  'application-forms': () => import('../components/admin-questions.jsx').then(module => module.Questions),
+  applications: () => import('../components/admin-applications.jsx').then(module => module.Applications),
+  heads: () => import('../components/admin-people.jsx').then(module => module.Heads),
+  members: () => import('../components/admin-people.jsx').then(module => module.Members),
+  staff: () => import('../components/admin-people.jsx').then(module => module.Staff),
+  supervisors: () => import('../components/admin-people.jsx').then(module => module.Advisors)
 };
 
 const tool = document.body.dataset.tool, load = native[tool];

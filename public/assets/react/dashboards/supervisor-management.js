@@ -1,1 +1,0 @@
-import{n as e,t}from"../chunks/supervisor-management-BIb_u-pO.js";import{r as n}from"../chunks/mount-BdTJ6ZAA.js";n({App:t,panel:e},!new URL(import.meta.url).searchParams.has(`inline`));

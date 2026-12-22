@@ -1563,8 +1563,7 @@ async function getSpeakerRequester(req, res) {
 // empty page shell whose data calls all fail. Signed-in users still reach the page; each API checks the role.
 const SIGNED_IN_PAGES = new Set([
   '/dashboards/dean-dashboard.html', '/dashboards/english-dashboard.html', '/dashboards/pr-dashboard.html',
-  '/dashboards/security-dashboard.html', '/dashboards/sso-dashboard.html', '/dashboards/staff-management.html',
-  '/dashboards/supervisor-dashboard.html', '/dashboards/supervisor-management.html',
+  '/dashboards/security-dashboard.html', '/dashboards/sso-dashboard.html', '/dashboards/supervisor-dashboard.html',
   '/pages/post-event-reports.html', '/pages/report-downloads.html', '/pages/workflow.html', '/pages/event-reports.html',
   '/pages/miu-attendance.html', '/pages/attendance-qr.html', '/pages/attendance-scanner.html',
   '/pages/my-attendance-task.html', '/speaker-request.html',
