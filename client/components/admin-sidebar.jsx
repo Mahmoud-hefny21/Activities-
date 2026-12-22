@@ -18,6 +18,7 @@ export const Sidebar = () => <aside className="ad-sidebar" aria-label="Dashboard
   </div>
 </aside>;
 
-export const Directory = () => <div className="ad-directory">{pages.filter(page => page.toolIds.length > 1).map(({ key, title, symbol, toolIds }) =>
-  <article key={key}><h3><Icon name={symbol} />{title}</h3>
-    <ul>{toolIds.map(id => <li key={id}><a href={`/admin/${id}`}>{titles.get(id)}</a></li>)}</ul></article>)}</div>;
+// One row for each page: its name, then its tools.
+export const Directory = () => <ul className="ad-panel ad-directory">{pages.map(({ key, title, symbol, toolIds }) => <li key={key}>
+  <h3><Icon name={symbol} />{title}</h3>
+  <div>{toolIds.map(id => <a key={id} href={`/admin/${id}`}>{toolIds.length > 1 ? titles.get(id) : `All ${title.toLowerCase()}`}</a>)}</div></li>)}</ul>;

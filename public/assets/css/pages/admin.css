@@ -63,7 +63,7 @@
   font: 400 14px/1.5 var(--ad-font);
 
   :is(h1, h2, h3, p, ul, ol, dl, dd) { margin: 0; }
-  :is(.ad-list, .ad-stats, .ad-lines, .ad-legend, .ad-attention, .ad-bars, .ad-order, .ad-results, .ad-directory ul, .ad-card ul, .ad-stages > ol) { padding: 0; list-style: none; }
+  :is(.ad-list, .ad-stats, .ad-lines, .ad-legend, .ad-attention, .ad-bars, .ad-order, .ad-results, .ad-card ul, .ad-stages > ol) { padding: 0; list-style: none; }
   [hidden] { display: none !important; }
   .ad-icon { flex: none; width: 18px; height: 18px; }
   .ad-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -158,7 +158,7 @@
   .is-info { --tone: var(--ad-info); --tone-soft: var(--ad-info-soft); }
   .is-bad { --tone: var(--ad-bad); --tone-soft: var(--ad-bad-soft); }
   .is-off { --tone: var(--ad-off); --tone-soft: var(--ad-off-soft); }
-  :is(.ad-panel, .ad-card, .ad-directory article, .ad-stages > ol > li, .ad-table-wrap, .ad-stats > *) { border: 1px solid var(--ad-line); border-radius: var(--miu-radius-card); background: var(--ad-surface); box-shadow: var(--miu-card-shadow); }
+  :is(.ad-panel, .ad-card, .ad-stages > ol > li, .ad-table-wrap, .ad-stats > *) { border: 1px solid var(--ad-line); border-radius: var(--miu-radius-card); background: var(--ad-surface); box-shadow: var(--miu-card-shadow); }
   .ad-panel { margin-bottom: 16px; padding: 18px 20px; }
   .ad-panel-head, .ad-section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
   :is(.ad-panel-head, .ad-section-head) h2, :is(.ad-form, .ad-review) h3 { position: relative; padding-left: 13px; color: var(--ad-ink); font: 800 16px/1.4 var(--ad-font); letter-spacing: -.01em; }
@@ -243,11 +243,12 @@
   .ad-legend strong { margin-left: auto; color: var(--ad-ink); font-variant-numeric: tabular-nums; }
   .ad-tools { margin-top: 26px; }
   .ad-tools h2 { font-size: 19px !important; }
-  .ad-directory { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; }
-  .ad-directory article { padding: 14px 16px; }
-  .ad-directory h3 { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; color: var(--ad-ink); font: 800 14.5px/1.4 var(--ad-font); }
+  .ad-directory { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; padding-block: 6px; list-style: none; }
+  .ad-directory li { display: flex; align-items: center; gap: 16px; padding: 11px 0; border-top: 1px solid var(--ad-line); }
+  .ad-directory li:nth-child(-n + 2) { border-top: 0; }
+  .ad-directory h3 { display: flex; align-items: center; gap: 9px; flex: 0 0 132px; color: var(--ad-ink); font: 800 14px/1.4 var(--ad-font); }
   .ad-directory h3 .ad-icon { color: var(--ad-icon); }
-  .ad-directory ul { display: flex; flex-wrap: wrap; gap: 6px; }
+  .ad-directory li > div { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
   .ad-directory a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 99px; background: var(--ad-hover); color: var(--ad-ink); font-size: 13px; font-weight: 600; text-decoration: none; transition: background-color .15s, color .15s; }
   .ad-directory a:hover { background: var(--miu-burgundy); color: #fff; }
 
@@ -552,6 +553,8 @@
   .v2-excel-row-state[data-state="unconfirmed"] { background: var(--ad-warn-soft); color: var(--ad-warn); }
 
   @media (max-width: 1280px) {
+    .ad-directory { grid-template-columns: minmax(0, 1fr); }
+    .ad-directory li:nth-child(2) { border-top: 1px solid var(--ad-line); }
     .ad-columns { grid-template-columns: minmax(0, 1fr); gap: 0; }
     :is(.ad-stats, .ad-quick):has(> :nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
@@ -596,7 +599,8 @@
     .ad-attention li { flex-wrap: wrap; gap: 10px 12px; }
     .ad-attention .ad-btn { margin-left: 50px; }
     .ad-tabs { width: auto; max-width: none; margin-inline: -14px; border-width: 1px 0; border-radius: 0; box-shadow: none; }
-    .ad-directory, .ad-cards { grid-template-columns: minmax(0, 1fr); }
+    .ad-cards { grid-template-columns: minmax(0, 1fr); }
+    .ad-directory li { display: grid; gap: 8px; }
     .ad-stages li > header { flex-wrap: wrap; }
     .ad-stage-name { flex: 1 1 calc(100% - 48px); }
     .ad-stage-next { flex: 1; padding-left: 44px; }
