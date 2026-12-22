@@ -7953,7 +7953,6 @@ app.get('/api/site/homepage', (req, res) => {
 require('./services/security-center').registerSecurityCenter(app, { requireAdmin, AuditLog });
 app.get('/api/admin/login-settings', (req, res) => {
   res.json({ email: getConfiguredAdminEmail() || '',
-    editable: isLoopbackRequest(req) && !(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD),
     environmentManaged: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) });
 });
 require('./services/staff-account-admin').registerStaffAccountAdmin(app, {

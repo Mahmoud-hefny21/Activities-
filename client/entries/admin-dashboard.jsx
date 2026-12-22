@@ -26,7 +26,11 @@ const native = {
   analytics: () => import('../components/admin-insight.jsx').then(module => module.Visitors),
   data: () => import('../components/admin-insight.jsx').then(module => module.DataStatus),
   'all-activity-log': () => import('../components/admin-insight.jsx').then(module => module.ActivityLog),
-  'developer-activity-log': () => import('../components/admin-insight.jsx').then(module => module.DeveloperLog)
+  'developer-activity-log': () => import('../components/admin-insight.jsx').then(module => module.DeveloperLog),
+  'account-passwords': () => import('../components/admin-account.jsx').then(module => module.AccountPassword),
+  recovery: () => import('../components/admin-account.jsx').then(module => module.Recovery),
+  'admin-settings': () => import('../components/admin-account.jsx').then(module => module.AdminLogin),
+  profile: () => import('../components/admin-account.jsx').then(module => module.AccountPhoto)
 };
 
 const tool = document.body.dataset.tool, load = native[tool];
