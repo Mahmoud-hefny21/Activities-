@@ -458,6 +458,7 @@
   .ad-review section { display: grid; gap: 12px; justify-items: start; }
   .ad-review section > :is(.ad-details, .ad-field) { width: 100%; }
   .ad-text { max-width: 72ch; color: var(--ad-ink); white-space: pre-line; overflow-wrap: anywhere; }
+  .ad-text + .ad-details { margin-top: 14px; }
   .ad-rating { display: flex; align-items: center; }
   .ad-rating button { display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ad-line-2); cursor: pointer; }
   .ad-rating button:hover { background: var(--ad-hover); }
@@ -484,7 +485,8 @@
   #toolContent .workflow-panel .workflow-panel { padding: 0; border: 0; box-shadow: none; }
   #toolContent :is(.event-reports, .committee-overview-panel) { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
   #toolContent :is(.workflow-panel, .committee-card, .v2-excel-review, .miu-events-dashboard-page, .sa-panel) :is(h1, h2, h3) { color: var(--ad-ink); font: 800 16px/1.4 var(--ad-font); letter-spacing: -.01em; }
-  #toolContent .committee-label { display: none; }
+  #toolContent .miu-events-section-heading .committee-label { display: none; }
+  #toolContent .workflow-grid [aria-readonly="true"] { background: none !important; }
   #toolContent .workflow-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; gap: 12px; margin: 14px 0 16px; }
   #toolContent .workflow-tabs { margin-top: 12px; }
   #toolContent :is(.workflow-toolbar, .custom-role-member .workflow-section-heading) > label { margin: 0; }
@@ -496,7 +498,7 @@
   #toolContent :is(.primary-btn, .v2-action:not(.secondary)) { border-color: transparent; background: var(--miu-grad); color: #fff; box-shadow: 0 3px 8px rgb(127 29 29 / .18); }
   #toolContent :is(.primary-btn, .v2-action:not(.secondary)):hover:not(:disabled) { filter: brightness(1.12); }
   #toolContent :is(.primary-btn, .secondary-btn, .v2-action):disabled { opacity: .5; cursor: not-allowed; }
-  #toolContent :is(.workflow-panel, .committee-card, .v2-excel-review, .university-publisher-form, .miu-post-records, .sa-filters) :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), select, textarea) { box-sizing: border-box; width: 100%; min-height: 42px; margin: 0; padding: 8px 13px; border: 1px solid var(--ad-line-2); border-radius: 12px; background-color: var(--ad-surface); color: var(--ad-ink); font: 500 14px/1.45 var(--ad-font); }
+  #toolContent :is(.workflow-panel, .committee-card, .v2-excel-review, .university-publisher-form, .miu-post-records, .sa-filters) :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [readonly]), select, textarea:not([readonly])) { box-sizing: border-box; width: 100%; min-height: 42px; margin: 0; padding: 8px 13px; border: 1px solid var(--ad-line-2); border-radius: 12px; background-color: var(--ad-surface); color: var(--ad-ink); font: 500 14px/1.45 var(--ad-font); }
   #toolContent :is(.workflow-panel, .committee-card, .v2-excel-review, .university-publisher-form) input[type="file"] { box-sizing: border-box; width: 100%; padding: 8px; border: 1px dashed var(--ad-line-2); border-radius: 12px; background: var(--ad-sunken); color: var(--ad-ink-2); font: inherit; font-size: 13px; }
   #toolContent :is(.workflow-panel, .committee-card, .v2-excel-review, .university-publisher-form) input:is([type="checkbox"], [type="radio"]) { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--miu-burgundy); }
   #toolContent :is(.committee-card, .v2-excel-review) label { display: grid; gap: 6px; min-width: 0; color: var(--ad-ink); font: 700 13px/1.4 var(--ad-font); }
