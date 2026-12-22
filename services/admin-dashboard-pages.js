@@ -41,9 +41,9 @@ function renderDashboardPage(root, tool = '') {
     .replace('<!-- TOOL_SCRIPTS -->', modules.map(src => `<script type="module" src="${src}"></script>
 `).join('') + scripts.map(name => `<script src="/assets/js/${name}.js?v=${['pages/admin-excel-import', 'import-templates'].includes(name) ? '20261203advisor1' : name === 'pages/admin-member-import' ? '20261201owner2' : name === 'miu-events-dashboard' ? '20261123attn1' : '20261017clubimport2'}" defer></script>`).join('\n'));
   if (tool) {
-    const { title, description } = tools.find(item => item.id === tool);
+    const { title, description } = tools.find(item => item.id === tool), group = tools.groups.find(item => item.toolIds.includes(tool));
     html = html.replace('id="overviewPage"', 'id="overviewPage" hidden').replace(/id="toolPage" hidden(?:="")?/, 'id="toolPage"')
-      .replace('<title>', `<title>${text(title)} · `).replace('id="toolTitle">', `id="toolTitle">${text(title)}`).replace('id="toolDescription">', `id="toolDescription">${text(description)}`);
+      .replace('<title>', `<title>${text(title)} · `).replace(/id="toolGroup"[^>]*>/, match => match + text(group.title)).replace('id="toolTitle">', `id="toolTitle">${text(title)}`).replace('id="toolDescription">', `id="toolDescription">${text(description)}`);
   }
   return html;
 }

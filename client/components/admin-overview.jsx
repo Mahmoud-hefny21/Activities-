@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react';
 import { CLUB_GAPS, clubGaps, count, eventDay, isChange, number, readLog, shortDate, timeAgo } from '../lib/admin-api.mjs';
 import { Button, Empty, Icon, Loading, Notice, Panel, Stats, STATUS_LABELS, useData } from './admin-ui.jsx';
 
-const ACTIONS = [['/admin/clubs?club=new', 'plus', 'Add a club'], ['/admin/publishing', 'megaphone', 'Publish an event'], ['/admin/staff?email=new', 'userPlus', 'Give dashboard access'],
-  ['/admin/recovery', 'key', 'Reset a password'], ['/admin/excel-review', 'upload', 'Import clubs'], ['/admin/reports', 'download', 'Download reports']];
+const ACTIONS = [['/admin/clubs?club=new', 'plus', 'Add a club', 'Profile, logo and who runs it'], ['/admin/publishing', 'megaphone', 'Publish', 'Events, news, polls and evaluations'], ['/admin/staff?email=new', 'userPlus', 'Give access', 'A dashboard for an MIU email'],
+  ['/admin/recovery', 'key', 'Reset a password', 'Send a link to any account'], ['/admin/excel-review', 'upload', 'Import clubs', 'From an Excel sheet'], ['/admin/reports', 'download', 'Download reports', 'Events, attendance and members']];
 const names = list => list.slice(0, 3).map(club => club.name).join(', ') + (list.length > 3 ? ` and ${list.length - 3} more` : '');
 const startOfToday = () => { const day = new Date(); day.setHours(0, 0, 0, 0); return day; };
 
@@ -33,7 +33,7 @@ function Events({ events }) {
   const most = Math.max(1, ...months.map(month => month.list.length));
   return <Panel title="Events" note="Club and MIU events by month" actions={<Button small href="/admin/event-analytics">Event performance</Button>}>
     <ol className="ad-bars">{months.map(month => <li key={month.offset} data-current={month.offset === 0 || undefined} title={month.list.map(event => event.title).join('\n') || `No events in ${month.name}`}>
-      <b>{month.list.length || ''}</b><i ref={bar => bar?.style.setProperty('--ad-bar', month.list.length / most)} /><span>{month.name}</span></li>)}</ol>
+      <b>{month.list.length || ''}</b><i ref={bar => bar?.style.setProperty('--ad-bar-part', month.list.length / most)} /><span>{month.name}</span></li>)}</ol>
     {next.length ? <ul className="ad-lines">{next.map((event, index) => <li key={index}><div><strong>{event.title}</strong><span>{event.owner}{event.location ? `, ${event.location}` : ''}</span></div><time>{shortDate(event.day)}</time></li>)}</ul>
       : <p className="ad-quiet">No upcoming events. <a href="/admin/publishing">Publish one</a></p>}
   </Panel>;
@@ -84,20 +84,21 @@ export function Overview() {
   const today = startOfToday();
   return <>
     <header className="ad-hero">
+      <span className="ad-eyebrow">Admin dashboard</span>
       <h1>What do you need to do?</h1>
       <button type="button" className="ad-find" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('admin:find'))}><Icon name="search" /><span>Find a tool, club or person</span><kbd>Ctrl K</kbd></button>
-      <nav aria-label="Quick actions">{ACTIONS.map(([href, icon, label]) => <Button key={href} href={href} icon={icon}>{label}</Button>)}</nav>
     </header>
+    <nav className="ad-quick" aria-label="Quick actions">{ACTIONS.map(([href, icon, label, note]) => <a key={href} href={href}><Icon name={icon} /><span><strong>{label}</strong><small>{note}</small></span></a>)}</nav>
     {failed && <Notice tone="bad" action={<Button small icon="refresh" onClick={() => { clubs.reload(); applications.reload(); }}>Try again</Button>}>{failed.error}</Notice>}
     {!ready ? !failed && <Loading>Loading the overview…</Loading> : <>
       <Panel title="Needs your attention"><Attention clubs={clubs.data} applications={applications.data} staff={staff} blocked={blocked} /></Panel>
       <Stats label="Website totals" items={[
-        { label: 'Active clubs', value: number(clubs.data.length), href: '/admin/clubs' },
-        { label: 'Club members', value: number(clubs.data.reduce((sum, club) => sum + Number(club.members || 0), 0)), href: '/admin/members' },
-        { label: 'Applications', value: number(applications.data.length), href: '/admin/applications' },
-        { label: 'Staff accounts', value: staff.data ? number(staff.data.accounts.length) : '–', href: '/admin/staff' },
-        { label: 'Upcoming events', value: number(events.filter(event => event.day >= today).length), href: '/admin/website-content?type=events' },
-        { label: 'Students checked in', value: attendance.data ? number(attendance.data.totals?.students) : '–', href: '/admin/student-attendance' }
+        { icon: 'users', label: 'Active clubs', value: number(clubs.data.length), href: '/admin/clubs' },
+        { icon: 'addressBook', label: 'Club members', value: number(clubs.data.reduce((sum, club) => sum + Number(club.members || 0), 0)), href: '/admin/members' },
+        { icon: 'clipboard', label: 'Applications', value: number(applications.data.length), href: '/admin/applications' },
+        { icon: 'shield', label: 'Staff accounts', value: staff.data ? number(staff.data.accounts.length) : '–', href: '/admin/staff' },
+        { icon: 'calendar', label: 'Upcoming events', value: number(events.filter(event => event.day >= today).length), href: '/admin/website-content?type=events' },
+        { icon: 'cap', label: 'Students checked in', value: attendance.data ? number(attendance.data.totals?.students) : '–', href: '/admin/student-attendance' }
       ]} />
       <div className="ad-columns">
         <div><Pending applications={applications.data} clubs={clubs.data} />{logs.data && <Recent logs={logs.data.logs || []} />}</div>

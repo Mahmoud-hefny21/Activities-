@@ -18,8 +18,8 @@ export function Head() {
       <CoreScripts />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <FontPreconnect />
-      <FontPreload weights="400;500;600;700" />
-      <FontNoscript weights="400;500;600;700" />
+      <FontPreload />
+      <FontNoscript />
       <CoreStyles />
       <Slot name="TOOL_STYLES" />
       <link rel="stylesheet" href={asset('/assets/css/pages/admin-dashboard-v2.css')} />
@@ -100,6 +100,7 @@ export function Body() {
             <header className="ad-page-head">
               <a href="/admin" id="toolBack" className="ad-btn is-quiet is-icon ad-back" data-history-back="" aria-label="Back" title="Back"><Icon name="back" /></a>
               <div className="ad-page-title">
+                <span id="toolGroup" className="ad-eyebrow"></span>
                 <h1 id="toolTitle"></h1>
                 <p id="toolDescription"></p>
               </div>

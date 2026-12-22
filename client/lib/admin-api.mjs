@@ -25,6 +25,22 @@ export const toast = (title, options = {}) => window.showSavedToast?.({ title, .
 export const toastError = error => toast(error?.message || 'Could not save this change.', { variant: 'error' });
 // { title, message, confirm, danger } or one plain sentence. Answers true or false.
 export const confirmAction = options => window.miuConfirmAction(options);
+// One change for several rows, one after another. Says how it ended and returns the rows that failed.
+export async function runAll(rows, work, done) {
+  const failed = [];
+  let reason;
+  for (const row of rows) { try { await work(row); } catch (error) { failed.push(row); reason ||= error.message; } }
+  if (!failed.length) toast(done);
+  else toast(rows.length === 1 ? reason : `${rows.length - failed.length} of ${rows.length} saved. ${reason}`, { variant: 'error' });
+  return failed;
+}
+// Works in the dashboard of another role; the administrator's own session stays open.
+export async function openDashboard({ role, clubId, committee }) {
+  const { redirect } = await send('POST', '/api/club-auth/switch-dashboard', { role, clubId, committee });
+  const target = new URL(redirect, location.origin);
+  if (target.origin !== location.origin) throw new Error('This dashboard link is not valid.');
+  location.assign(target.pathname + target.search + target.hash);
+}
 export const matches = (query, ...values) => window.MiuSearch.matchesSearch(query, ...values);
 
 export const count = (value, one, many = one + 's') => `${Number(value || 0).toLocaleString('en-US')} ${Number(value) === 1 ? one : many}`;
@@ -127,6 +143,23 @@ export function readLog(entry) {
       : details.status >= 500 ? 'Not saved: server error' : 'Not saved: rejected' };
 }
 
+// The home page shows open clubs first (pinned ones on top), then opening soon, full and closed.
+const RANK = { open: 0, 'opening-soon': 1, full: 2, closed: 3 };
+export const isPinned = club => club.status === 'open' && club.pinned === true;
+export const orderGroup = club => (RANK[club.status] ?? 3) * 2 + (isPinned(club) ? 0 : 1);
+export const homeOrder = clubs => [...clubs].sort((a, b) => orderGroup(a) - orderGroup(b) || (a.sortOrder ?? a.id) - (b.sortOrder ?? b.id));
+// Saving a club replaces all its details, so the latest ones are read first and only the change is new.
+export async function saveClub(id, change) {
+  const { image, imagePublicId, imageUrl, applicants, members, seats, ...latest } = await request(`/api/admin/dashboard-clubs/${encodeURIComponent(id)}`);
+  return send('PATCH', `/api/admin/clubs/${encodeURIComponent(id)}`, { ...latest, ...change });
+}
+// Opening registration tells every student and staff member and starts a new round of applications.
+export async function mayOpen(clubs) {
+  if (!clubs.length) return true;
+  return confirmAction({ title: clubs.length === 1 ? `Open registration for ${clubs[0].name}?` : `Open registration for ${clubs.length} clubs?`,
+    message: 'Every student and staff member gets a notification, and a new round of applications starts.', list: clubs.length > 1 ? clubs.map(club => club.name) : undefined, confirm: 'Open registration' });
+}
+
 // What a club still misses: the overview counts it and the club list filters by it.
 export const CLUB_GAPS = { president: 'No President', advisor: 'No Faculty Advisor', members: 'No members', logo: 'No logo' };
 export function clubGaps(accounts = []) {
@@ -134,3 +167,13 @@ export function clubGaps(accounts = []) {
   const presidents = clubsWith('president'), advisors = clubsWith('supervisor');
   return { president: club => !presidents.has(Number(club.id)), advisor: club => !advisors.has(Number(club.id)), members: club => !Number(club.members), logo: club => !club.image };
 }
+// Who leads each club: { clubId: { president: [emails], vice_president: [emails], supervisor: [emails] } }.
+export function clubLeaders(accounts = []) {
+  const leaders = {};
+  for (const account of accounts) for (const item of account.assignments || []) {
+    if (!['president', 'vice_president', 'supervisor'].includes(item.role)) continue;
+    for (const id of new Set([item.clubId, ...(item.assignedClubIds || [])].map(Number).filter(Boolean))) ((leaders[id] ||= {})[item.role] ||= []).push(account.email);
+  }
+  return leaders;
+}
+export const mailName = email => String(email || '').split('@')[0];

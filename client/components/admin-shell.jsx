@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import tools from '../lib/admin-dashboard-tools.mjs';
-import { confirmAction, matches, request, roleLabel, send, smallImage, toastError } from '../lib/admin-api.mjs';
+import { confirmAction, matches, openDashboard, request, roleLabel, send, smallImage, toastError } from '../lib/admin-api.mjs';
 import { Avatar, Button, ConfirmHost, Dialog, Icon, isEdited } from './admin-ui.jsx';
 
 const $ = id => document.getElementById(id);
@@ -13,12 +13,6 @@ const store = (key, value, storage = localStorage) => { try { storage.setItem(ke
 const RECENT = 'miu:admin-recent-tools', PINNED = 'miu:admin-pinned-tools', CLOSED = 'miu:admin-closed-groups', SCROLL = 'miu:admin-sidebar-scroll';
 const REFRESH = 'dashboard:refresh';
 
-async function openDashboard({ role, clubId, committee }) {
-  const { redirect } = await send('POST', '/api/club-auth/switch-dashboard', { role, clubId, committee });
-  const target = new URL(redirect, location.origin);
-  if (target.origin !== location.origin) throw new Error('This dashboard link is not valid.');
-  location.assign(target.pathname + target.search + target.hash);
-}
 async function signOut() {
   localStorage.removeItem('miu:header-session');
   await request('/api/admin/logout', { method: 'POST' });
@@ -42,7 +36,7 @@ function Chooser({ placeholder, groups, onClose, children, label, query, onQuery
     <div className="ad-palette-search"><Icon name="search" />
       <input autoFocus type="search" role="combobox" aria-expanded="true" aria-controls="adminChoices" aria-activedescendant={choices[active] ? `adminChoice${active}` : undefined} aria-label={placeholder} placeholder={placeholder} autoComplete="off" spellCheck="false"
         value={query} onChange={event => { onQuery(event.target.value); setActive(0); }} onKeyDown={keys} />
-      <Button kind="quiet" small onClick={onClose} aria-label="Close search">Esc</Button></div>
+      <Button kind="quiet" icon="close" onClick={onClose} aria-label="Close search" title="Close (Esc)" /></div>
     <div id="adminChoices" ref={list} role="listbox" aria-label={label} className="ad-choices">
       {groups.map(group => group.items.length > 0 && <div key={group.title} role="group" aria-label={group.title}><h3>{group.title}</h3>
         {group.items.map(item => { index += 1; const own = index; return <div key={item.key} id={`adminChoice${own}`} role="option" aria-selected={own === active} onPointerMove={() => own !== active && setActive(own)} onClick={() => choose(item)}>

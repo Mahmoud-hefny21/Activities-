@@ -38,8 +38,8 @@ export const Panel = ({ title, note, actions, children, className = '' }) => <se
 </section>;
 export const Details = ({ items }) => <dl className="ad-details">{items.filter(([, value]) => value != null && value !== '' && value !== '—').map(([label, value]) =>
   <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>;
-export const Stats = ({ items, label = 'Totals' }) => <section className="ad-stats" aria-label={label}>{items.map(({ label, value, note, href }) => {
-  const body = <><strong>{value}</strong><span>{label}</span>{note && <small>{note}</small>}</>;
+export const Stats = ({ items, label = 'Totals' }) => <section className="ad-stats" aria-label={label}>{items.map(({ label, value, note, href, icon }) => {
+  const body = <>{icon && <Icon name={icon} />}<strong>{value}</strong><span>{label}</span>{note && <small>{note}</small>}</>;
   return href ? <a key={label} href={href}>{body}</a> : <div key={label}>{body}</div>;
 })}</section>;
 export const Loading = ({ children = 'Loading…' }) => <div className="ad-loading" role="status"><span className="ad-sr">{children}</span><i /><i /><i /><i /><i /></div>;
@@ -145,17 +145,18 @@ export function PageActions({ children }) {
   return host && createPortal(children, host);
 }
 
-// Data of a tool. It loads again when the database changes and keeps what is on screen meanwhile.
-export function useData(url, tools) {
+// Data of a tool: an address, or a function that loads several. It loads again when the database changes and
+// keeps what is on screen meanwhile.
+export function useData(source, tools) {
   const [state, setState] = useState({ data: undefined, error: '', loading: true });
   const run = useRef(0), key = [].concat(tools || []).join();
   const reload = useCallback(async () => {
-    if (!url) return;
+    if (!source) return;
     const current = ++run.current;
     setState(previous => ({ ...previous, loading: true }));
-    try { const data = await request(url); if (current === run.current) setState({ data, error: '', loading: false }); }
+    try { const data = await (typeof source === 'function' ? source() : request(source)); if (current === run.current) setState({ data, error: '', loading: false }); }
     catch (error) { if (current === run.current) setState(previous => ({ ...previous, error: error.message, loading: false })); }
-  }, [url]);
+  }, [source]);
   useEffect(() => { void reload(); return () => { run.current++; }; }, [reload]);
   useEffect(() => {
     const again = () => void reload();
@@ -181,7 +182,7 @@ export function useSave() {
     event?.preventDefault();
     const form = event?.currentTarget;
     setState({ busy: true, error: '' });
-    try { const result = await work(form); markSaved(form); setState({ busy: false, error: '' }); return result ?? true; }
+    try { const result = await work(form); if (result !== false) markSaved(form); setState({ busy: false, error: '' }); return result ?? true; }
     catch (error) { setState({ busy: false, error: error.message || 'Could not save this change.' }); return false; }
   };
   return { ...state, save };
