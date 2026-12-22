@@ -461,7 +461,7 @@ html.swipe-back-active body { overflow-x: hidden; box-shadow: -12px 0 28px rgba(
   body.has-bottom-bar:not(.bottom-bar-away):not(:has(.bottom-bar.is-inline)) .quiz-launcher { --quiz-launcher-bottom: calc(var(--bb-bottom) + var(--bb-item-h) + 22px); }
   /* Short pages extend slightly past the viewport so the footer sits below the fold instead of under the bar;
      when the visitor scrolls down to the footer, the bar slides away so the footer needs no extra bottom gap. */
-  body.has-bottom-bar:has(.site-footer) :is(main, .page-shell, .v2-main) { min-height: calc(100dvh - 48px); }
+  body.has-bottom-bar:has(.site-footer) :is(main, .page-shell) { min-height: calc(100dvh - 48px); }
   body.has-bottom-bar .site-footer { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 18px) !important; }
   body.has-bottom-bar:not(:has(.site-footer)) { padding-bottom: calc(var(--bb-bottom) + var(--bb-item-h) + 24px); }
   /* Inline (short pages): equal-width buttons that always fit the screen. */

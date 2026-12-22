@@ -570,65 +570,6 @@ dialog::backdrop {
   accent-color: #9b1c2c
 }
 
-@media (min-width:760px) {
-  :root:not([data-theme=dark]) body.admin-v2 .v2-sidebar {
-    background: linear-gradient(180deg, rgba(110, 18, 34, 0) 55%, rgba(110, 18, 34, .55) 78%, rgba(90, 14, 28, .92) 100%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)30% 100%/auto 34%no-repeat, linear-gradient(180deg, #8e1b2c 0, #741526 60%, #5e1020 100%);
-    color: #fff;
-    border-right: 0
-  }
-
-  :root:not([data-theme=dark]) body.admin-v2 .v2-sidebar :is(.v2-nav-label, small) {
-    color: rgba(255, 255, 255, .72)
-  }
-
-  :root:not([data-theme=dark]) body.admin-v2 .v2-sidebar :is(strong, a) {
-    color: #fff
-  }
-
-  :root:not([data-theme=dark]) body.admin-v2 .v2-sidebar .v2-avatar {
-    background: #fff;
-    color: var(--miu-burgundy)
-  }
-
-  :root:not([data-theme=dark]) body.admin-v2 .v2-nav button {
-    color: rgba(255, 255, 255, .86)
-  }
-
-  :root:not([data-theme=dark]) body.admin-v2 .v2-nav button svg {
-    color: currentColor
-  }
-
-  :root:not([data-theme=dark]) body.admin-v2 .v2-nav button:hover {
-    background: rgba(255, 255, 255, .12);
-    color: #fff
-  }
-
-  :root:not([data-theme=dark]) body.admin-v2 .v2-nav button.is-active {
-    background: #fbeff0;
-    color: var(--miu-burgundy);
-    box-shadow: 0 8px 18px -8px rgba(0, 0, 0, .35)
-  }
-
-  :root:not([data-theme=dark]) body.admin-v2 .v2-sidebar-bottom a {
-    color: #fff
-  }
-}
-
-:root:not([data-theme=dark]) body.admin-v2 .v2-summary-icon {
-  background: var(--miu-blush) !important;
-  color: var(--miu-burgundy) !important
-}
-
-:root:not([data-theme=dark]) body.admin-v2 :is(.v2-summary-icon, [class*=v2-][class*=-icon]) svg {
-  color: var(--miu-burgundy);
-  stroke: currentColor
-}
-
-body.admin-v2 .v2-nav button {
-  border-radius: 12px;
-  transition: background-color .18s var(--miu-ease), color .18s var(--miu-ease)
-}
-
 .welcome-box.hero-panel:not(#homeView>*) {
   min-height: 168px
 }
@@ -676,11 +617,6 @@ body.admin-v2 .v2-nav button {
   :root:not([data-theme=dark]) .my-forms-panel>.admin-header::after {
     background: linear-gradient(90deg, rgba(253, 245, 244, .97)0, rgba(253, 245, 244, .9) 60%, rgba(253, 245, 244, .55) 100%)
   }
-}
-
-:root:not([data-theme=dark]) body.admin-v2 [class*=icon]:is(.blue, .green, .purple, .orange, .amber, .teal, .red, .pink, .indigo, .yellow) {
-  background: var(--miu-blush) !important;
-  color: var(--miu-burgundy) !important
 }
 
 .topbar-nav .nav-profile-menu:not([hidden]) {
@@ -1988,214 +1924,7 @@ body.admin-v2 .v2-nav button {
   background: #fcf3f2
 }
 
-:root:not([data-theme=dark]) .admin-v2 .v2-admin-header {
-  background: #fff7f5;
-  border-color: var(--miu-line)
-}
-
-.admin-v2 .v2-heading h1 {
-  letter-spacing: -.055em
-}
-
-.admin-v2 .v2-summary>a {
-  gap: 10px;
-  padding: 13px;
-  border-radius: 16px;
-  box-shadow: var(--miu-card-shadow)
-}
-
-.admin-v2 .v2-summary>a>div {
-  display: flex;
-  flex-direction: column-reverse;
-  min-width: 0
-}
-
-.admin-v2 .v2-summary>a strong {
-  margin: 0;
-  line-height: 1.1
-}
-
-.admin-v2 .v2-summary>a>div>span {
-  margin-top: 4px
-}
-
-.admin-v2 :is(.v2-widget, .v2-shortcut) {
-  border-radius: 17px;
-  box-shadow: var(--miu-card-shadow)
-}
-
-.v2-overview-panels {
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 14px;
-  margin-top: 13px
-}
-
-.v2-overview-panel {
-  min-width: 0;
-  padding: 13px 15px;
-  border: 1px solid var(--border-color);
-  border-radius: 17px;
-  background: var(--bg-panel);
-  box-shadow: var(--miu-card-shadow)
-}
-
-.v2-overview-panel .miu-section-heading {
-  margin-bottom: 3px
-}
-
-.v2-overview-panel .miu-section-heading h2 {
-  font-size: .98rem
-}
-
-.v2-overview-list {
-  display: grid;
-  gap: 4px
-}
-
-.v2-overview-list>p {
-  color: var(--text-muted);
-  font-size: .8rem
-}
-
-.v2-overview-list article {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 0
-}
-
-.v2-overview-list article+article {
-  border-top: 1px solid var(--border-color)
-}
-
-.v2-overview-list article>div {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  gap: 3px;
-  font-size: .77rem;
-  overflow-wrap: anywhere
-}
-
-.v2-overview-list article>div>span {
-  color: var(--text-muted);
-  font-size: .7rem
-}
-
-.v2-overview-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 33px;
-  height: 33px;
-  border-radius: 9px;
-  background: var(--bg-soft);
-  color: var(--primary-800)
-}
-
-.admin-v2 .v2-overview-icon svg {
-  width: 17px;
-  height: 17px
-}
-
-.v2-review-link {
-  flex: 0 0 auto;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: var(--miu-grad);
-  color: #fff;
-  font-size: .7rem;
-  font-weight: 750;
-  text-decoration: none
-}
-
-.v2-overview-approval-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding-top: 12px;
-  margin-top: 10px;
-  border-top: 1px solid var(--border-color);
-  color: var(--text-main);
-  font-size: .77rem;
-  font-weight: 750;
-  text-decoration: none
-}
-
-.v2-overview-approval-link:hover {
-  text-decoration: underline
-}
-
-.v2-club-status-chart:not([hidden]) {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 10px;
-  padding-top: 11px;
-  border-top: 1px solid var(--border-color);
-  font-size: .76rem
-}
-
-.v2-club-ring, .v2-club-ring strong {
-  display: grid;
-  place-items: center;
-  border-radius: 50%
-}
-
-.v2-club-ring {
-  flex: 0 0 59px;
-  height: 59px;
-  background: conic-gradient(#238052 0 var(--v2-club-open), #edac3d var(--v2-club-open) var(--v2-club-soon), #c5bfbf var(--v2-club-soon) 100%)
-}
-
-.v2-club-ring strong {
-  width: 41px;
-  height: 41px;
-  background: var(--bg-panel);
-  color: var(--text-main)
-}
-
-.v2-club-status-chart ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 9px;
-  padding: 0;
-  margin: 4px 0 0;
-  color: var(--text-muted);
-  font-size: .68rem;
-  list-style: none
-}
-
-.v2-club-status-chart li::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  margin-inline-end: 3px;
-  border-radius: 50%;
-  background: #238052
-}
-
-.v2-club-status-chart li:nth-child(2)::before {
-  background: #edac3d
-}
-
-.v2-club-status-chart li:nth-child(3)::before {
-  background: #c5bfbf
-}
-
-@media (min-width:760px) {
-  :root:not([data-theme=dark]) .admin-v2 .v2-nav .v2-blocked-link:is(:hover, [aria-current=page]) {
-    background: var(--miu-blush);
-    color: var(--miu-burgundy)
-  }
-}
-
 @media (max-width:740px) {
-  .v2-overview-panels {
-    grid-template-columns: minmax(0, 1fr)
-  }
 
   #calendarModal .calendar-day {
     text-align: center
@@ -8299,11 +8028,6 @@ html:has(.nav-profile-backdrop:not([hidden])) {
     overscroll-behavior: auto !important;
   }
 
-  html body.admin-v2 .v2-sidebar {
-    position: static !important;
-    top: auto !important;
-  }
-
   :root body main.committee-dashboard-layout,
   :root body.home-page:has(#myFormsView.active) main.app-container {
     width: min(100%, 1680px) !important;
@@ -8353,7 +8077,7 @@ html:has(.nav-profile-backdrop:not([hidden])) {
 }
 
 /* Dashboard sidebars use a clean solid surface; campus photography belongs in page heroes only. */
-:root :is(.committee-sidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar, .admin-sidebar, .dashboard-sidebar, .v2-sidebar) {
+:root :is(.committee-sidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar, .admin-sidebar, .dashboard-sidebar) {
   color: var(--text-main) !important;
   background-image: none !important;
   background-color: #781a2d !important;
@@ -8361,7 +8085,7 @@ html:has(.nav-profile-backdrop:not([hidden])) {
   padding-bottom: 20px !important;
 }
 
-:root[data-theme="dark"] :is(.committee-sidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar, .admin-sidebar, .dashboard-sidebar, .v2-sidebar) {
+:root[data-theme="dark"] :is(.committee-sidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar, .admin-sidebar, .dashboard-sidebar) {
   background-image: none !important;
   background-color: #351521 !important;
 }
@@ -8432,29 +8156,6 @@ html:has(.nav-profile-backdrop:not([hidden])) {
     height: auto !important;
     max-height: none !important;
     overflow: visible !important;
-  }
-
-  html body.admin-v2 .v2-workspace {
-    flex: 1 0 auto !important;
-    align-items: stretch !important;
-  }
-
-  html body.admin-v2 .v2-sidebar {
-    align-self: stretch !important;
-    height: auto !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow: visible !important;
-  }
-
-  html body.admin-v2 .v2-sidebar-bottom {
-    margin-top: auto !important;
-    padding-top: 30px !important;
-  }
-
-  :root[data-theme="dark"] body.admin-v2 .v2-sidebar {
-    padding-bottom: calc(var(--dashboard-sidebar-photo-height) + 10px) !important;
-    background: var(--dashboard-sidebar-campus-dark) !important;
   }
 }
 

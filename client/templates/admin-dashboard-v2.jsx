@@ -22,9 +22,7 @@ export function Head() {
       <FontNoscript />
       <CoreStyles />
       <Slot name="TOOL_STYLES" />
-      <link rel="stylesheet" href={asset('/assets/css/pages/admin-dashboard-v2.css')} />
       <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/admin-dashboard-ref.css')} />
       <script src={asset('/assets/js/feed-media.js')}></script>
       <Slot name="BUNDLE:admin-dashboard-data" />
       <script src={asset('/assets/js/theme.js')} defer></script>
@@ -99,7 +97,6 @@ export function Body() {
               <button type="button" id="toolPin" className="ad-btn is-quiet is-icon" aria-pressed="false" aria-label="Pin to the sidebar" title="Pin to the sidebar"><Icon name="pin" /></button>
               <div id="toolActions" className="ad-page-actions"></div>
             </header>
-            <p id="toolFeedback" className="ad-feedback" role="status" aria-live="polite"></p>
             <div id="pendingUpdates" className="ad-notice is-info" role="status" hidden>
               <Icon name="refresh" />
               <div>New data is available. Your unsaved edits have been kept.</div>

@@ -2,11 +2,6 @@ const { bundleUrl, privatePage, sendPage } = require('./react-pages');
 const tools = require('../client/lib/admin-dashboard-tools.mjs').default;
 const toolIds = tools.map(tool => tool.id);
 const text = value => value.replaceAll('&', '&amp;');
-// Tools rebuilt in React (client/entries/admin-dashboard.jsx) do not load the old admin styles.
-const rebuilt = ['', 'clubs', 'archives', 'club-order', 'committees', 'application-forms', 'applications', 'heads', 'members', 'staff', 'supervisors',
-  'homepage', 'website-content', 'club-feedback', 'university-feedback', 'club-analytics', 'event-analytics', 'quiz-points', 'analytics', 'data', 'all-activity-log', 'developer-activity-log',
-  'account-passwords', 'recovery', 'admin-settings', 'profile'];
-const oldStyles = /<link rel="stylesheet" href="\/assets\/css\/pages\/admin-dashboard-(?:v2|ref)\.css[^>]*>\s*/g;
 function renderDashboardPage(root, tool = '') {
   let html = privatePage('admin-dashboard-v2');
   const assets = [], scripts = [], modules = [];
@@ -23,7 +18,7 @@ function renderDashboardPage(root, tool = '') {
   if (['workflows', 'blocked-requests', 'custom-roles'].includes(tool)) assets.push('workflow');
   if (tool === 'publishing') {
     // The MIU Events dashboard's React App draws into #miuEventsPanel (client/views/dashboards/miu-events-dashboard.jsx).
-    content = '<div class="miu-events-dashboard-page v2-publishing-content"><span id="miuEventsCount" hidden></span><section id="miuEventsPanel" class="committee-overview-panel"></section>' + reactTool('dashboards/miu-events-dashboard', ' hidden') + '</div>';
+    content = '<div class="miu-events-dashboard-page"><span id="miuEventsCount" hidden></span><section id="miuEventsPanel" class="committee-overview-panel"></section>' + reactTool('dashboards/miu-events-dashboard', ' hidden') + '</div>';
     assets.push('event-reports', 'miu-events-dashboard'); scripts.push('cloudinary-upload');
   } else if (tool === 'secure-attendance') {
     content = reactTool('pages/attendance-scanner', ' class="reverse-attendance-page" data-reverse-attendance="scanner"');
@@ -32,9 +27,8 @@ function renderDashboardPage(root, tool = '') {
     content = reactTool('pages/miu-attendance');
     assets.push('event-reports');
   } else if (['reports', 'attendance', 'open-attendance'].includes(tool)) {
-    content = reactTool('pages/report-downloads', ' class="event-reports v2-report-content"'); assets.push('event-reports');
+    content = reactTool('pages/report-downloads', ' class="event-reports"'); assets.push('event-reports');
   }
-  if (rebuilt.includes(tool)) html = html.replace(oldStyles, '');
   html = html.replace('data-tool=""', `data-tool="${tool}"`)
     .replace(`data-nav-tool="${tool}"`, `data-nav-tool="${tool}" aria-current="page"`)
     .replace('<!-- TOOL_CONTENT -->', content)

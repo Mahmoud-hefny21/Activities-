@@ -88,8 +88,9 @@ club dashboard sections…). React modules can read their top-level `const`s as 
   loading, so the replacement must exist before they run.
 - `layout.js` (header menus per role, nav, back button, drawers, bottom bar hookup, push client),
   `shared.js` (MiuUI helpers), `bottom-bar.js`, `swipe-back.js`, `mobile-sidebars.js`,
-  `calendar-popup.js`, `quiz.js`, `install-welcome.js`, admin dashboard scripts
-  (`admin-dashboard-*.js`, `custom-role-admin.js`, used by `client/templates/admin-dashboard-v2.jsx`).
+  `calendar-popup.js`, `quiz.js`, `install-welcome.js`.
+- The admin dashboard is done: `client/entries/admin-dashboard.jsx` mounts every tool, `public/assets/css/pages/admin.css`
+  is its only own stylesheet. Only the two Excel imports are still classic scripts (`pages/admin-*-import.js`).
 - `theme.js`, `offline-theme.js`, `pwa-register.js`, `site-loading.js`, `onesignal-notifications.js`
   are not UI: they must run before React (theme before paint, service worker, push). Move them into
   `client/` as plain modules if wanted; do not delete their behaviour.
