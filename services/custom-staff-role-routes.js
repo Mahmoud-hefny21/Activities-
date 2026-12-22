@@ -1,7 +1,7 @@
 const { sendPage } = require('./react-pages');
 const P = require('./workflow-policy');
 const { customDashboardUrl, isCustomRole } = require('./staff-role-keys');
-function registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service, engine, actorFor, dashboardActorFor, selectDashboardForRequest, ready, sameOrigin, requireAdmin, root }) {
+function registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service, actorFor, dashboardActorFor, selectDashboardForRequest, ready, sameOrigin, requireAdmin }) {
   // Custom dashboards are opened as the selected staff role, even when the same person also has an admin session.
   const safe = (handler, forDashboard = false) => async (req, res) => {
     res.set('Cache-Control', 'no-store');

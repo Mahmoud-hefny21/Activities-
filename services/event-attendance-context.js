@@ -77,7 +77,7 @@ async function withCheckout(records, models, now = Date.now()) {
   const endOf = await checkoutEndTimes(records, models);
   return records.map(record => ({ ...record, checkoutStatus: checkoutStatus(record, endOf(record), now), timeStayed: timeStayed(record.attendedAt, record.checkedOutAt) }));
 }
-function createEventContext({ Club, UniversityContent, Application, EventRegistration, database }) {
+function createEventContext({ Club, UniversityContent, Application, EventRegistration }) {
   async function resolve(ref, session, lock = false) {
     const source = ref.source, clubId = Number(ref.clubId);
     let eventIndex = Number(ref.eventIndex);

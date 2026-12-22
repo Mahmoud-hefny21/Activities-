@@ -1,6 +1,6 @@
 // The page at /pages/miu-hub.html, served by Express (services/react-pages.js) from this file.
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { FeedMedia, Meta, StudentFeedbackForm, icons, image, siteTime, selecting, useLiveRefresh, useSavedVersion } from '../../components/public-content.jsx';
+import { FeedMedia, Meta, StudentFeedbackForm, icons, siteTime, selecting, useLiveRefresh, useSavedVersion } from '../../components/public-content.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 

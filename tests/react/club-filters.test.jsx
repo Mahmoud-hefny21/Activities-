@@ -4,8 +4,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { ClubFilters } from '../../client/components/club-filters.jsx';
-import { updateClubFilters } from '../../client/components/club-filters.jsx';
+import { ClubFilters, updateClubFilters } from '../../client/components/club-filters.jsx';
 
 afterEach(() => vi.unstubAllGlobals());
 

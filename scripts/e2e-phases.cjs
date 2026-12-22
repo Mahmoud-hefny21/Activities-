@@ -56,7 +56,7 @@ async function applications({ admin, staff, students, ctx, call, step, expect, C
   });
 }
 
-async function eventApprovals({ admin, staff, students, ctx, call, step, expect, CLUB_ID }) {
+async function eventApprovals({ admin, staff, ctx, call, step, expect, CLUB_ID }) {
   const event = { type: 'event', submit: true, title: 'QA Test Workshop', description: 'Automated end-to-end test event.', date: today(), time: soon(20), startTime: soon(20), endTime: soon(140), location: 'Hall QA', attendanceAudience: 'all_students', registrationEnabled: true, attendanceEnabled: true, capacity: 50, image: PHOTO };
   await step('Event request', 'President submits an event request', async () => {
     const d = expect(await call(staff.president, 'POST', '/api/club/content', event), [200, 201]);
@@ -64,7 +64,6 @@ async function eventApprovals({ admin, staff, students, ctx, call, step, expect,
   });
   // Each stage is approved by whoever the workflow says is next (supervisor, PR, SSO, Dean…).
   for (let round = 0; round < 6; round++) {
-    let stage = null;
     await step('Approvals', `Approval round ${round + 1}`, async () => {
       const d = expect(await call(admin, 'GET', `/api/workflow/requests/content/${ctx.requestId}`), 200);
       const w = d.workflow, stage = w.definition.stages.find(x => x.id === w.stageId);

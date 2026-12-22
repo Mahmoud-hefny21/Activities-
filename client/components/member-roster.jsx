@@ -24,7 +24,6 @@ export const memberRank = position => {
   return badgeRank(name) + (/\bco[\s-]*head\b/i.test(name) ? 0.25 : 0);
 };
 const byName = new Intl.Collator('en', { sensitivity: 'base', numeric: true });
-export const MEMBER_SORTS = { role: 'Role (leaders first)', name: 'Name A\u2013Z', 'name-desc': 'Name Z\u2013A', committee: 'Committee' };
 export function sortMembers(members, mode = 'role') {
   const name = (a, b) => byName.compare(String(a.name || ''), String(b.name || ''));
   const committee = (a, b) => byName.compare(String(a.committee || '\uffff'), String(b.committee || '\uffff'));

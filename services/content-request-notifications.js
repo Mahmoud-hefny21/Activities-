@@ -17,7 +17,6 @@ function createContentRequestNotifier({ ClubAccount, NotificationDispatch, env =
   return async function notify(record) {
     const event = record.workflowHistory?.[record.workflowHistory.length - 1];
     if (!event || !env.ONESIGNAL_APP_ID || !env.ONESIGNAL_REST_API_KEY || !env.ONESIGNAL_SITE_URL) return;
-    let eventKey;
     try {
       const base = new URL(env.ONESIGNAL_SITE_URL);
       if (base.protocol !== 'https:' && !(base.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(base.hostname))) return;
@@ -34,7 +33,6 @@ function createContentRequestNotifier({ ClubAccount, NotificationDispatch, env =
       // Separate groups have different destinations; never put private review comments in push content.
       await Promise.all([...new Set(accounts.map(account => account.role))].map(async role => {
         const key = `content-workflow:${record._id}:${event._id || record.workflowHistory.length}:${role}`;
-        eventKey = key;
         try {
           if (!await claimOneSignalDispatch(key, value => NotificationDispatch.create({ eventKey: value, status: 'sending' }))) return;
           const path = ['president', 'vice_president', 'head'].includes(role) ? '/club-login' : `/dashboards/${role}-dashboard.html`;

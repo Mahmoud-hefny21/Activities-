@@ -39,7 +39,7 @@ async function setup() {
 
 async function cleanup() {
   const models = await db();
-  const { Club, StudentAccount, ClubAccount, Application, AttendanceRecord, AttendanceSession, EventRegistration, ContentRequest } = models;
+  const { Club, StudentAccount, ClubAccount } = models;
   const out = {};
   const del = async (name, Model, filter) => { if (!Model) return; const r = await Model.deleteMany(filter); out[name] = r.deletedCount ?? r.n ?? 0; };
   const emails = [...STUDENTS, ...Object.values(STAFF)];

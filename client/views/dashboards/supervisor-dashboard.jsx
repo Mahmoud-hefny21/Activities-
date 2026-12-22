@@ -285,7 +285,6 @@ function Registrations({ club, ctl }) {
     }, error => { if (live) setState({ message: error.message || 'Could not load event registrations.', error: true, events: null }); });
     return () => { live = false; };
   }, []);
-  const time = value => window.formatSiteTime?.(value) || value;
   return (
     <>
       <h2>Event registrations</h2><p className="supervisor-muted">{`Select an event to view ${str(club.name)} registrations and download sheets.`}</p>

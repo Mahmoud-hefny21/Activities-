@@ -503,7 +503,6 @@ function RegistrationsPanel({ openRef }) {
     }
   }
   openRef.current = load;
-  const time = value => window.formatSiteTime?.(value) || value;
   return (
     <>
       <header className="miu-events-section-heading">

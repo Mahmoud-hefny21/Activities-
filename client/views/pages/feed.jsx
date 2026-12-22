@@ -147,7 +147,6 @@ function FeedCard({ entry, index, expanded, summary, onLike, onComments, onShare
     return () => cancelAnimationFrame(frame);
   }, [message, expanded]);
   const savedKey = feedKey ? saveKey(entry) : '';
-  const eventDate = entry.eventDate?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
   const heading = title || (entry.label || club.name || 'MIU');
   const likes = summary?.likes ?? 0, commentCount = summary?.comments ?? 0;
   const shareButton = <button className="feed-share" type="button" data-feed-action="share" aria-haspopup="dialog" aria-label="Share post" onClick={onShare}>{icons.send()}</button>;

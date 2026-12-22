@@ -1,8 +1,8 @@
 // People of the admin dashboard: staff accounts, committee heads, Faculty Advisors and club members.
 import { useMemo, useRef, useState } from 'react';
-import { confirmAction, count, mailName, number, openDashboard, peopleNames, request, roleLabel, runAll, send, shortDate, toast, toastError, valueText } from '../lib/admin-api.mjs';
+import { confirmAction, count, mailName, number, openDashboard, peopleNames, roleLabel, runAll, send, shortDate, toast, toastError, valueText } from '../lib/admin-api.mjs';
 import { committeesUrl } from './admin-committees.jsx';
-import { Avatar, Button, DataList, Details, Dialog, Empty, Field, Loaded, Menu, MiuEmail, Notice, PageActions, Panel, RowTitle, Segmented, useAddress, useData, useSave } from './admin-ui.jsx';
+import { Button, DataList, Details, Dialog, Empty, Field, Loaded, Menu, MiuEmail, Notice, PageActions, Panel, RowTitle, Segmented, useAddress, useData, useSave } from './admin-ui.jsx';
 
 const CLUBS = '/api/clubs?media=links', byName = (a, b) => String(a.name).localeCompare(String(b.name));
 const clubOptions = clubs => [...clubs].sort(byName).map(club => ({ value: String(club.id), label: club.name }));

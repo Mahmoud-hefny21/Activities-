@@ -6,7 +6,6 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const express = require('express');
-const { pageHtml } = require('./page-html');
 
 const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r\n/g, '\n');
 const slice = (from, to) => { const a = server.indexOf(from), b = server.indexOf(to, a); assert.ok(a >= 0 && b > a, from); return server.slice(a, b); };

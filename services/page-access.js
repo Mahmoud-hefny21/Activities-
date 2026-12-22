@@ -49,4 +49,4 @@ function canOpenPage(path, query, roles) {
   return roles.some(rule);
 }
 
-module.exports = { pageRule, heldRoles, canOpenPage, STAFF_PAGES: Object.keys(ROLE_DASHBOARDS) };
+module.exports = { pageRule, heldRoles, canOpenPage };

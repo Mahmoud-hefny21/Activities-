@@ -104,4 +104,4 @@ function bundleUrl(name) {
   return bundles[name];
 }
 
-module.exports = { publicPage, privatePage, sendPage, servePages, bundleUrl, pagePaths: () => [...routes.keys()] };
+module.exports = { publicPage, privatePage, sendPage, servePages, bundleUrl };

@@ -1,4 +1,3 @@
-export const SCHEDULE_RING_RADIUS = 1.09;
 export const SCHEDULE_RING_SECTORS = 40;
 const epoch = Date.UTC(2000, 0, 1);
 

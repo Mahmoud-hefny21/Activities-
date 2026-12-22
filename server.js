@@ -1,6 +1,6 @@
 const express = require('express');
 const compression = require('compression');
-const { publicClubProjection, registerPublicClubMedia, publicFields, sanitizePublicClub } = require('./services/public-club-media');
+const { publicClubProjection, registerPublicClubMedia, sanitizePublicClub } = require('./services/public-club-media');
 const cors = require('cors');
 const httpSecurity = require('./services/http-security');
 const { validSponsorAttachment } = require('./services/attachment-validation');
@@ -23,6 +23,7 @@ const cloudinary = new Proxy({}, {
     return cloudinarySdk[key];
   }
 });
+const { getCloudinaryCredentials } = require('./services/cloudinary-config');
 const { verifyPublicCloudinaryImage, verifyCloudinaryUploadResponse } = require('./services/cloudinary-image-validation');
 const { validateFeedMedia, validateFeedMediaList, MAX_FEED_VIDEO_BYTES, FEED_MEDIA_FOLDER } = require('./services/feed-video');
 const { verifyGoogleStudentCredential, decideGoogleAccount, decideGoogleLink, googleCsrfMatches, safeReturnPath } = require('./services/google-auth');
@@ -60,32 +61,11 @@ const {
   StudentEmailCode,
   AuditLog
 } = require('./models');
-const { MAX_CV_BYTES, CV_UPLOAD_TTL_MS, requesterKey, resolveSpeakerHosting, speakerInviteTokenHash, publicSpeakerDuplicateKey, validateSpeakerPayload, validatePublicSpeakerInvitePayload, canReviewSpeakerRequest, canClubReviewSpeakerRequest, validClubSpeakerDecision, validSpeakerDecision, speakerResubmissionStatus, validateSpeakerCvAsset, decodeSpeakerCvData } = require('./services/speaker-requests');
+const { CV_UPLOAD_TTL_MS, requesterKey, resolveSpeakerHosting, speakerInviteTokenHash, publicSpeakerDuplicateKey, validateSpeakerPayload, validatePublicSpeakerInvitePayload, canReviewSpeakerRequest, canClubReviewSpeakerRequest, validClubSpeakerDecision, validSpeakerDecision, speakerResubmissionStatus, validateSpeakerCvAsset, decodeSpeakerCvData } = require('./services/speaker-requests');
 require('dotenv').config();
 
 const app = express();
 const PORT = process.env.PORT || 1111;
-function getCloudinaryCredentials() {
-  if (process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET) {
-    return {
-      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-      api_key: process.env.CLOUDINARY_API_KEY,
-      api_secret: process.env.CLOUDINARY_API_SECRET
-    };
-  }
-  try {
-    const accountUrl = new URL(process.env.CLOUDINARY_URL || '');
-    if (accountUrl.protocol !== 'cloudinary:' || !accountUrl.hostname || !accountUrl.username || !accountUrl.password) return null;
-    return {
-      cloud_name: accountUrl.hostname,
-      api_key: decodeURIComponent(accountUrl.username),
-      api_secret: decodeURIComponent(accountUrl.password)
-    };
-  } catch {
-    return null;
-  }
-}
-
 function sendRevalidatedPublicJson(req, res, payload) {
   const body = JSON.stringify(payload);
   const etag = `"${crypto.createHash('sha256').update(body).digest('base64url')}"`;
@@ -1971,9 +1951,9 @@ async function customDashboardActor(req, res) {
   return { email: account.email.toLowerCase(), role: account.role, assignments: assignments.filter(item => item.role === account.role),
     customRoles: (account.customRoles || []).filter(role => role.key === account.role), admin: false };
 }
-require('./services/custom-staff-role-routes').registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service: customStaffRoleService, engine: dynamicWorkflowEngine,
+require('./services/custom-staff-role-routes').registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service: customStaffRoleService,
   actorFor: workflowActor, dashboardActorFor: customDashboardActor, selectDashboardForRequest: selectCustomDashboardForRequest,
-  ready: ensureReady, sameOrigin: isSameOriginRequest, requireAdmin, root: __dirname });
+  ready: ensureReady, sameOrigin: isSameOriginRequest, requireAdmin });
 require('./services/workflow-routes').registerWorkflowRoutes(app, { engine: dynamicWorkflowEngine, actorFor: workflowActor,
   requireAdmin, ready: ensureReady, sameOrigin: isSameOriginRequest,
   attachmentUrl: async attachment => {
@@ -2078,7 +2058,7 @@ app.post('/api/public/speaker-invites/:token/submit', async (req, res) => {
       cvPublicId: uploadedPublicId, cvFormat: materialFormat, cvName: materialName, speakerAttachments, status: club.id === 0 ? 'pending_dean' : 'pending_club', activeRequesterKey,
       decisionHistory: [{ action: 'submitted', role: 'speaker', email: validated.value.speakerEmail }]
     };
-    const record = await dynamicWorkflowEngine.createNew('speaker', speakerValues, { email: validated.value.speakerEmail, role: 'speaker' });
+    await dynamicWorkflowEngine.createNew('speaker', speakerValues, { email: validated.value.speakerEmail, role: 'speaker' });
     res.status(201).json({ saved: true, message: 'Thank you for your interest! Your response has been submitted successfully. Our team will contact you soon.' });
   } catch (error) {
     if (uploadedPublicId) await cloudinary.uploader.destroy(uploadedPublicId, { resource_type: 'raw', type: 'authenticated' }).catch(() => {});
@@ -2671,88 +2651,86 @@ app.get('/api/clubs', async (req, res) => {
   try {
     if (!dbReady) await ensureReady();
     if (!requireLiveDatabase(res)) return;
-    sendRevalidatedPublicJson(req, res, await sharedPublicRead('clubs:links', () => readPublicClubList(req)));
+    sendRevalidatedPublicJson(req, res, await sharedPublicRead('clubs:links', readPublicClubList));
   } catch (error) {
     console.error('Database operation failed:', error.name);
     res.status(503).json({ message: 'The data store is temporarily unavailable.' });
   }
 });
 
-async function readPublicClubList(req) {
-  {
-    const [clubsFromDatabase, acceptedMemberGroups] = await Promise.all([
-      Club.aggregate([{ $match: { archivedAt: null } }, { $sort: { sortOrder: 1, id: 1 } },
-        { $project: publicClubProjection() }]),
-      Application.aggregate([
-        { $match: { status: 'accepted' } },
-        { $project: { clubId: 1, email: { $toLower: { $trim: { input: { $ifNull: ['$email', ''] } } } } } },
-        { $group: {
-          _id: '$clubId',
-          emails: { $addToSet: '$email' },
-          blankEmailCount: { $sum: { $cond: [{ $eq: ['$email', ''] }, 1, 0] } }
-        } }
+async function readPublicClubList() {
+  const [clubsFromDatabase, acceptedMemberGroups] = await Promise.all([
+    Club.aggregate([{ $match: { archivedAt: null } }, { $sort: { sortOrder: 1, id: 1 } },
+      { $project: publicClubProjection() }]),
+    Application.aggregate([
+      { $match: { status: 'accepted' } },
+      { $project: { clubId: 1, email: { $toLower: { $trim: { input: { $ifNull: ['$email', ''] } } } } } },
+      { $group: {
+        _id: '$clubId',
+        emails: { $addToSet: '$email' },
+        blankEmailCount: { $sum: { $cond: [{ $eq: ['$email', ''] }, 1, 0] } }
+      } }
+    ])
+  ]);
+  const applicationWindows = clubsFromDatabase.map((club) => ({
+    clubId: club.id,
+    ...(club.applicationCycleStartedAt ? { createdAt: { $gte: club.applicationCycleStartedAt } } : {})
+  }));
+  const { StudentFeedback: feedbackModel } = require('./services/student-feedback');
+  const [applicationTotals, ratings] = await Promise.all([
+    applicationWindows.length
+      ? Application.aggregate([
+        { $match: { $or: applicationWindows } },
+        { $group: { _id: '$clubId', count: { $sum: 1 } } }
       ])
-    ]);
-    const applicationWindows = clubsFromDatabase.map((club) => ({
-      clubId: club.id,
-      ...(club.applicationCycleStartedAt ? { createdAt: { $gte: club.applicationCycleStartedAt } } : {})
-    }));
-    const { StudentFeedback: feedbackModel } = require('./services/student-feedback');
-    const [applicationTotals, ratings] = await Promise.all([
-      applicationWindows.length
-        ? Application.aggregate([
-          { $match: { $or: applicationWindows } },
-          { $group: { _id: '$clubId', count: { $sum: 1 } } }
-        ])
-        : Promise.resolve([]),
-      feedbackModel.aggregate([
-        { $match: { kind: 'club' } },
-        { $group: { _id: '$targetKey', average: { $avg: '$value' }, count: { $sum: 1 } } }
-      ])
-    ]);
-    const acceptedMembersByClub = new Map(acceptedMemberGroups.map((group) => [Number(group._id), group]));
-    const membersByClub = new Map(clubsFromDatabase.map((club) => {
-      const roster = Array.isArray(club.memberRoster) ? club.memberRoster : [];
-      const rosterEmails = new Set(roster.map((member) => String(member.email || '').trim().toLowerCase()).filter(Boolean));
-      const accepted = acceptedMembersByClub.get(Number(club.id));
-      let combinedCount = roster.length + (Number(accepted?.blankEmailCount) || 0);
-      for (const email of accepted?.emails || []) {
-        if (email && !rosterEmails.has(email)) {
-          rosterEmails.add(email);
-          combinedCount += 1;
-        }
-      }
-      return [club.id, combinedCount];
-    }));
-    const applicantsByClub = new Map(applicationTotals.map((club) => [Number(club._id), club.count]));
-    const ratingByClub = new Map(ratings.map((row) => [row._id, row]));
-    const { feedEntryKey } = require('./services/feed-entry');
-    const withFeedKeys = (record) => {
-      // Each post/event carries the key the Feed page uses for ?entry= links.
-      for (const collection of ['posts', 'events']) {
-        if (Array.isArray(record[collection])) record[collection] = record[collection].map((item) => ({ ...item, feedKey: feedEntryKey(record.id, collection, item) }));
-      }
-      return record;
-    };
-    const records = clubsFromDatabase.map((club) => ({
-      ...withFeedKeys(toPublicClubRecord(club)),
-      members: membersByClub.get(club.id) ?? (Number(club.members) || 0),
-      applicants: applicantsByClub.get(club.id) || 0,
-      ratingAverage: ratingByClub.get(String(club._id))?.average || 0,
-      ratingCount: ratingByClub.get(String(club._id))?.count || 0
-    }));
-    // Items other clubs published together with a club are listed on its page too (the same item, owned by its publisher).
-    const byId = new Map(records.map(record => [record.id, record]));
-    const own = new Map(records.map(record => [record.id, collaboration.collaborationsFor(record, records)]));
-    for (const record of records) {
-      record.collaborations = own.get(record.id);
-      for (const collection of ['events', 'posts']) {
-        record[collection] = collaboration.decorateItems(record[collection], byId);
-        record.collaborations[collection] = collaboration.decorateItems(record.collaborations[collection], byId);
+      : Promise.resolve([]),
+    feedbackModel.aggregate([
+      { $match: { kind: 'club' } },
+      { $group: { _id: '$targetKey', average: { $avg: '$value' }, count: { $sum: 1 } } }
+    ])
+  ]);
+  const acceptedMembersByClub = new Map(acceptedMemberGroups.map((group) => [Number(group._id), group]));
+  const membersByClub = new Map(clubsFromDatabase.map((club) => {
+    const roster = Array.isArray(club.memberRoster) ? club.memberRoster : [];
+    const rosterEmails = new Set(roster.map((member) => String(member.email || '').trim().toLowerCase()).filter(Boolean));
+    const accepted = acceptedMembersByClub.get(Number(club.id));
+    let combinedCount = roster.length + (Number(accepted?.blankEmailCount) || 0);
+    for (const email of accepted?.emails || []) {
+      if (email && !rosterEmails.has(email)) {
+        rosterEmails.add(email);
+        combinedCount += 1;
       }
     }
-    return records;
+    return [club.id, combinedCount];
+  }));
+  const applicantsByClub = new Map(applicationTotals.map((club) => [Number(club._id), club.count]));
+  const ratingByClub = new Map(ratings.map((row) => [row._id, row]));
+  const { feedEntryKey } = require('./services/feed-entry');
+  const withFeedKeys = (record) => {
+    // Each post/event carries the key the Feed page uses for ?entry= links.
+    for (const collection of ['posts', 'events']) {
+      if (Array.isArray(record[collection])) record[collection] = record[collection].map((item) => ({ ...item, feedKey: feedEntryKey(record.id, collection, item) }));
+    }
+    return record;
+  };
+  const records = clubsFromDatabase.map((club) => ({
+    ...withFeedKeys(toPublicClubRecord(club)),
+    members: membersByClub.get(club.id) ?? (Number(club.members) || 0),
+    applicants: applicantsByClub.get(club.id) || 0,
+    ratingAverage: ratingByClub.get(String(club._id))?.average || 0,
+    ratingCount: ratingByClub.get(String(club._id))?.count || 0
+  }));
+  // Items other clubs published together with a club are listed on its page too (the same item, owned by its publisher).
+  const byId = new Map(records.map(record => [record.id, record]));
+  const own = new Map(records.map(record => [record.id, collaboration.collaborationsFor(record, records)]));
+  for (const record of records) {
+    record.collaborations = own.get(record.id);
+    for (const collection of ['events', 'posts']) {
+      record[collection] = collaboration.decorateItems(record[collection], byId);
+      record.collaborations[collection] = collaboration.decorateItems(record.collaborations[collection], byId);
+    }
   }
+  return records;
 }
 
 // MIU Hub: all official MIU and faculty events and announcements, for every visitor.
@@ -4513,7 +4491,6 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
       clearAttendanceScanProofCookie(req, res);
       return res.status(410).json({ message: 'Attendance has ended for this event or booth.' });
     }
-    const assignedMemberEmail = String(session.assignedMemberEmail || '').trim().toLowerCase();
     const isMiuSession = session.sourceType === 'miu';
     const isAllStudents = session.attendanceAudience === 'all_students';
     const [activityClub, acceptedApplication, memberClubs, acceptedMemberships] = await Promise.all([
@@ -6038,7 +6015,7 @@ const clubFieldFor = record => record?.type === 'feed' && record?.format === 'st
 
 const { contentPublishAt, SCHEDULABLE_CONTENT } = require('./services/content-schedule');
 const collaboration = require('./services/collaboration');
-const collaborationService = collaboration.registerCollaboration(app, { requireClubAuth, canManageClubContent, Club, ContentRequest, clubFieldFor });
+collaboration.registerCollaboration(app, { requireClubAuth, canManageClubContent, Club, ContentRequest, clubFieldFor });
 
 function isContentType(value) {
   return CONTENT_TYPES.includes(value);
@@ -7709,7 +7686,7 @@ async function limitPasswordResetRequests(req, res, next) {
 }
 
 async function findRecoverableAccount(email) {
-  const [studentAccount, clubAccount] = await Promise.all([
+  const [, clubAccount] = await Promise.all([
     StudentAccount.findOne({ email }).select('_id').lean(),
     ClubAccount.findOne({ email }).select('_id').lean()
   ]);
@@ -8834,7 +8811,7 @@ app.delete('/api/admin/club-heads/:email', async (req, res) => {
 
 require('./services/admin-dashboard-pages').registerAdminDashboardPages(app, { root: __dirname, requireAdmin, Club });
 require('./services/admin-dashboard-live').registerAdminDashboardLive(app, {
-  database: persistence, requireAdmin, sessionSecret, ready: () => dbReady && persistence.connection.readyState === 1
+  requireAdmin, sessionSecret, ready: () => dbReady && persistence.connection.readyState === 1
 });
 
 app.get('/dashboards/miu-events-dashboard.html', requireMiuEventsDashboard, (req, res) => {

@@ -191,7 +191,7 @@ function getAllEvents() {
   const clubEvents = (state.clubs || []).flatMap((club) =>
     (Array.isArray(club.events) ? club.events : []).map((event, eventIndex) => ({ ...event, clubId: club.id, clubName: club.name, clubImage: club.image, eventIndex }))
   );
-  const universityEvents = (state.universityContent || []).filter((item) => item.type === 'event').map((event, index) => ({
+  const universityEvents = (state.universityContent || []).filter((item) => item.type === 'event').map((event) => ({
     ...event, clubId: 0, clubName: event.organization?.name || 'Misr International University',
     clubImage: event.organization?.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', eventIndex: event.id, university: true,
     universityContentId: event.id

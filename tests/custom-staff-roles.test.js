@@ -103,7 +103,7 @@ test('HTTP role management is admin-only and direct dashboard/module APIs enforc
     return account ? { email: account.email, role: account.role, assignments: staffRoleAssignments(account), customRoles: account.customRoles } : null;
   };
   const requireAdmin = (req, res, next) => req.get('x-test-actor') === 'admin' ? next() : res.status(403).json({ message: 'Admin required' });
-  require('../services/custom-staff-role-routes').registerCustomStaffRoleRoutes(app, { service: f.service, actorFor, requireAdmin, ready: async () => true, sameOrigin: () => true, root: require('node:path').resolve(__dirname, '..') });
+  require('../services/custom-staff-role-routes').registerCustomStaffRoleRoutes(app, { service: f.service, actorFor, requireAdmin, ready: async () => true, sameOrigin: () => true });
   require('../services/workflow-routes').registerWorkflowRoutes(app, { engine: {}, actorFor, requireAdmin, ready: async () => true, sameOrigin: () => true });
   const server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve)); t.after(() => new Promise(resolve => server.close(resolve)));
   const call = (path, actor = 'staff', method = 'GET', data) => fetch('http://127.0.0.1:' + server.address().port + path, { method, headers: { 'Content-Type': 'application/json', 'x-test-actor': actor }, ...(data ? { body: JSON.stringify(data) } : {}) });

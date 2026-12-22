@@ -568,7 +568,6 @@ export function App({ standalone = true } = {}) {
     await loadDetail(data.club.id, data.event.key);
   }
 
-  const overview = overviewRef.current;
   const title = view?.kind === 'detail' ? view.data.event.title
     : view?.kind === 'overview' ? (view.data.role === 'president' ? `${view.data.club.name} — post-event reports` : view.data.role === 'admin' ? 'Post-event reports — oversight' : view.data.role === 'dean' ? 'Post-event reports to review' : 'Post-event reports')
       : 'Post-event reports';

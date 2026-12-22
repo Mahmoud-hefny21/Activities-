@@ -1,4 +1,4 @@
-import { crc16, isScheduleRingCode, SCHEDULE_RING_RADIUS, SCHEDULE_RING_SECTORS } from './circle-schedule.js';
+import { crc16, isScheduleRingCode, SCHEDULE_RING_SECTORS } from './circle-schedule.js';
 
 const RING_FRACTIONS_5 = [0.42, 0.54, 0.66, 0.78, 0.90];
 const RING_FRACTIONS_6 = [0.38, 0.48, 0.58, 0.68, 0.78, 0.90];

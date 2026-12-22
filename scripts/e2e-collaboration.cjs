@@ -18,7 +18,6 @@ const PASSWORD = 'QaCollab!2026-pass';
 const PHOTO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
 const soon = minutes => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(Date.now() + minutes * 60000));
-const day = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
 async function db() {

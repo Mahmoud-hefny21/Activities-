@@ -59,7 +59,7 @@ function createRevisionReader({ models = require('../database/catalog').catalog(
     return pending;
   };
 }
-function registerAdminDashboardLive(app, { database, requireAdmin, sessionSecret, ready }) {
+function registerAdminDashboardLive(app, { requireAdmin, sessionSecret, ready }) {
   const models = require('../database/catalog').catalog();
   const directory = process.env.LOCAL_DATA_DIRECTORY ? path.resolve(process.env.LOCAL_DATA_DIRECTORY) : path.resolve(__dirname, '../data');
   const localRevisions = async () => Object.fromEntries(await Promise.all([

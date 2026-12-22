@@ -1,6 +1,5 @@
 const { spawn } = require('child_process');
 const net = require('net');
-const path = require('path');
 // Read the launcher's port without copying database settings into its process
 // environment. Each server restart must load the latest .env itself.
 const localEnv = {};

@@ -4,7 +4,7 @@
 // old script rebuilt it: the close button sits in the .modal-close-rail that MiuUI.initModalControls
 // would have moved it into. Registration uses client/components/event-registration.jsx.
 import { CollabAttribution } from './collaboration.jsx';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { EventRegistration } from './event-registration.jsx';
 
