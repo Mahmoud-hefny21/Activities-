@@ -1,4 +1,4 @@
-// What every admin page shares: the command palette (Ctrl K), "Open as", the sidebar's groups, pins and counts,
+// What every admin page shares: the command palette (Ctrl K), "Open as", the sidebar's counts,
 // the account menu, refresh and unsaved-work protection. The markup is client/templates/admin-dashboard-v2.jsx.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -10,7 +10,7 @@ const $ = id => document.getElementById(id);
 const byId = new Map(tools.map(tool => [tool.id, tool]));
 const stored = (key, storage = localStorage) => { try { const value = JSON.parse(storage.getItem(key) || '[]'); return Array.isArray(value) ? value : []; } catch { return []; } };
 const store = (key, value, storage = localStorage) => { try { storage.setItem(key, JSON.stringify(value)); } catch { /* Browser storage is optional. */ } };
-const RECENT = 'miu:admin-recent-tools', PINNED = 'miu:admin-pinned-tools', CLOSED = 'miu:admin-closed-groups', SCROLL = 'miu:admin-sidebar-scroll';
+const RECENT = 'miu:admin-recent-tools';
 const REFRESH = 'dashboard:refresh';
 
 async function signOut() {
@@ -57,13 +57,13 @@ function Palette({ onClose, openAs }) {
     void add('/api/admin/club-members', clubs => ({ members: clubs.flatMap(club => (club.members || []).map(member => ({ ...member, club: club.name }))) }));
   }, []);
   const groups = useMemo(() => {
-    const tool = id => { const item = byId.get(id); return { key: 'tool-' + id, icon: item.symbol, title: item.title, note: item.description, run: go('/admin/' + id) }; };
+    const tool = id => { const item = byId.get(id); return { key: 'tool-' + id, icon: item.symbol, title: item.title, note: item.title === item.pageTitle ? '' : item.pageTitle, run: go('/admin/' + id) }; };
     const actions = [
       ['add-club', 'plus', 'Add a club', 'Create a new club page', go('/admin/clubs?club=new')],
       ['add-head', 'crown', 'Add a committee head', 'Give an account a committee', go('/admin/heads?email=new')],
       ['add-staff', 'userPlus', 'Give someone dashboard access', 'Add or change a staff account', go('/admin/staff?email=new')],
       ['open-as', 'switch', 'Open a dashboard as another role', 'President, Dean, PR, any club or committee', openAs],
-      ['password', 'key', 'Reset someone’s password', 'Send a reset link to their email', go('/admin/recovery')],
+      ['password', 'key', 'Reset someone’s password', 'Send a reset link to their email', go('/admin/account-passwords')],
       ['members-excel', 'download', 'Download all club members', 'Excel, one sheet per club', go('/api/admin/club-members.xlsx')],
       ['theme', 'eye', 'Switch light or dark mode', '', () => document.querySelector('.site-theme-toggle')?.click()],
       ['website', 'external', 'View the website', '', go('/')],
@@ -84,7 +84,7 @@ function Palette({ onClose, openAs }) {
       person.places.unshift(...new Set((account.assignments?.length ? account.assignments : [account]).map(item => roleLabel(item.role)))); person.staff = true; people.set(account.email, person);
     }
     return [
-      { title: 'Tools', items: tools.filter(item => matches(query, item.title, item.description)).slice(0, 8).map(item => tool(item.id)) },
+      { title: 'Tools', items: tools.filter(item => matches(query, item.title, item.pageTitle, item.words)).slice(0, 8).map(item => tool(item.id)) },
       { title: 'Actions', items: actions.filter(item => matches(query, item.title, item.note)).slice(0, 4) },
       { title: 'Clubs', items: found.clubs.filter(club => matches(query, club.name, club.category)).slice(0, 6).map(club => ({ key: 'club-' + club.id, title: club.name, note: club.category, image: club.image ? smallImage(club.image, 96) : '', run: go('/admin/clubs?club=' + club.id) })) },
       { title: 'People', items: [...people.values()].filter(person => matches(query, person.name, person.email)).slice(0, 8).map(person => ({ key: 'person-' + (person.email || person.name), title: person.name, image: '',
@@ -150,50 +150,17 @@ function paintCount(tool, total, label, fresh = false) {
   }
 }
 
-function connectSidebar(tool) {
-  const navigation = $('dashboardNavigation'), sidebar = navigation.parentElement;
-  const closed = new Set(stored(CLOSED));
-  const paint = nav => { const open = !closed.has(nav.dataset.navGroup) || Boolean(nav.querySelector('[aria-current]')); nav.classList.toggle('is-closed', !open); nav.querySelector('h3 button').setAttribute('aria-expanded', String(open)); };
-  navigation.querySelectorAll('[data-nav-group]').forEach(paint);
-  sidebar.scrollTop = Number(sessionStorage.getItem(SCROLL)) || 0;
-  const current = navigation.querySelector('[aria-current]');
-  if (current && sidebar.clientHeight) { const box = current.getBoundingClientRect(), frame = sidebar.getBoundingClientRect(); if (box.top < frame.top || box.bottom > frame.bottom) sidebar.scrollTop += box.top - frame.top - frame.height / 3; }
-  const toggle = event => {
-    const nav = event.target.closest('h3 button')?.closest('[data-nav-group]');
-    if (!nav) return;
-    if (!closed.delete(nav.dataset.navGroup)) closed.add(nav.dataset.navGroup);
-    store(CLOSED, [...closed]);
-    const open = !closed.has(nav.dataset.navGroup); nav.classList.toggle('is-closed', !open); nav.querySelector('h3 button').setAttribute('aria-expanded', String(open));
-  };
-  const remember = () => { try { sessionStorage.setItem(SCROLL, String(sidebar.scrollTop)); } catch { /* optional */ } };
-  navigation.addEventListener('click', toggle); window.addEventListener('pagehide', remember);
-  if (tool) store(RECENT, [tool, ...stored(RECENT).filter(id => id !== tool && byId.has(id))].slice(0, 8));
-  return () => { navigation.removeEventListener('click', toggle); window.removeEventListener('pagehide', remember); };
-}
-
-function Pinned({ tool }) {
-  const [pinned, setPinned] = useState(() => stored(PINNED).filter(id => byId.has(id)));
-  const on = pinned.includes(tool);
-  useEffect(() => {
-    const button = $('toolPin');
-    if (!button || !tool) return;
-    const label = on ? 'Unpin from the sidebar' : 'Pin to the sidebar';
-    button.setAttribute('aria-pressed', String(on)); button.setAttribute('aria-label', label); button.title = label;
-    const toggle = () => setPinned(current => { const next = current.includes(tool) ? current.filter(id => id !== tool) : [...current, tool]; store(PINNED, next); return next; });
-    button.addEventListener('click', toggle);
-    return () => button.removeEventListener('click', toggle);
-  }, [on, tool]);
-  return createPortal(pinned.length > 0 && <nav aria-label="Pinned"><h3>Pinned</h3>{pinned.map(id => <a key={id} href={`/admin/${id}`} aria-current={id === tool ? 'page' : undefined}><Icon name={byId.get(id).symbol} /><span>{byId.get(id).title}</span></a>)}</nav>, $('adminPinned'));
-}
-
 export function AdminShell({ tool, native }) {
   const [open, setOpen] = useState(null), [session, setSession] = useState(null);
   useEffect(() => {
     const listeners = new AbortController(), { signal } = listeners;
-    const stops = [connectSidebar(tool), connectBlockedCount()];
+    const stops = [connectBlockedCount()];
+    if (tool) store(RECENT, [tool, ...stored(RECENT).filter(id => id !== tool && byId.has(id))].slice(0, 8));
+    // On a phone the tabs scroll sideways: the open one is in view.
+    const tabs = document.querySelector('.ad-tabs'), current = tabs?.querySelector('[aria-current]');
+    if (current) tabs.scrollLeft = current.offsetLeft - tabs.clientWidth / 3;
     // Reload what is shown. Tools of other dashboards redraw as a page, so edits in them are asked about first.
-    const unsaved = () => isEdited(document) || Boolean($('miuAttendanceQr') && !$('miuAttendanceQr').classList.contains('hidden'))
-      || Boolean(tool === 'excel-review' && ($('excelReviewFile')?.files?.length || $('excelImportConfirm')?.disabled)) || Boolean($('memberImportFile')?.files?.length);
+    const unsaved = () => isEdited(document) || Boolean(tool === 'excel-review' && ($('excelReviewFile')?.files?.length || $('excelImportConfirm')?.disabled)) || Boolean($('memberImportFile')?.files?.length);
     const refresh = async () => {
       if (!native && unsaved() && !await confirmAction({ title: 'Load the latest data?', message: 'Your unsaved changes on this page will be lost.', confirm: 'Load data', cancel: 'Keep editing', danger: true })) return false;
       window.adminDashboardData.invalidate();
@@ -233,7 +200,6 @@ export function AdminShell({ tool, native }) {
   const acting = session && !['admin', 'software_development', 'student'].includes(session.role) && session.dashboards?.find(item => item.role === session.role && (session.clubId === undefined || Number(item.clubId || 0) === Number(session.clubId || 0)) && (item.committee || '') === (session.committee || ''));
   return <>
     <ConfirmHost />
-    <Pinned tool={tool} />
     {open === 'find' && <Palette onClose={() => setOpen(null)} openAs={() => setOpen('as')} />}
     {open === 'as' && <OpenAs onClose={() => setOpen(null)} dashboards={session?.dashboards} />}
     {acting && createPortal(<div className="ad-notice is-warn" role="status"><Icon name="switch" /><div>Other dashboards open as <strong>{roleLabel(acting.role)}{acting.committee ? `, ${acting.committee}` : ''}{acting.clubName ? ` of ${acting.clubName}` : ''}</strong>.</div>

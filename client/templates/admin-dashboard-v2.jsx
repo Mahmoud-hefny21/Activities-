@@ -1,7 +1,7 @@
 // Server-only template private:admin-dashboard-v2 (services/react-pages.js), filled in by the server.
 import { Slot } from '../lib/slot.js';
 import { asset, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload } from '../components/page-head.jsx';
-import { Sidebar, ToolCards } from '../components/admin-sidebar.jsx';
+import { Directory, Sidebar } from '../components/admin-sidebar.jsx';
 import { Icon, Loading } from '../components/admin-ui.jsx';
 export const htmlProps = { "lang": "en", "className": "admin-v2-shell" };
 export const bodyProps = { "className": "admin-v2", "data-tool": "" };
@@ -37,7 +37,7 @@ export function Head() {
 
 const LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp';
 
-// The server fills in the open tool: its content, title, description and the marked sidebar link
+// The server fills in the open tool: its content, page title, tabs and the marked sidebar link
 // (services/admin-dashboard-pages.js). client/components/admin-shell.jsx brings the controls to life.
 export function Body() {
   return (
@@ -58,8 +58,7 @@ export function Body() {
             <button type="button" className="ad-account" popoverTarget="adminAccountMenu" aria-label="Your account" title="Your account"><span id="accountInitial" className="ad-avatar">A</span></button>
             <div id="adminAccountMenu" popover="auto" className="ad-menu-list">
               <p><strong id="accountName">Administrator</strong><small id="accountEmail"></small></p>
-              <a href="/admin/profile"><Icon name="camera" /><span>My account photo</span></a>
-              <a href="/admin/admin-settings"><Icon name="settings" /><span>Administrator login</span></a>
+              <a href="/admin/admin-settings"><Icon name="camera" /><span>My account</span></a>
               <button type="button" id="adminNavSignout"><Icon name="logout" /><span>Sign out</span></button>
             </div>
           </div>
@@ -72,31 +71,17 @@ export function Body() {
           <div id="adminActing"></div>
           <div id="overviewPage">
             <div id="overviewContent"><Loading>Loading the overview…</Loading></div>
-            <section id="managementTools" className="ad-tools" aria-labelledby="toolsHeading">
-              <header className="ad-section-head">
-                <div>
-                  <h2 id="toolsHeading">All tools</h2>
-                  <p id="cardOrderStatus" role="status" aria-live="polite" hidden></p>
-                </div>
-                <div>
-                  <button type="button" id="resetCardOrder" className="ad-btn is-small" hidden><span>Reset order</span></button>
-                  <button type="button" id="arrangeCards" className="ad-btn is-small" aria-pressed="false" aria-controls="widgetGrid" disabled><span>Arrange cards</span></button>
-                </div>
-              </header>
-              <ToolCards />
+            <section className="ad-tools" aria-labelledby="toolsHeading">
+              <header className="ad-section-head"><h2 id="toolsHeading">All tools</h2></header>
+              <Directory />
             </section>
           </div>
           <section id="toolPage" hidden aria-labelledby="toolTitle">
             <header className="ad-page-head">
-              <a href="/admin" id="toolBack" className="ad-btn is-quiet is-icon ad-back" data-history-back="" aria-label="Back" title="Back"><Icon name="back" /></a>
-              <div className="ad-page-title">
-                <span id="toolGroup" className="ad-eyebrow"></span>
-                <h1 id="toolTitle"></h1>
-                <p id="toolDescription"></p>
-              </div>
-              <button type="button" id="toolPin" className="ad-btn is-quiet is-icon" aria-pressed="false" aria-label="Pin to the sidebar" title="Pin to the sidebar"><Icon name="pin" /></button>
+              <h1 id="toolTitle"></h1>
               <div id="toolActions" className="ad-page-actions"></div>
             </header>
+            <Slot name="TOOL_TABS" />
             <div id="pendingUpdates" className="ad-notice is-info" role="status" hidden>
               <Icon name="refresh" />
               <div>New data is available. Your unsaved edits have been kept.</div>

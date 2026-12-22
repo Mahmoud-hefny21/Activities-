@@ -48,7 +48,7 @@ export function pageProps() {
   };
 }
 
-async function save(path) {
+export async function save(path) {
   const response = await fetch('/api/report-downloads' + path, { credentials: 'same-origin' });
   if (!response.ok) { const error = await response.json(); throw new Error(error.message); }
   const blob = await response.blob(), url = URL.createObjectURL(blob), link = document.createElement('a');

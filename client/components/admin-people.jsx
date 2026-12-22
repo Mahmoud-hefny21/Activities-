@@ -1,6 +1,6 @@
 // People of the admin dashboard: staff accounts, committee heads, Faculty Advisors and club members.
 import { useMemo, useRef, useState } from 'react';
-import { confirmAction, count, dateTime, mailName, number, openDashboard, peopleNames, request, roleLabel, runAll, send, shortDate, toast, toastError, valueText } from '../lib/admin-api.mjs';
+import { confirmAction, count, mailName, number, openDashboard, peopleNames, request, roleLabel, runAll, send, shortDate, toast, toastError, valueText } from '../lib/admin-api.mjs';
 import { committeesUrl } from './admin-committees.jsx';
 import { Avatar, Button, DataList, Details, Dialog, Empty, Field, Loaded, Menu, MiuEmail, Notice, PageActions, Panel, RowTitle, Segmented, useAddress, useData, useSave } from './admin-ui.jsx';
 
@@ -14,6 +14,9 @@ function useNames() {
 }
 const person = (email, names, onClick) => <RowTitle avatar title={names.name(email)} note={email} onClick={onClick} />;
 const Problem = ({ error }) => error && <p className="ad-error" role="alert">{error}</p>;
+const SIGN_IN = 'They sign in with their MIU Google account.';
+// The first few; the rest are in the open row and in the title.
+const Tags = ({ items }) => <span className="ad-tags">{items.slice(0, 3).map((item, index) => <span key={index} className="ad-tag">{item}</span>)}{items.length > 3 && <span className="ad-tag is-more" title={items.slice(3).join('\n')}>+{items.length - 3}</span>}</span>;
 const dirty = form => { if (form) form.dataset.miuDirty = 'true'; };
 
 /* ---------- Committee heads ---------- */
@@ -67,7 +70,7 @@ function HeadEditor({ head, adding, clubs, names, prefill, onRemove, onClose, on
     onClose(); void onSaved();
     toast(`${names.name(body.email)} ${title === 'co_head' ? 'co-heads' : 'heads'} ${body.committee}`);
   }, event);
-  return <Dialog side title={head ? names.name(head.email) : 'Add a committee head'} note={head ? `${head.committee}, ${head.clubName}` : 'They sign in with their MIU Google account. No password is needed.'} onClose={onClose} footer={<><Problem error={error} />
+  return <Dialog side title={head ? names.name(head.email) : 'Add a committee head'} note={head ? `${head.committee}, ${head.clubName}` : SIGN_IN} onClose={onClose} footer={<><Problem error={error} />
     {head && <Button kind="danger" icon="trash" className="is-start" onClick={() => void onRemove([head]).then(done => done && onClose())}>Remove</Button>}<Button data-close>Cancel</Button><Button kind="primary" type="submit" form="headForm" busy={busy}>{head ? 'Save changes' : 'Add head'}</Button></>}>
     <form id="headForm" ref={form} className="ad-form is-single" autoComplete="off" onSubmit={submit}>
       <Field label="Club" hint={head && 'For another club, add this person there and remove this role.'}><ClubSelect clubs={clubs} value={clubId} disabled={Boolean(head)} onChange={event => setClubId(event.target.value)} /></Field>
@@ -89,14 +92,13 @@ export function Members() {
   const empty = (directory.data || []).filter(club => !club.members?.length);
   const headLink = member => `/admin/heads?email=new&club=${member.club.id}&person=${encodeURIComponent(member.email)}&committee=${encodeURIComponent(member.committee || '')}`;
   return <>
-    <PageActions><Button href="/admin/member-import" icon="upload">Import from Excel</Button><Button href="/api/admin/club-members.xlsx" icon="download" download title="One sheet for each club, a summary and one sheet with everyone">Download Excel</Button></PageActions>
+    <PageActions><Button href="/api/admin/club-members.xlsx" icon="download" download title="One sheet for each club, a summary and one sheet with everyone">Download Excel</Button></PageActions>
     <Loaded sources={[directory]}>{list => <DataList rows={rows} noun={['member']} searchLabel="Search members" search={member => [member.name, member.email, member.universityId, member.phone, member.committee, member.position, member.club.name]} onOpen={setOpen}
       note={empty.length > 0 && <a className="ad-link" href="/admin/clubs?needs=members" title={empty.map(club => club.name).join('\n')}>{count(empty.length, 'club')} without members</a>}
       columns={[{ key: 'name', label: 'Member', sort: member => member.name, text: member => member.name, cell: member => <RowTitle avatar title={member.name} note={member.email} onClick={() => setOpen(member)} /> },
         { key: 'club', label: 'Club', sort: member => member.club.name, cell: member => <a className="ad-quiet-link" href={`/admin/clubs?club=${member.club.id}`}>{member.club.name}</a> },
-        { key: 'committee', label: 'Committee', sort: member => member.committee, cell: member => member.committee },
-        { key: 'position', label: 'Position', sort: member => member.position, cell: member => member.position },
-        { key: 'type', label: 'New or senior', sort: member => member.memberType, cell: member => member.memberType === 'senior' ? 'Senior' : 'New' }]}
+        { key: 'committee', label: 'Committee', sort: member => member.committee, cell: member => <RowTitle title={member.committee || 'No committee'} note={/^member$/i.test(member.position) ? '' : member.position} /> },
+        { key: 'type', label: '', cell: member => member.memberType === 'senior' && <span className="ad-tag">Senior</span> }]}
       filters={[{ key: 'group', label: 'Position', tabs: true, options: [{ value: 'board', label: 'Board' }, { value: 'head', label: 'Heads' }, { value: 'member', label: 'Members' }], test: (member, value) => groupOf(member) === value },
         { key: 'club', label: 'Club', options: clubOptions(list), test: (member, value) => String(member.club.id) === value },
         { key: 'type', label: 'New or senior', all: 'New and senior', options: [{ value: 'new', label: 'New members' }, { value: 'senior', label: 'Senior members' }], test: (member, value) => (member.memberType || 'new') === value }]}
@@ -131,17 +133,16 @@ export function Staff() {
     return true;
   };
   return <>
-    <PageActions><Button href="/admin/custom-roles" icon="sliders">Roles & dashboards</Button><Button kind="primary" icon="userPlus" onClick={() => setAddress({ email: 'new' })}>Add staff</Button></PageActions>
+    <PageActions><Button kind="primary" icon="userPlus" onClick={() => setAddress({ email: 'new' })}>Add staff</Button></PageActions>
     <Loaded sources={[staff]}>{({ accounts, clubs, roles }) => <>
       <DataList rows={accounts} getKey={account => account.email} noun={['staff account']} searchLabel="Search by name, email, role or club" search={account => [names.name(account.email), account.email, account.assignments.map(item => [label(item.role), item.committee, ...clubsOf(item)])]} onOpen={open}
         columns={[{ key: 'name', label: 'Person', sort: account => names.name(account.email), text: account => names.name(account.email), cell: account => person(account.email, names, () => open(account)) },
-          { key: 'roles', label: 'Dashboards', sort: account => describe(account.assignments[0]), cell: account => <span className="ad-tags">{account.assignments.map((item, index) => <span key={index} className="ad-tag" title={clubsOf(item).join('\n') || undefined}>{describe(item)}</span>)}</span> },
-          { key: 'changed', label: 'Last change', sort: account => Date.parse(account.updatedAt) || 0, cell: account => <time dateTime={account.updatedAt} title={dateTime(account.updatedAt)}>{shortDate(account.updatedAt)}</time> }]}
+          { key: 'roles', label: 'Dashboards', sort: account => describe(account.assignments[0]), cell: account => <Tags items={account.assignments.map(describe)} /> }]}
         filters={[{ key: 'access', label: 'Role', all: 'All roles', options: [...Object.entries(roles), ...Object.entries(customNames)].map(([value, text]) => ({ value, label: text })), test: (account, value) => account.assignments.some(item => item.role === value) },
           { key: 'in', label: 'Club', all: 'All clubs', options: clubOptions(clubs), test: (account, value) => account.assignments.some(item => [item.clubId, ...(item.assignedClubIds || [])].map(String).includes(value)) }]}
         actions={account => <Menu label={`More for ${names.name(account.email)}`} items={[{ label: 'Edit roles', icon: 'edit', onClick: () => open(account) },
           ...account.assignments.filter(item => !['software_development', 'supervisor'].includes(item.role)).slice(0, 3).map(item => ({ label: `Open as ${describe(item)}`, icon: 'switch', onClick: () => void openDashboard({ role: item.role, clubId: ONE_CLUB.includes(item.role) ? Number(item.clubId) : 0, committee: item.committee || '' }).catch(toastError) })),
-          { label: 'Set a password', icon: 'lock', href: `/admin/account-passwords?email=${encodeURIComponent(account.email)}` }, { label: 'Send a reset link', icon: 'key', href: `/admin/recovery?email=${encodeURIComponent(account.email)}` },
+          { label: 'Reset password', icon: 'key', href: `/admin/account-passwords?email=${encodeURIComponent(account.email)}` },
           !account.isGlobalAdmin && { label: 'Remove account', icon: 'trash', danger: true, onClick: () => void remove([account]) }]} />}
         bulk={(chosen, clear) => <Button small icon="trash" onClick={() => void remove(chosen, clear)}>Remove accounts</Button>} />
       {address.email && <StaffEditor key={address.email} account={accounts.find(account => account.email.toLowerCase() === address.email.toLowerCase())} adding={address.email === 'new'} prefill={address} accounts={accounts} clubs={clubs} roles={roles} names={names} describe={describe} onRemove={remove} onClose={close}
@@ -176,16 +177,16 @@ function StaffEditor({ account, adding, prefill, accounts, clubs, roles, names, 
     toast(`Roles of ${names.name(saved.email)} saved`);
   }, event);
   const customRoles = (known?.assignments || []).filter(item => isCustom(item.role));
-  return <Dialog side wide title={adding ? 'Add staff' : names.name(account.email)} note={adding ? 'They sign in with their MIU Google account. No password is needed.' : account.email} onClose={onClose} footer={<><Problem error={error} />
+  return <Dialog side wide title={adding ? 'Add staff' : names.name(account.email)} note={adding ? SIGN_IN : `${account.email}, last changed ${shortDate(account.updatedAt)}`} onClose={onClose} footer={<><Problem error={error} />
     {!adding && !account.isGlobalAdmin && <Button kind="danger" icon="trash" className="is-start" onClick={() => void onRemove([account]).then(done => done && onClose())}>Remove account</Button>}
     <Button data-close>Cancel</Button><Button kind="primary" type="submit" form="staffForm" busy={busy}>{adding && !known ? 'Add staff' : 'Save roles'}</Button></>}>
-    {!adding && <nav className="ad-jump" aria-label="More about this account"><Button small icon="lock" href={`/admin/account-passwords?email=${encodeURIComponent(account.email)}`}>Set a password</Button><Button small icon="key" href={`/admin/recovery?email=${encodeURIComponent(account.email)}`}>Send a reset link</Button></nav>}
+    {!adding && <nav className="ad-jump" aria-label="More about this account"><Button small icon="key" href={`/admin/account-passwords?email=${encodeURIComponent(account.email)}`}>Reset password</Button></nav>}
     <form id="staffForm" ref={form} className="ad-form" autoComplete="off" onSubmit={submit}>
       {adding && <Field wide label="MIU email" hint="Type a name to pick a club member."><MiuEmail value={email} list={names.list} autoFocus={!email} onChange={event => type(event.target.value)} /></Field>}
       {adding && known && <Notice>{names.name(known.email)} already has a staff account. Their roles are below, and what you add joins them.</Notice>}
       <ol className="ad-questions is-wide">{rows.map((row, index) => <RoleRow key={row.id} row={row} index={index} rows={rows} clubs={clubs} roles={roles} onChange={patch => edit(row.id, patch)} onRemove={rows.length > 1 && (() => change(rows.filter(item => item !== row)))} />)}</ol>
       <div className="ad-form-actions"><Button icon="plus" onClick={() => change([...rows, roleRow()])}>Add another role</Button></div>
-      {customRoles.length > 0 && <Notice action={<Button small href="/admin/custom-roles">Roles & dashboards</Button>}>Also has {customRoles.map(describe).join(', ')}. That role is changed in Roles & dashboards and stays as it is.</Notice>}
+      {customRoles.length > 0 && <Notice action={<Button small href="/admin/custom-roles">Roles</Button>}>Also has {customRoles.map(describe).join(', ')}. It stays as it is; change it in Roles.</Notice>}
     </form>
   </Dialog>;
 }
@@ -241,7 +242,7 @@ export function Advisors() {
             <Button small icon="plus" onClick={() => setAddress({ email: 'new', club: String(club.id) })}>Someone new</Button></span></li>)}</ul></Panel>}
       <DataList rows={accounts} getKey={account => account.email} noun={['Faculty Advisor']} searchLabel="Search advisors or clubs" search={account => [names.name(account.email), account.email, account.assignedClubIds.map(clubName)]} sort="name" onOpen={open}
         columns={[{ key: 'name', label: 'Faculty Advisor', sort: account => names.name(account.email), text: account => names.name(account.email), cell: account => person(account.email, names, () => open(account)) },
-          { key: 'clubs', label: 'Clubs', sort: account => account.assignedClubIds.length, cell: account => <span className="ad-tags">{account.assignedClubIds.map(id => <span key={id} className="ad-tag">{clubName(id)}</span>)}</span> }]}
+          { key: 'clubs', label: 'Clubs', sort: account => account.assignedClubIds.length, cell: account => <Tags items={account.assignedClubIds.map(clubName)} /> }]}
         actions={account => <Menu label={`More for ${names.name(account.email)}`} items={[{ label: 'Change clubs', icon: 'edit', onClick: () => open(account) }, { label: 'All roles of this person', icon: 'shield', href: `/admin/staff?email=${encodeURIComponent(account.email)}` },
           { label: 'Remove', icon: 'trash', danger: true, onClick: () => void remove(account) }]} />}
         empty={<Empty icon="userCheck" title="No Faculty Advisors yet" action={<Button kind="primary" icon="plus" onClick={() => setAddress({ email: 'new' })}>Add advisor</Button>}>An advisor reviews the requests of the clubs you give them.</Empty>} />
@@ -261,7 +262,7 @@ function AdvisorEditor({ account, adding, prefill, accounts, clubs, names, onRem
     onClose(); void onSaved();
     toast(`${names.name(email.trim().toLowerCase())} advises ${count(ids.length, 'club')}`);
   }, event);
-  return <Dialog side title={adding ? 'Add a Faculty Advisor' : names.name(account.email)} note={adding ? 'They sign in with their MIU Google account. No password is needed.' : account.email} onClose={onClose} footer={<><Problem error={error} />
+  return <Dialog side title={adding ? 'Add a Faculty Advisor' : names.name(account.email)} note={adding ? SIGN_IN : account.email} onClose={onClose} footer={<><Problem error={error} />
     {!adding && <Button kind="danger" icon="trash" className="is-start" onClick={() => void onRemove(account)}>Remove</Button>}<Button data-close>Cancel</Button><Button kind="primary" type="submit" form="advisorForm" busy={busy}>{adding ? 'Add advisor' : 'Save clubs'}</Button></>}>
     <form id="advisorForm" ref={form} className="ad-form is-single" autoComplete="off" onSubmit={submit}>
       {adding && <Field label="MIU email"><MiuEmail value={email} autoFocus onChange={event => type(event.target.value)} /></Field>}

@@ -1,7 +1,7 @@
 // Clubs of the admin dashboard: the list, the editor, the archive and the order on the home page.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CLUB_GAPS, clubGaps, clubLeaders, confirmAction, homeOrder, isPinned, mailName, mayOpen, number, openDashboard, orderGroup, request, runAll, saveClub, send, shortDate, smallImage, toast, toastError } from '../lib/admin-api.mjs';
-import { Avatar, Button, DataList, Dialog, Empty, Field, Icon, Loaded, Menu, MiuEmail, Notice, PageActions, Panel, RowTitle, STATUS_LABELS, useAddress, useData, useSave } from './admin-ui.jsx';
+import { Avatar, Button, DataList, Dialog, Empty, Field, Icon, Loaded, Menu, MiuEmail, PageActions, Panel, RowTitle, STATUS_LABELS, useAddress, useData, useSave } from './admin-ui.jsx';
 
 const CLUBS = '/api/clubs?media=links', STATUSES = ['open', 'opening-soon', 'full', 'closed'];
 const statusOptions = STATUSES.map(value => ({ value, label: STATUS_LABELS[value] }));
@@ -58,12 +58,12 @@ export function Clubs() {
     { label: 'Archive', icon: 'archive', danger: true, onClick: () => void archiveClubs([club], reload) }
   ]} />;
   return <>
-    <PageActions><Button href="/admin/excel-review" icon="upload">Import from Excel</Button><Button kind="primary" icon="plus" onClick={() => setAddress({ club: 'new' })}>Add club</Button></PageActions>
+    <PageActions><Button kind="primary" icon="plus" onClick={() => setAddress({ club: 'new' })}>Add club</Button></PageActions>
     <Loaded sources={staff.error ? [clubs] : [clubs, staff]}>{list => <>
       <DataList rows={homeOrder(list)} columns={columns} noun={['club']} searchLabel="Search clubs" search={club => [club.name, club.category, club.tagline, ...Object.values(leaders[club.id] || {}).flat()]}
         filters={[{ key: 'status', label: 'Registration', tabs: true, options: statusOptions, test: (club, value) => club.status === value },
           { key: 'needs', label: 'Missing', all: 'What is missing?', options: Object.entries(CLUB_GAPS).map(([value, label]) => ({ value, label })), test: (club, value) => gaps[value]?.(club) }]}
-        actions={actions} onOpen={open} note={<a className="ad-link" href="/admin/club-order">Change the home page order</a>}
+        actions={actions} onOpen={open} note={<a className="ad-link" href="/admin/homepage">Change the home page order</a>}
         bulk={(chosen, clear) => <><Menu kind="" icon="door" label="Set registration" items={statusOptions.map(({ value, label }) => ({ label, onClick: () => change(async () => { const done = await setClubStatus(chosen, value); if (done) clear(); return done; }) }))}>Set registration</Menu>
           <Button small icon="archive" onClick={() => void archiveClubs(chosen, reload).then(done => done && clear())}>Archive</Button></>} />
       {address.club && <ClubEditor key={address.club} id={address.club} clubs={list} leaders={leaders} onClose={() => setAddress({ club: '' })} onSaved={reload} />}
@@ -146,7 +146,7 @@ export function ArchivedClubs() {
 
 const GROUPS = ['Open, pinned on top', 'Open', 'Opening soon', '', 'Full', '', 'Closed', ''], groupName = group => GROUPS[group] || GROUPS[group - 1];
 export function ClubOrder() {
-  const clubs = useData(CLUBS, ['clubs', 'club-order']);
+  const clubs = useData(CLUBS, 'clubs');
   return <Loaded sources={[clubs]}>{list => <OrderList list={homeOrder(list)} setData={clubs.setData} reload={clubs.reload} />}</Loaded>;
 }
 function OrderList({ list, setData, reload }) {
@@ -167,7 +167,7 @@ function OrderList({ list, setData, reload }) {
   };
   const groups = [...new Set(list.map(orderGroup))];
   return <>
-    <p className="ad-count" role="status">{state || 'Drag a club, or use the arrows. Every move is saved.'}</p>
+    <div className="ad-section-head"><div><h2>Order of the club cards</h2><p role="status">{state || 'Drag a club or use the arrows. Pinned and open clubs always come first.'}</p></div></div>
     {groups.map(group => { const members = list.filter(club => orderGroup(club) === group); return <Panel key={group} title={groupName(group)} note={`${members.length} ${members.length === 1 ? 'club' : 'clubs'}`}>
       <ol className="ad-order">{members.map((club, index) => <li key={club.id} draggable={members.length > 1} data-dragged={dragged === club || undefined} onDragStart={event => { event.dataTransfer.effectAllowed = 'move'; setDragged(club); }} onDragEnd={() => setDragged(null)}
         onDragOver={event => { if (dragged && orderGroup(dragged) === group) event.preventDefault(); }} onDrop={event => { event.preventDefault(); if (dragged) shift(dragged, club); setDragged(null); }}>
@@ -175,6 +175,5 @@ function OrderList({ list, setData, reload }) {
         <span><Button kind="quiet" small icon="up" aria-label={`Move ${club.name} up`} title="Move up" disabled={index === 0} onClick={() => shift(club, members[index - 1])} />
           <Button kind="quiet" small icon="down" aria-label={`Move ${club.name} down`} title="Move down" disabled={index === members.length - 1} onClick={() => shift(club, members[index + 1])} />
           <Menu label={`More for ${club.name}`} items={[{ label: 'Move to the top', icon: 'up', disabled: index === 0, onClick: () => shift(club, members[0]) }, { label: 'Move to the end', icon: 'down', disabled: index === members.length - 1, onClick: () => shift(club, members.at(-1)) }]} /></span></li>)}</ol></Panel>; })}
-    <Notice>Pinned open clubs always come first, then open, opening soon, full and closed clubs. To pin a club, open its menu in the <a href="/admin/clubs">club list</a>.</Notice>
   </>;
 }

@@ -1,12 +1,13 @@
 // What visitors see, edited from the admin dashboard: the welcome text and everything that is published.
 import { useEffect, useRef, useState } from 'react';
 import { confirmAction, dateTime, eventDay, plain, request, runAll, safeDocument, safeUrl, send, shortDate, smallImage, toast, valueText } from '../lib/admin-api.mjs';
+import { ClubOrder } from './admin-clubs.jsx';
 import { DefaultHomepageTitle, defaultSubtitle, defaultTitle, legacySubtitle } from './homepage-copy.jsx';
 import { Button, DataList, Details, Dialog, Empty, Field, Icon, Loaded, Menu, PageActions, Panel, RowTitle, Status, useAddress, useData, useSave } from './admin-ui.jsx';
 
 export function Homepage() {
   const home = useData('/api/admin/homepage', 'homepage');
-  return <Loaded sources={[home]}>{saved => <HomepageForm saved={saved} />}</Loaded>;
+  return <><Loaded sources={[home]}>{saved => <HomepageForm saved={saved} />}</Loaded><ClubOrder /></>;
 }
 function HomepageForm({ saved }) {
   const [title, setTitle] = useState(saved.title), [subtitle, setSubtitle] = useState(saved.subtitle), { busy, error, save } = useSave();
@@ -20,9 +21,9 @@ function HomepageForm({ saved }) {
       <Field label="Title" hint={`${title.length} of 100 letters`}><input name="title" value={title} maxLength="100" required onChange={event => setTitle(event.target.value)} /></Field>
       <Field label="Introduction" hint={`${subtitle.length} of 240 letters`}><textarea name="subtitle" value={subtitle} maxLength="240" required rows="4" onChange={event => setSubtitle(event.target.value)} /></Field>
       {error && <p className="ad-error" role="alert">{error}</p>}
-      <div className="ad-form-actions"><Button kind="primary" type="submit" busy={busy}>Save homepage</Button><Button href="/" icon="external">Open the homepage</Button></div>
+      <div className="ad-form-actions"><Button kind="primary" type="submit" busy={busy}>Save text</Button></div>
     </form></Panel>
-    <Panel title="Preview" note="Changes while you type"><div className="ad-hero is-preview"><h3>{title.trim() === defaultTitle ? <DefaultHomepageTitle /> : title || 'Title'}</h3><p>{subtitle.trim() === legacySubtitle ? defaultSubtitle : subtitle || 'Introduction'}</p></div></Panel>
+    <Panel title="Preview"><div className="ad-hero is-preview"><h3>{title.trim() === defaultTitle ? <DefaultHomepageTitle /> : title || 'Title'}</h3><p>{subtitle.trim() === legacySubtitle ? defaultSubtitle : subtitle || 'Introduction'}</p></div></Panel>
     {title.trim() === defaultTitle && <p className="ad-quiet">While the title is “{defaultTitle}”, visitors see the website’s own headline.</p>}
   </div>;
 }
@@ -71,7 +72,7 @@ export function WebsiteContent() {
           { key: 'status', label: 'Status', sort: row => row.item.publishAt || '', cell: row => row.item.publishAt ? <Status tone="warn">Scheduled for {dateTime(row.item.publishAt)}</Status> : <Status tone="good">Published</Status> }]}
         filters={[{ key: 'type', label: 'Type', tabs: true, options: Object.entries(TYPES).map(([value, [, label]]) => ({ value, label })), test: (row, value) => row.kind === value },
           { key: 'from', label: 'Published by', all: 'All clubs and MIU', options: [...new Set(rows.map(row => row.owner))].sort((a, b) => a.localeCompare(b)).map(value => ({ value, label: value })), test: (row, value) => row.owner === value }]}
-        actions={row => <Menu label={`More for ${titleOf(row)}`} items={[row.kind === 'university' ? { label: 'Edit in University publishing', icon: 'edit', href: '/admin/publishing' } : { label: 'Edit', icon: 'edit', onClick: () => open(row) },
+        actions={row => <Menu label={`More for ${titleOf(row)}`} items={[row.kind === 'university' ? { label: 'Edit in Publish', icon: 'edit', href: '/admin/publishing' } : { label: 'Edit', icon: 'edit', onClick: () => open(row) },
           publicPage(row) && { label: 'View on the website', icon: 'external', href: publicPage(row) }, { label: 'Delete', icon: 'trash', danger: true, onClick: () => void remove([row]) }]} />}
         bulk={(chosenRows, clear) => <Button small icon="trash" onClick={() => void remove(chosenRows).then(done => done && clear())}>Delete</Button>}
         empty={<Empty icon="globe" title="Nothing published yet" action={<Button kind="primary" icon="megaphone" href="/admin/publishing">Publish something</Button>}>Events, posts, booths and sponsors appear here once they are on the website.</Empty>} />
@@ -94,7 +95,7 @@ function ContentEditor({ row, onRemove, onClose, onSaved }) {
   }, event);
   return <Dialog side title={title} note={`${TYPES[kind][0]}, ${row.owner}`} onClose={onClose} footer={<>{error && <p className="ad-error" role="alert">{error}</p>}
     <Button kind="danger" icon="trash" className="is-start" onClick={() => void onRemove([row])}>Delete</Button>{publicPage(row) && <Button icon="external" href={publicPage(row)}>View</Button>}
-    {kind === 'university' ? <Button kind="primary" icon="edit" href="/admin/publishing">Edit in University publishing</Button> : <Button kind="primary" type="submit" form="contentForm" busy={busy}>Save changes</Button>}</>}>
+    {kind === 'university' ? <Button kind="primary" icon="edit" href="/admin/publishing">Edit in Publish</Button> : <Button kind="primary" type="submit" form="contentForm" busy={busy}>Save changes</Button>}</>}>
     {media && (window.FeedMedia?.isVideo(media) ? <button type="button" className="ad-media" data-feed-video={media} aria-label={`Play the video of ${title}`}><img src={window.FeedMedia.poster(media)} alt="" /><Icon name="play" /></button>
       : <a className="ad-media" href={media} target="_blank" rel="noreferrer" title="Open the picture"><img src={smallImage(media, 900)} alt={`Picture of ${title}`} /></a>)}
     {fields.length > 0 && <form id="contentForm" ref={form} className="ad-form" onSubmit={submit}>{fields.map(key => /description/i.test(key)

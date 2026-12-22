@@ -1,6 +1,5 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import tools from '../../client/lib/admin-dashboard-tools.mjs';
 import { AdminShell } from '../../client/components/admin-shell.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 
@@ -31,9 +30,9 @@ test('Ctrl K finds tools, clubs and people in one box, and the arrow keys move t
   typed('chess'); expect(choices()).toEqual(['CChess ClubMind sports']);
   typed('mona'); expect(choices()).toEqual(['MMona Adelmona@miuegypt.edu.eg, President, Chess Club']);
   typed('password');
-  expect(text(document.querySelector('[aria-selected="true"]'))).toContain('Account passwords');
+  expect(text(document.querySelector('[aria-selected="true"]'))).toContain('Passwords');
   fireEvent.keyDown(document.querySelector('[role="combobox"]'), { key: 'ArrowDown' });
-  expect(text(document.querySelector('[aria-selected="true"]'))).not.toContain('Account passwords');
+  expect(text(document.querySelector('[aria-selected="true"]'))).not.toContain('Passwords');
   typed('zzzz'); expect(text(document.querySelector('.ad-choices'))).toContain('Nothing matches');
   fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
   expect(document.querySelector('.ad-palette')).toBeNull();
@@ -46,22 +45,12 @@ test('"Open as" lists university roles and club Presidents, and finds a committe
   typed('chess media'); expect(choices()).toEqual(['Chess Club, Media head']);
 });
 
-test('the sidebar shows the waiting counts, keeps closed groups and pins the open tool', async () => {
+test('the sidebar shows the waiting counts, and who is signed in', async () => {
   const { container } = await shell('reports');
   const count = tool => container.querySelector(`[data-nav-count="${tool}"]`);
   expect([count('applications').textContent, count('blocked-requests').textContent]).toEqual(['1', '2']);
   expect(count('blocked-requests').classList.contains('is-new')).toBe(true);
   expect(container.querySelector('#accountName').textContent).toBe('Sara');
-  const group = container.querySelector('[data-nav-group="club-setup"]');
-  fireEvent.click(group.querySelector('h3 button'));
-  expect(group.classList.contains('is-closed')).toBe(true);
-  expect(group.querySelector('h3 button').getAttribute('aria-expanded')).toBe('false');
-  expect(JSON.parse(localStorage.getItem('miu:admin-closed-groups'))).toEqual(['club-setup']);
-  fireEvent.click(container.querySelector('#toolPin'));
-  expect(text(container.querySelector('#adminPinned'))).toBe('Pinned' + tools.find(tool => tool.id === 'reports').title);
-  expect(container.querySelector('#toolPin').getAttribute('aria-pressed')).toBe('true');
-  fireEvent.click(container.querySelector('#toolPin'));
-  expect(container.querySelector('#adminPinned a')).toBeNull();
 });
 
 test('loading the latest data keeps a moved tool on screen and tells it to read again', async () => {

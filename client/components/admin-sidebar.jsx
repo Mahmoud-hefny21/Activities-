@@ -1,32 +1,23 @@
-// The admin dashboard's sidebar and its "All tools" cards, drawn by the server (no hooks): every tool is one
-// click away on every page. Phones hide the sidebar and list the same links in the bottom bar's Menu, which
-// reads "#dashboardNavigation > nav > a" and the h3 headings (client/components/bottom-bar.jsx).
+// The admin dashboard's sidebar and the directory on the overview, drawn by the server (no hooks). Phones hide the
+// sidebar and list the same links in the bottom bar's Menu, which reads "#dashboardNavigation > nav > a" and the
+// h3 headings (client/components/bottom-bar.jsx).
 import tools from '../lib/admin-dashboard-tools.mjs';
 import { Icon } from './admin-ui.jsx';
 
-const byId = new Map(tools.map(tool => [tool.id, tool]));
-// The two daily queues sit at the top with their counts, so their groups do not repeat them.
-const QUEUES = ['applications', 'blocked-requests'];
-const link = (tool, title = tool.title) => <a key={tool.id} href={`/admin/${tool.id}`} data-nav-tool={tool.id}>
-  <Icon name={tool.symbol} /><span>{title}</span>{QUEUES.includes(tool.id) && <b data-unread-badge="" data-nav-count={tool.id} hidden></b>}
-</a>;
+const pages = tools.pages.filter(page => page.section !== null), titles = new Map(tools.map(tool => [tool.id, tool.title]));
+// Pages with work waiting show how much.
+const COUNTS = { applications: 'applications', approvals: 'blocked-requests' };
+const links = section => pages.filter(page => page.section === section).map(({ key, title, symbol, toolIds }) => <a key={key} href={`/admin/${toolIds[0]}`} data-nav-page={key}>
+  <Icon name={symbol} /><span>{title}</span>{COUNTS[key] && <b data-unread-badge="" data-nav-count={COUNTS[key]} hidden></b>}
+</a>);
 
 export const Sidebar = () => <aside className="ad-sidebar" aria-label="Dashboard navigation">
   <div id="dashboardNavigation">
-    <nav aria-label="Daily work">
-      <a href="/admin" data-nav-tool=""><Icon name="grid" /><span>Overview</span></a>
-      {QUEUES.map(id => link(byId.get(id), id === 'blocked-requests' ? 'Blocked approvals' : undefined))}
-    </nav>
-    <div id="adminPinned"></div>
-    {tools.groups.map(group => <nav key={group.key} aria-label={group.title} data-nav-group={group.key}>
-      <h3><button type="button" aria-expanded="true">{group.title}<Icon name="chevron" /></button></h3>
-      {group.toolIds.filter(id => !QUEUES.includes(id)).map(id => link(byId.get(id)))}
-    </nav>)}
+    <nav aria-label="Daily work"><a href="/admin" data-nav-page=""><Icon name="grid" /><span>Overview</span></a>{links('')}</nav>
+    {['Manage', 'Insights'].map(section => <nav key={section} aria-label={section}><h3>{section}</h3>{links(section)}</nav>)}
   </div>
 </aside>;
 
-export const ToolCards = () => <div className="ad-groups" id="widgetGrid">{tools.groups.map(group =>
-  <article key={group.id} className="ad-group" data-tool={group.id}>
-    <h3><Icon name={group.symbol} />{group.title}</h3>
-    <ul>{group.toolIds.map(id => byId.get(id)).map(tool => <li key={tool.id}><a href={`/admin/${tool.id}`}><strong>{tool.title}</strong><span>{tool.description}</span></a></li>)}</ul>
-  </article>)}</div>;
+export const Directory = () => <div className="ad-directory">{pages.filter(page => page.toolIds.length > 1).map(({ key, title, symbol, toolIds }) =>
+  <article key={key}><h3><Icon name={symbol} />{title}</h3>
+    <ul>{toolIds.map(id => <li key={id}><a href={`/admin/${id}`}>{titles.get(id)}</a></li>)}</ul></article>)}</div>;

@@ -1,0 +1,156 @@
+// Approvals of the admin dashboard: every request (the stuck ones first), and the stages a request goes through.
+import { useEffect, useRef, useState } from 'react';
+import { count, send, toast } from '../lib/admin-api.mjs';
+import { Button, Dialog, Field, Loaded, Menu, Notice, PageActions, Panel, Status, useData, useSave } from './admin-ui.jsx';
+import { actionLabels, Board, Notifications, request, roleName, typeLabels } from './workflow.jsx';
+
+/* ---------- Requests ---------- */
+export function Requests() {
+  const [writing, setWriting] = useState(false), reload = useRef(null);
+  return <>
+    <PageActions><Button icon="mail" onClick={() => setWriting(true)}>Send a message</Button></PageActions>
+    <Stuck />
+    <Board context={{ embedNotifications: false }} />
+    <Notifications admin reloadRef={reload} />
+    {writing && <Message onClose={() => setWriting(false)} onSent={() => reload.current?.()} />}
+  </>;
+}
+
+const PAGE = 50;
+// Requests nobody can review. The sidebar's count listens to miu:blocked-inbox-loaded (admin-shell.jsx).
+function Stuck() {
+  const [data, setData] = useState(null), [page, setPage] = useState(1), [error, setError] = useState('');
+  const load = async (target, markSeen = false) => {
+    setError('');
+    try {
+      let result = await request('/api/admin/workflows/blocked?page=' + target);
+      if (!result.items.length && target > 1) { target = Math.max(1, Math.ceil(result.total / PAGE)); result = await request('/api/admin/workflows/blocked?page=' + target); }
+      setPage(target); setData(result);
+      document.dispatchEvent(new CustomEvent('miu:blocked-inbox-loaded', { detail: { keys: result.keys || result.items.map(item => item.key), total: result.total, markSeen } }));
+    } catch (failure) { setError(failure.message); }
+  };
+  useEffect(() => { void load(1); }, []);
+  if (error) return <Notice tone="bad" action={<Button small icon="refresh" onClick={() => void load(page)}>Try again</Button>}>{error}</Notice>;
+  if (!data) return null;
+  if (!data.total) return <Notice tone="good">No request is stuck.</Notice>;
+  return <Panel title={`${count(data.total, 'request')} nobody can review`}>
+    <ul className="ad-lines">{data.items.map(item => { const roles = item.blocked.missingRoles || [], emails = item.blocked.assignedEmails || [], custom = String(roles[0]).startsWith('custom_'); return <li key={item.kind + item.id}>
+      <div><strong>{item.title}</strong><span>{[item.clubName || 'MIU', typeLabels[item.type] || item.type, item.stage].join(' · ')}</span>
+        <span className="ad-missing-note">{[roles.length > 0 && `Needs: ${roles.map(roleName).join(', ')}`, emails.length > 0 && `Cannot review any more: ${emails.join(', ')}`].filter(Boolean).join(' · ') || 'Needs more reviewers'}</span></div>
+      <Button small icon="userPlus" href={custom ? '/admin/custom-roles' : `/admin/staff?email=new${roles[0] ? `&role=${encodeURIComponent(roles[0])}` : ''}`}>Add reviewer</Button>
+      <Button small kind="primary" href={`/pages/workflow.html?kind=${encodeURIComponent(item.kind)}&id=${encodeURIComponent(item.id)}`}>Review</Button></li>; })}</ul>
+    {data.total > PAGE && <nav className="ad-pages" aria-label="Pages"><span>Page {page} of {Math.ceil(data.total / PAGE)}</span>
+      <Button small disabled={page <= 1} onClick={() => void load(page - 1, true)}>Previous</Button><Button small disabled={page * PAGE >= data.total} onClick={() => void load(page + 1, true)}>Next</Button></nav>}
+  </Panel>;
+}
+
+function Message({ onClose, onSent }) {
+  const [recipients, setRecipients] = useState([]), [channel, setChannel] = useState('email'), { busy, error, save } = useSave();
+  const requestId = useRef(crypto.randomUUID()); // a second try of the same message is not sent twice
+  useEffect(() => { request('/api/admin/workflows/message-recipients').then(data => setRecipients(data.recipients)).catch(() => { /* Any address can still be typed. */ }); }, []);
+  const submit = event => save(async form => {
+    const payload = { ...Object.fromEntries(new FormData(form)), requestId: requestId.current };
+    if (channel !== 'email' && recipients.length && !recipients.some(item => item.email === payload.email.trim().toLowerCase() && item.canNotify)) throw new Error('This address has no staff account with notifications. Send it by email.');
+    const result = await send('POST', '/api/admin/workflows/messages', payload);
+    if (typeof result?.id !== 'string' || !result.id || result.channel !== payload.channel) throw new Error('Could not confirm the message was saved for delivery.');
+    form.dataset.miuDirty = 'false';
+    onClose(); void Promise.resolve(onSent()).catch(() => {});
+    toast(result.channel !== 'notification' && result.emailStatus === 'unconfigured' ? 'Message saved. It is sent once email is set up on the server.' : 'Message sent');
+  }, event);
+  return <Dialog side title="Send a message" onClose={onClose} footer={<>{error && <p className="ad-error" role="alert">{error}</p>}<Button data-close>Cancel</Button><Button kind="primary" type="submit" form="messageForm" busy={busy}>Send</Button></>}>
+    <form id="messageForm" className="ad-form is-single" autoComplete="off" onSubmit={submit}>
+      <Field label="To"><input name="email" type="email" required maxLength="254" list="messageRecipients" placeholder="name@example.com" autoFocus /></Field>
+      <datalist id="messageRecipients">{recipients.map(item => <option key={item.email} value={item.email}>{item.roles.map(roleName).join(', ')}</option>)}</datalist>
+      <Field label="Send by"><select name="channel" value={channel} onChange={event => setChannel(event.target.value)}><option value="email">Email</option><option value="notification">Notification on the website (staff only)</option><option value="both">Both</option></select></Field>
+      <Field label="Subject"><input name="title" required maxLength="160" /></Field>
+      <Field label="Message"><textarea name="message" required maxLength="5000" rows="7" /></Field>
+    </form>
+  </Dialog>;
+}
+
+/* ---------- Approval stages ---------- */
+const DEFAULT_PERMISSIONS = ['approve', 'reject', 'request_changes', 'comment', 'history', 'view_all'];
+const Checks = ({ items, selected, onChange, name, label }) => <fieldset className="ad-checks is-fit"><legend className="ad-label">{label}</legend>{items.map(({ id, label: text }) => <label key={id}>
+  <input type="checkbox" name={name} value={id} checked={selected.includes(id)} onChange={event => onChange(event.target.checked ? [...selected, id] : selected.filter(item => item !== id))} /><span>{text}</span></label>)}</fieldset>;
+const Toggle = ({ label, ...props }) => <label className="ad-toggle"><input type="checkbox" {...props} /><span>{label}</span></label>;
+
+const loadStages = () => request('/api/admin/workflows'); // this request also learns the names of custom roles
+export function Stages() {
+  const source = useData(loadStages, 'workflows');
+  return <Loaded sources={[source]}>{data => <StagesEditor data={data} onSaved={next => source.setData(current => ({ ...current, definitions: current.definitions.map(item => item.type === next.type ? next : item) }))} />}</Loaded>;
+}
+
+function StagesEditor({ data, onSaved }) {
+  const [type, setType] = useState(data.definitions[0].type);
+  const [draft, setDraft] = useState(null); // only while something is changed: live updates keep it
+  const [open, setOpen] = useState(''), form = useRef(null), { busy, error, save } = useSave();
+  const saved = data.definitions.find(item => item.type === type), row = draft || saved, { config } = row;
+  const change = patch => { form.current.dataset.miuDirty = 'true'; setDraft({ ...row, config: { ...config, ...patch } }); };
+  const discard = () => { form.current.dataset.miuDirty = 'false'; setDraft(null); };
+  const editStage = (id, patch) => change({ stages: config.stages.map(stage => stage.id === id ? { ...stage, ...patch } : stage) });
+  // A new order makes every stage hand over to the one below it.
+  const arrange = stages => change({ stages: stages.map((stage, index) => ({ ...stage, next: stages[index + 1]?.id || '' })), start: stages[0]?.id || '' });
+  const shift = (index, by) => { const stages = [...config.stages]; stages.splice(index + by, 0, ...stages.splice(index, 1)); arrange(stages); };
+  const remove = ({ id }) => arrange(config.stages.filter(stage => stage.id !== id).map(stage => ({ ...stage, resubmit: stage.resubmit === id ? stage.id : stage.resubmit, escalationTargets: (stage.escalationTargets || []).filter(target => target !== id) })));
+  const add = () => {
+    const id = 'stage_' + Date.now().toString(36), last = config.stages.at(-1);
+    change({ stages: [...config.stages.map(stage => stage === last && !stage.next ? { ...stage, next: id } : stage), { id, name: 'New review stage', roles: ['pr'], enabled: true, next: '', resubmit: id, approvalRule: 'any', permissions: { pr: [...DEFAULT_PERMISSIONS] }, editableFields: data.fields[type].map(field => field.id), escalationTargets: [] }] });
+    setOpen(id);
+  };
+  const submit = event => save(async () => {
+    const next = await send('PUT', '/api/admin/workflows/' + type, { version: row.version, config });
+    if (next?.type !== type || next.version !== row.version + 1 || !Array.isArray(next.config?.stages)) throw new Error('Could not confirm the approval stages were saved.');
+    onSaved(next); setDraft(null);
+    toast('Approval stages saved. New requests follow them.');
+  }, event);
+  return <form ref={form} className="ad-stages" noValidate onSubmit={submit}>
+    <div className="ad-toolbar">
+      <select aria-label="Request type" data-workflow-type="" value={type} disabled={Boolean(draft)} title={draft ? 'Save or discard your changes first' : undefined} onChange={event => { setType(event.target.value); setOpen(''); }}>
+        {data.definitions.map(item => <option key={item.type} value={item.type}>{typeLabels[item.type] || item.config.name}</option>)}</select>
+      <Toggle label="Accept new requests" name="workflowEnabled" checked={Boolean(config.enabled)} onChange={event => change({ enabled: event.target.checked })} />
+    </div>
+    <ol>{config.stages.map((stage, index) => <Stage key={stage.id} stage={stage} index={index} config={config} data={data} type={type} saved={saved.config.stages.find(item => item.id === stage.id)}
+      open={open === stage.id} onOpen={() => setOpen(open === stage.id ? '' : stage.id)} onChange={patch => editStage(stage.id, patch)} onShift={by => shift(index, by)} onRemove={() => remove(stage)} />)}</ol>
+    <div className="ad-form-actions"><Button icon="plus" onClick={add}>Add stage</Button></div>
+    <details className="ad-more"><summary>Workflow options</summary><div className="ad-form">
+      <Field label="Workflow name"><input name="workflowName" required maxLength="120" value={config.name} onChange={event => change({ name: event.target.value })} /></Field>
+      <Field label="First stage"><select name="start" value={config.start} onChange={event => change({ start: event.target.value })}>{config.stages.map(stage => <option key={stage.id} value={stage.id}>{stage.name}</option>)}</select></Field></div></details>
+    {(draft || error) && <div className="ad-savebar">{error ? <p className="ad-error" role="alert">{error}</p> : <strong>Changes not saved yet</strong>}<Button onClick={discard} disabled={busy}>Discard</Button><Button kind="primary" type="submit" busy={busy}>Save stages</Button></div>}
+  </form>;
+}
+
+function Stage({ stage, index, config, data, type, saved, open, onOpen, onChange, onShift, onRemove }) {
+  // A role the stage already uses stays listed even when it can no longer be chosen (disabled or limited), so it can be removed.
+  const roles = [...new Set([...data.roles, ...stage.roles])].filter(id => stage.roles.includes(id) || !data.roleTypes?.[id] || data.roleTypes[id].includes(type)).map(id => ({ id, label: roleName(id) }));
+  const permissions = data.actions.map(id => ({ id, label: actionLabels[id] || id })), fields = data.fields[type], others = config.stages.filter(item => item.id !== stage.id);
+  const next = others.find(item => item.id === stage.next)?.name, body = 'stage-' + stage.id;
+  const setRoles = chosen => {
+    const added = chosen.find(role => !stage.roles.includes(role));
+    // A role newly added to this stage starts with that role's default permissions.
+    onChange({ roles: chosen, ...(added && data.rolePermissions?.[added] && !saved?.roles.includes(added) && { permissions: { ...stage.permissions, [added]: permissions.filter(item => data.rolePermissions[added].includes(item.id)).map(item => item.id) } }) });
+  };
+  return <li data-stage={stage.id} data-open={open || undefined}>
+    <header><b>{index + 1}</b>
+      <button type="button" className="ad-stage-name" aria-expanded={open} aria-controls={body} onClick={onOpen}><strong>{stage.name || 'Untitled stage'}</strong><small data-reviewer-summary="">{stage.roles.map(roleName).join(', ') || 'No reviewers yet'}</small></button>
+      {!stage.enabled && <Status tone="off">Off</Status>}<span className="ad-stage-next">{next ? `Then ${next}` : 'Then approved'}</span>
+      <Button small icon={open ? 'up' : 'edit'} onClick={onOpen}>{open ? 'Close' : 'Edit'}</Button>
+      <Menu label={`More for ${stage.name}`} items={[{ label: 'Move up', icon: 'up', disabled: index === 0, onClick: () => onShift(-1) }, { label: 'Move down', icon: 'down', disabled: index === config.stages.length - 1, onClick: () => onShift(1) },
+        { label: stage.enabled ? 'Turn off' : 'Turn on', icon: stage.enabled ? 'close' : 'check', onClick: () => onChange({ enabled: !stage.enabled }) }, config.stages.length > 1 && { label: 'Remove', icon: 'trash', danger: true, onClick: onRemove }]} /></header>
+    <div id={body} className="ad-form" hidden={!open}>
+      <Field label="Stage name"><input name="name" required maxLength="100" value={stage.name} onChange={event => onChange({ name: event.target.value })} /></Field>
+      <Field label="Approvals needed"><select name="approvalRule" value={stage.approvalRule} onChange={event => onChange({ approvalRule: event.target.value })}><option value="any">One reviewer</option><option value="all_roles">One reviewer from each role</option></select></Field>
+      <Checks label="Who reviews" items={roles} selected={stage.roles} name="roles" onChange={setRoles} />
+      <Field label="After approval"><select name="next" value={stage.next} onChange={event => onChange({ next: event.target.value })}><option value="">Approved, nothing more to do</option>{others.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+      <Field label="After corrections"><select name="resubmit" value={stage.resubmit} onChange={event => onChange({ resubmit: event.target.value })}>{config.stages.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
+      <details className="ad-more is-wide"><summary>More options</summary><div className="ad-form is-single">
+        <div className="ad-toggles"><Toggle label="Approval needs a comment" name="commentOnApprove" checked={Boolean(stage.commentOnApprove)} onChange={event => onChange({ commentOnApprove: event.target.checked })} />
+          <Toggle label="Forward automatically" name="automatic" checked={Boolean(stage.automatic)} onChange={event => onChange({ automatic: event.target.checked })} />
+          <Toggle label="Every correction must be made" name="requireAllRevisions" checked={stage.requireAllRevisions !== false} onChange={event => onChange({ requireAllRevisions: event.target.checked })} /></div>
+        {stage.roles.map(role => <div key={role} data-permission-role={role}><Checks label={`${roleName(role)} can`} items={permissions.filter(item => !data.rolePermissions?.[role] || data.rolePermissions[role].includes(item.id))} selected={stage.permissions[role] || []} name={'permissions-' + role} onChange={list => onChange({ permissions: { ...stage.permissions, [role]: list } })} /></div>)}
+        <Checks label="Reviewers see" items={fields} selected={stage.reviewFields || fields.map(field => field.id)} name="reviewFields" onChange={reviewFields => onChange({ reviewFields })} />
+        <Checks label="Can be sent back for corrections" items={fields} selected={stage.editableFields} name="editableFields" onChange={editableFields => onChange({ editableFields })} />
+        {others.length > 0 && <Checks label="Can escalate to" items={others.map(item => ({ id: item.id, label: item.name }))} selected={stage.escalationTargets || []} name="escalationTargets" onChange={escalationTargets => onChange({ escalationTargets })} />}
+      </div></details>
+    </div>
+  </li>;
+}

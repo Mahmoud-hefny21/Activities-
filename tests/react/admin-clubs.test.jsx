@@ -93,7 +93,7 @@ it('saves the order of cards after every move, inside its own group', async () =
 it('opens, fills or closes one committee at a time and can undo it', async () => {
   const { host, writes } = await openAdmin('committees', answers, <Committees />);
   expect(text(host.querySelector('.ad-notice'))).toContain('Rawi has no committees yet');
-  await act(async () => fireEvent.click(within(screen.getByRole('group', { name: 'Registration of HR in Tuners' })).getByText('Full'))); await settle();
+  await act(async () => fireEvent.change(screen.getByLabelText('Registration of HR in Tuners'), { target: { value: 'full' } })); await settle();
   expect(writes()[0]).toMatchObject({ url: '/api/admin/clubs/1/committee-availability', body: { committees: [{ committee: 'HR', status: 'full' }] } });
   await act(async () => window.showSavedToast.mock.calls.at(-1)[0].onUndo());
   expect(writes()[1].body.committees).toEqual([{ committee: 'HR', status: 'open' }]);

@@ -16,14 +16,7 @@ test('all tools have an administration navbar, shared footer and local dependenc
     for (const match of html.matchAll(/(?:src|href)="(\/assets\/[^"?]+)[^"\s]*"/g)) assert.ok(fs.existsSync(path.join(root, 'public', match[1])), match[1]);
   }
 });
-test('all-activity and developer-activity logs are separate first-class dashboard tools', () => {
-  for (const id of ['all-activity-log', 'developer-activity-log']) {
-    assert.ok(toolIds.includes(id));
-    assert.match(renderDashboardPage(root, id), new RegExp(`data-tool="${id}"`));
-  }
-  const tools = fs.readFileSync(path.join(root, 'client/lib/admin-dashboard-tools.mjs'), 'utf8');
-  assert.match(tools, /\['all-activity-log', 'All Activity Log'/);
-  assert.match(tools, /\['developer-activity-log', 'Developer Activity Log'/);
+test('the live data module loads before the dashboard, after the loading screen', () => {
   const html = renderDashboardPage(root);
   const dataModule = html.indexOf('/assets/react/admin-dashboard-data.js?v=');
   assert.ok(dataModule > html.indexOf('/assets/js/site-loading.js'));
@@ -36,7 +29,7 @@ test('Excel club import is an admin-only, full-workbook review with an explicit 
   const shell = fs.readFileSync(path.join(root, 'client/components/admin-shell.jsx'), 'utf8');
   const importer = fs.readFileSync(path.join(root, 'public/assets/js/pages/admin-excel-import.js'), 'utf8');
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
-  assert.match(tools, /\['excel-review', 'Import clubs from Excel'/);
+  assert.match(tools, /\['excel-review', 'Import clubs'/);
   assert.match(importer, /workbook\.xlsx\.load\(await file\.arrayBuffer\(\)\)/);
   assert.match(importer, /rows\.length\s*>\s*2000/);
   assert.match(importer, /all .* rows checked locally/i);

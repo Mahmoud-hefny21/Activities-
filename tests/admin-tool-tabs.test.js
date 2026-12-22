@@ -3,26 +3,30 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { toolIds, renderDashboardPage } = require('../services/admin-dashboard-pages');
 const tools = require('../client/lib/admin-dashboard-tools.mjs').default;
+const root = path.join(__dirname, '..'), text = value => value.replaceAll('&', '&amp;');
 
-// The sidebar is also what the phone menu lists, so a tool missing there cannot be reached on a phone.
-test('every tool has exactly one sidebar link and one card on the overview', () => {
-  const html = renderDashboardPage(path.join(__dirname, '..'));
-  for (const id of toolIds) {
-    assert.equal(html.split(`data-nav-tool="${id}"`).length - 1, 1, `${id} in the sidebar`);
-    assert.match(html.slice(html.indexOf('id="widgetGrid"')), new RegExp(`href="/admin/${id}"`), `${id} on the overview`);
+// The sidebar is also what the phone menu lists, so a page missing there cannot be reached on a phone.
+test('every tool belongs to one page, and every page has one sidebar link (the own account is in the header)', () => {
+  assert.deepEqual(tools.pages.flatMap(page => page.toolIds).sort(), [...toolIds].sort());
+  const html = renderDashboardPage(root), sidebar = html.slice(html.indexOf('id="dashboardNavigation"'), html.indexOf('</aside>'));
+  for (const { key, section, toolIds: [first] } of tools.pages) {
+    assert.equal(sidebar.split(`data-nav-page="${key}"`).length - 1, section === null ? 0 : 1, key);
+    assert.ok(html.includes(`href="/admin/${first}"`), key);
   }
 });
-test('every tool belongs to one group', () => {
-  const grouped = tools.groups.flatMap(group => group.toolIds);
-  assert.deepEqual([...grouped].sort(), [...toolIds].sort());
-  assert.equal(new Set(grouped).size, grouped.length);
+test('a tool page marks its page in the sidebar and its tab, and names both', () => {
+  for (const tool of tools) {
+    const html = renderDashboardPage(root, tool.id), page = tools.pages.find(item => item.key === tool.page);
+    assert.equal(html.split('aria-current="page"').length - 1, page.section === null ? 0 : 1, tool.id);
+    assert.ok(html.includes(`<title>${text(tool.title)} · Admin Dashboard`), tool.id);
+    assert.ok(html.includes(`id="toolTitle">${text(page.title)}<`), tool.id);
+    if (page.toolIds.length < 2) assert.ok(!html.includes('class="ad-tabs"'), tool.id);
+    else for (const id of page.toolIds) assert.ok(html.includes(`<a href="/admin/${id}"${id === tool.id ? ' aria-current="true"' : ''}>`), `${id} on ${tool.id}`);
+  }
 });
-test('a tool page names its tool in the tab, the title and the sidebar', () => {
-  for (const tool of ['', ...tools]) {
-    const html = renderDashboardPage(path.join(__dirname, '..'), tool.id);
-    const title = tool ? tool.title.replaceAll('&', '&amp;') : '';
-    assert.equal(html.split('aria-current="page"').length - 1, 1);
-    assert.match(html, new RegExp(`data-nav-tool="${tool.id || ''}"[^>]*aria-current="page"|aria-current="page"[^>]*data-nav-tool="${tool.id || ''}"`));
-    if (tool) { assert.ok(html.includes(`<title>${title} · Admin Dashboard`)); assert.ok(html.includes(`id="toolTitle">${title}<`)); }
+test('the address of a merged tool leads to the tool that took it over', () => {
+  for (const [old, target] of Object.entries(tools.moved)) {
+    assert.ok(!toolIds.includes(old), old);
+    assert.ok(toolIds.includes(target.split('?')[0].replace('/admin/', '')), `${old} -> ${target}`);
   }
 });

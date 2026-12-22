@@ -1,57 +1,57 @@
-const rows = [
-  ['staff', 'Staff accounts', 'Manage staff access, dashboard roles and club assignments.', 'staff', 'shield', 'blue'],
-  ['heads', 'Committee Heads', 'Manage head accounts and their club committees.', 'staff', 'crown', 'violet'],
-  ['supervisors', 'Faculty Advisors', 'Manage Faculty Advisors and the clubs they review.', 'staff', 'userCheck', 'green'],
-  ['account-passwords', 'Account passwords', 'Set and confirm a new club or dashboard account password.', 'staff', 'lock', 'amber'],
-  ['recovery', 'Account recovery', 'Send a reset link to a registered club or dashboard account.', 'staff', 'key', 'amber'],
-  ['admin-settings', 'Administrator login', 'View the current administrator and permitted login settings.', 'staff', 'settings', 'violet'],
-  ['clubs', 'Club management', 'Create and edit club details, images and registration settings.', 'website', 'users', 'violet'],
-  ['workflows', 'Workflow management', 'Configure approval stages, roles, revision fields and review current requests.', 'website', 'flow', 'violet'],
-  ['blocked-requests', 'Blocked approval requests', 'Find requests waiting for eligible reviewers and resolve missing staff assignments.', 'website', 'alert', 'amber'],
-  ['custom-roles', 'Roles & dashboards', 'Create staff roles, choose their dashboard tools and assign MIU staff emails.', 'staff', 'sliders', 'violet'],
-  ['excel-review', 'Import clubs from Excel', 'Review club details and embedded logos, then create or update clubs and assign their President and Vice President roles.', 'people', 'upload', 'green'],
-  ['applications', 'Applications', 'Review full applications, interview notes, ratings and decisions.', 'people', 'clipboard', 'amber'],
-  ['member-import', 'Import members from Excel', 'Upload the club members sheet (name, phone, MIU ID, email, faculty, club, role, board position, committee) and add or update each club roster.', 'people', 'userPlus', 'green'],
-  ['members', 'Member directory', 'Look up member profiles, committees and club rosters.', 'people', 'addressBook', 'amber'],
-  ['committees', 'Committee registration', 'Open, close or mark individual club committees as full.', 'website', 'door', 'green'],
-  ['application-forms', 'Application questions', 'Build club questions, answer types and required fields.', 'website', 'form', 'violet'],
-  ['publishing', 'University publishing', 'Publish MIU events, announcements, polls and evaluations.', 'website', 'megaphone', 'blue'],
-  ['miu-attendance', 'University attendance', 'Manage attendance teams for university events.', 'attendance', 'calendarCheck', 'green'],
-  ['secure-attendance', 'Event attendance & capacity', 'Scan personal student QR codes and manage event registration capacity.', 'attendance', 'scan', 'green'],
-  ['student-attendance', 'Student event attendance', 'See how many events each student actually attended, by MIU account, and download it as Excel.', 'attendance', 'cap', 'green'],
-  ['attendance', 'Club attendance', 'Download member attendance sheets and event roles.', 'attendance', 'badgeCheck', 'amber'],
-  ['open-attendance', 'Open-event attendance', 'Export attendance for events open to all students.', 'attendance', 'ticket', 'green'],
-  ['reports', 'Event reports', 'Download event reports for a year or custom date range.', 'attendance', 'file', 'violet'],
-  ['homepage', 'Homepage', 'Update the welcome title and introduction visitors see.', 'website', 'home', 'blue'],
-  ['club-order', 'Club card ordering', 'Arrange club cards while preserving status and pin groups.', 'website', 'sort', 'blue'],
-  ['website-content', 'Published website content', 'Browse club events, news, booths, sponsors and MIU updates.', 'website', 'globe', 'blue'],
-  ['archives', 'Archived clubs', 'Find archived clubs and restore them to the website.', 'website', 'archive', 'green'],
-  ['club-feedback', 'Student club feedback', 'Review club ratings, comments and individual responses.', 'insights', 'messageStar', 'amber'],
-  ['university-feedback', 'MIU polls & evaluations', 'View poll votes and university evaluation responses.', 'insights', 'vote', 'green'],
-  ['club-analytics', 'Club performance', 'Compare demand, capacity, acceptance and club page views.', 'insights', 'trend', 'blue'],
-  ['quiz-points', 'Club quiz points', 'See club quiz points, counted once per signed-in account.', 'insights', 'star', 'violet'],
-  ['event-analytics', 'Event performance', 'Explore views, registrations, interest and verified check-ins.', 'insights', 'calendarChart', 'violet'],
-  ['analytics', 'Visitor analytics', 'See visitor totals, online accounts and device activity.', 'insights', 'chart', 'blue'],
-  ['all-activity-log', 'All Activity Log', 'Review every recorded change across website accounts and roles.', 'insights', 'history', 'violet'],
-  ['developer-activity-log', 'Developer Activity Log', 'Review changes made by Software Development accounts.', 'insights', 'code', 'blue'],
-  ['data', 'Data status', 'Check database availability and saved website records.', 'insights', 'database', 'violet'],
-  ['profile', 'My account photo', 'Add, change or remove your administrator profile photo.', 'people', 'camera', 'green']
+// The tools of the admin dashboard (/admin/<id>). Tools of one page are its tabs; the sidebar lists only the pages.
+// The words are never shown: the Ctrl K search also looks in them.
+const pageRows = [
+  ['applications', 'Applications', 'clipboard', '', [
+    ['applications', 'Applications', 'review interview notes ratings decisions accept reject applicants']]],
+  ['approvals', 'Approvals', 'flow', '', [
+    ['blocked-requests', 'Requests', 'approval requests blocked stuck missing reviewers messages'],
+    ['workflows', 'Approval stages', 'workflow stages reviewers permissions corrections']]],
+  ['clubs', 'Clubs', 'users', 'Manage', [
+    ['clubs', 'All clubs', 'club details logo images registration president'],
+    ['committees', 'Committees', 'committee registration open close full'],
+    ['application-forms', 'Application questions', 'club form fields answers'],
+    ['archives', 'Archived clubs', 'restore archive deleted'],
+    ['excel-review', 'Import clubs', 'excel sheet upload logos presidents undo']]],
+  ['members', 'Members', 'addressBook', 'Manage', [
+    ['members', 'All members', 'member directory rosters profiles phone'],
+    ['member-import', 'Import members', 'excel sheet upload roster']]],
+  ['staff', 'Staff & roles', 'shield', 'Manage', [
+    ['staff', 'Staff accounts', 'dashboard access roles permissions'],
+    ['heads', 'Committee heads', 'head co-head'],
+    ['supervisors', 'Faculty Advisors', 'advisor supervisor clubs'],
+    ['custom-roles', 'Roles', 'create role dashboards custom'],
+    ['account-passwords', 'Passwords', 'password reset link account recovery']]],
+  ['website', 'Publishing', 'megaphone', 'Manage', [
+    ['publishing', 'Publish', 'university events announcements polls evaluations news'],
+    ['website-content', 'Published content', 'club events news booths sponsors updates'],
+    ['homepage', 'Home page', 'welcome title introduction club card order']]],
+  ['attendance', 'Attendance', 'calendarCheck', 'Manage', [
+    ['secure-attendance', 'Scanner & capacity', 'scan qr check in event capacity'],
+    ['miu-attendance', 'Event teams', 'ushers university attendance teams faculty advisor'],
+    ['student-attendance', 'Students', 'student event attendance counts'],
+    ['reports', 'Downloads', 'event reports attendance sheets excel open events members']]],
+  ['analytics', 'Analytics', 'chart', 'Insights', [
+    ['club-analytics', 'Club performance', 'views demand acceptance'],
+    ['event-analytics', 'Event performance', 'views registrations interest check-ins'],
+    ['quiz-points', 'Quiz points', 'club quiz ranking'],
+    ['analytics', 'Visitors', 'visitor analytics online devices']]],
+  ['feedback', 'Feedback', 'messageStar', 'Insights', [
+    ['club-feedback', 'Club ratings', 'student feedback comments'],
+    ['university-feedback', 'Polls & evaluations', 'miu votes answers']]],
+  ['activity', 'Activity', 'history', 'Insights', [
+    ['all-activity-log', 'Activity log', 'changes audit history developer'],
+    ['data', 'System status', 'database saved records security']]],
+  // Opened from the account menu of the header, not from the sidebar.
+  ['account', 'My account', 'camera', null, [
+    ['admin-settings', 'My account', 'administrator login profile photo email']]]
 ];
-const tools = rows.map(([id, title, description, category, symbol, color]) => ({ id, title, description, category, symbol, color }));
-// In the order of the sidebar and the overview: what the team opens most comes first.
-const groupRows = [
-  ['club-setup', 'Clubs & registration', 'Club details, Excel imports, committee registration and archived clubs.', 'website', 'users', 'violet', ['clubs', 'excel-review', 'committees', 'archives']],
-  ['applications-members', 'Applications & members', 'Applications, interview decisions, application questions and member records.', 'people', 'addressBook', 'green', ['applications', 'application-forms', 'members', 'member-import']],
-  ['approvals', 'Workflows & approvals', 'Approval stages, reviewer permissions and requests waiting for reviewers.', 'website', 'flow', 'amber', ['workflows', 'blocked-requests']],
-  ['website-publishing', 'Publishing & website', 'University publishing, published club content, homepage text and club card order.', 'website', 'globe', 'blue', ['publishing', 'website-content', 'homepage', 'club-order']],
-  ['attendance-reports', 'Attendance & reports', 'Student attendance counts, QR scanner, event capacity, attendance teams and reports.', 'attendance', 'calendarCheck', 'green', ['student-attendance', 'secure-attendance', 'miu-attendance', 'attendance', 'open-attendance', 'reports']],
-  ['staff-roles', 'Staff & roles', 'Staff accounts, committee heads, Faculty Advisors and dashboard roles.', 'staff', 'shield', 'blue', ['staff', 'heads', 'supervisors', 'custom-roles']],
-  ['account-security', 'Accounts & security', 'Passwords, account recovery, administrator login and your profile photo.', 'staff', 'lock', 'amber', ['account-passwords', 'recovery', 'admin-settings', 'profile']],
-  ['performance', 'Analytics & points', 'Club and event performance, club quiz points and website visitor analytics.', 'insights', 'chart', 'violet', ['club-analytics', 'event-analytics', 'quiz-points', 'analytics']],
-  ['feedback', 'Feedback & evaluations', 'Student club feedback, university poll votes and evaluation responses.', 'insights', 'messageStar', 'amber', ['club-feedback', 'university-feedback']],
-  ['activity-system', 'Activity & system', 'All activity, developer activity and database status.', 'insights', 'history', 'violet', ['all-activity-log', 'developer-activity-log', 'data']]
-];
-const groups = groupRows.map(([key, title, description, category, symbol, color, toolIds]) => ({ id: 'group-' + key, key, title, description, category, symbol, color, toolIds }));
-Object.defineProperty(tools, 'groups', { value: groups });
+const tools = pageRows.flatMap(([page, pageTitle, symbol, , rows]) => rows.map(([id, title, words]) => ({ id, title, words, symbol, page, pageTitle })));
+const pages = pageRows.map(([key, title, symbol, section, rows]) => ({ key, title, symbol, section, toolIds: rows.map(([id]) => id) }));
+Object.defineProperty(tools, 'pages', { value: pages });
+// Tools that became part of another one: their old addresses still work.
+Object.defineProperty(tools, 'moved', { value: {
+  recovery: 'account-passwords', profile: 'admin-settings', 'club-order': 'homepage', attendance: 'reports', 'open-attendance': 'reports?audience=all_students',
+  'developer-activity-log': 'all-activity-log?by=developers'
+} });
 
 export default tools;

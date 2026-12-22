@@ -6,6 +6,7 @@ function renderDashboardPage(root, tool = '') {
   let html = privatePage('admin-dashboard-v2');
   const assets = [], scripts = [], modules = [];
   let content = '';
+  const open = tools.find(item => item.id === tool), tabs = tools.filter(item => item.page === open?.page);
   // A tool that is a React page: an empty root it renders into (embedded: no Back link) and its bundle.
   const reactTool = (page, attributes = '') => {
     modules.push(bundleUrl(page));
@@ -13,9 +14,9 @@ function renderDashboardPage(root, tool = '') {
   };
   if (tool === 'clubs') scripts.push('cloudinary-upload');
   if (tool === 'excel-review') scripts.push('cloudinary-upload', 'import-templates', 'club-names', 'pages/admin-excel-import');
-  if (tool === 'profile') scripts.push('cloudinary-upload');
+  if (tool === 'admin-settings') scripts.push('cloudinary-upload');
   if (tool === 'member-import') scripts.push('import-templates', 'club-names', 'pages/admin-member-import');
-  if (['workflows', 'blocked-requests', 'custom-roles'].includes(tool)) assets.push('workflow');
+  if (tool === 'blocked-requests') assets.push('workflow');
   if (tool === 'publishing') {
     // The MIU Events dashboard's React App draws into #miuEventsPanel (client/views/dashboards/miu-events-dashboard.jsx).
     content = '<div class="miu-events-dashboard-page"><span id="miuEventsCount" hidden></span><section id="miuEventsPanel" class="committee-overview-panel"></section>' + reactTool('dashboards/miu-events-dashboard', ' hidden') + '</div>';
@@ -23,22 +24,17 @@ function renderDashboardPage(root, tool = '') {
   } else if (tool === 'secure-attendance') {
     content = reactTool('pages/attendance-scanner', ' class="reverse-attendance-page" data-reverse-attendance="scanner"');
     assets.push('reverse-attendance'); scripts.push('attendance-qr-style');
-  } else if (tool === 'miu-attendance') {
-    content = reactTool('pages/miu-attendance');
-    assets.push('event-reports');
-  } else if (['reports', 'attendance', 'open-attendance'].includes(tool)) {
-    content = reactTool('pages/report-downloads', ' class="event-reports"'); assets.push('event-reports');
   }
   html = html.replace('data-tool=""', `data-tool="${tool}"`)
-    .replace(`data-nav-tool="${tool}"`, `data-nav-tool="${tool}" aria-current="page"`)
+    .replace(`data-nav-page="${open?.page || ''}"`, `data-nav-page="${open?.page || ''}" aria-current="page"`)
+    .replace('<!-- TOOL_TABS -->', tabs.length < 2 ? '' : `<nav class="ad-tabs" aria-label="${text(open.pageTitle)}">${tabs.map(({ id, title }) => `<a href="/admin/${id}"${id === tool ? ' aria-current="true"' : ''}>${text(title)}</a>`).join('')}</nav>`)
     .replace('<!-- TOOL_CONTENT -->', content)
-    .replace('<!-- TOOL_STYLES -->', assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css?v=${name === 'miu-events-dashboard' ? '20261119hub4' : name === 'workflow' ? '20261207clubs1' : name === 'reverse-attendance' ? '20261207circle1' : '20261207ref2'}">`).join('\n'))
+    .replace('<!-- TOOL_STYLES -->', assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css?v=${name === 'miu-events-dashboard' ? '20261119hub4' : name === 'workflow' ? '20261223clean1' : name === 'reverse-attendance' ? '20261207circle1' : '20261207ref2'}">`).join('\n'))
     .replace('<!-- TOOL_SCRIPTS -->', modules.map(src => `<script type="module" src="${src}"></script>
-`).join('') + scripts.map(name => `<script src="/assets/js/${name}.js?v=${name === 'pages/admin-excel-import' ? '20261222host1' : name === 'import-templates' ? '20261203advisor1' : name === 'pages/admin-member-import' ? '20261201owner2' : name === 'miu-events-dashboard' ? '20261123attn1' : '20261017clubimport2'}" defer></script>`).join('\n'));
+`).join('') + scripts.map(name => `<script src="/assets/js/${name}.js?v=${name === 'pages/admin-excel-import' ? '20261223pages1' : name === 'import-templates' ? '20261203advisor1' : name === 'pages/admin-member-import' ? '20261223pages1' : name === 'miu-events-dashboard' ? '20261123attn1' : '20261017clubimport2'}" defer></script>`).join('\n'));
   if (tool) {
-    const { title, description } = tools.find(item => item.id === tool), group = tools.groups.find(item => item.toolIds.includes(tool));
     html = html.replace('id="overviewPage"', 'id="overviewPage" hidden').replace(/id="toolPage" hidden(?:="")?/, 'id="toolPage"')
-      .replace('<title>', `<title>${text(title)} · `).replace(/id="toolGroup"[^>]*>/, match => match + text(group.title)).replace('id="toolTitle">', `id="toolTitle">${text(title)}`).replace('id="toolDescription">', `id="toolDescription">${text(description)}`);
+      .replace('<title>', `<title>${text(open.title)} · `).replace('id="toolTitle">', `id="toolTitle">${text(open.pageTitle)}`);
   }
   return html;
 }
@@ -53,7 +49,7 @@ function registerAdminDashboardPages(app, { root, requireAdmin, Club }) {
   });
   app.get('/admin/dashboard-v2/:tool?', (req, res) => {
     const tool = req.params.tool || '';
-    if (tool && !toolIds.includes(tool)) return res.sendStatus(404);
+    if (tool && !toolIds.includes(tool) && !Object.hasOwn(tools.moved, tool)) return res.sendStatus(404);
     const search = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
     res.set('Cache-Control', 'no-store').redirect(308, '/admin' + (tool ? '/' + tool : '') + search);
   });
@@ -75,6 +71,12 @@ function registerAdminDashboardPages(app, { root, requireAdmin, Club }) {
       if (!club) return res.status(404).json({ message: 'Club not found.' });
       res.json(club);
     } catch { res.status(503).json({ message: 'Club details are temporarily unavailable.' }); }
+  });
+  // Tools that became part of another one; ?email= and the like come along.
+  for (const [id, target] of Object.entries(tools.moved)) app.get('/admin/' + id, requireAdmin, (req, res) => {
+    const url = new URL('/admin/' + target, 'http://local');
+    for (const [key, value] of new URL(req.originalUrl, 'http://local').searchParams) url.searchParams.set(key, value);
+    res.set('Cache-Control', 'no-store').redirect(303, url.pathname + url.search);
   });
   for (const tool of ['', ...toolIds]) app.get(`/admin${tool ? '/' + tool : ''}`, requireAdmin, (req, res) => {
     res.setHeader('Cache-Control', 'no-store');

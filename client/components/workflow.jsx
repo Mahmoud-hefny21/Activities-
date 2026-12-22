@@ -1,7 +1,6 @@
-// Request workflows: the approval board, a request's detail and review form, notifications,
-// direct messages, blocked requests and the admin workflow editor.
-// Used by /pages/workflow.html (client/views/pages/workflow.jsx) and, through window.MiuWorkflow
-// (client/entries/workflow.jsx), by the admin dashboard and the custom-role dashboard.
+// Request workflows: the approval board, a request's detail and review form, and notifications.
+// Used by /pages/workflow.html (client/views/pages/workflow.jsx), the custom-role dashboard and the admin
+// dashboard (admin-approvals.jsx, which also holds the stuck requests and the stages editor).
 import { CollaboratorStatuses } from './collaboration.jsx';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { toWebp } from '../lib/webp.js';
@@ -16,16 +15,15 @@ export async function request(url, options = {}) {
 }
 
 const roleLabels = { admin: 'Admin', software_development: 'Developer', president: 'President', vice_president: 'Vice President', head: 'Committee Head', supervisor: 'Faculty Advisor', pr: 'PR', english: 'English', security: 'Security', sso: 'SSO', dean: 'Dean', miu_events: 'MIU Events' };
-const roleName = role => roleLabels[role] || (String(role).startsWith('custom_') ? 'Custom role' : role);
-const actionLabels = { approve: 'Approve', reject: 'Reject', request_changes: 'Request corrections', comment: 'Add comments', forward: 'Escalate', assign: 'Assign reviewers', history: 'View history', view_all: 'View all in scope' };
+export const roleName = role => roleLabels[role] || (String(role).startsWith('custom_') ? 'Custom role' : role);
+export const actionLabels = { approve: 'Approve', reject: 'Reject', request_changes: 'Request corrections', comment: 'Add comments', forward: 'Escalate', assign: 'Assign reviewers', history: 'View history', view_all: 'View all in scope' };
 // Readable labels so people never see internal codes like "changes_requested" or "pr".
 const stateLabels = { new: 'New', review: 'Awaiting review', changes_requested: 'Needs corrections', resubmitted: 'Resubmitted', approved: 'Approved', rejected: 'Rejected', published: 'Published' };
 const plainWords = value => (window.MiuUI?.plainWords || (text => String(text || '').replaceAll('_', ' ')))(value);
 const stateLabel = state => stateLabels[state] || plainWords(state);
-const typeLabels = { event: 'Event', feed: 'Feed post', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry permit', year_plan: 'Year plan', speaker: 'Club speaker', speaker_miu: 'MIU speaker', speaker_public: 'External speaker' };
+export const typeLabels = { event: 'Event', feed: 'Feed post', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry permit', year_plan: 'Year plan', speaker: 'Club speaker', speaker_miu: 'MIU speaker', speaker_public: 'External speaker' };
 const historyLabels = { remove_media: 'Photo or video removed', submitted: 'Submitted', approve: 'Approved', approved: 'Approved', reject: 'Rejected', request_changes: 'Corrections requested', resubmit: 'Corrections resubmitted', resubmitted: 'Corrections resubmitted', comment: 'Comment added', forward: 'Escalated', assign: 'Reviewers assigned', automatic_forward: 'Moved on automatically' };
 const when = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
-const blockedReason = blocked => blocked.reason === 'no_reviewers' ? 'No eligible reviewers are available. An administrator can review on behalf of this role, or assign staff.' : blocked.assignedEmails?.length ? 'The assigned reviewers cannot complete this stage. An administrator can review on behalf of the role, or reassign reviewers.' : 'Not enough eligible reviewers for this request. An administrator can review on behalf of the required role, or repair staff assignments.';
 
 const StateBadge = ({ state, extra = '' }) => <span className={`workflow-badge workflow-state-${state}`}>{stateLabel(state) + extra}</span>;
 const Feedback = ({ value }) => <p data-workflow-feedback="" role="status" aria-live="polite" className={value.error ? 'workflow-error' : undefined}>{value.text}</p>;
@@ -48,106 +46,7 @@ function Checks({ items, selected, onChange, name }) {
   );
 }
 
-export function BlockedRequests({ onReady }) {
-  const [page, setPage] = useState(1);
-  const [data, setData] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [feedback, setFeedback] = useFeedback();
-  const busyRef = useRef(false);
-  async function load(target = page, markSeen = false) {
-    if (busyRef.current) return;
-    busyRef.current = true; setBusy(true);
-    setFeedback('Checking reviewer availability…');
-    try {
-      let result = await request('/api/admin/workflows/blocked?page=' + target);
-      if (!result.items.length && target > 1) { target = Math.max(1, Math.ceil(result.total / 50)); result = await request('/api/admin/workflows/blocked?page=' + target); }
-      setPage(target); setData(result);
-      setFeedback(`${result.total} blocked requests · Page ${target}`);
-      document.dispatchEvent(new CustomEvent('miu:blocked-inbox-loaded', { detail: { keys: result.keys || result.items.map(item => item.key), total: result.total, markSeen } }));
-    } catch (error) { setFeedback(error.message, true); }
-    finally { busyRef.current = false; setBusy(false); }
-  }
-  useEffect(() => { load(1).finally(() => onReady?.()); }, []);
-  return (
-    <section className="workflow-panel">
-      <div className="workflow-section-heading"><h2>Blocked approval requests</h2><button type="button" className="secondary-btn" data-workflow-action="refresh-blocked" disabled={busy} onClick={() => void load(page, true)}>Refresh</button></div>
-      <p className="workflow-note">Review on behalf of missing roles or update staff.</p>
-      <div className="workflow-actions"><a className="secondary-btn" href="/admin/staff">Manage staff</a><a className="secondary-btn" href="/admin/custom-roles">Manage roles</a></div>
-      <Feedback value={feedback} />
-      <div data-blocked-results="">
-        {data && (data.items.length ? data.items.map(item => (
-          <article key={item.kind + item.id} className="workflow-row">
-            <div>
-              <strong>{item.title}</strong>
-              <p>{`${item.clubName || 'MIU'} · ${item.type} · ${item.stage}`}</p>
-              <span className="workflow-badge">Waiting for reviewers</span>
-              <p>{blockedReason(item.blocked)}</p>
-              {item.blocked.missingRoles?.length > 0 && <p className="workflow-note">{'Roles: ' + item.blocked.missingRoles.map(roleName).join(', ')}</p>}
-              {item.blocked.assignedEmails?.length > 0 && <p className="workflow-note">{'Assigned: ' + item.blocked.assignedEmails.join(', ')}</p>}
-            </div>
-            <a className="primary-btn" href={`/pages/workflow.html?kind=${encodeURIComponent(item.kind)}&id=${encodeURIComponent(item.id)}`}>Open request</a>
-          </article>
-        )) : <p>No requests are waiting for reviewers.</p>)}
-      </div>
-      <div className="workflow-actions">
-        <button type="button" className="secondary-btn" data-workflow-action="blocked-previous" disabled={busy || !data || page <= 1} onClick={() => void load(page - 1, true)}>Previous page</button>
-        <button type="button" className="secondary-btn" data-workflow-action="blocked-next" disabled={busy || !data || page * 50 >= data.total} onClick={() => void load(page + 1, true)}>Next page</button>
-      </div>
-    </section>
-  );
-}
-
-function MessageComposer({ onSent }) {
-  const [recipients, setRecipients] = useState([]);
-  const [channel, setChannel] = useState('email');
-  const [busy, setBusy] = useState(false);
-  const [feedback, setFeedback] = useFeedback();
-  const requestId = useRef(crypto.randomUUID());
-  useEffect(() => {
-    request('/api/admin/workflows/message-recipients').then(data => setRecipients(data.recipients))
-      .catch(() => { /* Email entry remains available when suggestions cannot load. */ });
-  }, []);
-  async function submit(event) {
-    event.preventDefault();
-    if (busy) return;
-    const form = event.currentTarget;
-    const payload = { ...Object.fromEntries(new FormData(form)), requestId: requestId.current };
-    if (payload.channel !== 'email' && recipients.length && !recipients.some(item => item.email === payload.email.trim().toLowerCase() && item.canNotify)) {
-      setFeedback('Choose Email for this address. In-app notifications require a registered staff account with notification access.', true); return;
-    }
-    setBusy(true); setFeedback('Submitting message…');
-    try {
-      const result = await request('/api/admin/workflows/messages', { method: 'POST', body: JSON.stringify(payload) });
-      if (typeof result?.id !== 'string' || !result.id || result.channel !== payload.channel) {
-        throw new Error('Could not confirm the message was saved for delivery.');
-      }
-      form.reset(); setChannel('email'); requestId.current = crypto.randomUUID();
-      setFeedback(result.channel === 'notification' ? 'In-app notification saved for the recipient.' : result.emailStatus === 'unconfigured' ? `Message saved. Email delivery is waiting for email configuration.${result.channel === 'both' ? ' The in-app notification is available now.' : ''}` : `Email queued for delivery.${result.channel === 'both' ? ' The in-app notification is available now.' : ''}`);
-      try { await onSent(); } catch { /* Preserve the successful send result if refreshing the delivery list fails. */ }
-    } catch (error) { setFeedback(error.message, true); }
-    finally { setBusy(false); }
-  }
-  return (
-    <section className="workflow-panel workflow-message-composer">
-      <div className="workflow-section-heading"><h2>Send a message</h2><span className="workflow-badge">Direct message</span></div>
-      <p className="workflow-note">Email any address or notify registered staff.</p>
-      <form data-workflow-message="" onSubmit={submit}>
-        <div className="workflow-grid">
-          <label>Recipient email<input name="email" type="email" required maxLength="254" list="workflow-message-recipients" placeholder="name@example.com" autoComplete="off" />
-            <datalist id="workflow-message-recipients">{recipients.map(item => <option key={item.email} value={item.email}>{item.roles.map(roleName).join(', ')}</option>)}</datalist></label>
-          <label>Send via<select name="channel" value={channel} onChange={event => setChannel(event.target.value)}><option value="email">Email</option><option value="notification">In-app notification</option><option value="both">Email and in-app notification</option></select></label>
-        </div>
-        <p className="workflow-note" data-message-channel-hint="">{channel === 'email' ? 'Emails can be sent to any valid address.' : 'In-app notifications require a registered staff account with notification access.'}</p>
-        <label>Subject<input name="title" required maxLength="160" placeholder="Message subject" /></label>
-        <label>Message<textarea name="message" required maxLength="5000" rows="5" placeholder="Write your message" /></label>
-        <div className="workflow-actions"><button className="primary-btn" type="submit" disabled={busy}>Send message</button></div>
-        <Feedback value={feedback} />
-      </form>
-    </section>
-  );
-}
-
-// reload: a function the parent may call to refresh this list (the message composer does).
+// reload: a function the parent may call to refresh this list (the admin's message panel does).
 export function Notifications({ admin = false, reloadRef, onReady, wrap = true }) {
   const [items, setItems] = useState(null);
   const [failures, setFailures] = useState({});
@@ -198,14 +97,13 @@ const TYPE_FILTERS = [{ id: '', name: 'All types' }, { id: 'event', name: 'Event
 const CLUB_ROLES = ['president', 'vice_president', 'head'];
 const QUICK_TABS = [['review', 'Waiting for review'], ['changes_requested', 'Needs corrections'], ['approved', 'Approved'], ['rejected', 'Rejected'], ['', 'All']];
 
-// context: { admin, types, modules, embedNotifications } as the dashboards pass it.
+// context: { types, modules, embedNotifications } as the dashboards pass it.
 export function Board({ context = {}, onReady }) {
   const [filters, setFilters] = useState({ state: '', type: '', clubId: '', stage: '', reviewer: '' });
   const [page, setPage] = useState(1);
   const [data, setData] = useState(null);
   const [choices, setChoices] = useState({ clubs: [], stages: [] });
   const [feedback, setFeedback] = useFeedback();
-  const reloadNotifications = useRef(null);
   const showNotifications = context.embedNotifications !== false && (!context.modules || context.modules.includes('notifications'));
   const types = TYPE_FILTERS.filter(option => !option.id || !Array.isArray(context.types) || context.types.includes(option.id));
 
@@ -270,160 +168,7 @@ export function Board({ context = {}, onReady }) {
           <button type="button" className="secondary-btn" data-workflow-action="next" disabled={!data || page * 50 >= data.total} onClick={() => turn(page + 1)}>Next page</button>
         </div>
       </section>
-      {context.admin && <MessageComposer onSent={() => showNotifications ? reloadNotifications.current?.() : Promise.resolve()} />}
-      {showNotifications && <Notifications admin={Boolean(context.admin)} reloadRef={reloadNotifications} />}
-    </>
-  );
-}
-
-// ---- Admin: workflow configuration ----
-const DEFAULT_PERMISSIONS = ['approve', 'reject', 'request_changes', 'comment', 'history', 'view_all'];
-
-function StageEditor({ stage, index, config, data, type, saved, open, onToggle, onChange, onAction, count }) {
-  // A role the stage already uses stays listed even when it can no longer be chosen (disabled or limited), so it can be removed.
-  const roleIds = [...new Set([...data.roles, ...stage.roles])];
-  const roles = roleIds.filter(id => stage.roles.includes(id) || !data.roleTypes?.[id] || data.roleTypes[id].includes(type)).map(id => ({ id, label: roleName(id) }));
-  const permissions = data.actions.map(id => ({ id, label: actionLabels[id] || id }));
-  const fields = data.fields[type];
-  const nextName = config.stages.find(item => item.id === stage.next)?.name || 'Final approval';
-  const reviewers = stage.roles.map(roleName).join(', ');
-  const button = (text, action, disabled) => <button type="button" className="secondary-btn" data-workflow-action={`${action}-${index}`} disabled={disabled} onClick={() => onAction(action, index)}>{text}</button>;
-  function setRoles(next) {
-    const added = next.find(role => !stage.roles.includes(role));
-    const patch = { roles: next };
-    // A role newly added to this stage starts with that role's default permissions.
-    if (added && data.rolePermissions?.[added] && !saved?.roles.includes(added)) {
-      patch.permissions = { ...stage.permissions, [added]: permissions.filter(item => data.rolePermissions[added].includes(item.id)).map(item => item.id) };
-    }
-    onChange(patch);
-  }
-  return (
-    <details className="workflow-stage" data-stage={stage.id} open={open} onToggle={event => onToggle(stage.id, event.currentTarget.open)}>
-      <summary className="workflow-stage-summary"><span className="workflow-step">{index + 1}</span><span className="workflow-stage-copy"><strong data-stage-title="">{stage.name || 'Untitled stage'}</strong><small data-stage-route="">{`${reviewers} → ${nextName}`}</small></span><span className="workflow-badge" data-stage-state="">{stage.enabled ? 'Active' : 'Disabled'}</span></summary>
-      <div className="workflow-stage-body">
-        <div className="workflow-stage-tools">
-          <label className="workflow-toggle"><input name="enabled" type="checkbox" checked={stage.enabled} onChange={event => onChange({ enabled: event.target.checked })} /> Stage enabled</label>
-          <div className="workflow-stage-order">{button('Move up', 'up', index === 0)}{button('Move down', 'down', index === count - 1)}{button('Remove', 'remove', count === 1)}</div>
-        </div>
-        <div className="workflow-grid">
-          <label>Stage name<input name="name" required maxLength="100" value={stage.name} onChange={event => onChange({ name: event.target.value })} /></label>
-          <label>After approval<select name="next" value={stage.next} onChange={event => onChange({ next: event.target.value })}><option value="">Final approval</option><Options items={config.stages.filter(item => item.id !== stage.id)} /></select></label>
-          <label>After corrections<select name="resubmit" value={stage.resubmit} onChange={event => onChange({ resubmit: event.target.value })}><Options items={config.stages} /></select></label>
-          <label>Approvals needed<select name="approvalRule" value={stage.approvalRule} onChange={event => onChange({ approvalRule: event.target.value })}><Options items={[{ id: 'any', name: 'One reviewer' }, { id: 'all_roles', name: 'One reviewer from each role' }]} /></select></label>
-        </div>
-        <details className="workflow-settings" data-reviewer-settings=""><summary>Reviewers <span data-reviewer-summary="">{reviewers || 'Choose reviewers'}</span></summary><p className="workflow-note">Choose existing roles below. <a href="/admin/custom-roles">{'Create roles & assign staff'}</a>.</p><Checks items={roles} selected={stage.roles} name="roles" onChange={setRoles} /></details>
-        <details className="workflow-settings" data-correction-settings=""><summary>Fields allowed for corrections <span data-correction-count="">{stage.editableFields.length + ' selected'}</span></summary><p className="workflow-note">Only selected fields can be sent back for edits.</p><Checks items={fields} selected={stage.editableFields} name="editableFields" onChange={editableFields => onChange({ editableFields })} /></details>
-        <details className="workflow-settings" data-advanced-settings=""><summary>Advanced settings</summary>
-          <div className="workflow-advanced-options">
-            <label className="workflow-toggle"><input name="commentOnApprove" type="checkbox" checked={Boolean(stage.commentOnApprove)} onChange={event => onChange({ commentOnApprove: event.target.checked })} /> Require an approval comment</label>
-            <label className="workflow-toggle"><input name="automatic" type="checkbox" checked={Boolean(stage.automatic)} onChange={event => onChange({ automatic: event.target.checked })} /> Forward automatically</label>
-            <label className="workflow-toggle"><input name="requireAllRevisions" type="checkbox" checked={stage.requireAllRevisions !== false} onChange={event => onChange({ requireAllRevisions: event.target.checked })} /> Require every requested correction</label>
-          </div>
-          <h4>Role permissions</h4><p className="workflow-note">Configure the selected reviewers.</p>
-          <div data-role-permissions="">
-            {roleIds.map(role => (
-              <details key={role} className="workflow-role-permissions" data-permission-role={role} hidden={!stage.roles.includes(role)}>
-                <summary>{roleName(role)}</summary>
-                <Checks items={permissions.filter(item => !data.rolePermissions?.[role] || data.rolePermissions[role].includes(item.id))} selected={stage.permissions[role] || []} name={'permissions-' + role}
-                  onChange={next => onChange({ permissions: { ...stage.permissions, [role]: next } })} />
-              </details>
-            ))}
-          </div>
-          <fieldset className="workflow-fieldset"><legend>Visible fields</legend><Checks items={fields} selected={stage.reviewFields || fields.map(field => field.id)} name="reviewFields" onChange={reviewFields => onChange({ reviewFields })} /></fieldset>
-          <fieldset className="workflow-fieldset"><legend>Escalation destinations</legend>{config.stages.length > 1
-            ? <Checks items={config.stages.filter(item => item.id !== stage.id).map(item => ({ id: item.id, label: item.name }))} selected={stage.escalationTargets || []} name="escalationTargets" onChange={escalationTargets => onChange({ escalationTargets })} />
-            : <p className="workflow-note">Add another stage to allow escalation.</p>}</fieldset>
-          <small className="workflow-note">{'Stage reference: ' + stage.id}</small>
-        </details>
-      </div>
-    </details>
-  );
-}
-
-export function AdminWorkflows({ onReady }) {
-  const [data, setData] = useState(null);
-  const [row, setRow] = useState(null);
-  const [open, setOpen] = useState(() => new Set());
-  const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useFeedback();
-  const [error, setError] = useState('');
-  useEffect(() => {
-    request('/api/admin/workflows').then(result => {
-      setData(result);
-      choose(result.definitions[0]);
-    }).catch(failure => { setError(failure.message); onReady?.(); });
-  }, []);
-  function choose(definition) {
-    setRow(structuredClone(definition));
-    setOpen(new Set([definition.config.stages[0]?.id]));
-  }
-  if (error) return <>{error}</>;
-  if (!data || !row) return null;
-  const { config } = row;
-  const saved = data.definitions.find(item => item.type === row.type);
-  const updateConfig = patch => setRow(current => ({ ...current, config: { ...current.config, ...patch } }));
-  const updateStage = (index, patch) => setRow(current => ({ ...current, config: { ...current.config, stages: current.config.stages.map((stage, i) => i === index ? { ...stage, ...patch } : stage) } }));
-
-  function stageAction(action, index) {
-    const stages = structuredClone(config.stages);
-    let start = config.start;
-    if (action === 'add') {
-      const id = 'stage_' + Date.now().toString(36); const last = stages[stages.length - 1]; if (last && !last.next) last.next = id;
-      stages.push({ id, name: 'New review stage', roles: ['pr'], enabled: true, next: '', resubmit: id, approvalRule: 'any', permissions: { pr: [...DEFAULT_PERMISSIONS] }, editableFields: data.fields[row.type].map(field => field.id), escalationTargets: [] });
-      setOpen(current => new Set(current).add(id));
-    } else if (action === 'remove') {
-      const removed = stages.splice(index, 1)[0];
-      stages.forEach(stage => { if (stage.resubmit === removed.id) stage.resubmit = stage.id; stage.escalationTargets = stage.escalationTargets.filter(id => id !== removed.id); });
-    } else if (action === 'up' && index > 0) [stages[index - 1], stages[index]] = [stages[index], stages[index - 1]];
-    else if (action === 'down' && index < stages.length - 1) [stages[index + 1], stages[index]] = [stages[index], stages[index + 1]];
-    if (['up', 'down', 'remove'].includes(action)) { stages.forEach((stage, i) => { stage.next = stages[i + 1]?.id || ''; }); start = stages[0]?.id || ''; }
-    updateConfig({ stages, start });
-  }
-
-  async function save(event) {
-    event.preventDefault();
-    setSaving(true); setFeedback('Saving…');
-    try {
-      const next = await request('/api/admin/workflows/' + row.type, { method: 'PUT', body: JSON.stringify({ version: row.version, config: row.config }) });
-      if (next?.type !== row.type || next.version !== row.version + 1 || !Array.isArray(next.config?.stages)) {
-        throw new Error('Could not confirm the workflow configuration was saved.');
-      }
-      setData(current => ({ ...current, definitions: current.definitions.map(item => item.type === next.type ? next : item) }));
-      setRow(structuredClone(next));
-      setFeedback('Workflow saved. Existing requests retain their current workflow version.');
-    } catch (failure) { setFeedback(failure.message, true); }
-    finally { setSaving(false); }
-  }
-
-  return (
-    <>
-      <section className="workflow-panel">
-        <h2>Workflow configuration</h2>
-        <p className="workflow-note">Saved changes apply to new requests.</p>
-        <label>Request type<select data-workflow-type="" value={row.type} onChange={event => choose(data.definitions.find(item => item.type === event.target.value))}>
-          <Options items={data.definitions.map(item => ({ id: item.type, name: item.config.name }))} /></select></label>
-        <div data-workflow-editor="">
-          <form onSubmit={save}>
-            <div className="workflow-grid">
-              <label>Workflow name<input name="workflowName" required maxLength="120" value={config.name} onChange={event => updateConfig({ name: event.target.value })} /></label>
-              <label>First stage<select name="start" value={config.start} onChange={event => updateConfig({ start: event.target.value })}><Options items={config.stages} /></select></label>
-            </div>
-            <label className="workflow-toggle"><input name="workflowEnabled" type="checkbox" checked={Boolean(config.enabled)} onChange={event => updateConfig({ enabled: event.target.checked })} /> Accept new requests</label>
-            <div className="workflow-section-heading"><h3>Review stages</h3></div>
-            <div data-workflow-stages="">
-              {config.stages.map((stage, index) => (
-                <StageEditor key={stage.id} stage={stage} index={index} count={config.stages.length} config={config} data={data} type={row.type}
-                  saved={saved?.config.stages.find(item => item.id === stage.id)} open={open.has(stage.id)}
-                  onToggle={(id, isOpen) => setOpen(current => { const next = new Set(current); if (isOpen) next.add(id); else next.delete(id); return next; })}
-                  onChange={patch => updateStage(index, patch)} onAction={stageAction} />
-              ))}
-            </div>
-            <div className="workflow-save-row"><button type="button" className="secondary-btn" data-workflow-action="add" onClick={() => stageAction('add')}>Add stage</button><button type="submit" className="primary-btn" disabled={saving}>Save workflow</button></div>
-            <Feedback value={feedback} />
-          </form>
-        </div>
-      </section>
-      <div data-workflow-board=""><Board context={{ admin: true }} onReady={onReady} /></div>
+      {showNotifications && <Notifications />}
     </>
   );
 }

@@ -1,7 +1,7 @@
 // Numbers and records of the admin dashboard: feedback, club and event performance, quiz points, visitors, data and activity.
 import { useMemo, useState } from 'react';
 import { count, dateTime, eventDay, isChange, number, plain, readLog, roleLabel, shortDate, smallImage, timeAgo, valueText } from '../lib/admin-api.mjs';
-import { Button, DataList, Details, Dialog, Empty, Loaded, Meter, Notice, Panel, RowTitle, Stats, Status, STATUS_LABELS, useAddress, useData } from './admin-ui.jsx';
+import { Button, DataList, Details, Dialog, Empty, Loaded, Meter, Notice, RowTitle, Segmented, Stats, Status, STATUS_LABELS, useAddress, useData } from './admin-ui.jsx';
 
 const CLUBS = '/api/clubs?media=links', percent = (part, total) => total ? Math.round(part / total * 100) : 0;
 const outOfFive = value => `${Number(value).toFixed(1)} of 5`;
@@ -95,22 +95,21 @@ export function Visitors() {
 /* ---------- Data and activity ---------- */
 const AUDIT = '/api/admin/security/audit';
 export function DataStatus() {
-  const status = useData('/api/admin/system/data-status', 'data'), audit = useData(`${AUDIT}?limit=50`, 'all-activity-log'), online = status.data?.database?.connected, google = audit.data?.googleSignInConfigured;
-  const signIn = !audit.data ? (audit.error ? 'Could not be checked right now.' : 'Checking…') : google ? 'Google asks for a second step when the account has one.' : 'Set GOOGLE_CLIENT_ID on the server to turn it on.';
+  const status = useData('/api/admin/system/data-status', 'data'), audit = useData(`${AUDIT}?limit=1`, 'all-activity-log'), online = status.data?.database?.connected, google = audit.data?.googleSignInConfigured;
   return <Loaded sources={[status]}>{data => <>
-    <Notice tone={online ? 'good' : 'bad'}>{online ? 'The database is connected and everything below is saved in it.' : 'The database is not connected. Nothing can be saved until it is back.'} Checked {dateTime(data.checkedAt) || 'just now'}.</Notice>
-    <Panel title="Saved records"><ul className="ad-lines">{(data.sections || []).map(section => <li key={section.title}><div><strong>{section.title}</strong><span>{section.detail}</span></div><b className="ad-number">{section.count == null ? '–' : number(section.count)}</b></li>)}</ul></Panel>
-    <div className="ad-columns is-even">
-      <Panel title="Sign-in security"><ul className="ad-lines"><li><div><strong>Google sign-in</strong><span>{signIn}</span></div>{audit.data && <Status tone={google ? 'good' : 'warn'}>{google ? 'On' : 'Not set up'}</Status>}</li>
-        <li><div><strong>Two-step verification</strong><span>Protects your own Google account.</span></div><Button small icon="external" href="https://myaccount.google.com/signinoptions/two-step-verification" target="_blank" rel="noopener noreferrer">Protect account</Button></li></ul></Panel>
-      <Panel title="Latest activity" actions={<Button small href="/admin/all-activity-log">Activity log</Button>}>{audit.error ? <Notice tone="bad">{audit.error}</Notice> : <ul className="ad-lines">{(audit.data?.logs || []).slice(0, 6).map(readLog).map((entry, index) => <li key={index}><div><strong>{entry.title}</strong><span>{entry.actorEmail || 'Unknown account'}</span></div><time dateTime={entry.timestamp}>{timeAgo(entry.timestamp)}</time></li>)}</ul>}</Panel>
-    </div>
+    <Notice tone={online ? 'good' : 'bad'}>{online ? 'The database is connected.' : 'The database is not connected. Nothing can be saved until it is back.'} Checked {dateTime(data.checkedAt) || 'just now'}.</Notice>
+    {audit.data ? !google && <Notice tone="warn">Google sign-in is off. Set GOOGLE_CLIENT_ID on the server to turn it on.</Notice> : audit.error && <Notice tone="warn">Google sign-in could not be checked right now.</Notice>}
+    <Stats label="Saved records" items={(data.sections || []).map(section => ({ label: section.title, value: section.count == null ? '–' : number(section.count), note: section.detail }))} />
   </>}</Loaded>;
 }
-export const ActivityLog = () => <Log />;
-export const DeveloperLog = () => <Log developer />;
-function Log({ developer = false }) {
-  const source = useData(`${AUDIT}?limit=1000${developer ? '&actorRole=software_development' : ''}`, developer ? 'developer-activity-log' : 'all-activity-log'), custom = useData('/api/admin/custom-roles', 'custom-roles');
+const PEOPLE = [{ value: 'everyone', label: 'Everyone' }, { value: 'developers', label: 'Developers' }];
+export function ActivityLog() {
+  const [address, setAddress] = useAddress({ by: 'everyone' }), developer = address.by === 'developers';
+  return <><div className="ad-toolbar"><Segmented label="Changes by" value={address.by} options={PEOPLE} onChange={by => setAddress({ by })} /></div><Log key={address.by} developer={developer} /></>;
+}
+// The server filters by developer, so their list reaches further back than the newest 1,000 of everyone.
+function Log({ developer }) {
+  const source = useData(`${AUDIT}?limit=1000${developer ? '&actorRole=software_development' : ''}`, 'all-activity-log'), custom = useData('/api/admin/custom-roles', 'custom-roles');
   const [open, setOpen] = useState(null);
   const names = useMemo(() => Object.fromEntries((custom.data?.roles || []).map(role => [role.key, role.name])), [custom.data]);
   const rows = useMemo(() => (source.data?.logs || []).map((entry, id) => ({ ...readLog(entry), id, change: isChange(entry), role: roleLabel(entry.actorRole, names) })), [source.data, names]);
@@ -119,7 +118,7 @@ function Log({ developer = false }) {
     <DataList rows={rows} noun={['record']} searchLabel="Search what, who or record number" search={entry => [entry.title, entry.actorEmail, entry.role, entry.targetId]} onOpen={setOpen} note={rows.length >= 1000 && 'The newest 1,000 are shown.'}
       columns={[{ key: 'title', label: 'What happened', sort: entry => entry.title, cell: entry => <RowTitle title={entry.title} onClick={() => setOpen(entry)} /> }, { key: 'who', label: 'Who', sort: entry => entry.actorEmail, cell: entry => <RowTitle title={entry.actorEmail || 'Unknown account'} note={entry.role} /> },
         { key: 'result', label: 'Result', sort: entry => entry.result, cell: entry => <Result entry={entry} /> }, { key: 'time', label: 'When', sort: entry => Date.parse(entry.timestamp) || 0, cell: entry => <time dateTime={entry.timestamp} title={dateTime(entry.timestamp)}>{timeAgo(entry.timestamp)}</time> }]}
-      filters={[{ key: 'show', label: 'Show', tabs: true, initial: 'changes', options: [{ value: 'changes', label: 'Changes' }, { value: 'visits', label: 'Sign-ins and personal actions' }], test: (entry, value) => entry.change === (value === 'changes') },
+      filters={[{ key: 'show', label: 'Show', tabs: true, initial: 'changes', options: [{ value: 'changes', label: 'Changes' }, { value: 'visits', label: 'Sign-ins' }], test: (entry, value) => entry.change === (value === 'changes') },
         { key: 'result', label: 'Result', all: 'Any result', options: [{ value: 'saved', label: 'Saved' }, { value: 'failed', label: 'Not saved' }], test: (entry, value) => Boolean(entry.failed) === (value === 'failed') },
         ...(developer ? [] : [{ key: 'role', label: 'Role', all: 'All roles', options: [...new Set(rows.map(entry => entry.role))].sort((a, b) => a.localeCompare(b)).map(value => ({ value, label: value })), test: (entry, value) => entry.role === value }])]}
       empty={<Empty icon="history" title="Nothing recorded yet">Every change made on the website is listed here.</Empty>} />

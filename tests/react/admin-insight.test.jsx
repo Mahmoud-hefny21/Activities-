@@ -48,7 +48,7 @@ it('ranks quiz points, lists who is online and survives an unavailable security 
   expect(text(row('Visitor'))).toContain('D-1');
   closeAdmin();
   const { host } = await openAdmin('data', { '/api/admin/system/data-status': { database: { connected: true }, checkedAt: '2026-12-22', sections: [{ title: 'Clubs', count: 48, detail: 'All' }] }, '/api/admin/security/audit': new Error('Security activity is temporarily unavailable.') }, <DataStatus />);
-  expect(text(host)).toContain('Could not be checked right now.');
+  expect(text(host)).toContain('Google sign-in could not be checked right now.');
   expect(text(host)).not.toContain('GOOGLE_CLIENT_ID');
 });
 
@@ -60,4 +60,6 @@ it('lists changes first and shows what was sent, never as markup', async () => {
   expect(text(row('Edited club information'))).toContain('Not saved: no permission');
   await press('Edited the homepage text');
   expect(text(within(dialog()).getByText('title').parentElement)).toBe('title<b>Hi</b>');
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Developers' }))); await settle();
+  expect(calls.at(-1).url + calls.at(-2).url).toContain('/api/admin/security/audit?limit=1000&actorRole=software_development');
 });

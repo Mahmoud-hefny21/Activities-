@@ -3,25 +3,24 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { toolIds } = require('./admin-dashboard-pages');
 const dependencies = {
-  workflows: ['WorkflowDefinition', 'ContentRequest', 'SpeakerRequest', 'WorkflowNotification', 'ClubAccount', 'CustomStaffRole'],
-  'blocked-requests': ['ContentRequest', 'SpeakerRequest', 'ClubAccount', 'CustomStaffRole'],
+  workflows: ['WorkflowDefinition', 'CustomStaffRole'],
+  'blocked-requests': ['WorkflowDefinition', 'ContentRequest', 'SpeakerRequest', 'WorkflowNotification', 'ClubAccount', 'CustomStaffRole'],
   'secure-attendance': ['Club', 'UniversityContent', 'EventRegistration', 'AttendanceRecord', 'AttendanceSession', 'AttendanceAssignment', 'AttendanceActivityClosure'],
   'custom-roles': ['CustomStaffRole', 'ClubAccount', 'Club'],
   'quiz-points': ['QuizSubmission', 'Club'],
-  committees: ['Club', 'ClubAccount'], 'club-order': ['Club'], 'application-forms': ['Club'],
+  committees: ['Club', 'ClubAccount'], 'application-forms': ['Club'],
   'club-feedback': ['StudentFeedback', 'Club'], 'university-feedback': ['StudentFeedback', 'UniversityContent'],
   'club-analytics': ['Club', 'Application', 'SiteSetting', 'LocalClubViews'], 'event-analytics': ['Club', 'EventRegistration', 'StudentInterest', 'AttendanceRecord', 'SiteSetting', 'LocalEventViews'],
-  'account-passwords': ['ClubAccount'], 'admin-settings': ['AdminAuthState'],
-  'website-content': ['Club', 'UniversityContent'], profile: ['AccountPhoto', 'AdminAuthState', 'ClubAccount'],
+  'account-passwords': ['ClubAccount'], 'admin-settings': ['AccountPhoto', 'AdminAuthState', 'ClubAccount'],
+  'website-content': ['Club', 'UniversityContent'],
   clubs: ['Club'], archives: ['Club'], 'excel-review': ['Club', 'ClubAccount'], 'member-import': ['Club'], homepage: ['SiteSetting'], applications: ['Application', 'Club'],
   heads: ['ClubAccount', 'Club'], members: ['Club', 'Application'], staff: ['ClubAccount', 'Club', 'AdminAuthState'],
   supervisors: ['ClubAccount', 'Club'], publishing: ['UniversityContent'],
   'miu-attendance': ['UniversityContent', 'AttendanceSession', 'AttendanceAssignment', 'AttendanceActivityClosure'],
-  reports: ['EventReport', 'Club', 'ContentRequest', 'UniversityContent', 'AttendanceRecord', 'AttendanceSession', 'EventRegistration'], attendance: ['AttendanceRecord', 'Club', 'ContentRequest'],
-  'open-attendance': ['AttendanceRecord', 'Club', 'ContentRequest'], analytics: ['SiteVisitor', 'SiteVisitorPresence', 'SiteNetwork'],
-  'all-activity-log': ['AuditLog'], 'developer-activity-log': ['AuditLog'],
-  'student-attendance': ['AttendanceRecord', 'Club', 'StudentAccount', 'UniversityContent'],
-  recovery: ['StudentAccount', 'ClubAccount', 'AdminAuthState']
+  reports: ['EventReport', 'Club', 'ContentRequest', 'UniversityContent', 'AttendanceRecord', 'AttendanceSession', 'EventRegistration'],
+  analytics: ['SiteVisitor', 'SiteVisitorPresence', 'SiteNetwork'],
+  'all-activity-log': ['AuditLog'],
+  'student-attendance': ['AttendanceRecord', 'Club', 'StudentAccount', 'UniversityContent']
 };
 const digest = value => crypto.createHash('sha256').update(value).digest('hex');
 function revisionsFromModels(versions) {
