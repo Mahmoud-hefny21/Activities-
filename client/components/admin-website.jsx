@@ -22,9 +22,9 @@ function HomepageForm({ saved }) {
       <Field label="Introduction" hint={`${subtitle.length} of 240 letters`}><textarea name="subtitle" value={subtitle} maxLength="240" required rows="4" onChange={event => setSubtitle(event.target.value)} /></Field>
       {error && <p className="ad-error" role="alert">{error}</p>}
       <div className="ad-form-actions"><Button kind="primary" type="submit" busy={busy}>Save text</Button></div>
+      {title.trim() === defaultTitle && <p className="ad-quiet">While the title is “{defaultTitle}”, visitors see the website’s own headline.</p>}
     </form></Panel>
     <Panel title="Preview"><div className="ad-hero is-preview"><h3>{title.trim() === defaultTitle ? <DefaultHomepageTitle /> : title || 'Title'}</h3><p>{subtitle.trim() === legacySubtitle ? defaultSubtitle : subtitle || 'Introduction'}</p></div></Panel>
-    {title.trim() === defaultTitle && <p className="ad-quiet">While the title is “{defaultTitle}”, visitors see the website’s own headline.</p>}
   </div>;
 }
 

@@ -68,7 +68,7 @@
   .ad-icon { flex: none; width: 18px; height: 18px; }
   .ad-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible { outline: 3px solid color-mix(in srgb, var(--ad-accent-text) 50%, transparent); outline-offset: 2px; }
-  .floating-back-control { display: none; }
+  :is(.floating-back-control, .page-back-inline) { display: none; }
 
   /* ---------- Buttons ---------- */
   .ad-btn {

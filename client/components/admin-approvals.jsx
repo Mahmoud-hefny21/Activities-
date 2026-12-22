@@ -124,6 +124,7 @@ function Stage({ stage, index, config, data, type, saved, open, onOpen, onChange
   const roles = [...new Set([...data.roles, ...stage.roles])].filter(id => stage.roles.includes(id) || !data.roleTypes?.[id] || data.roleTypes[id].includes(type)).map(id => ({ id, label: roleName(id) }));
   const permissions = data.actions.map(id => ({ id, label: actionLabels[id] || id })), fields = data.fields[type], others = config.stages.filter(item => item.id !== stage.id);
   const next = others.find(item => item.id === stage.next)?.name, body = 'stage-' + stage.id;
+  const reviewers = stage.roles.map(roleName).join(', ') || 'No reviewers yet';
   const setRoles = chosen => {
     const added = chosen.find(role => !stage.roles.includes(role));
     // A role newly added to this stage starts with that role's default permissions.
@@ -131,7 +132,7 @@ function Stage({ stage, index, config, data, type, saved, open, onOpen, onChange
   };
   return <li data-stage={stage.id} data-open={open || undefined}>
     <header><b>{index + 1}</b>
-      <button type="button" className="ad-stage-name" aria-expanded={open} aria-controls={body} onClick={onOpen}><strong>{stage.name || 'Untitled stage'}</strong><small data-reviewer-summary="">{stage.roles.map(roleName).join(', ') || 'No reviewers yet'}</small></button>
+      <button type="button" className="ad-stage-name" aria-expanded={open} aria-controls={body} onClick={onOpen}><strong>{stage.name || 'Untitled stage'}</strong><small data-reviewer-summary="" hidden={reviewers === stage.name}>{reviewers}</small></button>
       {!stage.enabled && <Status tone="off">Off</Status>}<span className="ad-stage-next">{next ? `Then ${next}` : 'Then approved'}</span>
       <Button small icon={open ? 'up' : 'edit'} onClick={onOpen}>{open ? 'Close' : 'Edit'}</Button>
       <Menu label={`More for ${stage.name}`} items={[{ label: 'Move up', icon: 'up', disabled: index === 0, onClick: () => onShift(-1) }, { label: 'Move down', icon: 'down', disabled: index === config.stages.length - 1, onClick: () => onShift(1) },
