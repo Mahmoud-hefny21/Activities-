@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { registerAccountPhotoRoutes } = require('../services/account-photo');
+const { registerAccountPhotoRoutes } = require('../services/accounts/account-photo');
 
 function setup({ email = 'Student@miuegypt.edu.eg', sameOrigin = true, valid = true, ready = true, notifyLater } = {}) {
   const routes = {};

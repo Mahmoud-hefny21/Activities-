@@ -9,7 +9,7 @@ test('delegated administrator requires a live verified modern staff session and 
   let account = { role: 'software_development' };
   const context = {
     dbReady: true, Buffer, crypto: require('node:crypto'), sessionSecret: 'test-session-secret', clubAccounts: [],
-    persistence: { isSqlProvider: false }, readAdminSessionData: require('../services/admin-session-read').readAdminSessionData,
+    persistence: { isSqlProvider: false }, readAdminSessionData: require('../services/admin/admin-session-read').readAdminSessionData,
     getClubAccountFromRequest: async () => account, ensureReady: async () => {},
     loadAdminAuthState: async () => null, getConfiguredAdminEmail: () => 'admin@example.test',
     createAdminSession: () => 'refreshed-session', secureCookieSuffix: () => ''

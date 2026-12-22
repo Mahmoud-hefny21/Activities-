@@ -2,7 +2,7 @@ require('dotenv').config();
 const fs = require('node:fs'), path = require('node:path');
 const db = require('../database');
 const { AttendanceRecord, StudentAccount, EventRegistration } = require('../models');
-const { AttendanceDeviceBinding } = require('../services/attendance-device-model');
+const { AttendanceDeviceBinding } = require('../services/attendance/attendance-device-model');
 const { describe, createTable } = require('../database/schema');
 const file = path.join(__dirname, '../database/migrations/009-reverse-attendance.sql');
 function migration() {
@@ -30,7 +30,7 @@ COMMIT TRANSACTION;
 `;
 }
 async function backfill() {
-  const migrated = await require('../services/attendance-legacy-migration').migrateLegacyEvents(require('../models'), db);
+  const migrated = await require('../services/attendance/attendance-legacy-migration').migrateLegacyEvents(require('../models'), db);
   const university = await EventRegistration.find({ clubId: 0, eventRequestId: { $exists: false } }).select('_id eventIndex').lean();
   for (const row of university) await EventRegistration.updateOne({ _id: row._id, eventRequestId: { $exists: false } }, { $set: { eventRequestId: row.eventIndex } });
   const students = await StudentAccount.find({}).select('_id email').lean();

@@ -30,9 +30,9 @@ test('real SQL: CRUD, uniqueness, token consumption, references and retained sup
     // synthetic club data or disabling constraints.
     const constraints = await runtime.request(session).query("SELECT name FROM sys.foreign_keys WHERE is_disabled=0 AND is_not_trusted=0;");
     assert.ok(constraints.recordset.some(r => r.name === 'FK_AttendanceRecord_sessionId'));
-    const credentials = await require('../services/account-passwords').hashAccountPassword('sql-test-password-123');
+    const credentials = await require('../services/accounts/account-passwords').hashAccountPassword('sql-test-password-123');
     const staff = (await models.ClubAccount.create([{ clubId: 0, email: `staff-${suffix}@example.test`, role: 'supervisor', ...credentials }], { session }))[0];
-    assert.equal(require('../services/account-passwords').matchesAccountPassword('sql-test-password-123', staff), true);
+    assert.equal(require('../services/accounts/account-passwords').matchesAccountPassword('sql-test-password-123', staff), true);
     const review = (await models.SupervisorReview.create([{ supervisorId: staff._id, supervisorEmail: staff.email, clubId: 0, targetType: 'content', targetId: suffix, note: 'Retained history' }], { session }))[0];
     await models.ClubAccount.findOneAndDelete({ _id: staff._id }).session(session);
     const preserved = await models.SupervisorReview.findById(review._id).session(session).lean();

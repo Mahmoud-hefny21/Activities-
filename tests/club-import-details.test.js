@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { importDetails, mergeDetails, socialLinks } = require('../services/club-import-details');
+const { importDetails, mergeDetails, socialLinks } = require('../services/clubs/club-import-details');
 
 test('club sheet details split into public profile and private officers', () => {
   const details = importDetails({ mission: ' Build  leaders ', vision: 'Every student', facultyAdvisor: 'Dr. Sara', clubNumber: '12',

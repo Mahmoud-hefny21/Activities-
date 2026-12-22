@@ -51,7 +51,7 @@ function MemberDetails({ member }) {
 }
 
 // Vice President and Head badges come and go with their dashboard; other badges are titles only
-// (same patterns as isViceBadge and isHeadTitle in services/member-badges.js).
+// (same patterns as isViceBadge and isHeadTitle in services/clubs/member-badges.js).
 const badgeNote = badge => /\bhead\b/i.test(badge) ? /\b(vice|deputy|assistant|former|ex|to|for)\b/i.test(badge) ? 'This changes the title only.' : 'This badge also opens the dashboard of the chosen committee. Taking it away closes that dashboard.'
   : /^\s*(co[\s-]*|first\s+|second\s+)?(vice([\s-]*president)?|vp)\s*$/i.test(badge) ? 'On the Board, not in a committee. This badge also opens the Vice President dashboard, so only the president can give or remove it.'
   : /\b(vice|president)\b/i.test(badge) ? 'On the Board, not in a committee. This changes the title only.' : '';

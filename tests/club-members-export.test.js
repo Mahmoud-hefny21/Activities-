@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const ExcelJS = require('exceljs');
-const { registerClubMembersExport, allClubMembersHandler, sheetName } = require('../services/club-members-workbook');
+const { registerClubMembersExport, allClubMembersHandler, sheetName } = require('../services/clubs/club-members-workbook');
 
 const CLUBS = [
   { id: 1, name: 'Robotics Club', memberRoster: [

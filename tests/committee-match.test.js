@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { sameCommittee } = require('../services/committee-match');
+const { sameCommittee } = require('../services/clubs/committee-match');
 
 test('a committee head sees members whose committee is written another way', () => {
   assert.equal(sameCommittee('Innovation & Technology', 'IT'), true);

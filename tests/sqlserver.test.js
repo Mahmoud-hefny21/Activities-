@@ -131,7 +131,7 @@ test('report aggregation retains grouped counts and people rather than flattenin
   assert.throws(() => v.aggregate(rows, [{ $lookup: {} }]), /Unsupported/);
 });
 test('public media projection preserves index-based links and download extraction', () => {
-  const { publicClubProjection } = require('../services/public-club-media');
+  const { publicClubProjection } = require('../services/clubs/public-club-media');
   const row = { _id: new persistence.Types.ObjectId(), id: 1, updatedAt: new Date(1000), events: [{ title: 'First', image: 'data:image/png;base64,AAAA' }, { title: 'Second' }] };
   const [result] = v.aggregate([row], [{ $project: publicClubProjection() }]);
   assert.equal(result.events[0].image, '/api/public-club-media/1/events/0/image?v=1000');
@@ -243,7 +243,7 @@ test('document queries page with OFFSET/FETCH after a sort, and reject skip with
   };
   t.after(async () => { await runtime.disconnect(); sql.ConnectionPool = OriginalPool; for (const [k, value] of Object.entries(saved)) if (value === undefined) delete process.env[k]; else process.env[k] = value; });
   await runtime.connect({ readiness: false });
-  const { FeedInteraction } = require('../services/feed-interactions');
+  const { FeedInteraction } = require('../services/content/feed-interactions');
   queries.length = 0;
   assert.deepEqual(await FeedInteraction.find({ entryKey: 'k', kind: 'comment' }).sort({ createdAt: -1, _id: -1 }).skip(20).limit(21).lean(), []);
   assert.match(queries.at(-1), /ORDER BY .*createdAt.* DESC.* OFFSET 20 ROWS FETCH NEXT 21 ROWS ONLY/s);

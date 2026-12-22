@@ -1,4 +1,4 @@
-// The page at /speaker-intake.html, served by Express (services/react-pages.js) from this file.
+// The page at /speaker-intake.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
 import { asset, AppIcons, FontNoscript, FontPreload, PageMeta } from '../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };

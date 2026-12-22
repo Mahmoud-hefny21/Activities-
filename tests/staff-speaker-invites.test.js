@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const express = require('express');
 const vm = require('node:vm');
 const fs = require('node:fs');
-const { registerStaffSpeakerInvites } = require('../services/staff-speaker-invites');
+const { registerStaffSpeakerInvites } = require('../services/speakers/staff-speaker-invites');
 const query = value => ({ select(){return this;},sort(){return this;},lean:async()=>value });
 async function fixture(t) {
   const app=express(); app.use(express.json()); const writes=[];
@@ -16,7 +16,7 @@ async function fixture(t) {
   let hostId=0; const records=[];
   vm.runInNewContext(source.slice(a,b),{app,isSameOriginRequest:()=>true,requireLiveDatabase:()=>true,
     findSpeakerInvite:async()=>({clubId:hostId,createdByRole:'supervisor',createdByEmail:'manager@example.test',_id:'invite'}),
-    speakerUploadAttempts:new Map(),validatePublicSpeakerInvitePayload:require('../services/speaker-requests').validatePublicSpeakerInvitePayload,
+    speakerUploadAttempts:new Map(),validatePublicSpeakerInvitePayload:require('../services/speakers/speaker-requests').validatePublicSpeakerInvitePayload,
     Club:{findOne:()=>query({id:hostId,name:'Club'})},publicSpeakerDuplicateKey:(id,email)=>id+':'+email,
     SpeakerRequest:{exists:async()=>false,create:async record=>{records.push(record);return record;}},
     dynamicWorkflowEngine:{createNew:async(kind,record)=>{assert.equal(kind,'speaker');records.push(record);return record;}},console});

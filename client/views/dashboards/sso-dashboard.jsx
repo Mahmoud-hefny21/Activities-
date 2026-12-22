@@ -1,4 +1,4 @@
-// The page at /dashboards/sso-dashboard.html, served by Express (services/react-pages.js) from this file.
+// The page at /dashboards/sso-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { Slot } from '../../lib/slot.js';
 import { AttendanceApprovals } from '../../components/attendance/attendance-approvals.jsx';
 import { CommitteeAttendance } from '../../components/attendance/committee-attendance.jsx';

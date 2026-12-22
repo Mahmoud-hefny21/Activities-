@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const express = require('express');
-const { trustProxySetting, trustedClientIp, sameOrigin } = require('../services/http-security');
+const { trustProxySetting, trustedClientIp, sameOrigin } = require('../services/security/http-security');
 
 async function listen(t, app) {
   const server = app.listen(0, '127.0.0.1');
@@ -62,7 +62,7 @@ test('server.js applies the TRUST_PROXY setting to the Express app', () => {
 });
 
 test('a self-hosted production opts into search indexing with SITE_INDEXING=allow', async t => {
-  const { stageIndexing } = require('../services/http-security');
+  const { stageIndexing } = require('../services/security/http-security');
   async function probe(env) {
     const app = express(); app.use(stageIndexing(env)); app.get('*', (req, res) => res.send('page'));
     const base = await listen(t, app);

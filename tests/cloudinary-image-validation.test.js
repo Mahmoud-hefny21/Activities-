@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const { publicIdFromCloudinaryUrl, verifyPublicCloudinaryImage, verifyCloudinaryUploadResponse } = require('../services/cloudinary-image-validation');
+const { publicIdFromCloudinaryUrl, verifyPublicCloudinaryImage, verifyCloudinaryUploadResponse } = require('../services/platform/cloudinary-image-validation');
 
 const cloudName = 'demo-cloud';
 const publicId = 'miu-applicants/miu-applicants-123e4567-e89b-42d3-a456-426614174000';

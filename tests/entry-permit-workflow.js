@@ -9,7 +9,7 @@ const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8').repla
 const modelsSource = fs.readFileSync(path.join(root, 'models.js'), 'utf8').replace(/\r\n/g, '\n');
 const transitionMatch = serverSource.match(/function committeeNextStage\(role, action, record\) \{[\s\S]*?\n\}/);
 const prSkipMatch = serverSource.match(/function shouldSendPrApprovalToDean\(record\) \{[\s\S]*?\n\}/);
-const { canCommitteeAccess: canAccess } = require('../services/committee-workflow');
+const { canCommitteeAccess: canAccess } = require('../services/workflow/committee-workflow');
 const { pageHtml } = require('./page-html');
 assert.ok(transitionMatch, 'Committee transition policy exists.');
 assert.ok(prSkipMatch, 'PR resubmission routing policy exists.');
@@ -51,7 +51,7 @@ const clubPublishingFields = serverSource.match(/const contentClubField = \{[^}]
 for (const field of ["event: 'events'", "feed: 'posts'", "sponsor: 'sponsors'", "booth: 'booths'"]) assert.ok(clubPublishingFields.includes(field));
 assert.ok(!clubPublishingFields.includes('entry_permit'), 'Entry Permits are never copied to public club content.');
 assert.match(serverSource, /function toPublicClubRecord\(record\)\s*\{\s*const club = sanitizePublicClub\(toApiRecord\(record\)\)/, 'Published content remains available in the public club data.');
-const { sanitizePublicClub } = require('../services/public-club-media');
+const { sanitizePublicClub } = require('../services/clubs/public-club-media');
 const publicShape = sanitizePublicClub({ id: 1, events: [{ title: 'Public event' }], posts: [{ text: 'Internal feed' }], sponsors: [{}], booths: [{}], memberRoster: [{}] });
 assert.equal(publicShape.memberRoster, undefined, 'The member roster never leaves the server.');
 for (const [field, count] of [['events', 1], ['posts', 1], ['sponsors', 1], ['booths', 1]]) assert.equal(publicShape[field]?.length, count, 'Existing published public content remains available.');

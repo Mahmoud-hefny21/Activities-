@@ -1,4 +1,4 @@
-// The page at /speaker-request.html, served by Express (services/react-pages.js) from this file.
+// The page at /speaker-request.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect } from 'react';
 import { asset } from '../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };

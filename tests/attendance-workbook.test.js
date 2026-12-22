@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const ExcelJS = require('exceljs');
-const { attendanceWorkbook } = require('../services/attendance-workbook');
+const { attendanceWorkbook } = require('../services/attendance/attendance-workbook');
 test('attendance Excel preserves dates, leading-zero IDs and full text with readable spacing', async () => {
   const rows = [['Club', 'Event date', 'From time', 'Full name', 'MIU ID', 'MIU email', 'Major'],
     ['MUN', '2026-10-11', '17:53', 'A long student full name', '001234', 'student@miuegypt.edu.eg', 'Electronics and Communication Engineering']];
@@ -57,8 +57,8 @@ test('check-out columns: readable Cairo times, time stayed, yellow "Not checked 
 });
 
 test('self check-out closes only your own check-in, from the same device, once, inside the event window', async () => {
-  const { selfCheckOut } = require('../services/attendance-participation');
-  const { localInstant } = require('../services/event-attendance-context');
+  const { selfCheckOut } = require('../services/attendance/attendance-participation');
+  const { localInstant } = require('../services/attendance/event-attendance-context');
   const rows = [{ _id: 'r1', email: 'me@example.test', clubId: 1, itemType: 'booth', eventRequestId: 5, deviceHash: 'phone', attendedAt: new Date(Date.now() - 45 * 60000), checkedOutAt: null }];
   const matches = (row, filter) => Object.entries(filter).every(([key, value]) => (row[key] ?? null) === value);
   const AttendanceRecord = {
@@ -80,7 +80,7 @@ test('self check-out closes only your own check-in, from the same device, once, 
 });
 
 test('checkout status: "Not checked out" only after end + 1.5 h; booths and events without an end time at day end', () => {
-  const { checkoutStatus, stayLabel } = require('../services/event-attendance-context');
+  const { checkoutStatus, stayLabel } = require('../services/attendance/event-attendance-context');
   const rec = { itemType: 'event', eventDate: '2026-10-19', attendedAt: '2026-10-19T08:00:00Z', checkedOutAt: null };
   // 14:00 Cairo (UTC+3 in October) = 11:00 UTC; check-out closes at 12:30 UTC.
   assert.equal(checkoutStatus(rec, '14:00', Date.parse('2026-10-19T12:29:00Z')), 'open');

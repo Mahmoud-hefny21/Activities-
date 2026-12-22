@@ -7,8 +7,8 @@ const root = path.join(__dirname, '..');
 const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8').replace(/\r\n/g, '\n');
 
 test('BUG-03: committee names match regardless of "Committee", case, spacing and punctuation', () => {
-  assert.ok(serverSource.includes("const { sameCommittee } = require('./services/committee-match');"));
-  const { sameCommittee } = require('../services/committee-match');
+  assert.ok(serverSource.includes("const { sameCommittee } = require('./services/clubs/committee-match');"));
+  const { sameCommittee } = require('../services/clubs/committee-match');
   assert.equal(sameCommittee('IT', 'IT Committee'), true);
   assert.equal(sameCommittee('it committee ', 'I.T'), true);
   assert.equal(sameCommittee('HR Committee', 'hr'), true);
@@ -49,7 +49,7 @@ test('SEC-01: the club-event cleanup matches exact events and refuses to shift l
 });
 
 test('BUG-12: my-attendance returns only the signed-in student\'s registrations, check-ins and history', async () => {
-  const { registerReverseAttendance } = require('../services/reverse-attendance-routes');
+  const { registerReverseAttendance } = require('../services/attendance/reverse-attendance-routes');
   const routes = new Map();
   const app = { get: (route, ...handlers) => routes.set(route, handlers), post() {}, put() {} };
   const chain = rows => ({ sort() { return this; }, limit() { return this; }, select() { return this; }, lean: async () => rows });

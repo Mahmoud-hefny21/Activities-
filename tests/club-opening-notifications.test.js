@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createClubOpeningNotifier } = require('../services/club-opening-notifications');
+const { createClubOpeningNotifier } = require('../services/clubs/club-opening-notifications');
 const club = { id: 5, name: 'MUN', status: 'open', applicationCycleStartedAt: new Date('2026-10-13T08:00:00Z') };
 function fixture({ count = 2, fail = false } = {}) {
   const dispatches = new Map(); const sends = [];

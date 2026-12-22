@@ -127,7 +127,7 @@ async function main(directory) {
     const models = Object.fromEntries(catalog().map(spec => [spec.name, require('../database/models').bindModel(spec.model)]));
     const runtime = require('../database/runtime'); await runtime.connect();
     const password = 'Qa-' + crypto.randomBytes(24).toString('hex');
-    const hash = await require('../services/account-passwords').hashAccountPassword(password);
+    const hash = await require('../services/accounts/account-passwords').hashAccountPassword(password);
     const club = await models.Club.findOne({ archivedAt: null }).lean(); assert.ok(club);
     const roles = attendanceFocus ? ['head', 'pr', 'sso', 'dean', 'supervisor'] : ['president', 'head', 'pr', 'english', 'security', 'sso', 'dean', 'supervisor', 'miu_events', 'software_development'];
     const accounts = roles.map(role => ({ role, email: `qa-${role}-${suffix}@example.test` }));

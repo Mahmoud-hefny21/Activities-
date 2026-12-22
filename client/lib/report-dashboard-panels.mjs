@@ -156,7 +156,7 @@ export function connectReportDashboardPanels() {
     schedule(() => { if (!controller.signal.aborted && startBackgroundPreload()) observer.disconnect(); });
     return observer;
   }
-  // JS assets are revalidated on every request (services/static-assets.js), so a fixed ?v= is safe.
+  // JS assets are revalidated on every request (services/platform/static-assets.js), so a fixed ?v= is safe.
   const loadReportDownloads = () => ensureScript('mountReportDownloads', '/assets/react/pages/report-downloads.js?v=20261206react2', 'preloadedReportDownloads', 'module');
   function deactivate() {
     revision++;

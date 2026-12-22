@@ -1,7 +1,7 @@
 const runtime = require('./runtime');
-const { metadata, serialize } = require('../services/public-content-pagination');
+const { metadata, serialize } = require('../services/content/public-content-pagination');
 const { searchTerms } = require('../public/assets/js/search-text');
-const { decorateItems } = require('../services/collaboration');
+const { decorateItems } = require('../services/content/collaboration');
 
 // Flatten published JSON arrays inside SQL Server. Only the selected page crosses
 // the connection; original array indexes remain intact for registration/media URLs.

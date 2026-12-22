@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { resolveLegacyImage } = require('../services/legacy-images');
+const { resolveLegacyImage } = require('../services/platform/legacy-images');
 const { pages, pageExists } = require('./page-html');
 const root = path.resolve(__dirname, '..');
 const publicRoot = path.join(root, 'public');
@@ -72,7 +72,7 @@ for (const file of files) {
   if (file.endsWith('.js')) { if (!isReactBuild) new vm.Script(source, { filename: relative(file) }); scripts++; }
   for (const match of source.matchAll(/["'](\/(?:assets|components)\/[^"'\s`$]+)["']/g)) checkAsset(match[1], file);
 }
-const homepage = require('../services/react-pages').publicPage('/index.html');
+const homepage = require('../services/platform/react-pages').publicPage('/index.html');
 const positions = ['/assets/js/auth-route-pending.js', '/assets/js/clubs-page.js', '/assets/react/dashboard-sidebar.js', '/assets/react/homepage-copy.js', '/assets/js/layout.js']
   .map(url => homepage.indexOf(url));
 assert.doesNotMatch(homepage, /\/assets\/js\/app-(?:home|forms|dashboard)\.js/, 'The homepage uses the React entry');

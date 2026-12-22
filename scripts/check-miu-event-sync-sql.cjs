@@ -6,10 +6,10 @@ const assert = require('node:assert/strict');
 const db = require('../database');
 const runtime = require('../database/runtime');
 const { Club, UniversityContent, EventRegistration } = require('../models');
-const { parseInteraction } = require('../services/student-feedback');
-const { createUniversityPublisher } = require('../services/university-content-admin');
-const { toPublicUniversityContent } = require('../services/university-content');
-const { options } = require('../services/public-content-pagination');
+const { parseInteraction } = require('../services/content/student-feedback');
+const { createUniversityPublisher } = require('../services/content/university-content-admin');
+const { toPublicUniversityContent } = require('../services/content/university-content');
+const { options } = require('../services/content/public-content-pagination');
 const { readPublicContentPage } = require('../database/public-content-pagination');
 async function main() {
   require('./sqlserver-migrate.cjs').targetGate(); assert.ok(db.isSqlProvider);

@@ -1,4 +1,4 @@
-// The page at /pages/feed-form.html, served by Express (services/react-pages.js) from this file.
+// The page at /pages/feed-form.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
 import { ContentStudio, PickerInput } from '../../components/content/content-studio.jsx';
 import { StorySharePanel } from '../../components/content/story-share-panel.jsx';

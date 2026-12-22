@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const os = require('node:os');
-const migration = require('../services/media-storage-migration');
+const migration = require('../services/platform/media-storage-migration');
 const { update, get } = require('../database/values');
 const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a0rcAAAAASUVORK5CYII=', 'base64');
 test('uploads verify the owned destination, resource metadata and actual delivered bytes before any database change', async t => {

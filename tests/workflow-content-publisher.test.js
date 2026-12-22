@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { publishApprovedContent } = require('../services/workflow-content-publisher');
+const { publishApprovedContent } = require('../services/workflow/workflow-content-publisher');
 
 test('final approval updates an archived club request without making the club public', async () => {
   const club = {
@@ -61,7 +61,7 @@ test('entry permits do not publish club content', async () => {
 });
 
 test('legacy final event approval saves the club and request in the same transaction', async () => {
-  const { publishLegacyEvent } = require('../services/workflow-content-publisher');
+  const { publishLegacyEvent } = require('../services/workflow/workflow-content-publisher');
   const writes = [];
   const session = {
     async withTransaction(run) { writes.push('begin'); await run(); writes.push('commit'); },

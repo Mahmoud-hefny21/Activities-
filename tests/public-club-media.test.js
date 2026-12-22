@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const { registerPublicClubMedia } = require('../services/public-club-media');
+const { registerPublicClubMedia } = require('../services/clubs/public-club-media');
 const { mediaQuery } = require('../database/public-club-media');
 
 test('SQL media extraction reads a single large asset without streaming full club records', () => {

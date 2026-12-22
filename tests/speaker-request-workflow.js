@@ -15,7 +15,7 @@ const {
   validateSpeakerCvAsset,
   decodeSpeakerCvData,
   MAX_CV_BYTES
-} = require('../services/speaker-requests');
+} = require('../services/speakers/speaker-requests');
 
 const goodPayload = {
   speakerName: 'Dr. Ada Example',

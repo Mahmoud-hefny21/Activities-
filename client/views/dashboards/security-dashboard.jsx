@@ -1,4 +1,4 @@
-// The page at /dashboards/security-dashboard.html, served by Express (services/react-pages.js) from this file.
+// The page at /dashboards/security-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { Slot } from '../../lib/slot.js';
 import { CommitteeReview } from '../../components/staff/committee-review.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';

@@ -1,6 +1,6 @@
 const path = require('node:path');
 require('dotenv').config({ path: path.resolve(__dirname, '../.env'), quiet: true });
-const { encryptBackup, decryptBackup, offsiteConfiguration } = require('../services/offsite-backup');
+const { encryptBackup, decryptBackup, offsiteConfiguration } = require('../services/platform/offsite-backup');
 async function main() {
   const args = process.argv.slice(2);
   const config = offsiteConfiguration();

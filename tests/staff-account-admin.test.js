@@ -1,8 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const { validateStaffAssignment, validateStaffAssignments, registerStaffAccountAdmin } = require('../services/staff-account-admin');
-const { STAFF_ROUTES, resolveAdminGoogleAccount } = require('../services/staff-google-auth');
+const { validateStaffAssignment, validateStaffAssignments, registerStaffAccountAdmin } = require('../services/staff/staff-account-admin');
+const { STAFF_ROUTES, resolveAdminGoogleAccount } = require('../services/staff/staff-google-auth');
 const query = value => ({ select() { return this; }, sort() { return this; }, read() { return this; }, readConcern() { return this; }, lean: async () => value });
 const base = { email: 'staff@miuegypt.edu.eg', role: 'supervisor', assignedClubIds: [1] };
 

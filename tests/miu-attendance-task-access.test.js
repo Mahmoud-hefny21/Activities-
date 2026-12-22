@@ -20,7 +20,7 @@ async function fixture(t, assignedEmail) {
         : null
     },
     sendHttpErrorPage: (res, status, title) => res.status(status).type('html').send(title),
-    sendPage: require('../services/react-pages').sendPage,
+    sendPage: require('../services/platform/react-pages').sendPage,
     path,
     __dirname: path.resolve(__dirname, '..')
   };

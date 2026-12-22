@@ -1,4 +1,4 @@
-// The page at /pages/feed.html, served by Express (services/react-pages.js) from this file.
+// The page at /pages/feed.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FeedMedia, Pagination, StudentFeedbackForm, usePagedContent, useLiveRefresh, useSavedVersion } from '../../components/content/public-content.jsx';
 import { FeedComments, FeedShare, Notice, goToLogin, request, sharePost, signedIn, useFeedSummaries } from '../../components/content/feed-engagement.jsx';

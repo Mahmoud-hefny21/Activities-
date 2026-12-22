@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { driveFileId, sniffImage, downloadDriveImage } = require('../services/drive-logo');
+const { driveFileId, sniffImage, downloadDriveImage } = require('../services/clubs/drive-logo');
 
 test('Google Drive share links of every common shape give the file id; other sites are refused', () => {
   const id = '1AbCdEfGhIjKlMnOpQrStUvWxYz012345';

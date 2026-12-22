@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { contentPublishAt } = require('../services/content-schedule');
+const { contentPublishAt } = require('../services/content/content-schedule');
 
 test('publication time: absent keeps the saved value, empty means on approval, a valid time is kept', () => {
   assert.deepEqual(contentPublishAt('event', undefined), {});

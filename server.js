@@ -1,14 +1,14 @@
 const express = require('express');
 const compression = require('compression');
-const { publicClubProjection, registerPublicClubMedia, sanitizePublicClub } = require('./services/public-club-media');
+const { publicClubProjection, registerPublicClubMedia, sanitizePublicClub } = require('./services/clubs/public-club-media');
 const cors = require('cors');
-const httpSecurity = require('./services/http-security');
-const { validSponsorAttachment } = require('./services/attachment-validation');
-const { privatePage, sendPage, servePages } = require('./services/react-pages');
+const httpSecurity = require('./services/security/http-security');
+const { validSponsorAttachment } = require('./services/security/attachment-validation');
+const { privatePage, sendPage, servePages } = require('./services/platform/react-pages');
 const studentFields = require('./public/assets/js/student-fields');
-const { personNameCase } = require('./services/excel-autofix');
+const { personNameCase } = require('./services/clubs/excel-autofix');
 const persistence = require('./database');
-const { readAdminSessionData } = require('./services/admin-session-read');
+const { readAdminSessionData } = require('./services/admin/admin-session-read');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
@@ -23,15 +23,15 @@ const cloudinary = new Proxy({}, {
     return cloudinarySdk[key];
   }
 });
-const { getCloudinaryCredentials } = require('./services/cloudinary-config');
-const { verifyPublicCloudinaryImage, verifyCloudinaryUploadResponse } = require('./services/cloudinary-image-validation');
-const { validateFeedMedia, validateFeedMediaList, MAX_FEED_VIDEO_BYTES, FEED_MEDIA_FOLDER } = require('./services/feed-video');
-const { verifyGoogleStudentCredential, decideGoogleAccount, decideGoogleLink, googleCsrfMatches, safeReturnPath } = require('./services/google-auth');
-const { createAskAiRouter } = require('./services/ask-ai');
-const { describeVisitorDevice, createVisitorDeviceCode } = require('./services/visitor-device');
-const { getVisitorIpAddress } = require('./services/visitor-network');
-const { parseInteraction, registerFeedbackRoutes } = require('./services/student-feedback');
-const { OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush, sendOneSignalEmail } = require('./services/onesignal');
+const { getCloudinaryCredentials } = require('./services/platform/cloudinary-config');
+const { verifyPublicCloudinaryImage, verifyCloudinaryUploadResponse } = require('./services/platform/cloudinary-image-validation');
+const { validateFeedMedia, validateFeedMediaList, MAX_FEED_VIDEO_BYTES, FEED_MEDIA_FOLDER } = require('./services/content/feed-video');
+const { verifyGoogleStudentCredential, decideGoogleAccount, decideGoogleLink, googleCsrfMatches, safeReturnPath } = require('./services/accounts/google-auth');
+const { createAskAiRouter } = require('./services/platform/ask-ai');
+const { describeVisitorDevice, createVisitorDeviceCode } = require('./services/security/visitor-device');
+const { getVisitorIpAddress } = require('./services/security/visitor-network');
+const { parseInteraction, registerFeedbackRoutes } = require('./services/content/student-feedback');
+const { OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush, sendOneSignalEmail } = require('./services/platform/onesignal');
 const {
   Club,
   SupervisorReview,
@@ -61,7 +61,7 @@ const {
   StudentEmailCode,
   AuditLog
 } = require('./models');
-const { CV_UPLOAD_TTL_MS, requesterKey, resolveSpeakerHosting, speakerInviteTokenHash, publicSpeakerDuplicateKey, validateSpeakerPayload, validatePublicSpeakerInvitePayload, canReviewSpeakerRequest, canClubReviewSpeakerRequest, validClubSpeakerDecision, validSpeakerDecision, speakerResubmissionStatus, validateSpeakerCvAsset, decodeSpeakerCvData } = require('./services/speaker-requests');
+const { CV_UPLOAD_TTL_MS, requesterKey, resolveSpeakerHosting, speakerInviteTokenHash, publicSpeakerDuplicateKey, validateSpeakerPayload, validatePublicSpeakerInvitePayload, canReviewSpeakerRequest, canClubReviewSpeakerRequest, validClubSpeakerDecision, validSpeakerDecision, speakerResubmissionStatus, validateSpeakerCvAsset, decodeSpeakerCvData } = require('./services/speakers/speaker-requests');
 require('dotenv').config();
 
 const app = express();
@@ -118,7 +118,7 @@ async function publishDueScheduledContent() {
   await scheduledUniversityPublisher().publishDue();
 }
 let universityPublisherForSchedule;
-const scheduledUniversityPublisher = () => (universityPublisherForSchedule ||= require('./services/university-content-admin').createUniversityPublisher(universityPublishingDeps));
+const scheduledUniversityPublisher = () => (universityPublisherForSchedule ||= require('./services/content/university-content-admin').createUniversityPublisher(universityPublishingDeps));
 app.use((req, res, next) => {
   if (req.method !== 'GET' || req.path.startsWith('/assets/') || !dbReady || Date.now() - scheduledPublishCheckAt < 30000) return next();
   scheduledPublishCheckAt = Date.now();
@@ -133,8 +133,8 @@ app.use(httpSecurity.stageIndexing());
 app.use(cors(httpSecurity.sameOriginCors));
 app.use('/api', httpSecurity.protectMutations);
 // JSON bodies are capped at 1 MB; only routes that accept base64 files or images allow 15 MB
-// (enough for an image whose decoded size is capped at 10 MiB). See services/json-body-limits.js.
-app.use(require('./services/json-body-limits').jsonBodyLimits());
+// (enough for an image whose decoded size is capped at 10 MiB). See services/security/json-body-limits.js.
+app.use(require('./services/security/json-body-limits').jsonBodyLimits());
 // Public lists cached in memory are refreshed after any successful change request.
 app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD' && !/\/view$|visitor|presence|ping/.test(req.path)) res.on('finish', () => { if (res.statusCode < 400) globalThis.miuDataVersion = (globalThis.miuDataVersion || 0) + 1; });
@@ -148,10 +148,10 @@ app.use('/api', (req, res, next) => {
   next();
 });
 app.use(express.urlencoded({ extended: true }));
-app.use('/api', require('./services/security-audit').auditMiddleware({
+app.use('/api', require('./services/security/security-audit').auditMiddleware({
   model: AuditLog, ready: () => dbReady, ip: getVisitorIpAddress, adminEmail: getConfiguredAdminEmail
 }));
-app.use('/api', require('./services/public-abuse-limits').publicAbuseLimits({
+app.use('/api', require('./services/security/public-abuse-limits').publicAbuseLimits({
   model: PasswordRecoveryRateLimit, ready: () => dbReady, ip: getVisitorIpAddress, secret: () => sessionSecret
 }));
 
@@ -750,7 +750,7 @@ async function removeApplicantPhoto(publicId) {
     || !publicId.split('/').pop().startsWith(`${cloudinaryFolders.applicant}-`)) return;
   try {
     // A profile photo can be shared by several applications.
-    if (await require('./services/account-photo').AccountPhoto.exists({ publicId })
+    if (await require('./services/accounts/account-photo').AccountPhoto.exists({ publicId })
       || await Application.exists({ photoPublicId: publicId })) return;
     await cloudinary.uploader.destroy(publicId, { resource_type: 'image', type: 'upload' });
   } catch (error) {
@@ -994,7 +994,7 @@ async function getSignedClubAccountFromRequest(req, res = null) {
   // person still holds (same club first); every other request is refused, so an open tab never writes elsewhere.
   const remainingRole = (storedAccount) => {
     if (!req.allowDashboardFallback) return null;
-    const assignments = require('./services/staff-google-auth').staffRoleAssignments(storedAccount);
+    const assignments = require('./services/staff/staff-google-auth').staffRoleAssignments(storedAccount);
     const next = assignments.find(item => item.clubId === Number(clubIdText)) || assignments[0];
     if (!next) return null;
     if (res && !res.headersSent) setClubSessionCookie(req, res, storedAccount, next);
@@ -1064,14 +1064,14 @@ async function getSignedClubAccountFromRequest(req, res = null) {
     if (!storedAccount) req.closedStaffSession = { email: account.email, version };
     if (!storedAccount || Number(storedAccount.sessionVersion) !== version) return null;
     if (storedAccount.role?.startsWith('custom_') || storedAccount.roleAssignments?.some(item => item.role.startsWith('custom_'))) {
-      storedAccount = await require('./services/custom-staff-access').decorateCustomStaff(storedAccount);
+      storedAccount = await require('./services/staff/custom-staff-access').decorateCustomStaff(storedAccount);
       if (!storedAccount) return null;
     }
     const accountIndex = clubAccounts.findIndex((item) => item.email === storedAccount.email);
     if (accountIndex >= 0) clubAccounts[accountIndex] = storedAccount;
     else clubAccounts.push(storedAccount);
     if (selectedRole) {
-      const assignment = require('./services/staff-google-auth')
+      const assignment = require('./services/staff/staff-google-auth')
         .resolveStaffDashboardAssignment(storedAccount, selectedRole, Number(clubIdText));
       if (!assignment) return remainingRole(storedAccount);
       return complete(storedAccount, assignment);
@@ -1081,7 +1081,7 @@ async function getSignedClubAccountFromRequest(req, res = null) {
   }
   if (Number(account.sessionVersion || 0) !== version) return null;
   if (selectedRole) {
-    const assignment = require('./services/staff-google-auth')
+    const assignment = require('./services/staff/staff-google-auth')
       .resolveStaffDashboardAssignment(account, selectedRole, Number(clubIdText));
     if (!assignment) return null;
     return complete(account, assignment);
@@ -1120,7 +1120,7 @@ function setClubSessionCookie(req, res, account, assignment = null) {
 }
 
 function getStaffDashboardOptions(account) {
-  const { STAFF_ROLE_LABELS, staffRoleAssignments, staffRoute } = require('./services/staff-google-auth');
+  const { STAFF_ROLE_LABELS, staffRoleAssignments, staffRoute } = require('./services/staff/staff-google-auth');
   const clubName = clubId => clubs.find(club => Number(club.id) === clubId)?.name || '';
   return staffRoleAssignments(account).flatMap(({ role, clubId, committee, assignedClubIds }) => {
     const href = staffRoute(role);
@@ -1144,16 +1144,16 @@ async function staffDashboardOptionsWithNames(account) {
   if (!account) return [];
   if (account.customRoles) return getStaffDashboardOptions(account);
   try {
-    const decorated = await require('./services/custom-staff-access').decorateCustomStaff(account);
+    const decorated = await require('./services/staff/custom-staff-access').decorateCustomStaff(account);
     return decorated ? getStaffDashboardOptions(decorated) : [];
   } catch { return getStaffDashboardOptions(account); }
 }
 
-// ---- Administrator acting as any role (services/admin-acting.js) ----
+// ---- Administrator acting as any role (services/admin/admin-acting.js) ----
 // The administrator is the miu_admin session, or a staff account holding a Software Development
 // assignment (whichever dashboard it has selected). Its chosen role lives in the signed miu_act cookie.
 async function getAdminIdentity(req, res, real) {
-  const actingTools = require('./services/admin-acting');
+  const actingTools = require('./services/admin/admin-acting');
   if (real && !real.adminActing && actingTools.hasSoftwareDevelopment(real)) {
     return { kind: 'staff', email: String(real.email || '').toLowerCase(), version: Number(real.sessionVersion) || 0, base: real };
   }
@@ -1188,13 +1188,13 @@ async function firstActiveClubId() {
 }
 
 async function buildAdminActingAccount(req, selection, identity) {
-  const actingTools = require('./services/admin-acting');
+  const actingTools = require('./services/admin/admin-acting');
   const key = `${identity.kind}|${identity.email}|${selection.role}|${selection.clubId}|${selection.committee}`;
   req.__adminActingCache ||= new Map();
   if (req.__adminActingCache.has(key)) return req.__adminActingCache.get(key);
   let account = null;
-  if (require('./services/staff-role-keys').isCustomRole(selection.role)) {
-    const { CustomStaffRole } = require('./services/custom-staff-role-model');
+  if (require('./services/staff/staff-role-keys').isCustomRole(selection.role)) {
+    const { CustomStaffRole } = require('./services/staff/custom-staff-role-model');
     const customRole = dbReady ? await CustomStaffRole.findOne({ key: selection.role, enabled: true }).lean() : null;
     if (customRole) account = actingTools.virtualAccount(selection, identity, { customRole, allClubIds: await activeClubIds() });
   } else if (selection.role === 'supervisor') {
@@ -1207,7 +1207,7 @@ async function buildAdminActingAccount(req, selection, identity) {
 }
 
 async function resolveAdminActingAccount(req, res, real) {
-  const actingTools = require('./services/admin-acting');
+  const actingTools = require('./services/admin/admin-acting');
   const identity = await getAdminIdentity(req, res, real);
   if (!identity) return real;
   const selection = req.__adminActingOverride
@@ -1222,14 +1222,14 @@ async function resolveAdminActingAccount(req, res, real) {
 }
 
 function setAdminActingCookie(req, res, selection, identity) {
-  const actingTools = require('./services/admin-acting');
+  const actingTools = require('./services/admin/admin-acting');
   const value = selection ? actingTools.actingCookieValue(sessionSecret, selection, identity) : '';
   res.append('Set-Cookie', actingTools.actingCookieHeader(value, secureCookieSuffix(req)));
 }
 
 // The "My dashboards" list for the administrator: every club, committee and staff dashboard.
 async function adminDashboardChoices(identity) {
-  const { staffRoleAssignments } = require('./services/staff-google-auth');
+  const { staffRoleAssignments } = require('./services/staff/staff-google-auth');
   const clubRecords = dbReady ? await Club.find({ archivedAt: null }).select('id name').lean() : clubs.filter(club => !club.archivedAt);
   const staffRecords = dbReady ? await ClubAccount.find({}).select('role clubId committee roleAssignments').lean() : clubAccounts;
   const committeesByClub = new Map();
@@ -1241,10 +1241,10 @@ async function adminDashboardChoices(identity) {
   }
   let customRoles = [];
   if (dbReady) {
-    const { CustomStaffRole } = require('./services/custom-staff-role-model');
+    const { CustomStaffRole } = require('./services/staff/custom-staff-role-model');
     customRoles = await CustomStaffRole.find({ enabled: true }).select('key name').lean().catch(() => []);
   }
-  return require('./services/admin-acting').adminDashboardOptions({ clubs: clubRecords, committeesByClub, customRoles,
+  return require('./services/admin/admin-acting').adminDashboardOptions({ clubs: clubRecords, committeesByClub, customRoles,
     adminRole: identity.kind === 'staff' ? 'software_development' : 'admin' });
 }
 
@@ -1479,7 +1479,7 @@ async function getGoogleStudentAccountFromRequest(req, res = null) {
   }
   if (!identity) return formerStaffStudent(req, res);
   if (!identity.googleSub) return null;
-  return require('./services/university-account-session').resolveUniversityStudentProfile(StudentAccount, identity);
+  return require('./services/accounts/university-account-session').resolveUniversityStudentProfile(StudentAccount, identity);
 }
 
 async function getStudentAccountFromRequest(req, res, allowGoogleStaff = true) {
@@ -1536,7 +1536,7 @@ async function requireStudentAuth(req, res, next) {
 async function getSpeakerRequester(req, res) {
   if (req.speakerRequester) return req.speakerRequester;
   if (req.query?.as === 'student' || req.body?.requesterType === 'student') return null;
-  return require('./services/speaker-manager-access').speakerManagerIdentity(await getClubAccountFromRequest(req, res));
+  return require('./services/speakers/speaker-manager-access').speakerManagerIdentity(await getClubAccountFromRequest(req, res));
 }
 
 // Staff and signed-in tools: a visitor with no session at all gets the styled sign-in page instead of an
@@ -1554,12 +1554,12 @@ const SIGNED_IN_PAGES = new Set([
 // it (for example the Dean dashboard acts as Dean, the club dashboard as a president), and keeps it.
 app.use(async (req, res, next) => {
   if (req.method !== 'GET' || req.path.startsWith('/api/') || !/(?:^|;\s*)miu_(?:admin|club)=/.test(req.headers.cookie || '')) return next();
-  const family = require('./services/admin-acting').pageRoleFamily(req.path, req.query);
+  const family = require('./services/admin/admin-acting').pageRoleFamily(req.path, req.query);
   if (!family) return next();
   try {
     const identity = await adminIdentityFromRequest(req, res);
     if (identity && !family.accepts(await getClubAccountFromRequest(req, res))) {
-      const selection = require('./services/admin-acting').normalizeSelection(await family.selection({ firstClubId: firstActiveClubId, clubExists: activeClubExists }));
+      const selection = require('./services/admin/admin-acting').normalizeSelection(await family.selection({ firstClubId: firstActiveClubId, clubExists: activeClubExists }));
       if (selection && await buildAdminActingAccount(req, selection, identity)) {
         req.__adminActingOverride = selection;
         setAdminActingCookie(req, res, selection, identity);
@@ -1587,13 +1587,13 @@ app.use((req, res, next) => {
 // (another dashboard, the content forms, the report pages) shows "access denied" instead of the page.
 app.use(async (req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
-  const access = require('./services/page-access');
+  const access = require('./services/staff/page-access');
   if (!access.pageRule(req.path, req.query)) return next();
   req.allowDashboardFallback = true;
   try {
     if (await adminIdentityFromRequest(req, res) || await isAdminSessionValid(req, res)) return next();
     const account = await getClubAccountFromRequest(req, res);
-    const { staffRoleAssignments } = require('./services/staff-google-auth');
+    const { staffRoleAssignments } = require('./services/staff/staff-google-auth');
     const roles = access.heldRoles(account, account ? staffRoleAssignments(account) : []);
     if (access.canOpenPage(req.path, req.query, roles)) return next();
     res.setHeader('Cache-Control', 'no-store');
@@ -1606,7 +1606,7 @@ app.use(async (req, res, next) => {
     return sendHttpErrorPage(res, 503, 'Could not check access', 'Please try again in a moment.');
   }
 });
-const requireSpeakerManager = require('./services/speaker-manager-access').createSpeakerManagerGuard({
+const requireSpeakerManager = require('./services/speakers/speaker-manager-access').createSpeakerManagerGuard({
   getClubAccountFromRequest, getStudentAccountFromRequest, Club, requireLiveDatabase,
   deny(req, res, status, message) {
     if (req.path === '/speaker-request.html') return sendHttpErrorPage(res, status, 'Club Dashboard access required', message);
@@ -1807,12 +1807,12 @@ function speakerInviteResponse(invite, token, reused) {
 async function workflowActor(req, res) {
   // An administrator acting as a club role sees that club's requests only, exactly as the club does.
   const acting = await getClubAccountFromRequest(req, res);
-  const actingClub = acting?.adminActing && require('./services/admin-acting').CLUB_ROLES.includes(acting.role);
+  const actingClub = acting?.adminActing && require('./services/admin/admin-acting').CLUB_ROLES.includes(acting.role);
   const admin = actingClub ? null : await adminIdentityFromRequest(req, res);
   if (admin) return { admin: true, email: admin.email, assignments: [{ role: 'admin' }] };
   const account = acting;
   if (account) {
-    const assignments = require('./services/staff-google-auth').staffRoleAssignments(account);
+    const assignments = require('./services/staff/staff-google-auth').staffRoleAssignments(account);
     if (account.role.startsWith('custom_')) return { email: account.email.toLowerCase(), role: account.role,
       assignments: assignments.filter(item => item.role === account.role), customRoles: (account.customRoles || []).filter(role => role.key === account.role), admin: false };
     return { email: account.email.toLowerCase(), role: account.role, assignments, customRoles: account.customRoles || [], admin: assignments.some(item => item.role === 'software_development') };
@@ -1827,21 +1827,21 @@ async function announcePublishedContent(record) {
   if (record.type === 'event' && /^\d{4}-\d{2}-\d{2}/.test(record.date || '') && record.date.slice(0, 10) < new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date())) return;
   if (activeClub) await dispatchPublishedContentNotifications({ source: 'club', contentId: record.id, revision: record.publishedAt?.getTime() || Date.now(), type: record.type, title: record.title });
 }
-const dynamicWorkflowEngine = require('./services/workflow-engine').createWorkflowEngine({
+const dynamicWorkflowEngine = require('./services/workflow/workflow-engine').createWorkflowEngine({
   database: persistence, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, adminEmail: getConfiguredAdminEmail,
-  customRoles: require('./services/custom-staff-role-model').CustomStaffRole,
+  customRoles: require('./services/staff/custom-staff-role-model').CustomStaffRole,
   transport: getPasswordRecoveryTransport,
   afterCommit: announcePublishedContent,
   owesEventReport: async clubId => (await postEventReports.blockStatus(Number(clubId))).blocked,
   publish: async (record, session) => {
     if (record.type === 'entry_permit') return;
-    if (missingRequiredPublicContentImage(record.type, record)) throw new (require('./services/workflow-policy').WorkflowError)(422, 'Add the required image before final approval.');
-    await require('./services/workflow-content-publisher').publishApprovedContent(record, session, {
+    if (missingRequiredPublicContentImage(record.type, record)) throw new (require('./services/workflow/workflow-policy').WorkflowError)(422, 'Add the required image before final approval.');
+    await require('./services/workflow/workflow-content-publisher').publishApprovedContent(record, session, {
       Club, contentClubField, clubFieldFor, buildPublishedItem, publishYearPlan
     });
   },
   validatePatch: async (record, patch, actor, session) => {
-    const { WorkflowError } = require('./services/workflow-policy');
+    const { WorkflowError } = require('./services/workflow/workflow-policy');
     if (patch.publishAt !== undefined) {
       const publishAt = contentPublishAt(record.type, patch.publishAt);
       if (publishAt.error) throw new WorkflowError(422, publishAt.error);
@@ -1928,7 +1928,7 @@ const workflowDeliveryTimer = setInterval(async () => {
   }
 }, 30000);
 workflowDeliveryTimer.unref();
-const customStaffRoleService = require('./services/custom-staff-roles').createCustomRoleService({
+const customStaffRoleService = require('./services/staff/custom-staff-roles').createCustomRoleService({
   database: persistence, ClubAccount, Club, AuditLog,
   refreshAccount(account) { const index = clubAccounts.findIndex(item => item.email === account.email); if (index < 0) clubAccounts.push(account); else clubAccounts[index] = account; },
   removeAccount(account) { clubAccounts = clubAccounts.filter(item => item.email !== account.email); }
@@ -1936,7 +1936,7 @@ const customStaffRoleService = require('./services/custom-staff-roles').createCu
 async function selectCustomDashboardForRequest(req, res, role) {
   const current = await getClubAccountFromRequest(req, res);
   if (current?.role === role) return;
-  const { findStaffForVerifiedStudent, resolveStaffDashboardAssignment } = require('./services/staff-google-auth');
+  const { findStaffForVerifiedStudent, resolveStaffDashboardAssignment } = require('./services/staff/staff-google-auth');
   const account = current || await findStaffForVerifiedStudent(ClubAccount, await getStudentCookieAccount(req, res));
   const assignment = resolveStaffDashboardAssignment(account, role, 0);
   if (!assignment || !account.customRoles?.some(item => item.key === role && item.enabled)) return;
@@ -1947,21 +1947,21 @@ async function selectCustomDashboardForRequest(req, res, role) {
 async function customDashboardActor(req, res) {
   const account = await getClubAccountFromRequest(req, res);
   if (!account?.role?.startsWith('custom_')) return null;
-  const assignments = require('./services/staff-google-auth').staffRoleAssignments(account);
+  const assignments = require('./services/staff/staff-google-auth').staffRoleAssignments(account);
   return { email: account.email.toLowerCase(), role: account.role, assignments: assignments.filter(item => item.role === account.role),
     customRoles: (account.customRoles || []).filter(role => role.key === account.role), admin: false };
 }
-require('./services/custom-staff-role-routes').registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service: customStaffRoleService,
+require('./services/staff/custom-staff-role-routes').registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service: customStaffRoleService,
   actorFor: workflowActor, dashboardActorFor: customDashboardActor, selectDashboardForRequest: selectCustomDashboardForRequest,
   ready: ensureReady, sameOrigin: isSameOriginRequest, requireAdmin });
-require('./services/workflow-routes').registerWorkflowRoutes(app, { engine: dynamicWorkflowEngine, actorFor: workflowActor,
+require('./services/workflow/workflow-routes').registerWorkflowRoutes(app, { engine: dynamicWorkflowEngine, actorFor: workflowActor,
   requireAdmin, ready: ensureReady, sameOrigin: isSameOriginRequest,
   attachmentUrl: async attachment => {
-    if (!cloudinaryConfigured) throw new (require('./services/workflow-policy').WorkflowError)(503, 'Private attachment storage is unavailable.');
+    if (!cloudinaryConfigured) throw new (require('./services/workflow/workflow-policy').WorkflowError)(503, 'Private attachment storage is unavailable.');
     return cloudinary.utils.private_download_url(attachment.publicId, attachment.format || 'pdf', { resource_type: 'raw', type: 'authenticated', expires_at: Math.floor(Date.now() / 1000) + 300, attachment: true });
   },
   uploadAttachment: async (record, actor, body) => {
-    const { WorkflowError } = require('./services/workflow-policy');
+    const { WorkflowError } = require('./services/workflow/workflow-policy');
     if (!cloudinaryConfigured) throw new WorkflowError(503, 'Private attachment storage is unavailable.');
     const decoded = decodeSpeakerCvData(body.fileData);
     if (decoded.error) throw new WorkflowError(422, decoded.error);
@@ -1991,7 +1991,7 @@ app.post('/api/club/speaker-invites', requireClubAuth, requireSpeakerManager, as
   }
 });
 
-require('./services/staff-speaker-invites').registerStaffSpeakerInvites(app, {
+require('./services/speakers/staff-speaker-invites').registerStaffSpeakerInvites(app, {
   requireClubAuth, getClubAccountFromRequest, requireLiveDatabase, isSameOriginRequest, Club,
   getOrCreateStableSpeakerInvite, speakerInviteResponse
 });
@@ -2086,7 +2086,7 @@ app.get('/api/speaker-requests/context', requireSpeakerManager, async (req, res)
     const requests = await SpeakerRequest.find(identity.type === 'student'
       ? { requesterType: 'student', requesterId: identity.id }
       : clubRequestFilter).sort({ submittedAt: -1 }).lean();
-    const visibleRequests = requests.filter(record => !record.workflow || require('./services/workflow-policy').mayView({ email: identity.email, assignments: [{ role: identity.role, clubId: identity.clubId }] }, record));
+    const visibleRequests = requests.filter(record => !record.workflow || require('./services/workflow/workflow-policy').mayView({ email: identity.email, assignments: [{ role: identity.role, clubId: identity.clubId }] }, record));
     res.json({ identity: { type: identity.type, name: identity.name, email: identity.email, role: identity.role, clubId: identity.clubId || null }, club, clubs, requests: visibleRequests.map(publicSpeakerRequest) });
   } catch (error) {
     console.error('Speaker request context failed:', error.name);
@@ -2147,7 +2147,7 @@ app.get('/api/speaker-requests', requireSpeakerManager, async (req, res) => {
         ? { clubId: identity.clubId, $or: [{ assignedHeadEmail: { $in: ['', null] } }, { assignedHeadEmail: identity.email.toLowerCase() }] }
         : { clubId: identity.clubId };
     const records = await SpeakerRequest.find(filter).sort({ submittedAt: -1 }).lean();
-    res.json(records.filter(record => !record.workflow || require('./services/workflow-policy').mayView({ email: identity.email, assignments: [{ role: identity.role, clubId: identity.clubId }] }, record)).map(publicSpeakerRequest));
+    res.json(records.filter(record => !record.workflow || require('./services/workflow/workflow-policy').mayView({ email: identity.email, assignments: [{ role: identity.role, clubId: identity.clubId }] }, record)).map(publicSpeakerRequest));
   } catch (error) {
     console.error('Speaker request list failed:', error.name);
     res.status(503).json({ message: 'Could not load your speaker requests.' });
@@ -2290,7 +2290,7 @@ app.get('/api/speaker-requests/:id/cv', async (req, res) => {
         && (['president', 'vice_president'].includes(identity.role) || !record.assignedHeadEmail || record.assignedHeadEmail.toLowerCase() === identity.email.toLowerCase()));
     const dean = committee?.role === 'dean' && (record.hostingType === 'miu' || Boolean(record.clubReviewedAt))
       && canReviewSpeakerRequest(committee.role, record.requesterEmail, committee.email);
-    const supervisor = committee?.role === 'supervisor' && require('./services/supervisor-dashboard').assignedIds(committee).includes(Number(record.clubId));
+    const supervisor = committee?.role === 'supervisor' && require('./services/staff/supervisor-dashboard').assignedIds(committee).includes(Number(record.clubId));
     if (!owner && !dean && !supervisor) return res.status(403).json({ message: 'You do not have access to this attachment.' });
     const storedAttachments = Array.isArray(record.speakerAttachments) ? record.speakerAttachments : [];
     const attachments = storedAttachments.length ? storedAttachments : (record.cvPublicId ? [{ publicId: record.cvPublicId, format: record.cvFormat || 'pdf' }] : []);
@@ -2462,7 +2462,7 @@ function toPublicClubRecord(record) {
   const club = sanitizePublicClub(toApiRecord(record));
   // Old records may still hold /assets/img/... paths; those images now live on Cloudinary.
   if (club?.image && typeof club.image === 'string' && club.image.includes('/assets/img/')) {
-    try { club.image = require('./services/legacy-images').resolveLegacyImage(club.image); } catch { /* keep the stored value */ }
+    try { club.image = require('./services/platform/legacy-images').resolveLegacyImage(club.image); } catch { /* keep the stored value */ }
   }
   return club;
 }
@@ -2603,7 +2603,7 @@ function accountCanReviewApplication(account, application) {
 registerPublicClubMedia(app, { Club, requireLiveDatabase,
   readMedia: require('./database/public-club-media').readPublicClubMedia,
   ensureDatabaseReady: ensureReady });
-require('./services/public-content-pagination').registerPublicContentPagination(app, {
+require('./services/content/public-content-pagination').registerPublicContentPagination(app, {
   Club, UniversityContent, ensureReady, requireLiveDatabase,
   getMemberClubIds: async (req, res) => {
     const account = await getStudentAccountFromRequest(req, res);
@@ -2613,13 +2613,13 @@ require('./services/public-content-pagination').registerPublicContentPagination(
   errorReason: databaseErrorReason,
   readPage: require('./database/public-content-pagination').readPublicContentPage
 });
-require('./services/feed-interactions').registerFeedInteractions(app, {
+require('./services/content/feed-interactions').registerFeedInteractions(app, {
   Club, ensureReady, requireLiveDatabase, getStudentAccount: getStudentAccountFromRequest, sameOrigin: isSameOriginRequest,
-  isAdminSessionValid, getStaffAccount: getClubAccountFromRequest, StudentAccount, AccountPhoto: require('./services/account-photo').AccountPhoto
+  isAdminSessionValid, getStaffAccount: getClubAccountFromRequest, StudentAccount, AccountPhoto: require('./services/accounts/account-photo').AccountPhoto
 });
-require('./services/club-stories').registerClubStories(app, { Club, SiteSetting, ensureReady, requireLiveDatabase,
-  getStudentAccount: getStudentAccountFromRequest, sameOrigin: isSameOriginRequest, model: require('./services/feed-interactions').FeedInteraction });
-require('./services/saved-content').registerSavedContent(app, {
+require('./services/content/club-stories').registerClubStories(app, { Club, SiteSetting, ensureReady, requireLiveDatabase,
+  getStudentAccount: getStudentAccountFromRequest, sameOrigin: isSameOriginRequest, model: require('./services/content/feed-interactions').FeedInteraction });
+require('./services/content/saved-content').registerSavedContent(app, {
   Club, UniversityContent, ensureReady, requireLiveDatabase, sameOrigin: isSameOriginRequest,
   getEmail: async (req, res) => {
     const student = await getStudentAccountFromRequest(req, res, false);
@@ -2629,13 +2629,13 @@ require('./services/saved-content').registerSavedContent(app, {
     return await isAdminSessionValid(req, res) ? getConfiguredAdminEmail() : '';
   }
 });
-require('./services/public-data-stream').registerPublicDataStream(app, {
+require('./services/platform/public-data-stream').registerPublicDataStream(app, {
   database: persistence, ready: () => dbReady,
   collections: {
     [Club.collection.name]: ['clubs'],
     [Application.collection.name]: ['clubs'],
     [UniversityContent.collection.name]: ['universityContent'],
-    [require('./services/student-feedback').StudentFeedback.collection.name]: ['clubs', 'universityContent']
+    [require('./services/content/student-feedback').StudentFeedback.collection.name]: ['clubs', 'universityContent']
   }
 });
 
@@ -2676,7 +2676,7 @@ async function readPublicClubList() {
     clubId: club.id,
     ...(club.applicationCycleStartedAt ? { createdAt: { $gte: club.applicationCycleStartedAt } } : {})
   }));
-  const { StudentFeedback: feedbackModel } = require('./services/student-feedback');
+  const { StudentFeedback: feedbackModel } = require('./services/content/student-feedback');
   const [applicationTotals, ratings] = await Promise.all([
     applicationWindows.length
       ? Application.aggregate([
@@ -2705,7 +2705,7 @@ async function readPublicClubList() {
   }));
   const applicantsByClub = new Map(applicationTotals.map((club) => [Number(club._id), club.count]));
   const ratingByClub = new Map(ratings.map((row) => [row._id, row]));
-  const { feedEntryKey } = require('./services/feed-entry');
+  const { feedEntryKey } = require('./services/content/feed-entry');
   const withFeedKeys = (record) => {
     // Each post/event carries the key the Feed page uses for ?entry= links.
     for (const collection of ['posts', 'events']) {
@@ -2741,7 +2741,7 @@ app.get('/api/miu-hub', async (req, res) => {
   try {
     if ((!dbReady || persistence.connection.readyState !== 1)) await ensureReady();
     if (!dbReady || persistence.connection.readyState !== 1) return res.status(503).json({ message: 'MIU Hub is temporarily unavailable.' });
-    const { queryFields: fields, toPublicUniversityContent } = require('./services/university-content');
+    const { queryFields: fields, toPublicUniversityContent } = require('./services/content/university-content');
     const type = ['event', 'announcement'].includes(req.query.type) ? req.query.type : '';
     // Every word must appear in any searchable field (partial, case- and Arabic-variant-insensitive).
     const { searchTerms, matchesSearch } = require('./public/assets/js/search-text');
@@ -2772,7 +2772,7 @@ app.get('/api/university-content', async (req, res) => {
   try {
     if ((!dbReady || persistence.connection.readyState !== 1)) await ensureReady();
     if (!dbReady || persistence.connection.readyState !== 1) return res.status(503).json({ message: 'University updates are temporarily unavailable.' });
-    const { queryFields, toPublicUniversityContent } = require('./services/university-content');
+    const { queryFields, toPublicUniversityContent } = require('./services/content/university-content');
     const load = async () => (await UniversityContent.find({ publishAt: null }).select(queryFields).sort({ createdAt: -1, id: -1 }).lean()).map(toPublicUniversityContent);
     // A ?fresh= request follows a change notification, so it always reads the database.
     sendRevalidatedPublicJson(req, res, await (req.query.fresh ? load() : sharedPublicRead('university-content', load)));
@@ -2783,11 +2783,11 @@ app.get('/api/university-content', async (req, res) => {
   }
 });
 
-require('./services/university-content').registerPublicUniversityContentDetail(app, { UniversityContent, ensureReady, requireLiveDatabase });
+require('./services/content/university-content').registerPublicUniversityContentDetail(app, { UniversityContent, ensureReady, requireLiveDatabase });
 
 // Track a club view (called when a user opens a club's detail view).
-// Views count once per visitor per club or event every 30 minutes (services/view-dedupe.js).
-const isFirstView = require('./services/view-dedupe').createViewDeduper({ secret: sessionSecret });
+// Views count once per visitor per club or event every 30 minutes (services/content/view-dedupe.js).
+const isFirstView = require('./services/content/view-dedupe').createViewDeduper({ secret: sessionSecret });
 const firstViewOf = (req, target) => isFirstView(target, httpSecurity.trustedClientIp(req), req.get('user-agent'));
 
 app.post('/api/clubs/:id/view', (req, res) => {
@@ -2818,7 +2818,7 @@ app.get('/api/admin/session', async (req, res) => {
   }
 });
 
-require('./services/account-photo').registerAccountPhotoRoutes(app, {
+require('./services/accounts/account-photo').registerAccountPhotoRoutes(app, {
   notifyLater: async (req, email) => {
     if (!process.env.ONESIGNAL_APP_ID || !process.env.ONESIGNAL_REST_API_KEY || !process.env.ONESIGNAL_SITE_URL) return;
     const student = await getStudentAccountFromRequest(req);
@@ -2863,7 +2863,7 @@ app.get('/api/site/account-session', async (req, res) => {
     const studentAccount = await getStudentAccountFromRequest(req, res, false);
     if (studentAccount) {
       const signedStaff = await getClubAccountFromRequest(req, res) || (studentAccount.googleSub
-        ? await require('./services/staff-google-auth').findStaffForVerifiedStudent(ClubAccount, studentAccount) : null);
+        ? await require('./services/staff/staff-google-auth').findStaffForVerifiedStudent(ClubAccount, studentAccount) : null);
       const studentAdmin = typeof adminIdentityFromRequest === 'function' ? await adminIdentityFromRequest(req, res) : null;
       const staffDashboards = studentAdmin ? await adminDashboardChoices(studentAdmin) : await staffDashboardOptionsWithNames(signedStaff);
       return res.json({ authenticated: true, type: 'student', role: 'student', name: studentAccount.name || '', email: studentAccount.email || '', hasStudentDashboard: true, dashboards: staffDashboards });
@@ -2917,9 +2917,9 @@ app.get('/api/notifications/config', (req, res) => {
   res.json(validAppId && /^https?:\/\//.test(origin || '') ? { enabled: true, appId, origin } : { enabled: false });
 });
 
-const { clubExternalId, createContentRequestNotifier } = require('./services/content-request-notifications');
+const { clubExternalId, createContentRequestNotifier } = require('./services/workflow/content-request-notifications');
 const notifyContentRequest = createContentRequestNotifier({ ClubAccount, NotificationDispatch });
-const notifyClubOpening = require('./services/club-opening-notifications').createClubOpeningNotifier({
+const notifyClubOpening = require('./services/clubs/club-opening-notifications').createClubOpeningNotifier({
   StudentAccount, ClubAccount, NotificationDispatch, getAdminEmail: getConfiguredAdminEmail
 });
 app.get('/api/notifications/identity', async (req, res) => {
@@ -3222,7 +3222,7 @@ app.get('/api/club-auth/session', async (req, res) => {
     account = await getClubAccountFromRequest(req, res);
     // Signed in, but without any staff role (any more): the dashboard sends them to their student page.
     if (!account) student = await getStudentAccountFromRequest(req, res);
-    if (student && await require('./services/staff-google-auth').findStaffForVerifiedStudent(ClubAccount, student)) student = null;
+    if (student && await require('./services/staff/staff-google-auth').findStaffForVerifiedStudent(ClubAccount, student)) student = null;
   } catch (error) {
     console.error('Club session validation failed:', error.name);
     return res.status(503).json({ message: 'Club access is temporarily unavailable.' });
@@ -3273,7 +3273,7 @@ app.post('/api/club-auth/switch-dashboard', async (req, res) => {
       if (email) account = await ClubAccount.findOne({ email }).lean();
     }
     if (!account && req.body?.role !== 'student' && /(?:^|;\s*)miu_student=/.test(req.headers?.cookie || '')) {
-      account = await require('./services/staff-google-auth').findStaffForVerifiedStudent(ClubAccount, await getStudentCookieAccount(req, res));
+      account = await require('./services/staff/staff-google-auth').findStaffForVerifiedStudent(ClubAccount, await getStudentCookieAccount(req, res));
     }
     if (!account) return res.status(401).json({ message: 'Sign in to switch dashboards.' });
     if (req.body?.role === 'student') {
@@ -3419,23 +3419,23 @@ app.patch('/api/club/status', requireClubAuth, async (req, res) => {
 });
 
 function hydrateStudentProfile(account) {
-  return require('./services/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application);
+  return require('./services/accounts/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application);
 }
 
-require('./services/student-event-registration').registerStudentEvents(app, {
+require('./services/content/student-event-registration').registerStudentEvents(app, {
   Club, Application, EventRegistration, StudentInterest, persistence, requireStudentAuth,
   sameOrigin: isSameOriginRequest, databaseReady: () => dbReady, hydrateStudent: hydrateStudentProfile
 });
-const reverseAttendanceService = require('./services/reverse-attendance').createReverseAttendance({
+const reverseAttendanceService = require('./services/attendance/reverse-attendance').createReverseAttendance({
   database: persistence, Club, ContentRequest, UniversityContent, Application, EventRegistration, AttendanceRecord, AttendanceSession, AttendanceAssignment, AttendanceActivityClosure, StudentAccount, AuditLog,
-  DeviceBinding: require('./services/attendance-device-model').AttendanceDeviceBinding, secret: sessionSecret,
+  DeviceBinding: require('./services/attendance/attendance-device-model').AttendanceDeviceBinding, secret: sessionSecret,
   deviceHash: (req, res) => attendanceDeviceHashes(req, res)[0], isItHead: isItCommitteeHead,
   bindAssignedDevice: (assignment, source, email, req, res) => source === 'miu' ? bindUsherDevice(assignment, email, req, res) : bindMemberAttendanceDevice(assignment, email, req, res)
 });
-require('./services/interview-slots').registerInterviewSlotRoutes(app, { Club, Application, requireClubAuth, requireLiveDatabase, sameOrigin: isSameOriginRequest });
-require('./services/reverse-attendance-routes').registerReverseAttendance(app, {
+require('./services/clubs/interview-slots').registerInterviewSlotRoutes(app, { Club, Application, requireClubAuth, requireLiveDatabase, sameOrigin: isSameOriginRequest });
+require('./services/attendance/reverse-attendance-routes').registerReverseAttendance(app, {
   service: reverseAttendanceService, requireStudentAuth, Club, UniversityContent, EventRegistration, AttendanceRecord,
-  CirclePass: require('./services/circle-pass-model').CirclePass,
+  CirclePass: require('./services/attendance/circle-pass-model').CirclePass,
   ready: () => dbReady, sameOrigin: isSameOriginRequest,
   actorFor: async (req, res) => { const staff = await getClubAccountFromRequest(req, res); if (staff) return staff; if (await isAdminSessionValid(req, res)) return { admin: true, role: 'admin', email: adminAuthState?.email || getConfiguredAdminEmail() }; return getStudentAccountFromRequest(req, res); }
 });
@@ -3455,9 +3455,9 @@ async function handleUniversityEventRegistration(req, res) {
   if (!requireLiveDatabase(res)) return;
   try { if (!req.studentAccount) req.studentAccount = await getStudentAccountFromRequest(req, res); }
   catch { return res.status(503).json({ message: 'Registration identity could not be confirmed. Please retry.' }); }
-  return require('./services/university-event-registration').handleUniversityRegistration(req, res, { Club, UniversityContent, Application, EventRegistration, database: persistence, sameOrigin: isSameOriginRequest, hydrateStudent: hydrateStudentProfile });
+  return require('./services/content/university-event-registration').handleUniversityRegistration(req, res, { Club, UniversityContent, Application, EventRegistration, database: persistence, sameOrigin: isSameOriginRequest, hydrateStudent: hydrateStudentProfile });
 }
-app.get('/api/university-content/:id/registrations', require('./services/signed-out-status').allowSignedOutStatus(requireMiuMemberRegistrationAuth), handleUniversityEventRegistration);
+app.get('/api/university-content/:id/registrations', require('./services/accounts/signed-out-status').allowSignedOutStatus(requireMiuMemberRegistrationAuth), handleUniversityEventRegistration);
 app.post('/api/university-content/:id/registrations', requireMiuMemberRegistrationAuth, handleUniversityEventRegistration);
 app.delete('/api/university-content/:id/registrations', requireStudentAuth, handleUniversityEventRegistration);
 
@@ -3652,7 +3652,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
     const deviceHashes = attendanceDeviceHashes(req, res);
     const deviceHash = deviceHashes[0];
     if (checkout) {
-      const out = await require('./services/attendance-participation').selfCheckOut(AttendanceRecord, { clubId, itemType, eventRequestId }, email, deviceHashes);
+      const out = await require('./services/attendance/attendance-participation').selfCheckOut(AttendanceRecord, { clubId, itemType, eventRequestId }, email, deviceHashes);
       return res.status(out.status).json(out.body);
     }
     const existing = await AttendanceRecord.findOne({
@@ -3681,7 +3681,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
         eventDate, eventTime, name, email, universityId, major, deviceHash, attendedAt: new Date(),
         eventParticipation: { role: account.role },
         attendanceAudience: selected.attendanceAudience === 'all_students' ? 'all_students' : 'members',
-        ...await require('./services/attendance-participation').membershipSnapshot(email, { Club, Application })
+        ...await require('./services/attendance/attendance-participation').membershipSnapshot(email, { Club, Application })
       });
       const confirmed = await AttendanceRecord.findById(record._id).select('email clubId eventRequestId').lean();
       if (!confirmed || confirmed.email !== email || confirmed.clubId !== clubId || confirmed.eventRequestId !== eventRequestId) {
@@ -3992,9 +3992,9 @@ app.post('/api/miu-attendance-task/qr-challenge', requireAttendanceTaskAuth, asy
   } catch { res.status(503).json({ message: 'A fresh attendance QR could not be created.' }); }
 });
 
-// Assigned MIU ushers record their own attendance with the handler in services/attendance-participation.js
+// Assigned MIU ushers record their own attendance with the handler in services/attendance/attendance-participation.js
 // (accepted task, bound device, event day, once).
-require('./services/attendance-participation').registerUsherSelfCheckin(app, {
+require('./services/attendance/attendance-participation').registerUsherSelfCheckin(app, {
   requireAttendanceTaskAuth, requireLiveDatabase, sameOrigin: isSameOriginRequest,
   AttendanceSession, AttendanceRecord, StudentAccount, UniversityContent, Club, Application,
   isActivityScheduledToday, isAttendanceActivityManuallyEnded, bindUsherDevice, attendanceDeviceHashes, cleanText
@@ -4239,7 +4239,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
     const recordDeviceHash = deviceHashes[0];
     if (req.body?.action === 'checkout') {
       // shortcut: the event-day check above also ends self check-out at midnight, even if end + 1.5 h runs later; revisit if events end near midnight.
-      const out = await require('./services/attendance-participation').selfCheckOut(AttendanceRecord, { clubId: assignment.clubId, itemType: assignment.itemType, eventRequestId: assignment.eventRequestId }, email, deviceHashes, assignment.itemType === 'event' ? selected : null);
+      const out = await require('./services/attendance/attendance-participation').selfCheckOut(AttendanceRecord, { clubId: assignment.clubId, itemType: assignment.itemType, eventRequestId: assignment.eventRequestId }, email, deviceHashes, assignment.itemType === 'event' ? selected : null);
       return res.status(out.status).json(out.body);
     }
     const existing = await AttendanceRecord.findOne({
@@ -4271,7 +4271,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
         major: cleanText(req.studentAccount.major || acceptedApplication?.major, 120),
         email, deviceHash: recordDeviceHash, attendedAt: new Date(), eventParticipation: { role: 'organizer' },
         attendanceAudience: selected.attendanceAudience === 'all_students' ? 'all_students' : 'members',
-        ...await require('./services/attendance-participation').membershipSnapshot(email, { Club, Application })
+        ...await require('./services/attendance/attendance-participation').membershipSnapshot(email, { Club, Application })
       });
       const confirmed = await AttendanceRecord.findById(record._id).select('email clubId itemType eventRequestId').lean();
       if (!confirmed || confirmed.email !== email || confirmed.clubId !== assignment.clubId
@@ -4293,7 +4293,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
   }
 });
 
-const { withCheckout } = require('./services/event-attendance-context');
+const { withCheckout } = require('./services/attendance/event-attendance-context');
 app.get('/api/club/attendance-records', requireClubAuth, async (req, res) => {
   if (!['president', 'vice_president', 'head'].includes(req.clubAccount.role)) {
     return res.status(403).json({ message: 'Attendance history is available to club presidents and committee heads.' });
@@ -4523,7 +4523,7 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
     const deviceHashes = attendanceDeviceHashes(req, res);
     // Check out with the booth QR: needs the same current-QR proof and device as the check-in.
     if (req.body?.action === 'checkout') {
-      const out = await require('./services/attendance-participation').selfCheckOut(AttendanceRecord, { clubId: session.clubId, itemType, eventRequestId: session.eventRequestId }, normalizedEmail, deviceHashes);
+      const out = await require('./services/attendance/attendance-participation').selfCheckOut(AttendanceRecord, { clubId: session.clubId, itemType, eventRequestId: session.eventRequestId }, normalizedEmail, deviceHashes);
       clearAttendanceScanProofCookie(req, res);
       return res.status(out.status).json(out.body);
     }
@@ -4619,7 +4619,7 @@ app.get('/api/club/event-registrations', requireClubAuth, async (req, res) => {
       EventRegistration.find({ clubId: req.clubAccount.clubId }).sort({ createdAt: -1 }).lean()
     ]);
     if (!club) return res.status(404).json({ message: 'Club not found.' });
-    const { eventsFor } = require('./services/event-reports');
+    const { eventsFor } = require('./services/reports/event-reports');
     const keyedEvents = eventsFor(club);
     const events = (Array.isArray(club.events) ? club.events : []).flatMap((event, eventIndex) => {
       const title = cleanText(event?.title, 140);
@@ -4659,7 +4659,7 @@ async function refreshClubCommittees(clubId) {
   if (!dbReady || !Number.isSafeInteger(clubId)) return;
   const [heads, club] = await Promise.all([committeeHeads.listHeads(ClubAccount, clubId),
     Club.findOne({ id: clubId }).select('committeeAvailability').lean()]);
-  const { staffRoleAssignments } = require('./services/staff-google-auth');
+  const { staffRoleAssignments } = require('./services/staff/staff-google-auth');
   const cached = clubAccounts.filter(account => staffRoleAssignments(account).some(item => item.role === 'head' && item.clubId === clubId));
   const key = (email, committee) => `${email}|${committee}`;
   const stored = new Set(heads.map(head => key(head.email, head.committee)));
@@ -4674,8 +4674,8 @@ function getManagedCommittees(clubId) {
   const names = new Map();
   const add = (value) => {
     // Students join committees: "Head of HR" is the HR committee, and Vice President or Board is not a committee.
-    const name = require('./services/committee-match').withoutHeadTitle(value);
-    if (!name || require('./services/member-badges').isBoardBadge(name)) return;
+    const name = require('./services/clubs/committee-match').withoutHeadTitle(value);
+    if (!name || require('./services/clubs/member-badges').isBoardBadge(name)) return;
     if (!names.has(name.toLowerCase())) names.set(name.toLowerCase(), name);
   };
   clubAccounts
@@ -4793,7 +4793,7 @@ async function attendanceClosureMapFor(records) {
 }
 
 // "IT", "IT Committee" and "Innovation & Technology" name the same committee.
-const { sameCommittee } = require('./services/committee-match');
+const { sameCommittee } = require('./services/clubs/committee-match');
 
 async function currentMemberAttendanceAssignment(email) {
   const assignments = await AttendanceAssignment.find({
@@ -5021,7 +5021,7 @@ app.post('/api/member/attendance-assignments/:id/accept', requireStudentAuth, as
   }
 });
 
-const committeeStatusKey = committee => require('./services/committee-match').withoutHeadTitle(committee).toLowerCase();
+const committeeStatusKey = committee => require('./services/clubs/committee-match').withoutHeadTitle(committee).toLowerCase();
 
 function getCommitteeAvailability(clubId) {
   const club = clubs.find((item) => item.id === clubId);
@@ -5117,7 +5117,7 @@ app.put('/api/club/committee-availability', requireClubAuth, requireClubPresiden
   await updateCommitteeAvailability(req.clubAccount.clubId, req.body.committees, res);
 });
 
-const { parseYearPlanWorkbook, buildYearPlanTemplate, YearPlanError } = require('./services/club-year-plan');
+const { parseYearPlanWorkbook, buildYearPlanTemplate, YearPlanError } = require('./services/clubs/club-year-plan');
 
 async function readClubYearPlan(clubId) {
   const club = await Club.findOne({ id: clubId, archivedAt: null })
@@ -5367,10 +5367,10 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
   }
 });
 
-require('./services/club-members-workbook').registerClubMembersExport(app, {
+require('./services/clubs/club-members-workbook').registerClubMembersExport(app, {
   requireClubAuth, requireClubPresident, requireLiveDatabase, Club, Application, buildClubMemberListing
 });
-const sendAllClubMembersWorkbook = require('./services/club-members-workbook').allClubMembersHandler({
+const sendAllClubMembersWorkbook = require('./services/clubs/club-members-workbook').allClubMembersHandler({
   requireLiveDatabase, Club, Application, buildClubMemberListing
 });
 
@@ -5382,12 +5382,12 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
   }
   const memberId = cleanText(req.params.memberId, 100);
   const position = cleanText(req.body.position, 100);
-  const memberType = require('./services/club-member-intake').memberTypeFor(position);
+  const memberType = require('./services/clubs/club-member-intake').memberTypeFor(position);
   const requestedCommittee = cleanText(req.body.committee, 100);
   if (!position) return res.status(400).json({ message: 'Enter the member role.' });
   if (requestedCommittee && !isClubOwner(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can move a member to another committee.' });
   // The president, vice presidents and other officers are on the Board, whatever committee they were in.
-  const boardBadge = require('./services/member-badges').isBoardBadge(position);
+  const boardBadge = require('./services/clubs/member-badges').isBoardBadge(position);
   if (boardBadge && !isClubOwner(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can give a Board badge.' });
   try {
     if (!requireLiveDatabase(res)) return;
@@ -5441,7 +5441,7 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
   }
 });
 
-require('./services/club-member-removal').registerClubMemberRemoval(app, {
+require('./services/clubs/club-member-removal').registerClubMemberRemoval(app, {
   requireClubAuth, requireClubPresident, requireLiveDatabase, persistence, Club, Application, clubs, applications,
   // A vice president or head who is removed from the club also loses its dashboard; only the president removes a vice president.
   async removeAccess({ account, email, session }) {
@@ -5492,11 +5492,11 @@ app.post('/api/club/members', requireClubAuth, requireClubOwner, async (req, res
     const questions = interviewSections.flatMap((section) => section.questions || []);
     let memberDetails;
     try {
-      memberDetails = require('./services/club-member-intake').validateDirectMember(
-        req.body || {}, committees, questions, require('./services/club-questions').validateAnswers
+      memberDetails = require('./services/clubs/club-member-intake').validateDirectMember(
+        req.body || {}, committees, questions, require('./services/clubs/club-questions').validateAnswers
       );
     } catch (error) { return res.status(400).json({ message: error.message }); }
-    const { isBoardBadge, isViceBadge, isHeadTitle } = require('./services/member-badges');
+    const { isBoardBadge, isViceBadge, isHeadTitle } = require('./services/clubs/member-badges');
     if (isBoardBadge(memberDetails.position)) memberDetails.committee = 'Board';
     // A new vice president or head is saved as a plain member first; the badge and its dashboard then come together.
     const vice = isViceBadge(memberDetails.position);
@@ -5525,7 +5525,7 @@ app.post('/api/club/members', requireClubAuth, requireClubOwner, async (req, res
     club.members = Number(savedClub.members) || (Number(club.members) || 0) + 1;
     club.memberRoster = [...(club.memberRoster || []), member];
     const memberPayload = savedMember.toObject ? savedMember.toObject() : member;
-    await require('./services/student-profile-sync').syncStudentProfileFromMember(StudentAccount, memberPayload);
+    await require('./services/accounts/student-profile-sync').syncStudentProfileFromMember(StudentAccount, memberPayload);
     if (accessBadge) {
       try {
         await applyBadgeAccess(req.clubAccount, member.id, accessBadge.position, accessBadge.committee);
@@ -5542,12 +5542,12 @@ app.post('/api/club/members', requireClubAuth, requireClubOwner, async (req, res
   }
 });
 
-require('./services/club-questions').registerClubQuestions(app, {
+require('./services/clubs/club-questions').registerClubQuestions(app, {
   Club, ClubAccount, requireClubAuth, requireLiveDatabase, getInterviewFormScope, getInterviewFormSections, clubs
 });
 
-const committeeHeads = require('./services/committee-heads');
-const memberBadges = require('./services/member-badges');
+const committeeHeads = require('./services/clubs/committee-heads');
+const memberBadges = require('./services/clubs/member-badges');
 
 // After a head or vice president change: the cached roster and applications show the new badge and committee.
 function refreshCachedBadges(clubId, badges, emails) {
@@ -5580,7 +5580,7 @@ async function refreshCachedClubAccounts(emails) {
 async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerson = false }) {
   const oldEmail = String(req.params.email || '').trim().toLowerCase();
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : oldEmail;
-  const committee = require('./services/committee-match').withoutHeadTitle(cleanText(req.body?.committee, 100));
+  const committee = require('./services/clubs/committee-match').withoutHeadTitle(cleanText(req.body?.committee, 100));
   if (mode !== 'remove') {
     if ((mode === 'add' || email !== oldEmail) && (email.length > 254 || !MIU_GOOGLE_EMAIL.test(email))) {
       return res.status(400).json({ message: 'Enter the head\'s MIU Google email (@miuegypt.edu.eg).' });
@@ -5671,7 +5671,7 @@ function requirePresidentOnly(req, res, next) {
 }
 
 const vicePresidentOnlyByPresident = () => Object.assign(new Error('Only the club president can give or remove the Vice President badge.'), { status: 403 });
-const clubRolesOf = async (clubId, email) => require('./services/staff-google-auth').staffRoleAssignments(email ? await ClubAccount.findOne({ email }).lean() : null)
+const clubRolesOf = async (clubId, email) => require('./services/staff/staff-google-auth').staffRoleAssignments(email ? await ClubAccount.findOne({ email }).lean() : null)
   .filter(item => item.clubId === clubId);
 
 // Before a member's badge is saved: a Vice President or Head badge gives its dashboard, and taking that badge away
@@ -5944,7 +5944,7 @@ app.post('/api/committee/attendance-reviews/:clubId/:itemType/:eventRequestId/pe
       ...target.key, sessionId: sample.sessionId, eventTitle: sample.eventTitle, eventDate: sample.eventDate || '', eventTime: sample.eventTime || '',
       attendanceAudience: sample.attendanceAudience || 'members', supervisorEmail: sample.supervisorEmail || '',
       name: cleanText(student.name, 160) || target.email, email: target.email, universityId: student.universityId || '', major: student.major || '',
-      ...await require('./services/attendance-participation').membershipSnapshot(target.email, { Club, Application }),
+      ...await require('./services/attendance/attendance-participation').membershipSnapshot(target.email, { Club, Application }),
       eventParticipation: { role: 'attendee' }, approvalStatus: sample.approvalStatus || 'pending_pr', approvalHistory: [],
       // Shown in Excel "Check-in verification": nobody scanned this person, a reviewer added them.
       reverseAttendance: { addedBy: attendanceApprovalNames[target.role], addedByEmail: req.clubAccount.email },
@@ -5998,7 +5998,7 @@ app.get('/api/committee/club-members', requireClubAuth, async (req, res) => {
 const committeeStage = { supervisor: 'pending_supervisor', pr: 'pending_pr', english: 'pending_english', security: 'pending_security', dean: 'pending_dean' };
 const committeeRoleLabels = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' };
 
-const { canCommitteeAccess: committeeCanAccessRequest, shapeCommitteeWorkflowRequest } = require('./services/committee-workflow');
+const { canCommitteeAccess: committeeCanAccessRequest, shapeCommitteeWorkflowRequest } = require('./services/workflow/committee-workflow');
 
 // Dedicated content types. Each module (Event, Feed, Sponsor, Booth) assigns its own type.
 const CONTENT_TYPES = ['event', 'feed', 'sponsor', 'booth', 'entry_permit'];
@@ -6013,8 +6013,8 @@ const contentClubField = { event: 'events', feed: 'posts', sponsor: 'sponsors', 
 // Club stories are feed requests marked format 'story'; once approved they live in club.stories (shown for 24 hours).
 const clubFieldFor = record => record?.type === 'feed' && record?.format === 'story' ? 'stories' : contentClubField[record?.type];
 
-const { contentPublishAt, SCHEDULABLE_CONTENT } = require('./services/content-schedule');
-const collaboration = require('./services/collaboration');
+const { contentPublishAt, SCHEDULABLE_CONTENT } = require('./services/content/content-schedule');
+const collaboration = require('./services/content/collaboration');
 collaboration.registerCollaboration(app, { requireClubAuth, canManageClubContent, Club, ContentRequest, clubFieldFor });
 
 function isContentType(value) {
@@ -6911,7 +6911,7 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
     let eventIsPublic;
     if (publishesEvent) {
       record.publishedAt = new Date();
-      const publication = await require('./services/workflow-content-publisher').publishLegacyEvent(record, fromStatus, {
+      const publication = await require('./services/workflow/workflow-content-publisher').publishLegacyEvent(record, fromStatus, {
         database: persistence, ContentRequest, Club, contentClubField, clubFieldFor, buildPublishedItem
       });
       eventIsPublic = publication.public;
@@ -6954,7 +6954,7 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
     res.json(rest);
   } catch (error) {
     console.error('Database operation failed:', error.name);
-    if (error instanceof require('./services/workflow-policy').WorkflowError) return res.status(error.status).json({ message: error.message });
+    if (error instanceof require('./services/workflow/workflow-policy').WorkflowError) return res.status(error.status).json({ message: error.message });
     res.status(503).json({ message: 'Could not update request right now.' });
   }
 });
@@ -7202,7 +7202,7 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
   try {
     const identity = await verifyIdentity();
     if (identity.email === getConfiguredAdminEmail()) {
-      adminAuthState = await require('./services/staff-google-auth').resolveAdminGoogleAccount({
+      adminAuthState = await require('./services/staff/staff-google-auth').resolveAdminGoogleAccount({
         AdminAuthState, identity, configuredEmail: getConfiguredAdminEmail(),
         async fallbackCredentials() {
           if (process.env.ADMIN_EMAIL?.trim().toLowerCase() === identity.email && process.env.ADMIN_PASSWORD) {
@@ -7223,7 +7223,7 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
       clearGoogleNonceCookie(req, res);
       return res.json({ authenticated: true, role: 'admin', redirect: '/admin' });
     }
-    const staff = await require('./services/staff-google-auth').resolveStaffGoogleAccount(ClubAccount, identity);
+    const staff = await require('./services/staff/staff-google-auth').resolveStaffGoogleAccount(ClubAccount, identity);
     if (staff) {
       if (!await clearLoginSourceFailures(req, res)) return;
       await recordSuccessfulSignIn('club', staff.account.email);
@@ -7266,7 +7266,7 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
       return res.status(403).json({ message: 'This Google account could not be matched to a student account.' });
     }
     if (!await clearLoginSourceFailures(req, res)) return;
-    account = await require('./services/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application);
+    account = await require('./services/accounts/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application);
     await recordSuccessfulSignIn('student', account.email);
     await reverseAttendanceService.bindDevice(account, req, res);
     setStudentSessionCookie(req, res, account);
@@ -7364,7 +7364,7 @@ function toStudentProfile(account) {
 
 app.get('/api/student-auth/profile', skipWhenSignedOut, requireStudentAuth, async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  const hydrated = await require('./services/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, req.studentAccount, Application);
+  const hydrated = await require('./services/accounts/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, req.studentAccount, Application);
   res.json(toStudentProfile(hydrated || req.studentAccount));
 });
 
@@ -7450,7 +7450,7 @@ app.post('/api/auth/login', async (req, res) => {
   }
   if (account && typeof password === 'string' && clubPasswordMatches(password, account)) {
     if (account.role?.startsWith('custom_')) {
-      try { account = await require('./services/custom-staff-access').decorateCustomStaff(account); }
+      try { account = await require('./services/staff/custom-staff-access').decorateCustomStaff(account); }
       catch { return res.status(503).json({ message: 'Role access is temporarily unavailable.' }); }
       if (!account) return res.status(403).json({ message: 'Your dashboard assignment is no longer active.' });
     }
@@ -7472,7 +7472,7 @@ app.post('/api/auth/login', async (req, res) => {
       sso: '/dashboards/sso-dashboard.html',
       dean: '/dashboards/dean-dashboard.html',
     };
-    return res.json({ authenticated: true, role: account.role, redirect: roleRedirects[account.role] || require('./services/staff-google-auth').staffRoute(account.role) || '/club-login' });
+    return res.json({ authenticated: true, role: account.role, redirect: roleRedirects[account.role] || require('./services/staff/staff-google-auth').staffRoute(account.role) || '/club-login' });
   }
 
   if (account) {
@@ -7901,7 +7901,7 @@ app.post('/api/password-reset/confirm', limitPasswordResetRequests, async (req, 
 });
 
 registerFeedbackRoutes(app, { Club, UniversityContent, requireStudentAuth, isAdminSessionValid, getClubAccountFromRequest, requireLiveDatabase });
-require('./services/quiz-analytics').registerQuizAnalytics(app, {
+require('./services/clubs/quiz-analytics').registerQuizAnalytics(app, {
   requireAdmin, requireLiveDatabase, getClubs: () => clubs,
   getAccountEmail: async (req, res) => {
     const student = await getStudentAccountFromRequest(req, res, false);
@@ -7917,9 +7917,9 @@ const importVicePresidents = {
   emails: async clubId => new Set((await committeeHeads.listVicePresidents(ClubAccount, clubId)).map(person => person.email.toLowerCase())),
   add: (clubId, email, badge) => saveVicePresident({ clubId, email, add: true, badge })
 };
-require('./services/admin-member-import').registerAdminMemberImport(app, { Club, Application, StudentAccount, requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents });
-require('./services/admin-member-import').registerClubMemberImport(app, { Club, Application, StudentAccount, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents });
-require('./services/drive-logo').registerDriveLogoImport(app, { cloudinary, cloudinaryConfigured: () => cloudinaryConfigured, folder: cloudinaryFolders.club, isSameOriginRequest });
+require('./services/admin/admin-member-import').registerAdminMemberImport(app, { Club, Application, StudentAccount, requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents });
+require('./services/admin/admin-member-import').registerClubMemberImport(app, { Club, Application, StudentAccount, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents });
+require('./services/clubs/drive-logo').registerDriveLogoImport(app, { cloudinary, cloudinaryConfigured: () => cloudinaryConfigured, folder: cloudinaryFolders.club, isSameOriginRequest });
 app.get('/api/site/homepage', (req, res) => {
   res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
   res.json({
@@ -7927,12 +7927,12 @@ app.get('/api/site/homepage', (req, res) => {
     subtitle: homepageSettings.subtitle
   });
 });
-require('./services/security-center').registerSecurityCenter(app, { requireAdmin, AuditLog });
+require('./services/security/security-center').registerSecurityCenter(app, { requireAdmin, AuditLog });
 app.get('/api/admin/login-settings', (req, res) => {
   res.json({ email: getConfiguredAdminEmail() || '',
     environmentManaged: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) });
 });
-require('./services/staff-account-admin').registerStaffAccountAdmin(app, {
+require('./services/staff/staff-account-admin').registerStaffAccountAdmin(app, {
   ClubAccount, Club, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest, isAdminEmail: emailMatches,
   refreshAccount(account) {
     const index = clubAccounts.findIndex(item => item.email === account.email);
@@ -7944,7 +7944,7 @@ require('./services/staff-account-admin').registerStaffAccountAdmin(app, {
     writePrivateClubAccountsFile();
   }
 });
-require('./services/supervisor-admin').registerSupervisorAdmin(app, {
+require('./services/staff/supervisor-admin').registerSupervisorAdmin(app, {
   ClubAccount, StudentAccount, Club, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest,
   isAdminEmail: emailMatches,
   removeAccount(email) {
@@ -7963,13 +7963,13 @@ const universityPublishingDeps = {
   dispatchPublishedContentNotifications, toApiRecord, requireMiuEventsDashboard,
   actorEmail: req => req.clubAccount?.email || getConfiguredAdminEmail() || 'MIU Admin'
 };
-require('./services/miu-event-admin').registerMiuEventAdmin(app, universityPublishingDeps);
+require('./services/content/miu-event-admin').registerMiuEventAdmin(app, universityPublishingDeps);
 // Stories: clubs share already-published content; MIU Events posts MIU Hub stories (after the /api/miu-events guard above).
-require('./services/story-sharing').registerStorySharing(app, {
+require('./services/content/story-sharing').registerStorySharing(app, {
   Club, SiteSetting, UniversityContent, requireClubAuth, getShareAccount: getClubAccountFromRequest, sameOrigin: isSameOriginRequest, clubDatabaseReady: () => dbReady,
   validateMedia: list => validateFeedMediaList('feed', list, [], { cloudinary, cloudName: cloudinaryCredentials?.cloud_name })
 });
-require('./services/report-downloads').registerReportDownloads(app, {
+require('./services/reports/report-downloads').registerReportDownloads(app, {
   Club, UniversityContent, ContentRequest, AttendanceRecord, AttendanceSession, EventRegistration, StudentAccount, Application,
   databaseReady: () => dbReady,
   getAccount: async (req, res) => {
@@ -7978,7 +7978,7 @@ require('./services/report-downloads').registerReportDownloads(app, {
     return await isAdminSessionValid(req, res) ? { role: 'admin' } : null;
   }
 });
-require('./services/event-reports').registerEventReports(app, {
+require('./services/reports/event-reports').registerEventReports(app, {
   getAccount: getClubAccountFromRequest, databaseReady: () => dbReady,
   Club, EventRegistration, AttendanceRecord, sameOrigin: isSameOriginRequest
 });
@@ -7994,7 +7994,7 @@ function verifyEventReportPhoto(photo) {
   const bytes = match ? Buffer.from(match[2], 'base64') : null;
   return bytes && bytes.length && bytes.length <= MAX_INLINE_REPORT_PHOTO_BYTES ? { url: photo.url, publicId: '' } : null;
 }
-const postEventReports = require('./services/post-event-reports').registerPostEventReports(app, {
+const postEventReports = require('./services/reports/post-event-reports').registerPostEventReports(app, {
   Club, AttendanceActivityClosure, AttendanceRecord, EventRegistration, getAccount: getClubAccountFromRequest, isAdminSessionValid,
   getStudentAccount: getStudentAccountFromRequest, requireStudentAuth, sameOrigin: isSameOriginRequest,
   databaseReady: () => dbReady, verifyPhoto: verifyEventReportPhoto,
@@ -8011,7 +8011,7 @@ const postEventReports = require('./services/post-event-reports').registerPostEv
     const [record] = await ContentRequest.create([{ id: (last?.id || 0) + 1, clubId: club.id, clubName: club.name, type: 'feed', title: post.title, description: post.text,
       date: post.date, image, images, status: 'published', publishedAt: new Date(), clubNotice: 'Posted from your approved event report.' }], { session });
     const saved = record.toObject();
-    await require('./services/workflow-content-publisher').publishApprovedContent(saved, session, { Club, contentClubField, clubFieldFor, buildPublishedItem, publishYearPlan });
+    await require('./services/workflow/workflow-content-publisher').publishApprovedContent(saved, session, { Club, contentClubField, clubFieldFor, buildPublishedItem, publishYearPlan });
     return saved;
   },
   afterFinalApproval: async post => {
@@ -8019,7 +8019,7 @@ const postEventReports = require('./services/post-event-reports').registerPostEv
     await dynamicWorkflowEngine.publishDue();
   }
 });
-require('./services/supervisor-dashboard').registerSupervisorDashboard(app, {
+require('./services/staff/supervisor-dashboard').registerSupervisorDashboard(app, {
   getAccount: getClubAccountFromRequest, databaseReady: () => dbReady,
   Club, UniversityContent, ContentRequest, SpeakerRequest, AttendanceRecord, AttendanceSession, EventRegistration, Review: SupervisorReview,
   sameOrigin: isSameOriginRequest, publicSpeakerRequest,
@@ -8093,8 +8093,8 @@ app.post('/api/admin/accounts/password', limitPasswordResetRequests, async (req,
   }
 });
 
-require('./services/university-content-admin').registerUniversityContentAdmin(app, universityPublishingDeps, '/api/admin/university-content');
-require('./services/admin-published-content').registerAdminPublishedContent(app, { Club, ContentRequest, sameOrigin: isSameOriginRequest,
+require('./services/content/university-content-admin').registerUniversityContentAdmin(app, universityPublishingDeps, '/api/admin/university-content');
+require('./services/admin/admin-published-content').registerAdminPublishedContent(app, { Club, ContentRequest, sameOrigin: isSameOriginRequest,
   ready: () => dbReady, adminEmail: getConfiguredAdminEmail, removePublishedItem, appendWorkflowEvent, contentNotice });
 
 app.get('/api/admin/visitor-analytics', async (req, res) => {
@@ -8354,7 +8354,7 @@ app.get('/api/admin/clubs/import/baseline', async (req, res) => {
     res.status(503).json({ message: 'Could not read current club data for the import preview.' });
   }
 });
-const clubImportUndoService = require('./services/club-import-undo');
+const clubImportUndoService = require('./services/clubs/club-import-undo');
 const clubImportUndoFields = club => ({ name: club.name, category: club.category, description: club.description,
   image: club.image, imagePublicId: club.imagePublicId || '', profile: club.profile || {}, officers: club.officers || {}, updatedAt: club.updatedAt || null });
 const clubImportUndoId = () => crypto.randomUUID();
@@ -8495,7 +8495,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
   if (!requireLiveDatabase(res)) return;
-  const { assignNewClubRole, removeClubRoleAssignment } = require('./services/new-club-accounts');
+  const { assignNewClubRole, removeClubRoleAssignment } = require('./services/clubs/new-club-accounts');
   const records = req.body?.records;
   if (!Array.isArray(records) || !records.length || records.length > 25) {
     return res.status(400).json({ message: 'Import requests are limited to 25 club rows. The admin tool splits larger workbooks into safe batches.' });
@@ -8524,7 +8524,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
       if (!key || rawName.length > 80 || names.has(key)) throw Object.assign(new Error(`Club name is empty, longer than 80 characters, or duplicated at data row ${rowNumber}.`), { status: 400 });
       names.add(key);
       // Same smart clean-up as the members import: email typos (e.g. @miuegpyt.edu) and name capital letters.
-      const { fixEmail } = require('./services/excel-autofix');
+      const { fixEmail } = require('./services/clubs/excel-autofix');
       const presidentEmail = fixEmail(row.presidentEmail);
       const vicePresidentEmail = fixEmail(row.vicePresidentEmail);
       // A second vice president gets the same club dashboard role as the vice president.
@@ -8556,7 +8556,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
       if (supervisorEmail && (!validEmail(supervisorEmail) || [presidentEmail, vicePresidentEmail].includes(supervisorEmail) || emailMatches(supervisorEmail))) {
         throw Object.assign(new Error(`Check the Faculty Advisor MIU email on data row ${rowNumber} (it must differ from the President and Vice President).`), { status: 400 });
       }
-      const details = require('./services/club-import-details').importDetails(row);
+      const details = require('./services/clubs/club-import-details').importDetails(row);
       const newDetails = row.newClub && typeof row.newClub === 'object' ? row.newClub : row;
       normalized.push({ name, category, description, image, presidentEmail, vicePresidentEmail, secondVicePresidentEmail,
         presidentName, vicePresidentName, supervisorEmail, details,
@@ -8594,7 +8594,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
         if (club) {
           const before = clubImportUndoFields(club);
           const previousNameKey = normalizeName(club.name);
-          const clubUpdate = { name: row.name, ...require('./services/club-import-details').mergeDetails(club, row.details) };
+          const clubUpdate = { name: row.name, ...require('./services/clubs/club-import-details').mergeDetails(club, row.details) };
           if (row.description) clubUpdate.description = row.description;
           if (row.image) { clubUpdate.image = row.image.url; clubUpdate.imagePublicId = row.image.publicId; }
           if (row.category) clubUpdate.category = row.category;
@@ -8611,7 +8611,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
           club = await makeClub(payload, null, nextId, row.image);
           if (!club) throw Object.assign(new Error(`Complete the new-club details for ${row.name}.`), { status: 400 });
           club.applicationCycleStartedAt = new Date();
-          Object.assign(club, require('./services/club-import-details').mergeDetails({}, row.details));
+          Object.assign(club, require('./services/clubs/club-import-details').mergeDetails({}, row.details));
           club.createdAt = new Date(); club.updatedAt = club.createdAt;
           const [createdClub] = await Club.create([club], { session });
           if (createdClub) club = createdClub.toObject ? createdClub.toObject() : createdClub;
@@ -8638,7 +8638,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
           for (const account of currentRoleAccounts) {
             if (keep.includes(account.email)) continue;
             // Developer accounts (Software Development) keep every club role they hold; an import never removes them.
-            if (require('./services/staff-google-auth').staffRoleAssignments(account).some(item => item.role === 'software_development')) continue;
+            if (require('./services/staff/staff-google-auth').staffRoleAssignments(account).some(item => item.role === 'software_development')) continue;
             await captureAccount(account.email, session);
             const result = await removeClubRoleAssignment({ ClubAccount, session, email: account.email, clubId: club.id, role });
             if (result.removed) changedAccounts.set(account.email, result.account);
@@ -8809,8 +8809,8 @@ app.delete('/api/admin/club-heads/:email', async (req, res) => {
   await changeCommitteeHead(req, res, { clubId, mode: 'remove' });
 });
 
-require('./services/admin-dashboard-pages').registerAdminDashboardPages(app, { root: __dirname, requireAdmin, Club });
-require('./services/admin-dashboard-live').registerAdminDashboardLive(app, {
+require('./services/admin/admin-dashboard-pages').registerAdminDashboardPages(app, { root: __dirname, requireAdmin, Club });
+require('./services/admin/admin-dashboard-live').registerAdminDashboardLive(app, {
   requireAdmin, sessionSecret, ready: () => dbReady && persistence.connection.readyState === 1
 });
 
@@ -8858,7 +8858,7 @@ app.put('/api/admin/homepage', async (req, res) => {
 
 app.post('/api/admin/clubs', async (req, res) => {
   let nextId;
-  const { validateNewClubEmails, assignNewClubRole } = require('./services/new-club-accounts');
+  const { validateNewClubEmails, assignNewClubRole } = require('./services/clubs/new-club-accounts');
   const validatedEmails = validateNewClubEmails(req.body, emailMatches);
   if (validatedEmails.error) return res.status(400).json({ message: validatedEmails.error });
   const { presidentEmail, supervisorEmail } = validatedEmails;
@@ -9153,12 +9153,12 @@ app.post('/api/applications', async (req, res) => {
 
   let answers;
   try {
-    const { applicationQuestions, validateAnswers } = require('./services/club-questions');
+    const { applicationQuestions, validateAnswers } = require('./services/clubs/club-questions');
     answers = validateAnswers(applicationQuestions(selectedClub, committee), payload.answers ?? []);
   } catch (error) { return res.status(400).json({ message: error.message }); }
 
-  // Interview time: only one of the club's own slots, checked for seats and date (services/interview-slots.js).
-  const interviewSlots = require('./services/interview-slots');
+  // Interview time: only one of the club's own slots, checked for seats and date (services/clubs/interview-slots.js).
+  const interviewSlots = require('./services/clubs/interview-slots');
   let booking;
   try {
     booking = await interviewSlots.resolveBooking({ Application, club: selectedClub, slotId: typeof payload.interviewSlotId === 'string' ? payload.interviewSlotId : '' });
@@ -9205,7 +9205,7 @@ app.post('/api/applications', async (req, res) => {
           major: cleanText(payload.major, 120) || signedInStudent.major || '',
           phone: cleanText(payload.phone, 40) || signedInStudent.phone || ''
         };
-        await require('./services/student-profile-sync').saveApplicationProfile(StudentAccount, signedInStudent, profile, session);
+        await require('./services/accounts/student-profile-sync').saveApplicationProfile(StudentAccount, signedInStudent, profile, session);
         Object.assign(newApplication, { studentName: profile.name, universityId: profile.universityId, major: profile.major, phone: profile.phone });
         // Removed applications retain their history but no longer reserve the account and club key.
         await Application.updateMany({ studentClubKey: newApplication.studentClubKey, status: 'removed' },
@@ -9370,7 +9370,7 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
   // The interview time can change only to another of the club's slots with a free seat (never free text).
   if (req.body.interviewSlotId !== undefined && selectedClub && String(req.body.interviewSlotId || '') !== String(application.interviewSlotId || '')) {
     try {
-      const booking = await require('./services/interview-slots').resolveBooking({ Application, club: selectedClub, slotId: String(req.body.interviewSlotId || ''), ownSlotId: application.interviewSlotId || '' });
+      const booking = await require('./services/clubs/interview-slots').resolveBooking({ Application, club: selectedClub, slotId: String(req.body.interviewSlotId || ''), ownSlotId: application.interviewSlotId || '' });
       updates.slot = booking.slot; updates.interviewSlotId = booking.interviewSlotId;
     } catch (error) {
       if (!error.status) console.error('Interview slot check failed:', error.name);
@@ -9400,7 +9400,7 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
   }
   if (req.body.answers !== undefined) {
     try {
-      const { applicationQuestions, validateAnswers } = require('./services/club-questions');
+      const { applicationQuestions, validateAnswers } = require('./services/clubs/club-questions');
       const active = validateAnswers(applicationQuestions(selectedClub, updates.committee ?? application.committee), req.body.answers);
       const keys = new Set(active.map(answer => answer.key));
       updates.answers = [...active, ...(application.answers || []).filter(answer => !keys.has(answer.key))];
@@ -9438,7 +9438,7 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
       );
       const saved = await query.lean();
       if (saved && account && Object.keys(profile).length) {
-        await require('./services/student-profile-sync').saveApplicationProfile(StudentAccount, account, profile, session);
+        await require('./services/accounts/student-profile-sync').saveApplicationProfile(StudentAccount, account, profile, session);
       }
       return saved;
     };
@@ -9446,7 +9446,7 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
     const newSlotId = updates.interviewSlotId;
     let updated;
     if (newSlotId) {
-      updated = await require('./services/interview-slots').bookWithLock({ database: persistence, Application, clubId: application.clubId, slotId: newSlotId,
+      updated = await require('./services/clubs/interview-slots').bookWithLock({ database: persistence, Application, clubId: application.clubId, slotId: newSlotId,
         capacity: Number((selectedClub.interviewSlots || []).find((slot) => slot?.id === newSlotId)?.capacity) || 0, excludeId: application.id,
         write: async (session, seatFree) => {
           if (!seatFree) throw Object.assign(new Error('This interview time is full. Choose another time.'), { status: 409 });
@@ -9567,7 +9567,7 @@ app.patch('/api/applications/:id/status', requireClubAuth, async (req, res) => {
       const questions = getInterviewFormSections(club?.interviewForms, scope)
         .flatMap((section) => section.questions || []);
       let interviewAnswers;
-      try { interviewAnswers = require('./services/club-questions').validateAnswers(questions, req.body.interviewAnswers); }
+      try { interviewAnswers = require('./services/clubs/club-questions').validateAnswers(questions, req.body.interviewAnswers); }
       catch (error) { return res.status(400).json({ message: error.message }); }
       const priorEvaluation = (app.interviewEvaluations || []).find((entry) => entry.scope === scope);
       const activeKeys = new Set(questions.map((question) => question.key));
@@ -9640,10 +9640,10 @@ app.get('/committee-dashboard.html', (req, res) => res.redirect(302, '/club-logi
 app.get('/attendance', (req, res) => sendPage(res, '/attendance.html'));
 
 app.get('/assets/vendor/exceljs.min.js', (req, res) => res.sendFile(path.join(__dirname, 'node_modules', 'exceljs', 'dist', 'exceljs.min.js')));
-// Pages are React (client/views), rendered by services/react-pages.js; public/ holds assets only.
+// Pages are React (client/views), rendered by services/platform/react-pages.js; public/ holds assets only.
 app.use(servePages);
 app.use(express.static(path.join(__dirname, 'public'), {
-  setHeaders: require('./services/static-assets').staticAssetHeaders
+  setHeaders: require('./services/platform/static-assets').staticAssetHeaders
 }));
 
 function escapeHtml(value) {

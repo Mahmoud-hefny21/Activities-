@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const { registerEventReports, period, eventsFor, statistics, EventReport } = require('../services/event-reports');
+const { registerEventReports, period, eventsFor, statistics, EventReport } = require('../services/reports/event-reports');
 const query = value => ({ select() { return this; }, lean: async () => value });
 async function harness(t, overrides = {}) {
   const records = [];

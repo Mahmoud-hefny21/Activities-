@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { scoreSubmission, registerQuizAnalytics } = require('../services/quiz-analytics');
+const { scoreSubmission, registerQuizAnalytics } = require('../services/clubs/quiz-analytics');
 const { aggregateStream } = require('../database/aggregate-stream');
 const engine = require('../client/lib/quiz-engine.mjs');
 const answers = Object.fromEntries(engine.QUESTIONS.map(question => [question.id, question.options[0].id]));

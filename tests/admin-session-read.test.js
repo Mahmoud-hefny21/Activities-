@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const fs = require('node:fs');
-const { readAdminSessionData } = require('../services/admin-session-read');
+const { readAdminSessionData } = require('../services/admin/admin-session-read');
 
 test('successful session reads run once without reconnecting', async () => {
   let reads = 0;

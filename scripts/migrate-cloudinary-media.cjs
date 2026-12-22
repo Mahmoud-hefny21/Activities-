@@ -5,8 +5,8 @@ const os = require('node:os');
 const root = path.resolve(__dirname, '..');
 require('dotenv').config({ path: path.join(root, '.env'), quiet: true });
 const { provider, sqlConfig } = require('../database/config');
-const { getCloudinaryCredentials } = require('../services/cloudinary-config');
-const migration = require('../services/media-storage-migration');
+const { getCloudinaryCredentials } = require('../services/platform/cloudinary-config');
+const migration = require('../services/platform/media-storage-migration');
 const runtime = require('../database/runtime');
 
 async function saveJournal(file, journal) {
@@ -35,7 +35,7 @@ async function main(args = process.argv.slice(2)) {
     || option('--database') !== config.database || !['localhost', '127.0.0.1', '::1', os.hostname().toLowerCase()].includes(config.server.toLowerCase())) throw new Error('Pin this migration to the explicitly configured local SQL database.');
   const credentials = getCloudinaryCredentials();
   if (!credentials) throw new Error('Cloudinary credentials are not configured.');
-  const models = { ...require('../models'), AccountPhoto: require('../services/account-photo').AccountPhoto };
+  const models = { ...require('../models'), AccountPhoto: require('../services/accounts/account-photo').AccountPhoto };
   let session, journal, journalPath;
   try {
     await runtime.connect();

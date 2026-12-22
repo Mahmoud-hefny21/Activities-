@@ -57,7 +57,7 @@ async function cleanup() {
     await del('student', models.StudentAccount, { email });
   }
   // Likes and comments are keyed "<clubId>.<collection>.r<id>", not by clubId.
-  const { FeedInteraction } = require('../services/feed-interactions');
+  const { FeedInteraction } = require('../services/content/feed-interactions');
   const prefixes = Object.values(CLUBS).map(id => id + '.');
   const interactions = (await FeedInteraction.find({}).select('_id entryKey').lean()).filter(row => prefixes.some(prefix => String(row.entryKey).startsWith(prefix)));
   if (interactions.length) await del('FeedInteraction', FeedInteraction, { _id: { $in: interactions.map(row => row._id) } });

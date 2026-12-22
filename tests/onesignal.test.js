@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { ONESIGNAL_API_URL, OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush, sendOneSignalEmail } = require('../services/onesignal');
+const { ONESIGNAL_API_URL, OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush, sendOneSignalEmail } = require('../services/platform/onesignal');
 
 const baseMessage = {
   appId: '123e4567-e89b-42d3-a456-426614174000',
@@ -104,7 +104,7 @@ test('keeps identity lookup behind account authentication and exposes no client-
   assert.match(serverSource, /app\.put\('\/api\/notifications\/email-preference',\s*requireStudentAuth/);
   assert.match(serverSource, /dispatchPublishedContentNotifications\(\{/);
   assert.match(serverSource, /emailNotificationsEnabled === true/);
-  assert.match(fs.readFileSync(require.resolve('../services/university-content-admin'), 'utf8'), /source: 'university'/);
+  assert.match(fs.readFileSync(require.resolve('../services/content/university-content-admin'), 'utf8'), /source: 'university'/);
   assert.match(serverSource, /app\.patch\('\/api\/applications\/:id\/status',\s*requireClubAuth/);
   assert.match(serverSource, /async function dispatchSpeakerRequestStatusPush\(request\)/);
   assert.match(serverSource, /request\?\.requesterType !== 'student'/);

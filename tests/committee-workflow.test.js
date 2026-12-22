@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { shapeCommitteeWorkflowRequest } = require('../services/committee-workflow');
+const { shapeCommitteeWorkflowRequest } = require('../services/workflow/committee-workflow');
 
 function record(stageId, status = 'pending_pr') {
   const stages = [

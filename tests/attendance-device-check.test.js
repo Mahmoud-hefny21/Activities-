@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { deviceChecks } = require('../services/attendance-device-check');
-const { attendanceWorkbook } = require('../services/attendance-workbook');
+const { deviceChecks } = require('../services/attendance/attendance-device-check');
+const { attendanceWorkbook } = require('../services/attendance/attendance-workbook');
 const ExcelJS = require('exceljs');
 
 const history = [

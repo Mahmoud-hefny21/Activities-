@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const { registerStudentEvents, eventRules } = require('../services/student-event-registration');
+const { registerStudentEvents, eventRules } = require('../services/content/student-event-registration');
 async function harness(t, options = {}) {
   const registrations = [], event = { title: 'Open campus event', date: '2099-10-15', registrationEnabled: true, requestId: 99, ...options.event };
   let queue = Promise.resolve();

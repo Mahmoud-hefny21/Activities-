@@ -1,4 +1,4 @@
-// The page at /pages/post-event-reports.html, served by Express (services/react-pages.js) from this file.
+// The page at /pages/post-event-reports.html, served by Express (services/platform/react-pages.js) from this file.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { toWebp } from '../../lib/webp.js';

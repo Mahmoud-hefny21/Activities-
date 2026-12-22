@@ -1,4 +1,4 @@
-// The page at /pages/workflow.html, served by Express (services/react-pages.js) from this file.
+// The page at /pages/workflow.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
 import { Board, Detail, request } from '../../components/staff/workflow.jsx';
 import { asset, CoreScripts } from '../../components/shared/page-head.jsx';

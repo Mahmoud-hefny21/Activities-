@@ -22,7 +22,7 @@ const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
     const eventForm = eventPage.match(/<form id="contentForm"[\s\S]*?<\/form>/)?.[0] || '';
     const publisherPage = pageHtml('public/dashboards/miu-events-dashboard.html');
     const adminStyles = fs.readFileSync(path.join(root, 'public/assets/css/pages/miu-events-dashboard.css'), 'utf8');
-    const universityPublisher = require('../services/admin-dashboard-pages').element(publisherPage, 'form', 'universityPostForm');
+    const universityPublisher = require('../services/admin/admin-dashboard-pages').element(publisherPage, 'form', 'universityPostForm');
     const visiblePublisher = universityPublisher.replace('id="universityEventFields" hidden', 'id="universityEventFields"').replace('id="universityAudienceField" for=', 'id="universityAudienceField" for=');
     fixture = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/assets/css/base.css"><link rel="stylesheet" href="/assets/css/pages/content-form.css"><style>${adminStyles}</style><body class="miu-events-dashboard-page"><main class="app-container"><section class="committee-card"><h2>Club event</h2><div class="content-layout"><div class="panel">${eventForm}</div></div></section><section class="committee-card"><h2>MIU event</h2><div class="university-publisher">${visiblePublisher}</div></section></main>`;
   }

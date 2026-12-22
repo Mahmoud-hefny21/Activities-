@@ -1,9 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const ExcelJS = require('exceljs');
-const { parseYearPlanWorkbook, buildYearPlanTemplate, YearPlanError } = require('../services/club-year-plan');
-const policy = require('../services/workflow-policy');
-const { publishApprovedContent } = require('../services/workflow-content-publisher');
+const { parseYearPlanWorkbook, buildYearPlanTemplate, YearPlanError } = require('../services/clubs/club-year-plan');
+const policy = require('../services/workflow/workflow-policy');
+const { publishApprovedContent } = require('../services/workflow/workflow-content-publisher');
 
 async function workbook(rows) {
   const book = new ExcelJS.Workbook();

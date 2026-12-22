@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { Pagination, pageNumbers, usePagedContent } from '../../client/components/content/public-content.jsx';
-import P from '../../services/public-content-pagination.js';
+import P from '../../services/content/public-content-pagination.js';
 
 function data(total, requested = 1, size = 10) {
   const pagination = P.metadata(total, requested, size);

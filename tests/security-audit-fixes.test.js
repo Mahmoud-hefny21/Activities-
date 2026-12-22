@@ -4,9 +4,9 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 const express = require('express');
-const security = require('../services/http-security');
+const security = require('../services/security/http-security');
 const values = require('../database/values');
-const askAi = require('../services/ask-ai');
+const askAi = require('../services/platform/ask-ai');
 
 const source = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
 const fragment = (from, to) => {

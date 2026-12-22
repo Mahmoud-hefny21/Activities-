@@ -1,7 +1,7 @@
 require('dotenv').config();
 const fs = require('node:fs'), path = require('node:path');
-const { EventReport } = require('../services/event-reports');
-const { EventEvaluation } = require('../services/post-event-reports');
+const { EventReport } = require('../services/reports/event-reports');
+const { EventEvaluation } = require('../services/reports/post-event-reports');
 const { describe, createTable, foreignKeys, identifier, literal } = require('../database/schema');
 const file = path.join(__dirname, '../database/migrations/011-post-event-reports.sql');
 const NEW_REPORT_COLUMNS = ['eventRequestId', 'eventTitle', 'eventDate', 'eventLocation', 'totalParticipants', 'externalBeneficiaries', 'fullyApprovedAt'];

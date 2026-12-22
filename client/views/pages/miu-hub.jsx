@@ -1,4 +1,4 @@
-// The page at /pages/miu-hub.html, served by Express (services/react-pages.js) from this file.
+// The page at /pages/miu-hub.html, served by Express (services/platform/react-pages.js) from this file.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { FeedMedia, Meta, StudentFeedbackForm, icons, siteTime, selecting, useLiveRefresh, useSavedVersion } from '../../components/content/public-content.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';

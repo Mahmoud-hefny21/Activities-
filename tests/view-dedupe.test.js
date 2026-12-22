@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { createViewDeduper } = require('../services/view-dedupe');
+const { createViewDeduper } = require('../services/content/view-dedupe');
 
 test('repeated views from the same visitor count once per 30 minutes', () => {
   let now = 0;

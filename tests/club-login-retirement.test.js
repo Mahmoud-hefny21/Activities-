@@ -9,7 +9,7 @@ const source = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
 test('old club login redirects to normal sign-in while the club dashboard remains available', async t => {
   const app = express();
   const routes = source.slice(source.indexOf("app.get('/club-login',"), source.indexOf("app.get('/club-application.html',"));
-  vm.runInNewContext(routes, { app, path, __dirname: root, sendPage: require('../services/react-pages').sendPage });
+  vm.runInNewContext(routes, { app, path, __dirname: root, sendPage: require('../services/platform/react-pages').sendPage });
   const server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));

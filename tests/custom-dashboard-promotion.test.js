@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const test = require('node:test');
-const auth = require('../services/staff-google-auth');
+const auth = require('../services/staff/staff-google-auth');
 
 const role = 'custom_activities';
 const student = { email: 'student@miuegypt.edu.eg', googleSub: 'verified-student' };
@@ -22,7 +22,7 @@ test('a verified student only discovers their own enabled staff assignments', as
 test('opening an assigned custom dashboard establishes staff access for the already signed-in student', async () => {
   const source = fs.readFileSync(require.resolve('../server'), 'utf8');
   const start = source.indexOf('async function selectCustomDashboardForRequest(');
-  const end = source.indexOf("require('./services/custom-staff-role-routes').register", start);
+  const end = source.indexOf("require('./services/staff/custom-staff-role-routes').register", start);
   assert.ok(start >= 0 && end > start);
   const cookies = [];
   const context = vm.createContext({
@@ -44,7 +44,7 @@ test('opening an assigned custom dashboard establishes staff access for the alre
 });
 
 test('an admin session does not block a custom dashboard the same person selected', async () => {
-  const { registerCustomStaffRoleRoutes } = require('../services/custom-staff-role-routes');
+  const { registerCustomStaffRoleRoutes } = require('../services/staff/custom-staff-role-routes');
   const routes = {};
   const app = { get: (path, ...handlers) => { routes[path] = handlers.at(-1); }, post() {}, put() {}, delete() {} };
   const custom = { email: 'student@miuegypt.edu.eg', role, assignments: [assignment], customRoles: [{ key: role, enabled: true, name: 'Team', modules: [] }], admin: false };

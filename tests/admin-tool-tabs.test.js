@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
-const { toolIds, renderDashboardPage } = require('../services/admin-dashboard-pages');
+const { toolIds, renderDashboardPage } = require('../services/admin/admin-dashboard-pages');
 const tools = require('../client/lib/admin-dashboard-tools.mjs').default;
 const root = path.join(__dirname, '..'), text = value => value.replaceAll('&', '&amp;');
 

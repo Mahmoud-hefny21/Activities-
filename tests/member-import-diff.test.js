@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { runMemberImport } = require('../services/admin-member-import');
+const { runMemberImport } = require('../services/admin/admin-member-import');
 
 // In-memory stand-ins for the Club and Application models (find/findOne + select + lean, save, updateOne).
 function models({ roster = [], applications = [] } = {}) {

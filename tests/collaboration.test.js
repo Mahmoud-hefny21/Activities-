@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { allowsCollaborators, acceptedIds, resolveCollaborators, decorateItems, collaborationsFor } = require('../services/collaboration');
+const { allowsCollaborators, acceptedIds, resolveCollaborators, decorateItems, collaborationsFor } = require('../services/content/collaboration');
 const { pageQuery } = require('../database/public-content-pagination');
 
 const Club = { find: filter => ({ select: () => ({ lean: async () => [{ id: 2, name: 'ACM' }, { id: 3, name: 'Enactus' }].filter(club => filter.id.$in.includes(club.id)) }) }) };

@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
-const accountsService = require('../services/new-club-accounts');
+const accountsService = require('../services/clubs/new-club-accounts');
 const source = fs.readFileSync(require.resolve('../server'), 'utf8');
 
 function createImportHarness({ clubs = [], accounts = [], failCommit = false } = {}) {
@@ -43,7 +43,7 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
   const context = {
     app: { post: (path, ...handlers) => routes.set(`POST ${path}`, handlers.at(-1)), get: (path, ...handlers) => routes.set(`GET ${path}`, handlers.at(-1)) },
     isSameOriginRequest: () => true, requireLiveDatabase: () => true,
-    personNameCase: require('../services/excel-autofix').personNameCase, cleanText: (value, max) => String(value || '').trim().slice(0, max), emailMatches: () => false,
+    personNameCase: require('../services/clubs/excel-autofix').personNameCase, cleanText: (value, max) => String(value || '').trim().slice(0, max), emailMatches: () => false,
     cloudinaryFolders: { club: 'clubs' }, cloudinaryConfigured: true,
     cloudinary: { uploader: { destroy: async id => { state.imagesDeleted.push(id); } } },
     readCloudinaryAsset: async (url, publicId) => ({ url, publicId }),
@@ -135,7 +135,7 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
     SpeakerInvite: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
     StudentInterest: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
     adminAuthState: { email: 'admin@miuegypt.edu.eg' }, getConfiguredAdminEmail: () => 'admin@miuegypt.edu.eg',
-    require: name => name === './services/new-club-accounts' ? accountsService
+    require: name => name === './services/clubs/new-club-accounts' ? accountsService
       : name.startsWith('./services/') ? require('.' + name) : require(name)
   };
   vm.createContext(context);
@@ -386,7 +386,7 @@ test('a two-batch import adds one undo record per batch and undo restores both w
 test('an undo record sealed by another server is reported as such, not as an outage', async () => {
   const harness = createImportHarness();
   await harness.importBatch([{ ...row('New Club', 1), rowNumber: 2 }]);
-  harness.state.undoRecords[0].details = require('../services/club-import-undo').seal({ clubs: [] }, 'another secret');
+  harness.state.undoRecords[0].details = require('../services/clubs/club-import-undo').seal({ clubs: [] }, 'another secret');
   const latest = await harness.latestUndo();
   assert.equal(latest.statusCode, 200);
   assert.deepEqual({ ...latest.body }, { available: false, unreadable: true });

@@ -1,4 +1,4 @@
-// The page at /pages/club-content.html, served by Express (services/react-pages.js) from this file.
+// The page at /pages/club-content.html, served by Express (services/platform/react-pages.js) from this file.
 import { ContentStudio } from '../../components/content/content-studio.jsx';
 import { YearPlanPanel } from '../../components/content/year-plan.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';

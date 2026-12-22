@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const { registerMiuEventAdmin } = require('../services/miu-event-admin');
+const { registerMiuEventAdmin } = require('../services/content/miu-event-admin');
 
 function query(value) {
   return { read() { return this; }, readConcern() { return this; }, sort() { return this; }, select() { return this; }, lean: async () => value };

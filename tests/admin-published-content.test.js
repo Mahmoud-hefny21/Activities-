@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { registerAdminPublishedContent } = require('../services/admin-published-content');
+const { registerAdminPublishedContent } = require('../services/admin/admin-published-content');
 
 function setup({ events, record = null, origin = true }) {
   const routes = {};

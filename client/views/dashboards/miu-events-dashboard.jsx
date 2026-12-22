@@ -1,4 +1,4 @@
-// The page at /dashboards/miu-events-dashboard.html, served by Express (services/react-pages.js) from this file.
+// The page at /dashboards/miu-events-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { localInputValue, publishTime } from '../../lib/publish-time.js';
 import { Slot } from '../../lib/slot.js';
 import { useEffect, useRef, useState } from 'react';
@@ -128,7 +128,7 @@ export function Body() {
 
 // React logic: a hidden root that draws into the page's own containers (portals), so the sidebar
 // and panels stay server-rendered for the dashboard sidebar component. The admin dashboard's Publishing tool
-// (services/admin-dashboard-pages.js) embeds the same App with only #miuEventsPanel present.
+// (services/admin/admin-dashboard-pages.js) embeds the same App with only #miuEventsPanel present.
 const MIU = { key: 'miu', name: 'Misr International University', image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' };
 const FILL = { universityPostType: 'type', universityPostTitle: 'title', universityPostDescription: 'description', universityPostDate: 'date', universityPostTime: 'time', universityPostLocation: 'location', universityQuestion: 'question' };
 const isLogo = source => window.isMiuEventLogo(source);

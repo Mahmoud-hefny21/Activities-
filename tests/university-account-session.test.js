@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { resolveUniversityStudentProfile } = require('../services/university-account-session');
+const { resolveUniversityStudentProfile } = require('../services/accounts/university-account-session');
 const identity = { email: 'student@miuegypt.edu.eg', googleSub: 'verified-google-subject', name: 'Test Student' };
 const query = value => ({ read() { return this; }, lean: async () => value });
 function model(initial = []) {
@@ -83,7 +83,7 @@ test('logout clears every role cookie so Google role access cannot silently rest
 
 test('event registration status accepts the existing Google multi-role cookie without a second sign-in', async t => {
   const express = require('express');
-  const { registerStudentEvents } = require('../services/student-event-registration');
+  const { registerStudentEvents } = require('../services/content/student-event-registration');
   const state = sessionFixture({ ...identity, role: 'head', roleAssignments: [{ role: 'head' }, { role: 'pr' }] });
   const source = fs.readFileSync(require.resolve('../server'), 'utf8');
   const start = source.indexOf('async function requireStudentAuth');

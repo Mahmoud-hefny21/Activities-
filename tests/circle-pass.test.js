@@ -3,10 +3,10 @@ const assert = require('node:assert/strict');
 const express = require('express');
 const { PNG } = require('pngjs');
 const { attendanceStore } = require('./helpers/attendance-store.cjs');
-const { createReverseAttendance } = require('../services/reverse-attendance');
-const { registerReverseAttendance } = require('../services/reverse-attendance-routes');
-const { localInstant } = require('../services/event-attendance-context');
-const { createCirclePassStore, renderCirclePassPng } = require('../services/circle-pass');
+const { createReverseAttendance } = require('../services/attendance/reverse-attendance');
+const { registerReverseAttendance } = require('../services/attendance/reverse-attendance-routes');
+const { localInstant } = require('../services/attendance/event-attendance-context');
+const { createCirclePassStore, renderCirclePassPng } = require('../services/attendance/circle-pass');
 
 async function decodePng(buffer) {
   const { decodeMiuCircleCode } = await import('../src/circle-decoder.js');

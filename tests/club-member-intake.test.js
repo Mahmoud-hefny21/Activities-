@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validateDirectMember } = require('../services/club-member-intake');
-const { validateAnswers } = require('../services/club-questions');
+const { validateDirectMember } = require('../services/clubs/club-member-intake');
+const { validateAnswers } = require('../services/clubs/club-questions');
 
 const committees = ['IT', 'Media'];
 const questions = [{ key: 'why', label: 'Why do you want to join?', type: 'textarea', required: true, options: [] }];
@@ -40,7 +40,7 @@ test('ignores legacy age data and accepts optional motivation but rejects an inv
 });
 
 test('new or senior member follows the position; nobody picks a member level', () => {
-  const { memberTypeFor } = require('../services/club-member-intake');
+  const { memberTypeFor } = require('../services/clubs/club-member-intake');
   assert.equal(memberTypeFor('Head of PR'), 'senior');
   assert.equal(memberTypeFor('Vice President'), 'senior');
   assert.equal(memberTypeFor('Secretariat'), 'senior');

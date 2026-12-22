@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const db = require('../database');
 const runtime = require('../database/runtime');
 const { Club, UniversityContent } = require('../models');
-const { options } = require('../services/public-content-pagination');
+const { options } = require('../services/content/public-content-pagination');
 const { readPublicContentPage } = require('../database/public-content-pagination');
 async function main() {
   require('./sqlserver-migrate.cjs').targetGate();

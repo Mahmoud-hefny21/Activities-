@@ -1,4 +1,4 @@
-// The page at /pages/events.html, served by Express (services/react-pages.js) from this file.
+// The page at /pages/events.html, served by Express (services/platform/react-pages.js) from this file.
 import { useState } from 'react';
 import { HubCard, Meta, Pagination, SearchBox, image, siteTime, usePagedContent, useSavedVersion, icons } from '../../components/content/public-content.jsx';
 import { CollabAttribution, CollabLogos } from '../../components/content/collaboration.jsx';

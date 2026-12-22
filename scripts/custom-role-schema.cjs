@@ -5,8 +5,8 @@ const { sqlConfig, sqlPrefix, provider, isSqlProvider } = require('../database/c
 const { targetGate } = require('./sqlserver-migrate.cjs');
 const { describe, createTable } = require('../database/schema');
 function migration() {
-  const spec = describe(require('../services/custom-staff-role-model').CustomStaffRole);
-  const builtin = require('../services/staff-role-keys').builtinStaffRoles.map(role => `N'${role}'`).join(',');
+  const spec = describe(require('../services/staff/custom-staff-role-model').CustomStaffRole);
+  const builtin = require('../services/staff/staff-role-keys').builtinStaffRoles.map(role => `N'${role}'`).join(',');
   return `SET XACT_ABORT ON;
 BEGIN TRANSACTION;
 IF OBJECT_ID(N'dbo.CustomStaffRole',N'U') IS NULL

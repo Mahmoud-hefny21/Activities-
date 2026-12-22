@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const { registerSecurityCenter } = require('../services/security-center');
+const { registerSecurityCenter } = require('../services/security/security-center');
 
 test('activity log returns the newest 400 by default and filters developer-only entries', async t => {
   let filter;

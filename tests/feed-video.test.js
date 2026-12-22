@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { validateFeedMedia, validateFeedMediaList, MAX_FEED_VIDEO_BYTES } = require('../services/feed-video');
+const { validateFeedMedia, validateFeedMediaList, MAX_FEED_VIDEO_BYTES } = require('../services/content/feed-video');
 const media = require('../public/assets/js/feed-media');
 const image = 'https://res.cloudinary.com/demo/image/upload/photo.jpg';
 const source = 'https://res.cloudinary.com/demo/video/upload/v1/miu-feed-media/miu-feed-media-test.mp4';
@@ -49,9 +49,9 @@ test('the actual create and publish workflow preserves video URLs in the existin
   const publish = code.slice(code.indexOf('function buildPublishedItem('), code.indexOf('// Shared type-aware notice'));
   const deps = fixture(); let stored, notifications = 0;
   const context = {
-    collaboration: require('../services/collaboration'), dbReady: true, validateFeedMedia, validateFeedMediaList, cloudinary: deps.cloudinary, cloudinaryCredentials: { cloud_name: 'demo' },
+    collaboration: require('../services/content/collaboration'), dbReady: true, validateFeedMedia, validateFeedMediaList, cloudinary: deps.cloudinary, cloudinaryCredentials: { cloud_name: 'demo' },
     contentTitle: (type, body) => body.title, cleanText: value => String(value || '').trim(), clubs: [{ id: 1, name: 'Club' }],
-    extractContentFields: () => ({}), missingRequiredPublicContentImage: (type, body) => !body.image, contentPublishAt: require('../services/content-schedule').contentPublishAt,
+    extractContentFields: () => ({}), missingRequiredPublicContentImage: (type, body) => !body.image, contentPublishAt: require('../services/content/content-schedule').contentPublishAt,
     contentSingularLabel: type => type, appendWorkflowEvent: () => {}, notifyContentRequest: async () => { notifications++; }, console,
     ContentRequest: { findOne: () => ({ sort: () => ({ lean: async () => null }) }), create: async data => {
       stored = data; return { ...data, save: async () => {}, toObject: () => data };
@@ -69,7 +69,7 @@ test('the actual create and publish workflow preserves video URLs in the existin
 });
 
 test('feed posts accept up to 9 extra verified photos/videos and keep already-saved ones', async () => {
-  const { validateFeedMediaList } = require('../services/feed-video');
+  const { validateFeedMediaList } = require('../services/content/feed-video');
   const deps = fixture();
   assert.deepEqual(await validateFeedMediaList('feed', undefined, ['kept'], deps), ['kept']);
   assert.deepEqual(await validateFeedMediaList('feed', [image, { url: source, publicId }], [], deps), [image, source]);
@@ -83,7 +83,7 @@ test('feed posts accept up to 9 extra verified photos/videos and keep already-sa
 });
 test('scheduled content is published with the time it went live; unscheduled items keep their old fields', () => {
   const code = fs.readFileSync(require.resolve('../server.js'), 'utf8');
-  const context = { collaboration: require('../services/collaboration') }; vm.createContext(context);
+  const context = { collaboration: require('../services/content/collaboration') }; vm.createContext(context);
   vm.runInContext(code.slice(code.indexOf('function buildPublishedItem('), code.indexOf('// Shared type-aware notice')), context);
   const club = { name: 'Club', image };
   const live = new Date('2030-01-05T08:00:00Z'), createdAt = new Date('2030-01-01T08:00:00Z');

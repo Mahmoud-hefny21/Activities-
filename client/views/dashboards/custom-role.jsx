@@ -1,4 +1,4 @@
-// The page at /dashboards/custom-role.html, served by Express (services/react-pages.js) from this file.
+// The page at /dashboards/custom-role.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
 import { Board, Notifications } from '../../components/staff/workflow.jsx';
 import { asset, CoreScripts, CoreStyles } from '../../components/shared/page-head.jsx';

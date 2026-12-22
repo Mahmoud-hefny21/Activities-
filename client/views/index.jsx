@@ -1,5 +1,5 @@
 import { SpeakerLinkPanel } from '../components/staff/speaker-invitations.jsx';
-// The page at /index.html, served by Express (services/react-pages.js) from this file.
+// The page at /index.html, served by Express (services/platform/react-pages.js) from this file.
 import { AttendanceManager } from '../components/attendance/attendance-manager.jsx';
 import { DefaultHomepageTitle, defaultSubtitle, HomepageCopy } from '../components/home/homepage-copy.jsx';
 import { HomepageClubStats } from '../components/home/homepage-club-stats.jsx';

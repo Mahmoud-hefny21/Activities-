@@ -12,7 +12,7 @@ const slice = (from, to) => { const a = server.indexOf(from), b = server.indexOf
 const listen = async (t, app) => { const s = await new Promise(r => { const x = app.listen(0, '127.0.0.1', () => r(x)); }); t.after(() => new Promise(r => s.close(r))); return `http://127.0.0.1:${s.address().port}`; };
 
 // --- IDOR / PRIV -------------------------------------------------------------------------------
-const canReview = (() => { const c = vm.createContext({ sameCommittee: require('../services/committee-match').sameCommittee }); vm.runInContext(slice('function accountCanReviewApplication', 'registerPublicClubMedia('), c); return c.accountCanReviewApplication; })();
+const canReview = (() => { const c = vm.createContext({ sameCommittee: require('../services/clubs/committee-match').sameCommittee }); vm.runInContext(slice('function accountCanReviewApplication', 'registerPublicClubMedia('), c); return c.accountCanReviewApplication; })();
 
 test('IDOR-01: a president cannot review another club\'s application', () => {
   assert.equal(canReview({ role: 'president', clubId: 1 }, { clubId: 2, committee: 'IT' }), false);
@@ -46,8 +46,8 @@ test('public application committees require a head while internal member filters
 });
 
 test('adding a club member or editing a badge changes staff access only through the president-only vice president helpers', () => {
-  const edit = slice("app.patch('/api/club/members/:memberId'", "require('./services/club-member-removal')");
-  const add = slice("app.post('/api/club/members'", "require('./services/club-questions')");
+  const edit = slice("app.patch('/api/club/members/:memberId'", "require('./services/clubs/club-member-removal')");
+  const add = slice("app.post('/api/club/members'", "require('./services/clubs/club-questions')");
   for (const route of [edit, add]) assert.doesNotMatch(route, /ClubAccount|staffRoleAssignments|syncMemberBadgeRole/);
 });
 
@@ -119,25 +119,25 @@ test('XSS-02: the admin dashboard never renders saved text as markup', () => {
 });
 
 test('XSS-03: application question identifiers are restricted on the server, so they cannot break out of attributes', () => {
-  const { validateQuestions } = require('../services/club-questions');
+  const { validateQuestions } = require('../services/clubs/club-questions');
   const bad = [{ key: '"><script>', label: 'x', type: 'text' }];
-  assert.throws(() => (validateQuestions || require('../services/club-questions').cleanQuestions)(bad));
+  assert.throws(() => (validateQuestions || require('../services/clubs/club-questions').cleanQuestions)(bad));
 });
 
 test('XSS-04: club social links in public data must be https URLs (no javascript: links)', () => {
-  const { sanitizePublicClub } = require('../services/public-club-media');
+  const { sanitizePublicClub } = require('../services/clubs/public-club-media');
   const out = sanitizePublicClub({ id: 1, profile: { socialLinks: ['javascript:alert(1)', 'https://instagram.com/club', 'http://x.y'] } });
   assert.deepEqual(out.socialLinks, ['https://instagram.com/club']);
 });
 
 test('XSS-05: spreadsheet report exports neutralise formula cells', () => {
-  const src = fs.readFileSync(require.resolve('../services/report-downloads'), 'utf8');
+  const src = fs.readFileSync(require.resolve('../services/reports/report-downloads'), 'utf8');
   assert.match(src, /Prevent spreadsheet formulas in user-supplied report\/student text/);
 });
 
 // --- CSRF / upload -----------------------------------------------------------------------------
 test('GEN-01: state-changing API calls from another site are rejected (CSRF)', () => {
-  const { protectMutations } = require('../services/http-security');
+  const { protectMutations } = require('../services/security/http-security');
   const run = headers => { const res = { code: 0, status(c) { this.code = c; return this; }, json() { return this; } }; let next = false;
     protectMutations({ method: 'POST', path: '/club/heads', get: name => headers[name.toLowerCase()] }, res, () => { next = true; }); return next ? 'next' : res.code; };
   assert.equal(run({ origin: 'https://evil.example', 'sec-fetch-site': 'cross-site', host: 'miu-activities.vercel.app' }), 403);
@@ -215,7 +215,7 @@ test('F3 / UPLOAD-02: allowed file formats are part of the signature and sent by
 });
 
 test('F4 / HDR-01: HSTS includes subdomains (server pages and static pages)', () => {
-  assert.match(fs.readFileSync(require.resolve('../services/http-security'), 'utf8'), /max-age=31536000; includeSubDomains/);
+  assert.match(fs.readFileSync(require.resolve('../services/security/http-security'), 'utf8'), /max-age=31536000; includeSubDomains/);
   const vercel = JSON.parse(fs.readFileSync(require.resolve('../vercel.json'), 'utf8'));
   assert.ok(vercel.headers.some(block => block.headers.some(h => h.key === 'Strict-Transport-Security' && /includeSubDomains/.test(h.value))));
 });
@@ -231,7 +231,7 @@ test('F7 / AUTH-04: password recovery replies take at least 1.5 s whether or not
 
 test('Publishing: attendance can be turned on without registration (any student in the audience checks in)', () => {
   assert.match(staticRoute('function buildPublishedItem'), /item\.attendanceEnabled = record\.attendanceEnabled === true;/);
-  assert.match(fs.readFileSync(require.resolve('../services/university-content-admin'), 'utf8'), /attendanceEnabled: type === 'event' && body\.attendanceEnabled === true,/);
+  assert.match(fs.readFileSync(require.resolve('../services/content/university-content-admin'), 'utf8'), /attendanceEnabled: type === 'event' && body\.attendanceEnabled === true,/);
   // The forms are React: the event form renders the attendance field without hidden, and the MIU
   // Events dashboard sends attendance for events whatever the registration choice.
   assert.match(fs.readFileSync(require.resolve('../client/views/pages/event-form.jsx'), 'utf8'), /<div id="attendanceEnabledField">/);

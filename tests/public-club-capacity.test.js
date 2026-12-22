@@ -2,8 +2,8 @@
 // instead of stale seed numbers. BL-04: public events say whether registration is open right now.
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { sanitizePublicClub } = require('../services/public-club-media');
-const { toPublicUniversityContent } = require('../services/university-content');
+const { sanitizePublicClub } = require('../services/clubs/public-club-media');
+const { toPublicUniversityContent } = require('../services/content/university-content');
 
 test('public clubs report seats as null (unlimited), whatever the stored seed value', () => {
   for (const seats of [0, 18, 30, undefined]) assert.equal(sanitizePublicClub({ id: 4, status: 'full', seats, members: 0 }).seats, null);

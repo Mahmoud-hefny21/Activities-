@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { describeVisitorDevice, createVisitorDeviceCode } = require('../services/visitor-device');
+const { describeVisitorDevice, createVisitorDeviceCode } = require('../services/security/visitor-device');
 
 test('identifies an iPhone Safari browser without retaining the raw user agent', () => {
   assert.deepEqual(describeVisitorDevice('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Version/17.0 Mobile Safari/604.1'), {

@@ -1,4 +1,4 @@
-// The page at /components/event-popup.html, served by Express (services/react-pages.js) from this file.
+// The page at /components/event-popup.html, served by Express (services/platform/react-pages.js) from this file.
 // event-popup-loader.js adds this frame to pages without one and imports the bundle named below;
 // client/components/content/event-modal.jsx draws the panel.
 import { Slot } from '../../lib/slot.js';

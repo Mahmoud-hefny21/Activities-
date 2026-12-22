@@ -1,5 +1,5 @@
 // npm run build:react — builds the site from client/ (views/ = pages, templates/ = server-only).
-// There are no .html files: Express renders every page from these React files (services/react-pages.js).
+// There are no .html files: Express renders every page from these React files (services/platform/react-pages.js).
 //  1. Browser bundles: the React app (client/app, the pages in its routes.js) as
 //     public/assets/react/app.js, each other page with React logic (App) or a panel that
 //     dashboards embed as public/assets/react/<path>.js, and each client/entries/<name>.jsx

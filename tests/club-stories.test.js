@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { activeStories } = require('../services/club-stories');
+const { activeStories } = require('../services/content/club-stories');
 
 test('club stories show for 24 hours, newest club first, with only safe media', () => {
   const now = Date.parse('2026-12-02T12:00:00Z');

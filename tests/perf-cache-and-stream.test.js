@@ -2,8 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { staticAssetHeaders } = require('../services/static-assets');
-const { createSharedRevisionPoller, serveSqlPublicDataStream } = require('../services/sql-public-data-stream');
+const { staticAssetHeaders } = require('../services/platform/static-assets');
+const { createSharedRevisionPoller, serveSqlPublicDataStream } = require('../services/platform/sql-public-data-stream');
 
 function headersFor(requestPath, hostname = 'miu.example.edu') {
   const set = {};

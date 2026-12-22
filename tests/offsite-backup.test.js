@@ -4,7 +4,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { encryptBackup, decryptBackup, offsiteConfiguration } = require('../services/offsite-backup');
+const { encryptBackup, decryptBackup, offsiteConfiguration } = require('../services/platform/offsite-backup');
 test('verified backup encryption roundtrip, tampering, duplicate and destination protection', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'miu-offsite-'));
   try {

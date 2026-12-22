@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { resolveBooking, publicSlots, cleanSlot, slotLabel, registerInterviewSlotRoutes } = require('../services/interview-slots');
+const { resolveBooking, publicSlots, cleanSlot, slotLabel, registerInterviewSlotRoutes } = require('../services/clubs/interview-slots');
 
 // Fixed clock: 20 Nov 2026, 12:00 in Cairo (10:00 UTC).
 const NOW = new Date('2026-11-20T10:00:00Z');
@@ -72,7 +72,7 @@ test('presidents cannot remove a booked time, cut its seats below bookings or mo
 });
 
 test('BL-08: parallel bookings never overbook a time and count seats inside the SQL transaction', async () => {
-  const { bookWithLock } = require('../services/interview-slots');
+  const { bookWithLock } = require('../services/clubs/interview-slots');
   const rows = [], calls = [];
   let queue = Promise.resolve();
   // Transactions that write the same club record run one after another.

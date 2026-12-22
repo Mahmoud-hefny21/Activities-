@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const badgesService = require('../services/member-badges');
+const badgesService = require('../services/clubs/member-badges');
 
 const member = (id, position, committee) => ({ id, name: id, email: id + '@miuegypt.edu.eg', position, committee, memberType: 'new' });
 function world(roster, accepted = []) {
@@ -39,7 +39,7 @@ test('a committee has one Head and shares its dashboard with co-heads', async ()
 
 test('editing a badge: officers move to the Board, and a head cannot give Board badges', async () => {
   const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
-  const start = server.indexOf("app.patch('/api/club/members/:memberId'"), source = server.slice(start, server.indexOf("require('./services/club-member-removal')", start));
+  const start = server.indexOf("app.patch('/api/club/members/:memberId'"), source = server.slice(start, server.indexOf("require('./services/clubs/club-member-removal')", start));
   const w = world([member('a', 'Member', 'IT')]);
   let handler;
   vm.runInNewContext(source, { console, Number, app: { patch: (_path, _auth, run) => { handler = run; } }, requireClubAuth: null, requireLiveDatabase: () => true,

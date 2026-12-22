@@ -2,9 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
 const { aggregate, matches, sort } = require('../database/values');
-const { feedEntryKey } = require('../services/feed-entry');
-const { registerFeedInteractions } = require('../services/feed-interactions');
-const { options, serialize, registerPublicContentPagination } = require('../services/public-content-pagination');
+const { feedEntryKey } = require('../services/content/feed-entry');
+const { registerFeedInteractions } = require('../services/content/feed-interactions');
+const { options, serialize, registerPublicContentPagination } = require('../services/content/public-content-pagination');
 const { pageQuery } = require('../database/public-content-pagination');
 
 const post = { requestId: 9, title: 'Campus photo walk', description: 'See campus through a new lens.' };

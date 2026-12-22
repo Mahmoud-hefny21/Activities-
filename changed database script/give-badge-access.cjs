@@ -14,8 +14,8 @@ const apply = process.argv.includes('--apply'), named = process.argv[process.arg
   const persistence = require('../database');
   await persistence.connect();
   const { Club, ClubAccount, Application } = require('../models');
-  const { isViceBadge } = require('../services/member-badges');
-  const { addVicePresident, listVicePresidents } = require('../services/committee-heads');
+  const { isViceBadge } = require('../services/clubs/member-badges');
+  const { addVicePresident, listVicePresidents } = require('../services/clubs/committee-heads');
   const adminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   let found = 0, saved = 0;
   for (const club of await Club.find({ archivedAt: null }).select('id name memberRoster').lean()) {

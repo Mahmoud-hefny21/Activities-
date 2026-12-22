@@ -1,4 +1,4 @@
-// The page at /pages/event.html, served by Express (services/react-pages.js) from this file.
+// The page at /pages/event.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
 import { EventRegistration } from '../../components/content/event-registration.jsx';
 import { EventCompletion } from '../../components/content/event-completion.jsx';

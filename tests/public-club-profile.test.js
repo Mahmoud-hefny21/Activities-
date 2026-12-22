@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { sanitizePublicClub } = require('../services/public-club-media');
+const { sanitizePublicClub } = require('../services/clubs/public-club-media');
 
 test('club page gets only the social links from the Excel profile; mission, vision, advisor and officers stay internal', () => {
   const club = sanitizePublicClub({ id: 9, name: 'MSP', profile: { mission: 'Build skills', vision: 'Lead in tech', facultyAdvisor: 'Dr. X',

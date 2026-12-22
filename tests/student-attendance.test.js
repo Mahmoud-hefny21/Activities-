@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const ExcelJS = require('exceljs');
-const { parseMiuAccount, buildStudentAttendance, studentAttendanceWorkbook } = require('../services/student-attendance');
+const { parseMiuAccount, buildStudentAttendance, studentAttendanceWorkbook } = require('../services/attendance/student-attendance');
 
 test('MIU account gives enrollment year and university ID', () => {
   assert.deepEqual(parseMiuAccount('Mahmoud2406700@miuegypt.edu.eg'), { account: 'mahmoud2406700', enrollmentYear: '2024', universityId: '06700' });

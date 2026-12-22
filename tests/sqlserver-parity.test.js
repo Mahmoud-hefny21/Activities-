@@ -55,7 +55,7 @@ test('streamed public club, membership, feedback and supervisor report expressio
   const rows = [{ _id: new persistence.Types.ObjectId(), id: 1, clubId: 1, email: ' A@EXAMPLE.TEST ', value: 4, events: [{ title: 'One', image: 'data:image/png;base64,AAAA' }], updatedAt: new Date(1000) },
     { _id: new persistence.Types.ObjectId(), id: 2, clubId: 1, email: '', value: 2, events: [] }];
   const pipelines = [
-    [{ $project: require('../services/public-club-media').publicClubProjection() }],
+    [{ $project: require('../services/clubs/public-club-media').publicClubProjection() }],
     [{ $project: { clubId: 1, email: { $toLower: { $trim: { input: { $ifNull: ['$email', ''] } } } } } }, { $group: { _id: '$clubId', emails: { $addToSet: '$email' }, blankEmailCount: { $sum: { $cond: [{ $eq: ['$email', ''] }, 1, 0] } } } }],
     [{ $group: { _id: '$clubId', average: { $avg: '$value' }, count: { $sum: 1 } } }],
     [{ $group: { _id: { clubId: '$clubId' }, title: { $first: '$id' }, people: { $push: { email: '$email', at: '$updatedAt' } }, count: { $sum: 1 } } }],

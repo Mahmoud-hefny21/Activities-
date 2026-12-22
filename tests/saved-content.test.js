@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const { registerSavedContent } = require('../services/saved-content');
+const { registerSavedContent } = require('../services/content/saved-content');
 
 test('Saved uses canonical event keys and persists per account', async t => {
   const posts = [{ requestId: 9, title: 'Campus photo walk' }];

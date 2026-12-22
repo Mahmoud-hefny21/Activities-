@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 const { Club, ClubAccount } = require('../models');
-const { assignNewClubRole, removeClubRoleAssignment } = require('../services/new-club-accounts');
+const { assignNewClubRole, removeClubRoleAssignment } = require('../services/clubs/new-club-accounts');
 const source = fs.readFileSync(require.resolve('../server'), 'utf8');
 
 function chain(value) {
@@ -18,7 +18,7 @@ function fixture() {
   const session = { pendingUpdates: [], pendingClubs: [], pendingAccounts: [], startTransaction() {},
     async commitTransaction() { dbClubs.push(...this.pendingClubs); dbAccounts.push(...this.pendingAccounts); for (const update of this.pendingUpdates) Object.assign(update.existing,update.value); },
     async abortTransaction() { aborted++; this.pendingClubs = []; this.pendingAccounts = []; this.pendingUpdates = []; }, async endSession() {} };
-  const context = { collaboration: require('../services/collaboration'), reverseAttendanceService: { bindDevice: async () => {} },
+  const context = { collaboration: require('../services/content/collaboration'), reverseAttendanceService: { bindDevice: async () => {} },
     console: { error() {} }, crypto, Buffer, dbReady: true,
     clubs: [{ id: 1, name: 'Stale cached club' }], clubAccounts: [],
     app: { post: (path, ...handlers) => routes.set(`POST ${path}`, handlers.at(-1)),
@@ -49,9 +49,9 @@ function fixture() {
     },
     StudentAccount: { exists: async () => studentCollision },
     Application: { aggregate: () => chain([]) },
-    require: name => name === './services/new-club-accounts' ? require('../services/new-club-accounts') : ({ StudentFeedback: { aggregate: () => chain([]) } }),
+    require: name => name === './services/clubs/new-club-accounts' ? require('../services/clubs/new-club-accounts') : ({ StudentFeedback: { aggregate: () => chain([]) } }),
     publicFields: '', publicClubProjection: () => ({}), sendRevalidatedPublicJson: (req, res, records) => res.json(records), sharedPublicRead: (key, load) => load(),
-    toApiRecord: value => value, sanitizePublicClub: require('../services/public-club-media').sanitizePublicClub,
+    toApiRecord: value => value, sanitizePublicClub: require('../services/clubs/public-club-media').sanitizePublicClub,
     cleanText: (value, limit) => String(value || '').trim().slice(0, limit), positiveNumber: value => Math.max(0, Number(value) || 0),
     normalizeApplicationFields: value => value || [],
     cloudinaryFolders: { club: 'clubs' }, readCloudinaryAsset: async url => ({ url, publicId: 'test-only' }),
@@ -147,7 +147,7 @@ test('new club receives a president account and appears in both public API varia
     assert.ok(homepage.body.some(club => club.id === 51 && club.name === state.payload.name));
     assert.equal(homepage.body.find(club => club.id === 50).members, 0, 'member totals come from roster and accepted applications, not the legacy manual count');
   }
-  const login = await require('../services/staff-google-auth').resolveStaffGoogleAccount(state.context.ClubAccount,
+  const login = await require('../services/staff/staff-google-auth').resolveStaffGoogleAccount(state.context.ClubAccount,
     { email: state.payload.clubLoginEmail, googleSub: 'verified-google-subject' });
   assert.equal(login.redirect, '/club-dashboard'); assert.equal(login.account.role, 'president');
   assert.equal(login.account.googleSub, 'verified-google-subject');

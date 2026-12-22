@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { validateRow, toRosterEntry } = require('../services/admin-member-import');
+const { validateRow, toRosterEntry } = require('../services/admin/admin-member-import');
 
 test('member sheet rows map to roster fields and require name, email and club', () => {
   const ok = validateRow({ name: ' Sara  Ali ', phone: '0100', universityId: '2023/00001', email: 'Sara@MIUEGYPT.edu.eg', faculty: 'Pharmacy', clubName: 'Utopia', role: 'Board', boardPosition: 'Head of PR', committee: 'PR' }, 2);

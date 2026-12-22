@@ -8,9 +8,9 @@ const path = require('node:path');
 const { spawn } = require('node:child_process');
 
 require('../database/runtime').connect = async () => { throw new Error('Offline browser fixture.'); };
-const abuseLimits = require('../services/public-abuse-limits');
+const abuseLimits = require('../services/security/public-abuse-limits');
 const createAbuseLimits = abuseLimits.publicAbuseLimits;
-const askAi = require('../services/ask-ai');
+const askAi = require('../services/platform/ask-ai');
 const createAskAiRouter = askAi.createAskAiRouter;
 askAi.createAskAiRouter = () => createAskAiRouter({
   getPublicClubs: async () => [{ id: 1, name: 'Chess Club', status: 'open', description: 'Play chess on campus.' }]

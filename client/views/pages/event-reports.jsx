@@ -1,4 +1,4 @@
-// The page at /pages/event-reports.html, served by Express (services/react-pages.js) from this file.
+// The page at /pages/event-reports.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
 import { FloatingBack } from '../../components/shared/floating-back.jsx';
 import { asset, CoreStyles } from '../../components/shared/page-head.jsx';

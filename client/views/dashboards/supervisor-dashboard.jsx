@@ -1,4 +1,4 @@
-// The page at /dashboards/supervisor-dashboard.html, served by Express (services/react-pages.js) from this file.
+// The page at /dashboards/supervisor-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { Slot } from '../../lib/slot.js';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';

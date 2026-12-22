@@ -51,7 +51,7 @@ Date: 2026-12-01. Every number below was measured in this session. Anything not 
 | 2 | Logo served with Cloudinary `f_auto,q_auto`: 133 KB PNG → 36 KB WebP at the same resolution, with transparency kept. Changed only in display-only places; code that compares URLs was left on the original address. | `frontend/styles/foundation.css` (rebuilt `base.css`), `site-loading.js`, `404.html`, `500.html`, `private/error-page.html` |
 | 3 | A public list downloaded in the last 5 seconds, with no change notification since, is reused instead of downloaded again. | `public/assets/js/public-live-data.js` |
 | 4 | One shared helper, `sharedPublicRead()`, now serves both `/api/clubs` and `/api/university-content`. Concurrent readers share one database read; a copy lasts 10 s or until a successful write. The cache holds only 2 public keys and no private data. `?fresh=` requests always read the database. | `server.js` |
-| 5 | N+1 removed: registrations, clubs and university events load in one parallel step, and clubs are looked up in a `Map`. This saves one SQL round trip per club registration. | `services/reverse-attendance-routes.js` |
+| 5 | N+1 removed: registrations, clubs and university events load in one parallel step, and clubs are looked up in a `Map`. This saves one SQL round trip per club registration. | `services/attendance/reverse-attendance-routes.js` |
 | 6 | Email-first indexes, written as a migration file and **not applied** (needs approval). | `database/migrations/014-email-lookup-indexes.sql` |
 
 ## 5. Before and after
@@ -87,7 +87,7 @@ Date: 2026-12-01. Every number below was measured in this session. Anything not 
 ## 7. Code cleanup done earlier in this session
 
 - Removed `scripts/xlsx-writer.js` (unused) and `googleOnlyCredentials()` (unused).
-- The committee access rule now lives only in `services/committee-workflow.js`; `server.js` imports it instead of keeping a copy.
+- The committee access rule now lives only in `services/workflow/committee-workflow.js`; `server.js` imports it instead of keeping a copy.
 - Removed the navbar notification bell button and its JS and CSS. Notification settings remain in the account menu.
 - Fixed 4 failing `shared-ui` tests and the frontend build check (stale CRLF line endings in `base.css`).
 

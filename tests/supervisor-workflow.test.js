@@ -1,9 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const { registerSupervisorDashboard } = require('../services/supervisor-dashboard');
-const { contentResumeStage } = require('../services/supervisor-workflow');
-const { recipientFilter } = require('../services/content-request-notifications');
+const { registerSupervisorDashboard } = require('../services/staff/supervisor-dashboard');
+const { contentResumeStage } = require('../services/staff/supervisor-workflow');
+const { recipientFilter } = require('../services/workflow/content-request-notifications');
 const { ContentRequest, SpeakerRequest, AttendanceRecord } = require('../models');
 const query = value => ({ lean: async () => value });
 
@@ -121,14 +121,14 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
   const source = fs.readFileSync(require.resolve('../server'), 'utf8');
   let record; let handler;
   const context = {
-    collaboration: require('../services/collaboration'), validateFeedMedia: require('../services/feed-video').validateFeedMedia, validateFeedMediaList: require('../services/feed-video').validateFeedMediaList, cloudinary: {}, cloudinaryCredentials: null, validSponsorAttachment: require('../services/attachment-validation').validSponsorAttachment,
+    collaboration: require('../services/content/collaboration'), validateFeedMedia: require('../services/content/feed-video').validateFeedMedia, validateFeedMediaList: require('../services/content/feed-video').validateFeedMediaList, cloudinary: {}, cloudinaryCredentials: null, validSponsorAttachment: require('../services/security/attachment-validation').validSponsorAttachment,
     console, dbReady: true, clubs: [{ id: 1, name: 'Test club' }],
     isClubOwner: account => ['president', 'vice_president'].includes(account?.role),
     canManageClubContent: account => ['president', 'vice_president'].includes(account?.role) || account?.role === 'head' && /\bmedia\b/i.test(String(account.committee || '')),
     cleanText: value => String(value || '').trim(), contentTitle: (type, body) => body.title || '',
     contentSingularLabel: type => type, contentRequiresTitle: () => true,
     validEntryPermitItems: () => true, extractContentFields: () => ({}), extractSponsorFields: () => ({}),
-    missingRequiredPublicContentImage: () => false, notifyContentRequest: async () => {}, contentPublishAt: require('../services/content-schedule').contentPublishAt,
+    missingRequiredPublicContentImage: () => false, notifyContentRequest: async () => {}, contentPublishAt: require('../services/content/content-schedule').contentPublishAt,
     committeeStage: { supervisor: 'pending_supervisor', pr: 'pending_pr', english: 'pending_english', security: 'pending_security' },
     appendWorkflowEvent(doc, role, action, fromStatus, toStatus) { doc.workflowHistory.push({ role, action, fromStatus, toStatus }); },
     ContentRequest: {

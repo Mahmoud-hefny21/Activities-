@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { displayDefinition } = require('../services/workflow-routes');
+const { displayDefinition } = require('../services/workflow/workflow-routes');
 
 test('displayDefinition renames the supervisor stage in a request workflow', () => {
   const shown = displayDefinition({ stages: [{ id: 'supervisor', name: 'Supervisor' }, { id: 'pr', name: 'PR' }] });

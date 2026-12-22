@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
-const { securityHeaders, CONTENT_SECURITY_POLICY } = require('../services/http-security');
+const { securityHeaders, CONTENT_SECURITY_POLICY } = require('../services/security/http-security');
 const { pages } = require('./page-html');
 
 const root = path.join(__dirname, '..');
@@ -48,7 +48,7 @@ test('pages carry no inline scripts or inline event handlers', () => {
 
 test('stage and preview deployments are not indexed; production stays indexable', async () => {
   const express = require('express');
-  const { stageIndexing } = require('../services/http-security');
+  const { stageIndexing } = require('../services/security/http-security');
   async function probe(env) {
     const app = express(); app.use(stageIndexing(env)); app.get('*', (req, res) => res.send('page'));
     const server = app.listen(0); const origin = `http://127.0.0.1:${server.address().port}`;

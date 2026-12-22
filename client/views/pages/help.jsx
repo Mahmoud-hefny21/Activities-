@@ -1,4 +1,4 @@
-// The page at /pages/help.html, served by Express (services/react-pages.js) from this file.
+// The page at /pages/help.html, served by Express (services/platform/react-pages.js) from this file.
 import { asset, AppIcons, CoreScripts, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 

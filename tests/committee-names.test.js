@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { normalizeCommittees, committeeKey } = require('../services/committee-names');
+const { normalizeCommittees, committeeKey } = require('../services/clubs/committee-names');
 const { findClub, isSummaryRow } = require('../public/assets/js/club-names');
 
 const run = rows => { const copy = rows.map((row, index) => ({ rowNumber: index + 2, clubName: 'Club A', ...row })); normalizeCommittees(copy); return copy; };

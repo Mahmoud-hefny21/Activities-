@@ -2,8 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
-const { toolIds, renderDashboardPage } = require('../services/admin-dashboard-pages');
-const { createRevisionReader, revisionsFromModels, changedTools } = require('../services/admin-dashboard-live');
+const { toolIds, renderDashboardPage } = require('../services/admin/admin-dashboard-pages');
+const { createRevisionReader, revisionsFromModels, changedTools } = require('../services/admin/admin-dashboard-live');
 const root = path.resolve(__dirname, '..');
 test('all tools have an administration navbar, shared footer and local dependencies without legacy dashboard links or dialogs', () => {
   for (const tool of ['', ...toolIds]) {
@@ -51,7 +51,7 @@ test('Excel club import is an admin-only, full-workbook review with an explicit 
   assert.match(importer, /const chunkSize=25/);
   assert.ok(shell.includes("tool === 'excel-review'"), 'Automatic data refreshes must preserve the selected workbook and import progress');
   assert.ok(shell.includes("$('excelReviewFile')?.files?.length || $('excelImportConfirm')?.disabled"), 'A selected workbook or active import must be treated as unsaved work');
-  const live = fs.readFileSync(path.join(root, 'services/admin-dashboard-live.js'), 'utf8');
+  const live = fs.readFileSync(path.join(root, 'services/admin/admin-dashboard-live.js'), 'utf8');
   assert.ok(live.includes("'excel-review': ['Club', 'ClubAccount']"), 'Unrelated database updates must not reset the workbook review');
   assert.match(server, /assignNewClubRole\(\{ ClubAccount, session, email: row\.vicePresidentEmail, clubId: club\.id, role: 'vice_president' \}\)/);
   const html = renderDashboardPage(root, 'excel-review');

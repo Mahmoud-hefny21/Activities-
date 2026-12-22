@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const express = require('express');
-const P = require('../services/public-content-pagination');
+const P = require('../services/content/public-content-pagination');
 
 function data(total, requested = 1, size = 10) {
   const pagination = P.metadata(total, requested, size);

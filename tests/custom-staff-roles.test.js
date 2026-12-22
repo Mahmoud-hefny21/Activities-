@@ -1,8 +1,8 @@
 const test = require('node:test'), assert = require('node:assert/strict'), crypto = require('node:crypto');
-const V = require('../database/values'), P = require('../services/workflow-policy');
-const { createCustomRoleService, validateRole } = require('../services/custom-staff-roles');
-const { decorateCustomStaff } = require('../services/custom-staff-access');
-const { staffRoleAssignments, staffRoute } = require('../services/staff-google-auth');
+const V = require('../database/values'), P = require('../services/workflow/workflow-policy');
+const { createCustomRoleService, validateRole } = require('../services/staff/custom-staff-roles');
+const { decorateCustomStaff } = require('../services/staff/custom-staff-access');
+const { staffRoleAssignments, staffRoute } = require('../services/staff/staff-google-auth');
 const admin = { admin: true, email: 'admin@miuegypt.edu.eg' };
 const body = () => ({ name: 'Activities team', description: 'Review campus events', enabled: true, scope: 'clubs', modules: ['requests', 'notifications'], requestTypes: ['event'], permissions: ['approve', 'request_changes', 'history', 'view_all'], members: [{ email: 'reviewer@miuegypt.edu.eg', clubIds: [1] }] });
 function fixture() {
@@ -103,8 +103,8 @@ test('HTTP role management is admin-only and direct dashboard/module APIs enforc
     return account ? { email: account.email, role: account.role, assignments: staffRoleAssignments(account), customRoles: account.customRoles } : null;
   };
   const requireAdmin = (req, res, next) => req.get('x-test-actor') === 'admin' ? next() : res.status(403).json({ message: 'Admin required' });
-  require('../services/custom-staff-role-routes').registerCustomStaffRoleRoutes(app, { service: f.service, actorFor, requireAdmin, ready: async () => true, sameOrigin: () => true });
-  require('../services/workflow-routes').registerWorkflowRoutes(app, { engine: {}, actorFor, requireAdmin, ready: async () => true, sameOrigin: () => true });
+  require('../services/staff/custom-staff-role-routes').registerCustomStaffRoleRoutes(app, { service: f.service, actorFor, requireAdmin, ready: async () => true, sameOrigin: () => true });
+  require('../services/workflow/workflow-routes').registerWorkflowRoutes(app, { engine: {}, actorFor, requireAdmin, ready: async () => true, sameOrigin: () => true });
   const server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve)); t.after(() => new Promise(resolve => server.close(resolve)));
   const call = (path, actor = 'staff', method = 'GET', data) => fetch('http://127.0.0.1:' + server.address().port + path, { method, headers: { 'Content-Type': 'application/json', 'x-test-actor': actor }, ...(data ? { body: JSON.stringify(data) } : {}) });
   assert.equal((await call('/api/admin/custom-roles')).status, 403);

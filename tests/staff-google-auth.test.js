@@ -3,8 +3,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const express = require('express');
-const { STAFF_ROUTES, resolveStaffGoogleAccount, resolveAdminGoogleAccount } = require('../services/staff-google-auth');
-const { registerSupervisorAdmin } = require('../services/supervisor-admin');
+const { STAFF_ROUTES, resolveStaffGoogleAccount, resolveAdminGoogleAccount } = require('../services/staff/staff-google-auth');
+const { registerSupervisorAdmin } = require('../services/staff/supervisor-admin');
 const query = value => ({ select() { return this; }, read() { return this; }, readConcern() { return this; }, lean: async () => value });
 
 function staffModel(role = 'supervisor') {
@@ -263,7 +263,7 @@ test('the dashboard menu provides a separate Advisor destination for each assign
   const end = source.indexOf('// Custom dashboards show', start);
   const context = {
     clubs: [{ id: 2, name: 'MIU-MUNAL' }, { id: 11, name: 'IHEPC' }],
-    require: () => require('../services/staff-google-auth'),
+    require: () => require('../services/staff/staff-google-auth'),
     account: { role: 'supervisor', clubId: 2, assignedClubIds: [2, 11] }
   };
   const choices = JSON.parse(vm.runInNewContext(source.slice(start, end) +

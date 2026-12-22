@@ -1,9 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const { registerStorySharing } = require('../services/story-sharing');
-const { activeStories } = require('../services/club-stories');
-const { feedEntryKey } = require('../services/feed-entry');
+const { registerStorySharing } = require('../services/content/story-sharing');
+const { activeStories } = require('../services/content/club-stories');
+const { feedEntryKey } = require('../services/content/feed-entry');
 
 test('clubs share published items to their story without approval; MIU Events posts MIU stories', async t => {
   const club = { id: 3, name: 'Media Club', image: 'https://x.test/logo.png', posts: [{ requestId: 9, title: 'Photo walk', image: 'https://x.test/p.jpg' }], events: [], booths: [], sponsors: [], stories: [] };

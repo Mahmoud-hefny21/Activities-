@@ -6,7 +6,7 @@ const { sqlConfig, sqlPrefix, provider, isSqlProvider } = require('../database/c
 const { targetGate } = require('./sqlserver-migrate.cjs');
 const { describe, createTable } = require('../database/schema');
 function migration() {
-  const models = require('../services/workflow-models');
+  const models = require('../services/workflow/workflow-models');
   return 'SET XACT_ABORT ON;\nBEGIN TRANSACTION;\n' + Object.values(models).map(model => {
     const spec = describe(model);
     return `IF OBJECT_ID(N'dbo.${spec.name}',N'U') IS NULL\nBEGIN\n${createTable(spec)}\nEND;\nIF DATABASE_PRINCIPAL_ID(N'miu_runtime_v1') IS NOT NULL GRANT SELECT, INSERT, UPDATE, DELETE ON OBJECT::${spec.table} TO [miu_runtime_v1];`;

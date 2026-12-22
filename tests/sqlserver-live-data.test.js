@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const { notificationSchemaSql, readPublicRevision, changedPublicKeys } = require('../database/public-revisions');
-const { serveSqlPublicDataStream } = require('../services/sql-public-data-stream');
+const { serveSqlPublicDataStream } = require('../services/platform/sql-public-data-stream');
 const revision = { epoch: '12345678-1234-1234-1234-123456789012', clubs: '9007199254740993', universityContent: '1' };
 
 test('SQL and Azure notification DDL tracks bulk writes and deletions inside the writing transaction', () => {

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { autofixMembers, fixEmail, fixPhone, nameCase, personNameCase } = require('../services/excel-autofix');
+const { autofixMembers, fixEmail, fixPhone, nameCase, personNameCase } = require('../services/clubs/excel-autofix');
 
 test('fixes formats without changing real data', () => {
   assert.equal(fixEmail(' Mailto:Ahmed2406700@MIUEGYPT.EDU '), 'ahmed2406700@miuegypt.edu.eg');

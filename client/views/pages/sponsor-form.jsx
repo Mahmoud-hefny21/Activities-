@@ -1,4 +1,4 @@
-// The page at /pages/sponsor-form.html, served by Express (services/react-pages.js) from this file.
+// The page at /pages/sponsor-form.html, served by Express (services/platform/react-pages.js) from this file.
 import { useRef } from 'react';
 import { ContentStudio, fileToDataUrl, readFields, writeFields } from '../../components/content/content-studio.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';

@@ -1,10 +1,10 @@
 const test=require('node:test'),assert=require('node:assert/strict'),express=require('express');
 const {attendanceStore}=require('./helpers/attendance-store.cjs');
-const {createReverseAttendance}=require('../services/reverse-attendance');
-const {registerReverseAttendance}=require('../services/reverse-attendance-routes');
-const {handleUniversityRegistration}=require('../services/university-event-registration');
-const {registerStudentEvents}=require('../services/student-event-registration');
-const {localInstant}=require('../services/event-attendance-context');
+const {createReverseAttendance}=require('../services/attendance/reverse-attendance');
+const {registerReverseAttendance}=require('../services/attendance/reverse-attendance-routes');
+const {handleUniversityRegistration}=require('../services/content/university-event-registration');
+const {registerStudentEvents}=require('../services/content/student-event-registration');
+const {localInstant}=require('../services/attendance/event-attendance-context');
 async function fixture(t){
   const students=['a','b','c'].map((name,i)=>({_id:String(i+1).repeat(24),name,email:name+'@example.test',universityId:'000'+i}));
   const event={requestId:99,title:'Concurrency event',date:'2099-10-19',time:'12:00',attendanceEnabled:true,registrationEnabled:true,capacity:1,cancellationEnabled:true};
@@ -46,7 +46,7 @@ test('real HTTP route auth, CSRF, scope, validation and failures never return an
   f.setReady(false);assert.equal((await f.request(base+'/qr')).status,503);
 });
 test('legacy events require a stable identity migration, preserving unrelated event records',async()=>{
-  const {migrateLegacyEvents}=require('../services/attendance-legacy-migration');
+  const {migrateLegacyEvents}=require('../services/attendance/attendance-legacy-migration');
   const store=attendanceStore({Club:[{id:1,events:[{title:'Legacy',date:'2099-10-19'}]}],AttendanceRecord:[{_id:'record',clubId:1,itemType:'event',eventRequestId:-1,eventTitle:'Legacy',eventDate:'2099-10-19',attendedAt:new Date(100)}],EventRegistration:[{_id:'registration',clubId:1,eventIndex:0,eventTitle:'Legacy',email:'x@example.test'}]});
   assert.equal(await migrateLegacyEvents(store.models,store.database),1);const id=store.rows.Club[0].events[0].requestId;assert.ok(Number.isSafeInteger(id)&&id>0);assert.equal(store.rows.AttendanceRecord[0].eventRequestId,id);assert.equal(store.rows.AttendanceRecord[0].attendedAt.getTime(),100);assert.equal(store.rows.EventRegistration[0].eventRequestId,id);assert.equal(await migrateLegacyEvents(store.models,store.database),0);
   const ambiguous=attendanceStore({Club:[{id:1,events:[{title:'Replacement',date:'2099-10-19'}]}],AttendanceRecord:[{clubId:1,itemType:'event',eventRequestId:-1,eventTitle:'Old',eventDate:'2099-10-19'}]});await assert.rejects(migrateLegacyEvents(ambiguous.models,ambiguous.database),/Ambiguous/);assert.equal(ambiguous.rows.Club[0].events[0].requestId,undefined);assert.equal(ambiguous.rows.AttendanceRecord[0].eventRequestId,-1);

@@ -1,0 +1,112 @@
+const crypto = require('node:crypto');
+const { staffRoleAssignments } = require('../staff/staff-google-auth');
+
+// A committee head is a { role: 'head', clubId, committee } role assignment, so one
+// MIU Google account can head committees in several clubs (one committee per club)
+// alongside any other staff roles it already holds. Several accounts can share one committee
+// (a head and co-heads); a club's president and vice presidents are not committee heads.
+const fail = (status, message) => Object.assign(new Error(message), { status });
+const headFilter = clubId => ({ $or: [{ role: 'head', clubId }, { roleAssignments: { $elemMatch: { role: 'head', clubId } } }] });
+
+function headsOf(accounts, clubId = null) {
+  return accounts.flatMap(account => staffRoleAssignments(account)
+    .filter(item => item.role === 'head' && (clubId === null || item.clubId === clubId))
+    .map(item => ({ clubId: item.clubId, email: account.email, committee: item.committee })));
+}
+
+async function listHeads(ClubAccount, clubId = null, session = null) {
+  const filter = clubId === null ? { $or: [{ role: 'head' }, { 'roleAssignments.role': 'head' }] } : headFilter(clubId);
+  const query = ClubAccount.find(filter).select('email role clubId committee assignedClubIds roleAssignments');
+  if (session) query.session(session);
+  return headsOf(await query.lean(), clubId);
+}
+
+// Sessions stay valid when roles change: every request reads the roles again, so a removed role stops working at once.
+async function saveAssignments(ClubAccount, session, existing, email, assignments) {
+  const versionFilter = existing?.sessionVersion == null
+    ? { $or: [{ sessionVersion: { $exists: false } }, { sessionVersion: null }] } : { sessionVersion: existing.sessionVersion };
+  if (!assignments.length) {
+    const result = await ClubAccount.deleteOne({ _id: existing._id, ...versionFilter }, { session });
+    if (result.deletedCount !== 1) throw fail(409, 'This account changed. Refresh and try again.');
+    return null;
+  }
+  const primary = assignments[0];
+  const fields = { role: primary.role, clubId: primary.clubId, assignedClubIds: primary.assignedClubIds, committee: primary.committee, roleAssignments: assignments };
+  if (!existing) {
+    const salt = crypto.randomBytes(16).toString('hex');
+    const passwordHash = crypto.scryptSync(crypto.randomBytes(48).toString('base64url'), salt, 64).toString('hex');
+    const [created] = await ClubAccount.create([{ email, ...fields, salt, passwordHash, sessionVersion: 0 }], { session });
+    return created.toObject();
+  }
+  const saved = await ClubAccount.findOneAndUpdate({ _id: existing._id, ...versionFilter },
+    { $set: fields }, { session, new: true, runValidators: true }).lean();
+  if (!saved) throw fail(409, 'This account changed. Refresh and try again.');
+  return saved;
+}
+
+async function addHead({ ClubAccount, session, email, clubId, committee, blockedEmail }) {
+  if (blockedEmail(email)) throw fail(400, 'Use a staff MIU Google account rather than the administrator account.');
+  const existing = await ClubAccount.findOne({ email }).session(session).lean();
+  const assignments = staffRoleAssignments(existing);
+  if (existing && !assignments.length) throw fail(409, 'That email already has an account that cannot take a committee role.');
+  if (assignments.some(item => item.role === 'head' && item.clubId === clubId)) {
+    throw fail(409, 'This person already heads a committee in this club.');
+  }
+  if (assignments.some(item => ['president', 'vice_president'].includes(item.role) && item.clubId === clubId)) {
+    throw fail(409, 'The president and vice presidents are on the Board and cannot head a committee.');
+  }
+  return saveAssignments(ClubAccount, session, existing, email,
+    [...assignments, { role: 'head', clubId, assignedClubIds: [], committee }]);
+}
+
+async function removeClubRole({ ClubAccount, session, email, clubId }, role, missing) {
+  const existing = await ClubAccount.findOne({ email }).session(session).lean();
+  const assignments = staffRoleAssignments(existing);
+  const remaining = assignments.filter(item => !(item.role === role && item.clubId === clubId));
+  if (!existing || remaining.length === assignments.length) throw fail(404, missing);
+  return saveAssignments(ClubAccount, session, existing, email, remaining);
+}
+const removeHead = args => removeClubRole(args, 'head', 'Committee head not found.');
+const removeVicePresident = args => removeClubRole(args, 'vice_president', 'Vice president not found.');
+
+async function listVicePresidents(ClubAccount, clubId) {
+  const accounts = await ClubAccount.find({ $or: [{ role: 'vice_president', clubId }, { roleAssignments: { $elemMatch: { role: 'vice_president', clubId } } }] })
+    .select('email role clubId committee assignedClubIds roleAssignments').lean();
+  return accounts.filter(account => staffRoleAssignments(account).some(item => item.role === 'vice_president' && item.clubId === clubId))
+    .map(account => ({ email: account.email }));
+}
+
+// A co-vice president is a second person with the same vice_president role.
+async function addVicePresident({ ClubAccount, session, email, clubId, blockedEmail }) {
+  if (blockedEmail(email)) throw fail(400, 'Use a staff MIU Google account rather than the administrator account.');
+  const existing = await ClubAccount.findOne({ email }).session(session).lean();
+  const assignments = staffRoleAssignments(existing);
+  if (existing && !assignments.length) throw fail(409, 'That email already has an account that cannot take a club role.');
+  const vice = assignments.find(item => item.role === 'vice_president');
+  if (vice) throw fail(409, vice.clubId === clubId ? 'This person is already a vice president of this club.' : 'This person is already the vice president of another club.');
+  if (assignments.some(item => item.role === 'president' && item.clubId === clubId)) throw fail(409, 'This person is already the president of this club.');
+  if (assignments.some(item => item.role === 'supervisor' && item.assignedClubIds.includes(clubId))) {
+    throw fail(409, 'The club\'s Faculty Advisor cannot also be its vice president.');
+  }
+  // Vice presidents are not committee heads: a promoted head of this club gives up the committee role.
+  const headAt = assignments.findIndex(item => item.role === 'head' && item.clubId === clubId);
+  const roles = [...assignments];
+  roles.splice(headAt < 0 ? roles.length : headAt, headAt < 0 ? 0 : 1, { role: 'vice_president', clubId, assignedClubIds: [], committee: '' });
+  return saveAssignments(ClubAccount, session, existing, email, roles);
+}
+
+async function updateHead({ ClubAccount, session, oldEmail, email, clubId, committee, blockedEmail }) {
+  const existing = await ClubAccount.findOne({ email: oldEmail }).session(session).lean();
+  const assignments = staffRoleAssignments(existing);
+  const current = assignments.find(item => item.role === 'head' && item.clubId === clubId);
+  if (!current) throw fail(404, 'Committee head not found.');
+  if (email === oldEmail) {
+    return saveAssignments(ClubAccount, session, existing, email,
+      assignments.map(item => item === current ? { ...item, committee } : item));
+  }
+  // A different email is a different person: move this club's head role to them.
+  await removeHead({ ClubAccount, session, email: oldEmail, clubId });
+  return addHead({ ClubAccount, session, email, clubId, committee, blockedEmail });
+}
+
+module.exports = { headsOf, listHeads, addHead, updateHead, removeHead, listVicePresidents, addVicePresident, removeVicePresident };

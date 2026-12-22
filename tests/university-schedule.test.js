@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const V = require('../database/values');
-const { createUniversityPublisher } = require('../services/university-content-admin');
+const { createUniversityPublisher } = require('../services/content/university-content-admin');
 const payload = { type: 'announcement', title: 'Holiday notice', description: 'Campus closes early.', imageChoice: 'logo' };
 const hour = 60 * 60 * 1000;
 

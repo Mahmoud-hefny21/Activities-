@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const {
   syncStudentProfileFromMember,
   hydrateStudentProfileFromRosters
-} = require('../services/student-profile-sync');
+} = require('../services/accounts/student-profile-sync');
 
 function fakeStudentModel(rows) {
   let created = 0;

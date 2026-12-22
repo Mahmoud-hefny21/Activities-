@@ -1,4 +1,4 @@
-// The page at /pages/report-downloads.html, served by Express (services/react-pages.js) from this file.
+// The page at /pages/report-downloads.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
 import { asset, CoreStyles } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };

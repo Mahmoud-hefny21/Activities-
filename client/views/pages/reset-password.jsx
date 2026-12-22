@@ -1,4 +1,4 @@
-// The page at /pages/reset-password.html, served by Express (services/react-pages.js) from this file.
+// The page at /pages/reset-password.html, served by Express (services/platform/react-pages.js) from this file.
 import { useRef, useState } from 'react';
 import { PasswordInput } from '../../components/shared/password-input.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles, PageMeta } from '../../components/shared/page-head.jsx';

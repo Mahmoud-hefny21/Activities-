@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const ExcelJS = require('exceljs');
-const { eventReportWorkbook } = require('../services/event-report-workbook');
+const { eventReportWorkbook } = require('../services/reports/event-report-workbook');
 test('Excel workbook contains readable sheets, filters, safe text and correct partial totals', async () => {
   const rows = [[],
     ['2026-01-01', '2026-12-31', 'MUN', 'request:10', 'Opening', '2026-02-01', 'submitted', '=SUM(1,2)', 'Objective', 'Activity', 'Outcome', 'Lesson', 5, 3, '2026-02-02T10:00:00Z', '', 1, JSON.stringify([{ action: 'submitted', actor: 'staff@example.edu', at: '2026-02-02T10:00:00Z', note: 'Good' }])],

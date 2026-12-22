@@ -1,4 +1,4 @@
-// The page at /components/site-footer.html, served by Express (services/react-pages.js) from this file.
+// The page at /components/site-footer.html, served by Express (services/platform/react-pages.js) from this file.
 export const fragment = true;
 
 export function Body() {

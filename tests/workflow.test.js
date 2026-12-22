@@ -1,11 +1,11 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const P = require('../services/workflow-policy');
+const P = require('../services/workflow/workflow-policy');
 const V = require('../database/values');
-const { createWorkflowEngine } = require('../services/workflow-engine');
+const { createWorkflowEngine } = require('../services/workflow/workflow-engine');
 const express = require('express');
-const { registerWorkflowRoutes } = require('../services/workflow-routes');
+const { registerWorkflowRoutes } = require('../services/workflow/workflow-routes');
 
 const admin = { admin: true, email: 'admin@example.test', assignments: [{ role: 'admin' }] };
 const owner = { email: 'president@example.test', role: 'president', assignments: [{ role: 'president', clubId: 1 }] };
@@ -128,7 +128,7 @@ test('direct message endpoints restrict sending to same-origin admins and keep r
 });
 
 test('direct delivery metadata fits the existing SQL payload without new columns', async () => {
-  const { WorkflowNotification } = require('../services/workflow-models');
+  const { WorkflowNotification } = require('../services/workflow/workflow-models');
   const spec = require('../database/schema').describe(WorkflowNotification);
   assert.equal(spec.columns.some(column => column.name === 'delivery'), false);
   const row = new WorkflowNotification({ eventKey: 'test', recipientEmail: owner.email, kind: 'message', requestRef: crypto.randomUUID(), title: 'Hello', message: 'Test', link: '/pages/workflow.html', emailStatus: null, delivery: { channel: 'notification', senderEmail: admin.email } });

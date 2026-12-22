@@ -1,6 +1,6 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {createReverseAttendance,createAttendanceCipher}=require('../services/reverse-attendance');
-const {localInstant,attendanceWindow}=require('../services/event-attendance-context');
+const {createReverseAttendance,createAttendanceCipher}=require('../services/attendance/reverse-attendance');
+const {localInstant,attendanceWindow}=require('../services/attendance/event-attendance-context');
 const {attendanceStore}=require('./helpers/attendance-store.cjs');
 const secret='attendance-test-secret-over-thirty-two-characters';
 const a={_id:'111111111111111111111111',email:'a@example.test',name:'Student A',universityId:'00123',major:'CS',sessionVersion:0};
@@ -148,7 +148,7 @@ test('events with registration off admit anyone in their audience; registration 
   await assert.rejects(f.issue(d,ref,'d-browser'),code('NOT_ELIGIBLE'));
 });
 test('check-out: same personal QR scanned again, open from the start until 1.5 hours after the required end time',async()=>{
-  const {checkoutWindow,timeStayed}=require('../services/event-attendance-context');
+  const {checkoutWindow,timeStayed}=require('../services/attendance/event-attendance-context');
   const f=fixture();f.store.rows.Club[0].events[0].attendanceSettings={timeZone:'Africa/Cairo',endTime:'14:00'};
   assert.equal(checkoutWindow({...f.event,attendanceSettings:{}}).state,'unavailable');
   const out=(r=ref,s=a)=>f.issue(s,r).then(qr=>f.service.checkout(r,admin,{token:qr.token},{},{}));

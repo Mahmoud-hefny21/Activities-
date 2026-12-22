@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { registerClubMemberRemoval } = require('../services/club-member-removal');
+const { registerClubMemberRemoval } = require('../services/clubs/club-member-removal');
 
 function harness({ roster = [], accepted = [], count = roster.length, failSave = false, ready = true } = {}) {
   let dbClub = { id: 1, memberRoster: structuredClone(roster), members: count };

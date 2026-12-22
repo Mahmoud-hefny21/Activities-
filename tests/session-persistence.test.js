@@ -11,7 +11,7 @@ test('staff session renews during use, survives a day of inactivity, and still e
     ClubAccount: { findOne: () => ({ lean: async () => account }) },
     ensureReady: async () => { context.dbReady = true; },
     secureCookieSuffix: () => '',
-    require: name => name === './services/staff-google-auth' ? require('../services/staff-google-auth') : require(name)
+    require: name => name === './services/staff/staff-google-auth' ? require('../services/staff/staff-google-auth') : require(name)
   };
   vm.createContext(context);
   vm.runInContext(source.slice(source.indexOf('function createClubSession(account'), source.indexOf('function setClubSessionCookie')), context);

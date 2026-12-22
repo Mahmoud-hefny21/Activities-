@@ -1,10 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const { createUniversityPublisher, registerUniversityContentAdmin } = require('../services/university-content-admin');
-const { registerMiuEventAdmin } = require('../services/miu-event-admin');
-const { organization, toPublicUniversityContent, registerPublicUniversityContentDetail } = require('../services/university-content');
-const P = require('../services/public-content-pagination');
+const { createUniversityPublisher, registerUniversityContentAdmin } = require('../services/content/university-content-admin');
+const { registerMiuEventAdmin } = require('../services/content/miu-event-admin');
+const { organization, toPublicUniversityContent, registerPublicUniversityContentDetail } = require('../services/content/university-content');
+const P = require('../services/content/public-content-pagination');
 const payload = { type: 'event', title: 'University welcome', description: 'Event information', date: '2030-10-20', time: '10:30', location: 'Hall A', attendanceAudience: 'all_students', imageChoice: 'logo' };
 function query(fn) {
   const q = { read() { return this; }, readConcern() { return this; }, select() { return this; }, sort() { return this; },

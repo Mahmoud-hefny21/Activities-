@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const express = require('express');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const { registerUsherSelfCheckin, membershipSnapshot, eventRoleLabel } = require('../services/attendance-participation');
+const { registerUsherSelfCheckin, membershipSnapshot, eventRoleLabel } = require('../services/attendance/attendance-participation');
 const query = value => ({ sort() { return this; }, select() { return this; }, read() { return this; }, readConcern() { return this; }, lean: async () => typeof value === 'function' ? value() : value });
 
 async function fixture(t, options = {}) {
@@ -167,7 +167,7 @@ test('MIU supervisor reviews both audience lanes, preserves event roles and appr
   }));
   const matches = (row, filter) => Object.entries(filter).every(([key, value]) => row[key] === value);
   const app = express(); app.use(express.json());
-  require('../services/supervisor-dashboard').registerSupervisorDashboard(app, {
+  require('../services/staff/supervisor-dashboard').registerSupervisorDashboard(app, {
     databaseReady: () => true, getAccount: async req => ({ _id: 'sup', email: req.headers['x-email'] || 'supervisor@example.test', role: 'supervisor', assignedClubIds: [] }),
     sameOrigin: () => true, attendanceClosureMapFor: async () => new Map(), attendanceActivityKey: row => String(row.eventRequestId), isAttendanceActivityEnded: () => true,
     AttendanceRecord: {
@@ -190,7 +190,7 @@ test('MIU supervisor reviews both audience lanes, preserves event roles and appr
 
 test('assigned staff self check-in is not blocked by an earlier catch-all route', () => {
   const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  // Only services/attendance-participation.js may answer this route (accepted task, bound device, event day, once).
+  // Only services/attendance/attendance-participation.js may answer this route (accepted task, bound device, event day, once).
   assert.equal(source.includes("app.post('/api/miu-attendance-task/check-in'"), false);
   const start = source.indexOf("app.post('/api/member/attendance-assignments/:id/check-in'");
   const handler = source.slice(start, source.indexOf("\napp.", start + 10));

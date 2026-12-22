@@ -62,7 +62,7 @@ async function backup(pool, database, directory) {
   const stat = await fs.stat(destination);
   const evidence = { database, file, bytes: stat.size, checksumVerified: true, verifiedAt: new Date().toISOString() };
   await fs.writeFile(destination + '.verified.json', JSON.stringify(evidence, null, 2) + '\n', { flag: 'wx' });
-  const offsite = require('../services/offsite-backup');
+  const offsite = require('../services/platform/offsite-backup');
   const offsiteConfig = offsite.offsiteConfiguration();
   if (offsiteConfig) evidence.offsite = await offsite.encryptBackup({ source: destination, ...offsiteConfig });
   // Keep at least two verified backups, regardless of age. Never touch other files.

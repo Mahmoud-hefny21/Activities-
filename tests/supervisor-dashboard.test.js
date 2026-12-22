@@ -1,8 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const { assignedIds, registerSupervisorDashboard } = require('../services/supervisor-dashboard');
-const { registerSupervisorAdmin } = require('../services/supervisor-admin');
+const { assignedIds, registerSupervisorDashboard } = require('../services/staff/supervisor-dashboard');
+const { registerSupervisorAdmin } = require('../services/staff/supervisor-admin');
 
 function query(value) { return { select() { return this; }, sort() { return this; }, read() { return this; }, lean: async () => value }; }
 async function harness(t, overrides = {}) {
@@ -205,7 +205,7 @@ test('real session validation accepts signed supervisor accounts on another inst
   const end = source.indexOf('function setClubSessionCookie', start);
   let account = { _id: 'doctor', clubId: 1, email: 'doctor@example.edu', role: 'supervisor', sessionVersion: 2, assignedClubIds: [1] };
   const context = { crypto, Buffer, Date, dbReady: true, sessionSecret: 'unit-test-only', clubAccounts: [], clubs: { some: () => true },
-    require: name => name === './services/staff-google-auth' ? require('../services/staff-google-auth') : require(name),
+    require: name => name === './services/staff/staff-google-auth' ? require('../services/staff/staff-google-auth') : require(name),
     ClubAccount: { findOne: () => query(account) } };
   vm.createContext(context); vm.runInContext(source.slice(start, end), context);
   const payload = `1.${Buffer.from(account.email).toString('base64url')}.${Date.now() + 10000}.2`;
@@ -242,7 +242,7 @@ test('signed dashboard choice grants only the saved role and its exact scope', a
       { role: 'dean', clubId: 0, assignedClubIds: [], committee: '' }
     ] };
   const context = { crypto, Buffer, Date, dbReady: true, sessionSecret: 'unit-test-only', clubAccounts: [], clubs: { some: () => true },
-    require: name => name === './services/staff-google-auth' ? require('../services/staff-google-auth') : require(name),
+    require: name => name === './services/staff/staff-google-auth' ? require('../services/staff/staff-google-auth') : require(name),
     ClubAccount: { findOne: () => query(account) } };
   vm.createContext(context); vm.runInContext(source.slice(start, end), context);
   const signedCookie = (clubId, role) => context.createClubSession(account, { role, clubId });

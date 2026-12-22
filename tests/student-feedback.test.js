@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const persistence = require('../database/document');
-const { parseInteraction, registerFeedbackRoutes } = require('../services/student-feedback');
+const { parseInteraction, registerFeedbackRoutes } = require('../services/content/student-feedback');
 
 test('poll definitions reject missing, repeated, excessive, or invalid options', () => {
   assert.deepEqual(parseInteraction({}), { interaction: 'none', question: '', options: [] });

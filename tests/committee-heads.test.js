@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const heads = require('../services/committee-heads');
+const heads = require('../services/clubs/committee-heads');
 
 // In-memory ClubAccount stand-in. find() returns every account; the service
 // itself filters role assignments by club, so the fake stays simple.
@@ -133,7 +133,7 @@ test('only the president reaches the vice president routes', () => {
 });
 
 test('head titles are read as their committee, and board positions are refused as committees', () => {
-  const { sameCommittee, withoutHeadTitle } = require('../services/committee-match');
+  const { sameCommittee, withoutHeadTitle } = require('../services/clubs/committee-match');
   assert.deepEqual(['Head of HR', 'Co-Head of HR', 'HR Head', 'HR'].map(withoutHeadTitle), ['HR', 'HR', 'HR', 'HR']);
   assert.equal(sameCommittee('HR', 'Head of HR'), true);
   assert.equal(sameCommittee('PR', 'Head of HR'), false);

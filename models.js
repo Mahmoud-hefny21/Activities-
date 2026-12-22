@@ -56,7 +56,7 @@ const clubSchema = new documents.Schema({
   applicationIntro: { type: String, trim: true, default: '' },
   applicationFields: { type: [applicationFieldSchema], default: [] },
   interviewForms: { type: [documents.Schema.Types.Mixed], default: [] },
-  // Interview times the president offers: { id, date, start, end, capacity, location } (services/interview-slots.js).
+  // Interview times the president offers: { id, date, start, end, capacity, location } (services/clubs/interview-slots.js).
   interviewSlots: { type: [documents.Schema.Types.Mixed], default: [] },
   questionHistory: { type: [documents.Schema.Types.Mixed], default: [] },
   events: { type: [documents.Schema.Types.Mixed], default: [] },
@@ -134,7 +134,7 @@ const universityContentSchema = new documents.Schema({
   image: { type: String, default: '' },
   imagePublicId: { type: String, default: '' },
   publishedBy: { type: String, default: '' },
-  // Who the content is published as: MIU itself or one faculty (key from services/faculties.js).
+  // Who the content is published as: MIU itself or one faculty (key from services/content/faculties.js).
   publisherType: { type: String, enum: ['miu', 'faculty'], default: 'miu' },
   publisherKey: { type: String, default: '', trim: true, maxlength: 60 },
   // Scheduled posts: hidden from every public read while publishAt is set; set to null when the post goes live.
@@ -170,7 +170,7 @@ const siteVisitorPresenceSchema = new documents.Schema({
 }, { versionKey: false });
 
 const clubRoleAssignmentSchema = new documents.Schema({
-  role: { type: String, validate: require('./services/staff-role-keys').isStaffRole, required: true },
+  role: { type: String, validate: require('./services/staff/staff-role-keys').isStaffRole, required: true },
   clubId: { type: Number, required: true, default: 0 },
   assignedClubIds: { type: [Number], default: [] },
   committee: { type: String, default: '' }
@@ -185,7 +185,7 @@ const clubAccountSchema = new documents.Schema({
   sessionVersion: { type: Number, default: 0 },
   passwordChangedAt: { type: Date, default: null },
   lastLoginAt: { type: Date, default: null },
-  role: { type: String, validate: require('./services/staff-role-keys').isStaffRole, default: 'president' },
+  role: { type: String, validate: require('./services/staff/staff-role-keys').isStaffRole, default: 'president' },
   roleAssignments: { type: [clubRoleAssignmentSchema], default: [] },
   assignedClubIds: { type: [Number], default: [] },
   committee: { type: String, default: '' }

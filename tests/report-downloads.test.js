@@ -1,8 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const { registerReportDownloads, csv, boundaries } = require('../services/report-downloads');
-const { publicPage } = require('../services/react-pages');
+const { registerReportDownloads, csv, boundaries } = require('../services/reports/report-downloads');
+const { publicPage } = require('../services/platform/react-pages');
 const q = value => ({ select() { return this; }, lean: async () => value });
 async function harness(t, overrides = {}) {
   const filters = [];

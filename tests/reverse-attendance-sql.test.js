@@ -7,8 +7,8 @@ test('real SQL reverse attendance: encrypted QR, concurrent duplicate, shared de
   // so a missing credential can no longer leave synthetic rows behind.
   require('./helpers/isolated-test-database.cjs').assertIsolatedTestDatabase();
   {const {sqlPrefix}=require('../database/config'),prefix=sqlPrefix();assert.ok(process.env[prefix+'_OPERATIONS_USER']&&process.env[prefix+'_OPERATIONS_PASSWORD'],'The cleanup needs the protected operations credentials.');}
-  const database=require('../database'),models=require('../models'),{AttendanceDeviceBinding}=require('../services/attendance-device-model');
-  const {createReverseAttendance}=require('../services/reverse-attendance'),{localInstant}=require('../services/event-attendance-context');
+  const database=require('../database'),models=require('../models'),{AttendanceDeviceBinding}=require('../services/attendance/attendance-device-model');
+  const {createReverseAttendance}=require('../services/attendance/reverse-attendance'),{localInstant}=require('../services/attendance/event-attendance-context');
   const runtime=require('../database/runtime');await runtime.connect();
   const suffix=crypto.randomBytes(8).toString('hex'),clubId=crypto.randomInt(100000000,999999999),eventId=crypto.randomInt(100000000,999999999),emailA=`qr-a-${suffix}@example.test`,emailB=`qr-b-${suffix}@example.test`,admin={admin:true,role:'admin',email:`qr-admin-${suffix}@example.test`};
   const key=`sql-browser-${suffix}`,date='2099-10-19',ref={source:'club',clubId,eventIndex:0};
@@ -28,7 +28,7 @@ test('real SQL reverse attendance: encrypted QR, concurrent duplicate, shared de
     const overview=await service.overview(ref,admin,{},{});assert.equal(overview.registrationCount,2);assert.equal(overview.attendanceCount,2);
     // Real capacity contention through the production university handler.
     await models.UniversityContent.create([{id:eventId,type:'event',title:'QR concurrency test',description:'Synthetic SQL attendance '+suffix,date,time:'12:00',registrationEnabled:true,attendanceEnabled:true,attendanceSettings:{registrationCapacity:1,cancellationEnabled:true}}]);
-    const {handleUniversityRegistration}=require('../services/university-event-registration');
+    const {handleUniversityRegistration}=require('../services/content/university-event-registration');
     async function registerUniversity(student,method='POST') {
       const response={statusCode:200,setHeader(){},status(value){this.statusCode=value;return this;},json(value){this.body=value;return this;}};
       await handleUniversityRegistration({method,params:{id:String(eventId)},studentAccount:student,body:{}},response,{...models,database,sameOrigin:()=>true});return response;
@@ -47,7 +47,7 @@ test('real SQL reverse attendance: encrypted QR, concurrent duplicate, shared de
     // first event's registration or attendance identity.
     const club=await models.Club.findOne({id:clubId}).lean(),original=club.events[0];
     await models.Club.updateOne({id:clubId},{$set:{events:[{...original,requestId:eventId+1,title:'Other event'},original]}});
-    let clubRegister;require('../services/student-event-registration').registerStudentEvents({get(){},delete(){},post(path,auth,handler){clubRegister=handler;}},{...models,persistence:database,requireStudentAuth(){},sameOrigin:()=>true,databaseReady:()=>true});
+    let clubRegister;require('../services/content/student-event-registration').registerStudentEvents({get(){},delete(){},post(path,auth,handler){clubRegister=handler;}},{...models,persistence:database,requireStudentAuth(){},sameOrigin:()=>true,databaseReady:()=>true});
     const response={statusCode:200,setHeader(){},status(value){this.statusCode=value;return this;},json(value){this.body=value;return this;}};
     await clubRegister({method:'POST',params:{clubId:String(clubId),eventIndex:'0'},query:{eventRequestId:String(eventId+1)},studentAccount:a,body:{}},response);
     assert.equal(response.statusCode,201);assert.equal(await models.EventRegistration.countDocuments({clubId,email:emailA}),2);

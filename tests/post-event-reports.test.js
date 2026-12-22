@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const express = require('express');
 const {
   registerPostEventReports, eventEndKey, isEventCompleted, blockingEvents, summarizeEvaluations, validateEvaluation, BLOCKED_MESSAGE
-} = require('../services/post-event-reports');
+} = require('../services/reports/post-event-reports');
 
 // With oneAtATime it behaves like the database inside a transaction, which refuses a second query while one runs.
 let reading = false, oneAtATime = false;

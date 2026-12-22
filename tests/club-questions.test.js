@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { registerClubQuestions, applicationQuestions, validateQuestions, validateSections, validateAnswers } = require('../services/club-questions');
+const { registerClubQuestions, applicationQuestions, validateQuestions, validateSections, validateAnswers } = require('../services/clubs/club-questions');
 const q = (key = 'why', label = 'Why join?') => ({ key, label, type: 'text', required: true, options: [] });
 function harness() {
   const records = [{ id: 1, updatedAt: new Date(1), applicationFields: [q()], interviewForms: [] }, { id: 2, updatedAt: new Date(1), applicationFields: [q('other')], interviewForms: [] }];
@@ -71,7 +71,7 @@ test('a head of committees in several clubs manages the committee of the dashboa
     return source.slice(start, end);
   };
   // One MIU Google account heads IT in club 1 and Media in club 2: a head holds one committee per club
-  // (services/committee-heads.js refuses a second one), and a role assignment is per club.
+  // (services/clubs/committee-heads.js refuses a second one), and a role assignment is per club.
   const stored = { _id: 'multi-head', email: 'multi.head@example.test', role: 'head', clubId: 1, committee: 'IT', sessionVersion: 0, roleAssignments: [
     { role: 'head', clubId: 1, committee: 'IT', assignedClubIds: [] }, { role: 'head', clubId: 2, committee: 'Media', assignedClubIds: [] }] };
   const context = { crypto, Buffer, Date, console, sessionSecret: 'head-scope-secret', dbReady: true, clubAccounts: [], clubs: { some: () => true }, ensureReady: async () => {}, secureCookieSuffix: () => '',
@@ -169,7 +169,7 @@ test('editing a pending application retains removed answers and snapshots the or
   const query = value => ({ select() { return this; }, lean: async () => value });
   let handler;
   vm.runInNewContext(source.slice(begin, end), {
-    require: () => require('../services/club-questions'),
+    require: () => require('../services/clubs/club-questions'),
     app: { patch(_path, _guard, callback) { handler = callback; } }, limitMyFormAccessAttempts() {},
     getMyFormToken: () => 'test-token', canManageMyForm: () => true, applications: [record],
     findMyFormByToken: async () => ({ application: record }),
@@ -197,7 +197,7 @@ test('interview save rejects invalid choices and preserves removed questions and
   const query = value => ({ select() { return this; }, lean: async () => value });
   let handler;
   vm.runInNewContext(source.slice(begin, end), {
-    require: () => require('../services/club-questions'), app: { patch(_path, _guard, callback) { handler = callback; } }, requireClubAuth() {},
+    require: () => require('../services/clubs/club-questions'), app: { patch(_path, _guard, callback) { handler = callback; } }, requireClubAuth() {},
     findReviewedApplication: async () => record, accountCanReviewApplication: () => true, dbReady: true,
     reviewableApplicationFilter: (account, id) => ({ id }),
     Club: { findOne: () => query({ interviewForms: [] }) }, getInterviewFormScope: () => 'IT', getInterviewFormSections: () => [{ questions: [question] }],

@@ -10,7 +10,7 @@ export function mount(target, element) {
 
 // Called by each page's generated bundle (see scripts/react-site/build.mjs) with the page's
 // exports. Inline bundles register their mount function without taking over the dashboard root.
-// A root marked data-embedded is an admin dashboard tool (services/admin-dashboard-pages.js):
+// A root marked data-embedded is an admin dashboard tool (services/admin/admin-dashboard-pages.js):
 // App renders with standalone = false there. `pageProps({ standalone })`, when a page exports
 // it, gives App's props for its own root instead.
 // A page that dashboards also embed exports `panel` (a global name such as
