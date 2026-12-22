@@ -832,7 +832,7 @@ document.addEventListener('DOMContentLoaded', () => {
     inject('site-footer', '/components/site-footer.html?v=20261202saved1');
   }
   const workflowShortcuts = document.createElement('script');
-  workflowShortcuts.src = '/assets/js/workflow-shortcuts.js?v=20261216wf3';
+  workflowShortcuts.src = '/assets/js/workflow-shortcuts.js?v=20261223club1';
   document.head.appendChild(workflowShortcuts);
 
   // "Find Your Club" quiz: the launcher icon is drawn here immediately; the quiz itself
