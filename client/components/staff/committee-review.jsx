@@ -741,3 +741,94 @@ export function CommitteeReview() {
     </>
   );
 }
+
+// The frames this file fills, rendered on the server by the dashboards that share them.
+export function CommitteeHero() {
+  return (
+    <div className="committee-top miu-ref-hero">
+      <div className="miu-ref-hero-copy">
+        <div className="committee-label admin-eyebrow">APPROVALS COMMITTEE</div>
+        {' '}
+        <h2 id="committeeTitle" className="miu-ref-hero-title">Committee dashboard</h2>
+      </div>
+      {' '}
+      <div className="top-actions">
+        <a className="secondary-btn" href="/?explore=clubs">Home</a>
+        {' '}
+        <a className="secondary-btn" href="/" data-history-back="">Back</a>
+      </div>
+    </div>
+  );
+}
+
+export function RequestDialog({ restart = 'Restart Review', children }) {
+  return (
+    <dialog id="requestDialog" className="request-dialog" aria-labelledby="detailTitle">
+      <div className="request-dialog-inner">
+        <div className="request-dialog-close-rail">
+          <button type="button" id="detailsCancelBtn" className="request-dialog-close" aria-label="Close request details">
+            ×
+          </button>
+        </div>
+        {' '}
+        <div className="request-details-hero">
+          <div id="requestDetailImageWrap" className="request-detail-image-wrap" hidden>
+            <img id="requestDetailImage" className="request-detail-image" alt="Club request image" />
+          </div>
+          {' '}
+          <div className="request-dialog-head request-details-head">
+            <div>
+              <div className="committee-label">REQUEST DETAILS</div>
+              <h2 id="detailTitle"></h2>
+            </div>
+          </div>
+        </div>
+        {' '}
+        <div id="requestDetails" className="detail-grid"></div>
+        {' '}
+        <div className="dialog-actions">
+          <button id="dialogApproveBtn" className="approve" data-dialog-action="approve">Accept</button>
+          <button id="dialogRejectBtn" className="reject" data-dialog-action="reject">Reject</button>
+          <button id="requestChangesBtn" className="changes" data-dialog-action="request_edit" hidden>
+            Request Edit
+          </button>
+          <button id="reopenRequestBtn" className="reopen-review" type="button" hidden>{restart}</button>
+          {children}
+        </div>
+      </div>
+    </dialog>
+  );
+}
+
+export function AttachmentPreviewDialog({ alt = 'Request attachment' }) {
+  return (
+    <dialog id="attachmentPreviewDialog" className="attachment-preview-dialog" aria-label="Attachment preview">
+      <div className="attachment-preview-panel">
+        <button type="button" className="attachment-preview-close" aria-label="Close attachment preview" data-close-dialog="">
+          ×
+        </button>
+        <img id="attachmentPreviewImage" alt={alt} />
+      </div>
+    </dialog>
+  );
+}
+
+export function StatusOverviewDialog({ label = 'TRACKING', title = 'All Requests Status' }) {
+  return (
+    <dialog id="statusOverviewDialog" className="status-overview-dialog" aria-labelledby="statusOverviewTitle">
+      <div className="status-overview-inner">
+        <div className="request-dialog-head">
+          <div>
+            <div className="committee-label">{label}</div>
+            <h2 id="statusOverviewTitle">{title}</h2>
+          </div>
+          <button type="button" id="closeStatusOverviewBtn" className="request-dialog-close" aria-label="Close request status">
+            ×
+          </button>
+        </div>
+        {' '}
+        <div id="statusOverviewList" className="status-overview-list" aria-live="polite"></div>
+      </div>
+    </dialog>
+  );
+}

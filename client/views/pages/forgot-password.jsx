@@ -1,6 +1,6 @@
 // The page at /pages/forgot-password.html, served by Express (services/platform/react-pages.js) from this file.
 import { useRef, useState } from 'react';
-import { asset, AppIcons, CoreScripts, CoreStyles, PageMeta } from '../../components/shared/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, PageMeta, pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -21,22 +21,7 @@ export function Head() {
   );
 }
 
-export function Body() {
-  return (
-    <>
-      <div className="page-shell">
-        <div id="site-header"></div>
-        {' '}
-        <main className="app-container" data-react-root></main>
-      </div>
-      {' '}
-      <div id="site-footer"></div>
-      <script src={asset('/assets/js/layout.js')} defer></script>
-      <script src={asset('/assets/js/theme.js')} defer></script>
-    </>
-  );
-}
-
+export const Body = () => pageFrame('app-container');
 
 // React logic: renders into <main data-react-root>.
 export function App() {

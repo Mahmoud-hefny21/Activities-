@@ -1,6 +1,6 @@
 // The page at /dashboards/english-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { Slot } from '../../lib/slot.js';
-import { CommitteeReview } from '../../components/staff/committee-review.jsx';
+import { CommitteeReview, AttachmentPreviewDialog, CommitteeHero, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
@@ -62,19 +62,7 @@ export function Body() {
         </aside>
         {' '}
         <section id="committee-overview" className="committee-card">
-          <div className="committee-top miu-ref-hero">
-            <div className="miu-ref-hero-copy">
-              <div className="committee-label admin-eyebrow">APPROVALS COMMITTEE</div>
-              {' '}
-              <h2 id="committeeTitle" className="miu-ref-hero-title">Committee dashboard</h2>
-            </div>
-            {' '}
-            <div className="top-actions">
-              <a className="secondary-btn" href="/?explore=clubs">Home</a>
-              {' '}
-              <a className="secondary-btn" href="/" data-history-back="">Back</a>
-            </div>
-          </div>
+          <CommitteeHero />
           {' '}
           <p id="sessionMessage"></p>
           {' '}
@@ -104,64 +92,11 @@ export function Body() {
         </section>
       </main>
       {' '}
-      <dialog id="requestDialog" className="request-dialog" aria-labelledby="detailTitle">
-        <div className="request-dialog-inner">
-          <div className="request-dialog-close-rail">
-            <button type="button" id="detailsCancelBtn" className="request-dialog-close" aria-label="Close request details">
-              ×
-            </button>
-          </div>
-          {' '}
-          <div className="request-details-hero">
-            <div id="requestDetailImageWrap" className="request-detail-image-wrap" hidden>
-              <img id="requestDetailImage" className="request-detail-image" alt="Club request image" />
-            </div>
-            {' '}
-            <div className="request-dialog-head request-details-head">
-              <div>
-                <div className="committee-label">REQUEST DETAILS</div>
-                <h2 id="detailTitle"></h2>
-              </div>
-            </div>
-          </div>
-          {' '}
-          <div id="requestDetails" className="detail-grid"></div>
-          {' '}
-          <div className="dialog-actions">
-            <button id="dialogApproveBtn" className="approve" data-dialog-action="approve">Accept</button>
-            <button id="dialogRejectBtn" className="reject" data-dialog-action="reject">Reject</button>
-            <button id="requestChangesBtn" className="changes" data-dialog-action="request_edit" hidden>
-              Request Edit
-            </button>
-            <button id="reopenRequestBtn" className="reopen-review" type="button" hidden>Restart Review</button>
-          </div>
-        </div>
-      </dialog>
+      <RequestDialog />
       {' '}
-      <dialog id="attachmentPreviewDialog" className="attachment-preview-dialog" aria-label="Attachment preview">
-        <div className="attachment-preview-panel">
-          <button type="button" className="attachment-preview-close" aria-label="Close attachment preview" data-close-dialog="">
-            ×
-          </button>
-          <img id="attachmentPreviewImage" alt="Request attachment" />
-        </div>
-      </dialog>
+      <AttachmentPreviewDialog />
       {' '}
-      <dialog id="statusOverviewDialog" className="status-overview-dialog" aria-labelledby="statusOverviewTitle">
-        <div className="status-overview-inner">
-          <div className="request-dialog-head">
-            <div>
-              <div className="committee-label">REQUEST TRACKING</div>
-              <h2 id="statusOverviewTitle">All Requests</h2>
-            </div>
-            <button type="button" id="closeStatusOverviewBtn" className="request-dialog-close" aria-label="Close request status">
-              ×
-            </button>
-          </div>
-          {' '}
-          <div id="statusOverviewList" className="status-overview-list" aria-live="polite"></div>
-        </div>
-      </dialog>
+      <StatusOverviewDialog label="REQUEST TRACKING" title="All Requests" />
       <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>

@@ -1,18 +1,13 @@
-import { useLayoutEffect, useSyncExternalStore } from 'react';
+import { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { createStore, useStore } from '../../lib/store.js';
 
-let preview = null;
-const listeners = new Set();
-const getPreview = () => preview;
-function subscribe(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+const preview = createStore(null);
 
 export function showApplicantPhoto(src, objectUrl) {
-  if (preview?.objectUrl) URL.revokeObjectURL(preview.objectUrl);
-  preview = { src, objectUrl };
-  listeners.forEach(listener => listener());
+  const shown = preview.get();
+  if (shown?.objectUrl) URL.revokeObjectURL(shown.objectUrl);
+  preview.set({ src, objectUrl });
 }
 
 export function ApplicantPhotoPreview({ image } = {}) {
@@ -27,7 +22,7 @@ export function ApplicantPhotoPreview({ image } = {}) {
 
 const claimedFrames = new WeakSet();
 export function ApplicantPhoto() {
-  const image = useSyncExternalStore(subscribe, getPreview, getPreview);
+  const image = useStore(preview);
   const input = document.getElementById('applicantPhotoInput');
   const frame = input?.parentElement.querySelector('.applicant-photo-preview-frame');
   const feedback = document.getElementById('applicationFeedback');

@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { toWebp } from '../../lib/webp.js';
 import { localInputValue, publishTime } from '../../lib/publish-time.js';
 import { FeedMedia, siteTime } from './public-content.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../shared/page-head.jsx';
 import { CollaboratorPicker, CollaboratorStatuses } from './collaboration.jsx';
 
 const REVIEWERS = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' };
@@ -173,6 +174,29 @@ function SummaryList({ items, render }) {
       </div>
       {render(hidden)}
       <button type="button" className="secondary-btn content-show-more" hidden={remaining <= 0} onClick={() => setLimit(value => value + PAGE)}>{`Show ${Math.min(remaining, PAGE)} more (${remaining} hidden)`}</button>
+    </>
+  );
+}
+
+// The <head> of the content forms. styles: the form's own stylesheets; children: its extra scripts.
+export function StudioHead({ title, styles = ['/assets/css/pages/content-form.css'], children }) {
+  return (
+    <>
+      <PageMeta />
+      <CoreScripts />
+      <title>{title}</title>
+      <FontPreload />
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
+      <FontNoscript />
+      <CoreStyles />
+      <AppIcons />
+      {styles.map(href => <link key={href} rel="stylesheet" href={asset(href)} />)}
+      <script defer src={asset('/assets/js/pwa-register.js')}></script>
+      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
+      <script src={asset('/assets/js/feed-media.js')}></script>
+      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      {children}
     </>
   );
 }

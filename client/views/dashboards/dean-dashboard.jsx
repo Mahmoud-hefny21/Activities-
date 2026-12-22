@@ -1,8 +1,8 @@
 // The page at /dashboards/dean-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { Slot } from '../../lib/slot.js';
-import { AttendanceApprovals } from '../../components/attendance/attendance-approvals.jsx';
-import { CommitteeAttendance } from '../../components/attendance/committee-attendance.jsx';
-import { CommitteeReview } from '../../components/staff/committee-review.jsx';
+import { AttendanceApprovals, AttendanceReviewDialog } from '../../components/attendance/attendance-approvals.jsx';
+import { CommitteeAttendance, CommitteeAttendancePanel } from '../../components/attendance/committee-attendance.jsx';
+import { CommitteeReview, AttachmentPreviewDialog, CommitteeHero, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review.jsx';
 import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/speaker-invitations.jsx';
 import { SpeakerReview } from '../../components/staff/speaker-review.jsx';
 import { FeedbackReview } from '../../components/content/student-feedback.jsx';
@@ -96,19 +96,7 @@ export function Body() {
         </aside>
         {' '}
         <section id="committee-overview" className="committee-card">
-          <div className="committee-top miu-ref-hero">
-            <div className="miu-ref-hero-copy">
-              <div className="committee-label admin-eyebrow">APPROVALS COMMITTEE</div>
-              {' '}
-              <h2 id="committeeTitle" className="miu-ref-hero-title">Committee dashboard</h2>
-            </div>
-            {' '}
-            <div className="top-actions">
-              <a className="secondary-btn" href="/?explore=clubs">Home</a>
-              {' '}
-              <a className="secondary-btn" href="/" data-history-back="">Back</a>
-            </div>
-          </div>
+          <CommitteeHero />
           {' '}
           <p id="sessionMessage"></p>
           {' '}
@@ -200,72 +188,20 @@ export function Body() {
         </section>
       </main>
       {' '}
-      <dialog id="requestDialog" className="request-dialog" aria-labelledby="detailTitle">
-        <div className="request-dialog-inner">
-          <div className="request-dialog-close-rail">
-            <button type="button" id="detailsCancelBtn" className="request-dialog-close" aria-label="Close request details">
-              ×
-            </button>
-          </div>
-          {' '}
-          <div className="request-details-hero">
-            <div id="requestDetailImageWrap" className="request-detail-image-wrap" hidden>
-              <img id="requestDetailImage" className="request-detail-image" alt="Club request image" />
-            </div>
-            {' '}
-            <div className="request-dialog-head request-details-head">
-              <div>
-                <div className="committee-label">REQUEST DETAILS</div>
-                <h2 id="detailTitle"></h2>
-              </div>
-            </div>
-          </div>
-          {' '}
-          <div id="requestDetails" className="detail-grid"></div>
-          {' '}
-          <div className="dialog-actions">
-            <button id="dialogApproveBtn" className="approve" data-dialog-action="approve">Accept</button>
-            <button id="dialogRejectBtn" className="reject" data-dialog-action="reject">Reject</button>
-            <button id="requestChangesBtn" className="changes" data-dialog-action="request_edit" hidden>
-              Request Edit
-            </button>
-            <button id="reopenRequestBtn" className="reopen-review" type="button" hidden>Restart Review</button>
-            <button id="returnToPrBtn" className="return-review" type="button" hidden>Send back to PR</button>
-            <button id="returnToEnglishBtn" className="return-review" type="button" hidden>
-              Send back to English
-            </button>
-            <button id="returnToSecurityBtn" className="return-review" type="button" hidden>
-              Send back to Security Office
-            </button>
-            <button id="deleteRequestBtn" className="delete-request" type="button" hidden>Delete</button>
-          </div>
-        </div>
-      </dialog>
+      <RequestDialog>
+        <button id="returnToPrBtn" className="return-review" type="button" hidden>Send back to PR</button>
+        <button id="returnToEnglishBtn" className="return-review" type="button" hidden>
+          Send back to English
+        </button>
+        <button id="returnToSecurityBtn" className="return-review" type="button" hidden>
+          Send back to Security Office
+        </button>
+        <button id="deleteRequestBtn" className="delete-request" type="button" hidden>Delete</button>
+      </RequestDialog>
       {' '}
-      <dialog id="attachmentPreviewDialog" className="attachment-preview-dialog" aria-label="Attachment preview">
-        <div className="attachment-preview-panel">
-          <button type="button" className="attachment-preview-close" aria-label="Close attachment preview" data-close-dialog="">
-            ×
-          </button>
-          <img id="attachmentPreviewImage" alt="Request attachment" />
-        </div>
-      </dialog>
+      <AttachmentPreviewDialog />
       {' '}
-      <dialog id="statusOverviewDialog" className="status-overview-dialog" aria-labelledby="statusOverviewTitle">
-        <div className="status-overview-inner">
-          <div className="request-dialog-head">
-            <div>
-              <div className="committee-label">TRACKING</div>
-              <h2 id="statusOverviewTitle">All Requests Status</h2>
-            </div>
-            <button type="button" id="closeStatusOverviewBtn" className="request-dialog-close" aria-label="Close request status">
-              ×
-            </button>
-          </div>
-          {' '}
-          <div id="statusOverviewList" className="status-overview-list" aria-live="polite"></div>
-        </div>
-      </dialog>
+      <StatusOverviewDialog />
       {' '}
       <dialog id="reviewHistoryDialog" className="review-history-dialog" aria-labelledby="reviewHistoryTitle">
         <div className="review-history-inner">
@@ -298,42 +234,9 @@ export function Body() {
         </div>
       </dialog>
       {' '}
-      <dialog id="attendanceReviewDialog" className="attendance-review-dialog" aria-labelledby="attendanceReviewTitle">
-        <section className="attendance-review-panel">
-          <header>
-            <div>
-              <span className="committee-label">ATTENDANCE WORKFLOW</span>
-              <h2 id="attendanceReviewTitle">Attendance lists</h2>
-              <p>Approval flow: PR → SSO (final).</p>
-            </div>
-          </header>
-          <p data-attendance-review-message="" role="status" aria-live="polite"></p>
-          <div data-attendance-review-list=""></div>
-        </section>
-      </dialog>
+      <AttendanceReviewDialog title="Attendance lists" note="Approval flow: PR → SSO (final)." />
       {' '}
-      <section id="committeeAttendanceDialog" className="committee-attendance-dialog committee-inline-panel" aria-labelledby="committeeAttendanceTitle" hidden>
-        <div className="committee-attendance-inner">
-          <header className="committee-attendance-header">
-            <div>
-              <span className="admin-eyebrow">EVENT ATTENDANCE</span>
-              <h2 id="committeeAttendanceTitle">Attendance by event</h2>
-              <p>Grouped by event after attendance ends.</p>
-            </div>
-          </header>
-          {' '}
-          <div className="committee-attendance-toolbar">
-            <label className="committee-attendance-search">
-              Search events, clubs, or attendees
-              <input id="committeeAttendanceSearch" type="search" placeholder="Search by event, club, name, or email" />
-            </label>
-          </div>
-          {' '}
-          <p id="committeeAttendanceFeedback" className="admin-feedback" role="status" aria-live="polite"></p>
-          {' '}
-          <div id="committeeAttendanceRecords" className="committee-attendance-records" aria-live="polite"></div>
-        </div>
-      </section>
+      <CommitteeAttendancePanel />
       <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>

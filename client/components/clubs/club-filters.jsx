@@ -1,29 +1,22 @@
-import { useLayoutEffect, useSyncExternalStore } from 'react';
+import { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { createStore, useStore } from '../../lib/store.js';
 
-let snapshot = null;
-const listeners = new Set();
-const getSnapshot = () => snapshot;
-
-function subscribe(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+const store = createStore(null);
 
 const splitCategories = value => String(value || '').split(',').map(part => part.trim()).filter(Boolean);
 
 export function updateClubFilters(state, redraw) {
-  snapshot = {
+  store.set({
     state,
     redraw,
-    revision: (snapshot?.revision ?? 0) + 1,
+    revision: (store.get()?.revision ?? 0) + 1,
     categories: [...new Set(state.clubs.flatMap(club => splitCategories(club.category)))]
-  };
-  listeners.forEach(listener => listener());
+  });
 }
 
 export function ClubFilters() {
-  const filters = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const filters = useStore(store);
   const category = filters?.state.activeCategory;
   const state = filters?.state;
   const redraw = filters?.redraw;

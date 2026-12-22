@@ -1,21 +1,13 @@
-import { useLayoutEffect, useSyncExternalStore } from 'react';
+import { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { createStore, useStore } from '../../lib/store.js';
 import { updateStudentNextEvent } from './student-next-event.jsx';
 
 const logo = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
 const countIds = ['studentSidebarClubCount', 'studentDashboardClubCount', 'studentProfileClubCount'];
 let loaded = false;
-let view = { clubs: null, error: null };
-const listeners = new Set();
-const getView = () => view;
-function subscribe(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-function publish(change) {
-  view = { ...view, ...change };
-  listeners.forEach(listener => listener());
-}
+const store = createStore({ clubs: null, error: null });
+const publish = change => store.set({ ...store.get(), ...change });
 
 export async function loadStudentClubs(force = false) {
   if (!document.getElementById('studentClubsList') || (loaded && !force)) return;
@@ -58,7 +50,7 @@ function countPortal(id, value) {
 }
 
 export function StudentClubs() {
-  const { clubs, error } = useSyncExternalStore(subscribe, getView, getView);
+  const { clubs, error } = useStore(store);
   const list = document.getElementById('studentClubsList');
   const preview = document.getElementById('studentClubsPreview');
   const previewList = document.getElementById('studentClubsPreviewList');

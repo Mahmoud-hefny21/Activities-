@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { HubCard, Meta, Pagination, SearchBox, image, siteTime, usePagedContent, useSavedVersion, icons } from '../../components/content/public-content.jsx';
 import { CollabAttribution, CollabLogos } from '../../components/content/collaboration.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta, pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -34,21 +34,7 @@ export function Head() {
   );
 }
 
-export function Body() {
-  return (
-    <>
-      <div className="page-shell">
-        <div id="site-header"></div>
-        {' '}
-        <main className="app-container catalog-page miu-hub-page" data-react-root></main>
-      </div>
-      {' '}
-      <div id="site-footer"></div>
-      <script src={asset('/assets/js/layout.js')} defer></script>
-      <script src={asset('/assets/js/theme.js')} defer></script>
-    </>
-  );
-}
+export const Body = () => pageFrame('app-container catalog-page miu-hub-page');
 
 // React logic: renders into <main data-react-root>. "All Events" uses the MIU Hub card with a
 // sort menu; the page buttons stay under the list. The popup is the shared event popup

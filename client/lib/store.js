@@ -1,5 +1,5 @@
 // A tiny module-level store: old scripts call an update function, React components re-render.
-// Shared by the home page islands (club grid, slideshow, calendar, my forms, today's events).
+// Shared by the home page islands.
 import { useSyncExternalStore } from 'react';
 
 export function createStore(initial) {

@@ -1,6 +1,6 @@
 // The page at /pages/ask-ai.html, served by Express (services/platform/react-pages.js) from this file.
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { asset, AppIcons, CoreScripts, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
+import { asset, AppIcons, CoreScripts, FontNoscript, FontPreconnect, FontPreload, PageMeta, pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -27,21 +27,7 @@ export function Head() {
   );
 }
 
-export function Body() {
-  return (
-    <>
-      <div className="page-shell">
-        <div id="site-header"></div>
-        {' '}
-        <main className="app-container ask-ai-page" data-react-root></main>
-      </div>
-      {' '}
-      <div id="site-footer"></div>
-      <script src={asset('/assets/js/layout.js')} defer></script>
-      <script src={asset('/assets/js/theme.js')} defer></script>
-    </>
-  );
-}
+export const Body = () => pageFrame('app-container ask-ai-page');
 
 // React logic: renders into <main data-react-root>.
 const GREETING = 'Hi! I can help you explore the clubs website. Ask me about joining a club, upcoming events, recent announcements, or finding an application.';

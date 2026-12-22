@@ -1,7 +1,7 @@
 // The page at /dashboards/sso-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { Slot } from '../../lib/slot.js';
-import { AttendanceApprovals } from '../../components/attendance/attendance-approvals.jsx';
-import { CommitteeAttendance } from '../../components/attendance/committee-attendance.jsx';
+import { AttendanceApprovals, AttendanceReviewDialog } from '../../components/attendance/attendance-approvals.jsx';
+import { CommitteeAttendance, CommitteeAttendancePanel } from '../../components/attendance/committee-attendance.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles, PageMeta } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
@@ -76,42 +76,9 @@ export function Body() {
         </div>
       </main>
       {' '}
-      <dialog id="attendanceReviewDialog" className="attendance-review-dialog" aria-labelledby="attendanceReviewTitle">
-        <section className="attendance-review-panel">
-          <header>
-            <div>
-              <span className="committee-label">PR APPROVED</span>
-              <h2 id="attendanceReviewTitle">Pending SSO review</h2>
-              <p>PR-approved lists · SSO approval is final.</p>
-            </div>
-          </header>
-          <p data-attendance-review-message="" role="status" aria-live="polite"></p>
-          <div data-attendance-review-list=""></div>
-        </section>
-      </dialog>
+      <AttendanceReviewDialog label="PR APPROVED" title="Pending SSO review" note="PR-approved lists · SSO approval is final." />
       {' '}
-      <section id="committeeAttendanceDialog" className="committee-attendance-dialog committee-inline-panel" aria-labelledby="committeeAttendanceTitle" hidden>
-        <div className="committee-attendance-inner">
-          <header className="committee-attendance-header">
-            <div>
-              <span className="admin-eyebrow">EVENT ATTENDANCE</span>
-              <h2 id="committeeAttendanceTitle">Attendance by event</h2>
-              <p>Grouped by event after attendance ends.</p>
-            </div>
-          </header>
-          {' '}
-          <div className="committee-attendance-toolbar">
-            <label className="committee-attendance-search">
-              Search events, clubs, or attendees
-              <input id="committeeAttendanceSearch" type="search" placeholder="Search by event, club, name, or email" />
-            </label>
-          </div>
-          {' '}
-          <p id="committeeAttendanceFeedback" className="admin-feedback" role="status" aria-live="polite"></p>
-          {' '}
-          <div id="committeeAttendanceRecords" className="committee-attendance-records" aria-live="polite"></div>
-        </div>
-      </section>
+      <CommitteeAttendancePanel />
       <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>

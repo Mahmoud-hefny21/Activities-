@@ -1,18 +1,10 @@
-import { useLayoutEffect, useSyncExternalStore } from 'react';
+import { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { createStore, useStore } from '../../lib/store.js';
 
 let pending = null;
-let view = null;
-const listeners = new Set();
-const getView = () => view;
-function subscribe(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
-function publish(change) {
-  view = { ...view, ...change };
-  listeners.forEach(listener => listener());
-}
+const store = createStore(null);
+const publish = change => store.set({ ...store.get(), ...change });
 
 export function loadMyAttendance() {
   if (!document.getElementById('studentMyAttendanceList') || !document.getElementById('studentAttendanceHistory')) return Promise.resolve();
@@ -80,7 +72,7 @@ function countPortal(id, value) {
 }
 
 export function MyAttendance() {
-  const data = useSyncExternalStore(subscribe, getView, getView);
+  const data = useStore(store);
   const list = document.getElementById('studentMyAttendanceList');
   const history = document.getElementById('studentAttendanceHistory');
   const historyTitle = history?.previousElementSibling;

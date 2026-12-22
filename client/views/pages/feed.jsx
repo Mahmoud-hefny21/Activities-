@@ -4,7 +4,7 @@ import { FeedMedia, Pagination, StudentFeedbackForm, usePagedContent, useLiveRef
 import { FeedComments, FeedShare, Notice, goToLogin, request, sharePost, signedIn, useFeedSummaries } from '../../components/content/feed-engagement.jsx';
 import { FeedStories } from '../../components/content/feed-stories.jsx';
 import { CollabAttribution, CollabLogos } from '../../components/content/collaboration.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta, pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -39,21 +39,7 @@ export function Head() {
   );
 }
 
-export function Body() {
-  return (
-    <>
-      <div className="page-shell">
-        <div id="site-header"></div>
-        {' '}
-        <main className="app-container catalog-page community-feed-page social-feed-page" data-react-root></main>
-      </div>
-      {' '}
-      <div id="site-footer"></div>
-      <script src={asset('/assets/js/layout.js')} defer></script>
-      <script src={asset('/assets/js/theme.js')} defer></script>
-    </>
-  );
-}
+export const Body = () => pageFrame('app-container catalog-page community-feed-page social-feed-page');
 
 // React logic: club posts, events and university announcements in one feed (paged by
 // /api/public-content/feed), with stories, likes, comments, sharing, saving, a photo

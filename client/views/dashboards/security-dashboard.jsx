@@ -1,6 +1,6 @@
 // The page at /dashboards/security-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { Slot } from '../../lib/slot.js';
-import { CommitteeReview } from '../../components/staff/committee-review.jsx';
+import { CommitteeReview, AttachmentPreviewDialog } from '../../components/staff/committee-review.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
@@ -125,14 +125,7 @@ export function Body() {
         </div>
       </dialog>
       {' '}
-      <dialog id="attachmentPreviewDialog" className="attachment-preview-dialog" aria-label="Attachment preview">
-        <div className="attachment-preview-panel">
-          <button type="button" className="attachment-preview-close" aria-label="Close attachment preview" data-close-dialog="">
-            ×
-          </button>
-          <img id="attachmentPreviewImage" alt="Entry Permit attachment" />
-        </div>
-      </dialog>
+      <AttachmentPreviewDialog alt="Entry Permit attachment" />
       {' '}
       <dialog id="statusOverviewDialog" className="status-overview-dialog" aria-labelledby="statusOverviewTitle">
         <div className="status-overview-inner">

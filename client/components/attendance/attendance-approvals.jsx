@@ -240,3 +240,22 @@ export function AttendanceApprovals() {
     list
   );
 }
+
+// The frame this file fills, rendered on the server by the dashboards.
+export function AttendanceReviewDialog({ label = 'ATTENDANCE WORKFLOW', title, note }) {
+  return (
+    <dialog id="attendanceReviewDialog" className="attendance-review-dialog" aria-labelledby="attendanceReviewTitle">
+      <section className="attendance-review-panel">
+        <header>
+          <div>
+            <span className="committee-label">{label}</span>
+            <h2 id="attendanceReviewTitle">{title}</h2>
+            <p>{note}</p>
+          </div>
+        </header>
+        <p data-attendance-review-message="" role="status" aria-live="polite"></p>
+        <div data-attendance-review-list=""></div>
+      </section>
+    </dialog>
+  );
+}

@@ -235,3 +235,31 @@ export function CommitteeAttendance() {
     list
   );
 }
+
+// The frame this file fills, rendered on the server by the SSO and Dean dashboards (PR has its own).
+export function CommitteeAttendancePanel() {
+  return (
+    <section id="committeeAttendanceDialog" className="committee-attendance-dialog committee-inline-panel" aria-labelledby="committeeAttendanceTitle" hidden>
+      <div className="committee-attendance-inner">
+        <header className="committee-attendance-header">
+          <div>
+            <span className="admin-eyebrow">EVENT ATTENDANCE</span>
+            <h2 id="committeeAttendanceTitle">Attendance by event</h2>
+            <p>Grouped by event after attendance ends.</p>
+          </div>
+        </header>
+        {' '}
+        <div className="committee-attendance-toolbar">
+          <label className="committee-attendance-search">
+            Search events, clubs, or attendees
+            <input id="committeeAttendanceSearch" type="search" placeholder="Search by event, club, name, or email" />
+          </label>
+        </div>
+        {' '}
+        <p id="committeeAttendanceFeedback" className="admin-feedback" role="status" aria-live="polite"></p>
+        {' '}
+        <div id="committeeAttendanceRecords" className="committee-attendance-records" aria-live="polite"></div>
+      </div>
+    </section>
+  );
+}

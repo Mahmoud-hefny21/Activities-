@@ -1,16 +1,11 @@
-import { Fragment, useCallback, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { Fragment, useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { createStore, useStore } from '../../lib/store.js';
 
 const widthQuery = '(min-width: 741px)';
 const motionQuery = '(prefers-reduced-motion: reduce)';
 let source;
-let clubs = null;
-const listeners = new Set();
-const getClubs = () => clubs;
-function subscribe(listener) {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-}
+const store = createStore(null);
 
 export function updateFeaturedClubs(records) {
   if (source === records || !document.getElementById('featuredClubs')) return;
@@ -18,8 +13,7 @@ export function updateFeaturedClubs(records) {
   // the home data module shares these helpers with the club grid and club details.
   const ordered = getOrderedClubs(records);
   const open = ordered.filter(club => club.status === 'open');
-  clubs = open.length ? open : ordered.slice(0, 3);
-  listeners.forEach(listener => listener());
+  store.set(open.length ? open : ordered.slice(0, 3));
 }
 
 function FeaturedClubCard({ club }) {
@@ -49,7 +43,7 @@ function FeaturedClubCard({ club }) {
 }
 
 export function FeaturedClubs() {
-  const list = useSyncExternalStore(subscribe, getClubs, getClubs);
+  const list = useStore(store);
   const [wide] = useState(() => window.matchMedia(widthQuery));
   const [reduce] = useState(() => window.matchMedia(motionQuery));
   const [isWide, setIsWide] = useState(wide.matches);

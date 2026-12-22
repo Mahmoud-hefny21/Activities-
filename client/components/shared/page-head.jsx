@@ -1,4 +1,4 @@
-// Shared <head> pieces for every page (client/views, client/templates).
+// Shared <head> pieces for every page (client/views, client/templates), and the body frame of the React pages.
 // To ship a changed stylesheet or classic script, bump its version here once: every page follows.
 
 const VERSIONS = {
@@ -140,6 +140,28 @@ export function CoreScripts() {
       <script src={asset('/assets/js/shared.js')}></script>
       <script src={asset('/assets/js/search-text.js')}></script>
       <script src={asset('/assets/js/site-loading.js')}></script>
+    </>
+  );
+}
+
+// The body of the pages that React draws completely: site header, an empty <main> for the page's App, footer
+// and the layout scripts. Call it, never use it as a component: the in-app router looks for <main> in what
+// Body() returns (client/app/head.js).
+export function pageFrame(mainClass, shell = true) {
+  const top = (
+    <>
+      <div id="site-header"></div>
+      {' '}
+      <main className={mainClass} data-react-root></main>
+    </>
+  );
+  return (
+    <>
+      {shell ? <div className="page-shell">{top}</div> : top}
+      {' '}
+      <div id="site-footer"></div>
+      <script src={asset('/assets/js/layout.js')} defer></script>
+      <script src={asset('/assets/js/theme.js')} defer></script>
     </>
   );
 }

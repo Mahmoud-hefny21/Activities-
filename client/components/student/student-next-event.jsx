@@ -1,13 +1,8 @@
-import { useLayoutEffect, useSyncExternalStore } from 'react';
+import { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { createStore, useStore } from '../../lib/store.js';
 
-let snapshot = null;
-const listeners = new Set();
-const subscribe = listener => {
-  listeners.add(listener);
-  return () => listeners.delete(listener);
-};
-const getSnapshot = () => snapshot;
+const store = createStore(null);
 
 export function updateStudentNextEvent(clubs) {
   if (!document.getElementById('studentNextEvent') || !document.getElementById('studentNextEventButton')) return;
@@ -19,18 +14,17 @@ export function updateStudentNextEvent(clubs) {
     .filter(event => membership.has(Number(event.clubId)) && parseEventDate(event.date) >= today && !eventIsOver(event))
     .sort((left, right) => left.date.localeCompare(right.date) || String(left.time || '').localeCompare(String(right.time || '')))[0];
 
-  let card = snapshot?.card;
+  let card = store.get()?.card;
   if (next) {
     const date = parseEventDate(next.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     const details = [date, next.time && (window.formatSiteTime?.(next.time) || next.time), next.location].filter(Boolean).join(' \u00b7 ');
     card = { event: next, image: next.image || next.clubImage, title: next.title || 'Event', clubName: next.clubName, details };
   }
-  snapshot = { hidden: !next, card };
-  listeners.forEach(listener => listener());
+  store.set({ hidden: !next, card });
 }
 
 export function StudentNextEvent() {
-  const preview = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
+  const preview = useStore(store);
   const section = document.getElementById('studentNextEvent');
   const button = document.getElementById('studentNextEventButton');
 

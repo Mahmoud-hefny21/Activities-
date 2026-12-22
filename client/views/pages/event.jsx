@@ -5,7 +5,7 @@ import { EventCompletion } from '../../components/content/event-completion.jsx';
 import { useLiveRefresh, siteTime } from '../../components/content/public-content.jsx';
 import { CollabAttribution } from '../../components/content/collaboration.jsx';
 import { StudentFeedbackForm } from '../../components/content/student-feedback.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta, pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "dedicated-event-body" };
 
@@ -32,21 +32,7 @@ export function Head() {
   );
 }
 
-export function Body() {
-  return (
-    <>
-      <div className="page-shell">
-        <div id="site-header"></div>
-        {' '}
-        <main className="app-container dedicated-event-page" data-react-root></main>
-      </div>
-      {' '}
-      <div id="site-footer"></div>
-      <script src={asset('/assets/js/layout.js')} defer></script>
-      <script src={asset('/assets/js/theme.js')} defer></script>
-    </>
-  );
-}
+export const Body = () => pageFrame('app-container dedicated-event-page');
 
 // React logic: renders into <main data-react-root>. ?club=&event= is a club event,
 // ?university= an MIU / faculty event (refreshed live); ?from=calendar points Back at the calendar.
