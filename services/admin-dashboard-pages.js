@@ -1,5 +1,7 @@
 const { bundleUrl, privatePage, sendPage } = require('./react-pages');
-const toolIds = require('../client/lib/admin-dashboard-tools.mjs').default.map(tool => tool.id);
+const tools = require('../client/lib/admin-dashboard-tools.mjs').default;
+const toolIds = tools.map(tool => tool.id);
+const text = value => value.replaceAll('&', '&amp;');
 function renderDashboardPage(root, tool = '') {
   let html = privatePage('admin-dashboard-v2');
   const assets = [], scripts = [], modules = [];
@@ -33,11 +35,16 @@ function renderDashboardPage(root, tool = '') {
     content = reactTool('pages/report-downloads', ' class="event-reports v2-report-content"'); assets.push('event-reports');
   }
   html = html.replace('data-tool=""', `data-tool="${tool}"`)
+    .replace(`data-nav-tool="${tool}"`, `data-nav-tool="${tool}" aria-current="page"`)
     .replace('<!-- TOOL_CONTENT -->', content)
     .replace('<!-- TOOL_STYLES -->', assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css?v=${name === 'miu-events-dashboard' ? '20261119hub4' : name === 'workflow' ? '20261207clubs1' : name === 'supervisor-management' ? '20261207ref2' : name === 'reverse-attendance' ? '20261207circle1' : '20261207ref2'}">`).join('\n'))
     .replace('<!-- TOOL_SCRIPTS -->', modules.map(src => `<script type="module" src="${src}"></script>
 `).join('') + scripts.map(name => `<script src="/assets/js/${name}.js?v=${['pages/admin-excel-import', 'import-templates'].includes(name) ? '20261203advisor1' : name === 'pages/admin-member-import' ? '20261201owner2' : name === 'miu-events-dashboard' ? '20261123attn1' : '20261017clubimport2'}" defer></script>`).join('\n'));
-  if (tool) html = html.replace('id="overviewPage"', 'id="overviewPage" hidden').replace('id="toolPage" hidden', 'id="toolPage"');
+  if (tool) {
+    const { title, description } = tools.find(item => item.id === tool);
+    html = html.replace('id="overviewPage"', 'id="overviewPage" hidden').replace(/id="toolPage" hidden(?:="")?/, 'id="toolPage"')
+      .replace('<title>', `<title>${text(title)} · `).replace('id="toolTitle">', `id="toolTitle">${text(title)}`).replace('id="toolDescription">', `id="toolDescription">${text(description)}`);
+  }
   return html;
 }
 function registerAdminDashboardPages(app, { root, requireAdmin, Club }) {

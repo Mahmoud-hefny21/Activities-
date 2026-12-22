@@ -38,16 +38,17 @@ const rows = [
   ['profile', 'My account photo', 'Add, change or remove your administrator profile photo.', 'people', 'camera', 'green']
 ];
 const tools = rows.map(([id, title, description, category, symbol, color]) => ({ id, title, description, category, symbol, color }));
+// In the order of the sidebar and the overview: what the team opens most comes first.
 const groupRows = [
-  ['staff-roles', 'Staff & roles', 'Staff accounts, committee heads, Faculty Advisors and dashboard roles.', 'staff', 'shield', 'blue', ['staff', 'heads', 'supervisors', 'custom-roles']],
-  ['account-security', 'Accounts & security', 'Passwords, account recovery, administrator login and your profile photo.', 'staff', 'lock', 'amber', ['account-passwords', 'recovery', 'admin-settings', 'profile']],
   ['club-setup', 'Clubs & registration', 'Club details, Excel imports, committee registration and archived clubs.', 'website', 'clubs', 'violet', ['clubs', 'excel-review', 'committees', 'archives']],
-  ['approvals', 'Workflows & approvals', 'Approval stages, reviewer permissions and requests waiting for reviewers.', 'website', 'clipboard', 'amber', ['workflows', 'blocked-requests']],
   ['applications-members', 'Applications & members', 'Applications, interview decisions, application questions and member records.', 'people', 'addressBook', 'green', ['applications', 'application-forms', 'members', 'member-import']],
+  ['approvals', 'Workflows & approvals', 'Approval stages, reviewer permissions and requests waiting for reviewers.', 'website', 'clipboard', 'amber', ['workflows', 'blocked-requests']],
   ['website-publishing', 'Publishing & website', 'University publishing, published club content, homepage text and club card order.', 'website', 'globe', 'blue', ['publishing', 'website-content', 'homepage', 'club-order']],
   ['attendance-reports', 'Attendance & reports', 'Student attendance counts, QR scanner, event capacity, attendance teams and reports.', 'attendance', 'calendarCheck', 'green', ['student-attendance', 'secure-attendance', 'miu-attendance', 'attendance', 'open-attendance', 'reports']],
-  ['feedback', 'Feedback & evaluations', 'Student club feedback, university poll votes and evaluation responses.', 'insights', 'messageStar', 'amber', ['club-feedback', 'university-feedback']],
+  ['staff-roles', 'Staff & roles', 'Staff accounts, committee heads, Faculty Advisors and dashboard roles.', 'staff', 'shield', 'blue', ['staff', 'heads', 'supervisors', 'custom-roles']],
+  ['account-security', 'Accounts & security', 'Passwords, account recovery, administrator login and your profile photo.', 'staff', 'lock', 'amber', ['account-passwords', 'recovery', 'admin-settings', 'profile']],
   ['performance', 'Analytics & points', 'Club and event performance, club quiz points and website visitor analytics.', 'insights', 'chart', 'violet', ['club-analytics', 'event-analytics', 'quiz-points', 'analytics']],
+  ['feedback', 'Feedback & evaluations', 'Student club feedback, university poll votes and evaluation responses.', 'insights', 'messageStar', 'amber', ['club-feedback', 'university-feedback']],
   ['activity-system', 'Activity & system', 'All activity, developer activity and database status.', 'insights', 'history', 'violet', ['all-activity-log', 'developer-activity-log', 'data']]
 ];
 const groups = groupRows.map(([key, title, description, category, symbol, color, toolIds]) => ({ id: 'group-' + key, key, title, description, category, symbol, color, toolIds }));

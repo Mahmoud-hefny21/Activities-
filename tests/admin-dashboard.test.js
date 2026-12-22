@@ -9,7 +9,7 @@ test('all tools have an administration navbar, shared footer and local dependenc
   for (const tool of ['', ...toolIds]) {
     const html = renderDashboardPage(root, tool);
     assert.match(html, /id="adminWorkspaceHeader"/); assert.match(html, /id="site-footer"/);
-    assert.doesNotMatch(html, /class="v2-brand"/); assert.match(html, /v2-sidebar-account/);
+    assert.doesNotMatch(html, /class="v2-brand"/); assert.match(html, /id="adminNavSignout"/);
     assert.match(html, /site-loading\.js/); assert.match(html, /pwa-register\.js/);
     assert.ok(html.includes(`data-tool="${tool}"`));
     assert.doesNotMatch(html, /<dialog\b|href="\/admin\/global"/);
@@ -40,13 +40,14 @@ test('all-activity and developer-activity logs are separate first-class dashboar
   const dataModule = html.indexOf('/assets/react/admin-dashboard-data.js?v=');
   assert.ok(toolsModule > html.indexOf('/assets/js/site-loading.js'));
   assert.ok(dataModule > toolsModule);
-  assert.ok(dataModule < html.indexOf('/assets/react/admin-card-layout.js?v='));
+  assert.ok(dataModule < html.indexOf('/assets/react/admin-dashboard.js?v='));
   assert.doesNotMatch(html, /\/assets\/js\/admin-dashboard-data\.js/);
 });
 test('Excel club import is an admin-only, full-workbook review with an explicit confirmation step', () => {
   assert.ok(toolIds.includes('excel-review'));
   const tools = fs.readFileSync(path.join(root, 'client/lib/admin-dashboard-tools.mjs'), 'utf8');
   const dashboard = fs.readFileSync(path.join(root, 'public/assets/js/pages/admin-dashboard-v2.js'), 'utf8');
+  const shell = fs.readFileSync(path.join(root, 'client/components/admin-shell.jsx'), 'utf8');
   const importer = fs.readFileSync(path.join(root, 'public/assets/js/pages/admin-excel-import.js'), 'utf8');
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
   assert.match(tools, /\['excel-review', 'Import clubs from Excel'/);
@@ -70,8 +71,8 @@ test('Excel club import is an admin-only, full-workbook review with an explicit 
   assert.match(server, /records\.length > 25/);
   assert.match(importer, /rows\.length\s*>\s*2000/);
   assert.match(importer, /const chunkSize=25/);
-  assert.ok(dashboard.includes("activeTool === 'excel-review'"), 'Automatic data refreshes must preserve the selected workbook and import progress');
-  assert.ok(dashboard.includes("$('excelReviewFile')?.files?.length || $('excelImportConfirm')?.disabled"), 'A selected workbook or active import must be treated as unsaved work');
+  assert.ok(shell.includes("tool === 'excel-review'"), 'Automatic data refreshes must preserve the selected workbook and import progress');
+  assert.ok(shell.includes("$('excelReviewFile')?.files?.length || $('excelImportConfirm')?.disabled"), 'A selected workbook or active import must be treated as unsaved work');
   const live = fs.readFileSync(path.join(root, 'services/admin-dashboard-live.js'), 'utf8');
   assert.ok(live.includes("'excel-review': ['Club', 'ClubAccount']"), 'Unrelated database updates must not reset the workbook review');
   assert.match(server, /assignNewClubRole\(\{ ClubAccount, session, email: row\.vicePresidentEmail, clubId: club\.id, role: 'vice_president' \}\)/);

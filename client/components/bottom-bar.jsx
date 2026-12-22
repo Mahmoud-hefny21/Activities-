@@ -313,7 +313,7 @@ export function initializeBottomBar() {
   function build() {
     if (siteMenuTrigger?.getAttribute('aria-expanded') === 'true') closeSiteMenu();
     const onStudentProfile = document.querySelector('#myFormsView.active .portal-profile:not([hidden])');
-    const sidebar = [...document.querySelectorAll('.committee-sidebar, #presidentSidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar, .v2-sidebar #dashboardNavigation')]
+    const sidebar = [...document.querySelectorAll('.committee-sidebar, #presidentSidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar, .ad-sidebar #dashboardNavigation')]
       .find((el) => el.querySelector('a, button') && !el.closest('[hidden], .view:not(.active)') && !(onStudentProfile && el.matches('.student-dashboard-sidebar')));
     const items = (sidebar && dashboardItems(sidebar)) || siteItems(onStudentProfile);
     generation++;

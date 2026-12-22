@@ -48,22 +48,11 @@
     , camera: '<path d="m8 5 2-2h4l2 2h4a2 2 0 0 1 2 2v12H2V7a2 2 0 0 1 2-2h4Z"/><circle cx="12" cy="12" r="4"/>'
   };
   const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.grid}</svg>`;
-  const categories = { staff: 'Staff & access', website: 'Website & clubs', people: 'People & access', attendance: 'Events & attendance', insights: 'Insights & system' };
   const tools = window.adminDashboardTools;
-  const toolGroups = tools.groups || [];
-  let selectedGroup = toolGroups.find(group => group.key === new URLSearchParams(location.search).get('group')) || null;
   const activeTool = document.body.dataset.tool;
+  // The shared frame, the overview and the tools already moved to React: client/entries/admin-dashboard.jsx.
+  if (window.adminNativeTool) return;
   const specialized = new Set(['staff', 'supervisors', 'publishing', 'miu-attendance', 'secure-attendance', 'reports', 'attendance', 'open-attendance']);
-  const route = id => '/admin/' + id;
-  window.miuDashboardGoBack = () => {
-    if (!activeTool) return false;
-    if (history.length > 1) history.back(); else location.assign('/admin');
-    return true;
-  };
-  let category = new URLSearchParams(location.search).get('category') || 'all';
-  if (category !== 'all' && !categories[category]) category = 'all';
-  // On a tool page, highlight the tool's own section in the sidebar (not "Overview").
-  if (activeTool) category = tools.find(tool => tool.id === activeTool)?.category || category;
   async function request(url, options = {}) {
     const send = () => fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options,
       headers: { 'Content-Type': 'application/json', ...options.headers } });
@@ -83,100 +72,7 @@
   }
   const read = url => request(url);
   const invalidate = () => window.adminDashboardData.invalidate();
-  let blockedSnapshot = { total: 0, keys: [] }, blockedSeen = new Set(), blockedStorageKey, blockedGeneration = 0, blockedOpened = false;
-  let lastOverview = null; // Latest overview data, so "Needs your attention" can refresh when the blocked count changes.
-  const blockedReady = window.adminDashboardData.ready.then(state => {
-    blockedStorageKey = 'miu:admin-blocked-seen:' + state.cacheKey;
-    try { const saved = JSON.parse(localStorage.getItem(blockedStorageKey) || '[]'); if (Array.isArray(saved)) blockedSeen = new Set(saved.filter(key => typeof key === 'string')); } catch { /* Badges also work without browser storage. */ }
-  });
-  function paintBlockedBadge() {
-    const hasNew = blockedSnapshot.keys.some(key => !blockedSeen.has(key));
-    for (const badge of document.querySelectorAll('[data-blocked-badge]')) {
-      badge.hidden = blockedSnapshot.total === 0;
-      badge.textContent = blockedSnapshot.total > 99 ? '99+' : String(blockedSnapshot.total);
-      badge.dataset.badgeState = hasNew ? 'new' : 'pending';
-      badge.setAttribute('aria-label', `${blockedSnapshot.total} blocked requests${hasNew ? ', new requests available' : ', viewed and awaiting review'}`);
-      badge.title = badge.getAttribute('aria-label');
-    }
-    renderAttention();
-  }
-  async function refreshBlockedBadge() {
-    const generation = ++blockedGeneration;
-    try {
-      await blockedReady;
-      const data = await request('/api/admin/workflows/blocked?summary=1', { siteStartupNonBlocking: true });
-      if (generation !== blockedGeneration || !Array.isArray(data.keys) || !Number.isSafeInteger(data.total) || data.total < 0) return;
-      blockedSnapshot = { total: data.total, keys: data.keys }; paintBlockedBadge();
-      if ($('blockedCount')) $('blockedCount').textContent = data.total.toLocaleString();
-    } catch { /* Retain the last confirmed count during a connection failure. */ }
-  }
-  document.addEventListener('miu:blocked-inbox-loaded', async event => {
-    if (activeTool !== 'blocked-requests' || !Array.isArray(event.detail?.keys)) return;
-    try {
-      await blockedReady;
-      if (!blockedOpened || event.detail.markSeen) {
-        blockedOpened = true;
-        blockedSeen = new Set(event.detail.keys.filter(key => typeof key === 'string'));
-        try { localStorage.setItem(blockedStorageKey, JSON.stringify([...blockedSeen])); } catch { /* Keep seen state for this page if storage is unavailable. */ }
-      }
-      blockedSnapshot = { total: event.detail.total, keys: event.detail.keys }; paintBlockedBadge();
-      void refreshBlockedBadge();
-    } catch { /* Session verification must succeed before storing seen state. */ }
-  });
-  window.addEventListener('storage', event => {
-    if (event.key !== blockedStorageKey) return;
-    try { const saved = JSON.parse(event.newValue || '[]'); if (Array.isArray(saved)) { blockedSeen = new Set(saved); paintBlockedBadge(); } } catch { /* Ignore malformed storage updates. */ }
-  });
-  let activeToolsTab = category || 'all';
   function feedback(id, message = '', error = false) { $(id).textContent = message; $(id).classList.toggle('is-error', error); }
-  function renderTools() {
-    const query = $('toolSearch').value.trim().toLowerCase();
-    const tab = category !== 'all' ? category : activeToolsTab;
-    const matchesCategory = tool => tab === 'all' || tab === tool.category;
-    const grouped = !query && !selectedGroup;
-    document.body.classList.toggle('v2-tools-compact', !activeTool && !grouped);
-    const candidates = grouped
-      ? toolGroups.map(group => ({ ...group, matchingTools: group.toolIds.map(id => tools.find(tool => tool.id === id)).filter(matchesCategory) })).filter(group => group.matchingTools.length)
-      : tools.filter(tool => matchesCategory(tool) && (query ? window.MiuSearch.matchesSearch(query, tool.title, tool.description, categories[tool.category]) : selectedGroup.toolIds.includes(tool.id)));
-    const visible = window.adminDashboardLayout?.sortTools(candidates) || candidates;
-    $('widgetGrid').innerHTML = visible.map(tool => {
-      const href = grouped ? `/admin?group=${tool.key}${tab !== 'all' ? '&category=' + tab : ''}#managementTools` : route(tool.id);
-      const hasBlockedBadge = tool.id === 'blocked-requests' || (grouped && tool.toolIds.includes('blocked-requests'));
-      if (grouped) {
-        return `<article class="v2-widget v2-group-card ${tool.color}" data-tool="${tool.id}" data-tool-group="${tool.key}"><a class="v2-widget-cover" href="${href}" aria-label="Open ${escape(tool.title)}"></a><div class="v2-group-head"><span class="v2-widget-icon">${icon(tool.symbol)}</span><div class="v2-group-title"><h3>${tool.title}${hasBlockedBadge ? '<span class="v2-request-badge" data-blocked-badge hidden></span>' : ''}</h3><span class="v2-widget-label">${tool.matchingTools.length} tools · ${categories[tab !== 'all' ? tab : tool.category]}</span></div><span class="v2-widget-arrow">${icon('arrow')}</span></div><ul class="v2-group-links">${tool.matchingTools.map(item => `<li><a href="${route(item.id)}">${escape(item.title)}</a></li>`).join('')}</ul></article>`;
-      }
-      return `<a class="v2-widget ${tool.color}" href="${href}" data-tool="${tool.id}"><span class="v2-widget-top"><span class="v2-widget-icon">${icon(tool.symbol)}</span><span class="v2-widget-arrow">${icon('arrow')}</span></span><h3>${tool.title}${hasBlockedBadge ? '<span class="v2-request-badge" data-blocked-badge hidden></span>' : ''}</h3><p>${tool.description}</p><span class="v2-widget-label">${categories[tab !== 'all' ? tab : tool.category]}</span></a>`;
-    }).join('');
-    $('emptyTools').hidden = visible.length > 0;
-    paintBlockedBadge();
-    $('toolsHeading').textContent = query ? 'Search results' : selectedGroup?.title || 'Management tools';
-    $('toolGroupNavigation').hidden = !selectedGroup && !query;
-    $('toolGroupBack').href = '/admin' + (tab !== 'all' ? '?category=' + tab : '') + '#managementTools';
-    $('toolsCount').textContent = grouped
-      ? `${visible.length} ${visible.length === 1 ? 'group' : 'groups'} · ${candidates.reduce((total, group) => total + group.matchingTools.length, 0)} tools`
-      : `${visible.length} ${visible.length === 1 ? 'tool' : 'tools'}`;
-    document.querySelectorAll('[data-tools-tab]').forEach(button => {
-      const active = !query && button.dataset.toolsTab === tab;
-      button.classList.toggle('is-active', active); button.setAttribute('aria-selected', String(active));
-    });
-    document.querySelectorAll('[data-category]').forEach(button => {
-      const active = button.dataset.category === category;
-      button.classList.toggle('is-active', active); button.setAttribute('aria-pressed', String(active));
-    });
-    // Phones show the sections as a sideways row: keep the highlighted one in view.
-    const current = $('dashboardNavigation').querySelector('.is-active');
-    if (current && current.parentElement.scrollWidth > current.parentElement.clientWidth) current.parentElement.scrollLeft = current.offsetLeft - 16;
-  }
-  // Quick actions (the jobs admins do most) and the tools this admin opened recently.
-  const QUICK = [['applications', 'Review applications'], ['blocked-requests', 'Blocked approvals'], ['publishing', 'Publish an MIU event'], ['student-attendance', 'Student attendance'], ['excel-review', 'Import clubs from Excel'], ['reports', 'Download reports']];
-  const recentKey = 'miu:admin-recent-tools';
-  const readRecent = () => { try { const saved = JSON.parse(localStorage.getItem(recentKey) || '[]'); return Array.isArray(saved) ? saved.filter(id => tools.some(tool => tool.id === id)) : []; } catch { return []; } };
-  if (activeTool) { try { localStorage.setItem(recentKey, JSON.stringify([activeTool, ...readRecent().filter(id => id !== activeTool)].slice(0, 6))); } catch { /* optional */ } }
-  function renderShortcuts() {
-    const host = $('adminShortcuts'); if (!host) return;
-    const chip = (id, label) => { const tool = tools.find(item => item.id === id); return tool ? `<a class="v2-shortcut ${tool.color}" href="${route(id)}"><span class="v2-widget-icon">${icon(tool.symbol)}</span>${escape(label || tool.title)}</a>` : ''; };
-    host.innerHTML = `<div><h2>Quick actions</h2><div class="v2-shortcut-row">${QUICK.map(([id, label]) => chip(id, label)).join('')}</div></div>`;
-  }
   const urls = { clubs: '/api/clubs?media=links', applications: '/api/admin/applications', heads: '/api/admin/club-heads',
     homepage: '/api/admin/homepage', archives: '/api/admin/clubs/archived', members: '/api/admin/club-members',
     analytics: '/api/admin/visitor-analytics', 'quiz-points': '/api/admin/quiz-points', data: '/api/admin/system/data-status' };
@@ -209,238 +105,13 @@
     return fields.length ? `Updated ${fields.join(', ')}` : 'Earlier change (details unavailable)';
   };
 
-  // Event dates are stored as YYYY-MM-DD; read them at local noon so time zones never shift the day.
-  const eventDay = value => {
-    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
-    return match ? new Date(+match[1], +match[2] - 1, +match[3], 12) : null;
-  };
-  // Club events plus MIU (university) events, so the counts match what the website lists.
-  const allEventDays = (clubs, university = []) => [
-    ...(clubs || []).flatMap(club => Array.isArray(club.events) ? club.events : []),
-    ...(Array.isArray(university) ? university : []).filter(item => item?.type === 'event' && !item.cancelled)
-  ].map(event => eventDay(event?.date)).filter(Boolean);
-  const shortDate = value => {
-    const date = value ? new Date(value) : null;
-    return date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
-  };
-  const timeAgo = value => {
-    const date = value ? new Date(value) : null;
-    if (!date || Number.isNaN(date.getTime())) return '';
-    const minutes = Math.round((Date.now() - date.getTime()) / 60000);
-    if (minutes < 1) return 'Just now';
-    if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
-    const hours = Math.round(minutes / 60);
-    if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
-    const days = Math.round(hours / 24);
-    return days < 7 ? `${days} day${days === 1 ? '' : 's'} ago` : shortDate(value);
-  };
-
-  // Events per month: three months back, this month, and next month.
-  function renderEventsChart(clubs, university) {
-    const host = $('overviewEventsChart');
-    if (!clubs) { host.innerHTML = '<p>Events could not be loaded.</p>'; return; }
-    const days = allEventDays(clubs, university);
-    const now = new Date();
-    const months = [-3, -2, -1, 0, 1].map(offset => new Date(now.getFullYear(), now.getMonth() + offset, 1));
-    const counts = months.map(month => days.filter(day => day.getFullYear() === month.getFullYear() && day.getMonth() === month.getMonth()).length);
-    const max = Math.max(1, ...counts);
-    host.setAttribute('aria-label', 'Events per month: ' + months.map((month, index) => `${month.toLocaleDateString('en-US', { month: 'long' })} ${counts[index]}`).join(', '));
-    host.innerHTML = `<div class="v2-bars">${months.map((month, index) => `
-      <div class="v2-bar${index === 3 ? ' is-current' : ''}"><span class="v2-bar-value">${counts[index]}</span><span class="v2-bar-fill"></span><span class="v2-bar-label">${month.toLocaleDateString('en-US', { month: 'short' })}</span></div>`).join('')}</div>`;
-    // Heights are set through the CSSOM (no inline style attributes, so the CSP can stay strict).
-    host.querySelectorAll('.v2-bar-fill').forEach((fill, index) => fill.style.setProperty('--v2-bar', `${Math.max(4, Math.round(100 * counts[index] / max))}%`));
-  }
-
-  // Recent Activity: the latest few changes from the activity log (sign-ins and page switches left out).
-  let activityVersion = 0;
-  async function renderRecentActivity() {
-    const host = $('overviewRecentActivity');
-    if (!host) return;
-    const version = ++activityVersion;
-    try {
-      const security = await request('/api/admin/security/audit?limit=40', { siteStartupNonBlocking: true });
-      if (version !== activityVersion) return;
-      const logs = (Array.isArray(security.logs) ? security.logs : [])
-        .filter(entry => !/(?:switch-dashboard|\/login(?:\/|$)|\/logout(?:\/|$)|\/session(?:\/|$))/.test(String(entry.action || '')))
-        // Only entries an admin can understand: a known page action, not technical settings or unlabeled old rows.
-        .filter(entry => { let changes = []; try { changes = JSON.parse(entry.details || '{}').changes || []; } catch { /* older entries */ } const name = actionName(entry.action, Array.isArray(changes) ? changes : []); return !/details unavailable|client id|select by/i.test(name); })
-        .slice(0, 4);
-      const iconFor = action => /clubs?/i.test(action) ? 'clubs' : /applications?/i.test(action) ? 'clipboard' : /attendance|event/i.test(action) ? 'calendarCheck' : /DELETE/.test(action) ? 'archive' : 'history';
-      host.innerHTML = logs.length ? logs.map(entry => {
-        let changes = [];
-        try { const details = JSON.parse(entry.details || '{}'); if (Array.isArray(details.changes)) changes = details.changes; } catch { /* older entries */ }
-        return `<article><span class="v2-overview-icon">${icon(iconFor(String(entry.action || '')))}</span><div>
-          <strong>${escape(actionName(entry.action, changes))}</strong>
-          <span>${escape([String(entry.actorEmail || '').split('@')[0], timeAgo(entry.timestamp)].filter(Boolean).join(' · '))}</span>
-        </div></article>`;
-      }).join('') : '';
-      // An empty log is not worth a card on the overview.
-      host.closest('section').hidden = !logs.length;
-    } catch {
-      if (version === activityVersion) host.innerHTML = '<p>Recent activity is unavailable right now.</p>';
-    }
-  }
-
-  // Proposed Approvals tabs: club applications, or the blocked approval requests.
-  function selectApprovalTab(tab) {
-    const blocked = tab === 'blocked';
-    $('approvalTabApplications').setAttribute('aria-selected', String(!blocked));
-    $('approvalTabBlocked').setAttribute('aria-selected', String(blocked));
-    $('overviewPendingReviews').hidden = blocked;
-    $('overviewBlockedPanel').hidden = !blocked;
-    $('overviewApprovalsLink').href = blocked ? '/admin/blocked-requests' : '/admin/applications?status=pending';
-  }
-  if ($('approvalTabApplications')) {
-    $('approvalTabApplications').addEventListener('click', () => selectApprovalTab('applications'));
-    $('approvalTabBlocked').addEventListener('click', () => selectApprovalTab('blocked'));
-  }
-
-  function renderOverviewPanels(clubs, applications, university) {
-    const statusLabels = { open: 'Recruiting', 'opening-soon': 'Opening soon', full: 'Full', closed: 'Closed' };
-    const clubNames = new Map((clubs || []).map(club => [Number(club.id), club.name]));
-    // Who applied first, then club and committee; the longest-waiting applications come first.
-    const pending = applications?.filter(app => app.status === 'pending')
-      .filter((app, index, all) => all.findIndex(other => String(other.id) === String(app.id)) === index)
-      .sort((a, b) => (Date.parse(a.createdAt) || 0) - (Date.parse(b.createdAt) || 0));
-    $('overviewPendingCount').textContent = pending ? `(${pending.length.toLocaleString()})` : '(—)';
-    $('overviewPendingReviews').innerHTML = pending?.length ? pending.slice(0, 3).map(app => `
-      <article><span class="v2-overview-icon">${icon('clipboard')}</span><div>
-        <strong>${escape(app.studentName || app.name || app.fullName || app.email || 'Applicant')}</strong>
-        <span>${escape([app.clubName || clubNames.get(Number(app.clubId)) || 'Club', app.committee].filter(Boolean).join(' · '))}</span>
-        ${shortDate(app.createdAt) ? `<small>Submitted ${escape(shortDate(app.createdAt))}</small>` : ''}
-      </div><a class="v2-review-link" href="/admin/applications?application=${encodeURIComponent(app.id)}">Review</a><span class="v2-row-chevron" aria-hidden="true">›</span></article>
-    `).join('') : `<p>${pending ? 'No applications waiting for review.' : 'Applications could not be loaded.'}</p>`;
-
-    const clubIssue = club => club.status === 'closed' ? 'Closed' : club.status === 'full' ? 'Full' : !Number(club.members) ? 'No members yet' : !club.image ? 'No logo' : '';
-    const toCheck = (clubs || []).map(club => ({ club, issue: clubIssue(club) })).sort((a, b) => Boolean(b.issue) - Boolean(a.issue) || Number(a.club.members || 0) - Number(b.club.members || 0));
-    $('overviewClubManagement').innerHTML = clubs?.length ? toCheck.slice(0, 4).map(({ club, issue }) => `
-      <article>${club.image
-        ? `<img class="v2-club-thumb" src="${escape((window.miuImage || String)(club.image, 96))}" alt="" loading="lazy" decoding="async">`
-        : `<span class="v2-overview-icon">${icon('clubs')}</span>`}<div>
-        <strong>${escape(club.name)}</strong>
-        <span>${Number(club.members || 0).toLocaleString()} Members · <em class="v2-club-state is-${escape(club.status || 'unknown')}">${escape(statusLabels[club.status] || 'Status unavailable')}</em>${issue ? ` · <b class="v2-club-issue">${escape(issue)}</b>` : ''}</span>
-      </div><a class="v2-club-edit" href="/admin/clubs?club=${encodeURIComponent(club.id)}" aria-label="Edit ${escape(club.name)}">${icon('edit')}</a></article>
-    `).join('') : `<p>${clubs ? 'No clubs to display.' : 'Clubs could not be loaded.'}</p>`;
-
-    renderEventsChart(clubs, university);
-
-    const chart = $('overviewClubStatus');
-    chart.hidden = !clubs?.length;
-    if (!clubs?.length) return;
-    const recruiting = clubs.filter(club => club.status === 'open').length;
-    const opening = clubs.filter(club => club.status === 'opening-soon').length;
-    const other = clubs.length - recruiting - opening;
-    chart.style.setProperty('--v2-club-open', `${100 * recruiting / clubs.length}%`);
-    chart.style.setProperty('--v2-club-soon', `${100 * (recruiting + opening) / clubs.length}%`);
-    $('overviewClubStatusTotal').textContent = clubs.length.toLocaleString();
-    $('overviewClubStatusLegend').innerHTML = `<li>Recruiting (${recruiting})</li><li>Opening soon (${opening})</li><li>Full or closed (${other})</li>`;
-  }
-
-  // "Needs your attention": only things an admin should act on now, each with a direct button.
-  function renderAttention() {
-    const host = $('overviewAttention');
-    if (!host || !lastOverview) return;
-    const { clubs, applications, university } = lastOverview;
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    const weekEnd = new Date(today); weekEnd.setDate(weekEnd.getDate() + 7);
-    const pending = Array.isArray(applications) ? applications.filter(app => app.status === 'pending').length : 0;
-    const emptyClubs = Array.isArray(clubs) ? clubs.filter(club => club.status === 'open' && !Number(club.members)).length : 0;
-    const noLogo = Array.isArray(clubs) ? clubs.filter(club => !club.image).length : 0;
-    const thisWeek = Array.isArray(clubs) ? allEventDays(clubs, university).filter(day => day >= today && day < weekEnd).length : 0;
-    const plural = (count, one, many) => `${count.toLocaleString()} ${count === 1 ? one : many}`;
-    const items = [
-      [pending, 'urgent', 'clipboard', `${plural(pending, 'application is', 'applications are')} waiting for review`, '/admin/applications?status=pending', 'Review'],
-      [blockedSnapshot.total, 'urgent', 'shield', `${plural(blockedSnapshot.total, 'approval request is', 'approval requests are')} stuck at a review stage`, '/admin/blocked-requests', 'Open'],
-      [thisWeek, 'info', 'calendar', `${plural(thisWeek, 'event', 'events')} in the next 7 days`, '/admin/event-analytics', 'View'],
-      [emptyClubs, 'info', 'users', `${plural(emptyClubs, 'recruiting club has', 'recruiting clubs have')} no members yet`, '/admin/clubs', 'Check'],
-      [noLogo, 'info', 'clubs', `${plural(noLogo, 'club has', 'clubs have')} no logo`, '/admin/clubs', 'Fix']
-    ].filter(([count]) => count > 0);
-    host.innerHTML = items.length ? items.map(([, tone, iconName, text, href, label]) => `
-      <a class="v2-attention-item is-${tone}" href="${href}"><span class="v2-overview-icon">${icon(iconName)}</span><strong>${escape(text)}</strong><span class="v2-attention-action">${label} <span aria-hidden="true">→</span></span></a>`).join('')
-      : '<p class="v2-attention-clear">All caught up. Nothing needs your attention right now.</p>';
-  }
-
-  let overviewVersion = 0;
-  async function overview(force = false) {
-    const version = ++overviewVersion;
-    if ($('refreshDashboard')) $('refreshDashboard').disabled = true;
-    $('dashboardSummary').setAttribute('aria-busy', 'true');
-    if (force) invalidate();
-    const results = await Promise.allSettled([urls.clubs, urls.applications, urls.heads, '/api/university-content'].map(read));
-    if (version !== overviewVersion) return;
-    const university = results[3].status === 'fulfilled' && Array.isArray(results[3].value) ? results[3].value : [];
-    const number = (index, id, select = data => data.length) => { $(id).textContent = results[index].status === 'fulfilled' ? select(results[index].value).toLocaleString() : '—'; };
-    number(0, 'totalClubs'); number(1, 'totalApplications'); number(2, 'totalHeads');
-    number(0, 'openClubs', clubs => clubs.filter(club => club.status === 'open').length);
-    number(1, 'pendingApplications', apps => apps.filter(app => app.status === 'pending').length);
-    const today = new Date(); today.setHours(0, 0, 0, 0);
-    number(0, 'upcomingEvents', clubs => allEventDays(clubs, university).filter(day => day >= today).length);
-    renderOverviewPanels(results[0].value, results[1].value, university);
-    lastOverview = { clubs: results[0].value, applications: results[1].value, university };
-    renderAttention();
-    void renderRecentActivity();
-    $('blockedCount').textContent = blockedSnapshot.total.toLocaleString();
-    // Attendance numbers load after the main counts so the overview never waits on them.
-    request('/api/report-downloads/student-attendance', { siteStartupNonBlocking: true }).then(report => {
-      if (version !== overviewVersion) return;
-      $('attendedStudents').textContent = report.totals.students.toLocaleString(); $('attendedEvents').textContent = report.totals.checkIns.toLocaleString();
-    }).catch(() => { $('attendedStudents').textContent = '—'; $('attendedEvents').textContent = '—'; });
-    const failed = results.find(result => result.status === 'rejected');
-    feedback('overviewFeedback', failed ? failed.reason.message : force ? 'Overview updated.' : '', Boolean(failed));
-    if ($('refreshDashboard')) $('refreshDashboard').disabled = false;
-    $('dashboardSummary').setAttribute('aria-busy', 'false');
-  }
   const record = (title, detail, actions = '') => `<article class="v2-record"><div><strong>${escape(title)}</strong><p>${escape(detail)}</p></div>${actions ? `<div class="v2-record-actions">${actions}</div>` : ''}</article>`;
   const list = items => `<div class="v2-record-list">${items.length ? items.join('') : '<p class="v2-panel-note">No records to display.</p>'}</div>`;
   let panelVersion = 0;
-  let activeConfirmClose = null;
-  window.miuConfirmAction = message => new Promise(resolve => {
-    if (activeConfirmClose) { const prev = activeConfirmClose; activeConfirmClose = null; prev(false); }
-    let dialog = document.getElementById('adminConfirmDialog');
-    if (!dialog) {
-      dialog = document.createElement('dialog');
-      dialog.id = 'adminConfirmDialog';
-      dialog.className = 'v2-confirm-dialog';
-      document.body.appendChild(dialog);
-    }
-    const isDelete = /delete|remove|archive/i.test(String(message || ''));
-    dialog.innerHTML = `<div class="v2-confirm-head"><h2>${isDelete ? 'Confirm removal' : 'Confirm action'}</h2><button type="button" class="v2-confirm-close" data-decision="no" aria-label="Close">×</button></div>`
-      + `<div class="v2-confirm-body"><p>${escape(message)}</p></div>`
-      + `<div class="v2-confirm-actions"><button class="v2-action secondary" type="button" data-decision="no">Cancel</button><button class="v2-action${isDelete ? ' v2-danger' : ''}" type="button" data-decision="yes">${isDelete ? 'Delete' : 'Confirm'}</button></div>`;
-    let settled = false;
-    const finish = result => {
-      if (settled) return;
-      settled = true;
-      if (activeConfirmClose === finish) activeConfirmClose = null;
-      dialog.onclick = null;
-      dialog.oncancel = null;
-      if (dialog.open) dialog.close();
-      resolve(Boolean(result));
-    };
-    activeConfirmClose = finish;
-    dialog.onclick = event => {
-      if (event.target === dialog) { finish(false); return; }
-      const button = event.target.closest('[data-decision]');
-      if (button) finish(button.dataset.decision === 'yes');
-    };
-    dialog.oncancel = event => { event.preventDefault(); finish(false); };
-    if (typeof dialog.showModal === 'function') {
-      dialog.showModal();
-      dialog.querySelector('[data-decision="yes"]')?.focus();
-    } else {
-      const host = $('inlineConfirmation');
-      host.hidden = false;
-      host.innerHTML = `<p>${escape(message)}</p><div><button class="v2-action" type="button" data-decision="yes">Confirm</button><button class="v2-action secondary" type="button" data-decision="no">Cancel</button></div>`;
-      host.scrollIntoView({ block: 'center', behavior: 'instant' });
-      host.onclick = event => { const button = event.target.closest('[data-decision]'); if (!button) return; host.hidden = true; host.onclick = null; finish(button.dataset.decision === 'yes'); };
-    }
-  });
   async function showTool(id) {
     const tool = tools.find(item => item.id === id);
     if (!tool) return;
     const version = ++panelVersion;
-    $('toolTitle').textContent = tool.title; $('toolEyebrow').textContent = categories[tool.category];
-    document.title = `${tool.title} · Admin Dashboard · MIU Activities`;
     if (specialized.has(id)) return;
     feedback('toolFeedback'); $('toolContent').innerHTML = '<p class="v2-panel-note" role="status">Loading…</p>';
     try {
@@ -468,9 +139,9 @@
           return result.message || 'Password reset link sent.';
         }));
       } else if (id === 'excel-review') {
-        window.mountAdminExcelImport({ read, request, escape, invalidate, refresh: () => overview(true) });
+        window.mountAdminExcelImport({ read, request, escape, invalidate, refresh: () => {} });
       } else if (id === 'member-import') {
-        window.mountAdminMemberImport({ request, escape, invalidate, refresh: () => overview(true) });
+        window.mountAdminMemberImport({ request, escape, invalidate, refresh: () => {} });
       } else if (id === 'clubs') {
         await window.renderAdminClubEditor({ data, request, read, escape, list, record, saveForm });
       } else if (id === 'heads') {
@@ -603,104 +274,10 @@
     } catch (error) { if (version === panelVersion) feedback('toolFeedback', error.message, true); }
     finally { actions.forEach(item => { item.disabled = false; }); }
   });
-  document.querySelectorAll('[data-icon]').forEach(element => { element.innerHTML = icon(element.dataset.icon); });
   for (const name of ['input', 'change']) $('toolContent').addEventListener(name, event => {
     const form = event.target.form;
     if (form) form.dataset.v2EditVersion = String(Number(form.dataset.v2EditVersion || 0) + 1);
   }, true);
-  document.querySelectorAll('.v2-quick-nav a, .v2-blocked-link').forEach(anchor => {
-    if (new URL(anchor.href).pathname === location.pathname) anchor.setAttribute('aria-current', 'page');
-  });
-  document.querySelectorAll('[data-category]').forEach(button => button.addEventListener('click', () => {
-    category = button.dataset.category;
-    activeToolsTab = category;
-    if (activeTool) { location.assign('/admin?category=' + category); return; }
-    selectedGroup = null;
-    const url = new URL(location.href); url.searchParams.set('category', category); url.searchParams.delete('group'); history.replaceState(history.state, '', url);
-    renderTools();
-  }));
-  document.querySelectorAll('[data-tools-tab]').forEach(button => button.addEventListener('click', () => {
-    activeToolsTab = button.dataset.toolsTab;
-    category = activeToolsTab;
-    selectedGroup = null;
-    $('toolSearch').value = '';
-    if ($('adminNavSearch')) $('adminNavSearch').value = '';
-    const url = new URL(location.href); url.searchParams.set('category', category); url.searchParams.delete('group'); history.replaceState(history.state, '', url);
-    renderTools();
-  }));
-  $('toolSearch').addEventListener('input', renderTools);
-  document.addEventListener('miu:admin-layout-ready', renderTools);
-  $('toolSearch').value = new URLSearchParams(location.search).get('q') || '';
-  $('adminNavSearch').value = $('toolSearch').value;
-  // One search box: on the Overview the header search filters the tool cards as you type.
-  if (!activeTool) {
-    $('adminNavSearch').addEventListener('input', () => { $('toolSearch').value = $('adminNavSearch').value; renderTools(); });
-    $('adminNavSearch').form.addEventListener('submit', event => { event.preventDefault(); $('managementTools').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
-  }
-  $('refreshDashboard')?.addEventListener('click', () => overview(true));
-  $('dashboardDate').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-  const dirty = () => $('toolContent').dataset.v2Saving === 'true'
-    || Boolean(document.querySelector('#toolContent form[data-miu-dirty="true"]'))
-    || Boolean($('miuAttendanceQr') && !$('miuAttendanceQr').classList.contains('hidden'))
-    || Boolean(activeTool === 'excel-review' && ($('excelReviewFile')?.files?.length || $('excelImportConfirm')?.disabled));
-  async function refreshData(manual = false) {
-    if (dirty()) {
-      if (!manual) { $('pendingUpdates').hidden = false; return; }
-      if (!await window.miuConfirmAction('Load updated data? Your unsaved changes on this page will be discarded.')) return false;
-    }
-    $('pendingUpdates').hidden = true;
-    if (manual) invalidate();
-    if (specialized.has(activeTool)) { location.reload(); return true; }
-    if (activeTool) await showTool(activeTool); else await overview();
-    return true;
-  }
-  window.miuRefreshPage = () => refreshData(true);
-  window.addEventListener('dashboard:refresh', () => { void refreshData(true); });
-  $('adminNavRefresh')?.addEventListener('click', () => window.siteStartup?.track(refreshData(true)));
-  $('adminNavSignout').addEventListener('click', async () => {
-    $('adminNavSignout').disabled = true;
-    try {
-      try { localStorage.removeItem('miu:header-session'); } catch (_) {}
-      await request('/api/admin/logout', { method: 'POST' });
-      for (const key of Object.keys(sessionStorage)) if (key.startsWith('miu:admin-dashboard:')) sessionStorage.removeItem(key);
-      location.assign('/admin/login');
-    } catch (error) { feedback(activeTool ? 'toolFeedback' : 'overviewFeedback', error.message, true); $('adminNavSignout').disabled = false; }
-  });
-  $('refreshTool')?.addEventListener('click', () => refreshData(true));
-  $('applyUpdates').addEventListener('click', () => refreshData(true));
-  window.adminDashboardData.watch(({ keys, local }) => {
-    if (local || keys?.includes('blocked-requests')) void refreshBlockedBadge();
-    if (local) return;
-    if (activeTool && !keys.includes(activeTool) && !(keys.includes('reports') && specialized.has(activeTool))) return;
-    if (!activeTool && !keys.some(key => ['clubs', 'applications', 'heads'].includes(key))) return;
-    void refreshData();
-  });
-  window.addEventListener('online', () => { if (!activeTool || !specialized.has(activeTool)) void refreshData(); });
-  renderTools();
-  renderShortcuts();
-  void refreshBlockedBadge();
-  window.addEventListener('online', refreshBlockedBadge);
-  window.addEventListener('focus', () => void refreshBlockedBadge());
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') void refreshBlockedBadge(); });
-  const initial = activeTool ? showTool(activeTool) : overview();
-  async function loadIdentity() {
-    const results = await Promise.allSettled([
-      request('/api/site/account-session', { siteStartupNonBlocking: true }), request('/api/site/account-photo', { siteStartupNonBlocking: true })
-    ]);
-    const account = results[0].status === 'fulfilled' ? results[0].value : null;
-    const photo = results[1].status === 'fulfilled' ? results[1].value : null;
-    const initial = (account?.name || account?.email || 'Administrator').slice(0, 1).toUpperCase();
-    $('accountInitial').textContent = initial;
-    if (photo?.url && /^(https?:\/\/|\/(?!\/)|data:image\/)/i.test(photo.url)) {
-      const image = document.createElement('img'); image.src = photo.url; image.alt = '';
-      image.addEventListener('error', () => { $('accountInitial').textContent = initial; }, { once: true });
-      $('accountInitial').replaceChildren(image);
-    }
-  }
-  window.addEventListener('miu:account-session-changed', loadIdentity);
-  window.siteStartup?.afterStartup(loadIdentity);
-  window.siteStartup?.track(initial);
-  if (!activeTool) window.siteStartup?.afterStartup(() => Promise.allSettled([
-    urls.homepage, urls.archives, urls.members
-  ].map(url => read(url))));
+  window.addEventListener('admin:embedded-reload', () => { if (specialized.has(activeTool)) location.reload(); else void showTool(activeTool); });
+  window.siteStartup?.track(showTool(activeTool));
 })();
