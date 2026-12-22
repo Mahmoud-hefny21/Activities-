@@ -193,7 +193,7 @@ export function AdminShell({ tool, native }) {
     const stops = [connectSidebar(tool), connectBlockedCount()];
     // Reload what is shown. Tools of other dashboards redraw as a page, so edits in them are asked about first.
     const unsaved = () => isEdited(document) || Boolean($('miuAttendanceQr') && !$('miuAttendanceQr').classList.contains('hidden'))
-      || Boolean(tool === 'excel-review' && ($('excelReviewFile')?.files?.length || $('excelImportConfirm')?.disabled));
+      || Boolean(tool === 'excel-review' && ($('excelReviewFile')?.files?.length || $('excelImportConfirm')?.disabled)) || Boolean($('memberImportFile')?.files?.length);
     const refresh = async () => {
       if (!native && unsaved() && !await confirmAction({ title: 'Load the latest data?', message: 'Your unsaved changes on this page will be lost.', confirm: 'Load data', cancel: 'Keep editing', danger: true })) return false;
       window.adminDashboardData.invalidate();

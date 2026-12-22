@@ -1,5 +1,5 @@
 // Student attendance (client/components/student-attendance.jsx): what student-attendance.js and
-// pr-student-attendance.js did on the PR dashboard, and the admin tool's window.MiuStudentAttendance.mount.
+// pr-student-attendance.js did on the PR dashboard.
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { StudentAttendance, PrStudentAttendance } from '../../client/components/student-attendance.jsx';
@@ -72,20 +72,4 @@ test('PR: overview numbers at once, the list only once the panel opens', async (
   await settle();
   expect($('#studentAttendanceHost > .sa-panel')).not.toBeNull();
   expect($('[data-sa-count]').textContent).toBe('3 students');
-});
-
-test('admin tool: mount draws once, and again after the host was refilled', async () => {
-  await import('../../client/entries/student-attendance.jsx');
-  const host = document.createElement('div'); document.body.append(host);
-  await act(async () => { window.MiuStudentAttendance.mount(host); });
-  await settle();
-  expect(host.firstElementChild.className).toBe('sa-panel');
-  const before = calls.length;
-  await act(async () => { window.MiuStudentAttendance.mount(host); });
-  expect(calls.length).toBe(before);
-  host.innerHTML = '<p class="v2-panel-note" role="status">Loading…</p>';
-  await act(async () => { window.MiuStudentAttendance.mount(host); });
-  await settle();
-  expect(host.querySelector('.sa-panel [data-sa-count]').textContent).toBe('3 students');
-  host.remove();
 });

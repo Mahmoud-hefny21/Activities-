@@ -20,9 +20,7 @@ function renderDashboardPage(root, tool = '') {
   if (tool === 'excel-review') scripts.push('cloudinary-upload', 'import-templates', 'club-names', 'pages/admin-excel-import');
   if (tool === 'profile') scripts.push('cloudinary-upload');
   if (tool === 'member-import') scripts.push('import-templates', 'club-names', 'pages/admin-member-import');
-  if (tool === 'student-attendance') modules.push(bundleUrl('student-attendance')); // window.MiuStudentAttendance (client/entries/student-attendance.jsx)
-  if (['workflows', 'blocked-requests'].includes(tool)) { modules.push(bundleUrl('workflow')); assets.push('workflow'); } // window.MiuWorkflow (client/entries/workflow.jsx)
-  if (tool === 'custom-roles') { modules.push(bundleUrl('custom-role-admin')); assets.push('workflow'); }
+  if (['workflows', 'blocked-requests', 'custom-roles'].includes(tool)) assets.push('workflow');
   if (tool === 'publishing') {
     // The MIU Events dashboard's React App draws into #miuEventsPanel (client/views/dashboards/miu-events-dashboard.jsx).
     content = '<div class="miu-events-dashboard-page v2-publishing-content"><span id="miuEventsCount" hidden></span><section id="miuEventsPanel" class="committee-overview-panel"></section>' + reactTool('dashboards/miu-events-dashboard', ' hidden') + '</div>';

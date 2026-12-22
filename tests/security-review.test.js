@@ -3,6 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const vm = require('node:vm');
 const express = require('express');
 const { pageHtml } = require('./page-html');
@@ -105,12 +106,15 @@ test('XSS-01: the shared escapeHtml used by innerHTML templates neutralises mark
   assert.match(out, /&lt;img/);
 });
 
-test('XSS-02: admin render helpers escape names, committees, comments and titles', () => {
-  const src = fs.readFileSync(require.resolve('../public/assets/js/admin-dashboard-features.js'), 'utf8');
-  assert.match(src, /const panel = \(title, content\) => `<section class="v2-feature-card"><h2>\$\{escape\(title\)\}/);
-  assert.match(src, /<dd>\$\{escape\(valueText\(value\)\)\}<\/dd>/);
-  const v2 = fs.readFileSync(require.resolve('../public/assets/js/pages/admin-dashboard-v2.js'), 'utf8');
-  assert.match(v2, /const record = \(title, detail, actions = ''\) => `<article class="v2-record"><div><strong>\$\{escape\(title\)\}<\/strong><p>\$\{escape\(detail\)\}<\/p>/);
+test('XSS-02: the admin dashboard never renders saved text as markup', () => {
+  const folder = path.join(__dirname, '../client/components');
+  for (const file of fs.readdirSync(folder).filter(name => /^admin-.*\.jsx$/.test(name))) {
+    const raw = fs.readFileSync(path.join(folder, file), 'utf8').match(/dangerouslySetInnerHTML=\{\{.*?\}\}|\.innerHTML/g) || [];
+    // The only markup is the fixed icon drawings of client/lib/admin-icons.mjs.
+    assert.deepEqual(raw, file === 'admin-ui.jsx' ? ['dangerouslySetInnerHTML={{ __html: paths[name] || paths.grid }}'] : [], file);
+  }
+  const members = fs.readFileSync(require.resolve('../public/assets/js/pages/admin-member-import.js'), 'utf8');
+  assert.match(members, /<td>\$\{escape\(r\.name\)\}<\/td><td>\$\{escape\(r\.email\)\}<\/td><td>\$\{escape\(r\.club\)\}<\/td><td>\$\{escape\(r\.message\)\}<\/td>/);
 });
 
 test('XSS-03: application question identifiers are restricted on the server, so they cannot break out of attributes', () => {

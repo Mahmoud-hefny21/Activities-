@@ -1,9 +1,10 @@
-// The admin dashboard (/admin and /admin/<tool>): the shared shell, then the open tool. Tools listed here are
-// React components; the others are drawn by their own scripts into #toolContent.
+// The admin dashboard (/admin and /admin/<tool>): the shared shell, then the open tool. The tools missing here are
+// pages of other dashboards that the server puts into #toolContent (services/admin-dashboard-pages.js).
 import { AdminCardLayout } from '../components/admin-card-layout.jsx';
 import { AdminShell } from '../components/admin-shell.jsx';
 import { mount } from '../mount.jsx';
 
+// These merge new data into what is on screen.
 const native = {
   '': () => import('../components/admin-overview.jsx').then(module => module.Overview),
   clubs: () => import('../components/admin-clubs.jsx').then(module => module.Clubs),
@@ -33,11 +34,20 @@ const native = {
   profile: () => import('../components/admin-account.jsx').then(module => module.AccountPhoto)
 };
 
-const tool = document.body.dataset.tool, load = native[tool];
-window.adminNativeTool = Boolean(load);
+// These are drawn again instead, or ask first while something is being edited.
+const hosted = name => () => import('../components/admin-hosted.jsx').then(module => module[name]);
+const redrawn = {
+  'student-attendance': () => import('../components/student-attendance.jsx').then(module => module.StudentAttendance),
+  workflows: () => import('../components/workflow.jsx').then(module => module.AdminWorkflows),
+  'blocked-requests': () => import('../components/workflow.jsx').then(module => module.BlockedRequests),
+  'custom-roles': hosted('CustomRoles')
+};
+const imports = { 'excel-review': hosted('ClubImport'), 'member-import': hosted('MemberImport') };
+
+const tool = document.body.dataset.tool, load = native[tool] || redrawn[tool] || imports[tool];
 document.addEventListener('DOMContentLoaded', () => {
-  mount(document.getElementById('adminShell'), <><AdminShell tool={tool} native={Boolean(load)} />{!tool && <AdminCardLayout />}</>);
-  if (!load) return;
-  const shown = load().then(Tool => mount(document.getElementById(tool ? 'toolContent' : 'overviewContent'), <Tool />));
+  mount(document.getElementById('adminShell'), <><AdminShell tool={tool} native={Boolean(native[tool])} />{!tool && <AdminCardLayout />}</>);
+  if (!load) return void window.addEventListener('admin:embedded-reload', () => location.reload());
+  const shown = Promise.all([load(), redrawn[tool] && hosted('Redrawn')()]).then(([Tool, Redrawn]) => mount(document.getElementById(tool ? 'toolContent' : 'overviewContent'), Redrawn ? <Redrawn Tool={Tool} /> : <Tool />));
   window.siteStartup?.track(shown);
 });

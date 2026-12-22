@@ -16,7 +16,11 @@ function open(value, secret) {
   if (!iv || iv.length !== 12 || !tag || tag.length !== 16 || !ciphertext?.length) throw new Error('Invalid undo record.');
   const decipher = crypto.createDecipheriv('aes-256-gcm', keyFor(secret), iv);
   decipher.setAuthTag(tag);
-  return JSON.parse(Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8'));
+  let text;
+  // A copied database holds records another server sealed with its own secret.
+  try { text = Buffer.concat([decipher.update(ciphertext), decipher.final()]).toString('utf8'); }
+  catch { throw Object.assign(new Error('This undo record was saved by another server.'), { code: 'UNDO_UNREADABLE' }); }
+  return JSON.parse(text);
 }
 
 function fingerprint(value) {

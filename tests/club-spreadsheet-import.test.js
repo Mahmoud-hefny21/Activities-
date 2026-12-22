@@ -382,3 +382,12 @@ test('a two-batch import adds one undo record per batch and undo restores both w
   assert.equal(history.undone, true);
   assert.equal(history.source.fileName, 'Club officers.xlsx');
 });
+
+test('an undo record sealed by another server is reported as such, not as an outage', async () => {
+  const harness = createImportHarness();
+  await harness.importBatch([{ ...row('New Club', 1), rowNumber: 2 }]);
+  harness.state.undoRecords[0].details = require('../services/club-import-undo').seal({ clubs: [] }, 'another secret');
+  const latest = await harness.latestUndo();
+  assert.equal(latest.statusCode, 200);
+  assert.deepEqual({ ...latest.body }, { available: false, unreadable: true });
+});

@@ -20,6 +20,7 @@ const dependencies = {
   reports: ['EventReport', 'Club', 'ContentRequest', 'UniversityContent', 'AttendanceRecord', 'AttendanceSession', 'EventRegistration'], attendance: ['AttendanceRecord', 'Club', 'ContentRequest'],
   'open-attendance': ['AttendanceRecord', 'Club', 'ContentRequest'], analytics: ['SiteVisitor', 'SiteVisitorPresence', 'SiteNetwork'],
   'all-activity-log': ['AuditLog'], 'developer-activity-log': ['AuditLog'],
+  'student-attendance': ['AttendanceRecord', 'Club', 'StudentAccount', 'UniversityContent'],
   recovery: ['StudentAccount', 'ClubAccount', 'AdminAuthState']
 };
 const digest = value => crypto.createHash('sha256').update(value).digest('hex');

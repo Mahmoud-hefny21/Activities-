@@ -26,15 +26,12 @@ export function Head() {
       <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/admin-dashboard-ref.css')} />
       <script src={asset('/assets/js/feed-media.js')}></script>
-      <Slot name="BUNDLE:admin-dashboard-tools" />
       <Slot name="BUNDLE:admin-dashboard-data" />
       <script src={asset('/assets/js/theme.js')} defer></script>
       <script src={asset('/assets/js/pwa-register.js')} defer></script>
       <script src={asset('/assets/js/layout.js')} defer></script>
-      <script src={asset('/assets/js/admin-dashboard-features.js')} defer></script>
       <Slot name="BUNDLE:admin-dashboard" />
       <Slot name="TOOL_SCRIPTS" />
-      <script src={asset('/assets/js/pages/admin-dashboard-v2.js')} defer></script>
       <link rel="stylesheet" href={asset('/assets/css/pages/admin.css')} />
     </>
   );

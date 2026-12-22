@@ -8414,6 +8414,7 @@ app.get('/api/admin/clubs/import/undo/latest', async (req, res) => {
       importId: record.targetId, imported: snapshot.clubs.length, created, updated: snapshot.clubs.length - created,
       source: snapshot.source, timestamp: record.timestamp, hasRoleChanges: snapshot.accounts.length > 0 });
   } catch (error) {
+    if (error.code === 'UNDO_UNREADABLE') return res.json({ available: false, unreadable: true });
     console.error('Club import undo status failed:', error.name);
     return res.status(503).json({ message: 'Undo status is temporarily unavailable.' });
   }

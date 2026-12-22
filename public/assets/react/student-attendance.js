@@ -1,1 +1,0 @@
-import{n as e}from"./chunks/mount-BdTJ6ZAA.js";import{n as t}from"./chunks/student-attendance-DtbKIN2x.js";import{t as n}from"./chunks/jsx-runtime-DU-12f7g.js";var r=n();function i(n){n&&(n.dataset.saMounted&&n.querySelector(`.sa-panel`)||(n.dataset.saMounted=`true`,e(n,(0,r.jsx)(t,{}))))}window.MiuStudentAttendance={mount:i};

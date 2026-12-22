@@ -1,14 +1,14 @@
 (() => {
   'use strict';
-  window.mountAdminExcelImport = ({ read, request, escape, invalidate, refresh }) => {
+  window.mountAdminExcelImport = ({ host, read, request, escape, invalidate, refresh }) => {
     const $ = id => document.getElementById(id);
-    $('toolContent').innerHTML = `<section class="v2-excel-review"><p class="v2-panel-note">Upload the clubs sheet (use the template below). Clubs are matched by name: existing clubs are updated, new ones are created, and President, Vice President, Second Vice President and Faculty Advisor emails get their dashboard roles. Nothing changes until you confirm, and the last import can be undone.</p><div id="excelTemplateSlot"></div><div id="excelReviewUndo" class="v2-panel-note" role="status"></div><label>Club workbook (.xlsx)<input id="excelReviewFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><p id="excelReviewStatus" class="v2-panel-note" role="status">Choose the workbook to start a local review.</p><div id="excelReviewPreview"></div></section>`;
+    host.innerHTML = `<section class="v2-excel-review"><p class="v2-panel-note">Upload the clubs sheet (use the template below). Clubs are matched by name: existing clubs are updated, new ones are created, and President, Vice President, Second Vice President and Faculty Advisor emails get their dashboard roles. Nothing changes until you confirm, and the last import can be undone.</p><div id="excelTemplateSlot"></div><div id="excelReviewUndo" class="v2-panel-note" role="status"></div><label>Club workbook (.xlsx)<input id="excelReviewFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label><p id="excelReviewStatus" class="v2-panel-note" role="status">Choose the workbook to start a local review.</p><div id="excelReviewPreview"></div></section>`;
     if (window.MiuImportTemplates) $('excelTemplateSlot').append(window.MiuImportTemplates.button('clubs'));
     const input = $('excelReviewFile'), status = $('excelReviewStatus'), preview = $('excelReviewPreview'), undoHost = $('excelReviewUndo');
     let activeLogRows = [], activeImportId, renderActiveLog = () => {}, importing = false, undoing = false, latestRevision = 0;
     const displayUndo = entry => {
       undoHost.replaceChildren();
-      if (!entry.importId) { undoHost.textContent = 'No saved club import yet.'; return; }
+      if (!entry.importId) { undoHost.textContent = entry.unreadable ? 'The latest club import was made on another server and can only be undone there.' : 'No saved club import yet.'; return; }
       const title = document.createElement('strong');
       title.textContent = entry.source?.fileName || 'Latest club import';
       const summary = document.createElement('p');
@@ -23,7 +23,7 @@
       button.disabled = importing || undoing;
       const message = document.createElement('span'); message.className = 'v2-panel-note'; message.setAttribute('role', 'status');
       button.addEventListener('click', async () => {
-        if (importing || undoing || !window.confirm('Undo this import and restore the previous club data and roles? Clubs added by this import will be removed if they have no new activity.')) return;
+        if (importing || undoing || !await window.miuConfirmAction({ title: 'Undo this import?', message: 'The previous club data and roles come back. Clubs added by this import are removed if they have no new activity.', confirm: 'Undo import', danger: true }) || importing || undoing) return;
         undoing = true;
         button.disabled = true; message.textContent = 'Restoring the clubs to their pre-import state…';
         try {

@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/templates/admin-dashboard-v2.jsx';
-import '../../client/entries/custom-role-admin.jsx';
+import { CustomRoles } from '../../client/components/admin-hosted.jsx';
 
 const base = { roles: [], modules: ['requests', 'notifications'], types: ['event'], permissions: ['approve', 'reject'],
   clubs: [{ id: 1, name: 'Coding Club' }] };
@@ -14,11 +14,7 @@ const role = {
 const response = (data, ok = true) => ({ ok, json: async () => data });
 
 let host;
-afterEach(async () => {
-  if (host) {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response(base)));
-    await act(() => window.MiuCustomRoles.mount(host));
-  }
+afterEach(() => {
   cleanup();
   vi.unstubAllGlobals();
   host = undefined;
@@ -28,7 +24,8 @@ async function mount(fetch) {
   vi.stubGlobal('fetch', fetch);
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
   host = container.querySelector('#toolContent');
-  await act(() => window.MiuCustomRoles.mount(host));
+  host.replaceChildren();
+  await act(async () => { render(<CustomRoles />, { container: host }); });
   return selector => host.querySelector(selector);
 }
 

@@ -22,36 +22,21 @@ test('all-activity and developer-activity logs are separate first-class dashboar
     assert.match(renderDashboardPage(root, id), new RegExp(`data-tool="${id}"`));
   }
   const tools = fs.readFileSync(path.join(root, 'client/lib/admin-dashboard-tools.mjs'), 'utf8');
-  const dashboard = fs.readFileSync(path.join(root, 'public/assets/js/pages/admin-dashboard-v2.js'), 'utf8');
   assert.match(tools, /\['all-activity-log', 'All Activity Log'/);
   assert.match(tools, /\['developer-activity-log', 'Developer Activity Log'/);
-  assert.match(dashboard, /all-activity-log' \|\| id === 'developer-activity-log'/);
-  assert.match(dashboard, /read\(developerOnly \? '\/api\/admin\/security\/audit\?actorRole=software_development' : '\/api\/admin\/security\/audit'\)/);
-  assert.match(dashboard, /escape\(entry\.actorEmail/);
-  assert.match(dashboard, /All available recorded changes are shown/);
-  assert.match(dashboard, /data-activity-toggle/);
-  assert.match(dashboard, /What was changed:/);
-  assert.match(dashboard, /switch-dashboard/);
-  assert.match(dashboard, /actorRole \|\| ''\)\.toLowerCase\(\) === 'software_development'/);
-  assert.match(dashboard, /Edited club information/);
-  assert.doesNotMatch(dashboard, /<strong>Request:<\/strong> \$\{escape\(entry\.action/);
   const html = renderDashboardPage(root);
-  const toolsModule = html.indexOf('/assets/react/admin-dashboard-tools.js?v=');
   const dataModule = html.indexOf('/assets/react/admin-dashboard-data.js?v=');
-  assert.ok(toolsModule > html.indexOf('/assets/js/site-loading.js'));
-  assert.ok(dataModule > toolsModule);
+  assert.ok(dataModule > html.indexOf('/assets/js/site-loading.js'));
   assert.ok(dataModule < html.indexOf('/assets/react/admin-dashboard.js?v='));
   assert.doesNotMatch(html, /\/assets\/js\/admin-dashboard-data\.js/);
 });
 test('Excel club import is an admin-only, full-workbook review with an explicit confirmation step', () => {
   assert.ok(toolIds.includes('excel-review'));
   const tools = fs.readFileSync(path.join(root, 'client/lib/admin-dashboard-tools.mjs'), 'utf8');
-  const dashboard = fs.readFileSync(path.join(root, 'public/assets/js/pages/admin-dashboard-v2.js'), 'utf8');
   const shell = fs.readFileSync(path.join(root, 'client/components/admin-shell.jsx'), 'utf8');
   const importer = fs.readFileSync(path.join(root, 'public/assets/js/pages/admin-excel-import.js'), 'utf8');
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
   assert.match(tools, /\['excel-review', 'Import clubs from Excel'/);
-  assert.match(dashboard, /mountAdminExcelImport/);
   assert.match(importer, /workbook\.xlsx\.load\(await file\.arrayBuffer\(\)\)/);
   assert.match(importer, /rows\.length\s*>\s*2000/);
   assert.match(importer, /all .* rows checked locally/i);
@@ -80,8 +65,14 @@ test('Excel club import is an admin-only, full-workbook review with an explicit 
   assert.match(html, /data-tool="excel-review"/);
   assert.match(html, /pages\/admin-excel-import\.js/);
   assert.match(html, /cloudinary-upload\.js/);
-  assert.ok(html.indexOf('pages/admin-excel-import.js') < html.indexOf('pages/admin-dashboard-v2.js'),
-    'The importer must load before the dashboard initializes the selected tool');
+});
+test('every tool is drawn by React or comes from the server as a page of another dashboard', () => {
+  const entry = fs.readFileSync(path.join(root, 'client/entries/admin-dashboard.jsx'), 'utf8');
+  for (const id of toolIds) {
+    const drawn = new RegExp(`^  '?${id}'?: |\\{ '${id}': |, '${id}': `, 'm').test(entry);
+    const served = /data-react-root/.test(renderDashboardPage(root, id));
+    assert.notEqual(drawn, served, id);
+  }
 });
 test('revisions invalidate only tools affected by their data, including deletions', () => {
   const before = revisionsFromModels({ Club: 'a', Application: 'b', ClubAccount: 'c', SiteSetting: 'd' });
