@@ -27,22 +27,17 @@ function Attention({ clubs, applications, staff, blocked }) {
 }
 
 function Events({ events }) {
-  const today = startOfToday(), next = events.filter(event => event.day >= today).sort((a, b) => a.day - b.day).slice(0, 4);
-  const months = [-3, -2, -1, 0, 1, 2].map(offset => { const first = new Date(today.getFullYear(), today.getMonth() + offset, 1);
-    return { offset, name: first.toLocaleDateString('en-GB', { month: 'short' }), list: events.filter(event => event.day.getFullYear() === first.getFullYear() && event.day.getMonth() === first.getMonth()) }; });
-  const most = Math.max(1, ...months.map(month => month.list.length));
-  return <Panel title="Events" actions={<Button small href="/admin/event-analytics">Event performance</Button>}>
-    <ol className="ad-bars">{months.map(month => <li key={month.offset} data-current={month.offset === 0 || undefined} title={month.list.map(event => event.title).join('\n') || `No events in ${month.name}`}>
-      <b>{month.list.length || ''}</b><i ref={bar => bar?.style.setProperty('--ad-bar-part', month.list.length / most)} /><span>{month.name}</span></li>)}</ol>
-    {next.length ? <ul className="ad-lines">{next.map((event, index) => <li key={index}><div><strong>{event.title}</strong><span>{event.owner}{event.location ? `, ${event.location}` : ''}</span></div><time>{shortDate(event.day)}</time></li>)}</ul>
+  const today = startOfToday(), next = events.filter(event => event.day >= today).sort((a, b) => a.day - b.day).slice(0, 3);
+  return <Panel title="Upcoming events" actions={<Button small href="/admin/event-analytics">Event performance</Button>}>
+    {next.length ? <ul className="ad-lines is-tight">{next.map((event, index) => <li key={index}><div><strong>{event.title}</strong><span>{event.owner}{event.location ? `, ${event.location}` : ''}</span></div><time>{shortDate(event.day)}</time></li>)}</ul>
       : <p className="ad-quiet">No upcoming events. <a href="/admin/publishing">Publish one</a></p>}
   </Panel>;
 }
 
 function Registration({ clubs }) {
-  const groups = ['open', 'opening-soon', 'full', 'closed'].map(status => ({ status, total: clubs.filter(club => club.status === status).length }));
-  return <Panel title="Club registration" note={`${count(clubs.length, 'active club')}`} actions={<Button small href="/admin/clubs">Manage clubs</Button>}>
-    <div className="ad-share" aria-hidden="true">{groups.filter(group => group.total).map(group => <i key={group.status} data-status={group.status} ref={part => { if (part) part.style.flexGrow = group.total; }} />)}</div>
+  const groups = ['open', 'opening-soon', 'full', 'closed'].map(status => ({ status, total: clubs.filter(club => club.status === status).length })).filter(group => group.total);
+  return <Panel title="Club registration" actions={<Button small href="/admin/clubs">Manage clubs</Button>}>
+    <div className="ad-share" aria-hidden="true">{groups.map(group => <i key={group.status} data-status={group.status} ref={part => { if (part) part.style.flexGrow = group.total; }} />)}</div>
     <ul className="ad-legend">{groups.map(group => <li key={group.status}><a href={`/admin/clubs?status=${group.status}`} data-status={group.status}><span>{STATUS_LABELS[group.status]}</span><strong>{group.total}</strong></a></li>)}</ul>
   </Panel>;
 }
@@ -56,7 +51,7 @@ function Recent({ logs }) {
     if (last?.title === entry.title && last.actorEmail === entry.actorEmail) last.times += 1; else rows.push({ ...entry, times: 1 });
   }
   return <Panel title="Recent changes" actions={<Button small href="/admin/all-activity-log">Activity log</Button>}>
-    {rows.length ? <ul className="ad-lines">{rows.slice(0, 6).map((entry, index) => <li key={index}><div><strong>{entry.title}{entry.times > 1 && ` (${entry.times} times)`}</strong><span>{String(entry.actorEmail || 'Unknown account').split('@')[0]}</span></div><time dateTime={entry.timestamp}>{timeAgo(entry.timestamp)}</time></li>)}</ul>
+    {rows.length ? <ul className="ad-lines is-tight">{rows.slice(0, 4).map((entry, index) => <li key={index}><div><strong>{entry.title}{entry.times > 1 && ` (${entry.times} times)`}</strong><span>{String(entry.actorEmail || 'Unknown account').split('@')[0]}</span></div><time dateTime={entry.timestamp}>{timeAgo(entry.timestamp)}</time></li>)}</ul>
       : <Empty icon="history" title="No recent changes" />}
   </Panel>;
 }
@@ -99,7 +94,7 @@ export function Overview() {
         { icon: 'calendar', label: 'Upcoming events', value: number(events.filter(event => event.day >= today).length), href: '/admin/website-content?type=events' },
         { icon: 'cap', label: 'Students checked in', value: attendance.data ? number(attendance.data.totals?.students) : '–', href: '/admin/student-attendance' }
       ]} />
-      <div className="ad-columns">
+      <div className="ad-columns is-compact">
         <div><Pending applications={applications.data} clubs={clubs.data} />{logs.data ? <Recent logs={logs.data.logs || []} /> : !logs.error && <Panel title="Recent changes"><Loading /></Panel>}</div>
         <div><Registration clubs={clubs.data} /><Events events={events} /></div>
       </div>

@@ -42,6 +42,6 @@ test('counts upcoming club and MIU events, without the cancelled ones, nearest f
   const page = await openAdmin('', answers, <Overview />);
   const stats = Object.fromEntries([...page.host.querySelectorAll('.ad-stats > *')].map(item => [text(item.querySelector('span')), text(item.querySelector('strong'))]));
   expect(stats).toEqual({ 'Active clubs': '2', 'Club members': '24', Applications: '0', 'Staff accounts': '1', 'Upcoming events': '2', 'Students checked in': '7' });
-  const events = [...page.host.querySelectorAll('h2')].find(title => title.textContent === 'Events').closest('section');
+  const events = [...page.host.querySelectorAll('h2')].find(title => title.textContent === 'Upcoming events').closest('section');
   expect([...events.querySelectorAll('.ad-lines strong')].map(text)).toEqual(['Open Day', 'Chess Day']);
 });
