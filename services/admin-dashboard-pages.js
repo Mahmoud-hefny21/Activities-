@@ -3,7 +3,8 @@ const tools = require('../client/lib/admin-dashboard-tools.mjs').default;
 const toolIds = tools.map(tool => tool.id);
 const text = value => value.replaceAll('&', '&amp;');
 // Tools rebuilt in React (client/entries/admin-dashboard.jsx) do not load the old admin styles.
-const rebuilt = ['', 'clubs', 'archives', 'club-order', 'committees', 'application-forms', 'applications', 'heads', 'members', 'staff', 'supervisors'];
+const rebuilt = ['', 'clubs', 'archives', 'club-order', 'committees', 'application-forms', 'applications', 'heads', 'members', 'staff', 'supervisors',
+  'homepage', 'website-content', 'club-feedback', 'university-feedback', 'club-analytics', 'event-analytics', 'quiz-points', 'analytics', 'data', 'all-activity-log', 'developer-activity-log'];
 const oldStyles = /<link rel="stylesheet" href="\/assets\/css\/pages\/admin-dashboard-(?:v2|ref)\.css[^>]*>\s*/g;
 function renderDashboardPage(root, tool = '') {
   let html = privatePage('admin-dashboard-v2');

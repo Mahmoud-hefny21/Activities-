@@ -1,1 +1,0 @@
-import{t as e}from"./chunks/admin-event-analytics-zH4xhSMd.js";import{n as t}from"./chunks/mount-BdTJ6ZAA.js";import{t as n}from"./chunks/jsx-runtime-DU-12f7g.js";var r=n();window.mountAdminEventAnalytics=async(n,{read:i,...a})=>{let o=await i(`/api/admin/event-analytics`);t(n,(0,r.jsx)(e,{result:o,...a}))};

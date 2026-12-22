@@ -72,6 +72,7 @@ export const valueText = value => value == null || value === '' ? '—' : typeof
   : Array.isArray(value) ? value.map(valueText).join(', ')
   : typeof value === 'object' ? Object.entries(value).map(([key, item]) => `${plain(key)}: ${valueText(item)}`).join(', ') : String(value);
 export const safeUrl = value => /^(https?:\/\/|\/(?!\/)|data:image\/(?:png|jpeg|webp);base64,)/i.test(String(value || '')) ? value : '';
+export const safeDocument = value => /^(?:https:\/\/|\/(?!\/)|data:application\/(?:pdf|msword|vnd\.ms-powerpoint|vnd\.openxmlformats-officedocument\.(?:wordprocessingml\.document|presentationml\.presentation));base64,)/i.test(String(value || '')) ? value : '';
 export const smallImage = (url, width) => (window.miuImage || String)(url, width);
 
 export const ROLE_LABELS = { admin: 'Administrator', software_development: 'Software Development', president: 'President', vice_president: 'Vice President',

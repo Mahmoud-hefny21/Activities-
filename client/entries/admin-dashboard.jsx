@@ -15,7 +15,18 @@ const native = {
   heads: () => import('../components/admin-people.jsx').then(module => module.Heads),
   members: () => import('../components/admin-people.jsx').then(module => module.Members),
   staff: () => import('../components/admin-people.jsx').then(module => module.Staff),
-  supervisors: () => import('../components/admin-people.jsx').then(module => module.Advisors)
+  supervisors: () => import('../components/admin-people.jsx').then(module => module.Advisors),
+  homepage: () => import('../components/admin-website.jsx').then(module => module.Homepage),
+  'website-content': () => import('../components/admin-website.jsx').then(module => module.WebsiteContent),
+  'club-feedback': () => import('../components/admin-insight.jsx').then(module => module.ClubFeedback),
+  'university-feedback': () => import('../components/admin-insight.jsx').then(module => module.UniversityFeedback),
+  'club-analytics': () => import('../components/admin-insight.jsx').then(module => module.ClubPerformance),
+  'event-analytics': () => import('../components/admin-insight.jsx').then(module => module.EventPerformance),
+  'quiz-points': () => import('../components/admin-insight.jsx').then(module => module.QuizPoints),
+  analytics: () => import('../components/admin-insight.jsx').then(module => module.Visitors),
+  data: () => import('../components/admin-insight.jsx').then(module => module.DataStatus),
+  'all-activity-log': () => import('../components/admin-insight.jsx').then(module => module.ActivityLog),
+  'developer-activity-log': () => import('../components/admin-insight.jsx').then(module => module.DeveloperLog)
 };
 
 const tool = document.body.dataset.tool, load = native[tool];

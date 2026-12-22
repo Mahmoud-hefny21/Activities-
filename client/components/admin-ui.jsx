@@ -42,6 +42,8 @@ export const Stats = ({ items, label = 'Totals' }) => <section className="ad-sta
   const body = <>{icon && <Icon name={icon} />}<strong>{value}</strong><span>{label}</span>{note && <small>{note}</small>}</>;
   return href ? <a key={label} href={href}>{body}</a> : <div key={label}>{body}</div>;
 })}</section>;
+// A number with its share of the highest one beside it.
+export const Meter = ({ value, max, label, title }) => <span className="ad-meter" title={title}><i style={{ '--ad-part': `${Math.min(100, Number(value || 0) / max * 100)}%` }} /><b>{label}</b></span>;
 export const Loading = ({ children = 'Loading…' }) => <div className="ad-loading" role="status"><span className="ad-sr">{children}</span><i /><i /><i /><i /><i /></div>;
 
 export const Field = ({ label, hint, optional, wide, children }) => <label className={'ad-field' + (wide ? ' is-wide' : '')}>
@@ -112,7 +114,7 @@ export function Dialog({ title, note, onClose, side = false, wide = false, foote
     const own = ref.current;
     openPopups.push(own);
     const escape = event => {
-      if (event.key !== 'Escape' || openPopups.at(-1) !== own) return;
+      if (event.key !== 'Escape' || openPopups.at(-1) !== own || document.querySelector('.feed-video-dialog[open]')) return; // a playing video closes first
       event.stopImmediatePropagation();
       if (own.querySelector(':popover-open')) return; // an open menu closes first, by itself
       event.preventDefault();
