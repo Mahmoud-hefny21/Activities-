@@ -1,9 +1,9 @@
-// Shared <head> pieces (client/components/page-head.jsx): the server output and the SPA's head swap
+// Shared <head> pieces (client/components/shared/page-head.jsx): the server output and the SPA's head swap
 // must see the same tags as when every page wrote them out by hand.
 import { expect, test } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { headSpec } from '../../client/app/head.js';
-import { asset } from '../../client/components/page-head.jsx';
+import { asset } from '../../client/components/shared/page-head.jsx';
 import * as events from '../../client/views/pages/events.jsx';
 import * as home from '../../client/views/index.jsx';
 

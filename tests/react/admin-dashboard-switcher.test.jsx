@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body as SiteHeader } from '../../client/views/components/site-header.jsx';
 import { Body } from '../../client/views/index.jsx';
-import { openClubPortal } from '../../client/components/club-portal.jsx';
+import { openClubPortal } from '../../client/components/club-dashboard/club-portal.jsx';
 import acting from '../../services/admin-acting.js';
 
 afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; document.documentElement.removeAttribute('data-spa'); });

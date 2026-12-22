@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/pages/event.jsx';
-import { EventCompletion } from '../../client/components/event-completion.jsx';
+import { EventCompletion } from '../../client/components/content/event-completion.jsx';
 
 afterEach(() => {
   cleanup();

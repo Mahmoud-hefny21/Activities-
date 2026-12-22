@@ -1,4 +1,4 @@
-// Club content forms (client/components/content-studio.jsx and the form pages): what content-studio.js did.
+// Club content forms (client/components/content/content-studio.jsx and the form pages): what content-studio.js did.
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { App as EventForm } from '../../client/views/pages/event-form.jsx';

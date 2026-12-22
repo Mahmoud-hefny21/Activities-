@@ -10,7 +10,7 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, Outlet, RouterProvider, ScrollRestoration, useLoaderData, useLocation, useNavigationType } from 'react-router';
 import { Body as HeaderMarkup } from '../views/components/site-header.jsx';
 import { Body as FooterMarkup } from '../views/components/site-footer.jsx';
-import { ToastViewport } from '../components/saved-toast.jsx';
+import { ToastViewport } from '../components/shared/saved-toast.jsx';
 import { applyFrame, finishHead, frameSpec, headSpec, prepareHead } from './head.js';
 import { pathFor, spaPages } from './routes.js';
 

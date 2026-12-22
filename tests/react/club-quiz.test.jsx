@@ -1,7 +1,7 @@
 ﻿import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { ClubQuiz } from '../../client/components/club-quiz.jsx';
+import { ClubQuiz } from '../../client/components/clubs/club-quiz.jsx';
 import { Body } from '../../client/views/index.jsx';
 import { QUESTIONS } from '../../client/lib/quiz-engine.mjs';
 

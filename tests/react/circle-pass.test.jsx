@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
-import { StudentQr, handleScan } from '../../client/components/reverse-attendance.jsx';
+import { StudentQr, handleScan } from '../../client/components/attendance/reverse-attendance.jsx';
 
 afterEach(cleanup);
 

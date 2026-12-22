@@ -1,13 +1,13 @@
 // The page at /dashboards/dean-dashboard.html, served by Express (services/react-pages.js) from this file.
 import { Slot } from '../../lib/slot.js';
-import { AttendanceApprovals } from '../../components/attendance-approvals.jsx';
-import { CommitteeAttendance } from '../../components/committee-attendance.jsx';
-import { CommitteeReview } from '../../components/committee-review.jsx';
-import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/speaker-invitations.jsx';
-import { SpeakerReview } from '../../components/speaker-review.jsx';
-import { FeedbackReview } from '../../components/student-feedback.jsx';
+import { AttendanceApprovals } from '../../components/attendance/attendance-approvals.jsx';
+import { CommitteeAttendance } from '../../components/attendance/committee-attendance.jsx';
+import { CommitteeReview } from '../../components/staff/committee-review.jsx';
+import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/speaker-invitations.jsx';
+import { SpeakerReview } from '../../components/staff/speaker-review.jsx';
+import { FeedbackReview } from '../../components/content/student-feedback.jsx';
 import { createPortal } from 'react-dom';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
 

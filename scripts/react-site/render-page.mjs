@@ -2,7 +2,7 @@
 // Components (fragment = true: the header and footer) render as their markup alone.
 // Used by build/react-pages.mjs, which Express loads (services/react-pages.js).
 import { createElement as h } from 'react';
-import { asset } from '../../client/components/page-head.jsx';
+import { asset } from '../../client/components/shared/page-head.jsx';
 import { renderStatic } from './render-static.mjs';
 
 export function renderPage(module, { key, script, preloads, spa }) {

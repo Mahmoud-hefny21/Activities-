@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
 import '../../client/entries/homepage-copy.jsx';
-import { loadApplicationSlots } from '../../client/components/application-slots.jsx';
+import { loadApplicationSlots } from '../../client/components/applications/application-slots.jsx';
 
 afterEach(() => vi.unstubAllGlobals());
 

@@ -1,7 +1,7 @@
 ﻿import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { initializeBottomBar } from '../../client/components/bottom-bar.jsx';
+import { initializeBottomBar } from '../../client/components/shared/bottom-bar.jsx';
 import { Body as Home } from '../../client/views/index.jsx';
 import { Body as EnglishDashboard } from '../../client/views/dashboards/english-dashboard.jsx';
 

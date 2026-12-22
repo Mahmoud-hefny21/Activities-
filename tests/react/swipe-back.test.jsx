@@ -1,7 +1,7 @@
 ﻿import { cleanup, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
-import { SwipeBack } from '../../client/components/swipe-back.jsx';
+import { SwipeBack } from '../../client/components/shared/swipe-back.jsx';
 import { Body } from '../../client/views/index.jsx';
 
 afterEach(() => {

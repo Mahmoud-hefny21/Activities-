@@ -1,6 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { Roles } from '../../client/components/admin-roles.jsx';
+import { Roles } from '../../client/components/admin/admin-roles.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 
 const URL = '/api/admin/custom-roles', email = 'reviewer@example.test';

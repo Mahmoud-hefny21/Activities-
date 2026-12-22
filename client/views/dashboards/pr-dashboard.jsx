@@ -1,12 +1,12 @@
 // The page at /dashboards/pr-dashboard.html, served by Express (services/react-pages.js) from this file.
 import { Slot } from '../../lib/slot.js';
-import { AttendanceApprovals } from '../../components/attendance-approvals.jsx';
-import { CommitteeAttendance } from '../../components/committee-attendance.jsx';
-import { CommitteeReview } from '../../components/committee-review.jsx';
-import { MemberDirectory } from '../../components/member-directory.jsx';
-import { PrStudentAttendance } from '../../components/student-attendance.jsx';
-import { FeedbackReview } from '../../components/student-feedback.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/page-head.jsx';
+import { AttendanceApprovals } from '../../components/attendance/attendance-approvals.jsx';
+import { CommitteeAttendance } from '../../components/attendance/committee-attendance.jsx';
+import { CommitteeReview } from '../../components/staff/committee-review.jsx';
+import { MemberDirectory } from '../../components/staff/member-directory.jsx';
+import { PrStudentAttendance } from '../../components/attendance/student-attendance.jsx';
+import { FeedbackReview } from '../../components/content/student-feedback.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
 

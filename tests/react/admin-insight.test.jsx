@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { ActivityLog, ClubFeedback, ClubPerformance, DataStatus, EventPerformance, QuizPoints, UniversityFeedback, Visitors } from '../../client/components/admin-insight.jsx';
+import { ActivityLog, ClubFeedback, ClubPerformance, DataStatus, EventPerformance, QuizPoints, UniversityFeedback, Visitors } from '../../client/components/admin/admin-insight.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 
 const dialog = () => document.querySelector('dialog.ad-dialog');

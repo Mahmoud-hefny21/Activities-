@@ -26,7 +26,7 @@ test('old club login redirects to normal sign-in while the club dashboard remain
   assert.match(source, /app\.post\('\/api\/auth\/login'/);
 });
 test('unauthenticated club access goes to normal sign-in; unavailable session checks offer retry without a login loop', async () => {
-  const home = fs.readFileSync(path.join(root, 'client/components/club-portal.jsx'), 'utf8');
+  const home = fs.readFileSync(path.join(root, 'client/components/club-dashboard/club-portal.jsx'), 'utf8');
   const portal = home.slice(home.indexOf('async function openClubPortal('), home.indexOf('export function setPresidentDashboardSection('))
     + home.slice(home.indexOf('async function followRoleChange('), home.indexOf('export function initializeClubPortal('));
   for (const available of [true, false]) {

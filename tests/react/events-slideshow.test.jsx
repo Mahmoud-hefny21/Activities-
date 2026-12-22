@@ -2,7 +2,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { EventsSlideshow, updateEventsSlideshow } from '../../client/components/events-slideshow.jsx';
+import { EventsSlideshow, updateEventsSlideshow } from '../../client/components/home/events-slideshow.jsx';
 
 afterEach(() => {
   vi.useRealTimers();

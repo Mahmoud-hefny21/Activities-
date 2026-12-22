@@ -2,7 +2,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { initializeDashboardApplicants, renderHeadDashboard } from '../../client/components/dashboard-applicant-controls.jsx';
+import { initializeDashboardApplicants, renderHeadDashboard } from '../../client/components/club-dashboard/dashboard-applicant-controls.jsx';
 
 afterEach(() => vi.unstubAllGlobals());
 

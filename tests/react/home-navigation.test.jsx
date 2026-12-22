@@ -2,7 +2,7 @@ import { act, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { loadApplicationCommittees, setStudentDashboardSection, startHomePage } from '../../client/components/home-navigation.jsx';
+import { loadApplicationCommittees, setStudentDashboardSection, startHomePage } from '../../client/components/home/home-navigation.jsx';
 
 afterEach(() => {
   vi.unstubAllGlobals();

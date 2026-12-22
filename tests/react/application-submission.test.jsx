@@ -2,7 +2,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { ApplicationSubmission, submission } from '../../client/components/application-submission.jsx';
+import { ApplicationSubmission, submission } from '../../client/components/applications/application-submission.jsx';
 
 afterEach(() => {
   vi.useRealTimers();

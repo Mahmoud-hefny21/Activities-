@@ -26,7 +26,7 @@ test('the live data module loads before the dashboard, after the loading screen'
 test('Excel club import is an admin-only, full-workbook review with an explicit confirmation step', () => {
   assert.ok(toolIds.includes('excel-review'));
   const tools = fs.readFileSync(path.join(root, 'client/lib/admin-dashboard-tools.mjs'), 'utf8');
-  const shell = fs.readFileSync(path.join(root, 'client/components/admin-shell.jsx'), 'utf8');
+  const shell = fs.readFileSync(path.join(root, 'client/components/admin/admin-shell.jsx'), 'utf8');
   const importer = fs.readFileSync(path.join(root, 'public/assets/js/pages/admin-excel-import.js'), 'utf8');
   const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
   assert.match(tools, /\['excel-review', 'Import clubs'/);

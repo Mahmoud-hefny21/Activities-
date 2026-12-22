@@ -1,6 +1,6 @@
 // The page at /404.html, served by Express (services/react-pages.js) from this file.
-import { asset, AppIcons } from '../components/page-head.jsx';
-import { ErrorCard } from '../components/error-card.jsx';
+import { asset, AppIcons } from '../components/shared/page-head.jsx';
+import { ErrorCard } from '../components/shared/error-card.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {

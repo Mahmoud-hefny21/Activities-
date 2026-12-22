@@ -2,7 +2,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { ApplicantPhoto, showApplicantPhoto } from '../../client/components/applicant-photo.jsx';
+import { ApplicantPhoto, showApplicantPhoto } from '../../client/components/applications/applicant-photo.jsx';
 
 afterEach(() => vi.unstubAllGlobals());
 

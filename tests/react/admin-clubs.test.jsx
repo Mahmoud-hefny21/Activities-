@@ -1,8 +1,8 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { ArchivedClubs, ClubOrder, Clubs } from '../../client/components/admin-clubs.jsx';
-import { Committees } from '../../client/components/admin-committees.jsx';
-import { Questions } from '../../client/components/admin-questions.jsx';
+import { ArchivedClubs, ClubOrder, Clubs } from '../../client/components/admin/admin-clubs.jsx';
+import { Committees } from '../../client/components/admin/admin-committees.jsx';
+import { Questions } from '../../client/components/admin/admin-questions.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 
 const club = (id, name, more = {}) => ({ id, name, category: 'Media', committee: 'Media', tagline: 'Tagline', image: '', status: 'open', pinned: false, sortOrder: id, members: 5, applicants: 0, applicationFields: [], ...more });

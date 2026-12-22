@@ -2,7 +2,7 @@ import { act, cleanup, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { loadClubReviewNotifications } from '../../client/components/approval-checkpoints.jsx';
+import { loadClubReviewNotifications } from '../../client/components/club-dashboard/approval-checkpoints.jsx';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.clear(); });
 

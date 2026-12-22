@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
-import { ClubProfile } from '../../client/components/club-profile.jsx';
+import { ClubProfile } from '../../client/components/clubs/club-profile.jsx';
 
 afterEach(() => vi.unstubAllGlobals());
 

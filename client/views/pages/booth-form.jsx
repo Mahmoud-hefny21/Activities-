@@ -1,6 +1,6 @@
 // The page at /pages/booth-form.html, served by Express (services/react-pages.js) from this file.
-import { ContentStudio, PickerInput, readFields, writeFields } from '../../components/content-studio.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/page-head.jsx';
+import { ContentStudio, PickerInput, readFields, writeFields } from '../../components/content/content-studio.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {

@@ -1,10 +1,10 @@
-// Home page parts that are React (client/components/student-checkin-auto.jsx, president-overview.jsx):
+// Home page parts that are React (client/components/attendance/student-checkin-auto.jsx, president-overview.jsx):
 // what student-checkin-auto.js and president-overview.js did, on the home page's markup.
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { Body } from '../../client/views/index.jsx';
-import { StudentCheckinAuto } from '../../client/components/student-checkin-auto.jsx';
-import { PresidentOverview } from '../../client/components/president-overview.jsx';
+import { StudentCheckinAuto } from '../../client/components/attendance/student-checkin-auto.jsx';
+import { PresidentOverview } from '../../client/components/club-dashboard/president-overview.jsx';
 
 let calls, answers;
 const reply = (body, status = 200) => ({ ok: status < 400, status, json: async () => structuredClone(body) });
@@ -61,7 +61,7 @@ test('needs your attention: replaces the loading line with what the president sh
 });
 
 test('entry permit dialog: one row on open, add/remove rows, submit sends the rows and resets', async () => {
-  const { EntryPermitDialog } = await import('../../client/components/entry-permit-dialog.jsx');
+  const { EntryPermitDialog } = await import('../../client/components/club-dashboard/entry-permit-dialog.jsx');
   HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
   HTMLDialogElement.prototype.close = function close() { this.open = false; };
   let sent = null, events = 0;
@@ -97,7 +97,7 @@ test('entry permit dialog: one row on open, add/remove rows, submit sends the ro
 });
 
 test('interview times: load when the section opens, empty line, seats and remove', async () => {
-  const { InterviewSlots } = await import('../../client/components/interview-slots.jsx');
+  const { InterviewSlots } = await import('../../client/components/club-dashboard/interview-slots.jsx');
   let slots = [], puts = [], confirmWrite = false;
   window.fetch = async (url, init = {}) => {
     if (init.method === 'PUT' && !confirmWrite) return reply({ message: 'OK' });
@@ -140,7 +140,7 @@ test('interview times: load when the section opens, empty line, seats and remove
 });
 
 test('member tasks: loads into the list, counts, accept, and the usher task asks for missing details', async () => {
-  const { MemberAssignments } = await import('../../client/components/member-assignments.jsx');
+  const { MemberAssignments } = await import('../../client/components/attendance/member-assignments.jsx');
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
   let assignments = [{ id: 'a1', eventTitle: 'Expo', clubName: 'Chess', itemType: 'event', eventDate: today, eventTime: '10:00', committee: 'HR', assignedBy: 'Ada', status: 'assigned' }];
   const posts = [];
@@ -176,7 +176,7 @@ test('member tasks: loads into the list, counts, accept, and the usher task asks
 
 test('member tasks: after taking their own attendance, organizers and ushers get a Check out button', async () => {
   vi.resetModules(); // the module keeps its JSON client: a fresh copy uses this test's MiuUI
-  const { MemberAssignments } = await import('../../client/components/member-assignments.jsx');
+  const { MemberAssignments } = await import('../../client/components/attendance/member-assignments.jsx');
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
   let assignment = { id: 'a2', eventTitle: 'Expo', clubName: 'Chess', itemType: 'event', eventDate: today, eventTime: '10:00', committee: 'HR', assignedBy: 'Ada', status: 'accepted', attendanceRecorded: true, attendanceRole: 'organizer', checkedOut: false };
   const posts = [];
@@ -210,7 +210,7 @@ test('member tasks: after taking their own attendance, organizers and ushers get
 });
 
 test('event attendance dialog: options, activities, records filter and ending attendance', async () => {
-  const { AttendanceManager } = await import('../../client/components/attendance-manager.jsx');
+  const { AttendanceManager } = await import('../../client/components/attendance/attendance-manager.jsx');
   HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
   HTMLDialogElement.prototype.close = function close() { this.open = false; this.dispatchEvent(new Event('close')); };
   window.formatSiteTime = value => (value ? String(value) : '');
@@ -255,7 +255,7 @@ test('event attendance dialog: options, activities, records filter and ending at
 
 test('check in for yourself: name, MIU ID and major come from the person’s own record, like a student', async () => {
   vi.resetModules(); // the attendance module keeps its JSON client; load a fresh one for this test's replies
-  const { AttendanceManager } = await import('../../client/components/attendance-manager.jsx');
+  const { AttendanceManager } = await import('../../client/components/attendance/attendance-manager.jsx');
   HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
   HTMLDialogElement.prototype.close = function close() { this.open = false; this.dispatchEvent(new Event('close')); };
   window.ensureQRCode = async () => {};
@@ -280,7 +280,7 @@ test('check in for yourself: name, MIU ID and major come from the person’s own
 });
 
 test('student profile: a call before mount waits, then fills the panel; editing saves through saveStudentProfile', async () => {
-  const { StudentProfile } = await import('../../client/components/student-profile.jsx');
+  const { StudentProfile } = await import('../../client/components/student/student-profile.jsx');
   HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
   HTMLDialogElement.prototype.close = function close() { this.open = false; };
   window.fetch = async () => reply({ name: 'ada lovelace', major: 'CS', email: 'ada@x' });

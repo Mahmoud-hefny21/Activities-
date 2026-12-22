@@ -1,8 +1,8 @@
 // The page at /pages/applicant-login.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
 import { googleReturnTarget, studentReturnTarget } from '../../lib/return-target.mjs';
-import { PasswordInput } from '../../components/password-input.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontPreload, PageMeta } from '../../components/page-head.jsx';
+import { PasswordInput } from '../../components/shared/password-input.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {

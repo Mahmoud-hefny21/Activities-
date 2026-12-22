@@ -3,9 +3,9 @@ import { localInputValue, publishTime } from '../../lib/publish-time.js';
 import { Slot } from '../../lib/slot.js';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { StorySharePanel } from '../../components/story-share-panel.jsx';
-import { RegistrationCards } from '../../components/registration-sheet-list.jsx';
-import { asset, CoreScripts, CoreStyles } from '../../components/page-head.jsx';
+import { StorySharePanel } from '../../components/content/story-share-panel.jsx';
+import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
+import { asset, CoreScripts, CoreStyles } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "miu-events-dashboard-page staff-dashboard" };
 

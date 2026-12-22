@@ -1,7 +1,7 @@
 ﻿import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
-import { CalendarPopup } from '../../client/components/calendar-popup.jsx';
+import { CalendarPopup } from '../../client/components/content/calendar-popup.jsx';
 import { Body } from '../../client/views/pages/help.jsx';
 
 afterEach(() => {

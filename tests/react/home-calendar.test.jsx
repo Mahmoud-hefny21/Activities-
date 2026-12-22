@@ -2,7 +2,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { HomeCalendar, initializeHomeCalendar } from '../../client/components/home-calendar.jsx';
+import { HomeCalendar, initializeHomeCalendar } from '../../client/components/home/home-calendar.jsx';
 
 afterEach(() => {
   vi.useRealTimers();

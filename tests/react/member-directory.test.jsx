@@ -1,7 +1,7 @@
-// PR club member directory (client/components/member-directory.jsx): what member-directory.js did in PR mode.
+// PR club member directory (client/components/staff/member-directory.jsx): what member-directory.js did in PR mode.
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { MemberDirectory } from '../../client/components/member-directory.jsx';
+import { MemberDirectory } from '../../client/components/staff/member-directory.jsx';
 import { Body } from '../../client/views/dashboards/pr-dashboard.jsx';
 
 let unread, reports, calls;

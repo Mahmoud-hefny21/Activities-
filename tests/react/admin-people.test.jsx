@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
-import { Applications } from '../../client/components/admin-applications.jsx';
-import { Advisors, Heads, Members, Staff } from '../../client/components/admin-people.jsx';
+import { Applications } from '../../client/components/admin/admin-applications.jsx';
+import { Advisors, Heads, Members, Staff } from '../../client/components/admin/admin-people.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 
 const mail = name => `${name}@miuegypt.edu.eg`;

@@ -1,7 +1,7 @@
 ﻿import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
-import { ReportDashboardPanels } from '../../client/components/report-dashboard-panels.jsx';
+import { ReportDashboardPanels } from '../../client/components/staff/report-dashboard-panels.jsx';
 import { Body } from '../../client/views/dashboards/pr-dashboard.jsx';
 
 afterEach(() => {

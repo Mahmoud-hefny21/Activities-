@@ -2,7 +2,7 @@ import { act, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { MyAttendance, loadMyAttendance } from '../../client/components/my-attendance.jsx';
+import { MyAttendance, loadMyAttendance } from '../../client/components/attendance/my-attendance.jsx';
 
 afterEach(() => {
   vi.useRealTimers();

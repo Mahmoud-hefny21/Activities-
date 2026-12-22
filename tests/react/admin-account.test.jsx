@@ -1,6 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { MyAccount, Passwords } from '../../client/components/admin-account.jsx';
+import { MyAccount, Passwords } from '../../client/components/admin/admin-account.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 
 const staff = { '/api/admin/staff-accounts': { accounts: [{ email: 'hana.ali@miuegypt.edu.eg' }] }, '/api/admin/club-members': [] };

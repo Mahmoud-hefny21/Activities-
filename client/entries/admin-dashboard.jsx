@@ -1,43 +1,43 @@
 // The admin dashboard (/admin and /admin/<tool>): the shared shell, then the open tool. The tools missing here are
 // pages of other dashboards that the server puts into #toolContent (services/admin-dashboard-pages.js).
-import { AdminShell } from '../components/admin-shell.jsx';
+import { AdminShell } from '../components/admin/admin-shell.jsx';
 import { mount } from '../mount.jsx';
 
 // These merge new data into what is on screen.
 const native = {
-  '': () => import('../components/admin-overview.jsx').then(module => module.Overview),
-  clubs: () => import('../components/admin-clubs.jsx').then(module => module.Clubs),
-  archives: () => import('../components/admin-clubs.jsx').then(module => module.ArchivedClubs),
-  committees: () => import('../components/admin-committees.jsx').then(module => module.Committees),
-  'application-forms': () => import('../components/admin-questions.jsx').then(module => module.Questions),
-  applications: () => import('../components/admin-applications.jsx').then(module => module.Applications),
-  heads: () => import('../components/admin-people.jsx').then(module => module.Heads),
-  members: () => import('../components/admin-people.jsx').then(module => module.Members),
-  staff: () => import('../components/admin-people.jsx').then(module => module.Staff),
-  supervisors: () => import('../components/admin-people.jsx').then(module => module.Advisors),
-  homepage: () => import('../components/admin-website.jsx').then(module => module.Homepage),
-  'website-content': () => import('../components/admin-website.jsx').then(module => module.WebsiteContent),
-  'club-feedback': () => import('../components/admin-insight.jsx').then(module => module.ClubFeedback),
-  'university-feedback': () => import('../components/admin-insight.jsx').then(module => module.UniversityFeedback),
-  'club-analytics': () => import('../components/admin-insight.jsx').then(module => module.ClubPerformance),
-  'event-analytics': () => import('../components/admin-insight.jsx').then(module => module.EventPerformance),
-  'quiz-points': () => import('../components/admin-insight.jsx').then(module => module.QuizPoints),
-  analytics: () => import('../components/admin-insight.jsx').then(module => module.Visitors),
-  data: () => import('../components/admin-insight.jsx').then(module => module.DataStatus),
-  'all-activity-log': () => import('../components/admin-insight.jsx').then(module => module.ActivityLog),
-  'account-passwords': () => import('../components/admin-account.jsx').then(module => module.Passwords),
-  'admin-settings': () => import('../components/admin-account.jsx').then(module => module.MyAccount),
-  'custom-roles': () => import('../components/admin-roles.jsx').then(module => module.Roles),
-  workflows: () => import('../components/admin-approvals.jsx').then(module => module.Stages),
-  'miu-attendance': () => import('../components/admin-attendance.jsx').then(module => module.EventTeams),
-  'student-attendance': () => import('../components/admin-attendance.jsx').then(module => module.Students),
-  reports: () => import('../components/admin-attendance.jsx').then(module => module.Downloads)
+  '': () => import('../components/admin/admin-overview.jsx').then(module => module.Overview),
+  clubs: () => import('../components/admin/admin-clubs.jsx').then(module => module.Clubs),
+  archives: () => import('../components/admin/admin-clubs.jsx').then(module => module.ArchivedClubs),
+  committees: () => import('../components/admin/admin-committees.jsx').then(module => module.Committees),
+  'application-forms': () => import('../components/admin/admin-questions.jsx').then(module => module.Questions),
+  applications: () => import('../components/admin/admin-applications.jsx').then(module => module.Applications),
+  heads: () => import('../components/admin/admin-people.jsx').then(module => module.Heads),
+  members: () => import('../components/admin/admin-people.jsx').then(module => module.Members),
+  staff: () => import('../components/admin/admin-people.jsx').then(module => module.Staff),
+  supervisors: () => import('../components/admin/admin-people.jsx').then(module => module.Advisors),
+  homepage: () => import('../components/admin/admin-website.jsx').then(module => module.Homepage),
+  'website-content': () => import('../components/admin/admin-website.jsx').then(module => module.WebsiteContent),
+  'club-feedback': () => import('../components/admin/admin-insight.jsx').then(module => module.ClubFeedback),
+  'university-feedback': () => import('../components/admin/admin-insight.jsx').then(module => module.UniversityFeedback),
+  'club-analytics': () => import('../components/admin/admin-insight.jsx').then(module => module.ClubPerformance),
+  'event-analytics': () => import('../components/admin/admin-insight.jsx').then(module => module.EventPerformance),
+  'quiz-points': () => import('../components/admin/admin-insight.jsx').then(module => module.QuizPoints),
+  analytics: () => import('../components/admin/admin-insight.jsx').then(module => module.Visitors),
+  data: () => import('../components/admin/admin-insight.jsx').then(module => module.DataStatus),
+  'all-activity-log': () => import('../components/admin/admin-insight.jsx').then(module => module.ActivityLog),
+  'account-passwords': () => import('../components/admin/admin-account.jsx').then(module => module.Passwords),
+  'admin-settings': () => import('../components/admin/admin-account.jsx').then(module => module.MyAccount),
+  'custom-roles': () => import('../components/admin/admin-roles.jsx').then(module => module.Roles),
+  workflows: () => import('../components/admin/admin-approvals.jsx').then(module => module.Stages),
+  'miu-attendance': () => import('../components/admin/admin-attendance.jsx').then(module => module.EventTeams),
+  'student-attendance': () => import('../components/admin/admin-attendance.jsx').then(module => module.Students),
+  reports: () => import('../components/admin/admin-attendance.jsx').then(module => module.Downloads)
 };
 
 // Drawn again when its data changed, or asks first while something is being edited.
-const hosted = name => () => import('../components/admin-hosted.jsx').then(module => module[name]);
+const hosted = name => () => import('../components/admin/admin-hosted.jsx').then(module => module[name]);
 const redrawn = {
-  'blocked-requests': () => import('../components/admin-approvals.jsx').then(module => module.Requests)
+  'blocked-requests': () => import('../components/admin/admin-approvals.jsx').then(module => module.Requests)
 };
 const imports = { 'excel-review': hosted('ClubImport'), 'member-import': hosted('MemberImport') };
 

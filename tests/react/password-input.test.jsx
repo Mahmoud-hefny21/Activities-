@@ -1,7 +1,7 @@
-// The show/hide password button (client/components/password-input.jsx).
+// The show/hide password button (client/components/shared/password-input.jsx).
 import { afterEach, expect, test } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import { PasswordInput } from '../../client/components/password-input.jsx';
+import { PasswordInput } from '../../client/components/shared/password-input.jsx';
 
 afterEach(cleanup);
 

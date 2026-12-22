@@ -1,6 +1,6 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { AdminShell } from '../../client/components/admin-shell.jsx';
+import { AdminShell } from '../../client/components/admin/admin-shell.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 
 afterEach(closeAdmin);

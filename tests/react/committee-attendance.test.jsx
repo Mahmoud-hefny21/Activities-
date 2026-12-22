@@ -1,4 +1,4 @@
-// Attendance panels shared by the PR, SSO and Dean dashboards (client/components/committee-attendance.jsx and
+// Attendance panels shared by the PR, SSO and Dean dashboards (client/components/attendance/committee-attendance.jsx and
 // attendance-approvals.jsx): what committee-attendance.js and attendance-approval-workflow.js did.
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';

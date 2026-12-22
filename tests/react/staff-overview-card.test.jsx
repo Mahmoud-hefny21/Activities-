@@ -1,7 +1,7 @@
 ﻿import { cleanup, render, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
-import { StaffOverviewCard } from '../../client/components/staff-overview-card.jsx';
+import { StaffOverviewCard } from '../../client/components/staff/staff-overview-card.jsx';
 import { Body } from '../../client/views/dashboards/english-dashboard.jsx';
 
 afterEach(() => {

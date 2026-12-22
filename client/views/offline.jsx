@@ -1,5 +1,5 @@
 // The page at /offline.html, served by Express (services/react-pages.js) from this file.
-import { asset, AppIcons } from '../components/page-head.jsx';
+import { asset, AppIcons } from '../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en", "data-theme": "light" };
 
 export function Head() {

@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { Homepage, WebsiteContent } from '../../client/components/admin-website.jsx';
+import { Homepage, WebsiteContent } from '../../client/components/admin/admin-website.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 
 const clubs = () => [{ id: 7, name: 'Tuners', posts: [{ title: 'New album' }], booths: [], sponsors: [],

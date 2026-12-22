@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 test('every versioned file the service worker precaches has the version page-head.jsx serves', () => {
-  const head = fs.readFileSync('client/components/page-head.jsx', 'utf8');
+  const head = fs.readFileSync('client/components/shared/page-head.jsx', 'utf8');
   const sw = fs.readFileSync('public/sw.js', 'utf8');
   const versions = new Map([...head.matchAll(/'(\/assets\/[^']+)': '([^']+)'/g)].map(match => [match[1], match[2]]));
   const precached = [...sw.matchAll(/'(\/assets\/[^'?]+)\?v=([^']+)'/g)];

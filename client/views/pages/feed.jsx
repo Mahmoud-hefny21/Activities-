@@ -1,10 +1,10 @@
 // The page at /pages/feed.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { FeedMedia, Pagination, StudentFeedbackForm, usePagedContent, useLiveRefresh, useSavedVersion } from '../../components/public-content.jsx';
-import { FeedComments, FeedShare, Notice, goToLogin, request, sharePost, signedIn, useFeedSummaries } from '../../components/feed-engagement.jsx';
-import { FeedStories } from '../../components/feed-stories.jsx';
-import { CollabAttribution, CollabLogos } from '../../components/collaboration.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
+import { FeedMedia, Pagination, StudentFeedbackForm, usePagedContent, useLiveRefresh, useSavedVersion } from '../../components/content/public-content.jsx';
+import { FeedComments, FeedShare, Notice, goToLogin, request, sharePost, signedIn, useFeedSummaries } from '../../components/content/feed-engagement.jsx';
+import { FeedStories } from '../../components/content/feed-stories.jsx';
+import { CollabAttribution, CollabLogos } from '../../components/content/collaboration.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {

@@ -6,7 +6,7 @@ const fs = require('node:fs');
 const { pageHtml } = require('./page-html');
 
 const markup = pageHtml('/index.html');
-const clubFilters = fs.readFileSync(require.resolve('../client/components/club-filters.jsx'), 'utf8');
+const clubFilters = fs.readFileSync(require.resolve('../client/components/clubs/club-filters.jsx'), 'utf8');
 const foundationCss = fs.readFileSync(require.resolve('../client/styles/foundation.css'), 'utf8');
 const contentFormCss = fs.readFileSync(require.resolve('../public/assets/css/pages/content-form.css'), 'utf8');
 
@@ -38,8 +38,8 @@ test('interactive controls receive a visible keyboard focus ring in both themes'
 
 test('unauthenticated content studios keep their hidden management forms hidden', () => {
   assert.match(contentFormCss, /\.content-layout\[hidden\]\s*\{\s*display:\s*none\s*!important\s*;/);
-  // The studio pages are React (client/components/content-studio.jsx); tests/react/content-studio.test.jsx
+  // The studio pages are React (client/components/content/content-studio.jsx); tests/react/content-studio.test.jsx
   // checks a signed-out visitor gets the hidden layout.
-  const studio = require('node:fs').readFileSync(require('node:path').join(__dirname, '../client/components/content-studio.jsx'), 'utf8');
+  const studio = require('node:fs').readFileSync(require('node:path').join(__dirname, '../client/components/content/content-studio.jsx'), 'utf8');
   assert.match(studio, /id="contentLayout" hidden=\{!session\.ready\}/, 'the studio must hide content until a valid club session is confirmed');
 });

@@ -1,8 +1,8 @@
-// Paged public lists (client/components/public-content.jsx): what tests/public-content-pagination
+// Paged public lists (client/components/content/public-content.jsx): what tests/public-content-pagination
 // checked for the old content-pagination.js, now for the React hook and page buttons.
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
-import { Pagination, pageNumbers, usePagedContent } from '../../client/components/public-content.jsx';
+import { Pagination, pageNumbers, usePagedContent } from '../../client/components/content/public-content.jsx';
 import P from '../../services/public-content-pagination.js';
 
 function data(total, requested = 1, size = 10) {

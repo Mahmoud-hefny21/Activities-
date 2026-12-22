@@ -1,8 +1,8 @@
-// The event popup (client/components/event-modal.jsx): what event-modal.js did to #eventModal.
+// The event popup (client/components/content/event-modal.jsx): what event-modal.js did to #eventModal.
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { Body } from '../../client/views/index.jsx';
-import { EventModal } from '../../client/components/event-modal.jsx';
+import { EventModal } from '../../client/components/content/event-modal.jsx';
 
 let calls;
 const reply = (body, status = 200) => ({ ok: status < 400, status, json: async () => structuredClone(body) });
@@ -92,7 +92,7 @@ test('signed-out visitor: status answers 200 { signedIn: false } and shows the s
 });
 
 test('info popup: markup, inert page, report section, Escape closes and focus returns', async () => {
-  const { EventInfoPopup } = await import('../../client/components/event-info-popup.jsx');
+  const { EventInfoPopup } = await import('../../client/components/content/event-info-popup.jsx');
   window.MiuUI.modals = { open: element => element.classList.remove('hidden'), close: element => element.classList.add('hidden') };
   window.fetch = async () => reply({ completed: true, reportStatus: 'approved', report: { totalParticipants: 1200, externalBeneficiaries: null, rating: { count: 2, average: 4.5 } }, photos: [{ url: 'https://x.test/p.jpg' }], evaluation: { open: true, eligible: true } });
   const trigger = document.createElement('button'); document.body.append(trigger); trigger.focus();

@@ -1,6 +1,6 @@
 // The page at /attendance.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { asset, AppIcons, CoreScripts } from '../components/page-head.jsx';
+import { asset, AppIcons, CoreScripts } from '../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {

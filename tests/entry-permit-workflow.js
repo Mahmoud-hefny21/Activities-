@@ -64,15 +64,15 @@ assert.ok(deanHandler.includes("record.type === 'entry_permit' && req.clubAccoun
 assert.ok(serverSource.includes("const wasPublished = record.status === 'published'"), 'Returning an internal permit must not treat it as public content.');
 assert.ok(serverSource.includes('function validEntryPermitItems(items)'), 'Entry Permit submissions validate the structured request rows.');
 assert.ok(modelsSource.includes('permitItems: [{') && modelsSource.includes('details: { type: String, trim: true, maxlength: 1000 }'), 'Structured permit quantities, numbers, and details are persisted.');
-const dashboardForm = fs.readFileSync(path.join(root, 'client/components/entry-permit-dialog.jsx'), 'utf8');
+const dashboardForm = fs.readFileSync(path.join(root, 'client/components/club-dashboard/entry-permit-dialog.jsx'), 'utf8');
 assert.ok(dashboardForm.includes("fetch('/api/club/content/entry_permit'") && dashboardForm.includes('permitItems'), 'Club dashboard form submits structured Entry Permit requests.');
-const reviewDialog = fs.readFileSync(path.join(root, 'client/components/committee-review.jsx'), 'utf8');
+const reviewDialog = fs.readFileSync(path.join(root, 'client/components/staff/committee-review.jsx'), 'utf8');
 assert.ok(reviewDialog.includes('<h3>People and items requested</h3>'), 'Reviewers see permit rows in the request details.');
 
 const securityPage = pageHtml('/dashboards/security-dashboard.html');
 assert.ok(securityPage.includes('Entry Permit Review'));
 assert.ok(securityPage.includes('Approve &amp; Send back to PR'));
-const attendanceDashboard = fs.readFileSync(path.join(root, 'client/components/attendance-manager.jsx'), 'utf8');
+const attendanceDashboard = fs.readFileSync(path.join(root, 'client/components/attendance/attendance-manager.jsx'), 'utf8');
 assert.ok(attendanceDashboard.includes('SSO approved · Internal'));
 // Attendance: PR -> SSO, and SSO's approval is final.
 assert.ok(serverSource.includes("update.$set = { approvalStatus: role === 'pr' ? 'pending_sso' : 'approved' }"));

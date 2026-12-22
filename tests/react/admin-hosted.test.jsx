@@ -2,8 +2,8 @@ import { act, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import '../../public/assets/js/pages/admin-excel-import.js';
 import '../../public/assets/js/pages/admin-member-import.js';
-import { ClubImport, MemberImport, Redrawn } from '../../client/components/admin-hosted.jsx';
-import { AdminShell } from '../../client/components/admin-shell.jsx';
+import { ClubImport, MemberImport, Redrawn } from '../../client/components/admin/admin-hosted.jsx';
+import { AdminShell } from '../../client/components/admin/admin-shell.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 
 const LATEST = '/api/admin/clubs/import/undo/latest';

@@ -1,6 +1,6 @@
 // Compatibility bridge for pages that still use the feedback form's HTML renderer.
 // Built as /assets/react/student-feedback.js (scripts/react-site/build.mjs).
-import { ensureFeedbackStyle, feedbackFormHtml, submitFeedbackForm } from '../components/student-feedback.jsx';
+import { ensureFeedbackStyle, feedbackFormHtml, submitFeedbackForm } from '../components/content/student-feedback.jsx';
 
 window.studentFeedbackForm = feedbackFormHtml;
 ensureFeedbackStyle();

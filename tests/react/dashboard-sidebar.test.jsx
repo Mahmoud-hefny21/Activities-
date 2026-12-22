@@ -1,7 +1,7 @@
 ﻿import { cleanup, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
-import { DashboardSidebar } from '../../client/components/dashboard-sidebar.jsx';
+import { DashboardSidebar } from '../../client/components/shared/dashboard-sidebar.jsx';
 import { Body } from '../../client/views/dashboards/english-dashboard.jsx';
 
 afterEach(() => {

@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { act, render } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { HomepageClubStats } from '../../client/components/homepage-club-stats.jsx';
+import { HomepageClubStats } from '../../client/components/home/homepage-club-stats.jsx';
 import '../../client/entries/homepage-copy.jsx';
 
 const source = readFileSync('client/lib/home-data.js', 'utf8').replaceAll('\r', '');

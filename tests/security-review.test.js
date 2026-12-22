@@ -106,8 +106,10 @@ test('XSS-01: the shared escapeHtml used by innerHTML templates neutralises mark
 });
 
 test('XSS-02: the admin dashboard never renders saved text as markup', () => {
-  const folder = path.join(__dirname, '../client/components');
-  for (const file of fs.readdirSync(folder).filter(name => /^admin-.*\.jsx$/.test(name))) {
+  const folder = path.join(__dirname, '../client/components/admin');
+  const files = fs.readdirSync(folder).filter(name => name.endsWith('.jsx'));
+  assert.ok(files.includes('admin-ui.jsx') && files.length >= 16, 'the admin components were found');
+  for (const file of files) {
     const raw = fs.readFileSync(path.join(folder, file), 'utf8').match(/dangerouslySetInnerHTML=\{\{.*?\}\}|\.innerHTML/g) || [];
     // The only markup is the fixed icon drawings of client/lib/admin-icons.mjs.
     assert.deepEqual(raw, file === 'admin-ui.jsx' ? ['dangerouslySetInnerHTML={{ __html: paths[name] || paths.grid }}'] : [], file);

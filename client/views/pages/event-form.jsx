@@ -1,7 +1,7 @@
 // The page at /pages/event-form.html, served by Express (services/react-pages.js) from this file.
 import { useRef } from 'react';
-import { ContentStudio, PickerInput } from '../../components/content-studio.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/page-head.jsx';
+import { ContentStudio, PickerInput } from '../../components/content/content-studio.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {

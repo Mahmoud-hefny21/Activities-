@@ -1,7 +1,7 @@
 // The page at /pages/club-content.html, served by Express (services/react-pages.js) from this file.
-import { ContentStudio } from '../../components/content-studio.jsx';
-import { YearPlanPanel } from '../../components/year-plan.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/page-head.jsx';
+import { ContentStudio } from '../../components/content/content-studio.jsx';
+import { YearPlanPanel } from '../../components/content/year-plan.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {

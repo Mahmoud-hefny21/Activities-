@@ -1,8 +1,8 @@
-// Student attendance (client/components/student-attendance.jsx): what student-attendance.js and
+// Student attendance (client/components/attendance/student-attendance.jsx): what student-attendance.js and
 // pr-student-attendance.js did on the PR dashboard.
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { StudentAttendance, PrStudentAttendance } from '../../client/components/student-attendance.jsx';
+import { StudentAttendance, PrStudentAttendance } from '../../client/components/attendance/student-attendance.jsx';
 import { Body } from '../../client/views/dashboards/pr-dashboard.jsx';
 
 const student = (name, attended, extra = {}) => ({ name, email: `${name}@x.test`, account: name.toLowerCase(), universityId: '', major: '', enrollmentYear: '2024', attended, approved: attended, waiting: 0, clubs: ['Chess'], lastDate: `2026-01-0${attended}`, events: [{ title: 'Expo', club: 'Chess', date: '', role: 'Attendee', status: 'Approved' }], ...extra });

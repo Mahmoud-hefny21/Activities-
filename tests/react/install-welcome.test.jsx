@@ -2,7 +2,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { InstallWelcome } from '../../client/components/install-welcome.jsx';
+import { InstallWelcome } from '../../client/components/shared/install-welcome.jsx';
 
 let queue;
 const storageKey = 'miu-install-welcome-seen';

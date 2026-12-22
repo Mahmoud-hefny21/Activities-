@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
-import { sortBadges } from '../../client/components/member-roster.jsx';
-import { toneFor } from '../../client/components/reverse-attendance.jsx';
+import { sortBadges } from '../../client/components/club-dashboard/member-roster.jsx';
+import { toneFor } from '../../client/components/attendance/reverse-attendance.jsx';
 
 test('each scan outcome gets its own colour: green saved, orange already in, red phone or account problem', () => {
   expect(toneFor({ result: 'recorded', color: 'green' })).toBe('green');

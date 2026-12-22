@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { ToastViewport, showSavedToast } from '../../client/components/saved-toast.jsx';
+import { ToastViewport, showSavedToast } from '../../client/components/shared/saved-toast.jsx';
 
 beforeEach(() => { vi.useFakeTimers(); });
 afterEach(() => { cleanup(); vi.useRealTimers(); });

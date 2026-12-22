@@ -2,11 +2,11 @@
 import { Slot } from '../../lib/slot.js';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { FeedMedia } from '../../components/public-content.jsx';
-import { CollaboratorStatuses } from '../../components/collaboration.jsx';
-import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/speaker-invitations.jsx';
-import { RegistrationCards } from '../../components/registration-sheet-list.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles } from '../../components/page-head.jsx';
+import { FeedMedia } from '../../components/content/public-content.jsx';
+import { CollaboratorStatuses } from '../../components/content/collaboration.jsx';
+import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/speaker-invitations.jsx';
+import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
 

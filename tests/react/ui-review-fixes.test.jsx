@@ -2,9 +2,9 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { initializeMemberRoster, loadClubMembers } from '../../client/components/member-roster-controls.jsx';
-import { initializeDashboardApplicants, renderHeadDashboard } from '../../client/components/dashboard-applicant-controls.jsx';
-import { RegistrationCards } from '../../client/components/registration-sheet-list.jsx';
+import { initializeMemberRoster, loadClubMembers } from '../../client/components/club-dashboard/member-roster-controls.jsx';
+import { initializeDashboardApplicants, renderHeadDashboard } from '../../client/components/club-dashboard/dashboard-applicant-controls.jsx';
+import { RegistrationCards } from '../../client/components/content/registration-sheet-list.jsx';
 
 afterEach(() => {
   cleanup();

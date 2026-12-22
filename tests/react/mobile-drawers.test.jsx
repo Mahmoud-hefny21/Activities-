@@ -1,7 +1,7 @@
 ﻿import { cleanup, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
-import { MobileDrawers } from '../../client/components/mobile-drawers.jsx';
+import { MobileDrawers } from '../../client/components/shared/mobile-drawers.jsx';
 import { Body } from '../../client/views/dashboards/english-dashboard.jsx';
 
 afterEach(() => {

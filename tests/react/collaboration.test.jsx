@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { CollabAttribution, CollabLogos, CollaboratorStatuses, InvitationsPanel } from '../../client/components/collaboration.jsx';
+import { CollabAttribution, CollabLogos, CollaboratorStatuses, InvitationsPanel } from '../../client/components/content/collaboration.jsx';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 

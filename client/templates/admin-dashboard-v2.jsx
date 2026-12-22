@@ -1,8 +1,8 @@
 // Server-only template private:admin-dashboard-v2 (services/react-pages.js), filled in by the server.
 import { Slot } from '../lib/slot.js';
-import { asset, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload } from '../components/page-head.jsx';
-import { Directory, Sidebar } from '../components/admin-sidebar.jsx';
-import { Icon, Loading } from '../components/admin-ui.jsx';
+import { asset, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload } from '../components/shared/page-head.jsx';
+import { Directory, Sidebar } from '../components/admin/admin-sidebar.jsx';
+import { Icon, Loading } from '../components/admin/admin-ui.jsx';
 export const htmlProps = { "lang": "en", "className": "admin-v2-shell" };
 export const bodyProps = { "className": "admin-v2", "data-tool": "" };
 
@@ -38,7 +38,7 @@ export function Head() {
 const LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp';
 
 // The server fills in the open tool: its content, page title, tabs and the marked sidebar link
-// (services/admin-dashboard-pages.js). client/components/admin-shell.jsx brings the controls to life.
+// (services/admin-dashboard-pages.js). client/components/admin/admin-shell.jsx brings the controls to life.
 export function Body() {
   return (
     <>

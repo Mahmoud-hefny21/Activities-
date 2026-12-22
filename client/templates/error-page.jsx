@@ -1,6 +1,6 @@
 // Server-only template private:error-page (services/react-pages.js), filled in by the server.
-import { asset } from '../components/page-head.jsx';
-import { ErrorCard } from '../components/error-card.jsx';
+import { asset } from '../components/shared/page-head.jsx';
+import { ErrorCard } from '../components/shared/error-card.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {

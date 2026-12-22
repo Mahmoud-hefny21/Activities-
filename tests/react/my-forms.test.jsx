@@ -2,7 +2,7 @@ import { act, fireEvent, render, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { MyForms, loadMyForms, rememberMyForm } from '../../client/components/my-forms.jsx';
+import { MyForms, loadMyForms, rememberMyForm } from '../../client/components/student/my-forms.jsx';
 
 afterEach(() => {
   localStorage.clear();

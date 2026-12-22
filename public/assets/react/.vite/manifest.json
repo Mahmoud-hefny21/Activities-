@@ -559,10 +559,10 @@
       "client/views/dashboards/custom-role.jsx"
     ]
   },
-  "client/components/admin-account.jsx": {
+  "client/components/admin/admin-account.jsx": {
     "file": "chunks/admin-account-_1Gbajl5.js",
     "name": "admin-account",
-    "src": "client/components/admin-account.jsx",
+    "src": "client/components/admin/admin-account.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
@@ -570,20 +570,20 @@
       "_password-input-OawpHny4.js"
     ]
   },
-  "client/components/admin-applications.jsx": {
+  "client/components/admin/admin-applications.jsx": {
     "file": "chunks/admin-applications-zOdePzyl.js",
     "name": "admin-applications",
-    "src": "client/components/admin-applications.jsx",
+    "src": "client/components/admin/admin-applications.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "client/entries/admin-dashboard.jsx"
     ]
   },
-  "client/components/admin-approvals.jsx": {
+  "client/components/admin/admin-approvals.jsx": {
     "file": "chunks/admin-approvals-D1zu9iyW.js",
     "name": "admin-approvals",
-    "src": "client/components/admin-approvals.jsx",
+    "src": "client/components/admin/admin-approvals.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
@@ -591,10 +591,10 @@
       "_workflow-BXl35M66.js"
     ]
   },
-  "client/components/admin-attendance.jsx": {
+  "client/components/admin/admin-attendance.jsx": {
     "file": "chunks/admin-attendance-BRMM9mjO.js",
     "name": "admin-attendance",
-    "src": "client/components/admin-attendance.jsx",
+    "src": "client/components/admin/admin-attendance.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
@@ -602,97 +602,97 @@
       "_report-downloads-DOtOtlPD.js"
     ]
   },
-  "client/components/admin-clubs.jsx": {
+  "client/components/admin/admin-clubs.jsx": {
     "file": "chunks/admin-clubs-LfAaqW5U.js",
     "name": "admin-clubs",
-    "src": "client/components/admin-clubs.jsx",
+    "src": "client/components/admin/admin-clubs.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "client/entries/admin-dashboard.jsx"
     ]
   },
-  "client/components/admin-committees.jsx": {
+  "client/components/admin/admin-committees.jsx": {
     "file": "chunks/admin-committees-BuVm-FNR.js",
     "name": "admin-committees",
-    "src": "client/components/admin-committees.jsx",
+    "src": "client/components/admin/admin-committees.jsx",
     "isDynamicEntry": true,
     "imports": [
       "client/entries/admin-dashboard.jsx",
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "client/components/admin-hosted.jsx": {
+  "client/components/admin/admin-hosted.jsx": {
     "file": "chunks/admin-hosted-DQY0_qe_.js",
     "name": "admin-hosted",
-    "src": "client/components/admin-hosted.jsx",
+    "src": "client/components/admin/admin-hosted.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "client/entries/admin-dashboard.jsx"
     ]
   },
-  "client/components/admin-insight.jsx": {
+  "client/components/admin/admin-insight.jsx": {
     "file": "chunks/admin-insight-C6Y3RYdr.js",
     "name": "admin-insight",
-    "src": "client/components/admin-insight.jsx",
+    "src": "client/components/admin/admin-insight.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "client/entries/admin-dashboard.jsx"
     ]
   },
-  "client/components/admin-overview.jsx": {
+  "client/components/admin/admin-overview.jsx": {
     "file": "chunks/admin-overview-DQuL_qAJ.js",
     "name": "admin-overview",
-    "src": "client/components/admin-overview.jsx",
+    "src": "client/components/admin/admin-overview.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "client/entries/admin-dashboard.jsx"
     ]
   },
-  "client/components/admin-people.jsx": {
+  "client/components/admin/admin-people.jsx": {
     "file": "chunks/admin-people-BMSB6Qxq.js",
     "name": "admin-people",
-    "src": "client/components/admin-people.jsx",
+    "src": "client/components/admin/admin-people.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "client/entries/admin-dashboard.jsx",
-      "client/components/admin-committees.jsx"
+      "client/components/admin/admin-committees.jsx"
     ]
   },
-  "client/components/admin-questions.jsx": {
+  "client/components/admin/admin-questions.jsx": {
     "file": "chunks/admin-questions-BU2YfDrO.js",
     "name": "admin-questions",
-    "src": "client/components/admin-questions.jsx",
+    "src": "client/components/admin/admin-questions.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "client/entries/admin-dashboard.jsx",
-      "client/components/admin-committees.jsx"
+      "client/components/admin/admin-committees.jsx"
     ]
   },
-  "client/components/admin-roles.jsx": {
+  "client/components/admin/admin-roles.jsx": {
     "file": "chunks/admin-roles-DrVSgsD6.js",
     "name": "admin-roles",
-    "src": "client/components/admin-roles.jsx",
+    "src": "client/components/admin/admin-roles.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "client/entries/admin-dashboard.jsx"
     ]
   },
-  "client/components/admin-website.jsx": {
+  "client/components/admin/admin-website.jsx": {
     "file": "chunks/admin-website-BsMULLB7.js",
     "name": "admin-website",
-    "src": "client/components/admin-website.jsx",
+    "src": "client/components/admin/admin-website.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "client/entries/admin-dashboard.jsx",
-      "client/components/admin-clubs.jsx",
+      "client/components/admin/admin-clubs.jsx",
       "_homepage-copy-DBdtMhgL.js"
     ]
   },
@@ -713,19 +713,19 @@
       "_preload-helper-DWDVKwfT.js"
     ],
     "dynamicImports": [
-      "client/components/admin-overview.jsx",
-      "client/components/admin-clubs.jsx",
-      "client/components/admin-committees.jsx",
-      "client/components/admin-questions.jsx",
-      "client/components/admin-applications.jsx",
-      "client/components/admin-people.jsx",
-      "client/components/admin-website.jsx",
-      "client/components/admin-insight.jsx",
-      "client/components/admin-account.jsx",
-      "client/components/admin-roles.jsx",
-      "client/components/admin-approvals.jsx",
-      "client/components/admin-attendance.jsx",
-      "client/components/admin-hosted.jsx"
+      "client/components/admin/admin-overview.jsx",
+      "client/components/admin/admin-clubs.jsx",
+      "client/components/admin/admin-committees.jsx",
+      "client/components/admin/admin-questions.jsx",
+      "client/components/admin/admin-applications.jsx",
+      "client/components/admin/admin-people.jsx",
+      "client/components/admin/admin-website.jsx",
+      "client/components/admin/admin-insight.jsx",
+      "client/components/admin/admin-account.jsx",
+      "client/components/admin/admin-roles.jsx",
+      "client/components/admin/admin-approvals.jsx",
+      "client/components/admin/admin-attendance.jsx",
+      "client/components/admin/admin-hosted.jsx"
     ]
   },
   "client/entries/bottom-bar.jsx": {

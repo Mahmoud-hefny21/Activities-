@@ -3,8 +3,8 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { initializeMemberRoster, loadClubMembers } from '../../client/components/member-roster-controls.jsx';
-import { memberRank, sortMembers } from '../../client/components/member-roster.jsx';
+import { initializeMemberRoster, loadClubMembers } from '../../client/components/club-dashboard/member-roster-controls.jsx';
+import { memberRank, sortMembers } from '../../client/components/club-dashboard/member-roster.jsx';
 
 afterEach(() => vi.unstubAllGlobals());
 

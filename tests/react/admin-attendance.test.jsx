@@ -1,6 +1,6 @@
 import { act, fireEvent, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { Downloads, EventTeams, Students } from '../../client/components/admin-attendance.jsx';
+import { Downloads, EventTeams, Students } from '../../client/components/admin/admin-attendance.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());

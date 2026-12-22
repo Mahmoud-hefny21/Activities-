@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const frontend = fs.readFileSync(require.resolve('../client/components/application-submission.jsx'), 'utf8');
+const frontend = fs.readFileSync(require.resolve('../client/components/applications/application-submission.jsx'), 'utf8');
 function harness({ status = 201, result, photo = true, networkError = false, deferred = false } = {}) {
   let resolveRequest, calls = 0, closes = 0, resets = 0, active = true, remembered = 0;
   const button = { disabled: false, textContent: 'Submit Application' }, timers = new Map();

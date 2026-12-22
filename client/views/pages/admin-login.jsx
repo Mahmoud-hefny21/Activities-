@@ -1,8 +1,8 @@
 // The page at /pages/admin-login.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
 import { adminDestination } from '../../lib/return-target.mjs';
-import { PasswordInput } from '../../components/password-input.jsx';
-import { asset, CoreScripts, FontNoscript, FontPreconnect, FontPreload } from '../../components/page-head.jsx';
+import { PasswordInput } from '../../components/shared/password-input.jsx';
+import { asset, CoreScripts, FontNoscript, FontPreconnect, FontPreload } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {

@@ -1431,7 +1431,7 @@ var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_jsx_runtime_production();
 	else module.exports = require_react_jsx_runtime_development();
 }));
-// client/components/page-head.jsx
+// client/components/shared/page-head.jsx
 var import_react = require_react();
 var import_jsx_runtime = require_jsx_runtime();
 var VERSIONS = {
@@ -1761,7 +1761,7 @@ function renderPage(module, { key, script, preloads, spa }) {
 	} : htmlProps;
 	return "<!DOCTYPE html>\n" + renderStatic((0, import_react.createElement)("html", rootProps, head, (0, import_react.createElement)("body", bodyProps, (0, import_react.createElement)(Body)))) + "\n";
 }
-// client/components/error-card.jsx
+// client/components/shared/error-card.jsx
 function ErrorCard({ status, title, detail, help, reference, spaced = false, children }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
 		className: "error-card",
@@ -3341,7 +3341,7 @@ var publishTime = (value) => new Date(value).toLocaleString(void 0, {
 	dateStyle: "medium",
 	timeStyle: "short"
 });
-// client/components/collaboration.jsx
+// client/components/content/collaboration.jsx
 var logo$1 = (src, size = 64) => src ? String((window.miuImage || String)(src, size)) : "";
 var ANSWER = {
 	pending: "Invitation pending",
@@ -3680,7 +3680,7 @@ async function toWebp(file, quality = .82) {
 		return file;
 	}
 }
-// client/components/workflow.jsx
+// client/components/staff/workflow.jsx
 async function request$5(url, options = {}) {
 	const response = await fetch(url, {
 		credentials: "same-origin",
@@ -5127,7 +5127,7 @@ function checkoutLine(record) {
 	if (record?.checkoutStatus === "checked_out") return `Checked out ${checkoutTime(record)}${record.timeStayed ? ` · stayed ${record.timeStayed}` : ""}`;
 	return stayText(record);
 }
-// client/components/committee-attendance.jsx
+// client/components/attendance/committee-attendance.jsx
 var LABELS = {
 	pending_pr: "Waiting for PR",
 	pending_sso: "Waiting for SSO",
@@ -5490,7 +5490,7 @@ function CommitteeAttendance() {
 		children: records.length ? "No event or booth matches your search." : "No attendance has been recorded for an event or booth yet."
 	}), list);
 }
-// client/components/attendance-approvals.jsx
+// client/components/attendance/attendance-approvals.jsx
 var FRESH_MS$2 = 25e3;
 var $ = (selector) => document.querySelector(selector);
 var attendees = (count) => `${count} attendee${count === 1 ? "" : "s"}`;
@@ -5876,7 +5876,7 @@ function AttendanceApprovals() {
 		children: shown.stage === DEAN_VIEW ? "There are no attendance lists waiting for approval." : "There are no attendance activities waiting for your approval."
 	}), list);
 }
-// client/components/committee-review.jsx
+// client/components/staff/committee-review.jsx
 var TYPE_LABELS$1 = {
 	event: "Event",
 	feed: "Feed",
@@ -7419,7 +7419,7 @@ function CommitteeReview() {
 		}) : history.text, target("reviewHistoryList"))
 	] });
 }
-// client/components/speaker-invitations.jsx
+// client/components/staff/speaker-invitations.jsx
 function SpeakerLinkPanel({ children, titleId, ...props }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
 		className: "speaker-link-panel",
@@ -7654,7 +7654,7 @@ function SpeakerInvitations({ base, setupClassName = "speaker-form-actions", laz
 		})
 	] });
 }
-// client/components/speaker-review.jsx
+// client/components/staff/speaker-review.jsx
 var el$5 = (id) => document.getElementById(id);
 async function api$3(url, options = {}) {
 	const response = await fetch(url, {
@@ -7887,7 +7887,7 @@ function SpeakerReview() {
 		reload: load
 	}, `${records.key}:${item.id}`)), el$5("speakerReviewList"));
 }
-// client/components/student-feedback.jsx
+// client/components/content/student-feedback.jsx
 var RATINGS = [
 	"1 — Poor",
 	"2 — Fair",
@@ -10022,7 +10022,7 @@ function FeedMedia({ source, title = "", className = "", onPhoto }) {
 		]
 	});
 }
-// client/components/story-share-panel.jsx
+// client/components/content/story-share-panel.jsx
 async function request$3(url, options = {}) {
 	const response = await fetch(url, {
 		credentials: "same-origin",
@@ -10244,7 +10244,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 		]
 	});
 }
-// client/components/registration-sheet-list.jsx
+// client/components/content/registration-sheet-list.jsx
 var text$1 = (value) => String(value ?? "");
 function formatRegistrationTime(value) {
 	if (!value) return "";
@@ -11718,13 +11718,13 @@ function App$33({ standalone = true }) {
 		target("miuEventRegistrationsPanel") && (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RegistrationsPanel, { openRef: openRegistrations }), target("miuEventRegistrationsPanel"))
 	] });
 }
-// client/components/member-roster.jsx
+// client/components/club-dashboard/member-roster.jsx
 var committeePill = (committee) => String(committee || "").trim() ? `${String(committee).trim()} committee` : "No committee";
 new Intl.Collator("en", {
 	sensitivity: "base",
 	numeric: true
 });
-// client/components/member-directory.jsx
+// client/components/staff/member-directory.jsx
 var el$4 = (id) => document.getElementById(id);
 var FRESH = 25e3;
 function updateUnread(clubs) {
@@ -11903,7 +11903,7 @@ function MemberDirectory() {
 	}
 	return (0, import_react_dom.createPortal)(content, el$4("memberDirectoryList"));
 }
-// client/components/student-attendance.jsx
+// client/components/attendance/student-attendance.jsx
 var PAGE$1 = 40;
 var ENDPOINT = "/api/report-downloads/student-attendance";
 var plural = (count, word) => `${word}${count === 1 ? "" : "s"}`;
@@ -14941,7 +14941,7 @@ function App$29() {
 		}), el$3("supervisorRequestDialog"))
 	] });
 }
-// client/components/attendance-manager.jsx
+// client/components/attendance/attendance-manager.jsx
 var el$2 = (id) => document.getElementById(id);
 var formatDate$2 = (value) => {
 	const date = new Date(value);
@@ -15722,7 +15722,7 @@ function HomepageCopy() {
 	const { title, subtitle } = (0, import_react.useSyncExternalStore)(subscribe$7, getCopy, getCopy);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [title ? portal("homePageTitle", title === "University Clubs" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DefaultHomepageTitle, {}) : String(title)) : null, subtitle ? portal("homePageSubtitle", String(subtitle)) : null] });
 }
-// client/components/homepage-club-stats.jsx
+// client/components/home/homepage-club-stats.jsx
 var counts = null;
 var listeners$6 = /* @__PURE__ */ new Set();
 var cleared$1 = /* @__PURE__ */ new WeakSet();
@@ -15744,7 +15744,7 @@ function HomepageClubStats() {
 		return (0, import_react_dom.createPortal)(String(count), host, id);
 	});
 }
-// client/components/featured-clubs.jsx
+// client/components/home/featured-clubs.jsx
 var widthQuery = "(min-width: 741px)";
 var motionQuery = "(prefers-reduced-motion: reduce)";
 var clubs = null;
@@ -15961,7 +15961,7 @@ function FeaturedClubs() {
 		}
 	}, dot)) }, lastDraw.id), dots)] });
 }
-// client/components/club-filters.jsx
+// client/components/clubs/club-filters.jsx
 var snapshot$1 = null;
 var listeners$4 = /* @__PURE__ */ new Set();
 var getSnapshot$1 = () => snapshot$1;
@@ -16122,7 +16122,7 @@ function createStore(initial) {
 function useStore(store) {
 	return (0, import_react.useSyncExternalStore)(store.subscribe, store.get, store.get);
 }
-// client/components/club-grid.jsx
+// client/components/clubs/club-grid.jsx
 var store$4 = createStore(null);
 function getCrossOrigin(src) {
 	try {
@@ -16303,7 +16303,7 @@ function ClubGrid() {
 	if (!grid || !host) return null;
 	return (0, import_react_dom.createPortal)(grid.clubs.map((club, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ClubCard, { club }, index)), host, String(grid.revision));
 }
-// client/components/today-events.jsx
+// client/components/home/today-events.jsx
 var store$3 = createStore(null);
 function TodayEvents() {
 	const data = useStore(store$3);
@@ -16645,7 +16645,7 @@ function Timeline({ data, strip }) {
 		})
 	] });
 }
-// client/components/my-forms.jsx
+// client/components/student/my-forms.jsx
 var storageKey = "miu-my-forms";
 var defaultLogo = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp";
 var statusLabels = {
@@ -16840,7 +16840,7 @@ function MyForms() {
 		feedback && message && (0, import_react_dom.createPortal)(String(feedback.message), message)
 	] });
 }
-// client/components/events-slideshow.jsx
+// client/components/home/events-slideshow.jsx
 var store$1 = createStore(null);
 var index = 0;
 function UpcomingSlide({ item, active, onClick }) {
@@ -17110,7 +17110,7 @@ function EventsSlideshow() {
 		}, dot)) : null, dots, `dots-${view.revision}`)
 	] });
 }
-// client/components/home-calendar.jsx
+// client/components/home/home-calendar.jsx
 var store = createStore({
 	month: null,
 	day: null
@@ -17231,7 +17231,7 @@ function HomeCalendar() {
 		onOpen: day.onOpen
 	}, index)), list, "day-" + day.revision)] });
 }
-// client/components/applicant-photo.jsx
+// client/components/applications/applicant-photo.jsx
 var preview = null;
 var listeners$3 = /* @__PURE__ */ new Set();
 var getPreview = () => preview;
@@ -17306,7 +17306,7 @@ function ApplicantPhoto() {
 	}
 	return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApplicantPhotoPreview, { image }), frame);
 }
-// client/components/application-editor.jsx
+// client/components/applications/application-editor.jsx
 var submission = {
 	pending: false,
 	version: 0,
@@ -17446,7 +17446,7 @@ function ApplicationEditor() {
 	}, []);
 	return null;
 }
-// client/components/application-submission.jsx
+// client/components/applications/application-submission.jsx
 async function submitApplication(event) {
 	event.preventDefault();
 	const submitButton = applicationForm.querySelector("[type=\"submit\"]");
@@ -17577,7 +17577,7 @@ function ApplicationSubmission() {
 	}, []);
 	return null;
 }
-// client/components/student-next-event.jsx
+// client/components/student/student-next-event.jsx
 var snapshot = null;
 var listeners$2 = /* @__PURE__ */ new Set();
 var subscribe$2 = (listener) => {
@@ -17626,7 +17626,7 @@ function StudentNextEvent() {
 		})
 	] }), button);
 }
-// client/components/student-clubs.jsx
+// client/components/student/student-clubs.jsx
 var logo = "https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png";
 var countIds = [
 	"studentSidebarClubCount",
@@ -17713,7 +17713,7 @@ function StudentClubs() {
 		clubs && countIds.map((id) => countPortal$1(id, clubs.length))
 	] });
 }
-// client/components/my-attendance.jsx
+// client/components/attendance/my-attendance.jsx
 var pending = null;
 var view = null;
 var listeners = /* @__PURE__ */ new Set();
@@ -17957,7 +17957,7 @@ function MyAttendance() {
 		countPortal("studentProfileCheckInCount", verified)
 	] });
 }
-// client/components/club-qr.jsx
+// client/components/club-dashboard/club-qr.jsx
 var SIZE = 1e3;
 var QR = 760;
 var FALLBACK_LOGO = "https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto/v1796119905/miu-activities/static/pics/logo-svg.png";
@@ -18099,7 +18099,7 @@ function ClubQr() {
 		alt: image.alt
 	}, image.key), preview);
 }
-// client/components/event-info-popup.jsx
+// client/components/content/event-info-popup.jsx
 var text = (value) => ["string", "number"].includes(typeof value) ? String(value).trim() : "";
 function dateLabel(value) {
 	if (!text(value)) return "";
@@ -18425,7 +18425,7 @@ function EventInfoPopup() {
 		onClose: close
 	}, open.key), document.body);
 }
-// client/components/saved-toast.jsx
+// client/components/shared/saved-toast.jsx
 var BUS_EVENT = "miu:saved-toast";
 function normalizeOptions(options) {
 	if (typeof options === "string") return {
@@ -18458,7 +18458,7 @@ function showSavedToast(options) {
 	}
 	window.dispatchEvent(new CustomEvent(BUS_EVENT, { detail: payload }));
 }
-// client/components/event-registration.jsx
+// client/components/content/event-registration.jsx
 var signInUrl = () => "/pages/applicant-login.html?redirect=" + encodeURIComponent(location.pathname + location.search + location.hash);
 function qrHref(endpoint, eventRequestId) {
 	const clubRef = endpoint.match(/^\/api\/events\/(\d+)\/(\d+)\/registrations/);
@@ -18853,7 +18853,7 @@ function EventRegistration({ mode, endpoint, hidden, idPrefix = "reg", formId = 
 		})
 	] });
 }
-// client/components/event-modal.jsx
+// client/components/content/event-modal.jsx
 var svg = {
 	viewBox: "0 0 24 24",
 	fill: "none",
@@ -19136,7 +19136,7 @@ function EventModal() {
 		})
 	] }), panel);
 }
-// client/components/entry-permit-dialog.jsx
+// client/components/club-dashboard/entry-permit-dialog.jsx
 var el$1 = (id) => document.getElementById(id);
 var nextRow$1 = 0;
 var blankRow = (values = {}) => ({
@@ -19300,7 +19300,7 @@ function EntryPermitDialog() {
 		})
 	] }, row.id)), body);
 }
-// client/components/interview-slots.jsx
+// client/components/club-dashboard/interview-slots.jsx
 var el = (id) => document.getElementById(id);
 var plain = (slot) => ({
 	id: slot.id,
@@ -19524,7 +19524,7 @@ function InterviewSlots() {
 		children: "No interview times yet. Applicants will not see a time choice until you add one."
 	}), list);
 }
-// client/components/member-assignments.jsx
+// client/components/attendance/member-assignments.jsx
 var todayInCairo = () => {
 	const parts = new Intl.DateTimeFormat("en", {
 		timeZone: "Africa/Cairo",
@@ -20036,7 +20036,7 @@ function MemberAssignments() {
 	}, `${view.draw}:${assignment.id}`))] });
 	return (0, import_react_dom.createPortal)(content, list);
 }
-// client/components/president-overview.jsx
+// client/components/club-dashboard/president-overview.jsx
 var clubAccount = () => typeof state !== "undefined" ? state.clubAccount : null;
 var openSection = (id) => {
 	if (typeof window.setPresidentDashboardSection === "function") window.setPresidentDashboardSection(id);
@@ -20197,7 +20197,7 @@ function PresidentOverview() {
 	}, "done"));
 	return (0, import_react_dom.createPortal)(items, list);
 }
-// client/components/student-profile.jsx
+// client/components/student/student-profile.jsx
 var loader = null;
 var waiting = [];
 if (typeof window !== "undefined") window.loadStudentProfileView = () => loader ? loader() : new Promise((resolve) => {
@@ -20349,7 +20349,7 @@ function StudentProfile() {
 	}, []);
 	return null;
 }
-// client/components/student-checkin-auto.jsx
+// client/components/attendance/student-checkin-auto.jsx
 var seenKey = (item) => `miu-checkin-opened:${item.source}:${item.clubId}:${item.eventRequestId || item.eventIndex}`;
 var qrUrl = (item) => "/pages/attendance-qr.html?" + new URLSearchParams({
 	source: item.source,
@@ -26149,7 +26149,7 @@ function adminDestination(search) {
 	const target = new URLSearchParams(search).get("returnTo") || "/admin";
 	return /^\/admin(?:\/(?!login(?:\?|$)|global(?:\?|$))[a-z-]+)?(?:\?[^#]*)?$/.test(target) ? target : "/admin";
 }
-// client/components/password-input.jsx
+// client/components/shared/password-input.jsx
 var SHOW = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 	viewBox: "0 0 24 24",
 	fill: "none",
@@ -27774,7 +27774,7 @@ function decodeMiuCircleCode(data, width, height) {
 	}
 	return null;
 }
-// client/components/reverse-attendance.jsx
+// client/components/attendance/reverse-attendance.jsx
 function decodeFrame(pixels) {
 	const { data, width, height } = pixels;
 	return decodeMiuCircleCode(data, width, height);
@@ -29250,7 +29250,7 @@ function Body$27() {
 function App$23() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scanner, {});
 }
-// client/components/content-studio.jsx
+// client/components/content/content-studio.jsx
 var REVIEWERS = {
 	pr: "PR Department",
 	english: "English Department",
@@ -30742,7 +30742,7 @@ function App$21() {
 		]
 	});
 }
-// client/components/year-plan.jsx
+// client/components/content/year-plan.jsx
 var STAGES = {
 	pending_supervisor: "the Faculty Advisor",
 	pending_pr: "the PR Department",
@@ -31672,7 +31672,7 @@ function App$18() {
 		]
 	});
 }
-// client/components/floating-back.jsx
+// client/components/shared/floating-back.jsx
 function FloatingBack() {
 	const [top, setTop] = (0, import_react.useState)(null);
 	(0, import_react.useLayoutEffect)(() => {
@@ -31982,7 +31982,7 @@ function App$17({ standalone, onReady }) {
 		children: content
 	})] }) : content;
 }
-// client/components/event-completion.jsx
+// client/components/content/event-completion.jsx
 var formatDay = (day) => {
 	const [y, m, d] = day.split("-").map(Number);
 	return new Date(y, m - 1, d).toLocaleDateString("en-GB", {
@@ -33371,7 +33371,7 @@ function App$14() {
 		] })
 	});
 }
-// client/components/feed-engagement.jsx
+// client/components/content/feed-engagement.jsx
 var endpoint = "/api/feed-interactions";
 async function request(url, options) {
 	const response = await fetch(url, {
@@ -34143,7 +34143,7 @@ function FeedComments({ feedKey, onClose, onSummary }) {
 		]
 	});
 }
-// client/components/feed-stories.jsx
+// client/components/content/feed-stories.jsx
 var image = (src, width) => (window.miuImage || String)(src, width);
 var isVideo$1 = (src) => window.FeedMedia?.isVideo ? window.FeedMedia.isVideo(src) : /\/video\/upload\//.test(src);
 var SEEN_KEY = "miu-seen-stories";
@@ -41249,7 +41249,7 @@ var paths = {
 	play: "<path d=\"M7 4v16l13-8Z\"/>",
 	star: "<path d=\"m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8L12 3Z\"/>"
 };
-// client/components/admin-ui.jsx
+// client/components/admin/admin-ui.jsx
 function Icon({ name }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
 		className: "ad-icon",
@@ -41278,7 +41278,7 @@ var Loading = ({ children = "Loading…" }) => /* @__PURE__ */ (0, import_jsx_ru
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("i", {})
 	]
 });
-// client/components/admin-sidebar.jsx
+// client/components/admin/admin-sidebar.jsx
 var pages$1 = tools.pages.filter((page) => page.section !== null);
 var titles = new Map(tools.map((tool) => [tool.id, tool.title]));
 var COUNTS = {

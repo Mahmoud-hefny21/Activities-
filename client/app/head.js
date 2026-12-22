@@ -4,7 +4,7 @@
 // stylesheets are removed only after it is gone, so nothing renders unstyled.
 import { Children, Fragment, isValidElement } from 'react';
 
-// expand: also unfold plain head components (client/components/page-head.jsx), which have no hooks.
+// expand: also unfold plain head components (client/components/shared/page-head.jsx), which have no hooks.
 const flatten = (node, out = [], expand = false) => {
   Children.forEach(node, child => {
     if (!isValidElement(child)) return;

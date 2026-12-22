@@ -1,7 +1,7 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Requests, Stages } from '../../client/components/admin-approvals.jsx';
-import { Board } from '../../client/components/workflow.jsx';
+import { Requests, Stages } from '../../client/components/admin/admin-approvals.jsx';
+import { Board } from '../../client/components/staff/workflow.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 
 const json = (data, ok = true) => ({ ok, json: async () => data });

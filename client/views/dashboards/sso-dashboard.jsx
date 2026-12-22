@@ -1,8 +1,8 @@
 // The page at /dashboards/sso-dashboard.html, served by Express (services/react-pages.js) from this file.
 import { Slot } from '../../lib/slot.js';
-import { AttendanceApprovals } from '../../components/attendance-approvals.jsx';
-import { CommitteeAttendance } from '../../components/committee-attendance.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, PageMeta } from '../../components/page-head.jsx';
+import { AttendanceApprovals } from '../../components/attendance/attendance-approvals.jsx';
+import { CommitteeAttendance } from '../../components/attendance/committee-attendance.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, PageMeta } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "staff-dashboard" };
 

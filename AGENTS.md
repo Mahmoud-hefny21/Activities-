@@ -34,11 +34,11 @@ anything users see or do. Read all of this before changing code.
 - Page files must not touch `window` at module top level (the build loads them in Node).
 - **Island pattern** (dashboards, home page): `Body` keeps the server-rendered markup; `App`
   renders into existing containers with `createPortal`. Clear a server placeholder BEFORE the first
-  portal render (see `host()` in `client/components/attendance-manager.jsx`), never in an effect.
+  portal render (see `host()` in `client/components/attendance/attendance-manager.jsx`), never in an effect.
 - `MiuUI.initModalControls` (in `public/assets/js/shared.js`) moves close buttons into a
   `.modal-close-rail`. Render React close buttons already inside `.modal-close-rail`, or in a
   `.committee-inline-panel`, or React's tree breaks.
-- Page `<head>` asset versions live in one place: `VERSIONS` in `client/components/page-head.jsx`
+- Page `<head>` asset versions live in one place: `VERSIONS` in `client/components/shared/page-head.jsx`
   (pages write `asset('/assets/css/x.css')`). Changing a stylesheet or classic script means bumping it there.
   Shared head tags (`PageMeta`, `AppIcons`, font links) come from the same file.
 

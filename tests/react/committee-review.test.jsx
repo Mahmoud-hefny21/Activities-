@@ -1,4 +1,4 @@
-// Request review on the PR / English / Security / Dean dashboards (client/components/committee-review.jsx):
+// Request review on the PR / English / Security / Dean dashboards (client/components/staff/committee-review.jsx):
 // what committee-dashboard.js did, on each page's server-rendered markup.
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';

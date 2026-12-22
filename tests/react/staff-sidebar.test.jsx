@@ -1,7 +1,7 @@
 ﻿import { act, cleanup, fireEvent, render, waitFor } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
-import { StaffSidebar } from '../../client/components/staff-sidebar.jsx';
+import { StaffSidebar } from '../../client/components/staff/staff-sidebar.jsx';
 import { Body } from '../../client/views/dashboards/english-dashboard.jsx';
 
 afterEach(cleanup);

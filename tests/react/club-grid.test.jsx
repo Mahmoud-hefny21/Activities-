@@ -4,7 +4,7 @@ import { act, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { ClubGrid, updateClubGrid } from '../../client/components/club-grid.jsx';
+import { ClubGrid, updateClubGrid } from '../../client/components/clubs/club-grid.jsx';
 
 afterEach(() => vi.unstubAllGlobals());
 

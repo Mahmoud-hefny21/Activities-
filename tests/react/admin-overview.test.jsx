@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from 'vitest';
-import { Overview } from '../../client/components/admin-overview.jsx';
+import { Overview } from '../../client/components/admin/admin-overview.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 
 afterEach(closeAdmin);

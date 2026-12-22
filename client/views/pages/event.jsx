@@ -1,11 +1,11 @@
 // The page at /pages/event.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
-import { EventRegistration } from '../../components/event-registration.jsx';
-import { EventCompletion } from '../../components/event-completion.jsx';
-import { useLiveRefresh, siteTime } from '../../components/public-content.jsx';
-import { CollabAttribution } from '../../components/collaboration.jsx';
-import { StudentFeedbackForm } from '../../components/student-feedback.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/page-head.jsx';
+import { EventRegistration } from '../../components/content/event-registration.jsx';
+import { EventCompletion } from '../../components/content/event-completion.jsx';
+import { useLiveRefresh, siteTime } from '../../components/content/public-content.jsx';
+import { CollabAttribution } from '../../components/content/collaboration.jsx';
+import { StudentFeedbackForm } from '../../components/content/student-feedback.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "dedicated-event-body" };
 

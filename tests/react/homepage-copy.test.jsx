@@ -1,7 +1,7 @@
 import { act, render } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { HomepageCopy, loadHomepageSettings } from '../../client/components/homepage-copy.jsx';
+import { HomepageCopy, loadHomepageSettings } from '../../client/components/home/homepage-copy.jsx';
 import '../../client/entries/homepage-copy.jsx';
 
 afterEach(() => vi.unstubAllGlobals());

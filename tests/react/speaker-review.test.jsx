@@ -1,4 +1,4 @@
-// Dean dashboard speaker panels (client/components/speaker-review.jsx, speaker-invitations.jsx): what speaker-review.js did.
+// Dean dashboard speaker panels (client/components/staff/speaker-review.jsx, speaker-invitations.jsx): what speaker-review.js did.
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { App, Body } from '../../client/views/dashboards/dean-dashboard.jsx';

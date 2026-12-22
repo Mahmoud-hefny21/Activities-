@@ -1,10 +1,10 @@
-// client/components/student-feedback.jsx: what student-feedback.js did (form markup, saving,
+// client/components/content/student-feedback.jsx: what student-feedback.js did (form markup, saving,
 // and the PR / Dean "Club ratings & MIU results" panel).
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { Body } from '../../client/views/dashboards/pr-dashboard.jsx';
-import { FeedbackReview, StudentFeedbackForm, feedbackFormHtml } from '../../client/components/student-feedback.jsx';
+import { FeedbackReview, StudentFeedbackForm, feedbackFormHtml } from '../../client/components/content/student-feedback.jsx';
 
 let calls, answers;
 const reply = (body, status = 200) => ({ ok: status < 400, status, json: async () => structuredClone(body) });

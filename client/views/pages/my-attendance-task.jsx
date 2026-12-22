@@ -1,6 +1,6 @@
 // The page at /pages/my-attendance-task.html, served by Express (services/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
-import { asset, CoreStyles } from '../../components/page-head.jsx';
+import { asset, CoreStyles } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
