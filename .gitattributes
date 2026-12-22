@@ -1,6 +1,10 @@
 # Preserve the original CSS fragment whitespace so assembly stays byte-identical.
-frontend/styles/*.css whitespace=-blank-at-eol,-blank-at-eof
-# Third-party distribution and license are copied without editing upstream bytes.
-public/assets/vendor/* -whitespace
+client/styles/*.css whitespace=-blank-at-eol,-blank-at-eof
+# Third-party distribution and license are copied without editing upstream bytes, line endings included:
+# npm run check:frontend compares them with node_modules byte for byte.
+public/assets/vendor/* -text -whitespace
+# Build output (npm run build:react): the ?v= hashes are taken from these exact bytes.
+build/react-pages.mjs -text
+public/assets/react/** -text
 # Built and run on Linux: keep LF even on Windows checkouts (build agent).
 Dockerfile text eol=lf
