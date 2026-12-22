@@ -4,7 +4,7 @@ const CIRCLE_CODE_PATTERN = /^([a-f0-9]{12})(?:\.[a-f0-9]{10})?$/i;
 
 let rendererPromise;
 function loadRenderer() {
-  rendererPromise ??= import('../../server/circle-renderer.js').catch(error => {
+  rendererPromise ??= import('../../circle-code/circle-renderer.js').catch(error => {
     rendererPromise = undefined;
     throw error;
   });

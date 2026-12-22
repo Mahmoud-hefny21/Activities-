@@ -1,7 +1,7 @@
 // Reverse attendance: the student's rotating circular pass (/pages/attendance-qr.html) and the
 // scanner that attendance takers use (/pages/attendance-scanner.html and the admin Secure attendance tool).
 import { useEffect, useRef, useState } from 'react';
-import { decodeMiuCircleCode } from '../../../src/circle-decoder.js';
+import { decodeMiuCircleCode } from '../../../circle-code/circle-decoder.js';
 
 export function decodeFrame(pixels) {
   const { data, width, height } = pixels;

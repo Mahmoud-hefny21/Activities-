@@ -9,7 +9,7 @@ const { localInstant } = require('../services/attendance/event-attendance-contex
 const { createCirclePassStore, renderCirclePassPng } = require('../services/attendance/circle-pass');
 
 async function decodePng(buffer) {
-  const { decodeMiuCircleCode } = await import('../src/circle-decoder.js');
+  const { decodeMiuCircleCode } = await import('../circle-code/circle-decoder.js');
   const png = PNG.sync.read(buffer);
   return decodeMiuCircleCode(png.data, png.width, png.height);
 }
@@ -32,7 +32,7 @@ test('circular QR renderer and decoder round-trip 5-ring and 6-ring passes and i
       square.data[idx] = v; square.data[idx + 1] = v; square.data[idx + 2] = v; square.data[idx + 3] = 255;
     }
   }
-  const { decodeMiuCircleCode } = await import('../src/circle-decoder.js');
+  const { decodeMiuCircleCode } = await import('../circle-code/circle-decoder.js');
   assert.equal(decodeMiuCircleCode(square.data, square.width, square.height), null);
 
   // Custom club logo (data:image/png;base64) renders inside the center circle without affecting decoding.
