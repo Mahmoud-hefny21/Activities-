@@ -273,6 +273,7 @@
   :is(.ad-toolbar, .ad-field, .ad-inline) ::placeholder { color: var(--ad-ink-3); opacity: 1; }
   .ad-search input { padding-left: 42px !important; border-radius: 999px !important; }
   .ad-toolbar select { width: auto !important; max-width: 240px; border-radius: 999px !important; font-weight: 650 !important; cursor: pointer; }
+  .ad-toolbar .miu-select-ui { flex: 0 1 210px; width: auto; }
   .ad-segmented { display: inline-flex; flex-wrap: wrap; gap: 6px; }
   .ad-segmented button { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px; border: 1px solid var(--ad-line); border-radius: 999px; background: var(--ad-surface); color: var(--ad-ink); box-shadow: 0 1px 2px rgb(110 18 34 / .05); font: 700 12.8px/1 var(--ad-font); white-space: nowrap; cursor: pointer; }
   .ad-segmented button:hover:not(:disabled) { border-color: var(--ad-accent-text); }
@@ -310,7 +311,7 @@
   :is(a, button).ad-row-name { cursor: pointer; }
   :is(a, button).ad-row-name:hover { color: var(--ad-accent-text); text-decoration: underline; text-underline-offset: 3px; }
   .ad-row-title small { color: var(--ad-ink-3); font-size: 13px; }
-  .ad-quiet-link { color: var(--ad-ink-2); text-decoration: none; }
+  .ad-quiet-link { color: var(--ad-ink-2); text-decoration: none; white-space: nowrap; }
   .ad-quiet-link:hover { color: var(--ad-accent-text); text-decoration: underline; text-underline-offset: 3px; }
   .ad-missing { color: var(--ad-warn); font-weight: 650; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; white-space: nowrap; }
   .ad-tags { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -332,9 +333,9 @@
   .ad-meter i { height: 8px; border-radius: 0 4px 4px 0; background: linear-gradient(var(--ad-accent-text), var(--ad-accent-text)) 0 / var(--ad-part, 0%) 100% no-repeat var(--ad-off-soft); }
   .ad-meter b { color: var(--ad-ink); font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
   /* A list put in order by hand */
-  .ad-order li { display: flex; align-items: center; gap: 12px; padding: 7px 8px; border-radius: 12px; cursor: grab; }
-  .ad-order li + li { border-top: 1px solid var(--ad-line); }
-  .ad-order li:hover { background: var(--ad-hover); }
+  .ad-order { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 10px; }
+  .ad-order li { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 9px 6px 9px 10px; border: 1px solid var(--ad-line); border-radius: 14px; background: var(--ad-sunken); cursor: grab; }
+  .ad-order li:hover { border-color: var(--ad-accent-text); background: var(--ad-hover); }
   .ad-order li[data-dragged] { opacity: .45; }
   .ad-order li > .ad-icon { color: var(--ad-ink-3); }
   .ad-order li > b { width: 20px; color: var(--ad-ink-3); font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
@@ -424,6 +425,13 @@
   .ad-switch span { display: grid; }
   .ad-switch strong { font-weight: 700; }
   .ad-switch small { color: var(--ad-ink-3); font-size: 13px; }
+  .ad-questions { display: grid; gap: 14px; padding: 0; list-style: none; }
+  .ad-questions > li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; padding: 12px 16px 16px; border: 1px solid var(--ad-line); border-radius: 16px; background: var(--ad-sunken); }
+  .ad-questions :is(header, .is-wide, .ad-switch) { grid-column: 1 / -1; }
+  .ad-questions header { display: flex; align-items: center; }
+  .ad-questions header strong { flex: 1; color: var(--ad-accent-text) !important; font-weight: 800; }
+  .ad-questions .ad-switch { background: var(--ad-surface); }
+  .ad-form-actions select.ad-input { width: auto; border-radius: 999px; font-weight: 650; }
   .ad-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
   .ad-narrow { max-width: 860px; }
   .ad-inline { display: flex; align-items: center; gap: 8px; }
@@ -480,10 +488,10 @@
     .is-arranging .ad-group { margin-bottom: 16px; }
     .ad-group ul { columns: 2; column-gap: 4px; }
     .ad-group li { break-inside: avoid; }
-    .ad-form { grid-template-columns: minmax(0, 1fr); }
+    .ad-form, .ad-questions > li { grid-template-columns: minmax(0, 1fr); }
     .ad-search { flex-basis: 100%; max-width: none; }
-    .ad-toolbar select { flex: 1 1 44%; max-width: none; }
-    .ad-toolbar .ad-segmented { flex-wrap: nowrap; max-width: 100%; margin-inline: -14px; padding: 2px 14px; overflow-x: auto; scrollbar-width: none; }
+    .ad-toolbar :is(select, .miu-select-ui) { flex: 1 1 44%; max-width: none; }
+    .ad-toolbar .ad-segmented { flex: 1 0 100%; flex-wrap: nowrap; box-sizing: border-box; width: calc(100% + 28px); max-width: none; margin-inline: -14px; padding: 2px 14px; overflow-x: auto; scrollbar-width: none; }
     /* A row becomes a card: name first, then "label value" lines, actions in the corner. */
     .ad-table, .ad-table tbody { display: block; }
     .ad-table thead { display: none; }
@@ -491,14 +499,14 @@
     .ad-table tbody tr:last-child { border-bottom: 0; }
     .ad-table td { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0; border: 0; text-align: right; }
     .ad-table td[data-label]:not(.is-main)::before { content: attr(data-label); flex: none; color: var(--ad-ink-3); font-size: 13px; }
-    .ad-table td.is-main { justify-content: flex-start; margin-bottom: 4px; padding-right: 48px; text-align: left; }
+    .ad-table td.is-main { justify-content: flex-start; min-height: 38px; margin-bottom: 2px; padding-right: 48px; text-align: left; }
     .ad-table td:empty { display: none; }
     .ad-table td.ad-actions { position: absolute; right: 8px; top: 10px; width: auto; }
     .ad-table tr:has(.ad-check) td.is-main { padding-left: 32px; }
-    .ad-table td.ad-check { position: absolute; left: 14px; top: 24px; width: auto; }
+    .ad-table td.ad-check { position: absolute; left: 14px; top: 14px; width: auto; height: 38px; }
     .ad-tags { justify-content: flex-end; }
     .ad-meter { width: 60%; }
-    .ad-order li { flex-wrap: wrap; gap: 8px; }
+    .ad-order { grid-template-columns: minmax(0, 1fr); }
     .ad-dialog.is-side, .ad-dialog.is-side.is-wide { width: 100vw; border-radius: 0 !important; border: 0 !important; }
     .ad-dialog-head { padding: 14px 14px 14px 18px; }
     .ad-dialog-body { padding: 18px; }

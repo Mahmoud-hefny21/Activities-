@@ -5,7 +5,12 @@ import { AdminShell } from '../components/admin-shell.jsx';
 import { mount } from '../mount.jsx';
 
 const native = {
-  '': () => import('../components/admin-overview.jsx').then(module => module.Overview)
+  '': () => import('../components/admin-overview.jsx').then(module => module.Overview),
+  clubs: () => import('../components/admin-clubs.jsx').then(module => module.Clubs),
+  archives: () => import('../components/admin-clubs.jsx').then(module => module.ArchivedClubs),
+  'club-order': () => import('../components/admin-clubs.jsx').then(module => module.ClubOrder),
+  committees: () => import('../components/admin-committees.jsx').then(module => module.Committees),
+  'application-forms': () => import('../components/admin-questions.jsx').then(module => module.Questions)
 };
 
 const tool = document.body.dataset.tool, load = native[tool];

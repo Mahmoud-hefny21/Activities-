@@ -88,9 +88,12 @@ export function markSaved(form) {
   form.dataset.miuDirty = 'false';
   window.MiuSaveFeedback?.markClean(form);
 }
-// A popup, or a panel from the side (side). Edited forms ask before they are thrown away.
+// Open popups, the top one last. The site's own scripts close a popup on Escape or an outside click without asking
+// (layout.js, shared.js), so the top popup answers both itself.
+const openPopups = [];
+// A popup, or a panel from the side (side). Edited forms ask before they are thrown away. A button with data-close cancels.
 export function Dialog({ title, note, onClose, side = false, wide = false, footer, children, className = '', label }) {
-  const ref = useRef(null), titleId = useId();
+  const ref = useRef(null), titleId = useId(), closing = useRef(null);
   useLayoutEffect(() => {
     const dialog = ref.current, opener = document.activeElement;
     if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', '');
@@ -100,7 +103,27 @@ export function Dialog({ title, note, onClose, side = false, wide = false, foote
     if (isEdited(ref.current) && !await confirmAction({ title: 'Discard your changes?', message: 'What you typed here has not been saved.', confirm: 'Discard changes', cancel: 'Keep editing', danger: true })) return;
     onClose();
   };
-  return createPortal(<dialog ref={ref} className={['ad-dialog', side && 'is-side', wide && 'is-wide', className].filter(Boolean).join(' ')}
+  closing.current = close;
+  useEffect(() => {
+    const own = ref.current;
+    openPopups.push(own);
+    const escape = event => {
+      if (event.key !== 'Escape' || openPopups.at(-1) !== own) return;
+      event.stopImmediatePropagation();
+      if (own.querySelector(':popover-open')) return; // an open menu closes first, by itself
+      event.preventDefault();
+      if (own.querySelector('.miu-select-menu')) document.dispatchEvent(new Event('pointerdown')); // the site's select list
+      else void closing.current();
+    };
+    window.addEventListener('keydown', escape, true);
+    return () => { window.removeEventListener('keydown', escape, true); openPopups.splice(openPopups.indexOf(own), 1); };
+  }, []);
+  const outside = event => {
+    const box = ref.current.getBoundingClientRect();
+    if (event.target.closest?.('[data-close]')) return void close();
+    if (event.target === ref.current && event.detail > 0 && (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom)) void close();
+  };
+  return createPortal(<dialog ref={ref} data-keep-open="" onClick={outside} className={['ad-dialog', side && 'is-side', wide && 'is-wide', className].filter(Boolean).join(' ')}
     aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : label} onCancel={event => { if (event.target === ref.current) { event.preventDefault(); void close(); } }} onClose={event => event.target === ref.current && onClose()}>
     {title && <header className="ad-dialog-head"><div><h2 id={titleId}>{title}</h2>{note && <p>{note}</p>}</div>
       <Button kind="quiet" icon="close" aria-label="Close" title="Close" onClick={close} /></header>}
@@ -200,7 +223,7 @@ export function useAddress(defaults) {
 }
 
 const compare = (a, b) => typeof a === 'number' && typeof b === 'number' ? a - b : String(a ?? '').localeCompare(String(b ?? ''), undefined, { numeric: true, sensitivity: 'base' });
-// rows, columns [{ key, label, cell(row), sort(row), align }], filters [{ key, label, options, test(row, value), tabs }],
+// rows, columns [{ key, label, cell(row), sort(row), align }], filters [{ key, label, all, options, test(row, value), tabs }],
 // search(row) → values, actions(row) → menu items, onOpen(row), bulk(rows, clear) → buttons.
 export function DataList({ rows, columns, getKey = row => row.id, search, searchLabel = 'Search', filters = [], sort = '', actions, onOpen, bulk, noun = ['record'], pageSize = 50, empty, tools, note }) {
   const [view, setView] = useAddress({ q: '', sort, page: '1', ...Object.fromEntries(filters.map(filter => [filter.key, filter.initial || ''])) });
@@ -235,7 +258,7 @@ export function DataList({ rows, columns, getKey = row => row.id, search, search
         ? <Segmented key={filter.key} label={filter.label} value={view[filter.key]} onChange={value => change({ [filter.key]: value })}
           options={[{ value: '', label: 'All' }, ...filter.options].map(option => ({ ...option, count: rows.filter(row => passes(row, filter) && (!option.value || filter.test(row, option.value))).length }))} />
         : <select key={filter.key} aria-label={filter.label} value={view[filter.key]} onChange={event => change({ [filter.key]: event.target.value })}>
-          <option value="">{filter.label}: all</option>{filter.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>)}
+          <option value="">{filter.all || `${filter.label}: all`}</option>{filter.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>)}
       {tools}
     </div>
     <p className="ad-count" aria-live="polite">{filtered ? `${number(found.length)} of ${number(rows.length)} ${many}` : `${number(rows.length)} ${rows.length === 1 ? one : many}`}

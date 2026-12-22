@@ -18,12 +18,6 @@
     const input = (name, label, value = '', type = 'text', extra = '') => `<label>${label}<input name="${name}" type="${type}" value="${escape(value)}" ${extra}></label>`;
     const filters = (extra = '') => `<form method="get" class="v2-filter-form">${input('q', 'Search', params().get('q') || '', 'search')}${extra}<button type="submit" class="v2-action secondary">Apply filters</button></form>`;
     const matches = (...values) => window.MiuSearch.matchesSearch(params().get('q') || '', values);
-    const chooseClub = async (tool = id) => {
-      const clubs = await read('/api/clubs?media=links');
-      const selected = clubs.find(club => String(club.id) === params().get('club'));
-      if (!selected) host.innerHTML = filters() + list(clubs.filter(club => matches(club.name, club.category)).map(club => record(club.name, club.category || 'Club', `<a href="${link(tool, 'club=' + encodeURIComponent(club.id))}">Manage</a>`)));
-      return { clubs, selected };
-    };
     const action = async (button, message, fn) => {
       if (!await window.miuConfirmAction(message)) return;
       button.disabled = true;
@@ -85,56 +79,6 @@
       $('deleteApplication').onclick = event => action(event.currentTarget, 'Permanently delete this application and its photo?', async () => {
         await request(`/api/admin/applications/${encodeURIComponent(selected.id)}`, { method: 'DELETE' }); location.replace(link(id));
       });
-    } else if (id === 'committees') {
-      const { selected } = await chooseClub(); if (!selected) return;
-      await window.mountAdminCommitteeRegistration(host, selected, { read, request, saveForm });
-    } else if (id === 'club-order') {
-      const clubs = [...await read('/api/clubs?media=links')];
-      const rank = club => ({ open: 0, 'opening-soon': 1, full: 2, closed: 3 }[club.status] ?? 4);
-      const group = club => `${rank(club)}:${club.status === 'open' && club.pinned === true ? 0 : 1}`;
-      clubs.sort((a, b) => rank(a) - rank(b) || Number(b.status === 'open' && b.pinned) - Number(a.status === 'open' && a.pinned) || (a.sortOrder || a.id) - (b.sortOrder || b.id));
-      host.innerHTML = '<p class="v2-panel-note">Move clubs up or down, then save.</p><form class="v2-form" id="clubOrderForm"><div id="clubOrderList"></div><button type="submit" class="v2-action">Save club order</button></form>';
-      const render = () => { $('clubOrderList').innerHTML = list(clubs.map((club, index) => record(`${index + 1}. ${club.name}`, `${club.status}${club.pinned ? ' · Pinned' : ''}`, `<button type="button" data-move="${index}" data-direction="-1" ${!index || group(clubs[index - 1]) !== group(club) ? 'disabled' : ''}>Move up</button><button type="button" data-move="${index}" data-direction="1" ${index === clubs.length - 1 || group(clubs[index + 1]) !== group(club) ? 'disabled' : ''}>Move down</button>`))); };
-      render();
-      $('clubOrderList').onclick = event => { const button = event.target.closest('[data-move]'); if (!button || button.disabled) return; const index = Number(button.dataset.move), next = index + Number(button.dataset.direction); [clubs[index], clubs[next]] = [clubs[next], clubs[index]]; $('clubOrderForm').dataset.miuDirty = 'true'; render(); };
-      $('clubOrderForm').addEventListener('submit', event => saveForm(event, async () => { await request('/api/admin/clubs/order', { method: 'PUT', body: JSON.stringify({ ids: clubs.map(club => club.id) }) }); return 'Club order saved.'; }));
-    } else if (id === 'application-forms') {
-      const { selected } = await chooseClub(); if (!selected) return;
-      const current = await read(`/api/admin/dashboard-clubs/${selected.id}`);
-      host.innerHTML = panel(selected.name, `<form id="applicationQuestionsForm" class="v2-form">${input('applicationIntro', 'Introduction', current.applicationIntro, 'text', 'maxlength="240"')}<div id="questionRows" class="v2-record-list"></div><button type="button" id="addQuestion" class="v2-action secondary">Add question</button><button type="submit" class="v2-action">Save application questions</button></form>`);
-      const add = (question = {}) => {
-        const row = document.createElement('fieldset'); row.className = 'v2-question-row v2-form';
-        row.innerHTML = `<legend>Application question</legend>${input('label', 'Question label', question.label, 'text', 'maxlength="100" required')}${input('key', 'Question identifier', question.key, 'text', 'maxlength="40" required')}<label>Answer type<select name="type">${['text', 'textarea', 'select'].map(type => `<option ${type === question.type ? 'selected' : ''}>${type}</option>`).join('')}</select></label><label class="v2-checkbox"><input type="checkbox" name="required" ${question.required ? 'checked' : ''}>Required answer</label><label class="v2-options-label">Options, one per line<textarea name="options">${escape((question.options || []).join('\n'))}</textarea><small>Dropdown questions require at least two different options.</small></label><div class="v2-record-actions"><button type="button" data-question-up>Move up</button><button type="button" data-question-down>Move down</button><button type="button" data-question-remove>Remove question</button></div>`;
-        const updateType = () => { row.querySelector('.v2-options-label').hidden = row.querySelector('[name=type]').value !== 'select'; };
-        row.querySelector('[name=type]').addEventListener('change', updateType); updateType();
-        $('questionRows').append(row); $('addQuestion').disabled = $('questionRows').children.length >= 12;
-      };
-      (current.applicationFields || []).forEach(add);
-      $('addQuestion').onclick = () => { if ($('questionRows').children.length >= 12) return; add({ key: `question_${Date.now()}` }); $('applicationQuestionsForm').dataset.miuDirty = 'true'; };
-      $('questionRows').onclick = event => {
-        const row = event.target.closest('.v2-question-row'); if (!row) return;
-        if (event.target.closest('[data-question-remove]')) row.remove();
-        else if (event.target.closest('[data-question-up]') && row.previousElementSibling) row.previousElementSibling.before(row);
-        else if (event.target.closest('[data-question-down]') && row.nextElementSibling) row.nextElementSibling.after(row);
-        else return;
-        $('applicationQuestionsForm').dataset.miuDirty = 'true'; $('addQuestion').disabled = $('questionRows').children.length >= 12;
-      };
-      $('applicationQuestionsForm').addEventListener('submit', event => saveForm(event, async form => {
-        const seen = new Set();
-        const applicationFields = [...$('questionRows').children].map(row => {
-          const get = name => row.querySelector(`[name=${name}]`);
-          const field = { key: get('key').value.trim(), label: get('label').value.trim(), type: get('type').value, required: get('required').checked,
-            options: get('type').value === 'select' ? [...new Set(get('options').value.split('\n').map(value => value.trim()).filter(Boolean))] : [] };
-          if (!/^[a-z0-9_-]{1,40}$/.test(field.key) || !field.label) throw new Error('Each question needs a label and a valid identifier using letters, digits, underscores or hyphens.');
-          if (seen.has(field.key)) throw new Error('Each question needs a different identifier.'); seen.add(field.key);
-          if (field.type === 'select' && (field.options.length < 2 || field.options.length > 20 || field.options.some(option => option.length > 100))) throw new Error('Dropdown questions need 2–20 different options of up to 100 characters each.');
-          return field;
-        });
-        const payload = { ...current, applicationIntro: form.elements.applicationIntro.value, applicationFields };
-        delete payload.imagePublicId; delete payload.imageUrl;
-        await request(`/api/admin/clubs/${current.id}`, { method: 'PATCH', body: JSON.stringify(payload) });
-        return 'Application questions saved.';
-      }));
     } else if (['club-feedback', 'university-feedback'].includes(id)) {
       const rows = await read(`/api/feedback/results/${id === 'club-feedback' ? 'club' : 'university'}`);
       const selected = rows.find(row => String(row.id) === params().get('target'));

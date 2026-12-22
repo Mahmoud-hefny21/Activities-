@@ -101,7 +101,7 @@ export function Overview() {
         { icon: 'cap', label: 'Students checked in', value: attendance.data ? number(attendance.data.totals?.students) : '–', href: '/admin/student-attendance' }
       ]} />
       <div className="ad-columns">
-        <div><Pending applications={applications.data} clubs={clubs.data} />{logs.data && <Recent logs={logs.data.logs || []} />}</div>
+        <div><Pending applications={applications.data} clubs={clubs.data} />{logs.data ? <Recent logs={logs.data.logs || []} /> : !logs.error && <Panel title="Recent changes"><Loading /></Panel>}</div>
         <div><Registration clubs={clubs.data} /><Events events={events} /></div>
       </div>
     </>}

@@ -21,7 +21,8 @@ export async function request(url, options = {}) {
 }
 // Saves without the site-wide "Saved" message: the dashboard says exactly what changed instead.
 export const send = (method, url, body) => request(url, { method, headers: { 'X-Miu-Silent': '1' }, body: body === undefined ? undefined : JSON.stringify(body) });
-export const toast = (title, options = {}) => window.showSavedToast?.({ title, ...options });
+// One line, or { title, undoLabel, onUndo… }.
+export const toast = (title, options = {}) => window.showSavedToast?.(typeof title === 'string' ? { title, ...options } : title);
 export const toastError = error => toast(error?.message || 'Could not save this change.', { variant: 'error' });
 // { title, message, confirm, danger } or one plain sentence. Answers true or false.
 export const confirmAction = options => window.miuConfirmAction(options);
@@ -30,7 +31,7 @@ export async function runAll(rows, work, done) {
   const failed = [];
   let reason;
   for (const row of rows) { try { await work(row); } catch (error) { failed.push(row); reason ||= error.message; } }
-  if (!failed.length) toast(done);
+  if (!failed.length) { if (done) toast(done); }
   else toast(rows.length === 1 ? reason : `${rows.length - failed.length} of ${rows.length} saved. ${reason}`, { variant: 'error' });
   return failed;
 }

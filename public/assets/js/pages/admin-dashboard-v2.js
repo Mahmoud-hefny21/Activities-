@@ -73,8 +73,8 @@
   const read = url => request(url);
   const invalidate = () => window.adminDashboardData.invalidate();
   function feedback(id, message = '', error = false) { $(id).textContent = message; $(id).classList.toggle('is-error', error); }
-  const urls = { clubs: '/api/clubs?media=links', applications: '/api/admin/applications', heads: '/api/admin/club-heads',
-    homepage: '/api/admin/homepage', archives: '/api/admin/clubs/archived', members: '/api/admin/club-members',
+  const urls = { applications: '/api/admin/applications', heads: '/api/admin/club-heads',
+    homepage: '/api/admin/homepage', members: '/api/admin/club-members',
     analytics: '/api/admin/visitor-analytics', 'quiz-points': '/api/admin/quiz-points', data: '/api/admin/system/data-status' };
 
   // Plain-words name for an activity-log entry (shared by the overview and the activity log tools).
@@ -142,14 +142,10 @@
         window.mountAdminExcelImport({ read, request, escape, invalidate, refresh: () => {} });
       } else if (id === 'member-import') {
         window.mountAdminMemberImport({ request, escape, invalidate, refresh: () => {} });
-      } else if (id === 'clubs') {
-        await window.renderAdminClubEditor({ data, request, read, escape, list, record, saveForm });
       } else if (id === 'heads') {
         await window.renderAdminHeadEditor({ data, request, read, escape, list, record, saveForm });
       } else if (id === 'applications') {
         await window.renderAdminDashboardFeature({ id, data, request, read, escape, list, record, saveForm });
-      } else if (id === 'archives') {
-        $('toolContent').innerHTML = list(data.map(club => record(club.name, club.category || 'Archived club', `<button type="button" data-restore="${escape(club.id)}">Restore club</button>`)));
       } else if (id === 'members') {
         // Clubs with members first (largest first); empty clubs are listed once at the end instead of one empty box each.
         const q = (new URLSearchParams(location.search).get('q') || '').toLowerCase();
@@ -243,34 +239,15 @@
       if (panel) { panel.hidden = !panel.hidden; activityToggle.setAttribute('aria-expanded', String(!panel.hidden)); }
       return;
     }
-    const button = event.target.closest('[data-application], [data-restore]');
+    const button = event.target.closest('[data-application]');
     if (!button || button.disabled) return;
-    const restore = button.hasAttribute('data-restore');
-    const action = restore ? 'Restore this club to the website?' : `Change this application to ${button.dataset.status}?`;
-    if (!await window.miuConfirmAction(action)) return;
+    if (!await window.miuConfirmAction(`Change this application to ${button.dataset.status}?`)) return;
     const version = panelVersion;
     const actions = [...button.parentElement.querySelectorAll('button')]; actions.forEach(item => { item.disabled = true; });
     try {
-      const clubId = button.dataset.restore;
-      await request(restore ? `/api/admin/clubs/${encodeURIComponent(clubId)}/restore` : `/api/admin/applications/${encodeURIComponent(button.dataset.application)}/status`, {
-        method: restore ? 'POST' : 'PATCH',
-        ...(restore ? { headers: { 'X-Miu-Silent': '1' } } : {}),
-        body: JSON.stringify(restore ? {} : { status: button.dataset.status })
-      });
+      await request(`/api/admin/applications/${encodeURIComponent(button.dataset.application)}/status`, { method: 'PATCH', body: JSON.stringify({ status: button.dataset.status }) });
       invalidate();
-      if (version === panelVersion) { await showTool(restore ? 'archives' : 'applications'); feedback('toolFeedback', restore ? 'Club restored.' : 'Application updated.'); }
-      if (restore) {
-        window.showSavedToast?.({
-          title: 'Club restored',
-          undoLabel: 'Undo',
-          undoneTitle: 'Club archived',
-          onUndo: async () => {
-            await request(`/api/admin/clubs/${encodeURIComponent(clubId)}/archive`, { method: 'POST', headers: { 'X-Miu-Silent': '1' }, body: '{}' });
-            invalidate();
-            if (version === panelVersion) { await showTool('archives'); feedback('toolFeedback', 'Club archived.'); }
-          }
-        });
-      }
+      if (version === panelVersion) { await showTool('applications'); feedback('toolFeedback', 'Application updated.'); }
     } catch (error) { if (version === panelVersion) feedback('toolFeedback', error.message, true); }
     finally { actions.forEach(item => { item.disabled = false; }); }
   });

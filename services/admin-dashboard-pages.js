@@ -2,6 +2,9 @@ const { bundleUrl, privatePage, sendPage } = require('./react-pages');
 const tools = require('../client/lib/admin-dashboard-tools.mjs').default;
 const toolIds = tools.map(tool => tool.id);
 const text = value => value.replaceAll('&', '&amp;');
+// Tools rebuilt in React (client/entries/admin-dashboard.jsx) do not load the old admin styles.
+const rebuilt = ['', 'clubs', 'archives', 'club-order', 'committees', 'application-forms'];
+const oldStyles = /<link rel="stylesheet" href="\/assets\/css\/pages\/admin-dashboard-(?:v2|ref)\.css[^>]*>\s*/g;
 function renderDashboardPage(root, tool = '') {
   let html = privatePage('admin-dashboard-v2');
   const assets = [], scripts = [], modules = [];
@@ -34,6 +37,7 @@ function renderDashboardPage(root, tool = '') {
   } else if (['reports', 'attendance', 'open-attendance'].includes(tool)) {
     content = reactTool('pages/report-downloads', ' class="event-reports v2-report-content"'); assets.push('event-reports');
   }
+  if (rebuilt.includes(tool)) html = html.replace(oldStyles, '');
   html = html.replace('data-tool=""', `data-tool="${tool}"`)
     .replace(`data-nav-tool="${tool}"`, `data-nav-tool="${tool}" aria-current="page"`)
     .replace('<!-- TOOL_CONTENT -->', content)

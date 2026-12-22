@@ -27,6 +27,9 @@ export async function openAdmin(tool, answers, element) {
   document.body.dataset.tool = tool;
   history.replaceState(null, '', location.pathname.startsWith('/admin') ? location.href : '/admin/' + tool);
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
+  // As services/admin-dashboard-pages.js does: only the open page shows.
+  container.querySelector('#overviewPage').hidden = Boolean(tool);
+  container.querySelector('#toolPage').hidden = !tool;
   const host = container.querySelector(tool ? '#toolContent' : '#overviewContent');
   host.replaceChildren();
   const view = element && render(element, { container: host });

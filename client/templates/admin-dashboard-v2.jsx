@@ -31,10 +31,8 @@ export function Head() {
       <script src={asset('/assets/js/theme.js')} defer></script>
       <script src={asset('/assets/js/pwa-register.js')} defer></script>
       <script src={asset('/assets/js/layout.js')} defer></script>
-      <script src={asset('/assets/js/admin-dashboard-editors.js')} defer></script>
       <Slot name="BUNDLE:admin-head-editor" />
       <script src={asset('/assets/js/admin-dashboard-features.js')} defer></script>
-      <Slot name="BUNDLE:admin-committee-registration" />
       <Slot name="BUNDLE:admin-event-analytics" />
       <Slot name="BUNDLE:admin-club-analytics" />
       <Slot name="BUNDLE:admin-dashboard" />
