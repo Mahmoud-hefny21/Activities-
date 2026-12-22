@@ -1407,8 +1407,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
   .event-report-stats { grid-template-columns: 1fr 1fr; }
 }
 
-/* Cards without an image show a round placeholder that fits the logo frame. */
-
 /* ===== Club dashboard (shared by every club): sidebar, header, overview ===== */
 .president-dashboard-layout.is-president { grid-template-columns: 236px minmax(0, 1fr); gap: 24px; align-items: start; }
 .president-sidebar { top: calc(var(--sticky-site-header-height, 72px) + 12px); max-height: calc(100dvh - var(--sticky-site-header-height, 72px) - 24px); overflow-y: auto; overscroll-behavior: contain; gap: 2px; padding: 12px 10px; background: var(--bg-panel); box-shadow: var(--shadow-sm); }

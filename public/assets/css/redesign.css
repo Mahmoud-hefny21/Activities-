@@ -25,7 +25,6 @@
 
 :root {
   --miu-burgundy: #8e1b2c;
-  --miu-burgundy-deep: #6e1222;
   --miu-red: #b3222f;
   --miu-blush: #fbeff0;
   --miu-blush-2: #f7e1e3;
@@ -34,7 +33,6 @@
   --miu-navy-soft: #4a5170;
   --miu-line: #f0dfe1;
   --miu-grad: linear-gradient(135deg, #a8202f 0%, #7d1426 100%);
-  --miu-grad-soft: linear-gradient(180deg, #fdf3f3 0%, #fbeced 100%);
   --miu-card-shadow: 0 1px 2px rgba(110, 18, 34, .05), 0 8px 24px -10px rgba(110, 18, 34, .16);
   --miu-card-shadow-hover: 0 2px 4px rgba(110, 18, 34, .06), 0 16px 32px -12px rgba(110, 18, 34, .24);
   --miu-radius-card: 18px;
@@ -205,10 +203,6 @@ h1, h2 {
 
 :is(.admin-panel, .club-card, .club-detail-card, .admin-login-panel, .event-card, .feed-card, .feed-post, .sponsor-card, .booth-card, .listing-card, .content-card, .dashboard-card) {
   border-radius: var(--miu-radius-card) !important
-}
-
-:is(.summary-card, .stat-card) {
-  border-radius: var(--miu-radius-tile) !important
 }
 
 :is(.club-card, .event-card, .feed-card, .sponsor-card, .booth-card, .listing-card, .summary-card) {
@@ -448,11 +442,6 @@ table {
 
 :root:not([data-theme=dark]) :is(table tbody tr:hover td) {
   background: snow
-}
-
-:is(.table-wrap, .table-container, .table-scroll) {
-  border-radius: 16px;
-  overflow: auto
 }
 
 .event-modal-panel, .member-dialog, .modal, dialog {
@@ -1966,10 +1955,6 @@ dialog::backdrop {
 
   .community-feed-page .community-feed-list {
     gap: 11px
-  }
-
-  .app-container:has(.miu-page-intro) {
-    padding-top: 13px
   }
 
   #myFormsView .student-dashboard-shortcuts {
@@ -3865,10 +3850,6 @@ body.home-page:has(#clubView.active) .app-container {
   }
 }
 
-.app-container:has(.miu-hero-wide) {
-  padding-top: 0 !important
-}
-
 @media (min-width:1025px) {
   html {
     font-size: 93.75%
@@ -4167,10 +4148,6 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline {
   margin-bottom: 4px;
   padding-inline-start: 26px;
   font-size: .74rem
-}
-
-:root[data-theme=dark] :is(.miu-up-row, .miu-up-inline)>svg {
-  color: var(--miu-dark-accent)
 }
 
 .miu-all-events-head, .miu-events-sort {
@@ -12269,10 +12246,6 @@ select.miu-select-native {
   margin-top: 6px;
   color: var(--text-muted);
   font-size: 0.76rem;
-}
-.detail-section-head {
-  max-width: 100%;
-  min-width: 0;
 }
 
 /* --- Event Attendance dialog (#attendanceQrDialog): hide empty hidden panels, clean 6-col self-checkin grid, crisp Revoke pill --- */

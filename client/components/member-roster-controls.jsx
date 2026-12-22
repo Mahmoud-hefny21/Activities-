@@ -333,7 +333,7 @@ export function initializeMemberRoster() {
     host.textContent = 'Loading the Excel importer…';
     try {
       await loadScriptOnce('/assets/js/import-templates.js?v=20261201owner1');
-      await loadScriptOnce('/assets/js/pages/admin-member-import.js?v=20261201owner2');
+      await loadScriptOnce('/assets/js/pages/admin-member-import.js?v=20261223tidy1');
       const request = async (url, options = {}) => {
         const response = await fetch(url, { ...options, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } });
         const data = await response.json().catch(() => ({}));

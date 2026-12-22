@@ -2,12 +2,6 @@
 // row (added, updated or error), then confirms. Nothing is saved before the confirmation.
 (() => {
   'use strict';
-  // Header text -> field. Matching is loose so small wording changes in the sheet still work.
-  const COLUMNS = [
-    ['name', /full\s*name|^name$/i], ['phone', /phone|mobile/i], ['universityId', /miu\s*id|university\s*id|student\s*id/i],
-    ['email', /e-?mail/i], ['faculty', /faculty|major/i], ['clubName', /club\s*name|^club$/i],
-    ['boardPosition', /board\s*position/i], ['role', /role|position/i], ['committee', /committee/i]
-  ];
   const loadExcel = () => window.ExcelJS ? Promise.resolve(window.ExcelJS) : new Promise((resolve, reject) => {
     const script = document.createElement('script'); script.src = '/assets/vendor/exceljs.min.js'; script.async = true;
     script.onload = () => window.ExcelJS ? resolve(window.ExcelJS) : reject(new Error('Excel reader failed to start.'));

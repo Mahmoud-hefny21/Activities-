@@ -24,7 +24,6 @@ export function Head() {
       <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
       <link rel="stylesheet" href={asset('/assets/css/content-pagination.css')} />
       <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/booths.css')} />
       <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/miu-hub.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/portal-details.css')} />

@@ -67,7 +67,6 @@
   let deploymentVersion = '';
   let checkingDeployment = false;
   let versionPollTimer = 0;
-  let refreshAfterDirtyForm = false;
   const hasDirtyForm = () => Boolean(document.querySelector('form[data-miu-dirty="true"]'));
   const clearCachedPages = async () => {
     const controller = navigator.serviceWorker?.controller;
@@ -94,10 +93,7 @@
         return;
       }
       if (deploymentVersion === payload.version) return;
-      if (hasDirtyForm()) {
-        refreshAfterDirtyForm = true;
-        return;
-      }
+      if (hasDirtyForm()) return;
       await clearCachedPages();
       deploymentVersion = payload.version;
       window.location.reload();

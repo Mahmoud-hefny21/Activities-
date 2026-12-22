@@ -696,8 +696,6 @@
   background: linear-gradient(110deg, #341824 0%, #722237 100%) !important;
 }
 
-/* Keep the title above the campus photo on phones. */
-
 /* Featured Clubs: fixed card size so rotating clubs never change the layout. */
 #homeView #featuredClubsTrack .miu-featured-card {
   box-sizing: border-box;

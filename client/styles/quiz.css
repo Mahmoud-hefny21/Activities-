@@ -266,16 +266,6 @@ html.quiz-scroll-lock .quiz-launcher-circle,
   }
 }
 
-/* Modal dialog. Native <dialog> provides the backdrop, inert background and Escape handling. */
-
-/* Outrank shared sticky close controls so this button occupies no panel height. */
-
-/* Question */
-
-/* Results */
-
-/* Result card: the View Club button never squeezes; on phones it sits full width under the text. */
-
 /* Attendance task links show only for students who have an assigned task. */
 [data-task-entry][hidden] { display: none !important; }
 

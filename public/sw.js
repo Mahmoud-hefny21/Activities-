@@ -1,4 +1,4 @@
-const CACHE_NAME = 'miu-clubs-static-v84';
+const CACHE_NAME = 'miu-clubs-static-v85';
 const OFFLINE_URL = '/offline.html';
 const MAIN_PAGES = ['/', '/index.html', '/pages/feed.html', '/pages/events.html', '/pages/sponsors.html', '/pages/booths.html'];
 const PRECACHE_URLS = [
@@ -8,13 +8,13 @@ const PRECACHE_URLS = [
   OFFLINE_URL,
   '/assets/css/offline.css?v=20261216webp1',
   '/manifest.webmanifest',
-  '/assets/css/base.css?v=20261222clean1',
-  '/assets/css/responsive.css?v=20261222clean1',
-  '/assets/css/dark.css?v=20261217contrast2',
-  '/assets/css/features.css?v=20261222clean1',
+  '/assets/css/base.css?v=20261223tidy1',
+  '/assets/css/responsive.css?v=20261223tidy1',
+  '/assets/css/dark.css?v=20261223tidy1',
+  '/assets/css/features.css?v=20261223tidy1',
   '/assets/js/site-loading.js',
   '/assets/js/theme.js?v=20261216webp1',
-  '/assets/js/layout.js?v=20261222shared1',
+  '/assets/js/layout.js?v=20261223tidy1',
   '/assets/js/offline-theme.js?v=20261217paint1',
   '/assets/js/inline-actions.js?v=20261122csp1',
   '/assets/img/brand/miu-logo-dark.webp?v=20261202small1',

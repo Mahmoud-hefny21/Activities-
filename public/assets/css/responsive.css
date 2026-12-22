@@ -200,10 +200,6 @@
     font-size: 1.75rem;
   }
 
-  .admin-field-full {
-    grid-column: auto;
-  }
-
   .admin-header {
     align-items: flex-start;
     flex-direction: column;

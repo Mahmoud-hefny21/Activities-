@@ -40,8 +40,6 @@
 .supervisor-main [role="alert"] { color: var(--primary-700); }
 .supervisor-admin-form { display: grid; gap: 12px; max-width: 680px; }
 .supervisor-admin-form fieldset { border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; }
-.supervisor-admin-form .supervisor-assignment { display: flex; gap: 10px; align-items: center; padding: 8px 0; }
-.supervisor-assignment input { width: auto; }
 .supervisor-main :is(button, select, input, textarea):focus-visible { outline: 3px solid var(--primary-700); outline-offset: 3px; }
 
 /* Match the PR request card layout while retaining Supervisor-only decisions and notes. */

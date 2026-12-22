@@ -44,7 +44,6 @@ html[data-theme="dark"]:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboard
     padding: 16px 10px 16px !important;
   }
 }
-/* Admin keeps its full-height panel; only a right border */
 
 /* Headings, brand text and section labels */
 html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar) :is(strong, h2, h3, h4) { color: var(--sb-text) !important; }

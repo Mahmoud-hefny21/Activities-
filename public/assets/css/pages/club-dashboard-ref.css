@@ -5,7 +5,6 @@
 
 :is(#headDashboardView, #miuListDialog) {
   --cd-burgundy: #8e1b2c;
-  --cd-burgundy-dark: #6e1222;
   --cd-blush: #fbe9eb;
   --cd-navy: #1b2340;
   --cd-shadow: 0 10px 26px -18px rgba(110, 18, 34, .45);
@@ -813,7 +812,6 @@ html body.staff-dashboard .committee-overview-stats::before { display: none !imp
   .staff-dashboard .overview-stat-card span { font-size: .8rem !important; }
   .staff-dashboard .overview-stat-card small { font-size: .71rem; }
 }
-/* A hero button placed directly in the header (Supervisor "Refresh") gets the same small pill as the header actions. */
 
 /* Club members: owners' "Import from Excel" panel (the admin uploader, styled for the club dashboard). */
 .club-member-import:not([hidden]) { display: grid; gap: 10px; margin: 0 0 14px; padding: 14px; border: 1px solid rgba(142, 27, 44, .14); border-radius: 16px; background: var(--bg-soft, #fdf7f6); }

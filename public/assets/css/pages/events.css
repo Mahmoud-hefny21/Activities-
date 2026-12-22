@@ -108,41 +108,6 @@
   .miu-events-ref .miu-ref-toolbar > * { flex: none !important; height: auto; min-height: 0; }
 }
 
-/* Upcoming cards: burgundy header with date + white logo tile (photos stay full). */
-
-/* All Events: aligned rows, square logo tiles, 2-line titles, green pill. */
-
-/* Dark mode */
-:root[data-theme="dark"] .miu-events-ref :is(.miu-up-card, .miu-all-card) { border-color: var(--border-color); }
-
-/* ===========================================================================
-   Upcoming Events = the home page "What is happening at MIU" cards.
-   =========================================================================== */
-
-/* Shared green pill (same as RECRUITING on the home page). */
-
-/* ===========================================================================
-   All Events = MIU Hub cards.
-   =========================================================================== */
-
-/* Dark mode */
-
-/* Event pictures (often club logos) are shown whole, on a soft blurred copy of
-   themselves, never cropped. */
-
-/* Small club logo in the card footer: rounded square, whole logo visible. */
-
-/* ===========================================================================
-   All Events card: navy cover with a burgundy wave and the club logo,
-   white panel with title, chips and View Details button.
-   =========================================================================== */
-
-
-/* Dark mode */
-
-/* All Events card, matched to the reference design. */
-/* white panel set inside the card, overlapping the wave */
-
 /* Upcoming Events timeline: a sliding row (3 / 2 / 1 per view) with dots + arrows. */
 #allEventsHead[hidden] { display: none !important; }
 #allEventsHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
@@ -152,15 +117,6 @@
 #allEventsHead .miu-events-sort { gap: 2px; height: 32px; padding: 0 4px 0 12px; font-size: .72rem; white-space: nowrap; box-shadow: none; }
 #allEventsHead .miu-events-sort span { font-size: .72rem; }
 html body #allEventsHead .miu-events-sort select { height: 30px; min-height: 0; padding: 0 4px; font-size: .78rem !important; font-weight: 750; }
-
-/* Keep the cover controls compact and the logo clear of the details panel. */
-
-
-
-/* Every All Events card has the same inner layout and height. */
-
-/* Panel runs the full card width (no side gaps), chips share a row,
-   footer keeps the club name readable. */
 
 /* Event cards share the MIU Hub / Feed card size: 20px corners and a 16:9 picture area.
    On phones the page frame has the same 12px side spacing as MIU Hub, so cards are as wide. */
@@ -172,7 +128,3 @@ html body #allEventsHead .miu-events-sort select { height: 30px; min-height: 0; 
     padding-inline: 12px !important;
   }
 }
-
-/* All Events card header, built like the Featured Clubs cards: burgundy gradient, event type and
-   title in white on the left, white logo tile on the right, bookmark in the top corner.
-   An event's own photo sits in the same tile. */

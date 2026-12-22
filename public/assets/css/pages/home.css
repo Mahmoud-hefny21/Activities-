@@ -472,8 +472,6 @@
 /* Club page: empty state for a club with nothing published yet. */
 .detail-content-empty { margin: 0; padding: 18px 20px; border: 1px dashed var(--border, #d6dbe3); border-radius: 14px; color: var(--muted, #5b6472); background: var(--surface-2, transparent); }
 
-/* Home stats on phones: compact 2 × 2 tiles, number on top, label below. */
-
 /* Club application form: the same look as the club page it opens from: burgundy banner
    (.club-profile-banner), white card (.club-profile-overview), section headings with the burgundy
    bar (.detail-section h3) and the Apply button (.club-detail-apply). */
