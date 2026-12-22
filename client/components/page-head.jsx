@@ -10,7 +10,7 @@ const VERSIONS = {
   '/assets/css/mobile-sidebars.css': '20261222shared1',
   '/assets/css/modal-controls.css': '20261207clean1',
   '/assets/css/offline.css': '20261216webp1',
-  '/assets/css/pages/admin.css': '20261223pages2',
+  '/assets/css/pages/admin.css': '20261223pages3',
   '/assets/css/pages/admin-login.css': '20261202undo1',
   '/assets/css/pages/applicant-login.css': '20261207ui1',
   '/assets/css/pages/ask-ai.css': '20261202undo1',

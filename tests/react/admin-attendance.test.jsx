@@ -1,5 +1,5 @@
 import { act, fireEvent, screen } from '@testing-library/react';
-import { afterEach, expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 import { Downloads, EventTeams, Students } from '../../client/components/admin-attendance.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 
@@ -43,4 +43,25 @@ it('offers the registrations sheet for club members only', async () => {
   await press('Open events');
   expect(calls.some(call => call.url.includes('audience=all_students'))).toBe(true);
   expect(text(host)).not.toContain('Download registrations');
+});
+
+it('asks for the sheet of one event, and for reports of a year or of chosen days', async () => {
+  vi.stubGlobal('URL', Object.assign(URL, { createObjectURL: () => 'blob:x', revokeObjectURL: () => {} }));
+  const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+  const { host, calls } = await openAdmin('reports', { '/api/report-downloads/clubs': { clubs: [{ id: 0, name: 'MIU events' }] }, '/api/report-downloads/events': { events: [event(5, 'Open Day')] }, '/api/report-downloads/event-sheet.xlsx': {}, '/api/report-downloads/reports.xlsx': {} }, <Downloads />);
+  const last = () => { const url = new URL(calls.at(-1).url, 'http://x'); return [url.pathname.split('/').pop(), Object.fromEntries(url.searchParams)]; };
+  await press('Download the attendance of Open Day');
+  expect(last()).toEqual(['event-sheet.xlsx', { clubId: '0', audience: 'members', period: 'all', eventKey: 'k5', sheet: 'verified' }]);
+  await act(async () => fireEvent.click(screen.getByText('Download registrations'))); await settle();
+  expect(last()[1].sheet).toBe('registered');
+  const submit = async () => { await act(async () => fireEvent.submit(host.querySelector('form'))); await settle(); };
+  await submit();
+  expect(last()).toEqual(['reports.xlsx', { clubId: '0', year: String(new Date().getFullYear()) }]);
+  type('Period', 'range'); type('From', '2026-03-02'); type('To', '2026-03-01');
+  const before = calls.length; await submit();
+  expect(calls).toHaveLength(before);
+  type('To', '2026-03-05'); await submit();
+  expect(last()[1]).toEqual({ clubId: '0', start: '2026-03-02', end: '2026-03-05' });
+  expect(click).toHaveBeenCalledTimes(4);
+  click.mockRestore();
 });

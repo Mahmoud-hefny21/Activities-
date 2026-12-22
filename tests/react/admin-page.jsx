@@ -19,7 +19,7 @@ export async function openAdmin(tool, answers, element) {
     const key = Object.keys(answers).filter(item => name.startsWith(item)).sort((a, b) => b.length - a.length)[0];
     let data; try { data = typeof answers[key] === 'function' ? await answers[key](body, url) : answers[key]; } catch (error) { data = error; }
     const failed = key === undefined || data instanceof Error;
-    return { ok: !failed, status: key === undefined ? 404 : failed ? 400 : 200, json: async () => failed ? { message: data?.message || `No answer for ${name}` } : data };
+    return { ok: !failed, status: key === undefined ? 404 : failed ? 400 : 200, headers: new Headers(), blob: async () => new Blob(['x']), json: async () => failed ? { message: data?.message || `No answer for ${name}` } : data };
   }));
   vi.stubGlobal('adminDashboardData', { ready: Promise.resolve({ cacheKey: 'fixture' }), watch: () => () => {}, invalidate: vi.fn() });
   vi.stubGlobal('miuConfirmAction', vi.fn(async () => true));
