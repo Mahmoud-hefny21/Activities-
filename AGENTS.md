@@ -20,7 +20,10 @@ anything users see or do. Read all of this before changing code.
 ## How the project is built
 
 - Backend: Node + Express, `server.js` + `services/` + `database/` (SQL Server through `mssql`;
-  `database/runtime.js` is the only runtime import of it).
+  `database/runtime.js` is the only runtime import of it). `services/` is grouped by responsibility: accounts,
+  admin, attendance, clubs, content, platform (page serving, images, push, live updates, backups), reports,
+  security, speakers, staff, workflow. `circle-code/` draws and reads the circular attendance pass; the server
+  and the browser both use it.
 - Pages: `client/views/<path>.jsx` mirrors the URL (`/pages/events.html` comes from
   `client/views/pages/events.jsx`). Each page exports `Head`, `Body`, and optionally `App`
   (client logic), `panel`, `panelProps`, `pageProps`. Server-only templates: `client/templates/`.
@@ -28,9 +31,10 @@ anything users see or do. Read all of this before changing code.
   client bundles into `public/assets/react/`. The server renders every page ONCE at startup:
   **restart the server after every build** or it serves stale HTML.
 - `client/app/` is the SPA router (`routes.js` lists in-app pages). `client/components/` holds
-  shared React components. `client/entries/<name>.jsx` builds `/assets/react/<name>.js` for pages
-  that still run old scripts; a page includes one with `<Slot name="BUNDLE:<name>" />`
-  (`client/lib/slot.js`).
+  the React components by feature: admin, applications, attendance, clubs, club-dashboard, content, home, staff,
+  student, and shared (page head, navigation, small parts every page uses).
+- `client/entries/<name>.jsx` builds `/assets/react/<name>.js` for pages that still run old scripts; a page
+  includes one with `<Slot name="BUNDLE:<name>" />` (`client/lib/slot.js`).
 - Page files must not touch `window` at module top level (the build loads them in Node).
 - **Island pattern** (dashboards, home page): `Body` keeps the server-rendered markup; `App`
   renders into existing containers with `createPortal`. Clear a server placeholder BEFORE the first
@@ -40,7 +44,8 @@ anything users see or do. Read all of this before changing code.
   `.committee-inline-panel`, or React's tree breaks.
 - Page `<head>` asset versions live in one place: `VERSIONS` in `client/components/shared/page-head.jsx`
   (pages write `asset('/assets/css/x.css')`). Changing a stylesheet or classic script means bumping it there.
-  Shared head tags (`PageMeta`, `AppIcons`, font links) come from the same file.
+  Shared head tags (`PageMeta`, `AppIcons`, font links) and `pageFrame()`, the body of the pages React draws
+  completely, come from the same file. `public/sw.js` names some of the same versions; a test compares them.
 
 ## Checks (all must pass before every commit)
 
@@ -48,7 +53,7 @@ anything users see or do. Read all of this before changing code.
 npm run build:react
 npm run check:frontend        # build check + tests/verify-structure.js (home script order)
 npx vitest run                # React tests, tests/react/*.test.jsx (jsdom)
-node --test                   # 630+ node tests; currently 0 failing
+node --test                   # 780+ node tests; 0 failing, 3 skipped without a test database
 node tests/entry-permit-workflow.js && node tests/speaker-request-workflow.js && node tests/attendance-circular-code.js
 ```
 
@@ -66,29 +71,22 @@ done. Google sign-in only works on origins allowed in Google Cloud Console (`loc
 1. Read the old script fully. List every DOM id/class it reads or writes, every global it defines
    or uses (`window.*` and top-level names), every event it listens to, and every API call.
 2. Find every other user of those globals (old scripts AND React components) before moving anything.
-3. Write the React version in `client/components/`, wire it into the page's `App` (or an entry
+3. Write the React version in the matching folder of `client/components/`, wire it into the page's `App` (or an entry
    bundle if old scripts still call it), keep a `window.*` bridge while old scripts need one.
 4. Delete the old script and its `<script>` tags, build, run all checks, write the Vitest test.
 5. Commit with a clear message.
 
 ## What is left
 
-**Phase 6, home page (`client/views/index.jsx`).** These three classic scripts share top-level
-globals (`state`, many functions, element constants) and `tests/verify-structure.js` checks their
-order: `app-home.js` (2096 lines), `app-forms.js` (1272), `app-dashboard.js` (1585). Port them in
-slices (one feature at a time: slideshow, club list, club details, application form, my forms,
-club dashboard sections…). React modules can read their top-level `const`s as free names (e.g.
-`state`) because classic scripts share one global scope. `clubs-page.js` and
+**The home page is done.** Its three classic scripts are gone: `client/lib/home-data.js` keeps the data they
+shared, and `client/entries/homepage-copy.jsx` mounts the components. `clubs-page.js` and
 `auth-route-pending.js` must stay blocking head scripts (they run before paint).
 
-**Phase 7, remove the remaining old scripts** (`public/assets/js/`):
-- `committee-sidebar.js`, `staff-dashboard-polish.js`, `report-dashboard-panels.js`: drive every
-  dashboard's sidebar, panels and unread badges (`window.dashboardUnread`, `dashboardPanels`,
-  `dashboardSync`, event `dashboard:panel-change` on window). React components call these while
-  loading, so the replacement must exist before they run.
-- `layout.js` (header menus per role, nav, back button, drawers, bottom bar hookup, push client),
-  `shared.js` (MiuUI helpers), `bottom-bar.js`, `swipe-back.js`, `mobile-sidebars.js`,
-  `calendar-popup.js`, `quiz.js`, `install-welcome.js`.
+**Remaining classic scripts** (`public/assets/js/`):
+- `layout.js` (header menus per role, nav, back button, drawers, bottom bar hookup, push client) and
+  `shared.js` (MiuUI helpers) are the two large ones. The dashboards' sidebar, panels and unread badges, the
+  bottom bar, swipe back, the drawers, the calendar popup, the quiz and the install welcome are React
+  (`client/entries/`).
 - The admin dashboard is done: `client/entries/admin-dashboard.jsx` mounts every tool, `public/assets/css/pages/admin.css`
   is its only own stylesheet. Only the two Excel imports are still classic scripts (`pages/admin-*-import.js`).
 - `theme.js`, `offline-theme.js`, `pwa-register.js`, `site-loading.js`, `onesignal-notifications.js`
@@ -96,6 +94,6 @@ club dashboard sections…). React modules can read their top-level `const`s as 
   `client/` as plain modules if wanted; do not delete their behaviour.
 - Then a speed pass and a security review.
 
-**Phase 8, database:** the owner decides. Today local runs on SQL Server database
+**Database:** the owner decides. Today local runs on SQL Server database
 `clubs_backup_restore` (restored from `database-backup/backup.sql`). A Postgres move means
 rewriting `database/*.js` and `database/migrations/*.sql`. Ask before starting.
