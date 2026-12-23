@@ -9637,7 +9637,11 @@ app.delete('/api/applications/:id', requireClubAuth, async (req, res) => {
   }
 });
 
-app.get('/club.html', (req, res) => res.redirect(301, '/club-details.html'));
+// Old club addresses: open that club, or the club directory when the link names none.
+app.get(['/club.html', '/club-details.html'], (req, res) => {
+  const clubId = Number(req.query.id);
+  res.redirect(302, Number.isInteger(clubId) && clubId > 0 ? `/index.html?club=${clubId}` : '/clubs');
+});
 app.get('/apply.html', (req, res) => res.redirect(301, '/club-application.html'));
 app.get('/committee.html', (req, res) => res.redirect(301, '/committee-dashboard.html'));
 app.get('/home', (req, res) => res.redirect(301, '/'));

@@ -41,3 +41,16 @@ test('a submission that loses the race for an id takes the next one; other failu
   await assert.rejects(createWithNextContentId(async () => { calls++; throw duplicate({ id: 1 }); }), { code: 11000 });
   assert.equal(calls, 8);
 });
+
+test('old club addresses open the club or the directory instead of a missing page', async t => {
+  const app = express();
+  const start = source.indexOf("app.get(['/club.html'"), end = source.indexOf('\n});', start) + 4;
+  vm.runInNewContext(source.slice(start, end), { app, Number });
+  const server = app.listen(0, '127.0.0.1');
+  await new Promise(resolve => server.once('listening', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const target = async path => (await fetch(`http://127.0.0.1:${server.address().port}${path}`, { redirect: 'manual' })).headers.get('location');
+  assert.equal(await target('/club.html?id=5'), '/index.html?club=5');
+  assert.equal(await target('/club-details.html?id=5'), '/index.html?club=5');
+  for (const path of ['/club.html', '/club-details.html?id=//evil.example']) assert.equal(await target(path), '/clubs');
+});
