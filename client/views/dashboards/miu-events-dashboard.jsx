@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { StorySharePanel } from '../../components/content/story-share-panel.jsx';
 import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
-import { asset, CoreScripts, CoreStyles } from '../../components/shared/page-head.jsx';
+import { ApprovalHero } from '../../components/staff/approval-page.jsx';
+import { asset, CoreScripts, CoreStyles, FontNoscript, FontPreload } from '../../components/shared/page-head.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "miu-events-dashboard-page staff-dashboard" };
@@ -18,12 +19,15 @@ export function Head() {
       <meta name="theme-color" content="#101827" />
       <title>{"MIU Events Dashboard · MIU Activities"}</title>
       <link rel="manifest" href="/manifest.webmanifest" />
+      <FontPreload />
+      <FontNoscript />
       <CoreStyles />
       <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/event-reports.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/miu-events-dashboard.css')} />
       <link rel="stylesheet" href={asset('/assets/css/story-share-card.css')} />
       <CoreScripts />
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <script src={asset('/assets/js/layout.js')} defer></script>
       <script src={asset('/assets/js/public-live-data.js')}></script>
       <script src={asset('/assets/js/theme.js')} defer></script>
@@ -43,6 +47,7 @@ export function Body() {
       <div id="site-header"></div>
       {' '}
       <main className="app-container committee-dashboard-layout">
+        <h1 className="visually-hidden">MIU Events dashboard</h1>
         <aside className="committee-sidebar" data-unread-scope="miu_events" aria-label="MIU Events dashboard navigation">
           <h2>MIU EVENTS</h2>
           {' '}
@@ -66,21 +71,10 @@ export function Body() {
         </aside>
         {' '}
         <section id="committee-overview" className="committee-card miu-events-dashboard-content">
-          <header className="committee-top miu-ref-hero">
-            <div className="miu-ref-hero-copy">
-              <span className="committee-label admin-eyebrow">MIU EVENTS OPERATIONS</span>
-              <h1 className="miu-ref-hero-title">MIU Events Dashboard</h1>
-              <p className="miu-ref-hero-sub">
-                Publish university updates, manage MIU events, open event attendance and download MIU event reports.
-              </p>
-            </div>
-            <div className="top-actions"><a className="secondary-btn" href="/">Home</a></div>
-          </header>
+          <ApprovalHero title="MIU Events" />
           {' '}
           <section id="miuEventsOverview" className="committee-overview-panel">
             <h2>Overview</h2>
-            <p>Publish MIU events and announcements. They appear in MIU Hub and on Home.</p>
-            {' '}
             <div className="committee-overview-stats overview-grid-4">
               <button className="overview-stat-card" type="button" data-dashboard-panel="miuEventsPanel">
                 <span>Published updates</span>

@@ -12436,7 +12436,7 @@ html[data-theme="dark"] .my-forms-panel [data-student-panel="my-attendance"] .me
   display: none !important;
 }
 @media (min-width: 961px) {
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) {
     position: relative !important;
     isolation: isolate !important;
     overflow: hidden !important;
@@ -12448,14 +12448,14 @@ html[data-theme="dark"] .my-forms-panel [data-student-panel="my-attendance"] .me
     color: var(--text-main) !important;
     box-shadow: var(--miu-card-shadow, var(--shadow-md)) !important;
   }
-  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) {
+  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) {
     background: linear-gradient(180deg, #1b2234 0%, #141927 100%) !important;
     border-color: rgba(255, 255, 255, 0.1) !important;
   }
-  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero)::before {
+  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top)::before {
     background: linear-gradient(165deg, #6e1829 0%, #4c111e 100%) !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero)::before {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top)::before {
     content: "" !important;
     display: block !important;
     position: absolute !important;
@@ -12471,7 +12471,7 @@ html[data-theme="dark"] .my-forms-panel [data-student-panel="my-attendance"] .me
     transform: none !important;
     pointer-events: none !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero)::after {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top)::after {
     content: "" !important;
     display: block !important;
     position: absolute !important;
@@ -12506,45 +12506,45 @@ html[data-theme="dark"] .my-forms-panel [data-student-panel="my-attendance"] .me
     filter: blur(16px) saturate(1.18) brightness(0.82) !important;
     opacity: 0.9 !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(.club-dashboard-identity, .miu-ref-hero-copy) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) :is(.club-dashboard-identity, .miu-ref-hero-copy) {
     position: relative !important;
     z-index: 1 !important;
     max-width: 52% !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) .top-actions {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) .top-actions {
     position: relative !important;
     z-index: 1 !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(.committee-label, .admin-eyebrow) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) :is(.committee-label, .admin-eyebrow) {
     color: var(--primary-700, #8e1b2c) !important;
   }
-  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(.committee-label, .admin-eyebrow) {
+  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) :is(.committee-label, .admin-eyebrow) {
     color: var(--miu-dark-accent, #f48a97) !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
     color: #172033 !important;
     text-shadow: none !important;
   }
-  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
+  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
     color: #f8fafc !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(.club-dashboard-subtitle, .head-hero-subtitle, .miu-ref-hero-sub, p) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) :is(.club-dashboard-subtitle, .head-hero-subtitle, .miu-ref-hero-sub, p) {
     color: var(--text-muted) !important;
   }
-  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) .top-actions > :is(a, button),
+  html[data-theme="dark"] body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) .top-actions > :is(a, button),
   html[data-theme="dark"] body #headDashboardView > .committee-card > .committee-top #openContentStudioBtn {
     border-color: rgba(255, 255, 255, 0.18) !important;
     background: rgba(255, 255, 255, 0.08) !important;
     color: #f8fafc !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) .top-actions > :is(a, button),
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) .top-actions > :is(a, button),
   html body #headDashboardView > .committee-card > .committee-top #openContentStudioBtn {
     border: 1px solid rgba(142, 27, 44, 0.24) !important;
     background: var(--bg-panel, #ffffff) !important;
     color: var(--primary-700, #8e1b2c) !important;
     backdrop-filter: none !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) .top-actions > :is(a, button):hover,
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) .top-actions > :is(a, button):hover,
   html body #headDashboardView > .committee-card > .committee-top #openContentStudioBtn:hover {
     background: var(--miu-blush, #fff5f5) !important;
     border-color: var(--primary-700, #8e1b2c) !important;
@@ -12552,7 +12552,7 @@ html[data-theme="dark"] .my-forms-panel [data-student-panel="my-attendance"] .me
 }
 
 @media (max-width: 960px) {
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) {
     position: relative !important;
     isolation: isolate !important;
     overflow: hidden !important;
@@ -12565,7 +12565,7 @@ html[data-theme="dark"] .my-forms-panel [data-student-panel="my-attendance"] .me
     color: #ffffff !important;
     box-shadow: 0 18px 36px -22px rgba(30, 8, 20, 0.72) !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero)::before {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top)::before {
     content: "" !important;
     display: block !important;
     position: absolute !important;
@@ -12580,7 +12580,7 @@ html[data-theme="dark"] .my-forms-panel [data-student-panel="my-attendance"] .me
     transform: scale(1.08) !important;
     pointer-events: none !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero)::after {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top)::after {
     content: "" !important;
     display: block !important;
     position: absolute !important;
@@ -12597,26 +12597,26 @@ html[data-theme="dark"] .my-forms-panel [data-student-panel="my-attendance"] .me
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28) !important;
     border: 2px solid rgba(255, 255, 255, 0.28) !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(.club-dashboard-identity, .miu-ref-hero-copy, .top-actions) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) :is(.club-dashboard-identity, .miu-ref-hero-copy, .top-actions) {
     position: relative !important;
     z-index: 1 !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(.committee-label, .admin-eyebrow) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) :is(.committee-label, .admin-eyebrow) {
     color: rgba(255, 224, 232, 0.92) !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) :is(#clubDashboardName, .head-hero-title, .miu-ref-hero-title, h1, h2) {
     color: #ffffff !important;
     text-shadow: 0 2px 10px rgba(0, 0, 0, 0.32);
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) :is(.club-dashboard-subtitle, .head-hero-subtitle, .miu-ref-hero-sub, p) {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) :is(.club-dashboard-subtitle, .head-hero-subtitle, .miu-ref-hero-sub, p) {
     color: rgba(255, 238, 242, 0.88) !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) .top-actions {
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) .top-actions {
     display: flex !important;
     flex-wrap: wrap !important;
     gap: 8px !important;
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) .top-actions > :is(a, button),
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) .top-actions > :is(a, button),
   html body #headDashboardView > .committee-card > .committee-top #openContentStudioBtn {
     min-height: 38px !important;
     padding: 8px 16px !important;
@@ -12630,7 +12630,7 @@ html[data-theme="dark"] .my-forms-panel [data-student-panel="my-attendance"] .me
     backdrop-filter: blur(10px);
     -webkit-backdrop-filter: blur(10px);
   }
-  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top, .staff-dashboard .committee-top.miu-ref-hero) .top-actions > :is(a, button):hover,
+  html body :is(#headDashboardView > .committee-card > .committee-top, .staff-dashboard main > .committee-card > .committee-top) .top-actions > :is(a, button):hover,
   html body #headDashboardView > .committee-card > .committee-top #openContentStudioBtn:hover {
     background: rgba(255, 255, 255, 0.26) !important;
     border-color: rgba(255, 255, 255, 0.52) !important;

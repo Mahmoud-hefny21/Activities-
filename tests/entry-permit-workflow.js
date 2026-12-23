@@ -70,7 +70,7 @@ const reviewDialog = fs.readFileSync(path.join(root, 'client/components/staff/co
 assert.ok(reviewDialog.includes('<h3>People and items requested</h3>'), 'Reviewers see permit rows in the request details.');
 
 const securityPage = pageHtml('/dashboards/security-dashboard.html');
-assert.ok(securityPage.includes('Security Office — Entry Permits'));
+assert.ok(securityPage.includes('Security Office'));
 assert.ok(securityPage.includes('Approve &amp; Send back to PR'));
 const attendanceDashboard = fs.readFileSync(path.join(root, 'client/components/attendance/attendance-manager.jsx'), 'utf8');
 assert.ok(attendanceDashboard.includes('SSO approved · Internal'));

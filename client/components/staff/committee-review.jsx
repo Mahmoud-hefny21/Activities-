@@ -346,7 +346,7 @@ export function CommitteeReview() {
       restoreCache();
       const directory = el('prMemberDirectoryBtn');
       if (directory) directory.hidden = st.role !== 'pr';
-      el('committeeTitle').textContent = { pr: 'PR Department — Approvals', english: 'English Department — Preview & Approve', security: 'Security Office — Entry Permits', dean: 'Dean — Final Approval' }[st.role];
+      el('committeeTitle').textContent = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' }[st.role];
       el('hintText').textContent = st.role === 'pr' ? 'Pending requests from clubs. Approve, reject, or comment.'
         : st.role === 'english' ? 'Requests approved by PR. Preview, approve, reject, or request changes.'
           : st.role === 'security' ? 'Entry Permits approved by PR. Approve or return them with requested edits.'

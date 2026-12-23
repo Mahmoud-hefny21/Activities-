@@ -952,26 +952,22 @@ html body.staff-dashboard .overview-stat-card:hover { border-color: color-mix(in
   #headDashboardView .head-applicant-avatar { flex-basis: 44px; width: 44px; height: 44px; }
 }
 
-/* Staff / approval dashboards use the MIU Hub page hero (.miu-ref-hero) for their header, the same on
-   every dashboard. Home / Back live in the page's back button and the phone bottom bar, not in the hero. */
-body.staff-dashboard .committee-top.miu-ref-hero { margin: 0 0 16px; padding-bottom: 0; border-bottom: 0; }
-body.staff-dashboard .committee-top.miu-ref-hero .top-actions > :is(a[href="/"], a[href="/?explore=clubs"]) { display: none !important; }
-body.staff-dashboard .committee-top.miu-ref-hero .top-actions:not(:has(> :not(a[href="/"], a[href="/?explore=clubs"], [hidden]))) { display: none !important; }
-body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-copy { align-self: flex-start; margin-inline: 0; max-width: min(72%, 520px); text-align: left; }
-body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-title { padding-inline: 0; font-size: clamp(1.75rem, 2.85vw, 2.85rem); font-weight: 850; line-height: 1; letter-spacing: -.052em; overflow-wrap: anywhere; word-break: normal; hyphens: none; }
+/* Banner: the campus photo stays; the title block is the club dashboard's (logo and name). */
+html body.staff-dashboard:not(#_a) .committee-card > .committee-top { margin: 0 0 16px !important; align-items: center !important; }
+.staff-dashboard .committee-top .club-dashboard-identity > div { min-width: 0; overflow-wrap: anywhere; }
+.staff-dashboard .committee-top .club-dashboard-logo { box-sizing: border-box; flex: 0 0 72px; width: 72px; height: 72px; padding: 6px; border-radius: 18px; background: #fff; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .45); }
+.staff-dashboard .committee-top .club-dashboard-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* Dark mode: these two sit on the photo, so they need a solid background to be read. */
+html[data-theme="dark"] body.staff-dashboard:not(#_a) .committee-card > .committee-top .top-actions > a { border-color: var(--border-color) !important; background: var(--bg-panel) !important; }
+.staff-dashboard .committee-top h2 { margin: 4px 0 0; font-size: clamp(1.2rem, 1.7vw, 1.45rem); font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
+@media (max-width: 960px) {
+  /* Phones and tablets: the photo itself, sharp, with a shade on the left so the white title stays readable */
+  html body.staff-dashboard:not(#_a) main > .committee-card > .committee-top::before { inset: 0 !important; background-position: 68% center !important; filter: none !important; opacity: 1 !important; transform: none !important; }
+  html body.staff-dashboard:not(#_a) main > .committee-card > .committee-top::after { background: linear-gradient(90deg, rgba(43, 16, 29, .94) 0%, rgba(43, 16, 29, .84) 52%, rgba(43, 16, 29, .3) 100%) !important; }
+}
 @media (max-width: 640px) {
-  body.staff-dashboard .committee-card:has(> .committee-top.miu-ref-hero) { box-sizing: border-box; min-width: 0; max-width: 100%; }
-  body.staff-dashboard .committee-top.miu-ref-hero {
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    min-height: 144px;
-    padding: 16px;
-    justify-content: center;
-  }
-  body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-copy { width: 100%; min-width: 0; }
-  body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-title { font-size: clamp(1.375rem, 5.5vw, 1.9rem); }
+  html body.staff-dashboard:not(#_a) .committee-card > .committee-top { min-height: 0 !important; margin-bottom: 14px !important; padding: 16px !important; border-radius: 18px !important; }
+  .staff-dashboard .committee-top .club-dashboard-logo { flex-basis: 56px; width: 56px; height: 56px; border-radius: 15px; }
 }
 
 /* Tiles a committee head may not use (data-president-only, Content Studio without an assigned task) are

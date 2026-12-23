@@ -42,12 +42,11 @@ export function Body() {
         </aside>
         {' '}
         <section id="committee-overview" className="committee-card">
-          <ApprovalHero title="English Department — Preview & Approve" note="Requests ready for English Department review." />
+          <ApprovalHero title="English Department" />
           {' '}
           <p id="sessionMessage"></p>
           {' '}
           <section id="committeeOverviewPanel" className="committee-overview-panel">
-            <span className="committee-label">ENGLISH DEPARTMENT</span>
             <h2>Overview</h2>
             <div className="committee-overview-stats overview-grid-2">
               <button className="overview-stat-card" type="button" data-dashboard-panel="pendingRequestsSection">

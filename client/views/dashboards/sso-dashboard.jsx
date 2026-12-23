@@ -42,10 +42,9 @@ export function Body() {
         </aside>
         {' '}
         <section className="committee-card sso-content">
-          <ApprovalHero label="ATTENDANCE APPROVALS" title="Student Support Office" note="Complete event attendance lists approved by PR and waiting for SSO review." />
+          <ApprovalHero title="Student Support Office" />
           {' '}
           <section id="ssoOverviewPanel" className="committee-overview-panel">
-            <span className="committee-label">STUDENT SUPPORT OFFICE</span>
             <h2>Overview</h2>
             <div className="committee-overview-stats">
               <button className="overview-stat-card" type="button" id="overviewReviewsBtn">

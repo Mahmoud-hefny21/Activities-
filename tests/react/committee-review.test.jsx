@@ -43,7 +43,7 @@ async function open(page) { render(<page.Body />); render(<page.App />); await s
 
 test('English: session titles, the queue, and Request Edit needs a comment', async () => {
   await open(English);
-  expect($('#committeeTitle').textContent).toBe('English Department — Preview & Approve');
+  expect($('#committeeTitle').textContent).toBe('English Department');
   expect($('#hintText').textContent).toBe('Requests approved by PR. Preview, approve, reject, or request changes.');
   expect($('#requestChangesBtn').hidden).toBe(false);
   const card = $('#requestsList .req-card');

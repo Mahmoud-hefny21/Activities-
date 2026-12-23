@@ -18,14 +18,9 @@
 }
 
 
-.miu-events-dashboard-page .miu-events-dashboard-content > .committee-top p,
 .miu-events-dashboard-page .committee-overview-panel > p {
   max-width: 900px;
   line-height: 1.65;
-}
-
-.miu-events-dashboard-page .miu-events-dashboard-content > .committee-top .top-actions {
-  flex: 0 0 auto;
 }
 
 .miu-events-dashboard-page .miu-events-section-heading {
@@ -241,14 +236,9 @@
 }
 
 @media (max-width: 640px) {
-  .miu-events-dashboard-page .miu-events-dashboard-content > .committee-top,
   .miu-events-dashboard-page .miu-events-section-heading {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .miu-events-dashboard-page .miu-events-dashboard-content > .committee-top .top-actions {
-    justify-self: start;
   }
 
   .miu-events-dashboard-page .miu-events-section-actions {

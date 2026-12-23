@@ -81,7 +81,7 @@ export function Body() {
         </aside>
         {' '}
         <section className="committee-card supervisor-main" aria-labelledby="supervisorTitle">
-          <ApprovalHero label="FACULTY ADVISOR DASHBOARD" titleId="supervisorTitle" title="Faculty Advisor" note="Review your clubs and approve their new requests.">
+          <ApprovalHero label="FACULTY ADVISOR DASHBOARD" titleId="supervisorTitle" title="Faculty Advisor">
             <p id="facultyAdvisorProfile" className="club-dashboard-subtitle" hidden></p>
           </ApprovalHero>
           {' '}
@@ -361,7 +361,6 @@ function PanelContent({ panel, ctl }) {
     const stat = (id, label, count, note) => <button className="overview-stat-card" type="button" data-panel={id} onClick={() => open(id)}><span>{label}</span><strong>{count}</strong><small>{note}</small></button>;
     return (
       <>
-        <span className="committee-label">FACULTY ADVISING</span>
         <h2>Overview</h2>
         <div className="supervisor-summary">
           {stat('events', 'Events', club.events.length, 'Open club events')}

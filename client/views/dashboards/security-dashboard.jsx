@@ -37,12 +37,11 @@ export function Body() {
         </aside>
         {' '}
         <section id="committee-overview" className="committee-card">
-          <ApprovalHero title="Security Office — Entry Permits" note="Review PR-forwarded permits and return decisions to PR." />
+          <ApprovalHero title="Security Office" />
           {' '}
           <p id="sessionMessage"></p>
           {' '}
           <section id="committeeOverviewPanel" className="committee-overview-panel">
-            <span className="committee-label">SECURITY OFFICE</span>
             <h2>Overview</h2>
             <div className="committee-overview-stats overview-grid-1">
               <button className="overview-stat-card" type="button" data-dashboard-panel="pendingRequestsSection">

@@ -74,12 +74,11 @@ export function Body() {
         </aside>
         {' '}
         <section id="committee-overview" className="committee-card">
-          <ApprovalHero title="PR Department — Approvals" note="Your pending club requests and attendance reviews." />
+          <ApprovalHero title="PR Department" />
           {' '}
           <p id="sessionMessage"></p>
           {' '}
           <section id="committeeOverviewPanel" className="committee-overview-panel">
-            <span className="committee-label">PR DEPARTMENT</span>
             <h2>Overview</h2>
             {' '}
             <div className="committee-overview-stats overview-grid-4">

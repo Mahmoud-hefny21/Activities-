@@ -1,1 +1,1 @@
-import{t as e}from"../chunks/committee-review-BrIdFiMM.js";import"../chunks/approval-page-D4t459F5.js";import{t}from"../chunks/jsx-runtime-DU-12f7g.js";import{r as n}from"../chunks/mount-BdTJ6ZAA.js";var r=t();function i(){return(0,r.jsx)(r.Fragment,{children:(0,r.jsx)(e,{})})}n({App:i});
+import{t as e}from"../chunks/committee-review-QXnnaq95.js";import"../chunks/approval-page-GpdZiJ8U.js";import{t}from"../chunks/jsx-runtime-DU-12f7g.js";import{r as n}from"../chunks/mount-BdTJ6ZAA.js";var r=t();function i(){return(0,r.jsx)(r.Fragment,{children:(0,r.jsx)(e,{})})}n({App:i});

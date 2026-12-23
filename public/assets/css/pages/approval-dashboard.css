@@ -110,15 +110,6 @@ html body.approval-dashboard:not(#_a) #supervisorContent:empty,
 
 .approval-dashboard #reportInlinePanel .report-panel-back { margin-bottom: 14px; }
 
-/* Banner: the campus photo stays; the title block is the club dashboard's (logo, label, name, one line). */
-html body.approval-dashboard:not(#_a) .committee-card > .committee-top { margin: 0 0 16px !important; align-items: center !important; }
-.approval-dashboard .committee-top .club-dashboard-identity > div { min-width: 0; overflow-wrap: anywhere; }
-.approval-dashboard .committee-top .club-dashboard-logo { box-sizing: border-box; flex: 0 0 72px; width: 72px; height: 72px; padding: 6px; border-radius: 18px; background: #fff; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .45); }
-.approval-dashboard .committee-top .club-dashboard-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
-/* Dark mode: these two sit on the photo, so they need a solid background to be read. */
-html[data-theme="dark"] body.approval-dashboard:not(#_a) .committee-card > .committee-top .top-actions > a { border-color: var(--border-color) !important; background: var(--bg-panel) !important; }
-.approval-dashboard .committee-top h2 { margin: 4px 0 0; font-size: clamp(1.2rem, 1.7vw, 1.45rem); font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
-
 /* Sidebar: same gap above and below as the club dashboard's, with the brand row on top. */
 @media (min-width: 1025px) {
   html body.approval-dashboard:not(#_a) main > .committee-sidebar { margin-block: 24px 40px !important; }
@@ -144,15 +135,8 @@ html[data-theme="dark"] body.approval-dashboard:not(#_a) .committee-card > .comm
 :root[data-theme="dark"] .approval-dashboard .committee-card > :not(.committee-top) h2 { color: var(--text-main); }
 .approval-dashboard #supervisorContent > h2:not(:first-child, .committee-label + h2) { margin-top: 22px; }
 
-@media (max-width: 960px) {
-  /* Phones and tablets: the photo itself, sharp, with a shade on the left so the white title stays readable */
-  html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top::before { inset: 0 !important; background-position: 68% center !important; filter: none !important; opacity: 1 !important; transform: none !important; }
-  html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top::after { background: linear-gradient(90deg, rgba(43, 16, 29, .94) 0%, rgba(43, 16, 29, .84) 52%, rgba(43, 16, 29, .3) 100%) !important; }
-}
 @media (max-width: 640px) {
   html body.approval-dashboard:not(#_a) .committee-card > :is(.committee-overview-panel, .committee-requests-section, section.committee-inline-panel, dialog.committee-inline-panel, #supervisorContent) { padding: 14px !important; border-radius: 18px !important; }
-  html body.approval-dashboard:not(#_a) .committee-card > .committee-top { min-height: 0 !important; margin-bottom: 14px !important; padding: 16px !important; border-radius: 18px !important; }
-  .approval-dashboard .committee-top .club-dashboard-logo { flex-basis: 56px; width: 56px; height: 56px; border-radius: 15px; }
   /* Advisor decisions, same as PR: Approve and Reject share a row, the other two are full width */
   html body.approval-dashboard:not(#_a) .supervisor-request-card .req-actions > :is(.approve, .reject) { grid-column: auto !important; width: 100% !important; }
   html body.approval-dashboard:not(#_a) .supervisor-request-card .req-actions > :is(.changes, .view-details) { grid-column: 1 / -1 !important; width: 100% !important; }

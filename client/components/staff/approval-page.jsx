@@ -41,17 +41,15 @@ export function ApprovalBrand({ name }) {
   );
 }
 
-export function ApprovalHero({ label = 'APPROVALS COMMITTEE', title, titleId = 'committeeTitle', note, children }) {
+// Logo and name only. `label` is for the Faculty Advisor, whose title is the club's name.
+export function ApprovalHero({ label, title, titleId = 'committeeTitle', children }) {
   return (
     <div className="committee-top">
       <div className="club-dashboard-identity">
         <span className="club-dashboard-logo"><img src={MIU_SEAL} alt="" /></span>
         <div>
-          <div className="committee-label">{label}</div>
-          {' '}
+          {label && <div className="committee-label">{label}</div>}
           <h2 id={titleId}>{title}</h2>
-          {' '}
-          <p className="club-dashboard-subtitle">{note}</p>
           {children}
         </div>
       </div>
