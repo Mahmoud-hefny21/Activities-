@@ -6,7 +6,7 @@ const source = fs.readFileSync(require.resolve('../server'), 'utf8');
 const start = source.indexOf("app.post('/api/applications',");
 const end = source.indexOf("app.get('/api/student/my-forms',", start);
 
-function harness({ status = 'removed', signedIn = true, failRelease = false, failCreate = false, keyConflict = false } = {}) {
+function harness({ status = 'removed', signedIn = true, failRelease = false, failCreate = false, keyConflict = false, accounts = [], roster = [] } = {}) {
   const records = [{ id: 10, clubId: 1, email: 'member@example.test', status, studentAccountId: 'student', studentClubKey: 'student:1', notes: 'Interview history' }];
   let handler, releases = 0;
   let studentProfile = {};
@@ -14,7 +14,7 @@ function harness({ status = 'removed', signedIn = true, failRelease = false, fai
   const context = { require: name => require(require('node:path').resolve(__dirname, '..', name)),
     app: { post(_path, callback) { handler = callback; } },
     requireLiveDatabase: () => true,
-    Club: { findOne: () => query({ id: 1, status: 'open', applicationFields: [] }) },
+    Club: { findOne: () => query({ id: 1, status: 'open', applicationFields: [], memberRoster: roster }) },
     clubAccounts: [{ clubId: 1, role: 'head', committee: 'IT' }],
     personNameCase: require('../services/clubs/excel-autofix').personNameCase, cleanText: value => String(value || '').trim(), studentFields: require('../public/assets/js/student-fields'),
     refreshClubCommittees: async () => {}, getManagedCommittees: () => ['IT'], getCommitteeApplicationStatus: () => 'open',
@@ -31,7 +31,9 @@ function harness({ status = 'removed', signedIn = true, failRelease = false, fai
       }, async endSession() {}
     }; } },
     StudentAccount: { findOneAndUpdate(_filter, update) { studentProfile = update.$set; return query(studentProfile); } },
+    ClubAccount: { find: filter => query(accounts.filter(account => filter.email.$in.includes(account.email))) },
     Application: {
+      find: filter => query(records.filter(row => row.clubId === filter.clubId && row.status === filter.status && filter.email.$in.includes(row.email))),
       findOne(filter) {
         assert.equal(filter.status.$ne, 'removed');
         return query(records.find(row => row.clubId === filter.clubId && row.status !== filter.status.$ne
@@ -119,4 +121,26 @@ test('a signed-in student can only submit for their own email and never writes a
   assert.equal(h.studentProfile.phone, '01012345678');
   assert.equal(h.studentProfile.age, undefined);
   assert.equal(h.records[1].age, undefined);
+});
+
+// People already in the club cannot apply to it again: role holders, roster members and accepted members.
+for (const [label, options, message] of [
+  ['the club president', { accounts: [{ email: 'member@example.test', role: 'president', clubId: 1 }] }, /role in this club/],
+  ['a vice president (role assignment)', { accounts: [{ email: 'member@example.test', role: 'dean', roleAssignments: [{ role: 'dean' }, { role: 'vice_president', clubId: 1 }] }] }, /role in this club/],
+  ['a committee head', { accounts: [{ email: 'member@example.test', role: 'head', clubId: 1, committee: 'IT' }] }, /role in this club/],
+  ['a member on the imported roster', { roster: [{ email: 'Member@Example.test', committee: 'IT', position: 'Member' }] }, /already a member/],
+  ['a member with an accepted application', { status: 'accepted' }, /already a member/]
+]) {
+  test(`${label} cannot apply to the same club`, async () => {
+    const h = harness(options);
+    const response = await h.submit();
+    assert.equal(response.code, 409);
+    assert.match(response.body.message, message);
+    assert.equal(h.records.length, 1);
+  });
+}
+
+test('a role in a different club does not stop someone applying here', async () => {
+  const h = harness({ accounts: [{ email: 'member@example.test', role: 'president', clubId: 2 }, { email: 'member@example.test', role: 'supervisor', assignedClubIds: [1] }] });
+  assert.equal((await h.submit()).code, 201);
 });

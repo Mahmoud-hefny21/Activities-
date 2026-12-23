@@ -9098,6 +9098,22 @@ app.get('/api/applications', requireAdmin, async (req, res) => {
   }
 });
 
+// Asked by the application form before it opens: is the signed-in student already in this club?
+app.get('/api/student/club-membership/:clubId', requireStudentAuth, async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const clubId = Number(req.params.clubId);
+  if (!Number.isSafeInteger(clubId) || clubId <= 0) return res.status(400).json({ message: 'Choose a club.' });
+  try {
+    if (!requireLiveDatabase(res)) return;
+    const clubMembership = require('./services/clubs/club-membership-check');
+    const reason = await clubMembership.findClubMembership({ Club, ClubAccount, Application, clubId, emails: [req.studentAccount.email] });
+    res.json(reason ? { member: true, reason, message: clubMembership.MESSAGES[reason] } : { member: false });
+  } catch (error) {
+    console.error('Club membership check failed:', error.name);
+    res.status(503).json({ message: 'We could not check your clubs. Please try again.' });
+  }
+});
+
 app.post('/api/applications', async (req, res) => {
   const payload = req.body;
   const clubId = Number(payload.clubId);
@@ -9145,6 +9161,11 @@ app.post('/api/applications', async (req, res) => {
         { email: String(signedInStudent.email || '').trim().toLowerCase() }
       );
     }
+    // Members and people with a role in this club (president, vice president, committee head) cannot apply to it.
+    const clubMembership = require('./services/clubs/club-membership-check');
+    const membership = await clubMembership.findClubMembership({ Club, ClubAccount, Application, clubId, club: selectedClub,
+      emails: [applicantEmail, signedInStudent?.email] });
+    if (membership) return res.status(409).json({ message: clubMembership.MESSAGES[membership] });
     const existingApplication = await Application.findOne({ clubId, status: { $ne: 'removed' }, $or: duplicateIdentityFilters })
       .select('id').lean();
     if (existingApplication) {

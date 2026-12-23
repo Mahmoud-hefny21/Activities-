@@ -14,6 +14,14 @@ export async function openApplicationForm(clubId, allowClosedClub = false) {
     window.location.assign(studentSignInUrl(`/?apply=${club.id}`, session === 'staff'));
     return;
   }
+  // Members and people with a role in this club cannot apply to it again (the server refuses it too).
+  if (!allowClosedClub) {
+    const membership = await loadClubMembership(clubId);
+    if (membership?.member) {
+      window.showSavedToast?.({ title: membership.message, variant: 'error' });
+      return;
+    }
+  }
   submission.version++;
   clearTimeout(submission.autoCloseTimer);
 
@@ -71,6 +79,15 @@ export async function openApplicationForm(clubId, allowClosedClub = false) {
   const emailInput = applicationForm.elements.namedItem('email');
   emailInput.readOnly = Boolean(profile?.email);
   if (profile?.email) emailInput.value = profile.email;
+}
+
+async function loadClubMembership(clubId) {
+  try {
+    const response = await fetch(`/api/student/club-membership/${encodeURIComponent(clubId)}`, { cache: 'no-store' });
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
 }
 
 async function loadStudentProfile() {

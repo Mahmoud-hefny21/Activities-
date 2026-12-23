@@ -66,3 +66,24 @@ test('the application editor opens, prefills, autosaves and reopens an existing 
   expect(form.elements.namedItem('club-answer-why').value).toBe('My reason');
   expect(form.querySelector('[type="submit"]').textContent).toBe('Save changes');
 });
+
+test('a student already in the club sees why and the application form does not open', async () => {
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
+  render(<ApplicationEditor />);
+  const get = id => container.querySelector('#' + id);
+  const showView = vi.fn();
+  const showSavedToast = vi.fn();
+  const message = 'You already have a role in this club, so you cannot apply to it.';
+  const fetch = vi.fn(async url => ({ ok: true, json: async () => url === '/api/student/club-membership/9'
+    ? { member: true, reason: 'role', message } : { slots: [] } }));
+  for (const [key, value] of Object.entries({
+    fetch, showView, showSavedToast, state: { clubs: [{ id: 9, name: 'Art Club', status: 'open', image: '/logo.png' }] },
+    views: { home: get('homeView') }, applicationForm: get('applicationForm'), applicationTitle: get('applicationTitle')
+  })) vi.stubGlobal(key, value);
+
+  await act(() => window.applicationEditor.open(9));
+  expect(fetch).toHaveBeenCalledWith('/api/student/club-membership/9', { cache: 'no-store' });
+  expect(showSavedToast).toHaveBeenCalledWith({ title: message, variant: 'error' });
+  expect(showView).not.toHaveBeenCalled();
+  expect(get('applicationTitle').textContent).not.toBe('Join Art Club');
+});

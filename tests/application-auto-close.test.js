@@ -107,7 +107,8 @@ test('the real backend handler responds 201 only after database creation finishe
       clubAccounts: [{ clubId: 1, role: 'head', committee: 'IT' }], refreshClubCommittees: async () => {}, getManagedCommittees: () => ['IT'], getCommitteeApplicationStatus: () => 'open',
       personNameCase: require('../services/clubs/excel-autofix').personNameCase, cleanText: value => String(value || '').trim(), studentFields: require('../public/assets/js/student-fields'), getStudentAccountFromRequest: async () => null,
       getApplicantPhoto: async () => ({ url: '/fixture.png' }), generateMyFormCode: () => 'fixture-token', hashMyFormToken: () => 'fixture-hash',
-      Application: { findOne: () => chain(null), create: () => new Promise((resolve, reject) => { finishSave = () => fails ? reject(new Error('Database failed')) : resolve(); }) },
+      ClubAccount: { find: () => chain([]) },
+      Application: { find: () => chain([]), findOne: () => chain(null), create: () => new Promise((resolve, reject) => { finishSave = () => fails ? reject(new Error('Database failed')) : resolve(); }) },
       toApiRecord: record => record, console: { error() {} }
     };
     vm.runInNewContext(fragment, context);
