@@ -11896,6 +11896,25 @@ select.miu-select-native {
   opacity: 0.48;
   cursor: not-allowed;
 }
+.miu-select-menu > .miu-select-option[hidden] { display: none !important; }
+.miu-select-menu > .miu-select-search {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 42px;
+  margin: 0;
+  padding: 9px 13px;
+  border: 1px solid var(--primary-700, #8e1b2c);
+  border-radius: 12px;
+  background: var(--bg-panel, #ffffff);
+  color: var(--text-main, #172033);
+  font: inherit;
+  font-size: 16px;
+}
+.miu-select-menu > .miu-select-none { margin: 0; padding: 8px 13px; color: var(--text-muted, #64748b); font-size: 0.86rem; }
+.miu-select-menu > .miu-select-none:empty { display: none; }
 .miu-select-check {
   flex: none;
   font-size: 0.88rem;

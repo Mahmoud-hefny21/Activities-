@@ -1284,6 +1284,31 @@ document.addEventListener('load', (event) => {
     menu.setAttribute('role', 'listbox');
     const currentValue = select.value;
     const options = [...select.options];
+    // A long list of people (data-search="Search by name") gets a search box; it finds the name or the email.
+    let search = null;
+    if (select.dataset.search) {
+      search = document.createElement('input');
+      search.type = 'search';
+      search.className = 'miu-select-search';
+      search.placeholder = select.dataset.search;
+      search.setAttribute('aria-label', select.dataset.search);
+      search.autocomplete = 'off';
+      const none = document.createElement('p');
+      none.className = 'miu-select-none';
+      none.setAttribute('role', 'status');
+      search.addEventListener('input', () => {
+        const query = search.value.trim();
+        let found = 0;
+        menu.querySelectorAll('.miu-select-option').forEach(btn => {
+          const placeholder = btn.classList.contains('is-placeholder');
+          btn.hidden = Boolean(query) && (placeholder || !window.MiuSearch.matchesSearch(query, btn.dataset.find));
+          if (!btn.hidden && !placeholder) found += 1;
+        });
+        none.textContent = found ? '' : 'No one matches that search.';
+        menu.scrollTop = 0;
+      });
+      menu.append(search, none);
+    }
     options.forEach((opt) => {
       if (opt.hidden) return;
       const btn = document.createElement('button');
@@ -1297,6 +1322,7 @@ document.addEventListener('load', (event) => {
       btn.disabled = Boolean(opt.disabled);
       const span = document.createElement('span');
       span.textContent = (opt.textContent || '').trim();
+      btn.dataset.find = `${span.textContent} ${opt.value}`;
       btn.append(span);
       if (selected) {
         const check = document.createElement('span');
@@ -1334,6 +1360,7 @@ document.addEventListener('load', (event) => {
       const bottom = activeEl.offsetTop + activeEl.offsetHeight;
       if (bottom > menu.clientHeight) menu.scrollTop = bottom - menu.clientHeight;
     }
+    search?.focus({ preventScroll: true });
   };
 
   const attach = (select) => {
@@ -1428,6 +1455,8 @@ document.addEventListener('load', (event) => {
   window.addEventListener('scroll', (event) => {
     if (!openState) return;
     if (openState.menu.contains(event.target)) return;
+    // A phone scrolls the page when its keyboard opens for the search box: stay open and follow the field.
+    if (document.activeElement?.classList.contains('miu-select-search')) { positionMenu(openState.trigger, openState.menu); return; }
     closeOpen();
   }, { capture: true, passive: true });
 

@@ -250,7 +250,7 @@ test('recruitment: every committee\'s applications of this club, never another c
   assert.equal(rules.getInterviewFormScope(head(null)), 'PR'); assert.equal(rules.getInterviewFormScope(president), '__president__');
 });
 
-test('attendance: a head given Attendance works like the president in their own club only; the IT head is unchanged', async t => {
+test('attendance: a head given Attendance works like the president in their own club only; the IT head chooses from the whole club', async t => {
   const assignments = { a: { _id: 'a', clubId: 1 }, b: { _id: 'b', clubId: 2 } };
   let clubFilter;
   const api = await serve(t, slice('function isItCommitteeHead(', 'async function requireAttendanceSessionManager')
@@ -262,7 +262,7 @@ test('attendance: a head given Attendance works like the president in their own 
   const seen = await api.call(manager, 'GET', options);
   assert.equal(seen.body.members.length, 1); assert.equal(clubFilter.id, 1);
   assert.equal((await api.call(head(KEYS.filter(key => key !== 'attendance')), 'GET', options)).status, 403);
-  assert.equal((await api.call(it, 'GET', options)).body.members.length, 0); assert.equal(clubFilter.id, undefined);
+  assert.equal((await api.call(it, 'GET', options)).body.members.length, 1, 'a member of another committee'); assert.equal(clubFilter.id, undefined);
   for (const committee of ['Innovation & Technology', 'Information Technology', 'Technical', 'Software Development']) assert.equal((await api.call(head(null, { committee }), 'GET', options)).status, 200, committee);
   const body = { clubId: 2, eventRequestId: 5, itemType: 'event', memberEmail: 'any@miuegypt.edu.eg' };
   assert.equal((await api.call(manager, 'POST', '/api/club/attendance-assignments', body)).status, 403, 'another club\'s event');

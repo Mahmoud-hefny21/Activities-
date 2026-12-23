@@ -17,12 +17,14 @@ test('BUG-03: committee names match regardless of "Committee", case, spacing and
   assert.equal(sameCommittee('', ''), false, 'an empty committee never matches');
 });
 
-test('BUG-03: a president can assign any member; heads stay limited to their own committee', () => {
+test('BUG-03: the president and the IT head can give attendance to any member of their own club', () => {
   const options = serverSource.slice(serverSource.indexOf("app.get('/api/club/attendance-assignment-options'"), serverSource.indexOf("app.post('/api/club/attendance-assignments'"));
-  assert.match(options, /if \(!isPresident && !sameCommittee\(member\.committee, req\.clubAccount\.committee\)\) return;/);
+  assert.match(options, /if \(!isPresident && !isItCommitteeHead\(req\.clubAccount\)\) return res\.status\(403\)/);
+  assert.doesNotMatch(options, /sameCommittee/);
   assert.doesNotMatch(options, /information technology/);
   const assign = serverSource.slice(serverSource.indexOf("app.post('/api/club/attendance-assignments'"), serverSource.indexOf('const activeMemberDayKey'));
-  assert.match(assign, /isPresident \|\| sameCommittee\(member\.committee, req\.clubAccount\.committee\)/);
+  assert.match(assign, /if \(!isPresident && !isItCommitteeHead\(req\.clubAccount\)\) return res\.status\(403\)/);
+  assert.match(assign, /const member = rosterMember \|\| acceptedMember;/);
 });
 
 test('BUG-11: links opened from another site reload once so SameSite=Strict sessions are sent', () => {

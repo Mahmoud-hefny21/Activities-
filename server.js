@@ -4877,8 +4877,7 @@ app.get('/api/club/attendance-assignment-options', requireClubAuth, async (req, 
     ]);
     const membersByEmail = new Map();
     [...(ownClub?.memberRoster || []), ...acceptedMembers].forEach((member) => {
-      // A president can assign any club member; a head assigns members of their own committee.
-      if (!isPresident && !sameCommittee(member.committee, req.clubAccount.committee)) return;
+      // The president and the IT head choose from every member of the club.
       const email = cleanText(member.email, 254).toLowerCase();
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return;
       membersByEmail.set(email, { name: cleanText(member.name || member.studentName, 160) || email.split('@')[0], email });
@@ -4958,10 +4957,8 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
       Application.findOne({ clubId: memberClubId ?? req.clubAccount.clubId, status: 'accepted', email: memberEmail })
         .select('studentName email committee').lean()
     ]);
-    const matchesEligibleCommittee = (member) => Boolean(member) && (isPresident || sameCommittee(member.committee, req.clubAccount.committee));
-    const rosterMember = (memberClub?.memberRoster || []).find((member) => String(member.email || '').toLowerCase() === memberEmail
-      && matchesEligibleCommittee(member));
-    const member = rosterMember || (matchesEligibleCommittee(acceptedMember) ? acceptedMember : null);
+    const rosterMember = (memberClub?.memberRoster || []).find((member) => String(member.email || '').toLowerCase() === memberEmail);
+    const member = rosterMember || acceptedMember;
     if (!member) return res.status(403).json({ message: 'Choose an eligible member with a verified MIU email.' });
     const items = itemType === 'event' ? activityClub?.events : activityClub?.booths;
     let selected = eventRequestId > 0 ? (items || []).find((item) => Number(item.requestId) === eventRequestId) : null;

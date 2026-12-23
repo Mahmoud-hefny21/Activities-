@@ -2065,7 +2065,7 @@ export function Body() {
                 <form id="attendanceDelegationForm" className="attendance-delegation-form">
                   <label>
                     Member
-                    <select id="attendanceDelegationMember" required><option value="">Load members…</option></select>
+                    <select id="attendanceDelegationMember" data-search="Search by name" required><option value="">Load members…</option></select>
                   </label>
                   {' '}
                   <label>
