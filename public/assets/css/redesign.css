@@ -14719,17 +14719,71 @@ html body dialog.site-dialog .site-dialog-intro {
   font-size: 0.84rem;
   line-height: 1.45;
 }
-html body dialog.site-dialog input[type="file"]::file-selector-button {
-  margin-inline-end: 10px;
-  padding: 6px 14px;
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
+/* Photo field: round preview and one line of text; the file input covers the whole box, so a click or Enter opens it. */
+html body dialog.site-dialog .photo-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1.5px dashed var(--border-color);
+  border-radius: 14px;
   background: var(--bg-soft);
-  color: var(--text-main);
-  font: inherit;
-  font-size: 0.8rem;
-  font-weight: 700;
+}
+html body dialog.site-dialog .photo-picker:hover,
+html body dialog.site-dialog .photo-picker:focus-within {
+  border-color: var(--primary-800);
+}
+html body dialog.site-dialog .photo-picker:focus-within {
+  outline: 2px solid var(--primary-800);
+  outline-offset: 2px;
+}
+html body dialog.site-dialog .photo-picker input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
   cursor: pointer;
+}
+html body dialog.site-dialog .photo-picker-preview {
+  display: grid;
+  flex: 0 0 56px;
+  width: 56px;
+  height: 56px;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 50%;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+}
+html body dialog.site-dialog .photo-picker-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+html body dialog.site-dialog .photo-picker-preview svg {
+  width: 28px;
+  height: 28px;
+}
+html body dialog.site-dialog .photo-picker-text {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+html body dialog.site-dialog .photo-picker-text strong {
+  color: var(--text-main);
+  font-size: 0.9rem;
+}
+html body dialog.site-dialog .photo-picker-text small,
+html body dialog.site-dialog .photo-picker-optional {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
 }
 html body dialog.site-dialog .site-dialog-point {
   margin: 0 0 12px;

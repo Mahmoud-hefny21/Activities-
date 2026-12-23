@@ -37,6 +37,7 @@ beforeEach(() => {
     const path = String(url);
     if (init.method && init.method !== 'GET') { sent.push({ path, method: init.method, body: init.body && JSON.parse(init.body) }); return reply({ url: '/pages/speaker-intake.html?invite=abc', reused: false }); }
     if (path === '/api/supervisor/clubs') return reply({ profile: { name: 'Dr. Lee', email: 'lee@x.test' }, clubs: [{ id: 7 }] });
+    if (path === '/api/my-details/missing') return reply({ missing: window.missingDetails || [] });
     if (path === '/api/supervisor/clubs/7') return reply(club);
     if (path === '/api/supervisor/clubs/7/registrations') return reply({ events: [{ title: 'Expo', date: '2099-01-01', registrations: [{ name: 'Sam', email: 's@x.test' }] }] });
     if (path === '/api/supervisor/miu-attendance') return reply({ reviews: [{ eventRequestId: 9, eventTitle: 'Gala', eventDate: '2099-02-02', attendanceAudience: 'all_students', records: [{ name: 'Mo', email: 'm@x.test', membershipStatus: 'member', memberClubNames: ['Chess'] }] }] });
@@ -54,6 +55,13 @@ async function open() {
   await settle();
 }
 const panel = async name => { await act(async () => { fireEvent.click($(`.committee-sidebar [data-panel="${name}"]`)); }); await settle(); };
+
+test('an advisor whose phone is missing is asked for it here', async () => {
+  window.missingDetails = ['phone'];
+  await open();
+  delete window.missingDetails;
+  expect([...document.querySelectorAll('.site-dialog .field-group label')].map(label => label.textContent)).toEqual(['Phone number']);
+});
 
 test('loads the assigned club: title, profile, overview counts and the club in the address', async () => {
   await open();

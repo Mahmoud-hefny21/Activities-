@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FeedMedia } from '../../components/content/public-content.jsx';
 import { CollaboratorStatuses } from '../../components/content/collaboration.jsx';
+import { DetailsPrompt } from '../../components/student/details-prompt.jsx';
 import { AttentionList } from '../../components/staff/staff-attention.jsx';
 import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/speaker-invitations.jsx';
 import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
@@ -563,16 +564,17 @@ export function App() {
     } catch (error) { if (current === st.revision) feedback(hadData ? `Showing the last loaded club information. ${error.message}` : error.message); }
     finally { if (current === st.revision) busy(false); }
   }
+  function showProfile({ profile: contact }) {
+    const profile = el('facultyAdvisorProfile');
+    if (!profile || !contact) return;
+    profile.textContent = [contact.name, contact.email, contact.phone].filter(Boolean).join(' · ');
+    profile.hidden = !profile.textContent;
+  }
   async function initialize() {
     try {
       const requestedClub = st.url.searchParams.get('club');
       const result = await st.api('/api/supervisor/clubs' + (requestedClub === null ? '' : '?' + new URLSearchParams({ club: requestedClub })));
-      const profile = el('facultyAdvisorProfile');
-      if (profile && result.profile) {
-        const { name, email, phone } = result.profile;
-        profile.textContent = [name, email, phone].filter(Boolean).join(' · ');
-        profile.hidden = !profile.textContent;
-      }
+      showProfile(result);
       if (!result.clubs.length) { feedback('No club dashboard is available for this account.'); busy(false); return; }
       st.clubId = result.clubs[0].id;
       st.url.searchParams.set('club', st.clubId);
@@ -645,6 +647,7 @@ export function App() {
       {createPortal(shown && <PanelContent key={shown.key} panel={shown.panel} ctl={ctl} />, content())}
       {createPortal(<SpeakerInvitations base="/api/supervisor/speaker-invites" setupClassName="speaker-form-actions speaker-invite-setup-actions" />, el('supervisorSpeakerLinkContent'))}
       {createPortal(<RequestDialog open={dialog} ctl={ctl} />, el('supervisorRequestDialog'))}
+      <DetailsPrompt onSaved={() => st.api('/api/supervisor/clubs').then(showProfile).catch(() => {})} />
     </>
   );
 }

@@ -4,7 +4,9 @@ const schema = new documents.Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },
   url: { type: String, default: '' },
   publicId: { type: String, default: '' },
-  promptDismissed: { type: Boolean, default: false }
+  promptDismissed: { type: Boolean, default: false },
+  // When the person pressed "Later" on "Complete your profile" (missing-details.js). A list has no table column of its own.
+  detailsLater: { type: [Date], default: undefined }
 }, { timestamps: true });
 const AccountPhoto = require('../../database').bindModel(documents.models.AccountPhoto || documents.model('AccountPhoto', schema));
 

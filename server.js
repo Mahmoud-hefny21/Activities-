@@ -3456,7 +3456,7 @@ function syncStudentToClubs(before, saved) {
 }
 
 require('./services/accounts/missing-details').registerMissingDetails(app, { Club, Application, StudentAccount,
-  AccountPhoto: require('./services/accounts/account-photo').AccountPhoto,
+  AccountPhoto: require('./services/accounts/account-photo').AccountPhoto, persistence,
   getStaff: getClubAccountFromRequest, getStudent: (req, res) => getStudentAccountFromRequest(req, res, false),
   ready: () => dbReady, sameOrigin: isSameOriginRequest, afterSave: syncStudentToClubs });
 
