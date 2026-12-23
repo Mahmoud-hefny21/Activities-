@@ -1,4 +1,5 @@
 const express = require('express');
+require('./services/platform/async-route-errors');
 const compression = require('compression');
 const { publicClubProjection, registerPublicClubMedia, sanitizePublicClub } = require('./services/clubs/public-club-media');
 const cors = require('cors');
@@ -30,6 +31,7 @@ const { verifyGoogleStudentCredential, decideGoogleAccount, decideGoogleLink, go
 const { createAskAiRouter } = require('./services/platform/ask-ai');
 const { describeVisitorDevice, createVisitorDeviceCode } = require('./services/security/visitor-device');
 const { getVisitorIpAddress } = require('./services/security/visitor-network');
+const { allowAttempt } = require('./services/security/attempt-limit');
 const { parseInteraction, registerFeedbackRoutes } = require('./services/content/student-feedback');
 const { OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush, sendOneSignalEmail } = require('./services/platform/onesignal');
 const {
@@ -268,17 +270,7 @@ app.post('/api/uploads/cloudinary-signature', async (req, res) => {
   if (!Object.hasOwn(cloudinaryFolders, purpose)) return res.status(400).json({ message: 'Unsupported image upload.' });
   try {
     if (purpose === 'applicant') {
-      const now = Date.now();
-      const ip = getVisitorIpAddress(req) || 'unknown';
-      const recent = (uploadSignatureAttempts.get(ip) || []).filter((time) => now - time < 10 * 60 * 1000);
-      if (recent.length >= 10) return res.status(429).json({ message: 'Too many photo uploads. Wait a few minutes and try again.' });
-      recent.push(now);
-      uploadSignatureAttempts.set(ip, recent);
-      if (uploadSignatureAttempts.size > 2000) {
-        for (const [key, times] of uploadSignatureAttempts) {
-          if (!times.length || now - times[times.length - 1] > 10 * 60 * 1000) uploadSignatureAttempts.delete(key);
-        }
-      }
+      if (!allowAttempt(uploadSignatureAttempts, getVisitorIpAddress(req) || 'unknown', 10, 10 * 60 * 1000)) return res.status(429).json({ message: 'Too many photo uploads. Wait a few minutes and try again.' });
     }
     if (purpose === 'feed') {
       const account = await getClubAccountFromRequest(req, res);
@@ -2033,10 +2025,7 @@ app.post('/api/public/speaker-invites/:token/submit', async (req, res) => {
   try {
     const invite = await findSpeakerInvite(req.params.token);
     if (!invite) return res.status(404).json({ message: 'This speaker invitation link is invalid, expired, or revoked. Ask the club for a new link.' });
-    const ip = String(req.ip || req.socket?.remoteAddress || 'unknown').slice(0, 160);
-    const attempts = (speakerUploadAttempts.get(`public:${ip}`) || []).filter((time) => Date.now() - time < 10 * 60 * 1000);
-    if (attempts.length >= 5) return res.status(429).json({ message: 'Too many submissions from this connection. Try again later.' });
-    attempts.push(Date.now()); speakerUploadAttempts.set(`public:${ip}`, attempts);
+    if (!allowAttempt(speakerUploadAttempts, `public:${getVisitorIpAddress(req) || 'unknown'}`, 5, 10 * 60 * 1000)) return res.status(429).json({ message: 'Too many submissions from this connection. Try again later.' });
     const validated = validatePublicSpeakerInvitePayload(req.body);
     if (validated.error) return res.status(400).json({ message: validated.error });
     if (!validated.value.speakerEmail) return res.status(400).json({ message: 'Provide an email address so the club can contact you and prevent duplicate requests.' });
@@ -2121,17 +2110,7 @@ app.post('/api/speaker-requests/cv-upload', requireSpeakerManager, async (req, r
     if (!identity) return res.status(401).json({ message: 'Sign in as an authorized club representative before uploading a CV.' });
     const clubId = identity.type === 'club' ? identity.clubId : 0;
     const ownerKey = requesterKey(identity, clubId);
-    const attempts = (speakerUploadAttempts.get(ownerKey) || []).filter((time) => Date.now() - time < 10 * 60 * 1000);
-    if (attempts.length >= 5) return res.status(429).json({ message: 'Too many CV uploads. Wait a few minutes and try again.' });
-    attempts.push(Date.now());
-    speakerUploadAttempts.set(ownerKey, attempts);
-    if (speakerUploadAttempts.size > 2000) {
-      for (const [key, times] of speakerUploadAttempts) {
-        const recentTimes = times.filter((time) => Date.now() - time < 10 * 60 * 1000);
-        if (recentTimes.length) speakerUploadAttempts.set(key, recentTimes);
-        else speakerUploadAttempts.delete(key);
-      }
-    }
+    if (!allowAttempt(speakerUploadAttempts, ownerKey, 5, 10 * 60 * 1000)) return res.status(429).json({ message: 'Too many CV uploads. Wait a few minutes and try again.' });
     const decoded = decodeSpeakerCvData(req.body?.fileData);
     if (decoded.error) return res.status(400).json({ message: decoded.error });
     const publicId = `miu-speaker-cvs/${crypto.randomUUID()}.${decoded.format}`;
@@ -2528,19 +2507,9 @@ async function limitMyFormAccessAttempts(req, res, next) {
     }
   }
 
-  const now = Date.now();
-  const key = req.ip || req.socket.remoteAddress || 'unknown';
-  const windowMs = 15 * 60 * 1000;
-  const maxAttempts = 30;
-  let attempts = myFormAccessAttempts.get(key);
-  if (!attempts || now - attempts.startedAt >= windowMs) {
-    attempts = { startedAt: now, count: 0 };
-    myFormAccessAttempts.set(key, attempts);
-  }
-  if (attempts.count >= maxAttempts) {
+  if (!allowAttempt(myFormAccessAttempts, getVisitorIpAddress(req) || 'unknown', 30, 15 * 60 * 1000)) {
     return res.status(429).json({ message: 'Too many My Forms attempts. Try again in 15 minutes.' });
   }
-  attempts.count += 1;
   next();
 }
 
@@ -9370,23 +9339,9 @@ app.post('/api/applications', async (req, res) => {
     if (signedInStudent && applicantEmail !== String(signedInStudent.email || '').trim().toLowerCase()) {
       return res.status(400).json({ message: 'Use the email on your signed-in student account.' });
     }
-    const duplicateIdentityFilters = [{ email: applicantEmail }];
-    if (signedInStudent) {
-      duplicateIdentityFilters.push(
-        { studentAccountId: signedInStudent._id },
-        { email: String(signedInStudent.email || '').trim().toLowerCase() }
-      );
-    }
-    // Members and people with a role in this club (president, vice president, committee head) cannot apply to it.
-    const clubMembership = require('./services/clubs/club-membership-check');
-    const membership = await clubMembership.findClubMembership({ Club, ClubAccount, Application, clubId, club: selectedClub,
-      emails: [applicantEmail, signedInStudent?.email] });
-    if (membership) return res.status(409).json({ message: clubMembership.MESSAGES[membership] });
-    const existingApplication = await Application.findOne({ clubId, status: { $ne: 'removed' }, $or: duplicateIdentityFilters })
-      .select('id').lean();
-    if (existingApplication) {
-      return res.status(409).json({ message: 'You have already submitted an application to this club. Check My Forms for its status.' });
-    }
+    const conflict = await require('./services/clubs/club-membership-check').findApplicationConflict({ Club, ClubAccount, Application,
+      clubId, club: selectedClub, email: applicantEmail, student: signedInStudent });
+    if (conflict) return res.status(409).json({ message: conflict });
   } catch (error) {
     console.error('Duplicate application check failed:', error.name);
     return res.status(503).json({ message: 'We could not verify your previous applications. Please try again.' });
@@ -9419,18 +9374,18 @@ app.post('/api/applications', async (req, res) => {
 
   const newApplication = {
     id: Date.now(),
-    studentName: personNameCase(payload.studentName),
+    studentName: personNameCase(cleanText(payload.studentName, 160)),
     email: applicantEmail,
     universityId: payload.universityId,
-    major: payload.major,
-    phone: payload.phone,
+    major: cleanText(payload.major, 120),
+    phone: cleanText(payload.phone, 40),
     slot: booking.slot,
     interviewSlotId: booking.interviewSlotId,
     clubId,
     committee,
-    motivation: payload.motivation,
-    notes: payload.notes || '',
-    rating: payload.rating || 0,
+    motivation: cleanText(payload.motivation, 2000),
+    notes: cleanText(payload.notes, 2000),
+    rating: 0, // only a reviewer rates
     interviewed: false,
     status: 'pending',
     photo: applicantPhoto.url,
@@ -9635,6 +9590,17 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
     const email = String(account.email || '').trim().toLowerCase();
     if (updates.email.toLowerCase() !== email) return res.status(400).json({ message: 'Use the email on your signed-in student account.' });
     updates.email = email;
+  }
+  // A form opened with its code may get another email, but not that of a member or of someone who applied already.
+  if (!account && updates.email !== undefined && updates.email.toLowerCase() !== String(application.email || '').toLowerCase()) {
+    try {
+      const conflict = await require('./services/clubs/club-membership-check').findApplicationConflict({ Club, ClubAccount, Application,
+        clubId: application.clubId, email: updates.email.toLowerCase(), excludeId: application.id });
+      if (conflict) return res.status(409).json({ message: conflict });
+    } catch (error) {
+      console.error('Duplicate application check failed:', error.name);
+      return res.status(503).json({ message: 'We could not verify your previous applications. Please try again.' });
+    }
   }
   if (req.body.committee !== undefined) {
     const committee = cleanText(req.body.committee, 100);

@@ -16,7 +16,7 @@ async function fixture(t) {
   let hostId=0; const records=[];
   vm.runInNewContext(source.slice(a,b),{app,isSameOriginRequest:()=>true,requireLiveDatabase:()=>true,
     findSpeakerInvite:async()=>({clubId:hostId,createdByRole:'supervisor',createdByEmail:'manager@example.test',_id:'invite'}),
-    speakerUploadAttempts:new Map(),validatePublicSpeakerInvitePayload:require('../services/speakers/speaker-requests').validatePublicSpeakerInvitePayload,
+    speakerUploadAttempts:new Map(),allowAttempt:require('../services/security/attempt-limit').allowAttempt,getVisitorIpAddress:()=>'192.0.2.1',validatePublicSpeakerInvitePayload:require('../services/speakers/speaker-requests').validatePublicSpeakerInvitePayload,
     Club:{findOne:()=>query({id:hostId,name:'Club'})},publicSpeakerDuplicateKey:(id,email)=>id+':'+email,
     SpeakerRequest:{exists:async()=>false,create:async record=>{records.push(record);return record;}},
     dynamicWorkflowEngine:{createNew:async(kind,record)=>{assert.equal(kind,'speaker');records.push(record);return record;}},console});

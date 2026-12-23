@@ -39,4 +39,14 @@ async function findClubMembership({ Club, ClubAccount, Application, clubId, emai
   return clubMembershipReason({ club: loadedClub, clubId: id, emails: list, accounts, acceptedApplications });
 }
 
-module.exports = { clubMembershipReason, findClubMembership, MESSAGES };
+// Why this email cannot have an(other) application to this club, or null. `excludeId`: the application being edited.
+async function findApplicationConflict({ Club, ClubAccount, Application, clubId, club = null, email, student = null, excludeId = null }) {
+  const membership = await findClubMembership({ Club, ClubAccount, Application, clubId, club, emails: [email, student?.email] });
+  if (membership) return MESSAGES[membership];
+  const same = [{ email }, ...(student ? [{ studentAccountId: student._id }, { email: norm(student.email) }] : [])];
+  const existing = await Application.findOne({ clubId, status: { $ne: 'removed' }, ...(excludeId === null ? {} : { id: { $ne: excludeId } }), $or: same })
+    .select('id').lean();
+  return existing ? 'You have already submitted an application to this club. Check My Forms for its status.' : null;
+}
+
+module.exports = { clubMembershipReason, findClubMembership, findApplicationConflict, MESSAGES };

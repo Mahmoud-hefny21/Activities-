@@ -37,7 +37,7 @@ async function fixture(t) {
     getSpeakerRequester: async req => req.speakerRequester,
     publicSpeakerRequest: value => value,
     verifySpeakerRequestAttachments: async () => ({ attachments: [{ publicId: 'existing-private.pdf', name: 'CV.pdf', format: 'pdf' }] }),
-    notifySpeakerWorkflow: async () => {}, speakerUploadAttempts: new Map(),
+    notifySpeakerWorkflow: async () => {}, speakerUploadAttempts: new Map(), allowAttempt: require('../services/security/attempt-limit').allowAttempt,
     uploadSpeakerCv: async (_buffer, publicId) => { uploads.push(publicId); return { public_id: publicId, format: 'pdf', bytes: 20 }; },
     SpeakerCvUpload: { create: async value => { grants.push(value); } },
     cloudinary: { uploader: { destroy: async () => {} } },
