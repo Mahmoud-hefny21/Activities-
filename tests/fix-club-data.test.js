@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { decidedName, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, checkStaff } = require('../changed database script/fix-club-data.cjs');
+const { decidedName, committeeOnBadge, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, checkStaff } = require('../changed database script/fix-club-data.cjs');
 
 test('the data script joins only two spellings of the same committee name, and asks about the rest', () => {
   const plan = (people, used = []) => { const { rename, ask } = planSpellings(new Map(Object.entries(people)), new Set(used)); return [Object.fromEntries(rename), ask]; };
@@ -61,6 +61,12 @@ test('the data script leaves one Head in a committee and makes the others Co-Hea
   assert.deepEqual(extra('Event Planning', 'Event Planning (Coordination) Head', 'Event Planning Head', 'Event Planning Co-Head'), ['Event Planning (Coordination) Head']);
   // One Head already, or a president or vice president who also leads the committee: nothing to change.
   assert.deepEqual([extra('PR', 'Co-Head of PR', 'Head of PR'), extra('PR', 'Vice President', 'Head of PR'), extra('PR')], [[], [], []]);
+});
+
+test('the data script gives a co-head the committee on the badge, only where the owner decided', () => {
+  assert.equal(committeeOnBadge('MIU Choir', 'vocalist', 'Co-Head media& marketing'), 'Marketing & Media');
+  assert.deepEqual([committeeOnBadge('MIU Choir', 'Vocalist', 'Head of Vocalist'), committeeOnBadge('MIU Choir', 'Vocalist', 'Member'), committeeOnBadge('MIU Choir', 'PR', 'Co-Head media& marketing'),
+    committeeOnBadge('Tuners', 'Vocalist', 'Co-Head media& marketing')], ['', '', '', '']);
 });
 
 test('the automatic data script only edits: it has no command that deletes saved data', () => {

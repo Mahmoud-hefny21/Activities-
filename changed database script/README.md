@@ -83,9 +83,10 @@ like the double-click file. It does this:
   one whose badge names exactly that committee, or else the first in the member list
 - attendance still waiting for the Dean becomes approved, because SSO is the last step now. This is also needed after
   running sync-original-database.sql by hand: that file changes the column, and the site reads the record itself
+- a member with the badge "Board" is moved from their committee to the Board
+- MIU Choir: the co-head whose badge says media and marketing leads Marketing & Media, not Vocalist (`LEADS_BY_BADGE`)
 
-It only lists: clubs without a president, vice president or Faculty Advisor, a "Board" badge inside a committee, and
-accounts with a role that leads nowhere.
+It only lists: clubs without a president, vice president or Faculty Advisor, and accounts with a role that leads nowhere.
 
 It only edits and deletes nothing: events, posts, booths, sponsors, requests, members and attendance all stay.
 Nobody is removed and nobody loses a role. Each club is saved

@@ -35,6 +35,15 @@ const SAME_COMMITTEE = {
 };
 const decidedName = (clubName, committee) => Object.entries(SAME_COMMITTEE[clubName] || {}).find(([from]) => norm(from) === norm(committee))?.[1] || '';
 
+// Decided by the owner on 2026-12-23: a co-head whose badge names another committee than their dashboard leads the one on the
+// badge, with the same dashboard as its Head. { club: { dashboard now: committee on the badge } }
+const LEADS_BY_BADGE = { 'MIU Choir': { Vocalist: 'Marketing & Media' } };
+const words = value => String(value || '').toLowerCase().match(/[a-z]+/g) || [];
+function committeeOnBadge(clubName, committee, position) {
+  const to = Object.entries(LEADS_BY_BADGE[clubName] || {}).find(([from]) => norm(from) === norm(committee))?.[1] || '';
+  return to && badgeRules.isHeadTitle(position) && words(to).every(word => words(position).includes(word)) ? to : '';
+}
+
 // Arabic names are typed in many ways: "Mohammed" and "Mohamed", "Eldeen" and "Elden" sound the same without their vowels.
 const sound = word => { const plain = word.toLowerCase().replace(/[^\p{L}]/gu, ''); return plain.replace(/g/g, 'j').replace(/[aeiou]/g, '').replace(/(.)\1+/g, '$1') || plain; };
 const wordsOf = name => name.split(' ').filter(Boolean);
@@ -194,6 +203,21 @@ async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmi
     if (now.position !== current.position) fixed.push(`${email}: the badge is now ${now.position} (was ${current.position})`);
   }
 
+  // Decided by the owner on 2026-12-23: a "Board" badge means the Board, whatever committee it was saved in.
+  for (const email of people) {
+    const { position, committee } = badges.get(email);
+    if (norm(position) !== 'board' || norm(committee) === 'board' || before.get(email)?.some(item => item.role === 'head')) continue;
+    await badges.set(email, position, 'Board');
+    fixed.push(`${email}: is on the Board now (was in ${committee || 'no committee'})`);
+  }
+  for (const { email, here } of await accounts()) {
+    const head = here.find(item => item.role === 'head'), to = head && committeeOnBadge(club.name, head.committee, badges.get(email)?.position);
+    if (!to) continue;
+    const title = badgeRules.headTitle(badges.get(email));
+    await committeeHeads.updateHead({ ClubAccount, session, oldEmail: email, email, clubId, committee: to });
+    await badges.set(email, `${title} of ${to}`, to);
+    fixed.push(`${email}: ${title} of ${to} now, with its dashboard (was ${head.committee})`);
+  }
   // One Head for each committee.
   const committeesLed = new Map(), holding = new Map((await accounts()).map(account => [account.email, account]));
   for (const email of people) {
@@ -354,5 +378,5 @@ async function main() {
   process.exit(failures ? 1 : 0);
 }
 
-module.exports = { decidedName, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, checkStaff, fixClub };
+module.exports = { decidedName, committeeOnBadge, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, checkStaff, fixClub };
 if (require.main === module) main().catch(error => { console.error(error.message); process.exit(1); });
