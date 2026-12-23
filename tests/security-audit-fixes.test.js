@@ -162,7 +162,7 @@ test('L3: password reset is limited per IP across emails as well as per IP and e
   const context = { crypto, httpSecurity: security, process: { env: {} }, sessionSecret: 'fixture', dbReady: true, console, Date, PasswordRecoveryRateLimit: memoryModel() };
   vm.createContext(context);
   vm.runInContext(fragment('function loginAttemptKey(', 'async function loginLockExpiry('), context);
-  vm.runInContext(fragment('const PASSWORD_RESET_TTL_MS', 'async function findRecoverableAccount('), context);
+  vm.runInContext(fragment('const PASSWORD_RESET_TTL_MS', '// Saves a new reset link'), context);
   const attempt = async (email, ip = '192.0.2.7') => {
     const res = fakeRes(); let passed = false;
     await context.limitPasswordResetRequests({ headers: {}, ip, body: { email } }, res, () => { passed = true; });
@@ -175,6 +175,27 @@ test('L3: password reset is limited per IP across emails as well as per IP and e
   assert.deepEqual(Object.keys(blocked.res.body), ['message']);
   assert.equal(blocked.res.body.message, 'Too many password recovery requests. Please try again in 15 minutes.');
   assert.equal((await attempt('person10@example.test', '192.0.2.8')).passed, true);
+});
+
+test('Password reset: the emailed link works, and is taken back when the email cannot be sent', async () => {
+  const saved = [], removed = [], sent = [];
+  const context = { crypto, URL, Date, console: { error() {} }, process: { env: { EMAIL_FROM: 'site@example.test' } }, PASSWORD_RESET_TTL_MS: 60000,
+    hashResetToken: token => crypto.createHash('sha256').update(token).digest('hex'),
+    PasswordResetToken: {
+      findOneAndUpdate: async (filter, update) => { saved.push(update.$set); },
+      findOne: filter => ({ lean: async () => saved.find(item => item.tokenHash === filter.tokenHash && item.email === filter.email) }),
+      deleteOne: async filter => { removed.push(filter.tokenHash); }
+    } };
+  vm.createContext(context);
+  vm.runInContext(fragment('async function sendPasswordResetLink(', 'async function requestClubPasswordReset('), context);
+  const send = transporter => context.sendPasswordResetLink({ email: 'head@example.test', transporter, baseUrl: 'https://example.test', mail: url => ({ subject: 'Reset', text: url }) });
+  await send({ sendMail: async message => { sent.push(message); } });
+  const link = new URL(sent[0].text);
+  assert.equal(link.pathname, '/pages/reset-password.html');
+  assert.equal(saved[0].tokenHash, context.hashResetToken(link.searchParams.get('token')), 'only the hash is stored');
+  assert.deepEqual([sent[0].from, sent[0].to, sent[0].subject, removed.length], ['site@example.test', 'head@example.test', 'Reset', 0]);
+  await assert.rejects(send({ sendMail: async () => { throw new Error('SMTP down'); } }), /SMTP down/);
+  assert.deepEqual(removed, [saved[1].tokenHash]);
 });
 
 test('M1: Ask AI stops paid model calls after the daily limit and answers from site data instead', async t => {
