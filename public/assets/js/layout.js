@@ -223,7 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const spa = document.documentElement.hasAttribute('data-spa');
   const floatingBackRouteChanged = initFloatingBack();
 
-  const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261223appr1'; document.head.append(navigationScript);
+  const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261223appr3'; document.head.append(navigationScript);
   const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261223tidy1';
   const drawerScript = document.createElement('script'); drawerScript.type = 'module'; drawerScript.src = '/assets/react/mobile-drawers.js?v=20261207drawer1';
   let drawerStarted = false;

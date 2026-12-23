@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-function fixture(reload = false, stored = null) {
+function fixture(reload = false, stored = null, clickedEarly = false) {
   let listener, timer, value = stored, clicked = [];
   const nav = { querySelector: () => controls[0], querySelectorAll: () => controls };
   const controls = ['overview', 'events', 'reports'].map(name => ({
@@ -12,14 +12,14 @@ function fixture(reload = false, stored = null) {
     getClientRects: () => [1], closest: selector => selector === '.view' ? null : nav,
     click() { clicked.push(name); listener({ target: { closest: () => this }, isTrusted: false }); }
   }));
-  const window = {};
+  const window = { navigator: { userActivation: { hasBeenActive: clickedEarly } } };
   vm.runInNewContext(fs.readFileSync(require.resolve('../public/assets/js/dashboard-navigation.js'), 'utf8'), {
     window, location: { pathname: '/dashboard' }, performance: { getEntriesByType: () => [{ type: reload ? 'reload' : 'navigate' }] },
     sessionStorage: { getItem: () => value, setItem: (key, text) => value = text },
     document: { querySelectorAll: () => [nav], documentElement: { classList: { contains: () => false } }, addEventListener: (name, callback) => listener = callback },
     setInterval: callback => { timer = callback; return 1; }, clearInterval() {}, Date
   });
-  return { window, clicked, stored: () => value, tick: () => timer?.(), choose: index => listener({ target: { closest: () => controls[index] }, isTrusted: true }) };
+  return { window, clicked, stored: () => value, tick: () => timer?.(), press: element => listener({ target: { closest: () => element }, isTrusted: true }), choose: index => listener({ target: { closest: () => controls[index] }, isTrusted: true }) };
 }
 test('Back traverses previously selected dashboard sections in order', () => {
   const f = fixture(); f.choose(1); f.choose(2);
@@ -63,4 +63,17 @@ test('two tools that open the same panel are restored by their own id', () => {
   listener({ target: { closest: () => controls[1] }, isTrusted: true });
   run('reload'); timer();
   assert.deepEqual(clicked, ['all']);
+});
+test('a real click on a section button, tab or card also wins over pending refresh restoration', () => {
+  const f = fixture(); f.choose(2);
+  const restored = fixture(true, f.stored());
+  // The section button is no tool itself: it only forwards a scripted click to one.
+  const section = { tagName: 'BUTTON', matches: () => false, hasAttribute: () => false, getAttribute: () => null, closest: selector => selector.includes('.staff-section-link') ? section : null };
+  restored.press(section); restored.tick();
+  assert.deepEqual(restored.clicked, []);
+});
+test('a click made before the script loaded is not undone by refresh restoration', () => {
+  const f = fixture(); f.choose(2);
+  const restored = fixture(true, f.stored(), true); restored.tick();
+  assert.deepEqual(restored.clicked, []);
 });

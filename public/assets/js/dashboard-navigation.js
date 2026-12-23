@@ -25,11 +25,14 @@
     .find(element => element.getAttribute(item.attribute) === item.value && element.getClientRects().length && !element.disabled);
   const persist = () => { try { sessionStorage.setItem(key, JSON.stringify(saved)); } catch {} };
   const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
-  let restoring = Boolean(reload && saved.current);
+  // A click made before this script loaded was missed by the listener below, but it is still the user's choice.
+  let restoring = Boolean(reload && saved.current && !window.navigator?.userActivation?.hasBeenActive);
   let replaying = false;
   if (!reload) { saved = { current: null, stack: [] }; persist(); }
   document.addEventListener('click', event => {
     const target = event.target.closest('a, button');
+    // Section buttons, tabs, overview cards and the phone bar pass the click on to a sidebar tool: that is a user's choice too.
+    if (event.isTrusted && target?.closest('.staff-section-link, .staff-tabs, .overview-stat-card, .staff-todo, .bottom-bar-item:not([aria-haspopup])')) restoring = false;
     if (!target?.closest(sidebar) || replaying) return;
     if (restoring && !event.isTrusted) return;
     const next = descriptor(target); if (!next) return;
