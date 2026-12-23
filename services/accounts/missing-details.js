@@ -1,5 +1,5 @@
 // "Complete your profile": what a signed-in student, president, vice president or head still has empty in their own
-// record. It only fills blanks, so a staff account signed in with a password cannot change what a student saved.
+// record, and the profile photo (reviewers are asked only for that). It only fills blanks, so a staff account signed in with a password cannot change what a student saved.
 const { hydrateStudentProfileFromRosters, isPlaceholderName } = require('./student-profile-sync');
 const { fixPhone, personNameCase } = require('../clubs/excel-autofix');
 const { facultyName, normalizeMiuId, miuIdFromEmail, MIU_ID_HINT } = require('../../public/assets/js/student-fields');
@@ -16,15 +16,22 @@ const READ = {
 const missingOf = account => Object.keys(READ).filter(key => (key === 'name' ? isPlaceholderName(account.name, account.email)
   : key === 'universityId' ? !text(account.universityId, 40) && !miuIdFromEmail(account.email) : !text(account[key], 160)));
 
-function registerMissingDetails(app, { Club, Application, StudentAccount, getStaff, getStudent, ready, sameOrigin, afterSave }) {
-  // The person's own record ({ email } when they have none yet), or null for visitors, reviewers and an acting administrator.
+function registerMissingDetails(app, { Club, Application, StudentAccount, AccountPhoto, getStaff, getStudent, ready, sameOrigin, afterSave }) {
+  // The person's own record ({ email } when they have none yet), or null for visitors and an acting administrator.
   async function person(req, res) {
     if (!/(?:^|;\s*)miu_(?:student|club)=[^;]+/.test(req.headers.cookie || '')) return null;
     const staff = await getStaff(req, res);
-    if (staff && (staff.adminActing || !CLUB_ROLES.includes(staff.role))) return null;
+    if (staff?.adminActing) return null;
     const email = String(staff?.email || '').toLowerCase();
+    if (staff && !CLUB_ROLES.includes(staff.role)) return { email, reviewer: true };
     const account = staff ? await StudentAccount.findOne({ email }).lean() || { email } : await getStudent(req, res);
     return account?._id ? hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application) : account;
+  }
+  // Asked once: saving without a photo, or "Later" when only the photo is missing, sets promptDismissed.
+  // wanted: the reminder notification opens the page to add the photo after all.
+  async function photoMissing(email, wanted) {
+    const photo = await AccountPhoto.findOne({ email }).lean();
+    return !photo?.url && (wanted || !photo?.promptDismissed);
   }
   const route = work => async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -37,11 +44,12 @@ function registerMissingDetails(app, { Club, Application, StudentAccount, getSta
       return res.status(503).json({ message: 'Your profile was not saved. Please try again.' });
     }
   };
-  app.get('/api/my-details/missing', route(async (req, res, account) => res.json({ missing: missingOf(account) })));
+  app.get('/api/my-details/missing', route(async (req, res, account) => res.json({
+    missing: [...(account.reviewer ? [] : missingOf(account)), ...(await photoMissing(account.email, req.query.photo === '1') ? ['photo'] : [])] })));
   app.put('/api/my-details/missing', route(async (req, res, account) => {
     if (!sameOrigin(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
     const values = {};
-    for (const key of missingOf(account)) {
+    for (const key of account.reviewer ? [] : missingOf(account)) {
       const { value, error } = READ[key](req.body?.[key]);
       if (error) return res.status(422).json({ message: error });
       values[key] = value;

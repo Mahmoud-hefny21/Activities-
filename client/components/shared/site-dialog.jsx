@@ -22,7 +22,7 @@ export function SiteDialog({ eyebrow, title, note, label = title, queue, onClose
     onClose();
   }
   return (
-    <dialog ref={dialogRef} className="site-dialog" aria-label={label}
+    <dialog ref={dialogRef} className="site-dialog" data-prompt={queue} aria-label={label}
       onCancel={event => { event.preventDefault(); close(); }}
       onClick={event => { if (event.target === dialogRef.current) close(); }}>
       <div className="site-dialog-inner">

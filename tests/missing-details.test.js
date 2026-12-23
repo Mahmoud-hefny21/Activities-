@@ -5,12 +5,12 @@ const express = require('express');
 const { registerMissingDetails } = require('../services/accounts/missing-details');
 
 const email = 'student2406700@miuegypt.edu.eg', CS = 'Faculty of Computer Science';
-async function serve(t, { rows, staff = null, student = null, origin = true }) {
+async function serve(t, { rows, staff = null, student = null, origin = true, photo = { url: 'me.jpg' } }) {
   const query = value => ({ select() { return this; }, sort() { return this; }, lean: async () => value });
   const writes = [], synced = [], app = express();
   app.use(express.json());
   registerMissingDetails(app, {
-    Club: { find: () => query([]) }, Application: { findOne: () => query(null) },
+    Club: { find: () => query([]) }, Application: { findOne: () => query(null) }, AccountPhoto: { findOne: () => query(photo) },
     StudentAccount: {
       findOne: filter => query(rows.find(row => row.email === filter.email) || null),
       updateOne: async () => ({ matchedCount: 1 }),
@@ -26,8 +26,8 @@ async function serve(t, { rows, staff = null, student = null, origin = true }) {
   });
   const server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));
-  const call = async (body, cookie = 'miu_student=x') => {
-    const response = await fetch(`http://127.0.0.1:${server.address().port}/api/my-details/missing`, { method: body ? 'PUT' : 'GET', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: body && JSON.stringify(body) });
+  const call = async (body, cookie = 'miu_student=x', search = '') => {
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/api/my-details/missing${search}`, { method: body ? 'PUT' : 'GET', headers: { 'Content-Type': 'application/json', Cookie: cookie }, body: body && JSON.stringify(body) });
     return { status: response.status, data: response.status === 204 ? null : await response.json() };
   };
   return { call, writes, synced };
@@ -58,10 +58,21 @@ test('presidents, vice presidents and heads are asked too, also without a studen
   assert.deepEqual([rows[0].email, rows[0].name, rows[0].phone], [email, 'New Head', '01012345678']);
 });
 
-test('reviewers, an acting administrator, visitors and other sites are not served', async t => {
-  for (const staff of [{ email, role: 'dean' }, { email, role: 'president', adminActing: true }]) {
-    assert.equal((await (await serve(t, { rows: [record()], staff, student: email })).call()).status, 204);
-  }
+test('the photo is one more missing thing: asked once, again only from the reminder; reviewers are asked for nothing else', async t => {
+  const ask = async (options, search) => (await (await serve(t, { rows: [record()], student: email, ...options })).call(null, undefined, search)).data.missing;
+  assert.deepEqual(await ask({ photo: null }), ['major', 'photo']);
+  assert.deepEqual(await ask({ photo: null, rows: [record({ major: CS })] }), ['photo']);
+  assert.deepEqual(await ask({ photo: { url: '', promptDismissed: true } }), ['major']);
+  assert.deepEqual(await ask({ photo: { url: '', promptDismissed: true } }, '?photo=1'), ['major', 'photo']);
+  assert.deepEqual(await ask({}, '?photo=1'), ['major']);
+  const { call, writes } = await serve(t, { rows: [record()], staff: { email, role: 'dean' }, photo: null });
+  assert.deepEqual((await call()).data.missing, ['photo']);
+  assert.deepEqual((await call({ major: CS })).data, { missing: [] });
+  assert.deepEqual(writes, []);
+});
+
+test('an acting administrator, visitors and other sites are not served', async t => {
+  assert.equal((await (await serve(t, { rows: [record()], staff: { email, role: 'president', adminActing: true } })).call()).status, 204);
   assert.equal((await (await serve(t, { rows: [record()], student: email })).call(null, 'other=1')).status, 204);
   assert.equal((await (await serve(t, { rows: [record()], student: email, origin: false })).call({ major: CS })).status, 403);
 });

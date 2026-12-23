@@ -38,9 +38,9 @@ test('only one automatic prompt opens per tab session and a requested prompt can
   const storage = new Map();
   const q = queue(storage);
   const photo = q.dialog(), notifications = q.dialog(), install = q.dialog();
+  q.window.queueSitePrompt('account-photo', photo);
+  q.window.queueSitePrompt('account-photo', photo);
   q.window.queueSitePrompt('notifications', notifications);
-  q.window.queueSitePrompt('account-photo', photo);
-  q.window.queueSitePrompt('account-photo', photo);
   q.window.queueSitePrompt('install', install);
   q.tick(); assert.equal(photo.open, true); assert.equal(notifications.open, false);
   assert.equal(photo.dataset.startupPrompt, '', 'marked, so an open dashboard still follows a role change behind it');

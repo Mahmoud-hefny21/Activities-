@@ -36,7 +36,7 @@
     if ((!requested && startupPromptShown) || promptKeys.has(key) || dialog.open) return;
     promptKeys.add(key);
     const prompt = { key, dialog, eligible, onOpen, requested };
-    if (requested || key === 'account-photo') prompts.unshift(prompt);
+    if (requested) prompts.unshift(prompt);
     else prompts.push(prompt);
     schedulePrompt();
   };

@@ -531,14 +531,8 @@
 .nav-profile-account:hover, .nav-profile-account:focus-visible { background: var(--bg-soft); outline: none; }
 .nav-profile-avatar { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; overflow: hidden; border: 1px solid rgba(185, 28, 28, .14); border-radius: 50%; background: var(--primary-50); color: var(--primary-800); font-size: 1.05rem; font-weight: 800; }
 .nav-profile-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.account-photo-prompt { width: min(440px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); overflow: auto; box-sizing: border-box; padding: 26px; border: 1px solid var(--border-color); border-radius: 20px; background: var(--bg-panel); color: var(--text-main); box-shadow: var(--shadow-sm); }
-.account-photo-prompt::backdrop { background: rgba(0, 0, 0, .55); }
-.account-photo-prompt h2 { margin: 0 0 8px; font-size: 1.2rem; }
-.account-photo-prompt p { margin: 0 0 14px; line-height: 1.45; }
-.account-photo-prompt [data-photo-prompt-status]:empty { margin: 0; }
 .account-photo-prompt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .account-photo-prompt-actions button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 10px; font: inherit; cursor: pointer; background: var(--bg-soft); color: var(--text-main); }
-.account-photo-prompt-actions [data-photo-add] { background: var(--primary-800); color: #fff; }
 .startup-notification-options { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-color); }
 .startup-notification-options p { margin: 0 0 8px; }
 .notification-welcome-dialog .startup-notification-options .account-photo-prompt-actions { justify-content: center; }

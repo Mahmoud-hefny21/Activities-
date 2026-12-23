@@ -69,14 +69,14 @@
       </div>`;
     notificationOptions.querySelector('[data-notification-enable]').addEventListener('click', requestWelcomePermission);
     notificationOptions.querySelector('[data-notification-later]').addEventListener('click', remindLater);
-    dialog.append(notificationOptions);
+    (dialog.querySelector('.site-dialog-body') || dialog).append(notificationOptions);
     dialog.addEventListener('close', () => {
-      if (notificationOptions?.parentElement === dialog) notificationOptions.remove();
+      if (dialog.contains(notificationOptions)) notificationOptions.remove();
     }, { once: true });
   }
 
   function maybeShowNotificationWelcome() {
-    showNotificationOptions(document.querySelector('.account-photo-prompt[open], .notification-welcome-dialog[open]'));
+    showNotificationOptions(document.querySelector('.site-dialog[data-prompt][open], .notification-welcome-dialog[open]'));
   }
 
   window.addEventListener('miu:startup-prompt-open', event => showNotificationOptions(event.detail.dialog));

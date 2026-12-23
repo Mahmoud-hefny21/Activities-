@@ -290,7 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeader();
     if (!document.querySelector('script[data-miu-push-client]')) {
       const pushClient = document.createElement('script');
-      pushClient.src = '/assets/js/onesignal-notifications.js?v=20261207origin1';
+      pushClient.src = '/assets/js/onesignal-notifications.js?v=20261223photo1';
       pushClient.async = true;
       pushClient.dataset.miuPushClient = 'true';
       document.head.appendChild(pushClient);
@@ -385,49 +385,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const accountPhotoDeleteButton = document.getElementById('headerAccountPhotoDeleteButton');
     const accountPhotoInput = document.getElementById('headerAccountPhotoInput');
     const accountPhotoStatus = document.getElementById('headerAccountPhotoStatus');
-    let photoPrompt;
-    const showPhotoPrompt = (photo) => {
-      const requestedPhoto = new URLSearchParams(window.location.search).get('addPhoto') === '1';
-      if (photo?.url || (photo?.promptDismissed && !requestedPhoto) || photoPrompt) return;
-      if (requestedPhoto) {
-        const url = new URL(window.location.href);
-        url.searchParams.delete('addPhoto');
-        window.history.replaceState(window.history.state, '', url.pathname + url.search + url.hash);
-      }
-      photoPrompt = document.createElement('dialog');
-      photoPrompt.className = 'account-photo-prompt';
-      photoPrompt.setAttribute('aria-labelledby', 'accountPhotoPromptTitle');
-      photoPrompt.innerHTML = `<h2 id="accountPhotoPromptTitle">Quick setup</h2>
-        <p>Add a photo for your profile and applications.</p>
-        <p data-photo-prompt-status role="status" aria-live="polite"></p>
-        <div class="account-photo-prompt-actions"><button type="button" data-photo-add>Add photo</button><button type="button" data-photo-later>Maybe later</button></div>`;
-      document.body.append(photoPrompt);
-      const later = photoPrompt.querySelector('[data-photo-later]');
-      photoPrompt.addEventListener('cancel', event => { event.preventDefault(); later.click(); });
-      photoPrompt.querySelector('[data-photo-add]').addEventListener('click', () => accountPhotoInput?.click());
-      later.addEventListener('click', async () => {
-        later.disabled = true;
-        const add = photoPrompt.querySelector('[data-photo-add]');
-        add.disabled = true;
-        const status = photoPrompt.querySelector('[data-photo-prompt-status]');
-        try {
-          const response = await fetch('/api/site/account-photo', {
-            method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ promptDismissed: true })
-          });
-          if (!response.ok) throw new Error('Could not save your choice. Please try again.');
-          photoPrompt.close();
-        } catch (error) {
-          status.textContent = error.message;
-          later.disabled = false;
-          add.disabled = false;
-        }
-      });
-      const promptEmail = currentHeaderSession?.email;
-      window.queueSitePrompt('account-photo', photoPrompt, {
-        requested: requestedPhoto,
-        eligible: () => currentHeaderSession?.authenticated && currentHeaderSession?.email === promptEmail
-      });
-    };
     const accountInitial = () => Array.from(String(currentHeaderSession?.name || '').trim() || String(currentHeaderSession?.email || '').trim())[0]?.toUpperCase() || 'A';
     const renderAccountPhoto = (photo) => {
       if (accountPhotoDeleteButton) accountPhotoDeleteButton.hidden = !photo?.url;
@@ -466,6 +423,28 @@ document.addEventListener('DOMContentLoaded', () => {
         accountPhotoDeleteButton.disabled = false;
       }
     });
+    // Also used by the "Complete your profile" popup (client/components/student/details-prompt.jsx).
+    window.saveAccountPhoto = async (file) => {
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
+        throw new Error('Choose a PNG, JPG, or WebP photo up to 10 MB.');
+      }
+      if (!window.uploadImageToCloudinary) await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = '/assets/js/cloudinary-upload.js?v=20261123formats1';
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Could not load photo upload. Please retry.'));
+        document.head.append(script);
+      });
+      const uploaded = await window.uploadImageToCloudinary(file, 'applicant');
+      const response = await fetch('/api/site/account-photo', {
+        method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(uploaded)
+      });
+      const photo = await response.json();
+      if (!response.ok) throw new Error(photo?.message || 'Could not save your photo.');
+      renderAccountPhoto(photo);
+      window.dispatchEvent(new CustomEvent('miu:account-photo-changed', { detail: photo }));
+      return photo;
+    };
     accountPhotoInput?.addEventListener('change', async () => {
       const file = accountPhotoInput.files[0];
       if (!file) return;
@@ -473,38 +452,15 @@ document.addEventListener('DOMContentLoaded', () => {
       if (accountPhotoDeleteButton) accountPhotoDeleteButton.disabled = true;
       accountPhotoStatus.hidden = false;
       accountPhotoStatus.textContent = 'Saving photo...';
-      const promptStatus = photoPrompt?.querySelector('[data-photo-prompt-status]');
-      if (promptStatus) promptStatus.textContent = 'Saving photo...';
-      photoPrompt?.querySelectorAll('button').forEach(button => { button.disabled = true; });
       try {
-        if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 10 * 1024 * 1024) {
-          throw new Error('Choose a PNG, JPG, or WebP photo up to 10 MB.');
-        }
-        if (!window.uploadImageToCloudinary) await new Promise((resolve, reject) => {
-          const script = document.createElement('script');
-          script.src = '/assets/js/cloudinary-upload.js?v=20261123formats1';
-          script.onload = resolve;
-          script.onerror = () => reject(new Error('Could not load photo upload. Please retry.'));
-          document.head.append(script);
-        });
-        const uploaded = await window.uploadImageToCloudinary(file, 'applicant');
-        const response = await fetch('/api/site/account-photo', {
-          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(uploaded)
-        });
-        const photo = await response.json();
-        if (!response.ok) throw new Error(photo?.message || 'Could not save your photo.');
-        renderAccountPhoto(photo);
-        photoPrompt?.close();
-        window.dispatchEvent(new CustomEvent('miu:account-photo-changed', { detail: photo }));
+        await window.saveAccountPhoto(file);
         accountPhotoStatus.textContent = 'Photo saved. It will be used in personal photo fields.';
       } catch (error) {
         accountPhotoStatus.textContent = error.message;
-        if (promptStatus) promptStatus.textContent = error.message;
       } finally {
         accountPhotoButton.disabled = false;
         if (accountPhotoDeleteButton) accountPhotoDeleteButton.disabled = false;
         accountPhotoInput.value = '';
-        photoPrompt?.querySelectorAll('button').forEach(button => { button.disabled = false; });
       }
     });
     const accountDashboardLink = document.getElementById('headerAccountDashboardLink');
@@ -773,10 +729,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (studentProfileEmail) studentProfileEmail.textContent = '';
             renderAccountPhoto(null);
             if (!fromCache) window.loadAccountPhoto().then(photo => {
-              if (requestId === headerAccountRequestId) {
-                renderAccountPhoto(photo);
-                showPhotoPrompt(photo);
-              }
+              if (requestId === headerAccountRequestId) renderAccountPhoto(photo);
             }).catch(() => {});
             if (studentProfileTrigger) {
               studentProfileTrigger.setAttribute('aria-label', `Account menu for ${accountName}`);
