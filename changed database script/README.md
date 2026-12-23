@@ -11,11 +11,11 @@ node "changed database script/auto-sync-original-database.cjs" --install --apply
 ```
 
 The name must match `SQLSERVER_DATABASE` in that PC's own `.env`. From then on, every `git pull` that brings
-new commits checks `sync-original-database.sql`. If it changed, the original database is backed up, the backup is verified, and
+new commits checks `sync-original-database.sql`. If it changed, the original database is backed up, the backup is checked, and
 the update runs. If it did not change, nothing happens.
 
-- It needs SQL Server on the same PC, and a login that can back up the database, verify the backup (this needs the
-  CREATE DATABASE permission) and change tables. If the site's login cannot, set `SQLSERVER_OPERATIONS_USER` and
+- It needs SQL Server on the same PC, and a login that can back up the database and change tables (database
+  owner is enough). With the CREATE ANY DATABASE permission it also reads each backup back to verify it. If the site's login cannot, set `SQLSERVER_OPERATIONS_USER` and
   `SQLSERVER_OPERATIONS_PASSWORD` in that `.env`. It refuses Azure and remote servers.
 - Close the app before pulling, because updates can lock tables. Restart it afterwards.
 - Backups are named `<database>_before_sync_<time>.bak` in SQL Server's own backup folder. They are never deleted for you.

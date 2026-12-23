@@ -5,7 +5,7 @@
 //   node "changed database script/auto-sync-original-database.cjs" --apply                       (sync now)
 //   node "changed database script/auto-sync-original-database.cjs" --uninstall                   (turns it off)
 // It only writes to the local SQL Server database named at install, and never to Azure.
-// Every update is preceded by a verified backup. Nothing runs when the script has not changed.
+// Every update is preceded by a checked backup. Nothing runs when the script has not changed.
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -58,8 +58,10 @@ async function sync(pool, { database, script, apply, now = new Date(), log = con
   const file = `${database}_before_sync_${now.toISOString().replace(/[:.]/g, '-')}.bak`;
   await pool.request().input('database', database).input('file', file)
     .query('BACKUP DATABASE @database TO DISK = @file WITH COPY_ONLY, CHECKSUM;');
-  await pool.request().input('file', file).query('RESTORE VERIFYONLY FROM DISK = @file WITH CHECKSUM;');
-  log(`${database}: verified backup ${file} saved in SQL Server's backup folder.`);
+  // Reading a backup back needs a server permission that an ordinary database owner does not have.
+  const { recordset: [permission] } = await pool.request().query("SELECT HAS_PERMS_BY_NAME(NULL, NULL, 'CREATE ANY DATABASE') AS canVerify;");
+  if (permission?.canVerify === 1) await pool.request().input('file', file).query('RESTORE VERIFYONLY FROM DISK = @file WITH CHECKSUM;');
+  log(`${database}: backup ${file} saved in SQL Server's backup folder (${permission?.canVerify === 1 ? 'verified' : 'checksums checked while writing; this login cannot read it back to verify'}).`);
 
   // The script is one transaction: on any error the database stays as it was.
   const { recordsets } = await pool.request().batch(script);
@@ -105,4 +107,8 @@ async function main(args = process.argv.slice(2)) {
 }
 
 module.exports = { installHook, removeHook, sync, hashOf, HOOK };
-if (require.main === module) main().catch(error => { console.error('Database sync stopped:', error.message); process.exitCode = 1; });
+if (require.main === module) main().catch(error => {
+  // SQL Server reports the real cause first and a generic "terminating abnormally" last.
+  console.error('Database sync stopped:', [...(error.precedingErrors || []), error].map(item => item.message).join(' '));
+  process.exitCode = 1;
+});

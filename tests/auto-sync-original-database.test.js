@@ -6,7 +6,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { installHook, removeHook, sync, hashOf, HOOK } = require('../changed database script/auto-sync-original-database.cjs');
 
-function fakePool({ stored = null, failBackup = false, failVerify = false, result = { databaseName: 'original', syncResult: 'OK' } } = {}) {
+function fakePool({ stored = null, failBackup = false, failVerify = false, canVerify = 1, result = { databaseName: 'original', syncResult: 'OK' } } = {}) {
   const calls = [];
   const pool = { calls, stored, request() {
     const inputs = {};
@@ -14,6 +14,7 @@ function fakePool({ stored = null, failBackup = false, failVerify = false, resul
       input(name, value) { inputs[name] = value; return this; },
       async query(text) {
         if (text.includes('SELECT CONVERT')) return { recordset: pool.stored ? [{ hash: pool.stored }] : [] };
+        if (text.includes('HAS_PERMS_BY_NAME')) return { recordset: [{ canVerify }] };
         if (text.startsWith('BACKUP')) { calls.push('backup'); if (failBackup) throw new Error('disk full'); }
         else if (text.startsWith('RESTORE VERIFYONLY')) { calls.push('verify'); if (failVerify) throw new Error('damaged backup'); }
         else { calls.push('record'); pool.stored = inputs.hash; }
@@ -34,6 +35,13 @@ test('backs up, updates and records the version, then does nothing until the scr
   assert.equal(await sync(pool, options), 'current');
   assert.equal(pool.calls.length, 4);
   assert.equal(await sync(pool, { ...options, script: 'SELECT 2' }), 'updated');
+});
+
+test('a login that may not verify backups still updates, and says so', async () => {
+  const pool = fakePool({ canVerify: 0 }), messages = [];
+  assert.equal(await sync(pool, { ...options, log: message => messages.push(message) }), 'updated');
+  assert.deepEqual(pool.calls, ['backup', 'script', 'record']);
+  assert.match(messages[0], /cannot read it back/);
 });
 
 test('without --apply nothing is written', async () => {
