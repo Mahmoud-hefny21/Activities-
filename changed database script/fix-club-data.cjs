@@ -1,11 +1,10 @@
 // Checks every member, student account, staff account and active club, and makes the saved data agree with itself:
 // names, badges, dashboard roles, committees, member numbers, MIU IDs and majors. An older database first gets its
-// missing tables and columns (database-structure.cjs), after a full backup.
+// missing tables and columns (database-structure.cjs).
 // Trial run (saves nothing):  node "changed database script/fix-club-data.cjs"
 // Save:                       node "changed database script/fix-club-data.cjs" --apply --database <name>
-// Or double-click fix-club-data.cmd. Uses the site's own .env database settings. Nobody is removed and nobody loses a role. A second run finds nothing to do.
+// Or double-click fix-club-data.cmd: it does everything at once (--auto) on the database in .env. Uses the site's own .env database settings. Nobody is removed and nobody loses a role. A second run finds nothing to do.
 // The trial run makes the same changes in a transaction and rolls them back, so what it prints is what --apply saves.
-const fs = require('node:fs');
 const path = require('node:path');
 const { committeeKey, sameCommittee } = require('../services/clubs/committee-match');
 const badgeRules = require('../services/clubs/member-badges');
@@ -14,6 +13,7 @@ const { staffRoleAssignments } = require('../services/staff/staff-google-auth');
 const { facultyName, miuIdFromEmail } = require('../public/assets/js/student-fields');
 const { personNameCase } = require('../services/clubs/excel-autofix');
 const structure = require('./database-structure.cjs');
+const { connect, request } = require('../database/runtime');
 
 const norm = value => String(value || '').trim().toLowerCase();
 const MIU_EMAIL = /^[a-z0-9._%+-]+@miuegypt\.edu\.eg$/;
@@ -231,6 +231,14 @@ async function fixStudents({ StudentAccount, session, known }) {
   return { fixed: [...describe(changes, was), ...names], ask: [] };
 }
 
+// SSO is the last step of attendance now. Migration 019 approves what waited for the Dean in the column only; the site
+// reads the record itself, where it would wait forever.
+async function fixAttendance({ AttendanceRecord, session }) {
+  const waiting = (await request(session).query("SELECT [_id] FROM dbo.AttendanceRecord WHERE JSON_VALUE([_payload], '$.approvalStatus') = N'pending_dean'")).recordset;
+  for (const { _id } of waiting) await AttendanceRecord.updateOne({ _id }, { $set: { approvalStatus: 'approved' } }, { session, runValidators: true });
+  return { fixed: waiting.length ? [`${waiting.length} records that waited for the Dean are approved (SSO is the last step now)`] : [], ask: [] };
+}
+
 // Staff accounts as a whole: every role is real and points to a club that exists.
 function checkStaff(accounts, clubs) {
   const ask = [], ids = new Set(clubs.map(club => club.id));
@@ -252,18 +260,15 @@ async function main() {
   process.chdir(path.resolve(__dirname, '..'));
   require('dotenv').config({ quiet: true });
   const { sqlPrefix } = require('../database/config');
-  const apply = process.argv.includes('--apply'), named = process.argv[process.argv.indexOf('--database') + 1], database = process.env[`${sqlPrefix()}_DATABASE`];
-  if (apply && (!process.argv.includes('--database') || named !== database)) throw new Error(`Add --database ${database} to confirm the database to change.`);
-  process.env[`${sqlPrefix()}_REQUEST_TIMEOUT_MS`] ||= '120000'; // the backup and the upgrade take longer than a page
+  const auto = process.argv.includes('--auto'), apply = auto || process.argv.includes('--apply'), named = process.argv[process.argv.indexOf('--database') + 1], database = process.env[`${sqlPrefix()}_DATABASE`];
+  if (apply && !auto && (!process.argv.includes('--database') || named !== database)) throw new Error(`Add --database ${database} to confirm the database to change.`);
+  process.env[`${sqlPrefix()}_REQUEST_TIMEOUT_MS`] ||= '120000'; // the upgrade takes longer than a page
   const persistence = require('../database');
-  await require('../database/runtime').connect({ readiness: false }); // an older database is not ready for the site yet
+  if (auto) console.log(`Updating the database ${database}\n`);
+  await connect({ readiness: false }); // an older database is not ready for the site yet
   const missing = await structure.missingStructure();
   for (const line of missing) console.log(`Structure: ${line}`);
   if (apply) {
-    try { console.log(`Full backup saved on the database server: ${await structure.fullBackup(database)}`); }
-    catch (error) {
-      if (!process.argv.includes('--have-backup')) throw Object.assign(new Error(`No backup could be made (${[...(error.precedingErrors || []), error].map(item => item.message).join(' ')}). Nothing was changed. Make a backup yourself, then add --have-backup.`), { exitCode: 2 });
-    }
     if (missing.length) { await structure.updateStructure(); console.log('Structure: updated'); }
   } else if (missing.length) {
     console.log(`${database}: the structure is updated first. The list of data fixes comes after that.`);
@@ -272,7 +277,7 @@ async function main() {
   // A new connection: the SQL above leaves settings behind (NOCOUNT) that make every save look like a conflict.
   await persistence.disconnect();
   await persistence.connect();
-  const { Club, ClubAccount, Application, StudentAccount } = require('../models');
+  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord } = require('../models');
   const adminEmail = norm(process.env.ADMIN_EMAIL);
   const allClubs = await Club.find({}).select('id name archivedAt members memberRoster').sort({ name: 1 }).lean(), clubs = allClubs.filter(club => !club.archivedAt);
   const accounts = await ClubAccount.find({}).select('email role clubId committee assignedClubIds roleAssignments').lean();
@@ -294,16 +299,10 @@ async function main() {
     if (name) known.get(email) ? known.get(email).name = name : known.set(email, { name });
     if (ask) nameQuestions.push(`${email}: ${ask} share one email: one person, or two?`);
   }
-  if (apply) {
-    // What the script can change, as it was. This folder is never committed.
-    const file = path.join('database-backup', `before-fix-club-data-${database}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
-    fs.mkdirSync('database-backup', { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ clubs, accounts, students, applications }));
-    console.log(`Old values saved in ${file}`);
-  }
   let fixes = 0, questions = 0, failures = 0;
   const jobs = [...clubs.map(({ id, name }) => [name, session => fixClub({ Club, ClubAccount, Application, session, clubId: id, isAdmin: email => norm(email) === adminEmail, known })]),
-    ['Student accounts', session => fixStudents({ StudentAccount, session, known })]];
+    ['Student accounts', session => fixStudents({ StudentAccount, session, known })],
+    ['Attendance', session => fixAttendance({ AttendanceRecord, session })]];
   for (const [name, work] of jobs) {
     const session = await persistence.startSession();
     try {
@@ -328,4 +327,4 @@ async function main() {
 }
 
 module.exports = { decidedName, oneName, planSpellings, standardMajor, tidyPerson, checkStaff, fixClub };
-if (require.main === module) main().catch(error => { console.error(error.message); process.exit(error.exitCode || 1); });
+if (require.main === module) main().catch(error => { console.error(error.message); process.exit(1); });

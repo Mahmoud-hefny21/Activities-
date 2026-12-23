@@ -1,20 +1,15 @@
 # After taking the branch: one double-click
 
 1. Check that `.env` in the project folder points to the database you want to update, and stop the site.
-2. Double-click **fix-club-data.cmd** in this folder. It installs new packages if the branch needs them, then shows what
-   it would change. Nothing is saved yet.
-3. Type the database name to save, or press Enter to cancel.
-4. Start the site again.
+2. Double-click **fix-club-data.cmd** in this folder. It asks nothing and does everything:
+   - installs new packages if the branch needs them
+   - adds the tables and columns this version needs, only when some are missing (sync-original-database.sql, below)
+   - fixes the data of all members, students, staff and clubs (the list is further down)
+3. Read the lines with "PLEASE CHECK": only a person can decide those. Start the site again.
 
-When you save, it does everything in this order:
-
-- makes a full backup in SQL Server's own backup folder; without a backup it stops and asks you
-- adds the tables and columns this version needs, only when some are missing (sync-original-database.sql, below)
-- fixes the data of all members, students, staff and clubs (the list is further down)
-
-It never runs by itself when you pull: it changes real data, so a person starts it. It can be run again at any time;
-when everything is right it changes nothing. On an older database the data fixes are listed only after the structure is
-updated, so they are not in the first list.
+**It saves at once, on the database in `.env`.** It makes no backup, so use a database you have a backup of. To only look first, use the command without `--apply` further down.
+It does not run when you pull the branch; double-click it once. It can be run again at any time, and when everything is
+right it changes nothing.
 
 # Updating only the structure, by hand in SSMS
 
@@ -60,8 +55,8 @@ node "changed database script/fix-club-data.cjs"
 node "changed database script/fix-club-data.cjs" --apply --database <your database name>
 ```
 
-The first command saves nothing: it lists what would be fixed, and what a person has to check. The second one makes the
-full backup and saves (if no backup can be made, make one yourself and add `--have-backup`). It does this:
+The first command saves nothing: it lists what would be fixed, and what a person has to check. The second one saves,
+like the double-click file. It does this:
 
 - a Vice President, Head or Co-Head badge without its dashboard gets the dashboard
 - someone who has one of those roles but a plain badge gets the badge (developer accounts are left alone)
@@ -75,11 +70,13 @@ full backup and saves (if no backup can be made, make one yourself and add `--ha
 - a missing major or phone number is filled in from the person's other records, never replaced
 - a person whose name is written differently between clubs, or in their student account, gets one name everywhere: the
   fullest one, spelled like the student account ("Mona Adel" and "Mona Adel Samir" become "Mona Adel Samir")
+- attendance still waiting for the Dean becomes approved, because SSO is the last step now. This is also needed after
+  running sync-original-database.sql by hand: that file changes the column, and the site reads the record itself
 
 It only lists: clubs without a president, vice president or Faculty Advisor, committees with two Heads, a "Board" badge
 inside a committee, two names on one email that may be two people, and accounts with a role that leads nowhere.
 
-Nobody is removed and nobody loses a role. The old values are saved first in `database-backup/`. Each club is saved
+Nobody is removed and nobody loses a role. Each club is saved
 completely or not at all, and running it again finds nothing to do.
 
 ## Removing the Rawi "[UI Test]" sample content
