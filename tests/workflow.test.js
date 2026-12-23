@@ -544,3 +544,9 @@ test('deleting an approved request also takes it off the website, or nothing cha
   await f.engine.remove('content', row.id, admin, row.workflow.revision);
   assert.deepEqual(f.published, []); assert.equal(f.ContentRequest.rows.length, 0);
 });
+
+test('the speaker request labels read as normal text', () => {
+  const { fields } = require('../services/workflow/workflow-policy');
+  assert.deepEqual(['speakerName', 'jobTitleCompany', 'linkedinProfile', 'speakerAttachments'].map(key => fields.speaker[key][0]),
+    ['Speaker name', 'Job title company', 'LinkedIn profile', 'Speaker attachments']);
+});
