@@ -32,10 +32,12 @@ node "changed database script/convert-stored-images-to-webp.cjs" --apply --datab
 It only replaces an image when the WebP is smaller, skips the audit log, never touches a row that changed while it ran,
 and a second run does nothing. Photos kept on Cloudinary are not affected (the database only holds their links).
 
-## Fixing badges, roles, committees and member numbers in one go
+## Checking and fixing all members, staff and clubs in one go
 
-**fix-club-data.cjs** makes the saved data of every active club agree with itself. It replaces give-badge-access.cjs.
-Run it from the project folder with the `.env` settings of the database you want to fix:
+**fix-club-data.cjs** checks every member, student account, staff account and active club, and makes the saved data agree
+with itself. It replaces give-badge-access.cjs. The easy way: double-click **fix-club-data.cmd** in this folder. It shows
+what would be fixed and saves only after you type the database name. The same by hand, from the project folder, with the
+`.env` settings of the database you want to fix:
 
 ```
 node "changed database script/fix-club-data.cjs"
@@ -50,6 +52,12 @@ database backup, then run the second one and restart the site. It does this:
 - one committee written two ways ("A.C" and "AC") gets one name; names that are only similar are listed for you
 - a member whose accepted application says something else than the member list follows the application
 - the saved number of members becomes the real number
+- an MIU ID that does not match the MIU email follows the email, in clubs and student accounts
+- majors are written as in the site's own list ("BI", "2023-Pharmacy"); unclear ones stay as they are
+- a missing major or phone number is filled in from the person's other records, never replaced
+
+It only lists: clubs without a president, vice president or Faculty Advisor, committees with two Heads, a "Board" badge
+inside a committee, and accounts with a role that leads nowhere.
 
 Nobody is removed and nobody loses a role. The old values are saved first in `database-backup/`. Each club is saved
 completely or not at all, and running it again finds nothing to do. No table or column changes.

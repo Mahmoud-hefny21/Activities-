@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { planSpellings } = require('../changed database script/fix-club-data.cjs');
+const { planSpellings, standardMajor, tidyPerson, checkStaff } = require('../changed database script/fix-club-data.cjs');
 
 test('the data script joins only two spellings of the same committee name, and asks about the rest', () => {
   const plan = (people, used = []) => { const { rename, ask } = planSpellings(new Map(Object.entries(people)), new Set(used)); return [Object.fromEntries(rename), ask]; };
@@ -11,4 +11,22 @@ test('the data script joins only two spellings of the same committee name, and a
   assert.deepEqual(plan({ AC: 5, 'A.C': 1 }, ['AC', 'A.C'])[0], {});
   // Same initials is not the same name.
   assert.deepEqual(plan({ PR: 1, 'Psychology & Research': 1 }), [{}, [['PR', 'Psychology & Research']]]);
+});
+
+test('the data script writes majors like the site and leaves unclear ones', () => {
+  for (const [typed, name] of [['2023-Pharmacy', 'Faculty of Pharmacy'], ['BI', 'Department of Business Intelligence'], ['(2023-Business Administration)', 'Faculty of Business Administration and International Trade'],
+    ['Alsun 2 year', 'Faculty of Al-Alsun'], ['24/dentistry', 'Faculty of Oral and Dental Medicine'], ['Faculty of Pharmacy', 'Faculty of Pharmacy'], ['2024 - Architecture', '2024 - Architecture'], ['', '']]) assert.equal(standardMajor(typed), name, typed);
+});
+
+test('the data script follows the MIU email for the ID and fills only what is missing', () => {
+  const person = { email: 'a2507681@miuegypt.edu.eg', universityId: '2025/06781', major: '', phone: '010' };
+  assert.deepEqual(tidyPerson(person, { major: 'Faculty of Pharmacy', phone: '011' }), { universityId: '2025/07681', major: 'Faculty of Pharmacy' });
+  assert.deepEqual(tidyPerson({ email: 'staff@miuegypt.edu.eg', universityId: '', major: 'Faculty of Pharmacy', phone: '' }), {});
+});
+
+test('the data script lists staff roles that lead nowhere and clubs without a Faculty Advisor', () => {
+  const role = (name, clubId, extra) => ({ role: name, clubId, assignedClubIds: [], committee: '', ...extra });
+  const ask = checkStaff([{ email: 'a@miuegypt.edu.eg', roleAssignments: [role('head', 1), role('supervisor', 1, { assignedClubIds: [1] })] }, { email: 'b@gmail.com', roleAssignments: [role('president', 9)] }],
+    [{ id: 1, name: 'One' }, { id: 2, name: 'Two' }, { id: 3, name: 'Old', archivedAt: new Date() }]);
+  assert.deepEqual(ask, ['a@miuegypt.edu.eg: head without a committee', 'b@gmail.com is not an MIU email', 'b@gmail.com: president of a club that does not exist (9)', 'Two has no Faculty Advisor']);
 });

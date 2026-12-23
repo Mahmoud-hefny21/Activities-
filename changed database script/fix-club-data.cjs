@@ -1,7 +1,8 @@
-// Makes the saved data of every active club agree with itself: badges, dashboard roles, committees and member numbers.
+// Checks every member, student account, staff account and active club, and makes the saved data agree with itself:
+// badges, dashboard roles, committees, member numbers, MIU IDs and majors.
 // Trial run (saves nothing):  node "changed database script/fix-club-data.cjs"
 // Save:                       node "changed database script/fix-club-data.cjs" --apply --database <name>
-// Uses the site's own .env database settings. Nobody is removed and nobody loses a role. A second run finds nothing to do.
+// Or double-click fix-club-data.cmd. Uses the site's own .env database settings. Nobody is removed and nobody loses a role. A second run finds nothing to do.
 // The trial run makes the same changes in a transaction and rolls them back, so what it prints is what --apply saves.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -9,10 +10,31 @@ const { committeeKey, sameCommittee } = require('../services/clubs/committee-mat
 const badgeRules = require('../services/clubs/member-badges');
 const committeeHeads = require('../services/clubs/committee-heads');
 const { staffRoleAssignments } = require('../services/staff/staff-google-auth');
+const { facultyName, miuIdFromEmail } = require('../public/assets/js/student-fields');
 
 const norm = value => String(value || '').trim().toLowerCase();
 const MIU_EMAIL = /^[a-z0-9._%+-]+@miuegypt\.edu\.eg$/;
 const noCommittee = name => ['', 'general', 'board'].includes(norm(name));
+
+// "2023-Pharmacy", "BI" and "computer science" -> the name the site's own list uses. Anything unclear stays as it is.
+const SHORT_MAJORS = { bi: 'business intelligence', cs: 'computer science', 'computer scienc': 'computer science', ece: 'electronics and communication engineering',
+  dental: 'dentistry', masscomm: 'mass communication', 'mass comm': 'mass communication', alsun: 'al-alsun' };
+function standardMajor(value) {
+  const typed = String(value || '').trim();
+  const bare = typed.toLowerCase().replace(/\(([^)]*\d[^)]*)\)/g, '$1').replace(/\b\d+(st|nd|rd|th)?\b/g, ' ').replace(/\b(year|level)\b/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-/.,]+|[\s\-/.,]+$/g, '');
+  return facultyName(typed) || facultyName(SHORT_MAJORS[bare] || bare) || typed;
+}
+
+// What is wrong in one person's details. known: the major and phone other records of the same person have.
+function tidyPerson(person, known = {}) {
+  const right = { universityId: miuIdFromEmail(norm(person.email)) || person.universityId || '', major: standardMajor(person.major) || known.major || '', phone: person.phone || known.phone || '' };
+  return Object.fromEntries(Object.entries(right).filter(([key, value]) => value && value !== person[key]));
+}
+function describe(changes, was) {
+  const filled = key => changes.filter((change, i) => change[key] && !was[i][key]).length, all = key => changes.filter(change => change[key]).length;
+  return [[all('major') - filled('major'), 'majors written the standard way'], [filled('major'), 'missing majors filled in'], [filled('phone'), 'missing phone numbers filled in'],
+    [all('universityId'), 'MIU IDs now match the MIU email']].filter(([count]) => count).map(([count, text]) => `${count} ${text}`);
+}
 
 // "A.C" and "AC" are one committee; "DI" and "Drug info" may not be, so those are only listed.
 // counts: Map(name -> people). used: names that a head or the club's settings already have.
@@ -28,7 +50,7 @@ function planSpellings(counts, used) {
   return { rename, ask };
 }
 
-async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmin }) {
+async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmin, known = new Map() }) {
   const fixed = [], ask = [];
   const club = await Club.findOne({ id: clubId }).session(session);
   const accepted = await Application.find({ clubId, status: { $in: ['accepted', 'pending'] } }).select('id email status committee').session(session).lean();
@@ -89,15 +111,67 @@ async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmi
     if (now.position !== current.position) fixed.push(`${email}: the badge is now ${now.position} (was ${current.position})`);
   }
 
-  // 5. The saved number of members.
+  // 5. Member details, and the saved number of members.
   const last = await Club.findOne({ id: clubId }).select('members memberRoster').session(session);
+  const changes = [], was = [];
+  for (const member of last.memberRoster) {
+    const change = tidyPerson(member, known.get(norm(member.email)));
+    if (!Object.keys(change).length) continue;
+    was.push({ universityId: member.universityId, major: member.major, phone: member.phone }); changes.push(change);
+    Object.assign(member, change);
+  }
+  fixed.push(...describe(changes, was));
   const total = last.memberRoster.filter(member => !norm(member.email)).length + accepted.filter(item => item.status === 'accepted' && !norm(item.email)).length + people.size;
-  if (last.members !== total) {
+  const countWrong = last.members !== total;
+  if (countWrong) {
     fixed.push(`number of members: ${total} (was ${last.members})`);
     last.members = total;
-    await last.save({ session });
   }
+  if (changes.length || countWrong) await last.save({ session });
+
+  // 6. What only a person can decide.
+  const staff = await accounts(), developer = account => account.all.some(item => item.role === 'software_development');
+  const holders = role => staff.filter(account => !developer(account) && account.here.some(item => item.role === role));
+  if (holders('president').length !== 1) ask.push(`${holders('president').length} presidents`);
+  if (!holders('vice_president').length) ask.push('no vice president');
+  const noMajor = last.memberRoster.filter(member => !norm(member.major)).length;
+  if (noMajor) ask.push(`${noMajor} members have no major in any record: they can add it in their profile`);
+  const mainHeads = new Map();
+  for (const { email, here } of staff) for (const item of here) {
+    if (item.role === 'head' && !(badges.get(email) && badgeRules.headTitle(badges.get(email)) === 'Co-Head')) mainHeads.set(norm(item.committee), [...(mainHeads.get(norm(item.committee)) || []), email]);
+  }
+  for (const [committee, emails] of mainHeads) if (emails.length > 1) ask.push(`${committee} has ${emails.length} Heads, who is the Co-Head? ${emails.join(', ')}`);
+  for (const member of last.memberRoster) if (norm(member.position) === 'board' && norm(member.committee) !== 'board') ask.push(`${member.email} has the badge "Board" in ${member.committee}: head, or on the Board?`);
   return { fixed, ask };
+}
+
+// Student accounts: the same rules. The student's own major, phone and name are never replaced by a club's.
+async function fixStudents({ StudentAccount, session, known }) {
+  const changes = [], was = [];
+  for (const student of await StudentAccount.find({}).select('email universityId major phone').session(session).lean()) {
+    const change = tidyPerson(student, known.get(norm(student.email)));
+    if (!Object.keys(change).length) continue;
+    await StudentAccount.updateOne({ _id: student._id }, { $set: change }, { session, runValidators: true });
+    was.push(student); changes.push(change);
+  }
+  return { fixed: describe(changes, was), ask: [] };
+}
+
+// Staff accounts as a whole: every role is real and points to a club that exists.
+function checkStaff(accounts, clubs) {
+  const ask = [], ids = new Set(clubs.map(club => club.id));
+  for (const account of accounts) {
+    const roles = staffRoleAssignments(account);
+    if (!MIU_EMAIL.test(account.email)) ask.push(`${account.email} is not an MIU email`);
+    if (!roles.length) ask.push(`${account.email} has no dashboard role`);
+    for (const item of roles) {
+      for (const id of [item.clubId, ...item.assignedClubIds]) if (id && !ids.has(id)) ask.push(`${account.email}: ${item.role} of a club that does not exist (${id})`);
+      if (item.role === 'head' && !norm(item.committee)) ask.push(`${account.email}: head without a committee`);
+    }
+  }
+  const advised = new Set(accounts.flatMap(staffRoleAssignments).filter(item => item.role === 'supervisor').flatMap(item => item.assignedClubIds));
+  for (const club of clubs) if (!club.archivedAt && !advised.has(club.id)) ask.push(`${club.name} has no Faculty Advisor`);
+  return ask;
 }
 
 async function main() {
@@ -107,24 +181,34 @@ async function main() {
   if (apply && (!process.argv.includes('--database') || named !== database)) throw new Error(`Add --database ${database} to confirm the database to change.`);
   const persistence = require('../database');
   await persistence.connect();
-  const { Club, ClubAccount, Application } = require('../models');
+  const { Club, ClubAccount, Application, StudentAccount } = require('../models');
   const adminEmail = norm(process.env.ADMIN_EMAIL);
-  const clubs = await Club.find({ archivedAt: null }).select('id name members memberRoster').sort({ name: 1 }).lean();
+  const allClubs = await Club.find({}).select('id name archivedAt members memberRoster').sort({ name: 1 }).lean(), clubs = allClubs.filter(club => !club.archivedAt);
+  const accounts = await ClubAccount.find({}).select('email role clubId committee assignedClubIds roleAssignments').lean();
+  const students = await StudentAccount.find({}).select('email universityId major phone').lean();
+  // What we know about each person: their own account first, then the clubs they are in.
+  const known = new Map();
+  for (const person of [...students, ...allClubs.flatMap(club => club.memberRoster || [])]) {
+    const old = known.get(norm(person.email)) || {};
+    if (norm(person.email)) known.set(norm(person.email), { major: old.major || standardMajor(person.major), phone: old.phone || person.phone || '' });
+  }
   if (apply) {
     // What the script can change, as it was. This folder is never committed.
     const file = path.join('database-backup', `before-fix-club-data-${database}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
     fs.mkdirSync('database-backup', { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ clubs, accounts: await ClubAccount.find({}).select('email role clubId committee assignedClubIds roleAssignments').lean(),
+    fs.writeFileSync(file, JSON.stringify({ clubs, accounts, students,
       applications: await Application.find({ status: { $in: ['accepted', 'pending'] } }).select('id clubId committee memberPosition memberType').lean() }));
     console.log(`Old values saved in ${file}`);
   }
   let fixes = 0, questions = 0, failures = 0;
-  for (const { id, name } of clubs) {
+  const jobs = [...clubs.map(({ id, name }) => [name, session => fixClub({ Club, ClubAccount, Application, session, clubId: id, isAdmin: email => norm(email) === adminEmail, known })]),
+    ['Student accounts', session => fixStudents({ StudentAccount, session, known })]];
+  for (const [name, work] of jobs) {
     const session = await persistence.startSession();
     try {
       session.startTransaction();
       await session.pending;
-      const { fixed, ask } = await fixClub({ Club, ClubAccount, Application, session, clubId: id, isAdmin: email => norm(email) === adminEmail });
+      const { fixed, ask } = await work(session);
       await (apply ? session.commitTransaction() : session.abortTransaction());
       for (const line of fixed) console.log(`${name}: ${line}`);
       for (const line of ask) console.log(`${name}: PLEASE CHECK: ${line}`);
@@ -135,9 +219,11 @@ async function main() {
       console.log(`${name}: NOT CHANGED: ${error.message}`);
     } finally { await session.endSession(); }
   }
-  console.log(`\n${database}: ${fixes} ${apply ? 'fixed' : 'to fix (trial run, nothing saved)'}, ${questions} for you to check, ${failures} clubs failed`);
+  for (const line of checkStaff(accounts, allClubs)) { console.log(`Staff: PLEASE CHECK: ${line}`); questions += 1; }
+  console.log(`\nChecked ${clubs.length} clubs, ${clubs.reduce((sum, club) => sum + (club.memberRoster || []).length, 0)} memberships, ${students.length} student accounts, ${accounts.length} staff accounts.`);
+  console.log(`${database}: ${fixes} ${apply ? 'fixed' : 'to fix (trial run, nothing saved)'}, ${questions} for you to check, ${failures} failed`);
   process.exit(failures ? 1 : 0);
 }
 
-module.exports = { planSpellings, fixClub };
+module.exports = { planSpellings, standardMajor, tidyPerson, checkStaff, fixClub };
 if (require.main === module) main().catch(error => { console.error(error.message); process.exit(1); });
