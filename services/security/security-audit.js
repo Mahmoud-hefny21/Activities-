@@ -16,7 +16,7 @@ function auditMiddleware({ model, ready, ip, adminEmail, onError = error => cons
     const path = req.originalUrl.split('?')[0];
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method) || !path.startsWith('/api/')) return next();
     // Listed areas are always recorded; any other change is recorded when the administrator acts as a role.
-    const listed = /^\/api\/(?:admin|club|applications|committee|dean|supervisor|miu-events|speaker-requests|password-reset|auth|student-auth)(?:\/|-|$)/.test(path);
+    const listed = /^\/api\/(?:admin|club|applications|committee|dean|supervisor|miu-events|speaker-requests|graduates|password-reset|auth|student-auth)(?:\/|-|$)/.test(path);
     const background = /^\/api\/site\/|\/view$|visitor|presence|ping/.test(path);
     const end = res.end;
     let finishing = false;

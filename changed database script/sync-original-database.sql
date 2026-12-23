@@ -516,6 +516,104 @@ END;
 ALTER TABLE [dbo].[ContentRequest] WITH CHECK ADD CONSTRAINT [CK_ContentRequest_Status]
   CHECK ([status] IS NULL OR [status] IN (N''draft'', N''pending_supervisor'', N''pending_pr'', N''pending_english'', N''pending_security'', N''pending_dean'', N''changes_requested'', N''rejected'', N''published'', N''approved'', N''scheduled'', N''deleted''));';
 
+  PRINT N'021-graduates.sql';
+  EXEC sys.sp_executesql N'-- Graduate students and their certificates.
+-- AttendanceRecord.studentAccountId ties every check-in to the student''s permanent account, plus four new tables:
+-- Graduate, CertificateFile, CertificateTemplate and GraduateCertificate.
+-- Apply BEFORE deploying the code that writes them: every attendance insert names the new column.
+-- Idempotent and additive: no existing row changes here. The link of earlier check-ins is filled in by
+-- "changed database script/fix-club-data.cjs", because the site reads the record itself and not only the column.
+IF COL_LENGTH(N''dbo.AttendanceRecord'', N''studentAccountId'') IS NULL
+BEGIN
+  ALTER TABLE [dbo].[AttendanceRecord] ADD [studentAccountId] CHAR(24) COLLATE Latin1_General_100_BIN2 NULL
+    CONSTRAINT [CK_AttendanceRecord_StudentAccountId] CHECK ([studentAccountId] IS NULL OR (LEN([studentAccountId]) = 24 AND [studentAccountId] NOT LIKE ''%[^0-9a-f]%''));
+  EXEC(N''CREATE NONCLUSTERED INDEX [IX_AttendanceRecord_9_6984f0] ON [dbo].[AttendanceRecord] ([studentAccountId] ASC);'');
+END;
+IF OBJECT_ID(N''dbo.Graduate'', N''U'') IS NULL
+BEGIN
+  CREATE TABLE [dbo].[Graduate] (
+    [email] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    [studentAccountId] CHAR(24) COLLATE Latin1_General_100_BIN2 NULL,
+    [name] NVARCHAR(160) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    [universityId] NVARCHAR(40) COLLATE Latin1_General_100_BIN2 NULL,
+    [major] NVARCHAR(120) COLLATE Latin1_General_100_BIN2 NULL,
+    [graduatedAt] DATETIME2(3) NOT NULL,
+    [graduatedBy] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NULL,
+    [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    [createdAt] DATETIME2(3) NULL,
+    [updatedAt] DATETIME2(3) NULL,
+    [__v] FLOAT(53) NULL,
+    [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
+    [_version] BIGINT NOT NULL DEFAULT 0,
+    CONSTRAINT [PK_Graduate] PRIMARY KEY ([_id]),
+    CHECK ([studentAccountId] IS NULL OR (LEN([studentAccountId]) = 24 AND [studentAccountId] NOT LIKE ''%[^0-9a-f]%'')),
+    CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE ''%[^0-9a-f]%''))
+  );
+  CREATE UNIQUE NONCLUSTERED INDEX [IX_Graduate_0_37e5e5] ON [dbo].[Graduate] ([email] ASC);
+  CREATE NONCLUSTERED INDEX [IX_Graduate_1_6984f0] ON [dbo].[Graduate] ([studentAccountId] ASC);
+END;
+IF OBJECT_ID(N''dbo.CertificateFile'', N''U'') IS NULL
+BEGIN
+  CREATE TABLE [dbo].[CertificateFile] (
+    [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    [createdAt] DATETIME2(3) NULL,
+    [updatedAt] DATETIME2(3) NULL,
+    [__v] FLOAT(53) NULL,
+    [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
+    [_version] BIGINT NOT NULL DEFAULT 0,
+    CONSTRAINT [PK_CertificateFile] PRIMARY KEY ([_id]),
+    CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE ''%[^0-9a-f]%''))
+  );
+END;
+IF OBJECT_ID(N''dbo.CertificateTemplate'', N''U'') IS NULL
+BEGIN
+  CREATE TABLE [dbo].[CertificateTemplate] (
+    [fileName] NVARCHAR(200) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    [fileId] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    [active] BIT NULL,
+    [uploadedBy] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NULL,
+    [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    [createdAt] DATETIME2(3) NULL,
+    [updatedAt] DATETIME2(3) NULL,
+    [__v] FLOAT(53) NULL,
+    [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
+    [_version] BIGINT NOT NULL DEFAULT 0,
+    CONSTRAINT [PK_CertificateTemplate] PRIMARY KEY ([_id]),
+    CHECK ([fileId] IS NULL OR (LEN([fileId]) = 24 AND [fileId] NOT LIKE ''%[^0-9a-f]%'')),
+    CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE ''%[^0-9a-f]%''))
+  );
+END;
+IF OBJECT_ID(N''dbo.GraduateCertificate'', N''U'') IS NULL
+BEGIN
+  CREATE TABLE [dbo].[GraduateCertificate] (
+    [graduateId] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    [fileId] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    [templateName] NVARCHAR(200) COLLATE Latin1_General_100_BIN2 NULL,
+    [studentName] NVARCHAR(160) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    [activityCount] FLOAT(53) NOT NULL,
+    [issuedAt] DATETIME2(3) NOT NULL,
+    [issuedBy] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NULL,
+    [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+    [createdAt] DATETIME2(3) NULL,
+    [updatedAt] DATETIME2(3) NULL,
+    [__v] FLOAT(53) NULL,
+    [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
+    [_version] BIGINT NOT NULL DEFAULT 0,
+    CONSTRAINT [PK_GraduateCertificate] PRIMARY KEY ([_id]),
+    CHECK ([graduateId] IS NULL OR (LEN([graduateId]) = 24 AND [graduateId] NOT LIKE ''%[^0-9a-f]%'')),
+    CHECK ([fileId] IS NULL OR (LEN([fileId]) = 24 AND [fileId] NOT LIKE ''%[^0-9a-f]%'')),
+    CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE ''%[^0-9a-f]%''))
+  );
+  CREATE NONCLUSTERED INDEX [IX_GraduateCertificate_0_33fb77] ON [dbo].[GraduateCertificate] ([graduateId] ASC);
+END;
+IF DATABASE_PRINCIPAL_ID(N''miu_runtime_v1'') IS NOT NULL
+BEGIN
+  EXEC(N''GRANT SELECT, INSERT, UPDATE, DELETE ON OBJECT::dbo.Graduate TO [miu_runtime_v1]'');
+  EXEC(N''GRANT SELECT, INSERT, UPDATE, DELETE ON OBJECT::dbo.CertificateFile TO [miu_runtime_v1]'');
+  EXEC(N''GRANT SELECT, INSERT, UPDATE, DELETE ON OBJECT::dbo.CertificateTemplate TO [miu_runtime_v1]'');
+  EXEC(N''GRANT SELECT, INSERT, UPDATE, DELETE ON OBJECT::dbo.GraduateCertificate TO [miu_runtime_v1]'');
+END;';
+
   DECLARE @missing TABLE (tableName SYSNAME, columnName SYSNAME);
   INSERT INTO @missing
   SELECT expected.tableName, col.value FROM (VALUES
@@ -533,8 +631,10 @@ ALTER TABLE [dbo].[ContentRequest] WITH CHECK ADD CONSTRAINT [CK_ContentRequest_
     (N'AttendanceActivityClosure', N'clubId,itemType,eventRequestId,eventTitle,eventDate,endedByEmail,endedByRole,endedAt,_id,createdAt,updatedAt,__v,_payload,_version,_clubReference'),
     (N'AttendanceAssignment', N'clubId,clubName,itemType,eventRequestId,eventTitle,eventDate,eventTime,memberEmail,checkInDeviceHash,activeMemberDayKey,memberName,committee,assignedBy,status,acceptedAt,_id,createdAt,updatedAt,__v,_payload,_version,_clubReference'),
     (N'AttendanceDeviceBinding', N'deviceHash,expiresAt,_id,createdAt,updatedAt,__v,_payload,_version'),
-    (N'AttendanceRecord', N'accountEventKey,universityId,major,attendanceAudience,membershipStatus,supervisorEmail,sessionId,clubId,itemType,eventRequestId,eventTitle,eventDate,eventTime,name,email,deviceHash,note,approvalStatus,attendedAt,checkedOutAt,_id,createdAt,updatedAt,__v,_payload,_version,_has_accountEventKey,_clubReference'),
+    (N'AttendanceRecord', N'accountEventKey,studentAccountId,universityId,major,attendanceAudience,membershipStatus,supervisorEmail,sessionId,clubId,itemType,eventRequestId,eventTitle,eventDate,eventTime,name,email,deviceHash,note,approvalStatus,attendedAt,checkedOutAt,_id,createdAt,updatedAt,__v,_payload,_version,_has_accountEventKey,_clubReference'),
     (N'AuditLog', N'id,actorEmail,actorRole,action,targetType,targetId,targetName,details,ip,timestamp,_id,createdAt,updatedAt,__v,_payload,_version'),
+    (N'CertificateFile', N'_id,createdAt,updatedAt,__v,_payload,_version'),
+    (N'CertificateTemplate', N'fileName,fileId,active,uploadedBy,_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'CirclePass', N'passKey,circleCode,originalPayload,ownerId,eventKey,eventDate,expiresAt,_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'ContentRequest', N'id,clubId,clubName,assignedHeadEmail,type,title,description,date,time,registrationEnabled,attendanceEnabled,attendanceAudience,location,budget,image,sponsorName,sponsorCompany,sponsorContact,sponsorEmail,sponsorPhone,sponsorType,sponsorAmount,sponsorBenefits,sponsorDescription,sponsorLogo,sponsorAttachment,sponsorNotes,boothName,boothPurpose,boothDescription,boothLocation,boothSize,boothEquipment,boothSetupDate,boothOpenDate,boothCloseDate,boothContact,boothNotes,status,publishAt,resubmitTo,editRequestedBy,supervisorNextStage,supervisorReviewerEmail,supervisorReviewedAt,skipEnglishOnNextPrApproval,clubNotice,submittedAt,publishedAt,deletedAt,_id,createdAt,updatedAt,__v,_payload,_version,_clubReference'),
     (N'CustomStaffRole', N'key,name,description,enabled,version,scope,updatedBy,_id,createdAt,updatedAt,__v,_payload,_version'),
@@ -542,6 +642,8 @@ ALTER TABLE [dbo].[ContentRequest] WITH CHECK ADD CONSTRAINT [CK_ContentRequest_
     (N'EventRegistration', N'studentAccountId,eventRequestId,registrationKey,id,clubId,eventIndex,eventTitle,name,email,_id,createdAt,updatedAt,__v,_payload,_version,_has_registrationKey,_clubReference'),
     (N'EventReport', N'clubId,eventKey,summary,objectives,activities,outcomes,lessonsLearned,status,revision,submittedAt,updatedBy,eventRequestId,eventTitle,eventDate,eventLocation,totalParticipants,externalBeneficiaries,fullyApprovedAt,_id,createdAt,updatedAt,__v,_payload,_version,_clubReference'),
     (N'FeedInteraction', N'entryKey,accountKey,kind,displayName,body,_id,createdAt,updatedAt,__v,_payload,_version'),
+    (N'Graduate', N'email,studentAccountId,name,universityId,major,graduatedAt,graduatedBy,_id,createdAt,updatedAt,__v,_payload,_version'),
+    (N'GraduateCertificate', N'graduateId,fileId,templateName,studentName,activityCount,issuedAt,issuedBy,_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'LoginAttempt', N'sourceHash,windowStart,failures,lockedUntil,expiresAt,_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'NotificationDispatch', N'eventKey,status,providerMessageId,errorCode,attemptedAt,_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'PasswordRecoveryRateLimit', N'sourceHash,windowStart,count,expiresAt,_id,createdAt,updatedAt,__v,_payload,_version'),

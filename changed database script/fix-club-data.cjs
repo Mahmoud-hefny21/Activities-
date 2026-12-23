@@ -288,7 +288,13 @@ async function fixStudents({ StudentAccount, session, known }) {
 async function fixAttendance({ AttendanceRecord, session }) {
   const waiting = (await request(session).query("SELECT [_id] FROM dbo.AttendanceRecord WHERE JSON_VALUE([_payload], '$.approvalStatus') = N'pending_dean'")).recordset;
   for (const { _id } of waiting) await AttendanceRecord.updateOne({ _id }, { $set: { approvalStatus: 'approved' } }, { session, runValidators: true });
-  return { fixed: waiting.length ? [`${waiting.length} records that waited for the Dean are approved (SSO is the last step now)`] : [], ask: [] };
+  const fixed = waiting.length ? [`${waiting.length} records that waited for the Dean are approved (SSO is the last step now)`] : [];
+  // New check-ins save the student's permanent account; earlier ones get it here, by their MIU email.
+  const unlinked = (await request(session).query(`SELECT a.[_id], s.[_id] AS studentId FROM dbo.AttendanceRecord a JOIN dbo.StudentAccount s ON s.[email] = a.[email]
+    WHERE a.[studentAccountId] IS NULL`)).recordset;
+  for (const { _id, studentId } of unlinked) await AttendanceRecord.updateOne({ _id }, { $set: { studentAccountId: studentId } }, { session, runValidators: true });
+  if (unlinked.length) fixed.push(`${unlinked.length} check-ins are linked to their student account`);
+  return { fixed, ask: [] };
 }
 
 // Staff accounts as a whole: every role is real and points to a club that exists.

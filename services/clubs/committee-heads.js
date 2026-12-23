@@ -66,6 +66,12 @@ async function removeClubRole({ ClubAccount, session, email, clubId }, role, mis
 const removeHead = args => removeClubRole(args, 'head', 'Committee head not found.');
 const removeVicePresident = args => removeClubRole(args, 'vice_president', 'Vice president not found.');
 
+// A graduate gives up every club role at once; other staff roles stay.
+async function removeClubRoles({ ClubAccount, session, email }) {
+  const existing = await ClubAccount.findOne({ email }).session(session).lean();
+  return saveAssignments(ClubAccount, session, existing, email, staffRoleAssignments(existing).filter(item => !['president', 'vice_president', 'head'].includes(item.role)));
+}
+
 async function listVicePresidents(ClubAccount, clubId) {
   const accounts = await ClubAccount.find({ $or: [{ role: 'vice_president', clubId }, { roleAssignments: { $elemMatch: { role: 'vice_president', clubId } } }] })
     .select('email role clubId committee assignedClubIds roleAssignments').lean();
@@ -117,4 +123,4 @@ async function setHeadPermissions({ ClubAccount, session, email, clubId, permiss
     assignments.map(item => item === current ? { ...head, ...(permissions.length ? { permissions } : {}) } : item));
 }
 
-module.exports = { headsOf, listHeads, setHeadPermissions, addHead, updateHead, removeHead, listVicePresidents, addVicePresident, removeVicePresident };
+module.exports = { headsOf, listHeads, setHeadPermissions, addHead, updateHead, removeHead, removeClubRoles, listVicePresidents, addVicePresident, removeVicePresident };

@@ -1908,6 +1908,34 @@ html[data-theme="dark"] .student-attendance-status.is-verified { background: rgb
 @media (max-width: 900px) { .sa-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sa-filters { grid-template-columns: 1fr 1fr; } .sa-filters label:first-child, .sa-download { grid-column: 1 / -1; } }
 @media (max-width: 480px) { .sa-row summary { grid-template-columns: 30px 1fr 74px; gap: 8px; padding: 10px; } .sa-count strong { font-size: 19px; } .sa-stat strong { font-size: 22px; } }
 .sa-more[hidden], .sa-levels:empty { display: none !important; }
+/* Graduate Students (client/components/graduates), on top of the student attendance styles above. */
+#graduateStudentsHost { margin-top: 18px; }
+.graduate-filters { grid-template-columns: 2fr 1fr 1fr; }
+.graduate-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.graduate-heading { margin: 6px 0 0; font-size: 15px; font-weight: 800; color: var(--text-main); }
+.graduate-lines { padding: 0; border: 0; }
+.graduate-lines li { align-items: center; padding: 10px 12px; }
+.graduate-lines strong { overflow-wrap: anywhere; }
+.graduate-lines button { grid-column: 2; grid-row: 1 / span 2; }
+.graduate-field { display: grid; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
+.graduate-field :is(input, select) { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-panel); color: var(--text-main); font-size: 14px; }
+.certificate-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.certificate-setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; align-items: end; }
+.certificate-error { margin: 0; color: var(--danger); font-size: 13px; font-weight: 600; }
+.certificate-page { position: relative; overflow: hidden; border: 1px solid var(--border-color); border-radius: 10px; background: #fff; }
+.certificate-page[hidden] { display: none; }
+.certificate-page canvas { display: block; width: 100%; height: auto; }
+.certificate-page svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.certificate-page g { cursor: move; touch-action: none; outline: none; }
+.certificate-page rect { fill: transparent; stroke: #8e1b2c; stroke-width: 1; stroke-dasharray: 4 3; stroke-opacity: .45; vector-effect: non-scaling-stroke; }
+.certificate-page .is-chosen rect { stroke-width: 2; stroke-opacity: 1; }
+.certificate-page g:focus-visible rect { stroke-dasharray: none; stroke-width: 3; }
+.certificate-page text { user-select: none; }
+.certificate-editor { display: grid; gap: 14px; }
+.certificate-field { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; min-width: 0; margin: 0; padding: 12px 14px 14px; border: 1px solid var(--border-color); border-radius: 14px; }
+.certificate-field legend { padding: 0 6px; font-size: 13px; font-weight: 700; color: var(--text-main); }
+.certificate-field input[type="color"] { padding: 4px; cursor: pointer; }
+@media (max-width: 900px) { .graduate-filters { grid-template-columns: 1fr 1fr; } }
 
 /* Find-your-club quiz */
 .fq-dialog { width: min(520px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 22px; background: var(--bg-panel); color: var(--text-main); box-shadow: 0 24px 60px #0f172a40; }

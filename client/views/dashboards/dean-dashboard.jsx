@@ -5,6 +5,7 @@ import { AddClub, AddClubPanel } from '../../components/staff/add-club.jsx';
 import { CommitteeReview, AttachmentPreviewDialog, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review.jsx';
 import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/speaker-invitations.jsx';
 import { SpeakerReview } from '../../components/staff/speaker-review.jsx';
+import { GraduatesPanel, StaffGraduates } from '../../components/graduates/staff-ui.jsx';
 import { FeedbackReview } from '../../components/content/student-feedback.jsx';
 import { createPortal } from 'react-dom';
 import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, NumberCard, OverviewPanel, RequestsPanel, ReviewCard, StudentFeedbackPanel } from '../../components/shared/staff-dashboard.jsx';
@@ -23,6 +24,7 @@ export function Body() {
         <MenuItem href="/pages/report-downloads.html?type=reports">Download all event reports</MenuItem>
         <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">Event attendance</MenuItem>
         <MenuItem id="openAttendanceReviewBtn" panel="attendanceReviewDialog" badge="attendanceApprovals">Attendance lists</MenuItem>
+        <MenuItem id="graduateStudentsNav" panel="graduateStudentsPanel">Graduate Students</MenuItem>
         <MenuItem id="studentFeedbackNav" data-unread-section="studentFeedback" panel="studentFeedbackPanel" badge="studentFeedback">Student feedback</MenuItem>
         <h3>REQUESTS</h3>
         <MenuItem id="openEntryPermitStatusBtn" data-status-mode="entry_permits" data-entry-permit-overview="" panel="statusOverviewDialog">Entry permits</MenuItem>
@@ -81,6 +83,7 @@ export function Body() {
         </OverviewPanel>
         <RequestsPanel />
         <StudentFeedbackPanel />
+        <GraduatesPanel />
         <AddClubPanel />
         <section id="speakerReviewPanel" className="committee-inline-panel speaker-dashboard-panel" hidden aria-labelledby="speakerReviewTitle">
           <SpeakerLinkPanel id="deanSpeakerInviteSection">
@@ -123,7 +126,7 @@ export function Body() {
 export function App() {
   return (
     <>
-      <CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><SpeakerReview /><FeedbackReview /><AddClub />
+      <CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><SpeakerReview /><FeedbackReview /><StaffGraduates /><AddClub />
       {createPortal(<SpeakerInvitations base="/api/dean/speaker-invites" setupClassName="speaker-form-actions speaker-invite-setup-actions" lazyPanel="speakerReviewPanel" />, document.getElementById('deanSpeakerInvitePanel'))}
     </>
   );

@@ -336,6 +336,7 @@ CREATE NONCLUSTERED INDEX [IX_AttendanceDeviceBinding_1_cd5875] ON [dbo].[Attend
 
 CREATE TABLE [dbo].[AttendanceRecord] (
   [accountEventKey] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NULL,
+  [studentAccountId] CHAR(24) COLLATE Latin1_General_100_BIN2 NULL,
   [universityId] NVARCHAR(40) COLLATE Latin1_General_100_BIN2 NULL,
   [major] NVARCHAR(120) COLLATE Latin1_General_100_BIN2 NULL,
   [attendanceAudience] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NULL,
@@ -363,6 +364,7 @@ CREATE TABLE [dbo].[AttendanceRecord] (
   [_version] BIGINT NOT NULL DEFAULT 0,
   CONSTRAINT [PK_AttendanceRecord] PRIMARY KEY ([_id]),
   [_has_accountEventKey] BIT NOT NULL,
+  CHECK ([studentAccountId] IS NULL OR (LEN([studentAccountId]) = 24 AND [studentAccountId] NOT LIKE '%[^0-9a-f]%')),
   CHECK ([attendanceAudience] IS NULL OR [attendanceAudience] IN (N'members', N'all_students')),
   CHECK ([membershipStatus] IS NULL OR [membershipStatus] IN (N'member', N'non_member', N'unknown')),
   CHECK ([sessionId] IS NULL OR (LEN([sessionId]) = 24 AND [sessionId] NOT LIKE '%[^0-9a-f]%')),
@@ -379,6 +381,7 @@ CREATE NONCLUSTERED INDEX [IX_AttendanceRecord_5_f2ba58] ON [dbo].[AttendanceRec
 CREATE NONCLUSTERED INDEX [IX_AttendanceRecord_6_7e8004] ON [dbo].[AttendanceRecord] ([approvalStatus] ASC);
 CREATE UNIQUE NONCLUSTERED INDEX [IX_AttendanceRecord_7_f32fa6] ON [dbo].[AttendanceRecord] ([clubId] ASC, [itemType] ASC, [eventRequestId] ASC, [email] ASC);
 CREATE UNIQUE NONCLUSTERED INDEX [IX_AttendanceRecord_8_db3a8e] ON [dbo].[AttendanceRecord] ([clubId] ASC, [itemType] ASC, [eventRequestId] ASC, [deviceHash] ASC) WHERE [deviceHash] IS NOT NULL;
+CREATE NONCLUSTERED INDEX [IX_AttendanceRecord_9_6984f0] ON [dbo].[AttendanceRecord] ([studentAccountId] ASC);
 CREATE UNIQUE NONCLUSTERED INDEX [IX_AttendanceRecord_legacy_0_3927ab] ON [dbo].[AttendanceRecord] ([sessionId] ASC, [email] ASC);
 CREATE UNIQUE NONCLUSTERED INDEX [IX_AttendanceRecord_legacy_1_04b557] ON [dbo].[AttendanceRecord] ([clubId] ASC, [eventRequestId] ASC, [email] ASC);
 
@@ -405,6 +408,33 @@ CREATE TABLE [dbo].[AuditLog] (
 CREATE UNIQUE NONCLUSTERED INDEX [IX_AuditLog_0_037c92] ON [dbo].[AuditLog] ([id] ASC);
 CREATE NONCLUSTERED INDEX [IX_AuditLog_1_574b95] ON [dbo].[AuditLog] ([actorEmail] ASC);
 CREATE NONCLUSTERED INDEX [IX_AuditLog_2_1b0586] ON [dbo].[AuditLog] ([timestamp] ASC);
+
+CREATE TABLE [dbo].[CertificateFile] (
+  [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [createdAt] DATETIME2(3) NULL,
+  [updatedAt] DATETIME2(3) NULL,
+  [__v] FLOAT(53) NULL,
+  [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
+  [_version] BIGINT NOT NULL DEFAULT 0,
+  CONSTRAINT [PK_CertificateFile] PRIMARY KEY ([_id]),
+  CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE '%[^0-9a-f]%'))
+);
+
+CREATE TABLE [dbo].[CertificateTemplate] (
+  [fileName] NVARCHAR(200) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [fileId] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [active] BIT NULL,
+  [uploadedBy] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NULL,
+  [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [createdAt] DATETIME2(3) NULL,
+  [updatedAt] DATETIME2(3) NULL,
+  [__v] FLOAT(53) NULL,
+  [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
+  [_version] BIGINT NOT NULL DEFAULT 0,
+  CONSTRAINT [PK_CertificateTemplate] PRIMARY KEY ([_id]),
+  CHECK ([fileId] IS NULL OR (LEN([fileId]) = 24 AND [fileId] NOT LIKE '%[^0-9a-f]%')),
+  CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE '%[^0-9a-f]%'))
+);
 
 CREATE TABLE [dbo].[CirclePass] (
   [passKey] NVARCHAR(160) COLLATE Latin1_General_100_BIN2 NOT NULL,
@@ -615,6 +645,48 @@ CREATE TABLE [dbo].[FeedInteraction] (
 );
 CREATE NONCLUSTERED INDEX [IX_FeedInteraction_0_3331af] ON [dbo].[FeedInteraction] ([entryKey] ASC, [kind] ASC, [createdAt] DESC, [_id] DESC);
 CREATE NONCLUSTERED INDEX [IX_FeedInteraction_1_fd657d] ON [dbo].[FeedInteraction] ([accountKey] ASC, [kind] ASC, [entryKey] ASC);
+
+CREATE TABLE [dbo].[Graduate] (
+  [email] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [studentAccountId] CHAR(24) COLLATE Latin1_General_100_BIN2 NULL,
+  [name] NVARCHAR(160) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [universityId] NVARCHAR(40) COLLATE Latin1_General_100_BIN2 NULL,
+  [major] NVARCHAR(120) COLLATE Latin1_General_100_BIN2 NULL,
+  [graduatedAt] DATETIME2(3) NOT NULL,
+  [graduatedBy] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NULL,
+  [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [createdAt] DATETIME2(3) NULL,
+  [updatedAt] DATETIME2(3) NULL,
+  [__v] FLOAT(53) NULL,
+  [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
+  [_version] BIGINT NOT NULL DEFAULT 0,
+  CONSTRAINT [PK_Graduate] PRIMARY KEY ([_id]),
+  CHECK ([studentAccountId] IS NULL OR (LEN([studentAccountId]) = 24 AND [studentAccountId] NOT LIKE '%[^0-9a-f]%')),
+  CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE '%[^0-9a-f]%'))
+);
+CREATE UNIQUE NONCLUSTERED INDEX [IX_Graduate_0_37e5e5] ON [dbo].[Graduate] ([email] ASC);
+CREATE NONCLUSTERED INDEX [IX_Graduate_1_6984f0] ON [dbo].[Graduate] ([studentAccountId] ASC);
+
+CREATE TABLE [dbo].[GraduateCertificate] (
+  [graduateId] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [fileId] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [templateName] NVARCHAR(200) COLLATE Latin1_General_100_BIN2 NULL,
+  [studentName] NVARCHAR(160) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [activityCount] FLOAT(53) NOT NULL,
+  [issuedAt] DATETIME2(3) NOT NULL,
+  [issuedBy] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NULL,
+  [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [createdAt] DATETIME2(3) NULL,
+  [updatedAt] DATETIME2(3) NULL,
+  [__v] FLOAT(53) NULL,
+  [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
+  [_version] BIGINT NOT NULL DEFAULT 0,
+  CONSTRAINT [PK_GraduateCertificate] PRIMARY KEY ([_id]),
+  CHECK ([graduateId] IS NULL OR (LEN([graduateId]) = 24 AND [graduateId] NOT LIKE '%[^0-9a-f]%')),
+  CHECK ([fileId] IS NULL OR (LEN([fileId]) = 24 AND [fileId] NOT LIKE '%[^0-9a-f]%')),
+  CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE '%[^0-9a-f]%'))
+);
+CREATE NONCLUSTERED INDEX [IX_GraduateCertificate_0_33fb77] ON [dbo].[GraduateCertificate] ([graduateId] ASC);
 
 CREATE TABLE [dbo].[LoginAttempt] (
   [sourceHash] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NOT NULL,

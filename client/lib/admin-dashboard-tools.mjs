@@ -15,6 +15,8 @@ const pageRows = [
   ['members', 'Members', 'addressBook', 'Manage', [
     ['members', 'All members', 'member directory rosters profiles phone'],
     ['member-import', 'Import members', 'excel sheet upload roster']]],
+  ['graduates', 'Graduate Students', 'cap', 'Manage', [
+    ['graduates', 'Graduate Students', 'graduated alumni history certificate template generate']]],
   ['staff', 'Staff & roles', 'shield', 'Manage', [
     ['staff', 'Staff accounts', 'dashboard access roles permissions'],
     ['heads', 'Committee heads', 'head co-head'],

@@ -3622,6 +3622,7 @@ async function selfCheckinProfile(account) {
   const email = cleanText(account?.email, 254).toLowerCase();
   const profile = email ? await StudentAccount.findOne({ email }).select('name universityId major').lean() : null;
   return {
+    studentAccountId: profile?._id || null,
     name: cleanText(profile?.name || '', 160),
     universityId: studentFields.resolveMiuId(profile?.universityId, email) || '',
     major: cleanText(profile?.major || '', 120)
@@ -3631,7 +3632,7 @@ async function selfCheckinProfile(account) {
 app.get('/api/attendance/self-profile', requireClubAuth, async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
-    const own = await selfCheckinProfile(req.clubAccount);
+    const { studentAccountId, ...own } = await selfCheckinProfile(req.clubAccount);
     res.setHeader('Cache-Control', 'no-store');
     res.json({ ...own, universityId: own.universityId ? studentFields.displayMiuId(own.universityId, req.clubAccount.email) : '' });
   } catch (error) {
@@ -3711,7 +3712,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
     try {
       const record = await AttendanceRecord.create({
         sessionId: session._id, clubId, itemType, eventRequestId, eventTitle,
-        eventDate, eventTime, name, email, universityId, major, deviceHash, attendedAt: new Date(),
+        eventDate, eventTime, name, email, studentAccountId: own.studentAccountId, universityId, major, deviceHash, attendedAt: new Date(),
         eventParticipation: { role: account.role },
         attendanceAudience: selected.attendanceAudience === 'all_students' ? 'all_students' : 'members',
         ...await require('./services/attendance/attendance-participation').membershipSnapshot(email, { Club, Application })
@@ -4304,7 +4305,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
         eventTime: assignment.eventTime, name: cleanText(req.studentAccount.name || rosterMember?.name || assignment.memberName, 160),
         universityId: studentFields.displayMiuId(cleanText(req.studentAccount.universityId || acceptedApplication?.universityId, 40), email),
         major: cleanText(req.studentAccount.major || acceptedApplication?.major, 120),
-        email, deviceHash: recordDeviceHash, attendedAt: new Date(), eventParticipation: { role: 'organizer' },
+        email, studentAccountId: req.studentAccount._id, deviceHash: recordDeviceHash, attendedAt: new Date(), eventParticipation: { role: 'organizer' },
         attendanceAudience: selected.attendanceAudience === 'all_students' ? 'all_students' : 'members',
         ...await require('./services/attendance/attendance-participation').membershipSnapshot(email, { Club, Application })
       });
@@ -4597,6 +4598,7 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
     if ((isRosterMember || acceptedApplication) && activityClub?.name) memberClubNames.push(activityClub.name);
     const uniqueMemberClubNames = [...new Set(memberClubNames)];
     const attendanceRecord = new AttendanceRecord({
+      studentAccountId: req.studentAccount._id,
       universityId: studentFields.displayMiuId(cleanText(req.studentAccount.universityId, 40), req.studentAccount.email),
       major: cleanText(req.studentAccount.major, 120),
       attendanceAudience: isAllStudents ? 'all_students' : 'members',
@@ -6113,7 +6115,7 @@ app.post('/api/committee/attendance-reviews/:clubId/:itemType/:eventRequestId/pe
     const record = await AttendanceRecord.create({
       ...target.key, sessionId: sample.sessionId, eventTitle: sample.eventTitle, eventDate: sample.eventDate || '', eventTime: sample.eventTime || '',
       attendanceAudience: sample.attendanceAudience || 'members', supervisorEmail: sample.supervisorEmail || '',
-      name: cleanText(student.name, 160) || target.email, email: target.email, universityId: student.universityId || '', major: student.major || '',
+      name: cleanText(student.name, 160) || target.email, email: target.email, studentAccountId: student._id, universityId: student.universityId || '', major: student.major || '',
       ...await require('./services/attendance/attendance-participation').membershipSnapshot(target.email, { Club, Application }),
       eventParticipation: { role: 'attendee' }, approvalStatus: sample.approvalStatus || 'pending_pr', approvalHistory: [],
       // Shown in Excel "Check-in verification": nobody scanned this person, a reviewer added them.
@@ -8172,6 +8174,15 @@ require('./services/reports/report-downloads').registerReportDownloads(app, {
     const account = await getClubAccountFromRequest(req, res);
     if (account) return account.role === 'software_development' ? { role: 'admin' } : account;
     return await isAdminSessionValid(req, res) ? { role: 'admin' } : null;
+  }
+});
+require('./services/graduates/graduate-routes').registerGraduates(app, {
+  Club, ClubAccount, Application, StudentAccount, AttendanceRecord, UniversityContent, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest,
+  getAccount: getClubAccountFromRequest, isAdmin: isAdminSessionValid, inTransaction, recordClosedStaffAccount,
+  async afterGraduation(email, ended) {
+    const { refreshCachedMembership } = require('./services/clubs/club-member-removal');
+    for (const { club, removed } of ended) refreshCachedMembership({ clubs, applications }, club, removed);
+    await refreshCachedClubAccounts([email]);
   }
 });
 require('./services/reports/event-reports').registerEventReports(app, {

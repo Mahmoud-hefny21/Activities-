@@ -87,7 +87,7 @@ function registerUsherSelfCheckin(app, deps) {
       const record = await AttendanceRecord.create({ ...activity, sessionId: session._id,
         eventTitle: session.eventTitle, eventDate: session.eventDate, eventTime: session.eventTime,
         attendanceAudience: session.attendanceAudience || 'members', ...membership, eventParticipation,
-        supervisorEmail: session.assignedSupervisorEmail || '', name, email, universityId, major, deviceHash, attendedAt: new Date() });
+        supervisorEmail: session.assignedSupervisorEmail || '', name, email, studentAccountId: profile?._id || null, universityId, major, deviceHash, attendedAt: new Date() });
       const saved = await AttendanceRecord.findById(record._id).select('email eventParticipation').lean();
       if (saved?.email !== email || saved?.eventParticipation?.role !== 'usher') throw new Error('Usher attendance not confirmed');
       res.setHeader('Cache-Control', 'no-store');

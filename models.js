@@ -471,6 +471,8 @@ const attendanceRecordSchema = new documents.Schema({
   eventParticipation: {
     role: { type: String, enum: ['attendee', 'organizer', 'usher', 'president', 'head'] }
   },
+  // The student's permanent account: their history stays complete whatever club, role or name they have later.
+  studentAccountId: { type: documents.Schema.Types.ObjectId, default: null },
   universityId: { type: String, default: '', trim: true, maxlength: 40 },
   major: { type: String, default: '', trim: true, maxlength: 120 },
   attendanceAudience: { type: String, enum: ['members', 'all_students'], default: 'members', index: true },
@@ -504,6 +506,7 @@ attendanceRecordSchema.index({ clubId: 1, itemType: 1, eventRequestId: 1, device
   unique: true,
   partialFilterExpression: { deviceHash: { $type: 'string' } }
 });
+attendanceRecordSchema.index({ studentAccountId: 1 });
 
 const studentAccountSchema = new documents.Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true },

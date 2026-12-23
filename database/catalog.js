@@ -11,6 +11,7 @@ function catalog() {
     ...require('../services/workflow/workflow-models'),
     ...require('../services/attendance/attendance-device-model'),
     ...require('../services/attendance/circle-pass-model'),
+    ...require('../services/graduates/graduate-models'),
     ...require('../services/staff/custom-staff-role-model')
   };
   // Parent order is explicit; references cannot be inferred from field names.
