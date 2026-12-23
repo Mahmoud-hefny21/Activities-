@@ -2,6 +2,7 @@ import { scrollToPageStart } from '../../lib/page-scroll.mjs';
 import { mountInHost } from '../../lib/mount.jsx';
 import { RegistrationCards } from '../content/registration-sheet-list.jsx';
 import { MIU_LOGO } from '../../lib/brand.js';
+import { isItCommittee } from '../../../services/clubs/committee-match.js';
 import { clubCan, isClubOwner, ownCommitteeOnly } from '../../lib/club-access.js';
 import { holdCheckpointSpace } from './approval-checkpoints.jsx';
 
@@ -68,9 +69,7 @@ function showClubAccess(club) {
   }
   // Content Studio is the president's; a committee head only gets it when the president assigns them a task.
   document.querySelectorAll('[data-assigned-content-only]').forEach(item => item.classList.toggle('hidden', !(managesContent || club.hasAssignedContent === true)));
-  const attendanceCommittee = String(club.committee || '').trim().toLowerCase();
-  const isItCommitteeHead = club.role === 'head'
-    && (/(^|[^a-z])it([^a-z]|$)/.test(attendanceCommittee) || /(information|innovation)\s*(and|&)?\s*technology/.test(attendanceCommittee));
+  const isItCommitteeHead = club.role === 'head' && isItCommittee(club.committee);
   const canManageAttendanceTools = clubCan(club, 'attendance') || isItCommitteeHead;
   const canViewAttendanceHistory = isPresident || club.role === 'head';
   presidentHeadManager.classList.toggle('hidden', !isPresident);
@@ -99,6 +98,8 @@ function showClubAccess(club) {
   if (attendanceDialog) {
     attendanceDialog.dataset.historyOnly = String(!canManageAttendanceTools);
     attendanceDialog.dataset.selfCheckin = String(canViewAttendanceHistory);
+    // A head who runs attendance records their own at events too; everyone else shows their QR to be scanned.
+    attendanceDialog.dataset.selfEvents = String(club.role === 'head' && canManageAttendanceTools);
     attendanceDialog.dataset.clubId = String(club.id);
     const attendanceDescription = document.getElementById('attendanceDialogDescription');
     if (attendanceDescription) attendanceDescription.textContent = canManageAttendanceTools

@@ -136,6 +136,12 @@ function mayView(actor, record) {
   return record.workflow.definition.stages.some(stage => stage.roles.some(role => scoped(actor, role, record)
     && (stage.id === record.workflow.stageId && (!record.workflow.assignedEmails?.length || record.workflow.assignedEmails.some(email => sameEmail(email, actor.email))) || stage.permissions[role]?.includes('view_all') && permitted(actor, role, 'view_all'))));
 }
+// The administrator and the approval team that reviews this request may delete it for good, whatever its state.
+// Club roles never may (a president reviews external speakers), nor custom roles: deleting is not in their permissions.
+function mayDelete(actor, record) {
+  return !!actor?.admin || record.workflow.definition.stages.some(stage => stage.roles.some(role =>
+    ['supervisor', 'pr', 'english', 'security', 'sso', 'dean', 'miu_events'].includes(role) && scoped(actor, role, record)));
+}
 function authorize(actor, record, action) {
   if (!mayView(actor, record)) fail(404, 'Request not found.');
   const flow = record.workflow, stage = flow.definition.stages.find(item => item.id === flow.stageId);
@@ -177,4 +183,4 @@ function revisionPatch(record, patch) {
   if (!Object.entries(result).some(([key, value]) => !isDeepStrictEqual(value, record[key]))) fail(422, 'Change at least one requested field before resubmitting.');
   return result;
 }
-module.exports = { roles, types, actions, fields, descriptors, validateDefinition, customRoleProblems, defaults, assignments, scoped, permitted, owner, eligibleRoles, mayView, authorize, visibleFields, revisionPatch, WorkflowError, fail, clone, clean };
+module.exports = { roles, types, actions, fields, descriptors, validateDefinition, customRoleProblems, defaults, assignments, scoped, permitted, owner, eligibleRoles, mayView, mayDelete, authorize, visibleFields, revisionPatch, WorkflowError, fail, clone, clean };

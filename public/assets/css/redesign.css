@@ -15005,6 +15005,14 @@ html body #headDashboardView .committee-head-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 10px;
 }
+/* A head's three buttons sit under the name, which then has the whole width of the card. */
+html body #headDashboardView #presidentHeadManager .committee-head-grid > .committee-head-row {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+}
+html body #headDashboardView #presidentHeadManager .committee-head-grid > .committee-head-row > .committee-head-actions > button {
+  flex: 1 1 auto;
+}
 
 html body #headDashboardView #presidentCommitteeAvailability .committee-head-actions > select {
   box-sizing: border-box !important;

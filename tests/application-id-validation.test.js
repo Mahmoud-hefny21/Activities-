@@ -28,9 +28,14 @@ test('malformed application ids answer 404 before any database lookup; real ids 
 test('a submission that loses the race for an id takes the next one; other failures are not retried', async () => {
   const start = source.indexOf('async function createWithNextContentId'), end = source.indexOf('\n}\n', start) + 2;
   assert.ok(start >= 0 && end > start);
-  const used = new Set([1, 2]); let highest = 2;
-  const ContentRequest = { findOne: () => ({ sort: () => ({ select: () => ({ lean: async () => ({ id: highest }) }) }) }) };
-  const createWithNextContentId = vm.runInNewContext(`(${source.slice(start, end)})`, { ContentRequest, Promise, Math, setTimeout: run => setImmediate(run) });
+  const used = new Set([1]); let highest = 1;
+  const ContentRequest = { findOne: () => query(() => ({ id: highest })) };
+  // Number 2 was deleted: it is never given again.
+  const query = value => ({ sort: () => query(value), select: () => query(value), session: () => query(value), lean: async () => value() });
+  const AuditLog = { find: () => query(() => [{ targetId: '2' }]) };
+  const lastStart = source.indexOf('async function lastContentId'), context = { ContentRequest, AuditLog, Promise, Math, Number, setTimeout: run => setImmediate(run) };
+  context.lastContentId = vm.runInNewContext(`(${source.slice(lastStart, source.indexOf('\n}\n', lastStart) + 2)})`, context);
+  const createWithNextContentId = vm.runInNewContext(`(${source.slice(start, end)})`, context);
   const duplicate = keyPattern => Object.assign(new Error('Duplicate database key.'), { code: 11000, keyPattern });
   const create = async id => { await null; if (used.has(id)) throw duplicate({ id: 1 }); used.add(id); highest = Math.max(highest, id); return id; };
   assert.deepEqual((await Promise.all([1, 2, 3].map(() => createWithNextContentId(create)))).sort(), [3, 4, 5]);

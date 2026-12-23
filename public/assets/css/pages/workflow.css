@@ -64,6 +64,11 @@
 .workflow-row-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .workflow-row p { margin: 0; color: var(--text-muted); font-size: .86rem; }
 .workflow-row .primary-btn { flex: none; }
+.workflow-row-actions { display: flex; flex: none; align-items: center; gap: 8px; }
+.workflow-delete.secondary-btn { border-color: #f1b8bd !important; background: #fff !important; color: #b42318 !important; }
+.workflow-delete.secondary-btn:hover { border-color: #dc2626 !important; background: #fef2f2 !important; }
+:root[data-theme="dark"] .workflow-delete.secondary-btn { border-color: rgba(255, 143, 160, .35) !important; background: rgba(180, 42, 58, .14) !important; color: #ffb4bc !important; }
+.workflow-delete-row { justify-content: flex-end; margin: 14px 0 0; padding-top: 14px; border-top: 1px solid var(--border-color); }
 .workflow-empty { padding: 18px; border: 1px dashed var(--border-color); border-radius: var(--radius-md); background: var(--bg-soft); color: var(--text-muted); text-align: center; }
 .workflow-actions[hidden] { display: none !important; }
 
@@ -97,9 +102,9 @@
 @media (max-width: 700px) {
   .workflow-row { flex-direction: column; align-items: stretch; }
   .workflow-row .primary-btn { width: 100%; justify-content: center; }
+  .workflow-row-actions > * { flex: 1 1 0; }
   .workflow-stages { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .workflow-tab { flex: 1 1 auto; }
-  .workflow-grid { grid-template-columns: 1fr !important; }
 }
 .workflow-toolbar > button[hidden] { display: none !important; }
 .workflow-history small { display: block; margin-top: 2px; }
@@ -107,8 +112,9 @@
 /* Request details: locked values read as text; one clear lock message. */
 .workflow-value { margin: 0; color: var(--text-main); font-size: .95rem; font-weight: 600; overflow-wrap: anywhere; }
 .workflow-value.is-long { font-weight: 500; line-height: 1.5; white-space: pre-wrap; }
-.workflow-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px 20px; }
-.workflow-grid label { padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-soft); }
+/* Boxes in a row are as tall as each other, and the last row fills the width: no holes. */
+.workflow-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-block: 12px; }
+.workflow-grid label { flex: 1 1 200px; box-sizing: border-box; min-width: 0; margin: 0; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-soft); }
 .workflow-grid label.workflow-editable { background: #fffbeb; border-color: #f59e0b; }
 .workflow-image-link { display: inline-block; width: 140px; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color); }
 .workflow-image { display: block; width: 100%; height: 100px; object-fit: contain; background: var(--bg-panel); }
@@ -121,7 +127,7 @@
 .workflow-lock.is-open { border-left-color: #ea580c; background: #fff7ed; }
 .workflow-lock.is-open::before { content: "✎"; color: #ea580c; }
 :root[data-theme="dark"] .workflow-lock:is(.is-done, .is-open), :root[data-theme="dark"] .workflow-grid label.workflow-editable { background: var(--bg-soft); }
-.workflow-grid { align-items: start; }
+.workflow-grid label.is-wide { flex-basis: 320px; }
 /* Earlier values in the history: a readable list, not code. */
 .workflow-history details { margin-top: 6px; }
 .workflow-history details > summary { cursor: pointer; color: var(--primary-700); font-size: .84rem; font-weight: 700; }

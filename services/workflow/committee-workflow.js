@@ -30,9 +30,8 @@ function shapeCommitteeWorkflowRequest(record, account, role, { activeOnly = fal
   const visible = new Set(viewerStage.reviewFields || []);
   const result = { id: record.id, clubId: record.clubId, clubName: record.clubName, clubImage,
     type: record.type, title: record.title || record.sponsorName || record.boothName || '', status: record.status,
-    workflow: true, updatedAt: record.updatedAt, submittedAt: record.createdAt };
+    workflow: true, workflowRevision: flow.revision, canDelete: Policy.mayDelete(actor, record), updatedAt: record.updatedAt, submittedAt: record.createdAt };
   if (workflowActions.length) {
-    result.workflowRevision = flow.revision;
     result.workflowActions = workflowActions;
     result.workflowEditableFields = workflowActions.includes('request_changes')
       ? (current.editableFields || []).filter(key => Object.hasOwn(Policy.fields[record.type] || {}, key))

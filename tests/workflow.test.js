@@ -30,6 +30,8 @@ function fixture(options = {}) {
         Object.assign(row, V.update(row, operation, inserted)); row.updatedAt = new Date(); return row;
       }); }
       static updateOne(filter, operation) { return this.findOneAndUpdate(filter, operation); }
+      static async deleteMany(filter) { const before = rows.length; rows = rows.filter(row => !V.matches(row, filter)); return { deletedCount: before - rows.length }; }
+      static deleteOne(filter) { return this.deleteMany(filter); }
       static get rows() { return rows; }
     };
   }
@@ -46,7 +48,7 @@ function fixture(options = {}) {
     finally { release(); }
   }, async endSession() {} }; } };
   const engine = createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, definitions, notifications, customRoles,
-    publish: async record => { published.push(record.id); }, validatePatch: async () => {}, transport: () => options.transport || null,
+    publish: async record => { published.push(record.id); }, unpublish: async record => { published.splice(published.indexOf(record.id), 1); }, validatePatch: async () => {}, transport: () => options.transport || null,
     adminEmail: () => admin.email, owesEventReport: async () => options.owes === true, env: options.env || {} });
   const create = (type = 'event', overrides = {}) => engine.createNew('content', { id: ContentRequest.rows.length + 1, type, title: 'Club event', clubId: 1, clubName: 'Club One', description: 'Original description', date: '2030-10-20', time: '10:00', location: 'Main hall', status: 'pending_supervisor', ...overrides }, owner);
   const decision = (row, role, action = 'approve', extra = {}) => engine.decide('content', row.id, actor(role), { revision: row.workflow.revision, action, comment: 'Review instructions', ...extra });
@@ -515,4 +517,30 @@ test('a club following its own request does not see who reviews it, while the re
   assert.ok(own.workflow.history.every(event => !event.assignedEmails));
   assert.ok((await get(url, 'supervisor')).workflow.history.some(event => event.actorEmail === 'supervisor@example.test'));
   assert.equal((await get('/api/workflow/requests?reviewer=supervisor@example.test', 'president')).total, 0);
+});
+
+test('the approval team and the administrator delete a request for good; clubs and stale pages cannot', async () => {
+  const f = fixture(), row = await f.create();
+  const custom = { email: 'custom@example.test', role: 'custom_x', assignments: [{ role: 'custom_x' }], customRoles: [{ key: 'custom_x', enabled: true, scope: 'global', modules: ['requests'], requestTypes: ['event'], permissions: ['reject', 'view_all'] }] };
+  await assert.rejects(f.engine.remove('content', row.id, owner, 1), { status: 403 });
+  await assert.rejects(f.engine.remove('content', row.id, { email: 'other@example.test', assignments: [{ role: 'supervisor', assignedClubIds: [2] }] }, 1), { status: 404 });
+  await assert.rejects(f.engine.remove('content', row.id, actor('pr'), 9), { status: 409 });
+  assert.equal(P.mayDelete(custom, { ...f.ContentRequest.rows[0], workflow: { definition: { type: 'event', stages: [{ roles: ['custom_x'] }] } } }), false);
+  assert.equal(f.ContentRequest.rows.length, 1);
+  await f.engine.remove('content', row.id, actor('pr'), 1);
+  assert.equal(f.ContentRequest.rows.length, 0);
+  // Only the note to the club is left, and the activity log keeps the number and who deleted it.
+  assert.deepEqual(f.notifications.rows.map(item => [item.kind, item.recipientEmail]), [['message', owner.email]]);
+  const log = f.AuditLog.rows.find(item => item.action === 'workflow_deleted');
+  assert.deepEqual([log.targetType, log.targetId, log.actorEmail], ['content', String(row.id), 'pr@example.test']);
+  // A president reviews external speakers, but is not the approval team.
+  assert.equal(P.mayDelete(owner, { clubId: 1, workflow: { definition: P.defaults('speaker_public') } }), false);
+});
+
+test('deleting an approved request also takes it off the website, or nothing changes', async () => {
+  const f = fixture(); let row = await f.create();
+  for (const role of ['supervisor', 'pr', 'english', 'dean']) row = await f.decision(row, role);
+  assert.deepEqual(f.published, [row.id]);
+  await f.engine.remove('content', row.id, admin, row.workflow.revision);
+  assert.deepEqual(f.published, []); assert.equal(f.ContentRequest.rows.length, 0);
 });

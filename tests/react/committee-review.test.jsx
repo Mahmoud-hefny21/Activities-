@@ -27,7 +27,7 @@ beforeEach(() => {
   delete window.siteStartup;
   window.fetch = async (url, init = {}) => {
     const path = String(url);
-    if (init.method && init.method !== 'GET') { sent.push({ path, method: init.method, body: init.body && JSON.parse(init.body) }); if (init.method === 'POST' && path.endsWith('/action')) pending = []; return reply({ ok: true }); }
+    if (init.method && init.method !== 'GET') { sent.push({ path, method: init.method, body: init.body && JSON.parse(init.body) }); if (init.method === 'POST' && path.endsWith('/action')) pending = []; return reply({ ok: true, deleted: init.method === 'DELETE' }); }
     if (path === '/api/club-auth/session') return reply({ authenticated: true, club: { id: 9, role } });
     if (path === '/api/committee/requests') return reply(pending);
     if (path === '/api/committee/status') return reply(statuses);
@@ -112,4 +112,14 @@ test('Dean: deleting from All Requests reloads the real list; Review All Edits c
   await act(async () => { fireEvent.click($('#submitHistoryReturnBtn')); });
   await settle();
   expect(sent[1]).toEqual({ path: '/api/committee/requests/2/return-to-committee', method: 'POST', body: { target: 'pr', comment: 'Check again' } });
+});
+
+test('a workflow request the team may delete has a Delete button that removes it for good', async () => {
+  pending = [request({ workflow: true, workflowRevision: 4, canDelete: true, workflowActions: ['approve'] }), request({ id: 3, workflow: true, workflowRevision: 1, canDelete: false, workflowActions: [] })];
+  await open(English);
+  const buttons = document.querySelectorAll('#requestsList .delete');
+  expect(buttons).toHaveLength(1);
+  await act(async () => { fireEvent.click(buttons[0]); });
+  await settle();
+  expect(sent.map(item => [item.method, item.path])).toEqual([['DELETE', '/api/workflow/requests/content/1?revision=4']]);
 });

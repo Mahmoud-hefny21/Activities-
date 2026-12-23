@@ -4,6 +4,7 @@
 import { CollaboratorStatuses } from '../content/collaboration.jsx';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { toWebp } from '../../lib/webp.js';
+import { confirmAction } from '../shared/site-dialog.jsx';
 import { plainWords } from '../../lib/helpers.js';
 
 export async function request(url, options = {}) {
@@ -13,6 +14,15 @@ export async function request(url, options = {}) {
   // Responses name the custom roles they mention (a disabled one reads "Name (disabled)"), so no screen shows a raw key.
   if (data?.roleLabels && typeof data.roleLabels === 'object') Object.assign(roleLabels, data.roleLabels);
   return data;
+}
+
+// The administrator and the request's approval team delete it for good. Answers true once it is gone.
+export async function deleteRequest({ kind, id, title, type, revision }) {
+  if (!await confirmAction({ title: `Delete “${title || 'this request'}” for good?`, confirm: 'Delete', danger: true,
+    message: 'The request and its review history are deleted. ' + (type === 'year_plan' ? 'An approved year plan stays on the club calendar until the club removes it.' : 'If it is on the website, it is removed from there too.') + ' This cannot be undone.' })) return false;
+  const result = await request(`/api/workflow/requests/${kind}/${encodeURIComponent(id)}?revision=${revision}`, { method: 'DELETE' });
+  if (result.deleted !== true) throw new Error('Could not confirm the request was deleted. Refresh before retrying.');
+  return true;
 }
 
 const roleLabels = { admin: 'Admin', software_development: 'Developer', president: 'President', vice_president: 'Vice President', head: 'Committee Head', supervisor: 'Faculty Advisor', pr: 'PR', english: 'English', security: 'Security', sso: 'SSO', dean: 'Dean', miu_events: 'MIU Events' };
@@ -128,6 +138,10 @@ export function Board({ context = {}, onReady }) {
     applied.current = next.reviewer;
     setFilters(next); setPage(1); void load(next, 1);
   }
+  async function remove(item) {
+    try { if (await deleteRequest(item)) await load(filters, data.items.length === 1 && page > 1 ? (setPage(page - 1), page - 1) : page); }
+    catch (error) { setFeedback(error.message, true); }
+  }
   const turn = nextPage => { setPage(nextPage); void load(filters, nextPage); };
 
   return (
@@ -160,7 +174,10 @@ export function Board({ context = {}, onReady }) {
                   <p>{`${item.clubName} · ${typeLabels[item.type] || item.type} · Stage: ${item.stage}`}</p>
                   {(waiting || item.assignedEmails.length > 0) && <p className="workflow-note">{waiting + (item.assignedEmails.length ? ' · ' + item.assignedEmails.join(', ') : '')}</p>}
                 </div>
-                <a className="primary-btn" href={`/pages/workflow.html?kind=${item.kind}&id=${encodeURIComponent(item.id)}`}>Open</a>
+                <div className="workflow-row-actions">
+                  <a className="primary-btn" href={`/pages/workflow.html?kind=${item.kind}&id=${encodeURIComponent(item.id)}`}>Open</a>
+                  {item.canDelete && <button type="button" className="secondary-btn workflow-delete" aria-label={`Delete ${item.title}`} onClick={() => remove(item)}>Delete</button>}
+                </div>
               </article>
             );
           }) : <p className="workflow-empty">No requests match these filters.</p>)}
@@ -216,6 +233,10 @@ function PermitRow({ row = {}, editable, onRemove }) {
     </div>
   );
 }
+
+// Short facts share a row and fill it; long texts, pictures and files come after them in wider boxes.
+const WIDE_KINDS = ['textarea', 'image', 'file', 'media', 'permit', 'speaker_files'];
+const isWide = field => WIDE_KINDS.includes(field.kind);
 
 let permitKey = 1;
 function FieldControl({ field, value, editable, reviewRemove, media, setMedia, permits, setPermits, onDownload }) {
@@ -376,7 +397,7 @@ function Decision({ data, flow, stage, base, reload }) {
   );
 }
 
-function RequestView({ data, kind, id, reload }) {
+function RequestView({ data, kind, id, reload, onDeleted }) {
   const flow = data.workflow;
   const stage = flow.definition.stages.find(item => item.id === flow.stageId);
   const editable = data.canResubmit ? flow.revisionFields : [];
@@ -438,6 +459,14 @@ function RequestView({ data, kind, id, reload }) {
     } catch (error) { setFeedback(error.message, true); setBusy(false); }
   }
 
+  async function remove(event) {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try { if (await deleteRequest({ ...data, revision: flow.revision })) { onDeleted(data.title); return; } }
+    catch (error) { setFeedback(error.message, true); }
+    button.disabled = false;
+  }
+
   // Tell the club plainly whether anything can be changed.
   const lock = data.canResubmit ? ['is-open', 'The approval team asked for corrections. Only the highlighted fields can be changed; then press Resubmit corrections.']
     : ['approved', 'published'].includes(flow.state) ? ['is-done', 'Approved — this request can no longer be changed.']
@@ -459,10 +488,10 @@ function RequestView({ data, kind, id, reload }) {
         {flow.blocked && <p className="workflow-instruction" role="status">{blockedReason(flow.blocked)}</p>}
         <form data-workflow-revision="" ref={formRef} onSubmit={resubmit}>
           <div className="workflow-grid">
-            {data.fields.map(field => {
+            {[...data.fields].sort((a, b) => isWide(a) - isWide(b)).map(field => {
               const canEdit = editable.includes(field.id);
               return (
-                <label key={field.id} className={canEdit ? 'workflow-editable' : ''}>
+                <label key={field.id} className={[canEdit && 'workflow-editable', isWide(field) && 'is-wide'].filter(Boolean).join(' ')}>
                   {field.label} <span className="workflow-locked">{canEdit ? 'Correction requested' : 'Read-only'}</span>
                   {flow.fieldComments?.[field.id] && <span className="workflow-instruction">{flow.fieldComments[field.id]}</span>}
                   <FieldControl field={field} value={data.values[field.id]} editable={canEdit} reviewRemove={reviewRemove}
@@ -474,6 +503,9 @@ function RequestView({ data, kind, id, reload }) {
           {data.canResubmit && <button className="primary-btn" type="submit" disabled={busy}>Resubmit corrections</button>}
           <Feedback value={feedback} />
         </form>
+        {data.canDelete && <div className="workflow-actions workflow-delete-row">
+          <button type="button" className="secondary-btn workflow-delete" data-workflow-delete="" onClick={remove}>Delete request</button>
+        </div>}
       </section>
       {reviewing && <Decision data={data} flow={flow} stage={stage} base={base} reload={reload} />}
       <section className="workflow-panel">
@@ -506,6 +538,12 @@ export function Detail({ kind, id, onReady, onError }) {
     load().catch(error => { if (onError) onError(error); else setState(current => ({ ...current, error: error.message })); }).finally(() => onReady?.());
   }, [kind, id]);
   if (state.error) return <>{state.error}</>;
+  if (state.deleted) return (
+    <section className="workflow-panel">
+      <p className="workflow-lock is-done" role="status">{`“${state.deleted}” was deleted.`}</p>
+      <a className="primary-btn" href="/pages/workflow.html">All requests</a>
+    </section>
+  );
   if (!state.data) return null;
-  return <RequestView key={state.version} data={state.data} kind={kind} id={id} reload={load} />;
+  return <RequestView key={state.version} data={state.data} kind={kind} id={id} reload={load} onDeleted={title => setState(current => ({ ...current, deleted: title || 'The request' }))} />;
 }

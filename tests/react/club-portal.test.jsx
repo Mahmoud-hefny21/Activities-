@@ -147,6 +147,12 @@ test('a committee head sees only their own tiles: president tools and Content St
   let hidden = await open({ role: 'head', committee: 'IT' });
   for (const name of ['Create an event', 'Content Studio', 'Post-event reports', 'Club QR code']) expect(hidden(name), name).toBe(true);
   expect(hidden('Review applicants')).toBe(false); // their own committee's applicants
+  // Every club names its IT committee differently; its head runs attendance and records their own at events.
+  for (const [committee, runs] of [['IT', 'true'], ['Technical', 'true'], ['Technical Coaches', 'false'], ['HR', 'false']]) {
+    await open({ role: 'head', committee });
+    expect(document.getElementById('attendanceQrDialog').dataset.selfEvents, committee).toBe(runs);
+    expect(document.getElementById('attendanceQrDialog').dataset.historyOnly, committee).toBe(String(runs !== 'true'));
+  }
   hidden = await open({ role: 'head', committee: 'IT', hasAssignedContent: true });
   expect(hidden('Content Studio')).toBe(false);
   // The Head of Media creates events, works in Content Studio and writes post-event reports like the president; the QR code stays the owners'.

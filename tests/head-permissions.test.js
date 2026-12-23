@@ -8,7 +8,7 @@ const express = require('express');
 const headPermissions = require('../services/clubs/head-permissions');
 const committeeHeads = require('../services/clubs/committee-heads');
 const memberBadges = require('../services/clubs/member-badges');
-const { sameCommittee } = require('../services/clubs/committee-match');
+const { sameCommittee, isItCommittee } = require('../services/clubs/committee-match');
 const { ClubAccount } = require('../models');
 const { staffRoleAssignments } = require('../services/staff/staff-google-auth');
 const { KEYS, headCan } = headPermissions;
@@ -27,7 +27,7 @@ const query = value => ({ select() { return this; }, sort() { return this; }, se
 async function serve(t, source, context) {
   const app = express(); app.use(express.json());
   const state = { as: president };
-  const sandbox = { app, console, headPermissions, sameCommittee, memberBadges, Number, Promise, URL, require: name => require(name.replace(/^\.\//, '../')),
+  const sandbox = { app, console, headPermissions, sameCommittee, isItCommittee, memberBadges, Number, Promise, URL, require: name => require(name.replace(/^\.\//, '../')),
     requireClubAuth: (req, res, next) => { req.clubAccount = state.as; next(); }, requireLiveDatabase: () => true, dbReady: true, isSameOriginRequest: () => true,
     cleanText: (value, max) => String(value ?? '').trim().slice(0, max), clubs: [], applications: [], ...context };
   vm.createContext(sandbox); vm.runInContext(PRESIDENT + RULES + source, sandbox);
@@ -211,7 +211,7 @@ test('recruitment: every committee\'s applications of this club, never another c
   const api = await serve(t, slice("app.get('/api/club/applications'", "app.get('/api/club/:id/applications'"), { toApiRecord: value => value, Application: { find: () => query(list) } });
   assert.equal((await api.call(head(['recruitment']), 'GET', '/api/club/applications')).body.length, 2);
   assert.deepEqual((await api.call(head(['members']), 'GET', '/api/club/applications')).body.map(item => item.id), [1]);
-  const rules = vm.createContext({ headPermissions, sameCommittee });
+  const rules = vm.createContext({ headPermissions, sameCommittee, isItCommittee });
   vm.runInContext(slice('function reviewableApplicationFilter', 'registerPublicClubMedia(') + slice('function getInterviewFormScope(', 'function getInterviewFormSections('), rules);
   assert.equal(rules.accountCanReviewApplication(head(['recruitment']), list[1]), true);
   assert.equal(rules.accountCanReviewApplication(head(['recruitment']), { ...list[1], clubId: 2 }), false);
@@ -233,12 +233,30 @@ test('attendance: a head given Attendance works like the president in their own 
   assert.equal(seen.body.members.length, 1); assert.equal(clubFilter.id, 1);
   assert.equal((await api.call(head(KEYS.filter(key => key !== 'attendance')), 'GET', options)).status, 403);
   assert.equal((await api.call(it, 'GET', options)).body.members.length, 0); assert.equal(clubFilter.id, undefined);
-  for (const committee of ['Innovation & Technology', 'Information Technology']) assert.equal((await api.call(head(null, { committee }), 'GET', options)).status, 200, committee);
+  for (const committee of ['Innovation & Technology', 'Information Technology', 'Technical', 'Software Development']) assert.equal((await api.call(head(null, { committee }), 'GET', options)).status, 200, committee);
   const body = { clubId: 2, eventRequestId: 5, itemType: 'event', memberEmail: 'any@miuegypt.edu.eg' };
   assert.equal((await api.call(manager, 'POST', '/api/club/attendance-assignments', body)).status, 403, 'another club\'s event');
   assert.equal((await api.call(manager, 'DELETE', '/api/club/attendance-assignments/b')).status, 404, 'another club\'s task');
   assert.equal((await api.call(manager, 'DELETE', '/api/club/attendance-assignments/a')).status, 200);
   assert.equal((await api.call(head(null), 'DELETE', '/api/club/attendance-assignments/a')).status, 403);
+});
+
+test('attendance: a head who runs it records their own at an event; every other leader shows their QR to be scanned', async t => {
+  const saved = [], today = '2030-10-20';
+  const api = await serve(t, slice('const recordedRole =', 'const committeeAlready') + slice('function canManageAttendance(', 'async function requireAttendanceSessionManager')
+    + slice('async function selfCheckinProfile(', "app.post('/api/club/attendance-sessions'"), {
+    crypto: require('node:crypto'), studentFields: require('../public/assets/js/student-fields'), isActivityScheduledToday: date => date === today, isAttendanceActivityManuallyEnded: async () => false,
+    attendanceDeviceHashes: () => ['device'], attendanceTokenHash: value => value, StudentAccount: { findOne: () => query({ name: 'Head Name', universityId: '2024/01234', major: 'Computer Science' }) },
+    Club: { findOne: () => query({ id: 1, name: 'Club', events: [{ requestId: 5, title: 'Expo', date: today, time: '10:00' }] }), find: () => query([]) }, Application: { find: () => query([]) },
+    AttendanceSession: { create: async () => ({ _id: 's' }), deleteOne: async () => {} },
+    AttendanceRecord: { findOne: () => query(null), create: async row => { saved.push(row); return { _id: 'r' }; }, findById: () => query(saved.at(-1)) } });
+  const own = (as, clubId = 1) => api.call(as, 'POST', '/api/attendance/admin-self-checkin', { clubId, itemType: 'event', eventRequestId: 5 });
+  for (const as of [president, vice, head(null), head(['events'])]) assert.equal((await own(as)).body.code, 'SUPERVISOR_SCAN_REQUIRED');
+  assert.equal(saved.length, 0);
+  for (const committee of ['IT', 'Technical', 'Innovation & Technology']) assert.equal((await own(head(null, { committee }))).status, 201, committee);
+  assert.equal((await own(head(['attendance']))).status, 201);
+  assert.equal((await own(head(null, { committee: 'IT' }), 2)).status, 400, 'another club');
+  assert.equal(saved.length, 4); assert.equal(saved[0].email, 'head@miuegypt.edu.eg'); assert.equal(saved[0].name, 'Head Name');
 });
 
 test('events and attendance: report downloads open only the kind that was given, for the club it was given in', async t => {
@@ -309,7 +327,7 @@ test('an older account without role assignments can be given permissions, and th
 });
 
 test('the heads list says what Media and IT heads already have from their committee', () => {
-  const rules = vm.createContext({ headPermissions, sameCommittee });
+  const rules = vm.createContext({ headPermissions, sameCommittee, isItCommittee });
   vm.runInContext(PRESIDENT + RULES + slice('function isItCommitteeHead(', 'function canManageAttendance(').replace(/^const /gm, 'var '), rules);
   const already = committee => ({ ...rules.committeeAlready(committee) });
   assert.deepEqual(already('Media & Press'), { content: true, attendance: false }); assert.deepEqual(already('IT'), { content: false, attendance: true });

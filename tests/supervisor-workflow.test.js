@@ -132,8 +132,9 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
     missingRequiredPublicContentImage: () => false, notifyContentRequest: async () => {}, contentPublishAt: require('../services/content/content-schedule').contentPublishAt,
     committeeStage: { supervisor: 'pending_supervisor', pr: 'pending_pr', english: 'pending_english', security: 'pending_security' },
     appendWorkflowEvent(doc, role, action, fromStatus, toStatus) { doc.workflowHistory.push({ role, action, fromStatus, toStatus }); },
+    AuditLog: { find: () => ({ select: () => ({ session: () => ({ lean: async () => [] }) }) }) },
     ContentRequest: {
-      findOne: () => ({ sort: () => ({ select: () => ({ lean: async () => null }) }) }),
+      findOne: () => ({ sort: () => ({ select: () => ({ session: () => ({ lean: async () => null }) }) }) }),
       create: async value => {
         record = new ContentRequest(value);
         record.save = async () => { const error = record.validateSync(); if (error) throw error; return record; };

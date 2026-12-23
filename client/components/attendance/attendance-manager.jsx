@@ -243,7 +243,7 @@ export function AttendanceManager() {
     const onSelfCheckin = async event => {
       event.preventDefault();
       const select = el('attendanceSelfCheckinEvent'), option = select.selectedOptions[0];
-      if (option?.dataset.itemType === 'event') { window.location.href = '/pages/attendance-qr.html'; return; }
+      if (option?.dataset.itemType === 'event' && dialog().dataset.selfEvents !== 'true') { window.location.href = '/pages/attendance-qr.html'; return; }
       const name = el('attendanceSelfCheckinName').value.trim();
       // The "Check out" button submits the same form: it closes your own check-in for the chosen activity.
       const checkout = event.submitter?.value === 'checkout';

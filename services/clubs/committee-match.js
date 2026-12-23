@@ -27,4 +27,11 @@ function sameCommittee(left, right) {
   return (ia !== '' && ia === b) || (ib !== '' && ib === a);
 }
 
-module.exports = { committeeKey, sameCommittee, withoutHeadTitle };
+// The committee that runs the club's technology has another name in every club: "IT", "Technical", "Innovation &
+// Technology", "Software Development". Committees that teach it ("Technical Training", "Technical Coaches") are not it.
+const isItCommittee = value => {
+  const name = withoutHeadTitle(value).toLowerCase();
+  return /(^|[^a-z])(it|tech|technical|technology|software|web)([^a-z]|$)/.test(name) && !/(^|[^a-z])(training|trainers?|coach(es|ing)?)([^a-z]|$)/.test(name);
+};
+
+module.exports = { committeeKey, sameCommittee, withoutHeadTitle, isItCommittee };

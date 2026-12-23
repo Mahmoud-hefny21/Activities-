@@ -1845,6 +1845,19 @@ const dynamicWorkflowEngine = require('./services/workflow/workflow-engine').cre
       Club, contentClubField, clubFieldFor, buildPublishedItem, publishYearPlan
     });
   },
+  // A deleted request also leaves the club's page. An approved year plan stays: the club removes it from its own calendar.
+  unpublish: async (record, session) => {
+    const club = clubFieldFor(record) && await Club.findOne({ id: record.clubId }).session(session);
+    if (!club) return;
+    removePublishedItem(club, record);
+    await club.save({ session });
+  },
+  // Speaker CVs are private files that only the request points to.
+  afterRemove: async record => {
+    if (!cloudinaryConfigured) return;
+    const files = new Set([record.cvPublicId, ...(record.speakerAttachments || []).map(item => item.publicId)].filter(Boolean));
+    await Promise.all([...files].map(id => cloudinary.uploader.destroy(id, { resource_type: 'raw', type: 'authenticated' })));
+  },
   validatePatch: async (record, patch, actor, session) => {
     const { WorkflowError } = require('./services/workflow/workflow-policy');
     if (patch.publishAt !== undefined) {
@@ -3633,7 +3646,8 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
   const clubId = Number(req.body.clubId);
   const eventRequestId = Number(req.body.eventRequestId);
   const itemType = ['event', 'booth'].includes(req.body.itemType) ? req.body.itemType : '';
-  if (req.path === '/api/attendance/admin-self-checkin' && itemType === 'event') return res.status(403).json({ code: 'SUPERVISOR_SCAN_REQUIRED', message: 'Event attendance requires an authorized Faculty Advisor scan.' });
+  // A head who runs attendance scans everyone else but cannot scan their own QR, so they record themselves here.
+  if (itemType === 'event' && !(account.role === 'head' && canManageAttendance(account))) return res.status(403).json({ code: 'SUPERVISOR_SCAN_REQUIRED', message: 'Event attendance requires an authorized Faculty Advisor scan.' });
   const email = cleanText(account.email, 254).toLowerCase();
   try {
     if (!requireLiveDatabase(res)) return;
@@ -3669,7 +3683,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
     const deviceHashes = attendanceDeviceHashes(req, res);
     const deviceHash = deviceHashes[0];
     if (checkout) {
-      const out = await require('./services/attendance/attendance-participation').selfCheckOut(AttendanceRecord, { clubId, itemType, eventRequestId }, email, deviceHashes);
+      const out = await require('./services/attendance/attendance-participation').selfCheckOut(AttendanceRecord, { clubId, itemType, eventRequestId }, email, deviceHashes, itemType === 'event' ? selected : null);
       return res.status(out.status).json(out.body);
     }
     const existing = await AttendanceRecord.findOne({
@@ -4739,11 +4753,9 @@ function clubBadgeNames(roster = [], applications = []) {
 // administration. The person's own email is saved beside it.
 const recordedRole = role => ({ vice_president: 'president', miu_events: 'admin' })[role] || role;
 
-// Innovation & Technology is an IT committee too, as in committee-match.js.
+// Innovation & Technology is an IT committee too, as is Technical: the names are in committee-match.js.
 function isItCommitteeHead(account) {
-  if (account?.role !== 'head') return false;
-  const committee = String(account.committee || '').trim().toLowerCase();
-  return /(^|[^a-z])it([^a-z]|$)/.test(committee) || /(information|innovation)\s*(and|&)?\s*technology/.test(committee);
+  return account?.role === 'head' && isItCommittee(account.committee);
 }
 
 // What a committee's name already gives its head, whatever permissions they hold (shown where permissions are given).
@@ -4828,7 +4840,7 @@ async function attendanceClosureMapFor(records) {
 }
 
 // "IT", "IT Committee" and "Innovation & Technology" name the same committee.
-const { sameCommittee } = require('./services/clubs/committee-match');
+const { sameCommittee, isItCommittee } = require('./services/clubs/committee-match');
 
 async function currentMemberAttendanceAssignment(email) {
   const assignments = await AttendanceAssignment.find({
@@ -6588,10 +6600,17 @@ async function createContentRequest(req, res, type) {
   }
 }
 
+// The highest request number ever used. A deleted request keeps its number, so the registrations and attendance saved
+// under it never move to a new request.
+async function lastContentId(session = null) {
+  const last = await ContentRequest.findOne().sort({ id: -1 }).select('id').session(session).lean();
+  const deleted = await AuditLog.find({ action: 'workflow_deleted', targetType: 'content' }).select('targetId').session(session).lean();
+  return deleted.reduce((highest, row) => Math.max(highest, Number(row.targetId) || 0), last?.id || 0);
+}
+
 // Two submissions in the same moment read the same highest id; the one that loses takes the next number instead of failing.
 async function createWithNextContentId(create, attempts = 8) {
-  const last = await ContentRequest.findOne().sort({ id: -1 }).select('id').lean();
-  try { return await create((last?.id || 0) + 1); }
+  try { return await create(await lastContentId() + 1); }
   catch (error) {
     if (error.code !== 11000 || !error.keyPattern?.id || attempts <= 1) throw error;
     await new Promise(resolve => setTimeout(resolve, Math.random() * 150)); // apart, so they do not collide again
@@ -8174,9 +8193,9 @@ const postEventReports = require('./services/reports/post-event-reports').regist
   },
   // The report was reviewed together with its post, so the post goes live with the final approval.
   publishPost: async (post, club, session) => {
-    const last = await ContentRequest.findOne().sort({ id: -1 }).session(session).lean();
+    const id = await lastContentId(session) + 1;
     const [image, ...images] = post.media.map(item => item.url);
-    const [record] = await ContentRequest.create([{ id: (last?.id || 0) + 1, clubId: club.id, clubName: club.name, type: 'feed', title: post.title, description: post.text,
+    const [record] = await ContentRequest.create([{ id, clubId: club.id, clubName: club.name, type: 'feed', title: post.title, description: post.text,
       date: post.date, image, images, status: 'published', publishedAt: new Date(), clubNotice: 'Posted from your approved event report.' }], { session });
     const saved = record.toObject();
     await require('./services/workflow/workflow-content-publisher').publishApprovedContent(saved, session, { Club, contentClubField, clubFieldFor, buildPublishedItem, publishYearPlan });

@@ -76,7 +76,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
       publishAt: record.publishAt || null, status: record.status,
       collaborators: (record.collaborators || []).map(item => ({ clubId: item.clubId, clubName: item.clubName, status: item.status })),
       values: filterValues(P.visibleFields(record)), fields: P.descriptors(record.type || 'speaker').filter(field => viewFields.includes(field.id)), workflow: (flow => reviewsRecord(actor, record) ? flow : hideReviewers(flow, actor))({ ...flow, definition: displayDefinition(flow.definition), history }),
-      actions: [...new Set([...allowed, ...(allowed.includes('approve') && record.type === 'feed' ? ['remove_media'] : []), ...(actor.admin && flow.state === 'review' ? ['assign', ...(stage?.escalationTargets.length ? ['forward'] : [])] : [])])], canResubmit: !actor.admin && P.owner(actor, record) && flow.state === 'changes_requested',
+      actions: [...new Set([...allowed, ...(allowed.includes('approve') && record.type === 'feed' ? ['remove_media'] : []), ...(actor.admin && flow.state === 'review' ? ['assign', ...(stage?.escalationTargets.length ? ['forward'] : [])] : [])])], canDelete: P.mayDelete(actor, record), canResubmit: !actor.admin && P.owner(actor, record) && flow.state === 'changes_requested',
       adminReviewRoles: actor.admin && stage && flow.state === 'review' ? stage.roles.map(role => ({ id: role, actions: [...new Set([...(stage.permissions[role] || []), 'assign', ...(stage.escalationTargets.length ? ['forward'] : [])])] })) : [],
       eligibleReviewers: stage && (actor.admin || allowed.includes('assign')) ? (await engine.eligible({ ...record, workflow: { ...flow, assignedEmails: [] } }, stage)).map(account => account.email) : [],
       roleLabels: await roleLabels([...flow.definition.stages.flatMap(item => item.roles), ...(flow.approvals || []).map(item => item.role), ...flow.history.map(event => event.onBehalfOfRole)]) };
@@ -140,7 +140,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
         const stage = row.workflow.definition.stages.find(item => item.id === row.workflow.stageId);
         all.push({ kind, id: String(kind === 'content' ? row.id : row._id), title: (row.format === 'story' ? 'Story · ' : '') + (row.title || row.proposedTopic), type: row.type || 'speaker', clubName: row.clubName,
           state: row.workflow.state, stage: displayStageName(stage) || 'Completed', roles: stage?.roles || [], assignedEmails: reviewsRecord(actor, row) ? row.workflow.assignedEmails || [] : [], updatedAt: row.updatedAt,
-          resubmitted: row.workflow.history.some(event => event.action === 'resubmitted'), revision: row.workflow.revision });
+          resubmitted: row.workflow.history.some(event => event.action === 'resubmitted'), revision: row.workflow.revision, canDelete: P.mayDelete(actor, row) });
         }
       }
     }
@@ -151,6 +151,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
   }));
   app.get('/api/workflow/requests/:kind/:id', safe(async (req, res, actor) => { validRef(req); res.json(await shape(req.params.kind, await engine.request(req.params.kind, req.params.id, actor), actor)); }));
   app.post('/api/workflow/requests/:kind/:id/decision', safe(async (req, res, actor) => { validRef(req); res.json(await shape(req.params.kind, await engine.decide(req.params.kind, req.params.id, actor, req.body), actor)); }));
+  app.delete('/api/workflow/requests/:kind/:id', safe(async (req, res, actor) => { validRef(req); await engine.remove(req.params.kind, req.params.id, actor, Number(req.query.revision)); res.json({ deleted: true }); }));
   app.post('/api/workflow/requests/:kind/:id/resubmit', safe(async (req, res, actor) => { validRef(req); res.json(await shape(req.params.kind, await engine.resubmit(req.params.kind, req.params.id, actor, req.body), actor)); }));
   app.post('/api/workflow/requests/:kind/:id/upload', safe(async (req, res, actor) => {
     validRef(req); const record = await engine.request(req.params.kind, req.params.id, actor);

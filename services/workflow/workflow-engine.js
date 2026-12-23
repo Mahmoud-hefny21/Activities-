@@ -4,7 +4,7 @@ const P = require('./workflow-policy');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
 const { WorkflowDefinition, WorkflowNotification } = require('./workflow-models');
 const pending = role => ({ supervisor: 'pending_supervisor', english: 'pending_english', security: 'pending_security', dean: 'pending_dean', president: 'pending_club', head: 'pending_club' }[role] || 'pending_pr');
-function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, publish, validatePatch, transport, afterCommit = async () => {}, owesEventReport = async () => false, env = process.env,
+function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, publish, validatePatch, transport, afterCommit = async () => {}, unpublish = async () => {}, afterRemove = async () => {}, owesEventReport = async () => false, env = process.env,
   definitions = WorkflowDefinition, notifications = WorkflowNotification, customRoles = null, adminEmail = () => env.ADMIN_EMAIL || '' }) {
   // Approved content with a future publishAt waits as 'scheduled'. Content that was live before (publishedAt set) never
   // goes back to waiting, so approval does not hide live content.
@@ -284,6 +284,27 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     });
     void deliver(); return saved;
   }
+  // Deletes a request completely: the request, its notifications and what it published. The activity log keeps who did it.
+  async function remove(kind, id, actor, revision) {
+    const record = await transaction(async session => {
+      const row = await request(kind, id, actor, session);
+      if (!P.mayDelete(actor, row)) P.fail(403, 'Only the approval team of this request can delete it.');
+      if (row.workflow.revision !== revision) P.fail(409, 'This request has changed. Refresh to see the latest version.');
+      const result = await modelFor(kind).deleteOne({ ...filterFor(kind, id), 'workflow.revision': revision }, { session });
+      if (!result.deletedCount) P.fail(409, 'This request has changed. Refresh to see the latest version.');
+      const requestRef = String(kind === 'content' ? row.id : row._id);
+      await notifications.deleteMany({ kind, requestRef }, { session });
+      if (kind === 'content') await unpublish(row, session);
+      await audit(actor, 'deleted', kind, row, { type: row.type || 'speaker', clubId: row.clubId, clubName: row.clubName, status: row.status }, session);
+      // The club is told, because its request disappears from every list.
+      if (row.workflow.ownerEmail && row.workflow.ownerEmail !== actor.email) await notifications.create([{ recipientEmail: row.workflow.ownerEmail, kind: 'message', requestRef,
+        eventKey: crypto.createHash('sha256').update(`deleted:${kind}:${requestRef}:${row.workflow.ownerEmail}`).digest('hex'),
+        title: `${row.clubName || 'MIU'}: request deleted`, message: `“${row.title || row.speakerName}” was deleted by the approval team.`,
+        link: '/pages/workflow.html', delivery: { channel: 'notification' }, emailStatus: null }], { session });
+      return row;
+    });
+    void afterRemove(record).catch(error => console.error('Deleted request files could not be removed:', error.name));
+  }
   async function saveDefinition(type, actor, body) {
     if (!actor.admin) P.fail(403, 'Administrator workflow access is required.');
     const result = await transaction(async session => {
@@ -425,6 +446,6 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     } catch (error) { console.error('Workflow email queue unavailable:', error.name); }
     finally { delivering = false; }
   }
-  return { modelFor, filterFor, definition, actors, eligible, request, transaction, submitNew, createNew, decide, resubmit, saveDefinition, deliver, notifications, definitions, customRoles, messageRecipients, sendMessage, reconcile, publishDue, reschedule };
+  return { modelFor, filterFor, definition, actors, eligible, request, transaction, submitNew, createNew, decide, resubmit, remove, saveDefinition, deliver, notifications, definitions, customRoles, messageRecipients, sendMessage, reconcile, publishDue, reschedule };
 }
 module.exports = { createWorkflowEngine };

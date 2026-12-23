@@ -53,7 +53,8 @@ test('the actual create and publish workflow preserves video URLs in the existin
     contentTitle: (type, body) => body.title, cleanText: value => String(value || '').trim(), clubs: [{ id: 1, name: 'Club' }],
     extractContentFields: () => ({}), missingRequiredPublicContentImage: (type, body) => !body.image, contentPublishAt: require('../services/content/content-schedule').contentPublishAt,
     contentSingularLabel: type => type, appendWorkflowEvent: () => {}, notifyContentRequest: async () => { notifications++; }, console,
-    ContentRequest: { findOne: () => ({ sort: () => ({ select: () => ({ lean: async () => null }) }) }), create: async data => {
+    AuditLog: { find: () => ({ select: () => ({ session: () => ({ lean: async () => [] }) }) }) },
+    ContentRequest: { findOne: () => ({ sort: () => ({ select: () => ({ session: () => ({ lean: async () => null }) }) }) }), create: async data => {
       stored = data; return { ...data, save: async () => {}, toObject: () => data };
     } }
   };

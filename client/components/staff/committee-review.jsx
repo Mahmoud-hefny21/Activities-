@@ -4,6 +4,7 @@
 // React draws the request queue (#requestsList), the status list (#statusOverviewList), the request details
 // (#requestDetails) and the review history (#reviewHistoryList); the frame buttons are set as before.
 import { confirmAction } from '../shared/site-dialog.jsx';
+import { deleteRequest } from './workflow.jsx';
 import { CollaboratorStatuses } from '../content/collaboration.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
@@ -129,6 +130,7 @@ function QueueCard({ item, r }) {
           </>
         )}
         <button type="button" className="view-details" aria-label={`View details for ${item.title || 'request'}`} disabled={busy} onClick={() => r.openDetails(item)}>{EYE}<span>View Details</span></button>
+        {item.workflow && item.canDelete && <button type="button" className="delete" disabled={busy} onClick={() => r.deleteForGood(item)}>Delete</button>}
       </div>
     </article>
   );
@@ -166,7 +168,7 @@ function StatusCard({ item, r }) {
         )}
         <button type="button" className="view-details" disabled={busy} onClick={() => (item.workflow ? r.openDetails(item, 'status') : r.loadStatusDetails(item.id))}>{EYE}<span>View Details</span></button>
         {role === 'dean' && !item.workflow && <button type="button" className="view-details" disabled={busy} onClick={() => r.loadReviewHistory(item.id)}>Review All Edits</button>}
-        {!item.workflow && (role === 'dean' || role === 'pr') && <button type="button" className="delete" disabled={busy} onClick={() => r.deleteFromStatus(item)}>Delete</button>}
+        {(item.workflow ? item.canDelete : role === 'dean' || role === 'pr') && <button type="button" className="delete" disabled={busy} onClick={() => (item.workflow ? r.deleteForGood(item) : r.deleteFromStatus(item))}>Delete</button>}
       </div>
     </article>
   );
@@ -601,6 +603,14 @@ export function CommitteeReview() {
       if (['all', 'restartable'].includes(st.statusMode)) await loadStatusOverview();
     }).catch(error => alert(error.message));
   }
+  async function deleteForGood(item) {
+    try {
+      if (!await deleteRequest({ kind: 'content', id: item.id, title: item.title, type: item.type, revision: item.workflowRevision })) return;
+      await loadRequests();
+      if (statusDialog()?.open) await loadStatusOverview();
+      await refreshBadges();
+    } catch (error) { alert(error.message); }
+  }
   async function returnToCommittee(target, button) {
     if (!st.active) return;
     const comment = el('dialogComment')?.value.trim() || '';
@@ -683,7 +693,7 @@ export function CommitteeReview() {
     finally { button.disabled = false; }
   }
 
-  const r = { role: () => st.role, act, openDetails, restartReview, loadStatusDetails, loadReviewHistory, deleteFromStatus, deleteOwnComment, openAttachmentPreview, openHistoryReturn };
+  const r = { role: () => st.role, act, openDetails, restartReview, loadStatusDetails, loadReviewHistory, deleteFromStatus, deleteForGood, deleteOwnComment, openAttachmentPreview, openHistoryReturn };
 
   useEffect(() => {
     const listeners = [];
