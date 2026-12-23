@@ -299,10 +299,13 @@ test('events and attendance: report downloads open only the kind that was given,
   const get = async (account, path) => { as = account; const response = await fetch(`http://127.0.0.1:${listener.address().port}/api/report-downloads${path}`); return { status: response.status, text: await response.text() }; };
   const reports = '/reports.csv?year=2026&clubId=', sheets = '/attendance.csv?year=2026&clubId=', events = '/events?period=all&clubId=';
   assert.deepEqual(JSON.parse((await get(head(['events']), '/clubs')).text), { clubs: [{ id: 1, name: 'One', events: [] }], reports: true, attendance: false });
-  for (const [permissions, path, status] of [[['events'], reports, 200], [['events'], sheets, 403], [['events'], events, 403], [['attendance'], reports, 403], [['attendance'], sheets, 200], [['attendance'], events, 200], [['media'], sheets, 403], [null, reports, 403]]) {
+  for (const [permissions, path, status] of [[['events'], reports, 200], [['events'], sheets, 403], [['events'], events, 403], [['attendance'], reports, 403], [['attendance'], sheets, 200], [['attendance'], events, 200], [['media'], sheets, 403], [null, reports, 403], [null, sheets, 403]]) {
     assert.equal((await get(head(permissions), path + 1)).status, status, `${permissions} ${path}`);
     assert.equal((await get(head(permissions), path + 2)).status, 403, `another club: ${permissions} ${path}`);
   }
+  // The IT head downloads the sheets without being given anything; reports stay closed.
+  const it = head(null, { committee: 'Technical' });
+  for (const [path, status] of [[sheets + 1, 200], [events + 1, 200], [sheets + 2, 403], [reports + 1, 403]]) assert.equal((await get(it, path)).status, status, 'IT ' + path);
 });
 
 test('speakers, workflow follow-up and pages open with their permission only', () => {
@@ -322,6 +325,8 @@ test('speakers, workflow follow-up and pages open with their permission only', (
   for (const [page, keys] of [['/pages/event-reports.html', ['events']], ['/pages/post-event-reports.html', ['events']], ['/pages/report-downloads.html', ['events', 'attendance']], ['/pages/entry-permit-form.html', ['entry_permits']]]) {
     for (const key of KEYS) assert.equal(open([key], page), keys.includes(key), `${key} ${page}`);
     assert.equal(open(null, page), false, page);
+    const it = head(null, { committee: 'IT' });
+    assert.equal(canOpenPage(page, {}, heldRoles(it, staffRoleAssignments(it))), page === '/pages/report-downloads.html', 'IT head ' + page);
   }
 });
 

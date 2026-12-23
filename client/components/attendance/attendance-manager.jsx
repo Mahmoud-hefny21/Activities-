@@ -68,6 +68,33 @@ function RecordsTable({ records }) {
   );
 }
 
+// A search field: names appear only while typing, and one of them must be chosen.
+function MemberSearch({ people, loading, chosen, onChoose }) {
+  const [query, setQuery] = useState(''), [open, setOpen] = useState(false);
+  const found = query.trim() ? people.filter(person => window.MiuSearch.matchesSearch(query, person.name, person.email, person.clubName)) : [];
+  const names = people.map(person => person.name);
+  const listed = open && !chosen && Boolean(query.trim()), list = useRef(null);
+  useEffect(() => { if (listed) list.current?.scrollIntoView?.({ block: 'nearest' }); }, [listed]);
+  return (
+    <>
+      <input type="search" required autoComplete="off" placeholder={loading ? 'Loading members…' : 'Search by name'} disabled={loading} value={chosen ? chosen.name : query}
+        onChange={event => { setQuery(event.target.value); setOpen(true); onChoose(null); }} onFocus={() => setOpen(true)}
+        onBlur={event => { if (!event.relatedTarget?.closest?.('#attendanceDelegationMember')) setOpen(false); }} />
+      {listed && (
+        <ul ref={list} className="badge-combobox-menu" role="listbox" aria-label="Club members">
+          {found.length ? found.map(person => (
+            <li key={`${person.clubId || ''}:${person.email}`}>
+              <button type="button" className="badge-combobox-option" role="option" aria-selected="false" onClick={() => { onChoose(person); setOpen(false); }}>
+                <span>{[person.name, person.clubName && `${person.clubName} (collaborating club)`, names.indexOf(person.name) !== names.lastIndexOf(person.name) && person.email].filter(Boolean).join(' · ')}</span>
+              </button>
+            </li>
+          )) : <li className="badge-combobox-option" role="status">No member matches that name.</li>}
+        </ul>
+      )}
+    </>
+  );
+}
+
 export function AttendanceManager() {
   const [, setTick] = useState(0);
   const rerender = () => setTick(value => value + 1);
@@ -273,23 +300,24 @@ export function AttendanceManager() {
     };
     const onToggle = () => { if (delegationPanel.open && delegationStale()) loadDelegation(); };
     // Members of a collaborating club are offered only for the events that club accepted.
-    const onDelegationEvent = event => { s.delegationEvent = event.target.value; rerender(); };
+    const onDelegationEvent = event => { s.delegationEvent = event.target.value; if (s.delegationMember?.clubId) s.delegationMember = null; rerender(); };
     const onDelegate = async event => {
       event.preventDefault();
-      const memberOption = el('attendanceDelegationMember').selectedOptions[0], activity = el('attendanceDelegationEvent').selectedOptions[0];
-      const memberEmail = memberOption?.value;
-      if (!memberEmail || !activity?.dataset.clubId) return;
+      const member = s.delegationMember, activity = el('attendanceDelegationEvent').selectedOptions[0];
       const button = el('sendAttendanceDelegationBtn'), message = el('attendanceDelegationFeedback');
+      if (!member) { say(message, 'Choose a member from the names that appear.', true); return; }
+      if (!activity?.dataset.clubId) return;
       button.disabled = true;
       say(message, 'Saving request…');
       try {
         const result = await apiJson('/api/club/attendance-assignments', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-          memberEmail, clubId: Number(activity.dataset.clubId), itemType: activity.dataset.itemType, eventRequestId: Number(activity.dataset.eventRequestId),
-          ...(memberOption.dataset.memberClub ? { memberClubId: Number(memberOption.dataset.memberClub) } : {})
+          memberEmail: member.email, clubId: Number(activity.dataset.clubId), itemType: activity.dataset.itemType, eventRequestId: Number(activity.dataset.eventRequestId),
+          ...(member.clubId ? { memberClubId: member.clubId } : {})
         }) });
         if (result.savedToDatabase !== true) throw new Error('The database did not confirm this request.');
         message.textContent = `Request sent to ${result.assignment.memberName} for ${result.assignment.eventTitle}.`;
         delegationForm.reset();
+        s.delegationMember = null; s.delegationSent = (s.delegationSent || 0) + 1; // empties the search field
         s.delegationEvent = '';
         s.delegationLoaded = false;
         await loadDelegation();
@@ -399,11 +427,8 @@ export function AttendanceManager() {
     const { loading, error, members = [], events = [], collaboratorMembers = [], assignments = [], draw } = s.delegation;
     const chosen = events.find(activity => optionValue(activity) === s.delegationEvent);
     const guests = collaboratorMembers.filter(member => chosen?.collaboratorClubIds?.includes(member.clubId));
-    portals.push(createPortal(loading ? <option value="">Loading members…</option> : error ? <option value="">Could not load members</option> : [
-      <option key={`${draw}:`} value="">{members.length || guests.length ? 'Choose a member' : 'No eligible members'}</option>,
-      ...members.map(member => <option key={`${draw}:${member.email}`} value={member.email}>{member.name}</option>),
-      ...guests.map(member => <option key={`${draw}:${member.clubId}:${member.email}`} value={member.email} data-member-club={String(member.clubId)}>{`${member.name} · ${member.clubName} (collaborating club)`}</option>)
-    ], host('attendanceDelegationMember'), 'members'));
+    portals.push(createPortal(<MemberSearch key={s.delegationSent || 0} people={error ? [] : [...members, ...guests]} loading={Boolean(loading)} chosen={s.delegationMember}
+      onChoose={person => { s.delegationMember = person; rerender(); }} />, host('attendanceDelegationMember'), 'members'));
     const list = host('attendanceDelegationList');
     if (list && !loading && !error) portals.push(createPortal(assignments.length ? (
       <ul className="attendance-delegation-assignments">

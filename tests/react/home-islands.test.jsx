@@ -285,6 +285,43 @@ test('check in for yourself: name, MIU ID and major come from the person’s own
   $('#attendanceQrDialog').close();
 });
 
+test('assign attendance: names appear only while typing, and the chosen member is the one sent', async () => {
+  vi.resetModules();
+  const { AttendanceManager } = await import('../../client/components/attendance/attendance-manager.jsx');
+  HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
+  HTMLDialogElement.prototype.close = function close() { this.open = false; this.dispatchEvent(new Event('close')); };
+  window.ensureQRCode = async () => {};
+  window.MiuSearch = { matchesSearch: (query, ...values) => values.join(' ').toLowerCase().includes(query.toLowerCase()) };
+  const sent = [];
+  window.MiuUI = { attendanceEventRoleLabel: () => 'Attendee', createJsonClient: () => async (url, init) => {
+    if (init?.method === 'POST') { sent.push(JSON.parse(init.body)); return { savedToDatabase: true, assignment: { memberName: 'Mona Ali', eventTitle: 'Expo' } }; }
+    if (url === '/api/club/attendance-assignment-options') return { members: [{ name: 'Ada Omar', email: 'ada@x' }, { name: 'Mona Ali', email: 'mona@x' }], events: [{ clubId: 4, itemType: 'event', eventRequestId: 3, title: 'Expo', date: '2026-12-06', time: '10:00' }] };
+    return url.startsWith('/api/club/attendance') ? [] : {};
+  } };
+  render(<Body />); render(<AttendanceManager />);
+  $('#attendanceQrDialog').dataset.clubId = '4';
+  $('#attendanceDelegationPanel').classList.remove('hidden');
+  await act(async () => { $('#openAttendanceManagerBtn').click(); });
+  await act(async () => { $('#attendanceDelegationPanel').open = true; $('#attendanceDelegationPanel').dispatchEvent(new Event('toggle')); });
+  await settle();
+  const box = $('#attendanceDelegationMember'), names = () => [...box.querySelectorAll('button')].map(item => item.textContent);
+  const type = value => act(async () => { const input = box.querySelector('input'); Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(input, value); input.dispatchEvent(new Event('input', { bubbles: true })); });
+  const send = () => act(async () => { $('#attendanceDelegationForm').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })); });
+  expect(box.querySelector('input').placeholder).toBe('Search by name');
+  expect(box.querySelector('ul')).toBeNull();
+  await type('zz'); expect(box.querySelector('ul').textContent).toBe('No member matches that name.');
+  await type('mon'); expect(names()).toEqual(['Mona Ali']);
+  const activity = $('#attendanceDelegationEvent'); activity.value = activity.options[1].value;
+  await send(); expect(sent).toEqual([]); // typed text alone is not a choice
+  expect($('#attendanceDelegationFeedback').textContent).toBe('Choose a member from the names that appear.');
+  await act(async () => { box.querySelector('button').click(); });
+  expect(box.querySelector('input').value).toBe('Mona Ali'); expect(box.querySelector('ul')).toBeNull();
+  await send(); await settle();
+  expect(sent).toEqual([{ memberEmail: 'mona@x', clubId: 4, itemType: 'event', eventRequestId: 3 }]);
+  expect(box.querySelector('input').value).toBe('');
+  $('#attendanceQrDialog').close();
+});
+
 test('student profile: a call before mount waits, then fills the panel; editing saves through saveStudentProfile', async () => {
   const { StudentProfile } = await import('../../client/components/student/student-profile.jsx');
   HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };

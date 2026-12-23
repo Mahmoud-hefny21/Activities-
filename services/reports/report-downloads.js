@@ -2,6 +2,7 @@ const express = require('express');
 const { displayMiuId } = require('../../public/assets/js/student-fields');
 const { assignedIds } = require('../staff/supervisor-dashboard');
 const { headCan } = require('../clubs/head-permissions');
+const { isItCommittee } = require('../clubs/committee-match');
 const { EventReport, period, eventsFor, statistics, fields } = require('./event-reports');
 
 // Check-out columns: when the person left and how long they stayed; "Not checked out" once the
@@ -64,7 +65,8 @@ function registerReportDownloads(app, deps) {
       const signed = await getAccount(req, res);
       // The vice president downloads the club's reports and sheets like the president.
       // A head does too, for the kinds they were given: Events opens the reports, Attendance the attendance sheets.
-      const granted = { reports: headCan(signed, 'events'), attendance: headCan(signed, 'attendance') };
+      // The IT head runs attendance, so the sheets are always theirs.
+      const granted = { reports: headCan(signed, 'events'), attendance: headCan(signed, 'attendance') || signed?.role === 'head' && isItCommittee(signed.committee) };
       const account = signed?.role === 'vice_president' ? { ...signed, role: 'president' }
         : granted.reports || granted.attendance ? { ...signed, role: 'president', granted } : signed;
       if (!account) return res.status(401).json({ message: 'Sign in before downloading.' });

@@ -11896,25 +11896,6 @@ select.miu-select-native {
   opacity: 0.48;
   cursor: not-allowed;
 }
-.miu-select-menu > .miu-select-option[hidden] { display: none !important; }
-.miu-select-menu > .miu-select-search {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  box-sizing: border-box;
-  width: 100%;
-  min-height: 42px;
-  margin: 0;
-  padding: 9px 13px;
-  border: 1px solid var(--primary-700, #8e1b2c);
-  border-radius: 12px;
-  background: var(--bg-panel, #ffffff);
-  color: var(--text-main, #172033);
-  font: inherit;
-  font-size: 16px;
-}
-.miu-select-menu > .miu-select-none { margin: 0; padding: 8px 13px; color: var(--text-muted, #64748b); font-size: 0.86rem; }
-.miu-select-menu > .miu-select-none:empty { display: none; }
 .miu-select-check {
   flex: none;
   font-size: 0.88rem;
@@ -15526,6 +15507,25 @@ html body dialog :is(.member-dialog-header, .committee-attendance-header, .membe
     background: radial-gradient(120% 140% at 100% 0, rgba(255, 255, 255, 0.12), transparent 55%), linear-gradient(110deg, #341824, #722237);
     pointer-events: none;
   }
+}
+/* Assign attendance: the member search field looks like the dropdown beside it, and the panel does not cut its names. */
+html body #attendanceDelegationPanel#attendanceDelegationPanel[open] { overflow: visible !important; }
+html body #attendanceDelegationMember > input {
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 14px !important;
+  border: 1px solid var(--miu-line, var(--border-color)) !important;
+  border-radius: 14px !important;
+  background: var(--bg-panel) !important;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+html[data-theme="dark"] body #attendanceDelegationMember > input {
+  border-color: var(--border-color) !important;
+  background: var(--bg-soft, #1a2133) !important;
 }
 /* Attendance records Activity filter pill: match Refresh records button beside it */
 html body #attendanceQrDialog .attendance-record-filter {

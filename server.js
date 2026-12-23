@@ -4667,7 +4667,7 @@ app.get('/api/club/event-registrations', requireClubAuth, async (req, res) => {
         clubId: club.id,
         eventKey: keyed?.key || '',
         attendanceAudience: event.attendanceAudience === 'all_students' ? 'all_students' : 'members',
-        canDownloadSheets: isClubOwner(req.clubAccount) || headPermissions.headCan(req.clubAccount, 'attendance'),
+        canDownloadSheets: canManageAttendance(req.clubAccount),
         title,
         date: cleanText(event.date, 80),
         time: cleanText(event.time, 40),
@@ -4768,7 +4768,7 @@ function canManageAttendance(account) {
 }
 
 // Assigns any member of the club, for this club's own events only: the president, a vice president, and a head given
-// Attendance. The IT head keeps the IT rule (their own committee's members, for every club's events).
+// Attendance. The IT head assigns them too, for every club's events.
 function runsClubAttendance(account) {
   return isClubOwner(account) || !isItCommitteeHead(account) && headPermissions.headCan(account, 'attendance');
 }

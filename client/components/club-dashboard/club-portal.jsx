@@ -85,7 +85,7 @@ function showClubAccess(club) {
   // The vice president and Head of Media create events and posts and follow their reports like the president.
   if (club.canManageContent) document.querySelectorAll('[data-content-manager]').forEach(item => item.classList.remove('hidden'));
   // A head also gets the tools of the permissions they were given.
-  document.querySelectorAll('[data-permission]').forEach(item => { if (item.dataset.permission.split(' ').some(key => clubCan(club, key))) item.classList.remove('hidden'); });
+  document.querySelectorAll('[data-permission]').forEach(item => { if (item.dataset.permission.split(' ').some(key => key === 'attendance' ? canManageAttendanceTools : clubCan(club, key))) item.classList.remove('hidden'); });
   holdCheckpointSpace();
   document.getElementById('openMemberManagerBtn')?.classList.toggle('hidden', !['president', 'vice_president', 'head'].includes(club.role));
   const attendanceButton = document.getElementById('openAttendanceManagerBtn');
