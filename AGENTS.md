@@ -8,8 +8,8 @@ anything users see or do. Read all of this before changing code.
 1. **Nothing visible or functional may change.** Same markup, every id and class (even duplicate
    ids: CSS targets them, e.g. `#communityFeedList`), same text, same behaviour, same API calls.
    Before dropping an id or class, grep `public/assets/css` for it.
-2. **Git:** work only on branch `react-spa`. Never commit to or push `main` (pushing `main` deploys
-   production on Vercel). Push only `react-spa`.
+2. **Git:** work only on branch `test-bugs-and-admin-bugs` and push only that branch. Never commit to or push
+   `main` (it deploys production on Vercel) or `react-spa`.
 3. **Database:** local writes go to a real database. Never run destructive SQL, migrations or
    imports, and never touch Azure, without the owner's explicit OK.
 4. **Never commit** `.env*`, `database-backup/`, or `data/club-views.json` (running the server
