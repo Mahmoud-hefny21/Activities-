@@ -34,10 +34,6 @@
 .supervisor-main .club-registration-event ul { display: grid; gap: 0; margin: 14px 0 0; padding: 0; list-style: none; }
 .supervisor-main .club-registration-event li { display: flex; min-width: 0; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border-color); }
 .supervisor-main .club-registration-empty { margin: 14px 0 0; color: var(--text-muted); }
-.supervisor-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
-.supervisor-summary > div { padding: 16px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-soft); }
-.supervisor-summary > .overview-stat-card { box-sizing: border-box; width: 100%; font: inherit; }
-.supervisor-summary strong { display: block; font-size: 1.7rem; margin-top: 8px; }
 .supervisor-main [role="alert"] { color: var(--primary-700); }
 .supervisor-main :is(button, select, input, textarea):focus-visible { outline: 3px solid var(--primary-700); outline-offset: 3px; }
 
