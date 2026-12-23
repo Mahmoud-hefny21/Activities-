@@ -25,6 +25,13 @@ function standardMajor(value) {
   return facultyName(typed) || facultyName(SHORT_MAJORS[bare] || bare) || typed;
 }
 
+// Decided by the owner on 2026-12-23: these names mean one committee. { club: { name written now: right name } }
+const SAME_COMMITTEE = {
+  DIMAS: { DI: 'Drug information', 'Drug info': 'Drug information' },
+  'Kinetic Ground': { PR: 'Psychology & Research' }
+};
+const decidedName = (clubName, committee) => Object.entries(SAME_COMMITTEE[clubName] || {}).find(([from]) => norm(from) === norm(committee))?.[1] || '';
+
 // What is wrong in one person's details. known: the major and phone other records of the same person have.
 function tidyPerson(person, known = {}) {
   const right = { universityId: miuIdFromEmail(norm(person.email)) || person.universityId || '', major: standardMajor(person.major) || known.major || '', phone: person.phone || known.phone || '' };
@@ -53,11 +60,44 @@ function planSpellings(counts, used) {
 async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmin, known = new Map() }) {
   const fixed = [], ask = [];
   const club = await Club.findOne({ id: clubId }).session(session);
-  const accepted = await Application.find({ clubId, status: { $in: ['accepted', 'pending'] } }).select('id email status committee').session(session).lean();
+  const accepted = await Application.find({ clubId, status: { $in: ['accepted', 'pending'] } }).select('id email status committee memberPosition').session(session).lean();
   const accounts = async () => (await ClubAccount.find({ $or: [{ clubId }, { roleAssignments: { $elemMatch: { clubId } } }] }).session(session).lean())
     .map(account => ({ email: norm(account.email), all: staffRoleAssignments(account), here: staffRoleAssignments(account).filter(item => item.clubId === clubId) }));
 
-  // 1. One spelling for each committee.
+  // 1. One name for each committee: first the ones the owner decided, with their heads, badges, forms and settings.
+  const right = name => decidedName(club.name, name), moved = new Map();
+  const rename = (item, key) => {
+    const to = right(item[key]);
+    if (to) { moved.set(`"${item[key]}" is now "${to}"`, (moved.get(`"${item[key]}" is now "${to}"`) || 0) + 1); item[key] = to; }
+    return to;
+  };
+  for (const member of club.memberRoster) {
+    const to = rename(member, 'committee');
+    if (to && badgeRules.isHeadTitle(member.position)) member.position = `${badgeRules.headTitle(member)} of ${to}`;
+  }
+  for (const item of club.applicationFields || []) rename(item, 'committee');
+  // A committee has one status and one interview form: two of them are never joined by the script.
+  for (const [list, key, what] of [[club.committeeAvailability || [], 'committee', 'application status'], [club.interviewForms || [], 'scope', 'interview form']]) {
+    for (const item of list) {
+      if (right(item[key]) && list.some(other => norm(other[key]) === norm(right(item[key])))) ask.push(`"${item[key]}" and "${right(item[key])}" both have an ${what}: keep one`);
+      else rename(item, key);
+    }
+  }
+  for (const item of accepted) {
+    const to = rename(item, 'committee');
+    if (!to) continue;
+    const position = badgeRules.isHeadTitle(item.memberPosition) ? { memberPosition: `${badgeRules.headTitle({ position: item.memberPosition })} of ${to}` } : {};
+    await Application.updateOne({ id: item.id, clubId }, { $set: { committee: to, ...position } }, { session, runValidators: true });
+  }
+  for (const { email, here } of await accounts()) {
+    const head = here.find(item => item.role === 'head'), to = head && right(head.committee);
+    if (!to) continue;
+    await committeeHeads.updateHead({ ClubAccount, session, oldEmail: email, email, clubId, committee: to });
+    fixed.push(`${email}: heads ${to} (was ${head.committee})`);
+  }
+  if (moved.size) await club.save({ session });
+  for (const [text, count] of moved) fixed.push(`committee ${text} (${count} places)`);
+
   const counts = new Map();
   for (const person of [...club.memberRoster, ...accepted]) counts.set(person.committee, (counts.get(person.committee) || 0) + 1);
   const used = new Set([...(await accounts()).flatMap(account => account.here.filter(item => item.role === 'head').map(item => item.committee)),
@@ -225,5 +265,5 @@ async function main() {
   process.exit(failures ? 1 : 0);
 }
 
-module.exports = { planSpellings, standardMajor, tidyPerson, checkStaff, fixClub };
+module.exports = { decidedName, planSpellings, standardMajor, tidyPerson, checkStaff, fixClub };
 if (require.main === module) main().catch(error => { console.error(error.message); process.exit(1); });

@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { planSpellings, standardMajor, tidyPerson, checkStaff } = require('../changed database script/fix-club-data.cjs');
+const { decidedName, planSpellings, standardMajor, tidyPerson, checkStaff } = require('../changed database script/fix-club-data.cjs');
 
 test('the data script joins only two spellings of the same committee name, and asks about the rest', () => {
   const plan = (people, used = []) => { const { rename, ask } = planSpellings(new Map(Object.entries(people)), new Set(used)); return [Object.fromEntries(rename), ask]; };
@@ -11,6 +11,13 @@ test('the data script joins only two spellings of the same committee name, and a
   assert.deepEqual(plan({ AC: 5, 'A.C': 1 }, ['AC', 'A.C'])[0], {});
   // Same initials is not the same name.
   assert.deepEqual(plan({ PR: 1, 'Psychology & Research': 1 }), [{}, [['PR', 'Psychology & Research']]]);
+});
+
+test('the data script joins the committees the owner decided, only in their own club', () => {
+  assert.equal(decidedName('DIMAS', 'DI'), 'Drug information');
+  assert.equal(decidedName('DIMAS', 'drug info '), 'Drug information');
+  assert.equal(decidedName('Kinetic Ground', 'PR'), 'Psychology & Research');
+  assert.deepEqual([decidedName('DIMAS', 'PR'), decidedName('MIU-MUNAL', 'PR'), decidedName('Kinetic Ground', 'Psychology & Research')], ['', '', '']);
 });
 
 test('the data script writes majors like the site and leaves unclear ones', () => {
