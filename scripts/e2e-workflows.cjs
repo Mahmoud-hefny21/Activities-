@@ -31,7 +31,7 @@ async function setup() {
       status: 'open', members: 0, applicants: 0, memberRoster: [], committeeAvailability: [], events: [], booths: [] });
   }
   for (const [i, email] of STUDENTS.entries()) {
-    if (!await StudentAccount.findOne({ email }).lean()) await StudentAccount.create({ email, name: `QA Student ${i + 1}`, universityId: `99000${i + 1}`, major: 'Computer Science', phone: '0100000000' + i, age: 20, sessionVersion: 0 });
+    if (!await StudentAccount.findOne({ email }).lean()) await StudentAccount.create({ email, name: `QA Student ${i + 1}`, universityId: `2024/9900${i + 1}`, major: 'Computer Science', phone: '0100000000' + i, age: 20, sessionVersion: 0 });
   }
   console.log('Setup done: club', CLUB_ID, 'and', STUDENTS.length, 'students. Restart the test server with ONESIGNAL_APP_ID empty (no real pushes), then run.');
   process.exit(0);
@@ -59,6 +59,11 @@ const results = [];
 function cookieFor(email) {
   const payload = `${Buffer.from(email).toString('base64url')}.${Date.now() + 864e5}.0`;
   return `miu_student=${payload}.${crypto.createHmac('sha256', process.env.ADMIN_SESSION_SECRET).update(payload).digest('hex')}`;
+}
+// Committee heads sign in with Google only, so the test signs their dashboard session itself.
+function headCookie(email) {
+  const payload = `${CLUB_ID}.${Buffer.from(email).toString('base64url')}.${Date.now() + 864e5}.0`;
+  return `miu_club=c2.${payload}.${crypto.createHmac('sha256', process.env.ADMIN_SESSION_SECRET).update(`club:v2|${payload}`).digest('hex')}`;
 }
 function jar() {
   const cookies = new Map();
@@ -101,7 +106,9 @@ async function run() {
     return 'created 6 accounts';
   });
   await step('Admin', 'Add a committee head (creates the "Media" committee)', async () => expect(await call(admin, 'POST', '/api/admin/club-heads', { clubId: CLUB_ID, committee: 'Media', email: STAFF.head, password: PASSWORD }), [200, 201, 409]).message);
-  for (const role of Object.keys(STAFF)) await step('Sign-in', `${role} signs in`, async () => expect(await call(staff[role], 'POST', '/api/auth/login', { email: STAFF[role], password: PASSWORD }), 200).role);
+  staff.head.add(headCookie(STAFF.head));
+  await step('Sign-in', 'head opens the club dashboard', async () => expect(await call(staff.head, 'GET', '/api/club-auth/session'), 200).club.role);
+  for (const role of Object.keys(STAFF)) if (role !== 'head') await step('Sign-in', `${role} signs in`, async () => expect(await call(staff[role], 'POST', '/api/auth/login', { email: STAFF[role], password: PASSWORD }), 200).role);
 
   const phases = require('./e2e-phases.cjs');
   // E2E_ONLY=scheduledPublishing runs one phase (comma-separated names for several).

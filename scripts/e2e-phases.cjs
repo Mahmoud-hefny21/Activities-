@@ -14,7 +14,7 @@ async function applications({ admin, staff, students, ctx, call, step, expect, C
     const d = expect(await call(s1, 'GET', `/api/clubs/${CLUB_ID}/interview-slots`), 200);
     if (d.slots.length !== 2) throw new Error('expected 2 times, got ' + d.slots.length); return d.slots.map(s => s.label).join(' | ');
   });
-  const form = (email, i, slotId) => ({ clubId: CLUB_ID, committee: 'Media', email, studentName: `QA Student ${i}`, universityId: `99000${i}`, major: 'Computer Science', phone: '0100000000' + i, age: '20', motivation: 'I want to join to learn and help the club grow.', answers: [], interviewSlotId: slotId, photo: PHOTO });
+  const form = (email, i, slotId) => ({ clubId: CLUB_ID, committee: 'Media', email, studentName: `QA Student ${i}`, universityId: `2024/9900${i}`, major: 'Computer Science', phone: '0100000000' + i, age: '20', motivation: 'I want to join to learn and help the club grow.', answers: [], interviewSlotId: slotId, photo: PHOTO });
   await step('Applications', 'Student 1 applies and books the 1-seat time', async () => {
     const d = expect(await call(s1, 'POST', '/api/applications', form(STUDENTS[0], 1, ctx.slots[0].id)), [200, 201]);
     ctx.app1 = d.application?.id || d.id; return 'application ' + ctx.app1;
@@ -97,7 +97,8 @@ async function attendance({ admin, staff, students, ctx, call, step, expect, sav
   await step('Attendance', 'President ends attendance (sent to PR)', async () => expect(await call(staff.president, 'POST', `/api/club/attendance-events/${CLUB_ID}/event/${rid}/end`, {}), [200, 201]).message || 'ended');
   await step('Attendance', 'Supervisor approves the attendance', async () => expect(await call(staff.supervisor, 'POST', `/api/supervisor/clubs/${CLUB_ID}/attendance/event/${rid}/decision?audience=all_students`, { action: 'approve', comment: 'QA ok' }), [200, 201]).message || 'approved');
   await step('Attendance', 'PR approves the attendance', async () => expect(await call(staff.pr, 'POST', `/api/committee/attendance-reviews/${CLUB_ID}/event/${rid}/approve?audience=all_students`, {}), [200, 201]).message || 'approved');
-  for (const role of ['sso', 'dean']) await step('Attendance', `${role.toUpperCase()} approves the attendance`, async () => { const r = await call(staff[role], 'POST', `/api/committee/attendance-reviews/${CLUB_ID}/event/${ctx.event?.requestId}/approve?audience=all_students`, {}); if (![200, 201, 409].includes(r.status)) throw new Error(r.status + ' ' + r.data.message); return r.status === 409 ? 'not needed for this event (' + r.data.message + ')' : (r.data.message || 'approved'); });
+  await step('Attendance', 'SSO approves the attendance (final approval)', async () => expect(await call(staff.sso, 'POST', `/api/committee/attendance-reviews/${CLUB_ID}/event/${rid}/approve?audience=all_students`, {}), [200, 201]).message || 'approved');
+  await step('Attendance', 'Dean cannot approve attendance', async () => { const r = await call(staff.dean, 'POST', `/api/committee/attendance-reviews/${CLUB_ID}/event/${rid}/approve?audience=all_students`, {}); if (r.status !== 403) throw new Error('got ' + r.status); return '403 refused'; });
   await step('Attendance', 'Final status of the check-ins', async () => { const d = expect(await call(admin, 'GET', '/api/report-downloads/student-attendance'), 200); return [...new Set(d.students.filter(x => /qa\.e2e/.test(x.email)).flatMap(x => x.events.map(e => e.status)))].join(', '); });
   // Excel files the website produces
   await step('Excel', 'Event list for downloads', async () => { const d = expect(await call(admin, 'GET', `/api/report-downloads/events?clubId=${CLUB_ID}&year=${new Date().getFullYear()}`), 200); ctx.eventKey = d.events.find(e => e.title === 'QA Test Workshop')?.key; if (!ctx.eventKey) throw new Error('event not in list'); return ctx.eventKey; });
@@ -197,13 +198,13 @@ async function scheduledPublishing(C) {
     if (feed.includes(T('Scheduled Post'))) throw new Error('in the feed before its time');
     return 'not on the club page or feed';
   });
-  await step('Scheduling', 'A time that passes before approval publishes on approval', async () => {
+  await step('Scheduling', 'A time that passes before approval keeps the item unpublished until the club reschedules', async () => {
     const d = expect(await call(staff.president, 'POST', '/api/club/content', post(T('Overdue Post'), new Date(Date.now() + 3000).toISOString())), [200, 201]);
     await wait(4000);
     await approveAll(C, d.id);
     const mine = expect(await call(staff.president, 'GET', '/api/club/content'), 200).find(item => item.id === d.id);
-    if (mine?.status !== 'published' || !(await clubPosts()).includes(T('Overdue Post'))) throw new Error('status ' + mine?.status);
-    return 'published at approval';
+    if (mine?.status !== 'approved' || (await clubPosts()).includes(T('Overdue Post'))) throw new Error('status ' + mine?.status);
+    return 'approved, waiting for a new time';
   });
   await step('Scheduling', 'MIU Events schedules a post for later; it is hidden from MIU Hub', async () => {
     ctx.miuAt = new Date(Date.now() + 60 * 1000);

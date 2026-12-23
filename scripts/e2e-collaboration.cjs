@@ -38,7 +38,7 @@ async function setup() {
       status: 'open', members: roster.length, applicants: 0, memberRoster: roster, committeeAvailability: [], events: [], posts: [], booths: [] });
   }
   for (const [i, email] of Object.values(STUDENTS).entries()) {
-    if (!await StudentAccount.findOne({ email }).lean()) await StudentAccount.create({ email, name: ['QA Student One', 'QA Student Two', 'QA ACM IT Head'][i], universityId: `99100${i + 1}`, major: 'Computer Science', phone: '0100000010' + i, sessionVersion: 0 });
+    if (!await StudentAccount.findOne({ email }).lean()) await StudentAccount.create({ email, name: ['QA Student One', 'QA Student Two', 'QA ACM IT Head'][i], universityId: `2024/9910${i + 1}`, major: 'Computer Science', phone: '0100000010' + i, sessionVersion: 0 });
   }
   console.log('Setup done: clubs', Object.values(CLUBS).join(', '), 'and', Object.keys(STUDENTS).length, 'students.');
   process.exit(0);
