@@ -19,8 +19,8 @@ test('the data script writes majors like the site and leaves unclear ones', () =
 });
 
 test('the data script follows the MIU email for the ID and fills only what is missing', () => {
-  const person = { email: 'a2507681@miuegypt.edu.eg', universityId: '2025/06781', major: '', phone: '010' };
-  assert.deepEqual(tidyPerson(person, { major: 'Faculty of Pharmacy', phone: '011' }), { universityId: '2025/07681', major: 'Faculty of Pharmacy' });
+  const person = { email: 'a2599999@miuegypt.edu.eg', universityId: '2025/99998', major: '', phone: '010' };
+  assert.deepEqual(tidyPerson(person, { major: 'Faculty of Pharmacy', phone: '011' }), { universityId: '2025/99999', major: 'Faculty of Pharmacy' });
   assert.deepEqual(tidyPerson({ email: 'staff@miuegypt.edu.eg', universityId: '', major: 'Faculty of Pharmacy', phone: '' }), {});
 });
 
