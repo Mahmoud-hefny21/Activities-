@@ -21,7 +21,7 @@ beforeEach(() => {
   window.MiuUI = { plainWords: value => value.replaceAll('_', ' '), facultyAdvisorText: value => value };
   window.FeedMedia = { isVideo: () => false };
   window.formatSiteTime = value => value;
-  window.confirm = () => true;
+  window.miuConfirmAction = async () => true;
   window.fetch = async (url, init = {}) => {
     const path = String(url);
     if (init.method && init.method !== 'GET') { sent.push({ path, method: init.method, headers: init.headers, body: init.body && JSON.parse(init.body) }); return reply(mutationResult); }
@@ -197,4 +197,33 @@ test('an approved event that waits for a report says so and links to it, and the
   expect(document.querySelectorAll('.content-report-wait a')).toHaveLength(1);
   expect($('.content-report-wait a').getAttribute('href')).toBe('/pages/post-event-reports.html');
   expect($('#contentForm button[type="submit"], #contentForm .primary-btn').disabled).toBe(false);
+});
+
+test('a head given Events manages events like the president, and only events', async () => {
+  session = { authenticated: true, club: { name: 'Robotics', role: 'head', committee: 'PR', contentTypes: ['event'], permissions: ['events'] } };
+  render(<EventForm />);
+  await settle();
+  expect($('#contentLayout').hidden).toBe(false);
+  expect($('#studioTitle').textContent).toBe('Robotics — Event Studio');
+  const links = [...document.querySelectorAll('a[href^="/pages/"]')].map(link => link.textContent);
+  expect(links).toContain('Events');
+  for (const name of ['Feed', 'Sponsors', 'Booths']) expect(links).not.toContain(name);
+  cleanup();
+  // Entry permits stay closed without their own permission, and open with it.
+  render(<PermitForm />);
+  await settle();
+  expect($('#contentLayout').hidden).toBe(true);
+  cleanup();
+  session.club = { ...session.club, contentTypes: ['entry_permit'], permissions: ['entry_permits'] };
+  render(<PermitForm />);
+  await settle();
+  expect($('#contentLayout').hidden).toBe(false);
+});
+
+test('a head without permissions or tasks still gets no studio', async () => {
+  session = { authenticated: true, club: { name: 'Robotics', role: 'head', committee: 'PR' } };
+  render(<EventForm />);
+  await settle();
+  expect($('#contentLayout').hidden).toBe(true);
+  expect($('#sessionMessage').textContent).toBe('There are no content tasks assigned to you.');
 });

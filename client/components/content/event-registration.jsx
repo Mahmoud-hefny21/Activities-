@@ -4,6 +4,7 @@
 // - 'capacity': public name/email form for an open university event, with live capacity.
 // - 'public': plain name/email form (posts name/email to the endpoint).
 // The markup and classes match the old form so the page looks the same.
+import { confirmAction } from '../shared/site-dialog.jsx';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { showSavedToast } from '../shared/saved-toast.jsx';
 
@@ -170,7 +171,7 @@ export function EventRegistration({ mode, endpoint, hidden, idPrefix = 'reg', fo
         <button className="primary-btn" type="submit" disabled={submit.disabled}>{submit.text}</button>
         {studentMode && <a className="secondary-btn" data-student-qr="" hidden={!student.qr} href={qrHref(endpoint, student.eventRequestId)}>Show my attendance QR</a>}
         {studentMode && <button type="button" className="secondary-btn" data-student-cancel="" hidden={!student.cancel}
-          onClick={() => { if (window.confirm('Cancel your registration for this event?')) void write('DELETE'); }}>Cancel registration</button>}
+          onClick={async () => { if (await confirmAction('Cancel your registration for this event?')) void write('DELETE'); }}>Cancel registration</button>}
         {capacity !== null && mode === 'capacity' && <p data-public-capacity="" role="status">{capacity}</p>}
       </form>
       {' '}

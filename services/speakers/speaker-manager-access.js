@@ -1,3 +1,4 @@
+const { headCan } = require('../clubs/head-permissions');
 function speakerManagerIdentity(account) {
   if (!account || !['president', 'vice_president', 'head'].includes(account.role)
     || !Number.isSafeInteger(Number(account.clubId)) || Number(account.clubId) <= 0
@@ -5,7 +6,8 @@ function speakerManagerIdentity(account) {
   return {
     type: 'club', id: `club:${Number(account.clubId)}:${String(account.email).toLowerCase()}`,
     email: account.email, name: account.name || (account.role === 'head' ? `${account.committee} head` : 'Club representative'),
-    role: account.role === 'vice_president' ? 'president' : account.role, clubId: Number(account.clubId)
+    // A vice president and a head given Speakers work on every speaker request of the club, like the president.
+    role: account.role === 'vice_president' || headCan(account, 'speakers') ? 'president' : account.role, clubId: Number(account.clubId)
   };
 }
 function createSpeakerManagerGuard({ getClubAccountFromRequest, getStudentAccountFromRequest, Club, requireLiveDatabase, deny }) {

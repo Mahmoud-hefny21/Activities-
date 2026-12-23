@@ -1,6 +1,7 @@
 // The page at /dashboards/pr-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { AttendanceApprovals, AttendanceReviewDialog } from '../../components/attendance/attendance-approvals.jsx';
 import { CommitteeAttendance, CommitteeAttendancePanel } from '../../components/attendance/committee-attendance.jsx';
+import { AddClub, AddClubPanel } from '../../components/staff/add-club.jsx';
 import { CommitteeReview, AttachmentPreviewDialog, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review.jsx';
 import { MemberDirectory } from '../../components/staff/member-directory.jsx';
 import { PrStudentAttendance } from '../../components/attendance/student-attendance.jsx';
@@ -9,7 +10,7 @@ import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, Num
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
-export const Head = () => <ApprovalHead title="PR Dashboard" />;
+export const Head = () => <ApprovalHead title="PR Dashboard" scripts={['cloudinary-upload']} />;
 
 export function Body() {
   return (
@@ -17,6 +18,7 @@ export function Body() {
       menu={<>
         <MenuStart requests="Pending requests" />
         <h3>CLUB OPERATIONS</h3>
+        <MenuItem panel="addClubPanel">Add a club</MenuItem>
         <MenuItem id="prMemberDirectoryBtn" data-open-member-directory="pr" hidden panel="memberDirectoryDialog" badge="clubMembers">Club members</MenuItem>
         <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">Event attendance</MenuItem>
         <MenuItem id="openAttendanceReviewBtn" panel="attendanceReviewDialog" badge="attendanceApprovals">Attendance approvals</MenuItem>
@@ -77,6 +79,7 @@ export function Body() {
           <div id="studentAttendanceHost"></div>
         </section>
         <StudentFeedbackPanel />
+        <AddClubPanel />
       </ReviewCard>
     </ApprovalPage>
   );
@@ -85,5 +88,5 @@ export function Body() {
 // Request review and attendance panels are React (client/components); the sidebar, overview and dialog
 // frames stay server-rendered for the dashboard sidebar component and the page's other scripts.
 export function App() {
-  return <><CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><PrStudentAttendance /><MemberDirectory /><FeedbackReview /></>;
+  return <><CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><PrStudentAttendance /><MemberDirectory /><FeedbackReview /><AddClub /></>;
 }

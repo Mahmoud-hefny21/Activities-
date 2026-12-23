@@ -35,6 +35,11 @@ anything users see or do. Read all of this before changing code.
   student, and shared (page head, navigation, small parts every page uses).
 - `client/lib/` holds code without its own markup that several features share (`helpers.js` for the small helpers, `mount.jsx`, `when-ready.js`, `brand.js` for the
   MIU logo addresses, stores, admin and dashboard data).
+- Clubs: a president or vice president adds and removes committees (`services/clubs/club-committees.js`, saved in the club's
+  `committeeAvailability` with `created`) and gives a head extra tools (`services/clubs/head-permissions.js`; the names and groups
+  are in `head-permissions.json`, which the popup reads too). The browser asks through `client/lib/club-access.js`.
+- Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
+  (`await confirmAction(...)`). Never use `window.confirm`.
 - The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:
   `client/components/shared/staff-dashboard.jsx` (`ApprovalPage` is the whole page; menu lines, number cards, banner
   and the panels they share are there too) and `public/assets/css/staff-dashboard.css`. Change those two files, not the

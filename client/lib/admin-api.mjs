@@ -101,7 +101,7 @@ const EVENTS = { event_capacity_updated: 'Edited event capacity', custom_staff_r
   reviewer_availability_updated: 'Found reviewers for a request' };
 const TOPICS = [
   [/\/clubs\/import/, 'clubs from Excel'], [/committee-availability/, 'committee registration'], [/published-content/, 'published club content'],
-  [/custom-roles/, 'a dashboard role'], [/staff-accounts/, 'a staff account'], [/club-heads|club\/heads/, 'a committee head'], [/supervisors/, 'a Faculty Advisor'],
+  [/custom-roles/, 'a dashboard role'], [/staff-accounts/, 'a staff account'], [/club-heads|club\/heads/, 'a committee head'], [/club\/committees/, 'a club committee'], [/supervisors/, 'a Faculty Advisor'],
   [/workflows\/messages/, 'a workflow message'], [/workflows/, 'an approval workflow'], [/application-form/, 'application questions'], [/interview-slots/, 'interview times'],
   [/applications/, 'an application'], [/homepage/, 'the homepage text'], [/club\/status/, 'club registration'],
   [/university-content|miu-events/, 'an MIU event or announcement'], [/club\/content|content-requests|committee\/requests/, 'a club content request'],
@@ -131,7 +131,7 @@ export function actionName(action, changes = []) {
     return fields ? `Updated ${fields}` : 'Earlier change (details unavailable)';
   }
   if (method === 'DELETE') return `Removed ${subject}`;
-  return /\/(?:club-heads|club\/heads|university-content|custom-roles)$/.test(route) && method === 'POST' ? `Added ${subject}` : `Edited ${subject}`;
+  return /\/(?:club-heads|club\/heads|club\/committees|university-content|custom-roles)$/.test(route) && method === 'POST' ? `Added ${subject}` : `Edited ${subject}`;
 }
 export const isChange = entry => !OWN.some(([pattern]) => pattern.test(String(entry.action || '').toLowerCase()));
 // An audit row with its details read once.

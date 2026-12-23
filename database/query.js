@@ -15,6 +15,9 @@ function compile(spec, filter = {}) {
       parts(path);
       const [parent, ...rest] = path.split('.');
       if (top && rest.length && spec.model.schema.path(parent)?.instance === 'Array') {
+        // "Not equal" on a list means that no item matches, so an empty list passes too.
+        const [op, ...others] = Object.keys(rule ?? {}), opposite = { $ne: '$eq', $nin: '$in' }[op];
+        if (opposite && !others.length) return `NOT (${walk({ [path]: { [opposite]: rule[op] } }, root, top)})`;
         const alias = `j${serial++}`;
         return `EXISTS (SELECT 1 FROM OPENJSON(${root}, ${literal('$."' + parent + '"')}) ${alias} WHERE ${walk({ [rest.join('.')]: rule }, `${alias}.[value]`, false)})`;
       }

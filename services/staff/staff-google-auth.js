@@ -1,3 +1,4 @@
+const { cleanPermissions } = require('../clubs/head-permissions');
 const { isCustomRole, customDashboardUrl } = require('./staff-role-keys');
 const STAFF_ROUTES = {
   software_development: '/admin',
@@ -17,7 +18,8 @@ function staffRoleAssignments(account) {
   const valid = assignments.filter(item => item && staffRoute(item.role)).map(item => ({
     role: item.role, clubId: Number(item.clubId) || 0,
     assignedClubIds: Array.isArray(item.assignedClubIds) ? item.assignedClubIds.map(Number).filter(Number.isSafeInteger) : [],
-    committee: String(item.committee || '')
+    committee: String(item.committee || ''),
+    ...(item.role === 'head' && cleanPermissions(item.permissions).length ? { permissions: cleanPermissions(item.permissions) } : {})
   }));
   if (valid.length) return valid;
   if (isCustomRole(account?.role)) return [];

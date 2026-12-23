@@ -7,8 +7,8 @@ const vm = require('node:vm');
 const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r\n/g, '\n');
 const rules = (() => {
   const start = server.indexOf('const isClubOwner = account =>');
-  const end = server.indexOf('\n', server.indexOf('const canManageClubContent = account =>'));
-  const context = vm.createContext({});
+  const end = server.indexOf('\n', server.indexOf('const canManageMembers = account =>'));
+  const context = vm.createContext({ headPermissions: require('../services/clubs/head-permissions') });
   vm.runInContext(server.slice(start, end).replace(/^const /gm, 'var '), context);
   return context;
 })();
@@ -25,10 +25,13 @@ test('the Head of Media of any club manages content; other heads do not', () => 
 
 test('content routes use the content-manager rule, and entry permits stay with the president and vice president', () => {
   const route = (method, path) => { const a = server.indexOf(`app.${method}('${path}'`); assert.ok(a >= 0, path); return server.slice(a, server.indexOf('\n});', a)); };
-  assert.match(route('post', '/api/club/content'), /canManageClubContent\(req\.clubAccount\)/);
-  assert.match(route('post', '/api/club/content'), /!isClubOwner\(req\.clubAccount\) && req\.body\.type === 'entry_permit'/);
+  for (const type of ['event', 'feed', 'sponsor', 'booth', 'entry_permit']) {
+    assert.equal(rules.canManageContentType({ role: 'vice_president' }, type), true, type);
+    assert.equal(rules.canManageContentType({ role: 'head', committee: 'Media' }, type), type !== 'entry_permit', type);
+    assert.equal(rules.canManageContentType({ role: 'head', committee: 'PR' }, type), false, type);
+  }
+  assert.match(route('post', '/api/club/content'), /canManageContentType\(req\.clubAccount, req\.body\.type\)/);
   assert.match(route('get', '/api/club/content'), /if \(!canManageClubContent\(req\.clubAccount\)\) \{\n\s+filter\.assignedHeadEmail/);
-  assert.match(route('put', '/api/club/content/:id'), /!isClubOwner\(req\.clubAccount\) && record\.type === 'entry_permit'/);
-  assert.match(route('delete', '/api/club/content/:id'), /canManageClubContent\(req\.clubAccount\)/);
+  for (const method of ['put', 'delete']) assert.match(route(method, '/api/club/content/:id'), /canManageContentType\(req\.clubAccount, record\.type\)/);
   assert.match(server, /canManageContent: canManageClubContent\(account\)/);
 });

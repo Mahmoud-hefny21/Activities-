@@ -23,7 +23,7 @@ function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident,
         const target = applicationId === null ? roster.find(member => member.id === memberId) : accepted.find(member => member.id === applicationId);
         if (!target) return;
         const email = normalizeEmail(target.email);
-        await removeAccess({ account: req.clubAccount, email, session });
+        await removeAccess({ account: req.clubAccount, email, position: target.position || target.memberPosition, session });
         const matches = member => member === target || (email && normalizeEmail(member.email) === email);
         const removedApplications = accepted.filter(matches).map(member => member.id);
         // An accepted application grants membership throughout the site. Revoke that

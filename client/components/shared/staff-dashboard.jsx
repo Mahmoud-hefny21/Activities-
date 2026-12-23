@@ -12,9 +12,9 @@ export function StaffHead({ title, ...rest }) {
   return <SiteHead title={`${title} · MIU Activities`} late={['pages/club-dashboard-ref', 'sidebar-clean', 'staff-dashboard']} {...rest} />;
 }
 
-export function ApprovalHead({ styles = [], ...rest }) {
+export function ApprovalHead({ styles = [], scripts = [], ...rest }) {
   return (
-    <StaffHead {...rest} scripts={['feed-media']}
+    <StaffHead {...rest} scripts={['feed-media', ...scripts]}
       styles={['pages/approval-dashboard', 'modal-controls', 'pages/event-reports', ...styles]} />
   );
 }

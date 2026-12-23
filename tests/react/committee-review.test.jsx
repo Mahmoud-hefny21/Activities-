@@ -17,7 +17,7 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close = function close() { this.open = false; };
   Element.prototype.scrollIntoView = () => {};
   window.alert = message => alerts.push(message);
-  window.confirm = () => true;
+  window.miuConfirmAction = async () => true;
   window.MiuUI = { plainWords: value => String(value || '').replaceAll('_', ' '), facultyAdvisorText: value => value, button() {}, openListDialog() {},
     createJsonClient: () => async url => (await fetch(url)).json() };
   window.FeedMedia = { poster: value => value, isVideo: () => false };

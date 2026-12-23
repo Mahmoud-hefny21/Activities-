@@ -40,14 +40,14 @@ test('check-in banner: first child of the student dashboard while a check-in is 
 test('needs your attention: replaces the loading line with what the president should do', async () => {
   globalThis.state = { clubAccount: { role: 'president', status: 'closed' } };
   answers['/api/post-event-reports/block-status'] = { blocked: true, pendingReports: [{ link: '/pages/post-event-reports.html?id=1' }] };
-  answers['/api/club/heads'] = [];
+  answers['/api/club/committees'] = { committees: [{ committee: 'PR', heads: [], members: 2 }], needCommittee: 2 };
   render(<Body />); render(<PresidentOverview />);
   $('#statNeedsReview').textContent = '2';
   await act(async () => { $('#headDashboardView').classList.add('active'); });
   await settle();
   const items = [...document.querySelectorAll('#presidentTodoList > li')];
-  expect(items.map(li => li.className)).toEqual(['president-todo-item is-warning', 'president-todo-item is-danger', 'president-todo-item is-info', 'president-todo-item is-info']);
-  expect(items.map(li => li.querySelector('strong').textContent)).toEqual(['2 applicants waiting for review', '1 post-event report needed', 'Applications are closed', 'No committee heads yet']);
+  expect(items.map(li => li.className)).toEqual(['president-todo-item is-warning', 'president-todo-item is-danger', 'president-todo-item is-info', 'president-todo-item is-warning', 'president-todo-item is-info']);
+  expect(items.map(li => li.querySelector('strong').textContent)).toEqual(['2 applicants waiting for review', '1 post-event report needed', 'Applications are closed', '2 members need a committee', 'No committee heads yet']);
   expect(items[1].querySelector('a').getAttribute('href')).toBe('/pages/post-event-reports.html?id=1');
   let opened = '';
   window.setPresidentDashboardSection = id => { opened = id; };
@@ -215,7 +215,7 @@ test('event attendance dialog: options, activities, records filter and ending at
   HTMLDialogElement.prototype.close = function close() { this.open = false; this.dispatchEvent(new Event('close')); };
   window.formatSiteTime = value => (value ? String(value) : '');
   window.ensureQRCode = async () => {};
-  window.confirm = () => true;
+  window.miuConfirmAction = async () => true;
   let events = [{ clubId: 4, clubName: 'Chess', itemType: 'booth', eventRequestId: 7, title: 'Stand', date: '2026-12-06', time: '10:00', attendanceAudience: 'members' }];
   const records = [{ clubId: 4, itemType: 'booth', eventRequestId: 7, name: 'Ada', email: 'ada@x', approvalStatus: 'pending_pr', attendedAt: '2026-12-06T08:00:00Z', eventTitle: 'Stand', checkoutStatus: 'not_checked_out' },
     { clubId: 4, itemType: 'event', eventRequestId: 3, name: 'Bo', email: 'bo@x', approvalStatus: 'approved', attendedAt: '2026-12-01T08:00:00Z', eventTitle: 'Old talk', eventDate: '2026-12-01' }];

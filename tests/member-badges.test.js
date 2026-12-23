@@ -44,7 +44,7 @@ test('editing a badge: officers move to the Board, and a head cannot give Board 
   let handler;
   vm.runInNewContext(source, { console, Number, app: { patch: (_path, _auth, run) => { handler = run; } }, requireClubAuth: null, requireLiveDatabase: () => true,
     require: name => require(name.replace('./', '../')), cleanText: (value, max) => String(value ?? '').trim().slice(0, max), clubs: [], applications: [],
-    isClubOwner: account => account.role !== 'head', applyBadgeAccess: async () => {}, sameCommittee: (a, b) => a === b, clubCommitteeNames: () => ['General', 'IT', 'PR'], Club: w.Club, Application: w.Application });
+    isClubOwner: account => account.role !== 'head', canManageMembers: account => account.role !== 'head', headPermissions: require('../services/clubs/head-permissions'), applyBadgeAccess: async () => {}, sameCommittee: (a, b) => a === b, clubCommitteeNames: () => ['General', 'IT', 'PR'], Club: w.Club, Application: w.Application });
   const edit = async (role, body) => { const res = { code: 200, status(code) { this.code = code; return this; }, json(value) { this.body = value; return this; } };
     await handler({ params: { memberId: 'a' }, body, clubAccount: { role, clubId: 1, committee: 'IT' } }, res); return res; };
   assert.equal((await edit('head', { position: 'Vice President' })).code, 403);
@@ -65,7 +65,7 @@ test('Vice President and Head badges give and take their dashboard, only from th
   const w = world([member('a', 'Member', 'IT'), member('g', 'Member', 'General'), member('v', 'Vice President', 'Board'), member('h', 'Head of IT', 'IT'), member('odd', 'Human Resource Head', 'HR'), member('p', 'Head of IT', 'IT')]);
   const run = async (role, id, position, committee = '') => {
     const calls = [];
-    const apply = vm.runInNewContext(source + '; applyBadgeAccess', { memberBadges: badgesService, Club: w.Club, Application: w.Application, isClubOwner: account => account.role !== 'head',
+    const apply = vm.runInNewContext(source + '; applyBadgeAccess', { headPermissions: require('../services/clubs/head-permissions'), memberBadges: badgesService, Club: w.Club, Application: w.Application, isClubOwner: account => account.role !== 'head',
       sameCommittee: (a, b) => a === b, require: () => ({ staffRoleAssignments: account => account ? [{ role: account.role[0], clubId: 1, committee: account.role[1] }] : [] }),
       ClubAccount: { findOne: ({ email }) => ({ lean: async () => { const held = roles[email.split('@')[0]]; return held ? { role: held } : null; } }) },
       saveVicePresident: async change => { calls.push(change.add ? 'vice+' : 'vice-'); }, saveHeadBadge: async change => { calls.push(`${change.mode}:${change.committee}`); } });

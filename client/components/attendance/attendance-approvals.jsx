@@ -9,6 +9,7 @@ import { createPortal } from 'react-dom';
 import { ClubAvatar } from './committee-attendance.jsx';
 import { whenReady } from '../../lib/when-ready.js';
 import { checkoutLine } from '../../lib/checkout-label.js';
+import { confirmAction } from '../shared/site-dialog.jsx';
 
 const FRESH_MS = 25_000;
 const $ = selector => document.querySelector(selector);
@@ -169,7 +170,7 @@ export function AttendanceApprovals() {
       } catch (error) { say(error.message, true); } finally { setBusy(false); }
     },
     async remove(review, person, row, button) {
-      if (!window.confirm(`Remove ${person.name || person.email} from this attendance list? This cannot be undone.`)) return;
+      if (!await confirmAction(`Remove ${person.name || person.email} from this attendance list? This cannot be undone.`)) return;
       button.disabled = true; say('Removing the student from the list…', false);
       try {
         const data = await request(reviewUrl(review, 'people/remove'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: person.email }) });

@@ -47,6 +47,7 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
     cloudinaryFolders: { club: 'clubs' }, cloudinaryConfigured: true,
     cloudinary: { uploader: { destroy: async id => { state.imagesDeleted.push(id); } } },
     readCloudinaryAsset: async (url, publicId) => ({ url, publicId }),
+    DEFAULT_REQUIREMENTS: 'Contact the club for current application requirements.',
     makeClub: async (payload, existing, id, image) => ({ id, sortOrder: id, name: payload.name, committee: payload.committee,
       category: payload.category, tagline: payload.tagline, description: payload.description, requirements: payload.requirements,
       image: image.url, imagePublicId: image.publicId, imageFit: 'contain', status: 'open', seats: 0, members: 0,

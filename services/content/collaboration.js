@@ -69,7 +69,7 @@ async function memberOfCollaborators({ Club, Application }, item, email) {
   return Boolean(Application && await Application.exists({ clubId: { $in: clubs.map(club => club.id) }, email, status: 'accepted' }));
 }
 
-function registerCollaboration(app, { requireClubAuth, canManageClubContent, Club, ContentRequest, clubFieldFor }) {
+function registerCollaboration(app, { requireClubAuth, contentTypesFor, Club, ContentRequest, clubFieldFor }) {
   const safe = handler => async (req, res) => {
     try { await handler(req, res); } catch (error) {
       console.error('Collaboration failed:', error.name);
@@ -77,7 +77,9 @@ function registerCollaboration(app, { requireClubAuth, canManageClubContent, Clu
     }
   };
   const deny = (res, message) => res.status(403).json({ message });
-  const manager = (req, res) => canManageClubContent(req.clubAccount) || (deny(res, 'Only the club president, vice president and Head of Media can manage collaborations.'), false);
+  // Invitations are for events and posts: each needs the right to manage that kind of content.
+  const typesOf = req => contentTypesFor(req.clubAccount).filter(type => ['event', 'feed'].includes(type));
+  const manager = (req, res) => typesOf(req).length > 0 || (deny(res, 'Only the club president, vice president and Head of Media can manage collaborations.'), false);
 
   // Clubs the publisher can invite (search by name; own club and archived clubs are left out).
   app.get('/api/club/collaboration/clubs', requireClubAuth, safe(async (req, res) => {
@@ -93,7 +95,7 @@ function registerCollaboration(app, { requireClubAuth, canManageClubContent, Clu
   app.get('/api/club/collaboration/invitations', requireClubAuth, safe(async (req, res) => {
     if (!manager(req, res)) return;
     const clubId = Number(req.clubAccount.clubId);
-    const rows = await ContentRequest.find({ type: { $in: ['event', 'feed'] }, 'collaborators.clubId': clubId, status: { $nin: ['draft', 'deleted', 'rejected'] } })
+    const rows = await ContentRequest.find({ type: { $in: typesOf(req) }, 'collaborators.clubId': clubId, status: { $nin: ['draft', 'deleted', 'rejected'] } })
       .select('id clubId clubName type title date time publishAt status collaborators format').sort({ id: -1 }).limit(100).lean();
     const ownerIds = [...new Set(rows.map(row => row.clubId))];
     const owners = ownerIds.length ? await Club.find({ id: { $in: ownerIds } }).select('id name image').lean() : [];
@@ -111,7 +113,7 @@ function registerCollaboration(app, { requireClubAuth, canManageClubContent, Clu
     const response = { accept: 'accepted', decline: 'declined' }[req.body?.response];
     if (!response) return res.status(400).json({ message: 'Choose accept or decline.' });
     const clubId = Number(req.clubAccount.clubId);
-    const record = await ContentRequest.findOne({ id: Number(req.params.id), type: { $in: ['event', 'feed'] }, 'collaborators.clubId': clubId });
+    const record = await ContentRequest.findOne({ id: Number(req.params.id), type: { $in: typesOf(req) }, 'collaborators.clubId': clubId });
     if (!record || ['draft', 'deleted'].includes(record.status)) return res.status(404).json({ message: 'This invitation could not be found.' });
     if (record.status === 'rejected') return res.status(409).json({ message: 'This request was rejected, so the invitation is closed.' });
     const collaborators = collaboratorsOf(record).map(item => Number(item.clubId) === clubId

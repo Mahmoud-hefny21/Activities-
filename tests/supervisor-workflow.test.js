@@ -124,6 +124,7 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
     collaboration: require('../services/content/collaboration'), validateFeedMedia: require('../services/content/feed-video').validateFeedMedia, validateFeedMediaList: require('../services/content/feed-video').validateFeedMediaList, cloudinary: {}, cloudinaryCredentials: null, validSponsorAttachment: require('../services/security/attachment-validation').validSponsorAttachment,
     console, dbReady: true, clubs: [{ id: 1, name: 'Test club' }],
     isClubOwner: account => ['president', 'vice_president'].includes(account?.role),
+    canManageContentType: account => ['president', 'vice_president'].includes(account?.role), contentTypesFor: () => ['event'], refuseContentType: () => {},
     canManageClubContent: account => ['president', 'vice_president'].includes(account?.role) || account?.role === 'head' && /\bmedia\b/i.test(String(account.committee || '')),
     cleanText: value => String(value || '').trim(), contentTitle: (type, body) => body.title || '',
     contentSingularLabel: type => type, contentRequiresTitle: () => true,

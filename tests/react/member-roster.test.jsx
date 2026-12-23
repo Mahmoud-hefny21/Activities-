@@ -117,3 +117,46 @@ test('a badge saved while the list is loading still shows, cancel keeps the list
   delete window.loadVicePresidents;
   expect(list.querySelector('article')).toBe(card); // the list is refreshed in place, not rebuilt
 });
+
+test('members of a removed committee are marked, found with one filter, and assigned to a new committee', async () => {
+  document.body.innerHTML = renderToStaticMarkup(<Body />);
+  const list = document.getElementById('clubMemberList'), waiting = { id: 7, name: 'Test Member', committee: 'General', position: 'Writer', unassignedFrom: 'Podcast' };
+  let members = [waiting, { id: 8, name: 'Other Member', committee: 'Design', position: 'Member' }];
+  const calls = [];
+  vi.stubGlobal('fetch', vi.fn(async (url, options) => {
+    if (options?.method === 'PATCH') { calls.push(JSON.parse(options.body)); members = [{ ...waiting, committee: 'Design', unassignedFrom: undefined }, members[1]]; return { ok: true, json: async () => ({ member: members[0] }) }; }
+    return { ok: true, json: async () => ({ members, committees: ['Design'], badges: ['Writer'], totalCount: 2, canManage: true }) };
+  }));
+  vi.stubGlobal('state', { clubAccount: { role: 'president' } });
+  await act(() => loadClubMembers(true));
+  const card = () => [...list.querySelectorAll('article')].find(item => item.textContent.includes('Test Member'));
+  expect(card().querySelector('.member-type-pill').textContent).toBe('Needs committee assignment');
+  expect(card().querySelector('p').textContent).toContain('was in Podcast');
+  expect([...document.querySelectorAll('#memberManagerDialog button')].some(item => item.textContent.includes('Needs committee assignment'))).toBe(true);
+  const assign = card().querySelector('.member-role-edit-btn');
+  expect(assign.textContent).toBe('Assign committee');
+  fireEvent.click(assign);
+  const form = list.querySelector('form');
+  fireEvent.change(form.elements.committee, { target: { value: 'Design' } });
+  await act(async () => { fireEvent.submit(form); await new Promise(resolve => setTimeout(resolve, 20)); });
+  expect(calls).toEqual([{ position: 'Writer', committee: 'Design' }]);
+  expect(card().querySelector('.member-type-pill').textContent).toBe('Design committee');
+});
+
+test('a head manages the roster only with the Members permission', async () => {
+  const open = async permissions => {
+    document.body.innerHTML = renderToStaticMarkup(<Body />);
+    const get = id => document.getElementById(id), given = Boolean(permissions);
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ members: [{ id: 7, name: 'Test Member', email: 'student@example.test', committee: 'Media', position: 'Writer' }],
+      committees: ['Media', 'Design'], badges: ['Writer'], totalCount: 5, committee: 'PR', canManage: given }) })));
+    vi.stubGlobal('state', { clubAccount: { role: 'head', committee: 'PR', permissions } });
+    get('memberManagerDialog').showModal = vi.fn();
+    initializeMemberRoster();
+    await act(() => loadClubMembers(true));
+    await act(async () => { fireEvent.click(get('openMemberManagerBtn')); });
+    return { add: !get('showMemberFormBtn').classList.contains('hidden'), importExcel: !get('importMembersExcelBtn').hidden, download: !get('downloadMembersExcelBtn').hidden,
+      remove: Boolean(get('clubMemberList').querySelector('.member-roster-card .delete-btn')) };
+  };
+  expect(await open()).toEqual({ add: false, importExcel: false, download: false, remove: false });
+  expect(await open(['members'])).toEqual({ add: true, importExcel: true, download: true, remove: true });
+});

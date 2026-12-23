@@ -25,7 +25,7 @@ async function assignNewClubRole({ ClubAccount, session, email, clubId, role }) 
   const assignment = { role, clubId: role === 'supervisor' ? previous?.clubId || clubId : clubId,
     assignedClubIds: role === 'supervisor' ? [...new Set([...(previous?.assignedClubIds || []), clubId])] : [], committee: '' };
   const roleAssignments = previous ? assignments.map(item => item.role === role ? assignment : item) : [...assignments, assignment];
-  const primary = roleAssignments[0];
+  const { permissions, ...primary } = roleAssignments[0];
   if (existing) {
     const saved = await ClubAccount.findOneAndUpdate({ _id: existing._id, sessionVersion: existing.sessionVersion || 0 },
       { $set: { ...primary, roleAssignments } }, { session, new: true, runValidators: true }).lean();
@@ -63,7 +63,7 @@ async function removeClubRoleAssignment({ ClubAccount, session, email, clubId, r
     return { account: null, removed: true };
   }
 
-  const primary = remaining[0];
+  const { permissions, ...primary } = remaining[0];
   const saved = await ClubAccount.findOneAndUpdate(filter,
     { $set: { ...primary, roleAssignments: remaining } },
     { session, new: true, runValidators: true }).lean();

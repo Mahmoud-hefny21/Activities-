@@ -50,7 +50,8 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
   // ---- Clubs: share already-published content (no approval), list and remove shared stories.
   // Stories share the club's published content: the president, vice president and Head of Media do it.
   const contentManager = account => ['president', 'vice_president'].includes(account?.role)
-    || account?.role === 'head' && /\bmedia\b/i.test(String(account.committee || ''));
+    || account?.role === 'head' && /\bmedia\b/i.test(String(account.committee || ''))
+    || require('../clubs/head-permissions').headCan(account, 'media');
   const clubOfficer = req => contentManager(req.clubAccount) && Number(req.clubAccount?.clubId) > 0;
   const miuWriter = req => req.clubAccount?.role === 'miu_events';
   app.get('/api/story-share-target', async (req, res) => {

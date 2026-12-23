@@ -1,7 +1,9 @@
 // Who may open each staff page. Typing another role's page address must not open it: the server answers
 // with "access denied" before the page loads (the page's API calls check the role again).
 // The administrator (miu_admin or a Software Development assignment) opens every page and is not checked here.
+const { headPermissions } = require('../clubs/head-permissions');
 const isMediaHead = role => role.role === 'head' && /\bmedia\b/i.test(String(role.committee || ''));
+const given = (...keys) => role => role.role === 'head' && keys.some(key => role.permissions?.includes(key));
 const anyOf = (...names) => role => names.includes(role.role);
 
 const ROLE_DASHBOARDS = {
@@ -12,16 +14,16 @@ const ROLE_DASHBOARDS = {
   '/dashboards/english-dashboard.html': anyOf('english'),
   '/dashboards/supervisor-dashboard.html': anyOf('supervisor'),
   '/dashboards/miu-events-dashboard.html': anyOf('miu_events'),
-  '/pages/event-reports.html': anyOf('president', 'vice_president', 'supervisor'),
-  '/pages/post-event-reports.html': role => anyOf('president', 'vice_president', 'supervisor', 'pr', 'english', 'dean')(role) || isMediaHead(role),
-  '/pages/report-downloads.html': anyOf('president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events'),
+  '/pages/event-reports.html': role => anyOf('president', 'vice_president', 'supervisor')(role) || given('events')(role),
+  '/pages/post-event-reports.html': role => anyOf('president', 'vice_president', 'supervisor', 'pr', 'english', 'dean')(role) || isMediaHead(role) || given('events')(role),
+  '/pages/report-downloads.html': role => anyOf('president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events')(role) || given('events', 'attendance')(role),
   // Club content forms: the club's president, vice president and committee heads (each API narrows it further).
   '/pages/club-content.html': anyOf('president', 'vice_president', 'head'),
   '/pages/event-form.html': anyOf('president', 'vice_president', 'head'),
   '/pages/feed-form.html': anyOf('president', 'vice_president', 'head'),
   '/pages/booth-form.html': anyOf('president', 'vice_president', 'head'),
   '/pages/sponsor-form.html': anyOf('president', 'vice_president', 'head'),
-  '/pages/entry-permit-form.html': anyOf('president', 'vice_president')
+  '/pages/entry-permit-form.html': role => anyOf('president', 'vice_president')(role) || given('entry_permits')(role)
 };
 
 // The rule for a page, or null when the page is not a staff page.
@@ -38,7 +40,8 @@ function pageRule(path, query = {}) {
 // several roles can open any of their own dashboards.
 function heldRoles(account, assignments = []) {
   if (!account) return [];
-  return [{ role: account.role, committee: account.committee || '' }, ...assignments.map(item => ({ role: item.role, committee: item.committee || '' }))]
+  return [{ role: account.role, committee: account.committee || '', permissions: headPermissions(account) },
+    ...assignments.map(item => ({ role: item.role, committee: item.committee || '', permissions: item.permissions || [] }))]
     .filter(item => item.role);
 }
 

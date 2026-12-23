@@ -3,6 +3,7 @@
 // the dashboard content, and each page has its own dialog buttons (the Dean's return / delete buttons).
 // React draws the request queue (#requestsList), the status list (#statusOverviewList), the request details
 // (#requestDetails) and the review history (#reviewHistoryList); the frame buttons are set as before.
+import { confirmAction } from '../shared/site-dialog.jsx';
 import { CollaboratorStatuses } from '../content/collaboration.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
@@ -124,7 +125,7 @@ function QueueCard({ item, r }) {
             <button type="button" className="approve" disabled={busy} onClick={() => run('approve')}>Approve</button>
             <button type="button" className="reject" disabled={busy} onClick={() => run('reject')}>Reject</button>
             {['pr', 'english', 'security'].includes(role) && <button type="button" className="changes" disabled={busy} onClick={() => run('request_edit')}>Request Edit</button>}
-            {(role === 'dean' || role === 'pr') && <button type="button" className="delete" disabled={busy} onClick={() => { if (confirm(`Are you sure you want to delete this ${itemLabel(item)}? It will be removed from the published content.`)) run('delete'); }}>Delete</button>}
+            {(role === 'dean' || role === 'pr') && <button type="button" className="delete" disabled={busy} onClick={async () => { if (await confirmAction(`Are you sure you want to delete this ${itemLabel(item)}? It will be removed from the published content.`)) run('delete'); }}>Delete</button>}
           </>
         )}
         <button type="button" className="view-details" aria-label={`View details for ${item.title || 'request'}`} disabled={busy} onClick={() => r.openDetails(item)}>{EYE}<span>View Details</span></button>
@@ -524,7 +525,7 @@ export function CommitteeReview() {
     el('requestDialog').showModal();
   }
   async function deleteOwnComment(item) {
-    if (!confirm('Delete your comment from this request?')) return;
+    if (!await confirmAction('Delete your comment from this request?')) return;
     try {
       const response = await fetch(`/api/committee/requests/${item.id}/comment`, { method: 'DELETE' });
       const result = await response.json();
@@ -591,8 +592,8 @@ export function CommitteeReview() {
     finally { button.disabled = false; }
   }
   // Delete from the status list. (The old code reloaded the list with the text 'all', which drew junk rows.)
-  function deleteFromStatus(item) {
-    if (!confirm(`Are you sure you want to delete this ${itemLabel(item)}? It will be removed from the published content.`)) return;
+  async function deleteFromStatus(item) {
+    if (!await confirmAction(`Are you sure you want to delete this ${itemLabel(item)}? It will be removed from the published content.`)) return;
     fetch(`/api/committee/requests/${item.id}/action`, post({ action: 'delete', comment: '' })).then(async response => {
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Action failed');
@@ -618,7 +619,7 @@ export function CommitteeReview() {
   async function deleteDeanContent() {
     if (!st.active) return;
     const item = st.active, label = itemLabel(item);
-    if (!confirm(item.type === 'entry_permit' ? `Delete this ${label}? Its review history will be kept.` : `Delete this ${label}? It will be removed from the published content, and its review history will be kept.`)) return;
+    if (!await confirmAction(item.type === 'entry_permit' ? `Delete this ${label}? Its review history will be kept.` : `Delete this ${label}? It will be removed from the published content, and its review history will be kept.`)) return;
     const button = el('deleteRequestBtn');
     button.disabled = true;
     try {

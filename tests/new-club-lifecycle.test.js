@@ -65,7 +65,7 @@ function fixture() {
   };
   vm.createContext(context);
   function evaluate(from, to) { vm.runInContext(source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from))), context); }
-  evaluate('async function makeClub(', 'function removeManagedImage(');
+  evaluate('const DEFAULT_REQUIREMENTS', 'function removeManagedImage(');
   evaluate('function toPublicClubRecord(', "app.use('/api/ask-ai'");
   evaluate("app.post('/api/admin/clubs',", "app.put('/api/admin/clubs/order'");
   evaluate("app.get('/api/clubs',", "app.get('/api/university-content'");

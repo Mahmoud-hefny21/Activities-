@@ -1,6 +1,7 @@
 const express = require('express');
 const { displayMiuId } = require('../../public/assets/js/student-fields');
 const { assignedIds } = require('../staff/supervisor-dashboard');
+const { headCan } = require('../clubs/head-permissions');
 const { EventReport, period, eventsFor, statistics, fields } = require('./event-reports');
 
 // Check-out columns: when the person left and how long they stayed; "Not checked out" once the
@@ -62,7 +63,10 @@ function registerReportDownloads(app, deps) {
       if (!databaseReady()) return res.status(503).json({ message: 'Download database is temporarily unavailable.' });
       const signed = await getAccount(req, res);
       // The vice president downloads the club's reports and sheets like the president.
-      const account = signed?.role === 'vice_president' ? { ...signed, role: 'president' } : signed;
+      // A head does too, for the kinds they were given: Events opens the reports, Attendance the attendance sheets.
+      const granted = { reports: headCan(signed, 'events'), attendance: headCan(signed, 'attendance') };
+      const account = signed?.role === 'vice_president' ? { ...signed, role: 'president' }
+        : granted.reports || granted.attendance ? { ...signed, role: 'president', granted } : signed;
       if (!account) return res.status(401).json({ message: 'Sign in before downloading.' });
       if (!['president', 'supervisor', 'pr', 'sso', 'dean', 'admin', 'software_development', 'miu_events'].includes(account.role)) return res.status(403).json({ message: 'Download access denied.' });
       req.downloadAccount = account; next();
@@ -73,8 +77,9 @@ function registerReportDownloads(app, deps) {
       const clubs = req.downloadAccount.role === 'miu_events' ? [] : await Club.find(scope(req.downloadAccount)).select('id name').lean();
       if (await canReadMiu(req.downloadAccount)) clubs.push({ id: 0, name: 'MIU events' });
       const eventManager = req.downloadAccount.role === 'miu_events';
-      res.json({ clubs, reports: eventManager || ['president', 'supervisor', 'dean', 'admin', 'software_development'].includes(req.downloadAccount.role),
-        attendance: eventManager || ['president', 'supervisor', 'pr', 'sso', 'dean', 'admin', 'software_development'].includes(req.downloadAccount.role) });
+      const allows = kind => req.downloadAccount.granted?.[kind] !== false;
+      res.json({ clubs, reports: allows('reports') && (eventManager || ['president', 'supervisor', 'dean', 'admin', 'software_development'].includes(req.downloadAccount.role)),
+        attendance: allows('attendance') && (eventManager || ['president', 'supervisor', 'pr', 'sso', 'dean', 'admin', 'software_development'].includes(req.downloadAccount.role)) });
     } catch (error) {
       console.error('Authorized club list failed:', error.code || error.name, error.message);
       res.status(503).json({ message: 'Could not load authorized clubs.' });
@@ -91,7 +96,8 @@ function registerReportDownloads(app, deps) {
     return phones;
   }
   router.get(['/events', '/event-sheet.csv', '/event-sheet.xlsx'], async (req, res) => {
-    if (!['president', 'supervisor', 'pr', 'sso', 'dean', 'admin', 'software_development', 'miu_events'].includes(req.downloadAccount.role)) return res.status(403).json({ message: 'Attendance sheet access denied.' });
+    if (!['president', 'supervisor', 'pr', 'sso', 'dean', 'admin', 'software_development', 'miu_events'].includes(req.downloadAccount.role)
+      || req.downloadAccount.granted?.attendance === false) return res.status(403).json({ message: 'Attendance sheet access denied.' });
     if (req.downloadAccount.role === 'miu_events' && req.query.clubId !== '0') return res.status(403).json({ message: 'MIU Events accounts can download MIU event attendance only.' });
     const audience = req.query.audience === 'all_students' ? 'all_students' : 'members';
     if (req.query.audience !== undefined && !['members', 'all_students'].includes(req.query.audience)) return res.status(400).json({ message: 'Choose a valid attendance sheet.' });
@@ -209,7 +215,7 @@ function registerReportDownloads(app, deps) {
     const kind = req.params.kind, account = req.downloadAccount;
     if (!['csv', 'xlsx'].includes(req.params.format)) return res.status(400).json({ message: 'Unsupported download format.' });
     const permitted = kind === 'reports' ? ['president', 'supervisor', 'dean', 'admin', 'software_development', 'miu_events'] : kind === 'attendance' ? ['president', 'supervisor', 'pr', 'sso', 'dean', 'admin', 'software_development', 'miu_events'] : [];
-    if (!permitted.includes(account.role)) return res.status(403).json({ message: 'You cannot download this data.' });
+    if (!permitted.includes(account.role) || account.granted?.[kind] === false) return res.status(403).json({ message: 'You cannot download this data.' });
     const range = boundaries(req.query);
     if (!range) return res.status(400).json({ message: 'Choose a valid calendar year or explicit start/end dates.' });
     const clubId = req.query.clubId;

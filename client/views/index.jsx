@@ -928,7 +928,7 @@ export function Body() {
                   {' '}
                   <span className="president-sidebar-group-title">Club</span>
                   {' '}
-                  <a href="#presidentClubStatusPanel" data-dashboard-section="presidentClubStatusPanel" data-president-only="">
+                  <a href="#presidentClubStatusPanel" data-dashboard-section="presidentClubStatusPanel" data-president-only="" data-permission="recruitment">
                     <LineIcon className="sidebar-icon">
                       <circle cx="12" cy="12" r="9"></circle>
                       <path d="m8 12 3 3 5-6"></path>
@@ -995,7 +995,7 @@ export function Body() {
                     <span className="sidebar-unread-badge" data-unread-badge="eventAttendance" hidden></span>
                   </button>
                   {' '}
-                  <a href="#clubRegistrationsPanel" data-dashboard-section="clubRegistrationsPanel" data-club-owner-only="">
+                  <a href="#clubRegistrationsPanel" data-dashboard-section="clubRegistrationsPanel" data-club-owner-only="" data-permission="events">
                     <LineIcon className="sidebar-icon">
                       <path d="M9 5h6M9 3h6v4H9z"></path>
                       <rect x="5" y="5" width="14" height="16" rx="2"></rect>
@@ -1004,7 +1004,7 @@ export function Body() {
                     <span className="sidebar-label">Event registrations</span>
                   </a>
                   {' '}
-                  <a href="/pages/report-downloads.html?type=attendance" className="president-sidebar-action" data-president-only="">
+                  <a href="/pages/report-downloads.html?type=attendance" className="president-sidebar-action" data-president-only="" data-permission="attendance">
                     <LineIcon className="sidebar-icon">
                       <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
                       <path d="M14 3v6h6M8 13h8M8 17h8"></path>
@@ -1012,7 +1012,7 @@ export function Body() {
                     <span className="sidebar-label">Attendance sheets</span>
                   </a>
                   {' '}
-                  <a href="/pages/report-downloads.html?type=attendance&audience=all_students" className="president-sidebar-action" data-president-only="">
+                  <a href="/pages/report-downloads.html?type=attendance&audience=all_students" className="president-sidebar-action" data-president-only="" data-permission="attendance">
                     <LineIcon className="sidebar-icon">
                       <circle cx="12" cy="12" r="9"></circle>
                       <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>
@@ -1020,7 +1020,7 @@ export function Body() {
                     <span className="sidebar-label">Open event attendance</span>
                   </a>
                   {' '}
-                  <a href="/pages/post-event-reports.html" data-president-only="" data-content-manager="">
+                  <a href="/pages/post-event-reports.html" data-president-only="" data-content-manager="" data-permission="events">
                     <LineIcon className="sidebar-icon">
                       <rect x="3" y="5" width="18" height="14" rx="2"></rect>
                       <circle cx="9" cy="11" r="2"></circle>
@@ -1029,7 +1029,7 @@ export function Body() {
                     <span className="sidebar-label">Post-event reports</span>
                   </a>
                   {' '}
-                  <a href="/pages/report-downloads.html?type=reports" data-president-only="">
+                  <a href="/pages/report-downloads.html?type=reports" data-president-only="" data-permission="events">
                     <LineIcon className="sidebar-icon">
                       <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>
                     </LineIcon>
@@ -1142,7 +1142,7 @@ export function Body() {
                     </div>
                   </section>
                   {' '}
-                  <section id="presidentHeadManager" className="committee-head-manager hidden">
+                  <section id="presidentHeadManager" className="committee-head-manager hidden" data-team-tab="heads">
                     <div className="admin-section-heading">
                       <div>
                         <span className="admin-eyebrow">TEAM</span>
@@ -1150,23 +1150,45 @@ export function Body() {
                         <h3>Committee Heads</h3>
                       </div>
                       {' '}
-                      <span id="committeeHeadCount" className="admin-club-count">0 heads</span>
+                      <span id="committeeHeadCount" className="admin-club-count">0 committees</span>
                     </div>
                     {' '}
-                    <p>One head per committee, plus co-heads · they share the same committee dashboard.</p>
+                    <p>Manage committee heads, permissions, and club committees from one compact workspace.</p>
                     {' '}
-                    <section className="committee-availability-settings" aria-labelledby="committeeAvailabilityHeading">
+                    <nav className="team-tabs" aria-label="Team management sections">
+                      <button type="button" data-team-tab-btn="heads" aria-current="page">
+                        Committee heads <span id="teamHeadsTabCount" className="team-tab-count" hidden></span>
+                      </button>
+                      <button type="button" data-team-tab-btn="committees">
+                        Committees <span id="teamCommitteesTabCount" className="team-tab-count" hidden></span>
+                      </button>
+                      <button type="button" data-team-tab-btn="vps">
+                        Vice presidents <span id="teamVpsTabCount" className="team-tab-count" hidden></span>
+                      </button>
+                    </nav>
+                    {' '}
+                    <section className="committee-availability-settings" data-team-panel="committees" aria-labelledby="committeeAvailabilityHeading">
                       <div className="admin-section-heading">
                         <div>
-                          <h4 id="committeeAvailabilityHeading">Application availability</h4>
+                          <h4 id="committeeAvailabilityHeading">Committees</h4>
                           {' '}
                           <p>
-                            Set each committee as open, full, or closed.
+                            Add or remove a committee, and set each one as open, full, or closed for applications.
                           </p>
                         </div>
                       </div>
                       {' '}
-                      <div id="presidentCommitteeAvailability" className="committee-availability-list"></div>
+                      <form id="createCommitteeForm" className="committee-head-form">
+                        <div className="field-group">
+                          <label htmlFor="newCommitteeName">New committee</label>
+                          {' '}
+                          <input id="newCommitteeName" name="committee" maxLength="100" placeholder="e.g. Logistics" autoComplete="off" required />
+                        </div>
+                        {' '}
+                        <button className="primary-btn" type="submit">Add committee</button>
+                      </form>
+                      {' '}
+                      <div id="presidentCommitteeAvailability" className="committee-head-list"></div>
                       {' '}
                       <div className="president-form-actions">
                         <button id="saveCommitteeAvailabilityBtn" className="primary-btn" type="button">
@@ -1177,38 +1199,43 @@ export function Body() {
                       </div>
                     </section>
                     {' '}
-                    <form id="createCommitteeHeadForm" className="committee-head-form">
-                      <div className="field-group">
-                        <label htmlFor="committeeHeadName">Committee name</label>
-                        {' '}
-                        <input id="committeeHeadName" name="committee" maxLength="100" required />
-                      </div>
+                    <div className="team-heads-panel" data-team-panel="heads">
+                      <details id="addHeadDetails" className="team-add-drawer">
+                        <summary>+ Add committee head</summary>
+                        <form id="createCommitteeHeadForm" className="committee-head-form">
+                          <div className="field-group">
+                            <label htmlFor="committeeHeadName">Committee</label>
+                            {' '}
+                            <select id="committeeHeadName" name="committee" required><option value="">Choose a committee</option></select>
+                          </div>
+                          {' '}
+                          <div className="field-group">
+                            <label htmlFor="committeeHeadTitle">Role</label>
+                            {' '}
+                            <select id="committeeHeadTitle" name="title">
+                              <option value="head">Head</option>
+                              <option value="co_head">Co-Head</option>
+                            </select>
+                          </div>
+                          {' '}
+                          <div className="field-group">
+                            <label htmlFor="committeeHeadEmail">Head MIU Google email</label>
+                            {' '}
+                            <input id="committeeHeadEmail" name="email" type="email" placeholder="name@miuegypt.edu.eg" maxLength="254" pattern="[a-zA-Z0-9._%+-]+@miuegypt[.]edu[.]eg" autoComplete="off" autoCapitalize="none" spellCheck="false" required />
+                            {' '}
+                            <small>Signs in with MIU Google.</small>
+                          </div>
+                          {' '}
+                          <button className="primary-btn" type="submit">Add committee head</button>
+                        </form>
+                      </details>
                       {' '}
-                      <div className="field-group">
-                        <label htmlFor="committeeHeadTitle">Role</label>
-                        {' '}
-                        <select id="committeeHeadTitle" name="title">
-                          <option value="head">Head</option>
-                          <option value="co_head">Co-Head</option>
-                        </select>
-                      </div>
+                      <p id="committeeHeadFeedback" className="admin-feedback" aria-live="polite"></p>
                       {' '}
-                      <div className="field-group">
-                        <label htmlFor="committeeHeadEmail">Head MIU Google email</label>
-                        {' '}
-                        <input id="committeeHeadEmail" name="email" type="email" maxLength="254" pattern="[a-zA-Z0-9._%+-]+@miuegypt[.]edu[.]eg" autoComplete="off" autoCapitalize="none" spellCheck="false" required />
-                        {' '}
-                        <small>Signs in with MIU Google.</small>
-                      </div>
-                      {' '}
-                      <button className="primary-btn" type="submit">Add committee head</button>
-                    </form>
+                      <div id="committeeHeadList" className="committee-head-list"></div>
+                    </div>
                     {' '}
-                    <p id="committeeHeadFeedback" className="admin-feedback" aria-live="polite"></p>
-                    {' '}
-                    <div id="committeeHeadList" className="committee-head-list"></div>
-                    {' '}
-                    <section id="vicePresidentManager" className="hidden" aria-labelledby="vicePresidentHeading">
+                    <section id="vicePresidentManager" className="hidden" data-team-panel="vps" aria-labelledby="vicePresidentHeading">
                       <div className="admin-section-heading">
                         <div>
                           <h4 id="vicePresidentHeading">Vice Presidents</h4>
@@ -1221,7 +1248,7 @@ export function Body() {
                         <div className="field-group">
                           <label htmlFor="vicePresidentEmail">Vice president MIU Google email</label>
                           {' '}
-                          <input id="vicePresidentEmail" name="email" type="email" maxLength="254" pattern="[a-zA-Z0-9._%+-]+@miuegypt[.]edu[.]eg" autoComplete="off" autoCapitalize="none" spellCheck="false" required />
+                          <input id="vicePresidentEmail" name="email" type="email" placeholder="name@miuegypt.edu.eg" maxLength="254" pattern="[a-zA-Z0-9._%+-]+@miuegypt[.]edu[.]eg" autoComplete="off" autoCapitalize="none" spellCheck="false" required />
                           {' '}
                           <small>Signs in with MIU Google.</small>
                         </div>
@@ -1374,7 +1401,7 @@ export function Body() {
                     </p>
                     {' '}
                     <div id="speakerContent" className="speaker-dashboard-content" hidden>
-                      <SpeakerLinkPanel id="speakerInviteDashboardPanel" titleId="clubSpeakerInviteTitle" data-president-only="">
+                      <SpeakerLinkPanel id="speakerInviteDashboardPanel" titleId="clubSpeakerInviteTitle" data-president-only="" data-permission="speakers">
                         <div className="speaker-panel">
                           <div id="speakerInvitePanel" hidden>
                             <p className="speaker-help">
@@ -1508,7 +1535,7 @@ export function Body() {
                     {' '}
                     <section className="president-quick-actions" aria-label="Quick actions">
                       <div className="president-quick-grid">
-                        <a className="president-quick-card" href="/pages/event-form.html" data-president-only="" data-content-manager="">
+                        <a className="president-quick-card" href="/pages/event-form.html" data-president-only="" data-content-manager="" data-permission="events">
                           <LineIcon className="president-quick-icon">
                             <rect x="3" y="4" width="18" height="17" rx="2"></rect>
                             <path d="M8 2v4M16 2v4M3 10h18M12 14v4M10 16h4"></path>
@@ -1542,7 +1569,7 @@ export function Body() {
                           </span>
                         </button>
                         {' '}
-                        <a className="president-quick-card" href="/pages/post-event-reports.html" data-president-only="" data-content-manager="">
+                        <a className="president-quick-card" href="/pages/post-event-reports.html" data-president-only="" data-content-manager="" data-permission="events">
                           <LineIcon className="president-quick-icon">
                             <rect x="3" y="5" width="18" height="14" rx="2"></rect>
                             <circle cx="9" cy="11" r="2"></circle>
@@ -1567,7 +1594,7 @@ export function Body() {
                           </span>
                         </button>
                         {' '}
-                        <button className="president-quick-card" type="button" data-president-only="" data-collab-dialog-open="">
+                        <button className="president-quick-card" type="button" data-president-only="" data-permission="events media" data-collab-dialog-open="">
                           <LineIcon className="president-quick-icon">
                             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                             <circle cx="9" cy="7" r="4"></circle>

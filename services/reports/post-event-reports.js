@@ -233,9 +233,10 @@ function createPostEventReports(deps) {
     };
   }
 
-  // The vice president and the Head of Media write the club's post-event reports exactly like the president.
+  // The vice president, the Head of Media and a head given Events write the club's post-event reports exactly like the president.
   function asReporter(account) {
-    if (account.role === 'vice_president' || account.role === 'head' && /\bmedia\b/i.test(String(account.committee || ''))) {
+    if (account.role === 'vice_president' || account.role === 'head' && /\bmedia\b/i.test(String(account.committee || ''))
+      || require('../clubs/head-permissions').headCan(account, 'events')) {
       return { ...account, role: 'president', reportRole: account.role };
     }
     return account;

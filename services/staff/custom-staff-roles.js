@@ -100,7 +100,8 @@ function createCustomRoleService({ database, ClubAccount, Club, AuditLog, roles 
           continue;
         }
         const primary = assignments.find(item => item.role === account?.role) || assignments[0];
-        const accountFields = { ...primary, roleAssignments: assignments };
+        const { permissions, ...primaryFields } = primary;
+        const accountFields = { ...primaryFields, roleAssignments: assignments };
         if (account && JSON.stringify(staffRoleAssignments(account)) === JSON.stringify(assignments)) continue;
         if (account) {
           const savedAccount = await ClubAccount.findOneAndUpdate(accountMatch, { $set: accountFields }, { new: true, runValidators: true }).session(session).lean();

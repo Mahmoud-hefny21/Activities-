@@ -119,7 +119,12 @@ function scoped(actor, role, record) {
     ? Number(assignment.clubId) === Number(record.clubId) && (role !== 'head' || actor.email === record.assignedHeadEmail || actor.email === record.workflow?.ownerEmail)
     : role === 'supervisor' ? (assignment.assignedClubIds || []).map(Number).includes(Number(record.clubId)) : true));
 }
-function owner(actor, record) { return !!actor && (actor.admin || actor.email === record.requesterEmail || ['president', 'vice_president', 'head'].some(role => scoped(actor, role, record))); }
+// A head given this kind of content in this club follows and corrects its requests like the president (never as a reviewer).
+function grantedContent(actor, record) {
+  const { CONTENT_PERMISSION } = require('../clubs/head-permissions');
+  return assignments(actor).some(item => item.role === 'head' && Number(item.clubId) === Number(record.clubId) && item.permissions?.includes(CONTENT_PERMISSION[record.type]));
+}
+function owner(actor, record) { return !!actor && (actor.admin || actor.email === record.requesterEmail || ['president', 'vice_president', 'head'].some(role => scoped(actor, role, record)) || grantedContent(actor, record)); }
 function eligibleRoles(actor, record, stage) {
   if (!actor || actor.email === record.workflow?.ownerEmail) return [];
   return stage.roles.filter(role => (actor.admin && role === 'admin' || scoped(actor, role, record))

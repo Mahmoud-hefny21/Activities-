@@ -1,82 +1,69 @@
-import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { renderToStaticMarkup } from 'react-dom/server';
+// @vitest-environment jsdom
+import { act } from 'react';
+import { createRoot } from 'react-dom/client';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Body } from '../../client/views/index.jsx';
-import { initializeCommitteeHeads, loadCommitteeHeads, loadVicePresidents } from '../../client/components/club-dashboard/committee-head-controls.jsx';
+import { ClubCommittees, CommitteeHeads } from '../../client/components/club-dashboard/committee-heads.jsx';
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-test('committee head editing and availability preserve requests, feedback and empty states', async () => {
-  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
-  const get = id => container.querySelector('#' + id);
-  const list = get('committeeHeadList');
-  const heads = [{ committee: 'Design', email: 'head@example.test', title: 'Co-Head' }];
-  const available = [{ committee: 'Design', status: 'full' }];
-  const ok = data => ({ ok: true, json: async () => data });
-  const empty = () => ({ ok: true, status: 204 });
-  const update = vi.fn();
-  const fetch = vi.fn()
-    .mockResolvedValueOnce(ok(heads)).mockResolvedValueOnce(ok(available))
-    .mockResolvedValueOnce(ok({}))
-    .mockResolvedValueOnce(empty())
-    .mockResolvedValueOnce(ok([])).mockResolvedValueOnce(ok([]));
-  vi.stubGlobal('committeeHeadList', list);
-  vi.stubGlobal('committeeHeadFeedback', get('committeeHeadFeedback'));
-  vi.stubGlobal('dashboardUnread', { update });
-  vi.stubGlobal('fetch', fetch);
-  initializeCommitteeHeads();
-
-  await act(() => loadCommitteeHeads());
-  expect(list.querySelector('strong').textContent).toBe('Design Co-Head');
-  expect(get('committeeHeadCount').textContent).toBe('1 head');
-  expect(update).toHaveBeenCalledWith('committeeHeads', ['Design:head@example.test']);
-  const select = get('presidentCommitteeAvailability').querySelector('select');
-  expect(select.value).toBe('full');
-  fireEvent.change(select, { target: { value: 'closed' } });
-  await act(async () => { fireEvent.click(get('saveCommitteeAvailabilityBtn')); });
-  expect(get('committeeAvailabilityFeedback').textContent).toBe('Committee availability saved.');
-  expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({ committees: [{ committee: 'Design', status: 'closed' }] });
-
-  fireEvent.click(list.querySelector('.secondary-btn'));
-  const edit = list.querySelector('form');
-  expect(edit.elements.email.value).toBe('head@example.test');
-  fireEvent.input(edit.elements.committee, { target: { value: 'Studio' } });
-  await act(async () => { fireEvent.submit(edit); });
-  expect(fetch.mock.calls[3][0]).toBe('/api/club/heads/head%40example.test');
-  expect(fetch.mock.calls[3][1].method).toBe('PATCH');
-  expect(JSON.parse(fetch.mock.calls[3][1].body)).toEqual({ committee: 'Studio', email: 'head@example.test', title: 'co_head' });
-  expect(get('committeeHeadFeedback').textContent).toContain('existing applications moved');
-  expect(list.textContent).toBe('No committee heads have been added yet.');
-  expect(get('presidentCommitteeAvailability').textContent).toBe('Create a committee head to add a committee to the application form.');
+let root, host;
+afterEach(() => {
+  act(() => { root?.unmount(); });
+  host?.remove();
+  root = host = null;
 });
 
-test('the president adds and removes a vice president, and sees a refusal', async () => {
-  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
-  const get = id => container.querySelector('#' + id);
-  const reply = (data, status = 200) => ({ ok: status < 400, status, json: async () => data });
-  const email = 'vice@miuegypt.edu.eg';
-  const fetch = vi.fn()
-    .mockResolvedValueOnce(reply([]))
-    .mockResolvedValueOnce(reply({ message: 'Already the vice president of another club.' }, 409))
-    .mockResolvedValueOnce(reply({ email }, 201)).mockResolvedValueOnce(reply([{ email }]))
-    .mockResolvedValueOnce(reply(null, 204)).mockResolvedValueOnce(reply([]));
-  vi.stubGlobal('fetch', fetch);
-  vi.stubGlobal('confirm', () => true);
-  initializeCommitteeHeads();
-  await act(() => loadVicePresidents());
-  const list = get('vicePresidentList'), form = get('createVicePresidentForm');
-  expect(list.textContent).toBe('No vice presidents have been added yet.');
+test('Permissions opens in a popup dialog, submits selected permissions, and closes on Cancel or ×', async () => {
+  host = document.createElement('div');
+  document.body.append(host);
+  root = createRoot(host);
+  const head = { committee: 'PR', title: 'Head', email: 'head.pr@miuegypt.edu.eg', permissions: ['events', 'media'] };
+  const onSavePermissions = vi.fn(async () => '');
+  act(() => {
+    root.render(<CommitteeHeads heads={[head]} onSave={vi.fn()} onSavePermissions={onSavePermissions} onDelete={vi.fn()} onCancel={vi.fn()} />);
+  });
+  expect(host.querySelector('.committee-head-perms')?.textContent).toContain('Events');
+  expect(host.querySelector('dialog.site-dialog')).toBeNull();
 
-  form.elements.email.value = email;
-  await act(async () => { fireEvent.submit(form); });
-  expect(get('vicePresidentFeedback').textContent).toBe('Already the vice president of another club.');
-  expect(form.elements.email.value).toBe(email);
-  await act(async () => { fireEvent.submit(form); });
-  expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({ email });
-  expect(list.textContent).toContain(email);
-  expect(get('vicePresidentFeedback').classList.contains('is-error')).toBe(false);
+  const permBtn = [...host.querySelectorAll('button')].find(btn => btn.textContent === 'Permissions');
+  act(() => { permBtn.click(); });
+  const dialog = host.querySelector('dialog.site-dialog');
+  expect(dialog).not.toBeNull();
+  expect(dialog.hasAttribute('open')).toBe(true);
+  expect(dialog.querySelector('.modal-close-rail .site-dialog-close')).not.toBeNull();
+  const checked = [...dialog.querySelectorAll('input[name="permissions"]:checked')].map(input => input.value);
+  expect(checked).toEqual(['events', 'media']);
 
-  await act(async () => { fireEvent.click(list.querySelector('.delete-btn')); });
-  expect(fetch.mock.calls[4]).toEqual(['/api/club/vice-presidents/vice%40miuegypt.edu.eg', { method: 'DELETE' }]);
-  expect(list.textContent).toBe('No vice presidents have been added yet.');
+  await act(async () => {
+    dialog.querySelector('input[value="sponsors"]').click();
+  });
+  await act(async () => {
+    dialog.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+  expect(onSavePermissions).toHaveBeenCalledTimes(1);
+  expect(onSavePermissions).toHaveBeenCalledWith(head, ['events', 'media', 'sponsors']);
+
+  act(() => { dialog.querySelector('.site-dialog-close').click(); });
+  expect(host.querySelector('dialog.site-dialog')).toBeNull();
+});
+
+test('ClubCommittees groups multiple leaders into a compact summary peek and keeps member count and actions', () => {
+  host = document.createElement('div');
+  document.body.append(host);
+  root = createRoot(host);
+  const committees = [
+    { committee: 'Event Planning', status: 'open', members: 4, heads: [
+      { email: 'salma@miuegypt.edu.eg', title: 'Head' },
+      { email: 'logain@miuegypt.edu.eg', title: 'Co-Head' },
+      { email: 'malak@miuegypt.edu.eg', title: 'Co-Head' }
+    ] },
+    { committee: 'Delegate', status: null, members: 23, heads: [] }
+  ];
+  act(() => {
+    root.render(<ClubCommittees committees={committees} onOffer={vi.fn()} onRemove={vi.fn()} />);
+  });
+  expect(host.querySelector('.committee-leaders-peek > summary')?.textContent).toBe('1 Head · 2 Co-Heads');
+  expect(host.querySelectorAll('.committee-leaders-peek > ul > li')).toHaveLength(3);
+  expect(host.querySelector('.committee-no-head')?.textContent).toBe('No head yet');
+  expect(host.querySelector('select[data-committee="Event Planning"]')?.value).toBe('open');
 });

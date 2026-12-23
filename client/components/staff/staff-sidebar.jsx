@@ -24,7 +24,7 @@ const RULES = [
   [/attendance approvals/i, 'approve'],
   [/entry permit/i, 'permit'],
   [/post-event/i, 'photo'],
-  [/club members|assigned clubs/i, 'members'],
+  [/club members|assigned clubs|add a club/i, 'members'],
   [/^events$/i, 'events'],
   [/registrations/i, 'sheet'],
   [/feedback/i, 'feedback'],

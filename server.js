@@ -282,13 +282,13 @@ app.post('/api/uploads/cloudinary-signature', async (req, res) => {
     }
     if (purpose === 'feed') {
       const account = await getClubAccountFromRequest(req, res);
-      if (!account || !(canManageClubContent(account) || await headHasAssignedContent(account))) return res.status(403).json({ message: 'Club president or assigned committee head access is required to upload feed media.' });
+      if (!account || !(contentTypesFor(account).length || await headHasAssignedContent(account))) return res.status(403).json({ message: 'Club president or assigned committee head access is required to upload feed media.' });
     } else if (purpose === 'university') {
       const account = await getClubAccountFromRequest(req, res);
       if (account?.role !== 'miu_events' && !await isAdminSessionValid(req, res)) return res.status(401).json({ message: 'MIU Events dashboard access is required.' });
     } else if (purpose === 'eventReport') {
       const account = await getClubAccountFromRequest(req, res);
-      if (!canManageClubContent(account)) return res.status(403).json({ message: 'Only the club president, vice president or Head of Media uploads event report photos.' });
+      if (!canManageClubContent(account) && !headPermissions.headCan(account, 'events')) return res.status(403).json({ message: 'Only the club president, vice president or Head of Media uploads event report photos.' });
     } else if (purpose === 'club') {
       const account = await getClubAccountFromRequest(req, res);
       if (!await isAdminSessionValid(req, res) && (!account || !['president', 'vice_president', 'pr', 'english', 'security', 'sso', 'dean'].includes(account.role))) {
@@ -671,6 +671,7 @@ function normalizeApplicationFields(fields) {
   });
 }
 
+const DEFAULT_REQUIREMENTS = 'Contact the club for current application requirements.';
 async function makeClub(payload, existing, id, verifiedImage = null) {
   const status = ['open', 'opening-soon', 'full', 'closed'].includes(payload.status) ? payload.status : 'open';
   const category = cleanText(payload.category, 80);
@@ -700,7 +701,8 @@ async function makeClub(payload, existing, id, verifiedImage = null) {
     committeeAvailability: existing?.committeeAvailability || [],
     applicants: existing?.applicants ?? 0,
     description: cleanText(payload.description, 1200),
-    requirements: cleanText(payload.requirements, 600),
+    // No form asks for this any more: an edit keeps what is saved, a new club starts with the usual sentence.
+    requirements: cleanText(payload.requirements, 600) || existing?.requirements || DEFAULT_REQUIREMENTS,
     applicationIntro: cleanText(payload.applicationIntro, 240),
     socialLinks,
     applicationFields: payload.applicationFields === undefined ? (existing?.applicationFields || []) : normalizeApplicationFields(payload.applicationFields)
@@ -953,8 +955,11 @@ function createClubSession(account, assignment = null) {
   return `c2.${payload}.${signature}`;
 }
 
-function getInterviewFormScope(account) {
-  return account.role === 'head' ? account.committee : '__president__';
+// A head uses their committee's interview questions, and the club's own for another committee's applicant.
+// The dashboard picks the same way (getInterviewScope in interview-review-controls.jsx).
+function getInterviewFormScope(account, committee = account.committee) {
+  const name = value => String(value || '').trim().toLowerCase();
+  return headPermissions.ownCommitteeOnly(account, 'recruitment') || account.role === 'head' && name(committee) === name(account.committee) ? account.committee : '__president__';
 }
 
 function getInterviewFormSections(interviewForms, scope) {
@@ -1978,7 +1983,7 @@ require('./services/workflow/workflow-routes').registerWorkflowRoutes(app, { eng
 app.post('/api/club/speaker-invites', requireClubAuth, requireSpeakerManager, async (req, res) => {
   if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
   // Invitation links speak for the whole club: the president's. Heads still answer speaker requests assigned to them.
-  if (!isClubOwner(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can create speaker invitation links.' });
+  if (!isClubOwner(req.clubAccount) && !headPermissions.headCan(req.clubAccount, 'speakers')) return res.status(403).json({ message: 'Only the club president or vice president can create speaker invitation links.' });
   if (!requireLiveDatabase(res)) return;
   try {
     const club = await Club.findOne({ id: Number(req.clubAccount.clubId), archivedAt: null }).select('id name').lean();
@@ -2576,6 +2581,10 @@ function requireClubPresident(req, res, next) {
   next();
 }
 
+// What the president or a vice president gave this head on top of their own committee (committee-heads permissions).
+const headPermissions = require('./services/clubs/head-permissions');
+const requireClubPermission = key => (req, res, next) => headPermissions.headCan(req.clubAccount, key) ? next() : requireClubPresident(req, res, next);
+
 // The club's owners: the president and the vice presidents (including a second vice president).
 // They add members and give them their committee and badge.
 const isClubOwner = account => ['president', 'vice_president'].includes(account?.role);
@@ -2584,20 +2593,20 @@ const isClubOwner = account => ['president', 'vice_president'].includes(account?
 // Entry permits and assigning tasks to heads stay the president's.
 const isMediaHead = account => account?.role === 'head' && /\bmedia\b/i.test(String(account.committee || ''));
 const canManageClubContent = account => isClubOwner(account) || isMediaHead(account);
-function requireClubOwner(req, res, next) {
-  if (!isClubOwner(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can manage members.' });
-  next();
-}
+const canManageContentType = (account, type) => isClubOwner(account) || type !== 'entry_permit' && isMediaHead(account)
+  || headPermissions.headCan(account, headPermissions.CONTENT_PERMISSION[type]);
+const contentTypesFor = account => Object.keys(headPermissions.CONTENT_PERMISSION).filter(type => canManageContentType(account, type));
+const canManageMembers = account => isClubOwner(account) || headPermissions.headCan(account, 'members');
 
 // Database filter for the applications a club account may review: its own club, and for a committee head
 // only its own committee. Writes use it so the permission is re-checked in the database itself.
 function reviewableApplicationFilter(account, application) {
-  return { id: application.id, clubId: account.clubId, ...(account.role === 'head' ? { committee: application.committee } : {}) };
+  return { id: application.id, clubId: account.clubId, ...(headPermissions.ownCommitteeOnly(account, 'recruitment') ? { committee: application.committee } : {}) };
 }
 
 function accountCanReviewApplication(account, application) {
   return ['president', 'vice_president', 'head'].includes(account.role) && application.clubId === account.clubId
-    && (account.role !== 'head' || sameCommittee(application.committee, account.committee));
+    && (!headPermissions.ownCommitteeOnly(account, 'recruitment') || sameCommittee(application.committee, account.committee));
 }
 
 registerPublicClubMedia(app, { Club, requireLiveDatabase,
@@ -3261,7 +3270,9 @@ app.get('/api/club-auth/session', async (req, res) => {
       role: account.role,
       committee: account.committee || '',
       hasAssignedContent,
-      canManageContent: canManageClubContent(account)
+      canManageContent: canManageClubContent(account),
+      contentTypes: contentTypesFor(account),
+      permissions: headPermissions.headPermissions(account)
     } : null
   });
 });
@@ -3383,7 +3394,7 @@ app.get('/api/club/dashboard', requireClubAuth, (req, res) => {
 
 // Public event registration — saved to the database, one registration per email per event.
 app.patch('/api/club/status', requireClubAuth, async (req, res) => {
-  if (!isClubOwner(req.clubAccount)) {
+  if (!isClubOwner(req.clubAccount) && !headPermissions.headCan(req.clubAccount, 'recruitment')) {
     return res.status(403).json({ message: 'Only the club president or vice president can change club status.' });
   }
   const clubId = Number(req.clubAccount.clubId);
@@ -3435,7 +3446,7 @@ require('./services/content/student-event-registration').registerStudentEvents(a
 const reverseAttendanceService = require('./services/attendance/reverse-attendance').createReverseAttendance({
   database: persistence, Club, ContentRequest, UniversityContent, Application, EventRegistration, AttendanceRecord, AttendanceSession, AttendanceAssignment, AttendanceActivityClosure, StudentAccount, AuditLog,
   DeviceBinding: require('./services/attendance/attendance-device-model').AttendanceDeviceBinding, secret: sessionSecret,
-  deviceHash: (req, res) => attendanceDeviceHashes(req, res)[0], isItHead: isItCommitteeHead,
+  deviceHash: (req, res) => attendanceDeviceHashes(req, res)[0], isItHead: account => isItCommitteeHead(account) || headPermissions.headCan(account, 'attendance'),
   bindAssignedDevice: (assignment, source, email, req, res) => source === 'miu' ? bindUsherDevice(assignment, email, req, res) : bindMemberAttendanceDevice(assignment, email, req, res)
 });
 require('./services/clubs/interview-slots').registerInterviewSlotRoutes(app, { Club, Application, requireClubAuth, requireLiveDatabase, sameOrigin: isSameOriginRequest });
@@ -4617,7 +4628,7 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
 // Club admins can view their event registrations.
 app.get('/api/club/event-registrations', requireClubAuth, async (req, res) => {
   // Registrations for the club's events are the president's and vice president's, not a committee's.
-  if (!['president', 'vice_president'].includes(req.clubAccount.role)) {
+  if (!isClubOwner(req.clubAccount) && !headPermissions.headCan(req.clubAccount, 'events')) {
     return res.status(403).json({ message: 'Only the club president and vice president can view registrations.' });
   }
   try {
@@ -4640,7 +4651,7 @@ app.get('/api/club/event-registrations', requireClubAuth, async (req, res) => {
         clubId: club.id,
         eventKey: keyed?.key || '',
         attendanceAudience: event.attendanceAudience === 'all_students' ? 'all_students' : 'members',
-        canDownloadSheets: isClubOwner(req.clubAccount),
+        canDownloadSheets: isClubOwner(req.clubAccount) || headPermissions.headCan(req.clubAccount, 'attendance'),
         title,
         date: cleanText(event.date, 80),
         time: cleanText(event.time, 40),
@@ -4690,6 +4701,8 @@ function getManagedCommittees(clubId) {
     .flatMap(account => account.roleAssignments?.length ? account.roleAssignments : [account])
     .filter((account) => account.clubId === clubId && account.role === 'head' && account.committee)
     .forEach((account) => add(account.committee));
+  // Committees the president or vice president added stay offered while they have no head.
+  (clubs.find(item => item.id === clubId)?.committeeAvailability || []).filter(item => item.created).forEach(item => add(item.committee));
   return [...names.values()].sort((left, right) => left.localeCompare(right));
 }
 
@@ -4728,8 +4741,17 @@ function isItCommitteeHead(account) {
   return /(^|[^a-z])it([^a-z]|$)/.test(committee) || /information technology/.test(committee);
 }
 
+// What a committee's name already gives its head, whatever permissions they hold (shown where permissions are given).
+const committeeAlready = committee => ({ content: isMediaHead({ role: 'head', committee }), attendance: isItCommitteeHead({ role: 'head', committee }) });
+
 function canManageAttendance(account) {
-  return isClubOwner(account) || isItCommitteeHead(account);
+  return runsClubAttendance(account) || isItCommitteeHead(account);
+}
+
+// Assigns any member of the club, for this club's own events only: the president, a vice president, and a head given
+// Attendance. The IT head keeps the IT rule (their own committee's members, for every club's events).
+function runsClubAttendance(account) {
+  return isClubOwner(account) || !isItCommitteeHead(account) && headPermissions.headCan(account, 'attendance');
 }
 
 async function requireAttendanceSessionManager(req, res, next) {
@@ -4821,7 +4843,7 @@ async function currentMemberAttendanceAssignment(email) {
 }
 
 app.get('/api/club/attendance-assignment-options', requireClubAuth, async (req, res) => {
-  const isPresident = isClubOwner(req.clubAccount);
+  const isPresident = runsClubAttendance(req.clubAccount);
   if (!isPresident && !isItCommitteeHead(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or IT committee head can assign attendance tasks.' });
   try {
     if (!requireLiveDatabase(res)) return;
@@ -4892,7 +4914,7 @@ app.get('/api/club/attendance-assignment-options', requireClubAuth, async (req, 
 });
 
 app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) => {
-  const isPresident = isClubOwner(req.clubAccount);
+  const isPresident = runsClubAttendance(req.clubAccount);
   if (!isPresident && !isItCommitteeHead(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or IT committee head can assign attendance tasks.' });
   const clubId = Number(req.body.clubId);
   const eventRequestId = Number(req.body.eventRequestId);
@@ -4974,12 +4996,12 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
 
 // Revoking removes the task: the member's next check-in or QR request is refused (they no longer have a current task).
 app.delete('/api/club/attendance-assignments/:id', requireClubAuth, async (req, res) => {
-  if (!isClubOwner(req.clubAccount) && !isItCommitteeHead(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or IT committee head can change attendance tasks.' });
+  if (!canManageAttendance(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or IT committee head can change attendance tasks.' });
   if (!persistence.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'This attendance task could not be found.' });
   try {
     if (!requireLiveDatabase(res)) return;
     const assignment = await AttendanceAssignment.findOne({ _id: req.params.id }).select('clubId').lean();
-    if (!assignment || (isClubOwner(req.clubAccount) && assignment.clubId !== Number(req.clubAccount.clubId))) return res.status(404).json({ message: 'This attendance task could not be found.' });
+    if (!assignment || (runsClubAttendance(req.clubAccount) && assignment.clubId !== Number(req.clubAccount.clubId))) return res.status(404).json({ message: 'This attendance task could not be found.' });
     await AttendanceAssignment.deleteOne({ _id: req.params.id });
     res.json({ revoked: true });
   } catch (error) {
@@ -5059,11 +5081,13 @@ function normalizeCommitteeAvailability(clubId, entries) {
     if (!allowed.has(key) || requested.has(key) || !['open', 'full', 'closed'].includes(entry?.status)) return null;
     requested.set(key, entry.status);
   }
-  const current = new Map((clubs.find((item) => item.id === clubId)?.committeeAvailability || [])
-    .map((item) => [committeeStatusKey(item.committee), item.status]));
+  const saved = clubs.find((item) => item.id === clubId)?.committeeAvailability || [];
+  const current = new Map(saved.map((item) => [committeeStatusKey(item.committee), item.status]));
+  const created = new Set(saved.filter(item => item.created).map(item => committeeStatusKey(item.committee)));
   return allowedCommittees.map((committee) => ({
     committee,
-    status: requested.get(committee.toLowerCase()) || current.get(committee.toLowerCase()) || 'open'
+    status: requested.get(committee.toLowerCase()) || current.get(committee.toLowerCase()) || 'open',
+    ...(created.has(committee.toLowerCase()) ? { created: true } : {})
   }));
 }
 
@@ -5164,7 +5188,7 @@ async function latestYearPlanRequest(clubId) {
     count: Array.isArray(record.yearPlanEntries) ? record.yearPlanEntries.length : 0 };
 }
 
-app.get('/api/club/year-plan', requireClubAuth, requireClubPresident, async (req, res) => {
+app.get('/api/club/year-plan', requireClubAuth, requireClubPermission('events'), async (req, res) => {
   if (!requireLiveDatabase(res)) return;
   try {
     const [plan, request] = await Promise.all([
@@ -5179,7 +5203,7 @@ app.get('/api/club/year-plan', requireClubAuth, requireClubPresident, async (req
   }
 });
 
-app.get('/api/club/year-plan/template', requireClubAuth, requireClubPresident, async (req, res) => {
+app.get('/api/club/year-plan/template', requireClubAuth, requireClubPermission('events'), async (req, res) => {
   try {
     const buffer = await buildYearPlanTemplate();
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
@@ -5191,7 +5215,7 @@ app.get('/api/club/year-plan/template', requireClubAuth, requireClubPresident, a
   }
 });
 
-app.put('/api/club/year-plan', requireClubAuth, requireClubPresident, async (req, res) => {
+app.put('/api/club/year-plan', requireClubAuth, requireClubPermission('events'), async (req, res) => {
   const fileData = String(req.body?.file || '').replace(/^data:[^,]*,/, '');
   let parsed;
   try {
@@ -5237,7 +5261,7 @@ app.put('/api/club/year-plan', requireClubAuth, requireClubPresident, async (req
   }
 });
 
-app.delete('/api/club/year-plan', requireClubAuth, requireClubPresident, async (req, res) => {
+app.delete('/api/club/year-plan', requireClubAuth, requireClubPermission('events'), async (req, res) => {
   if (!requireLiveDatabase(res)) return;
   try {
     const saved = await Club.findOneAndUpdate(
@@ -5259,7 +5283,7 @@ app.get('/api/club/heads', requireClubAuth, requireClubPresident, async (req, re
     const clubId = Number(req.clubAccount.clubId);
     const [heads, badges] = await Promise.all([committeeHeads.listHeads(ClubAccount, clubId),
       memberBadges.openBadges({ Club, Application, clubId, session: null })]);
-    res.json(heads.map(({ email, committee }) => ({ email, committee, title: memberBadges.headTitle(badges.get(email)) })));
+    res.json(heads.map(({ email, committee, permissions = [] }) => ({ email, committee, permissions, already: committeeAlready(committee), title: memberBadges.headTitle(badges.get(email)) })));
   } catch (error) {
     console.error('Committee head lookup failed:', error.name);
     res.status(503).json({ message: 'Could not load this club’s committee heads.' });
@@ -5274,6 +5298,7 @@ function acceptedApplicationsAsMembers(applicationsForClub) {
     committee: application.committee,
     position: application.memberPosition || 'Member',
     memberType: application.memberType || 'new',
+    ...(application.unassignedFrom ? { unassignedFrom: application.unassignedFrom } : {}),
     source: 'accepted-application',
     createdAt: application.updatedAt,
     // Only filled values, so an empty application field never blanks a roster value when merged.
@@ -5317,7 +5342,7 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
       Club.findOne({ id: req.clubAccount.clubId })
         .select('id name members memberRoster committeeAvailability applicationFields').lean(),
       Application.find({ clubId: req.clubAccount.clubId, status: 'accepted' })
-        .select('id studentName email universityId committee memberPosition memberType updatedAt').sort({ updatedAt: -1 }).lean()
+        .select('id studentName email universityId committee memberPosition memberType unassignedFrom updatedAt').sort({ updatedAt: -1 }).lean()
     ]);
     if (!club) return res.status(404).json({ message: 'Club not found.' });
     const cachedClub = clubs.find((item) => item.id === req.clubAccount.clubId);
@@ -5350,7 +5375,7 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
         return [comm, [...map.values()].sort((a, b) => a.localeCompare(b))];
       })
     );
-    const isHead = req.clubAccount.role === 'head';
+    const isHead = headPermissions.ownCommitteeOnly(req.clubAccount, 'members');
     const visibleMembers = isHead
       ? listing.members.filter((member) => sameCommittee(member.committee, req.clubAccount.committee))
       : listing.members;
@@ -5359,13 +5384,14 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
       clubId: listing.id,
       clubName: club.name,
       committee: isHead ? req.clubAccount.committee : '',
-      members: visibleMembers,
+      // Their committee was taken away: the page asks for a new one.
+      members: visibleMembers.map(({ unassignedFrom, ...member }) => (clubCommittees.waitingFrom({ ...member, unassignedFrom }) ? { ...member, unassignedFrom } : member)),
       totalCount: isHead ? visibleMembers.length : listing.totalCount,
       committees,
       badges,
       committeeBadges,
       committeeCounts: Object.fromEntries(committeeCounts),
-      canManage: isClubOwner(req.clubAccount)
+      canManage: canManageMembers(req.clubAccount)
     });
   } catch (error) {
     console.error('Database operation failed:', error.name);
@@ -5374,7 +5400,7 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
 });
 
 require('./services/clubs/club-members-workbook').registerClubMembersExport(app, {
-  requireClubAuth, requireClubPresident, requireLiveDatabase, Club, Application, buildClubMemberListing
+  requireClubAuth, requireClubPresident: requireClubPermission('members'), requireLiveDatabase, Club, Application, buildClubMemberListing
 });
 const sendAllClubMembersWorkbook = require('./services/clubs/club-members-workbook').allClubMembersHandler({
   requireLiveDatabase, Club, Application, buildClubMemberListing
@@ -5391,7 +5417,7 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
   const memberType = require('./services/clubs/club-member-intake').memberTypeFor(position);
   const requestedCommittee = cleanText(req.body.committee, 100);
   if (!position) return res.status(400).json({ message: 'Enter the member role.' });
-  if (requestedCommittee && !isClubOwner(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can move a member to another committee.' });
+  if (requestedCommittee && !canManageMembers(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can move a member to another committee.' });
   // The president, vice presidents and other officers are on the Board, whatever committee they were in.
   const boardBadge = require('./services/clubs/member-badges').isBoardBadge(position);
   if (boardBadge && !isClubOwner(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can give a Board badge.' });
@@ -5413,14 +5439,14 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
       const applicationId = Number(memberId.slice('application-'.length));
       if (!Number.isSafeInteger(applicationId)) return res.status(400).json({ message: 'Invalid member.' });
       const filter = { id: applicationId, clubId: req.clubAccount.clubId, status: 'accepted' };
-      if (req.clubAccount.role === 'head') {
+      if (headPermissions.ownCommitteeOnly(req.clubAccount, 'members')) {
         // The committee as written on the application, so a head of "IT" can edit an "Innovation & Technology" member.
         const current = await Application.findOne(filter).select('committee').lean();
         if (!current || !sameCommittee(current.committee, req.clubAccount.committee)) return res.status(404).json({ message: 'Accepted member not found in your committee.' });
         filter.committee = current.committee;
       }
       const application = await Application.findOneAndUpdate(filter, {
-        $set: { memberPosition: position, memberType, ...(committee ? { committee } : {}) }
+        $set: { memberPosition: position, memberType, ...(committee ? { committee, unassignedFrom: '' } : {}) }
       }, { new: true, runValidators: true });
       if (!application) return res.status(404).json({ message: 'Accepted member not found in your committee.' });
       const cached = applications.find((item) => item.id === applicationId);
@@ -5431,11 +5457,11 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
     const club = await Club.findOne({ id: req.clubAccount.clubId }).select('memberRoster');
     if (!club) return res.status(404).json({ message: 'Club not found.' });
     const member = club.memberRoster.find((item) => item.id === memberId
-      && (req.clubAccount.role !== 'head' || sameCommittee(item.committee, req.clubAccount.committee)));
+      && (!headPermissions.ownCommitteeOnly(req.clubAccount, 'members') || sameCommittee(item.committee, req.clubAccount.committee)));
     if (!member) return res.status(404).json({ message: 'Member not found in your committee.' });
     member.position = position;
     member.memberType = memberType;
-    if (committee) member.committee = committee;
+    if (committee) Object.assign(member, { committee, unassignedFrom: undefined });
     await club.save();
     const cachedClub = clubs.find((item) => item.id === req.clubAccount.clubId);
     if (cachedClub) cachedClub.memberRoster = club.memberRoster || [];
@@ -5448,10 +5474,11 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
 });
 
 require('./services/clubs/club-member-removal').registerClubMemberRemoval(app, {
-  requireClubAuth, requireClubPresident, requireLiveDatabase, persistence, Club, Application, clubs, applications,
+  requireClubAuth, requireClubPresident: requireClubPermission('members'), requireLiveDatabase, persistence, Club, Application, clubs, applications,
   // A vice president or head who is removed from the club also loses its dashboard; only the president removes a vice president.
-  async removeAccess({ account, email, session }) {
+  async removeAccess({ account, email, position, session }) {
     const clubId = Number(account.clubId), roles = (await clubRolesOf(clubId, email)).map(item => item.role);
+    if (!isClubOwner(account) && isClubLeader(roles, position)) throw leadersOnlyByOwner();
     if (roles.includes('vice_president')) {
       if (account.role !== 'president') throw vicePresidentOnlyByPresident();
       await revokeVicePresident({ session, clubId, email });
@@ -5482,7 +5509,7 @@ async function getClubMemberDirectory() {
 
 // The club's owners add a member by their MIU email; the club then appears on that student's dashboard
 // (My clubs) with the committee and badge given here, like every other member.
-app.post('/api/club/members', requireClubAuth, requireClubOwner, async (req, res) => {
+app.post('/api/club/members', requireClubAuth, requireClubPermission('members'), async (req, res) => {
   const club = clubs.find((item) => item.id === req.clubAccount.clubId);
   if (!club) return res.status(404).json({ message: 'Club not found.' });
   try {
@@ -5503,6 +5530,7 @@ app.post('/api/club/members', requireClubAuth, requireClubOwner, async (req, res
       );
     } catch (error) { return res.status(400).json({ message: error.message }); }
     const { isBoardBadge, isViceBadge, isHeadTitle } = require('./services/clubs/member-badges');
+    if (!isClubOwner(req.clubAccount) && isClubLeader([], memberDetails.position)) return res.status(403).json({ message: leadersOnlyByOwner().message });
     if (isBoardBadge(memberDetails.position)) memberDetails.committee = 'Board';
     // A new vice president or head is saved as a plain member first; the badge and its dashboard then come together.
     const vice = isViceBadge(memberDetails.position);
@@ -5554,6 +5582,7 @@ require('./services/clubs/club-questions').registerClubQuestions(app, {
 
 const committeeHeads = require('./services/clubs/committee-heads');
 const memberBadges = require('./services/clubs/member-badges');
+const clubCommittees = require('./services/clubs/club-committees');
 
 // After a head or vice president change: the cached roster and applications show the new badge and committee.
 function refreshCachedBadges(clubId, badges, emails) {
@@ -5596,7 +5625,7 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerso
   }
   const requestedTitle = { head: 'Head', co_head: 'Co-Head' }[req.body?.title];
   if (!requireLiveDatabase(res)) return;
-  let oldCommittee = '', badges;
+  let oldCommittee = '', badges, renamed = null, applicationsMoved = false;
   try {
     const session = await persistence.startSession();
     try {
@@ -5629,9 +5658,15 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerso
         if (email !== oldEmail || moved || title !== previousTitle) await memberBadges.giveHeadBadge(badges, email, title, committee);
         if (oldCommittee && oldCommittee !== committee) {
           const remaining = await committeeHeads.listHeads(ClubAccount, clubId, session);
-          if (!remaining.some(head => head.committee.trim().toLowerCase() === oldCommittee.trim().toLowerCase()
+          // A committee added by the club's owners stays when its head moves to another committee; a new name renames it.
+          const before = await Club.findOne({ id: clubId }).select('committeeAvailability').session(session).lean();
+          const exists = [...heads, ...(before?.committeeAvailability || []).filter(item => item.created)].some(item => item.committee.trim().toLowerCase() === committee.toLowerCase());
+          const created = clubCommittees.isCreated(before, oldCommittee);
+          if (!(created && exists) && !remaining.some(head => head.committee.trim().toLowerCase() === oldCommittee.trim().toLowerCase()
             && head.email !== email)) {
             await Application.updateMany({ clubId, committee: oldCommittee }, { $set: { committee } }, { session });
+            applicationsMoved = true;
+            if (created) renamed = await clubCommittees.renameCreated({ Club, session, clubId, from: oldCommittee, to: committee });
           }
         }
       }
@@ -5650,15 +5685,16 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerso
       message: error.code === 11000 ? 'That email changed at the same time. Refresh and try again.' : 'Could not save this committee head.'
     });
   }
-  if (oldCommittee && oldCommittee !== committee) {
+  if (applicationsMoved) {
     for (const application of applications) {
       if (application.clubId === clubId && application.committee === oldCommittee) application.committee = committee;
     }
   }
   await refreshCachedClubAccounts([oldEmail, email]);
   refreshCachedBadges(clubId, badges, [oldEmail, email]);
+  if (renamed) Object.assign(clubs.find(item => item.id === clubId) || {}, renamed);
   if (mode === 'remove') return res.status(204).end();
-  res.status(mode === 'add' ? 201 : 200).json({ clubId, ...(clubName ? { clubName } : {}), email, committee, role: 'head' });
+  res.status(mode === 'add' ? 201 : 200).json({ clubId, ...(clubName ? { clubName } : {}), email, committee, role: 'head', ...(mode === 'update' ? { applicationsMoved } : {}) });
 }
 
 app.post('/api/club/heads', requireClubAuth, requireClubPresident, (req, res) =>
@@ -5670,6 +5706,89 @@ app.patch('/api/club/heads/:email', requireClubAuth, requireClubPresident, (req,
 app.delete('/api/club/heads/:email', requireClubAuth, requireClubPresident, (req, res) =>
   changeCommitteeHead(req, res, { clubId: req.clubAccount.clubId, mode: 'remove' }));
 
+// The club's committees: the president and vice president see them all, add one, or take one away.
+async function readClubCommittees(clubId) {
+  await refreshClubCommittees(clubId);
+  const [club, accepted, heads, badges] = await Promise.all([
+    Club.findOne({ id: clubId }).select('id name memberRoster committeeAvailability applicationFields').lean(),
+    Application.find({ clubId, status: 'accepted' }).select('id email studentName committee memberPosition memberType unassignedFrom').lean(),
+    committeeHeads.listHeads(ClubAccount, clubId), memberBadges.openBadges({ Club, Application, clubId, session: null })]);
+  if (!club) throw Object.assign(new Error('Club not found.'), { status: 404 });
+  return { known: clubCommitteeNames(clubId, club.memberRoster || [], accepted, club), offered: getManagedCommittees(clubId), availability: getCommitteeAvailability(clubId) || [],
+    members: buildClubMemberListing(club, accepted).members, heads: heads.map(head => ({ ...head, title: memberBadges.headTitle(badges.get(head.email)) })) };
+}
+
+const committeeRoute = (failure, work) => async (req, res) => {
+  if (!requireLiveDatabase(res)) return;
+  const clubId = Number(req.clubAccount.clubId);
+  try {
+    await work(req, res, clubId, await readClubCommittees(clubId));
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ message: error.message });
+    console.error('Club committees failed:', error.name);
+    res.status(error.code === 'VERSION_CONFLICT' ? 409 : 503).json({ message: error.code === 'VERSION_CONFLICT' ? 'The club changed at the same time. Try again.' : failure });
+  }
+};
+
+async function inTransaction(work) {
+  const session = await persistence.startSession();
+  try {
+    let result;
+    await session.withTransaction(async () => { result = await work(session); });
+    return result;
+  } finally { await session.endSession(); }
+}
+
+app.get('/api/club/committees', requireClubAuth, requireClubPresident, committeeRoute('Could not load the committees.', async (req, res, clubId, now) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json(clubCommittees.committeeOverview(now));
+}));
+
+app.post('/api/club/committees', requireClubAuth, requireClubPresident, committeeRoute('Could not add this committee.', async (req, res, clubId, { known, offered }) => {
+  const saved = await inTransaction(session => clubCommittees.createCommittee({ Club, session, clubId, committee: cleanText(req.body?.committee, 100), known, offered }));
+  Object.assign(clubs.find(item => item.id === clubId) || {}, { committeeAvailability: saved.committeeAvailability });
+  res.status(201).json({ committee: saved.committee });
+}));
+
+app.delete('/api/club/committees/:committee', requireClubAuth, requireClubPresident, committeeRoute('Could not remove this committee.', async (req, res, clubId, { known }) => {
+  const removed = await inTransaction(session => clubCommittees.removeCommittee({ Club, ClubAccount, Application, session, clubId, committee: cleanText(req.params.committee, 100), known, onHeadRemoved: recordClosedStaffAccount }));
+  Object.assign(clubs.find(item => item.id === clubId) || {}, removed.club);
+  for (const change of removed.applications) {
+    const cached = applications.find(item => item.id === change.id);
+    if (cached) Object.assign(cached, { committee: change.committee, unassignedFrom: change.unassignedFrom, memberPosition: change.memberPosition });
+  }
+  await refreshCachedClubAccounts(removed.heads);
+  res.json({ committee: removed.committee, moved: removed.moved, heads: removed.heads.length });
+}));
+
+// The extra permissions of one head in this club. The list replaces the earlier one, so an empty list takes them all away.
+app.put('/api/club/heads/:email/permissions', requireClubAuth, requireClubPresident, async (req, res) => {
+  const { value: permissions, error: invalid } = headPermissions.validatePermissions(req.body?.permissions);
+  if (invalid) return res.status(400).json({ message: invalid });
+  if (!requireLiveDatabase(res)) return;
+  const email = String(req.params.email || '').trim().toLowerCase();
+  try {
+    const session = await persistence.startSession();
+    try {
+      session.startTransaction();
+      await session.pending;
+      await committeeHeads.setHeadPermissions({ ClubAccount, session, email, clubId: Number(req.clubAccount.clubId), permissions });
+      await session.commitTransaction();
+    } catch (error) {
+      await session.abortTransaction().catch(() => {});
+      throw error;
+    } finally {
+      await session.endSession();
+    }
+  } catch (error) {
+    if (error.status) return res.status(error.status).json({ message: error.message });
+    console.error('Head permissions change failed:', error.name);
+    return res.status(503).json({ message: 'Could not save these permissions.' });
+  }
+  await refreshCachedClubAccounts([email]);
+  res.json({ email, permissions });
+});
+
 // Only the president appoints vice presidents, so one vice president cannot add or remove another.
 function requirePresidentOnly(req, res, next) {
   if (req.clubAccount?.role !== 'president') return res.status(403).json({ message: 'Only the club president can manage vice presidents.' });
@@ -5677,6 +5796,9 @@ function requirePresidentOnly(req, res, next) {
 }
 
 const vicePresidentOnlyByPresident = () => Object.assign(new Error('Only the club president can give or remove the Vice President badge.'), { status: 403 });
+// A head who may manage members still never changes the people who lead the club, nor makes someone a leader.
+const leadersOnlyByOwner = () => Object.assign(new Error('Only the club president or vice president can add, change or remove the Board and committee heads.'), { status: 403 });
+const isClubLeader = (roles, ...positions) => roles.length > 0 || positions.some(position => memberBadges.isBoardBadge(position) || memberBadges.isHeadBadge(position));
 const clubRolesOf = async (clubId, email) => require('./services/staff/staff-google-auth').staffRoleAssignments(email ? await ClubAccount.findOne({ email }).lean() : null)
   .filter(item => item.clubId === clubId);
 
@@ -5691,6 +5813,7 @@ async function applyBadgeAccess(account, memberId, position, committee) {
   if (!member) return;
   const email = String(member.email || '').trim().toLowerCase();
   const held = await clubRolesOf(clubId, email);
+  if (headPermissions.headCan(account, 'members') && isClubLeader(held, position, member.position)) throw leadersOnlyByOwner();
   const isVice = held.some(item => item.role === 'vice_president'), wantsVice = memberBadges.isViceBadge(position);
   const viceChanges = wantsVice ? !isVice : isVice && memberBadges.isViceBadge(member.position);
   let headMode = '', headCommittee = '';
@@ -6021,7 +6144,7 @@ const clubFieldFor = record => record?.type === 'feed' && record?.format === 'st
 
 const { contentPublishAt, SCHEDULABLE_CONTENT } = require('./services/content/content-schedule');
 const collaboration = require('./services/content/collaboration');
-collaboration.registerCollaboration(app, { requireClubAuth, canManageClubContent, Club, ContentRequest, clubFieldFor });
+collaboration.registerCollaboration(app, { requireClubAuth, contentTypesFor, Club, ContentRequest, clubFieldFor });
 
 function isContentType(value) {
   return CONTENT_TYPES.includes(value);
@@ -6274,7 +6397,8 @@ function nextCommitteeStageForRequest(role, action, record) {
 }
 
 app.get('/api/club/content', requireClubAuth, async (req, res) => {
-  if (!canManageClubContent(req.clubAccount) && req.clubAccount.role !== 'head') {
+  const types = contentTypesFor(req.clubAccount);
+  if (!types.length && req.clubAccount.role !== 'head') {
     return res.status(403).json({ message: 'Only club presidents and heads can manage content.' });
   }
   try {
@@ -6287,7 +6411,9 @@ app.get('/api/club/content', requireClubAuth, async (req, res) => {
     } else if (!isClubOwner(req.clubAccount)) {
       filter.type = { $ne: 'entry_permit' };
     }
-    const records = await ContentRequest.find(filter).sort({ id: -1 }).lean();
+    // A head's permissions add every item of those kinds to the tasks assigned to them.
+    const records = await ContentRequest.find(!isClubOwner(req.clubAccount) && types.length
+      ? { $or: [filter, { clubId: req.clubAccount.clubId, type: { $in: types } }] } : filter).sort({ id: -1 }).lean();
     res.json(records.map(shapeClubContentRecord));
   } catch (error) {
     console.error('Database operation failed:', error.name);
@@ -6324,28 +6450,22 @@ app.patch('/api/club/content/:id/assignment', requireClubAuth, async (req, res) 
   }
 });
 
+const refuseContentType = (res, type) => res.status(403).json({ message: type === 'entry_permit' ? 'Only the club president can create Entry Permits.'
+  : 'Only the club president, vice president and Head of Media can create content. Other heads can edit only items assigned to them.' });
+
 app.post('/api/club/content', requireClubAuth, async (req, res) => {
-  if (!canManageClubContent(req.clubAccount)) {
-    return res.status(403).json({ message: 'Only the club president, vice president and Head of Media can create content. Other heads can edit only items assigned to them.' });
-  }
+  if (!contentTypesFor(req.clubAccount).length) return refuseContentType(res);
   if (!isContentType(req.body.type)) {
     return res.status(400).json({ message: `Choose a valid content type: ${CONTENT_TYPES.join(', ')}.` });
   }
-  if (!isClubOwner(req.clubAccount) && req.body.type === 'entry_permit') {
-    return res.status(403).json({ message: 'Only the club president can create Entry Permits.' });
-  }
+  if (!canManageContentType(req.clubAccount, req.body.type)) return refuseContentType(res, req.body.type);
   return createContentRequest(req, res, req.body.type);
 });
 
 // Each module assigns its own content type automatically.
 for (const moduleType of CONTENT_TYPES) {
   app.post(`/api/club/content/${moduleType}`, requireClubAuth, async (req, res) => {
-    if (!canManageClubContent(req.clubAccount)) {
-      return res.status(403).json({ message: 'Only the club president, vice president and Head of Media can create content. Other heads can edit only items assigned to them.' });
-    }
-    if (!isClubOwner(req.clubAccount) && moduleType === 'entry_permit') {
-      return res.status(403).json({ message: 'Only the club president can create Entry Permits.' });
-    }
+    if (!canManageContentType(req.clubAccount, moduleType)) return refuseContentType(res, moduleType);
     return createContentRequest(req, res, moduleType);
   });
 }
@@ -6464,8 +6584,8 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
     if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id), clubId: req.clubAccount.clubId });
     if (!record) return res.status(404).json({ message: 'Content not found.' });
-    if (!isClubOwner(req.clubAccount) && record.type === 'entry_permit'
-      || !canManageClubContent(req.clubAccount) && record.assignedHeadEmail !== req.clubAccount.email) {
+    if (!canManageContentType(req.clubAccount, record.type)
+      && (record.type === 'entry_permit' || record.assignedHeadEmail !== req.clubAccount.email)) {
       return res.status(403).json({ message: 'This content item has not been assigned to your account.' });
     }
     if (!['draft', 'changes_requested', 'rejected'].includes(record.status)) {
@@ -6593,8 +6713,13 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
 // An approved event or post whose chosen publication time passed before final approval stays unpublished until the club
 // picks a new time (or none, which publishes it now).
 app.post('/api/club/content/:id/reschedule', requireClubAuth, async (req, res) => {
-  if (!canManageClubContent(req.clubAccount)) return res.status(403).json({ message: 'Only the club president, vice president and Head of Media can reschedule content.' });
+  const refuse = () => res.status(403).json({ message: 'Only the club president, vice president and Head of Media can reschedule content.' });
+  if (!contentTypesFor(req.clubAccount).length) return refuse();
   try {
+    if (!canManageClubContent(req.clubAccount)) {
+      const record = await ContentRequest.findOne({ id: Number(req.params.id), clubId: req.clubAccount.clubId }).select('type').lean();
+      if (!canManageContentType(req.clubAccount, record?.type)) return refuse();
+    }
     const publishAt = contentPublishAt('event', req.body?.publishAt === undefined ? null : req.body.publishAt);
     if (publishAt.error) return res.status(422).json({ message: publishAt.error });
     const saved = await dynamicWorkflowEngine.reschedule(req.params.id, req.clubAccount.clubId, publishAt.value);
@@ -6606,14 +6731,14 @@ app.post('/api/club/content/:id/reschedule', requireClubAuth, async (req, res) =
 });
 
 app.delete('/api/club/content/:id', requireClubAuth, async (req, res) => {
-  if (!canManageClubContent(req.clubAccount)) {
-    return res.status(403).json({ message: 'Only the club president, vice president and Head of Media can delete content.' });
-  }
+  const refuse = () => res.status(403).json({ message: 'Only the club president, vice president and Head of Media can delete content.' });
+  if (!contentTypesFor(req.clubAccount).length) return refuse();
   try {
     if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id), clubId: req.clubAccount.clubId });
     if (!record) return res.status(404).json({ message: 'Content not found.' });
-    if (record.type === 'entry_permit' && !isClubOwner(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can manage Entry Permits.' });
+    if (!canManageContentType(req.clubAccount, record.type)) return record.type === 'entry_permit'
+      ? res.status(403).json({ message: 'Only the club president or vice president can manage Entry Permits.' }) : refuse();
     if (record.status === 'deleted') return res.status(409).json({ message: `This ${contentSingularLabel(record.type)} was deleted by the Dean and is retained in the review history.` });
     await ContentRequest.deleteOne({ _id: record._id });
     if (record.status === 'published') {
@@ -7933,7 +8058,7 @@ const importVicePresidents = {
   add: (clubId, email, badge) => saveVicePresident({ clubId, email, add: true, badge })
 };
 require('./services/admin/admin-member-import').registerAdminMemberImport(app, { Club, Application, StudentAccount, requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents });
-require('./services/admin/admin-member-import').registerClubMemberImport(app, { Club, Application, StudentAccount, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents });
+require('./services/admin/admin-member-import').registerClubMemberImport(app, { Club, Application, StudentAccount, requireClubAuth, requireClubOwner: requireClubPermission('members'), requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents });
 require('./services/clubs/drive-logo').registerDriveLogoImport(app, { cloudinary, cloudinaryConfigured: () => cloudinaryConfigured, folder: cloudinaryFolders.club, isSameOriginRequest });
 app.get('/api/site/homepage', (req, res) => {
   res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
@@ -8228,7 +8353,7 @@ app.get('/api/admin/system/data-status', async (req, res) => {
   }
 });
 
-app.get('/api/admin/clubs/:id/committee-availability', (req, res) => {
+app.get('/api/admin/clubs/:id/committee-availability', withFreshCommittees, (req, res) => {
   const clubId = Number(req.params.id);
   const availability = getCommitteeAvailability(clubId);
   if (!availability) return res.status(404).json({ message: 'Club not found.' });
@@ -8236,7 +8361,7 @@ app.get('/api/admin/clubs/:id/committee-availability', (req, res) => {
   res.json(availability);
 });
 
-app.put('/api/admin/clubs/:id/committee-availability', async (req, res) => {
+app.put('/api/admin/clubs/:id/committee-availability', withFreshCommittees, async (req, res) => {
   const clubId = Number(req.params.id);
   if (!clubs.some((club) => club.id === clubId)) return res.status(404).json({ message: 'Club not found.' });
   await updateCommitteeAvailability(clubId, req.body.committees, res);
@@ -8578,7 +8703,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
         newClub: {
           committee: cleanText(newDetails.committee, 100) || name,
           tagline: cleanText(newDetails.tagline, 140) || description.slice(0, 140),
-          requirements: cleanText(newDetails.requirements, 600) || 'Contact the club for current application requirements.'
+          requirements: cleanText(newDetails.requirements, 600) || DEFAULT_REQUIREMENTS
         } });
     }
 
@@ -8871,7 +8996,15 @@ app.put('/api/admin/homepage', async (req, res) => {
   }
 });
 
-app.post('/api/admin/clubs', async (req, res) => {
+app.post('/api/admin/clubs', createClub);
+// The Dean and the PR Department add clubs exactly like the administrator; everything else about clubs stays in /api/admin.
+app.post('/api/committee/clubs', requireClubAuth, (req, res, next) => {
+  if (!['dean', 'pr'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Only the Dean, the PR Department and the administrator can add clubs.' });
+  if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload and try again.' });
+  next();
+}, createClub);
+
+async function createClub(req, res) {
   let nextId;
   const { validateNewClubEmails, assignNewClubRole } = require('./services/clubs/new-club-accounts');
   const validatedEmails = validateNewClubEmails(req.body, emailMatches);
@@ -8940,7 +9073,7 @@ app.post('/api/admin/clubs', async (req, res) => {
     }
     res.status(503).json({ message: 'The data store is temporarily unavailable.' });
   }
-});
+}
 
 app.put('/api/admin/clubs/order', async (req, res) => {
   const orderedIds = Array.isArray(req.body.ids) ? req.body.ids.map(Number) : [];
@@ -9062,7 +9195,7 @@ app.get('/api/club/applications', requireClubAuth, async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
     const allClubRecords = (await Application.find({ clubId }).sort({ id: 1 }).lean()).map(toApiRecord);
-    const records = req.clubAccount.role === 'head'
+    const records = headPermissions.ownCommitteeOnly(req.clubAccount, 'recruitment')
       ? allClubRecords.filter(record => sameCommittee(record.committee, req.clubAccount.committee))
       : allClubRecords;
     res.json(records);
@@ -9078,7 +9211,7 @@ app.get('/api/club/:id/applications', requireClubAuth, async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
     const allClubRecords = (await Application.find({ clubId }).sort({ id: 1 }).lean()).map(toApiRecord);
-    const filtered = req.clubAccount.role === 'head'
+    const filtered = headPermissions.ownCommitteeOnly(req.clubAccount, 'recruitment')
       ? allClubRecords.filter(record => sameCommittee(record.committee, req.clubAccount.committee))
       : allClubRecords;
     res.json(filtered);
@@ -9599,7 +9732,7 @@ app.patch('/api/applications/:id/status', requireClubAuth, async (req, res) => {
       const club = dbReady
         ? await Club.findOne({ id: req.clubAccount.clubId }).select('interviewForms').lean()
         : clubs.find((item) => item.id === req.clubAccount.clubId);
-      const scope = getInterviewFormScope(req.clubAccount);
+      const scope = getInterviewFormScope(req.clubAccount, app.committee);
       const questions = getInterviewFormSections(club?.interviewForms, scope)
         .flatMap((section) => section.questions || []);
       let interviewAnswers;

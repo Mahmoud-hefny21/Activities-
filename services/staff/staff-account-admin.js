@@ -101,6 +101,11 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, same
         return res.status(400).json({ message: 'Select existing, active clubs.' });
       }
       const existing = await ClubAccount.findOne({ email: value.email }).lean();
+      // The club's president gives a head's permissions: this editor keeps them.
+      value.roleAssignments = value.roleAssignments.map(item => {
+        const held = item.role === 'head' && staffRoleAssignments(existing).find(saved => saved.role === 'head' && saved.clubId === item.clubId);
+        return held?.permissions ? { ...item, permissions: held.permissions } : item;
+      });
       // Custom assignments are edited in the role builder; built-in staff edits preserve them.
       value.roleAssignments.push(...staffRoleAssignments(existing).filter(item => require('./staff-role-keys').isCustomRole(item.role)));
       if (staffRoleAssignments(existing).some(item => item.role === 'software_development')

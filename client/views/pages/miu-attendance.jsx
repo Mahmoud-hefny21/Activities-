@@ -1,4 +1,5 @@
 // The page at /pages/miu-attendance.html, served by Express (services/platform/react-pages.js) from this file.
+import { confirmAction } from '../../components/shared/site-dialog.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { ToolHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
@@ -25,7 +26,6 @@ export function Body() {
 export const panel = 'mountMiuAttendance';
 const MAX_TEAMS = 20;
 const todayCairo = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
-const confirmAction = message => (window.miuConfirmAction || window.confirm)(message);
 let nextTeamId = 1;
 const newTeam = () => ({ id: nextTeamId++, supervisor: '', usher: '' });
 

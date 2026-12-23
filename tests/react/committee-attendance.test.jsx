@@ -88,7 +88,7 @@ test('attendance history: grouped by activity, searchable, and the reviewer\'s s
 });
 
 test('PR and SSO add a person by MIU email and remove one from the sheet while the list waits for them', async () => {
-  window.confirm = () => true;
+  window.miuConfirmAction = async () => true;
   await open();
   await act(async () => { fireEvent.click($('#openAttendanceReviewBtn')); });
   await settle();
@@ -113,7 +113,7 @@ test('PR and SSO add a person by MIU email and remove one from the sheet while t
 });
 
 test('the Dean edits lists until SSO approves them, and has no approve, reject or note buttons', async () => {
-  window.confirm = () => true;
+  window.miuConfirmAction = async () => true;
   reviews = { stage: 'pending_dean', reviews: [{ ...reviews.reviews[0], status: 'pending_sso' }] };
   await open();
   await act(async () => { fireEvent.click($('#openAttendanceReviewBtn')); });

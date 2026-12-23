@@ -1,7 +1,8 @@
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { mountInHost } from '../../lib/mount.jsx';
-import { DirectMemberQuestions, MemberRoster, normalizeMemberSearch, sortMembers } from './member-roster.jsx';
+import { clubCan, ownCommitteeOnly } from '../../lib/club-access.js';
+import { committeeGroup, DirectMemberQuestions, MemberRoster, normalizeMemberSearch, sortMembers } from './member-roster.jsx';
 
 let clubMembersLoadedAt = 0;
 let clubMembersRequest = null;
@@ -71,7 +72,7 @@ function renderMemberCommitteeFilter(members, committees) {
   const counts = new Map();
   const labels = new Map();
   for (const member of members) {
-    const comm = String(member.committee || '').trim();
+    const comm = committeeGroup(member);
     if (!comm) continue;
     const key = comm.toLowerCase();
     if (!labels.has(key)) labels.set(key, comm);
@@ -176,7 +177,7 @@ async function readClubMembers(force) {
     if (badgeList) badgeList.replaceChildren(...clubMemberOptions.badges.map(name => new Option(name)));
     const importButton = document.getElementById('importMembersExcelBtn');
     if (importButton) importButton.hidden = !clubMemberOptions.canManage;
-    count.textContent = state.clubAccount?.role === 'head'
+    count.textContent = ownCommitteeOnly(state.clubAccount, 'members')
       ? `${members.length} members in ${data.committee || state.clubAccount.committee}`
       : `${members.length} listed · ${Number(data.totalCount) || 0} total club members`;
     const selectedCommittee = committeeSelect.value;
@@ -185,8 +186,8 @@ async function readClubMembers(force) {
     if (committees.includes(selectedCommittee)) committeeSelect.value = selectedCommittee;
     document.getElementById('showMemberFormBtn').disabled = committees.length === 0;
     const excelButton = document.getElementById('downloadMembersExcelBtn');
-    if (excelButton) excelButton.hidden = !['president', 'vice_president'].includes(state.clubAccount?.role);
-    const head = state.clubAccount?.role === 'head';
+    if (excelButton) excelButton.hidden = !clubCan(state.clubAccount, 'members');
+    const head = ownCommitteeOnly(state.clubAccount, 'members');
     let notice = '';
     if (!committees.length && !head) notice = 'No members yet. Add a member with their MIU email.';
     else if (!members.length) notice = head
@@ -197,7 +198,7 @@ async function readClubMembers(force) {
     const sortControl = document.getElementById('memberSort');
     if (sortControl) sortControl.hidden = members.length < 2;
     const reload = () => { refreshAccessLists(); return loadClubMembers(true); };
-    const president = ['president', 'vice_president'].includes(state.clubAccount?.role);
+    const president = clubCan(state.clubAccount, 'members');
     drawRoster = () => renderRoster(list, <MemberRoster members={sortMembers(members, memberSortMode)} options={clubMemberOptions}
       president={president} notice={notice} reload={reload}
       reloadAfterRemoval={() => { clubMembersLoadedAt = 0; return reload(); }} />);
@@ -206,7 +207,7 @@ async function readClubMembers(force) {
     applyMemberSearch();
     clubMembersLoadedAt = Date.now();
     const note = document.getElementById('clubMemberCountNote');
-      if (note) note.textContent = state.clubAccount?.role === 'head'
+      if (note) note.textContent = ownCommitteeOnly(state.clubAccount, 'members')
         ? `${members.length} members in ${data.committee || state.clubAccount.committee}`
         : `${Number(data.totalCount) || 0} club members · ${members.length} named profiles`;
   } catch (error) {
@@ -220,6 +221,7 @@ async function readClubMembers(force) {
 function refreshAccessLists() {
   if (state.clubAccount?.role === 'president') window.loadVicePresidents?.();
   if (['president', 'vice_president'].includes(state.clubAccount?.role)) window.loadCommitteeHeads?.();
+  window.dispatchEvent(new CustomEvent('miu:members-changed'));
 }
 
 const rosterRoots = new WeakMap();
@@ -269,14 +271,14 @@ export function initializeMemberRoster() {
 
   const memberManagerDialog = document.getElementById('memberManagerDialog');
   document.getElementById('openMemberManagerBtn')?.addEventListener('click', () => {
-    const isHead = state.clubAccount?.role === 'head';
+    const isHead = ownCommitteeOnly(state.clubAccount, 'members');
     const dialog = document.getElementById('memberManagerDialog');
     const heading = document.getElementById('memberManagerTitle');
     const eyebrow = dialog?.querySelector('.admin-eyebrow');
     const description = dialog?.querySelector('.member-dialog-header p');
     const addButton = document.getElementById('showMemberFormBtn');
     if (heading) heading.textContent = isHead ? `${state.clubAccount.committee} members` : 'Club members';
-    if (eyebrow) eyebrow.textContent = isHead ? 'COMMITTEE DASHBOARD' : 'PRESIDENT DASHBOARD';
+    if (eyebrow) eyebrow.textContent = state.clubAccount?.role === 'head' ? 'COMMITTEE DASHBOARD' : 'PRESIDENT DASHBOARD';
     if (description) description.textContent = isHead
       ? 'Members and accepted applicants in your committee.'
       : 'Manage club members, committees, and badges.';

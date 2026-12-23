@@ -1,0 +1,11 @@
+[
+  { "key": "events", "group": "Content Studio", "label": "Events", "detail": "Events, year plan, registrations and event reports" },
+  { "key": "media", "group": "Content Studio", "label": "Feed", "detail": "Media posts and stories" },
+  { "key": "sponsors", "group": "Content Studio", "label": "Sponsors", "detail": "Club sponsors" },
+  { "key": "booths", "group": "Content Studio", "label": "Booths", "detail": "Campus booths" },
+  { "key": "entry_permits", "group": "Content Studio", "label": "Entry permits", "detail": "Campus entry permits" },
+  { "key": "attendance", "group": "Club team", "label": "Attendance", "detail": "Attendance sessions, assignments and sheets" },
+  { "key": "members", "group": "Club team", "label": "Members", "detail": "Add, edit, import and remove members" },
+  { "key": "recruitment", "group": "Club team", "label": "Recruitment", "detail": "Applications, interviews and questions of every committee" },
+  { "key": "speakers", "group": "Club team", "label": "Speakers", "detail": "Speaker invitation link and every speaker request" }
+]

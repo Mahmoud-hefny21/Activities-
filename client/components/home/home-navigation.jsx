@@ -1,5 +1,6 @@
 import { scrollToPageStart } from '../../lib/page-scroll.mjs';
 import { mountInHost } from '../../lib/mount.jsx';
+import { clubCan } from '../../lib/club-access.js';
 import { HomeLoadError } from './home-load-error.jsx';
 
 export async function deleteApplication(appId) {
@@ -300,7 +301,7 @@ export function initializeHomeNavigation() {
     const select = document.getElementById('presidentClubStatusSelect');
     const feedback = document.getElementById('presidentClubStatusFeedback');
     const saveButton = form.querySelector('button[type="submit"]');
-    if (!['president', 'vice_president'].includes(state.clubAccount?.role)) {
+    if (!clubCan(state.clubAccount, 'recruitment')) {
       feedback.textContent = 'Only the club president or vice president can change club status.';
       return;
     }

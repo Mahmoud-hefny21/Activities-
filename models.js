@@ -22,12 +22,16 @@ const clubMemberSchema = new documents.Schema({
   interviewRating: { type: Number, min: 0, max: 5, default: 0 },
   committee: { type: String, required: true, trim: true, maxlength: 100 },
   position: { type: String, required: true, trim: true, maxlength: 100 },
+  // The committee that was taken away while they were in it (services/clubs/club-committees.js).
+  unassignedFrom: { type: String, default: undefined, trim: true, maxlength: 100 },
   memberType: { type: String, enum: ['new', 'senior'], required: true }
 }, { _id: false, timestamps: true });
 
 const committeeAvailabilitySchema = new documents.Schema({
   committee: { type: String, required: true, trim: true, maxlength: 100 },
-  status: { type: String, enum: ['open', 'full', 'closed'], default: 'open' }
+  status: { type: String, enum: ['open', 'full', 'closed'], default: 'open' },
+  // Added by the president or vice president: it stays a committee while it has no head.
+  created: { type: Boolean, default: undefined }
 }, { _id: false });
 
 const clubSchema = new documents.Schema({
@@ -90,6 +94,8 @@ const applicationSchema = new documents.Schema({
   interviewSlotId: { type: documents.Schema.Types.Mixed, default: '' },
   clubId: { type: Number, required: true, index: true },
   committee: { type: String, default: '' },
+  // As in the roster. Mixed (stored inside the JSON record), so no SQL column or migration is needed.
+  unassignedFrom: { type: documents.Schema.Types.Mixed, default: undefined },
   memberPosition: { type: String, default: 'Member', trim: true, maxlength: 100 },
   memberType: { type: String, enum: ['new', 'senior'], default: 'new' },
   motivation: { type: String, default: '' },
@@ -173,7 +179,9 @@ const clubRoleAssignmentSchema = new documents.Schema({
   role: { type: String, validate: require('./services/staff/staff-role-keys').isStaffRole, required: true },
   clubId: { type: Number, required: true, default: 0 },
   assignedClubIds: { type: [Number], default: [] },
-  committee: { type: String, default: '' }
+  committee: { type: String, default: '' },
+  // A committee head's extra permissions in this club (services/clubs/head-permissions.js).
+  permissions: { type: [String], default: undefined }
 }, { _id: false });
 
 const clubAccountSchema = new documents.Schema({

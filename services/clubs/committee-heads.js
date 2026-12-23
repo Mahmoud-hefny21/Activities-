@@ -11,7 +11,7 @@ const headFilter = clubId => ({ $or: [{ role: 'head', clubId }, { roleAssignment
 function headsOf(accounts, clubId = null) {
   return accounts.flatMap(account => staffRoleAssignments(account)
     .filter(item => item.role === 'head' && (clubId === null || item.clubId === clubId))
-    .map(item => ({ clubId: item.clubId, email: account.email, committee: item.committee })));
+    .map(item => ({ clubId: item.clubId, email: account.email, committee: item.committee, ...(item.permissions ? { permissions: item.permissions } : {}) })));
 }
 
 async function listHeads(ClubAccount, clubId = null, session = null) {
@@ -109,4 +109,15 @@ async function updateHead({ ClubAccount, session, oldEmail, email, clubId, commi
   return addHead({ ClubAccount, session, email, clubId, committee, blockedEmail });
 }
 
-module.exports = { headsOf, listHeads, addHead, updateHead, removeHead, listVicePresidents, addVicePresident, removeVicePresident };
+// The president or a vice president gives one head extra permissions in this club, or takes them away.
+async function setHeadPermissions({ ClubAccount, session, email, clubId, permissions }) {
+  const existing = await ClubAccount.findOne({ email }).session(session).lean();
+  const assignments = staffRoleAssignments(existing);
+  const current = assignments.find(item => item.role === 'head' && item.clubId === clubId);
+  if (!current) throw fail(404, 'Committee head not found.');
+  const { permissions: previous, ...head } = current;
+  return saveAssignments(ClubAccount, session, existing, email,
+    assignments.map(item => item === current ? { ...head, ...(permissions.length ? { permissions } : {}) } : item));
+}
+
+module.exports = { headsOf, listHeads, setHeadPermissions, addHead, updateHead, removeHead, listVicePresidents, addVicePresident, removeVicePresident };

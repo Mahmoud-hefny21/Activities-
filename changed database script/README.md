@@ -60,3 +60,13 @@ The first command changes nothing and lists what it would remove. Check the list
 It only touches the Rawi club and only items whose title starts with "[UI Test]". A linked request is kept as "deleted"
 with its history, like the admin's Delete button. Running it again does nothing. The administrator can also delete these
 items one by one from Admin → Published website content.
+
+## Head permissions, committees and clubs added by the Dean or PR (no script needed)
+
+Nothing to run for these features. The permissions a president gives a committee head are saved inside the head's
+existing account record (the JSON in `ClubAccount._payload`), and the Dean and PR add clubs with the same tables the
+administrator uses. Committees a president adds are saved in the club's existing record (`Club._payload`, `committeeAvailability`), and a
+member whose committee was removed is marked in the same member list (`unassignedFrom`). No table, column, constraint or
+existing row changes. Heads start with no extra permissions.
+
+Checked on 2026-12-23: the local database `miu_activities_dev` has every table and column the code uses, nothing is missing.

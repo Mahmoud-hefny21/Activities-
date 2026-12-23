@@ -12,7 +12,7 @@ const slice = (from, to) => { const a = server.indexOf(from), b = server.indexOf
 const listen = async (t, app) => { const s = await new Promise(r => { const x = app.listen(0, '127.0.0.1', () => r(x)); }); t.after(() => new Promise(r => s.close(r))); return `http://127.0.0.1:${s.address().port}`; };
 
 // --- IDOR / PRIV -------------------------------------------------------------------------------
-const canReview = (() => { const c = vm.createContext({ sameCommittee: require('../services/clubs/committee-match').sameCommittee }); vm.runInContext(slice('function accountCanReviewApplication', 'registerPublicClubMedia('), c); return c.accountCanReviewApplication; })();
+const canReview = (() => { const c = vm.createContext({ headPermissions: require('../services/clubs/head-permissions'), sameCommittee: require('../services/clubs/committee-match').sameCommittee }); vm.runInContext(slice('function accountCanReviewApplication', 'registerPublicClubMedia('), c); return c.accountCanReviewApplication; })();
 
 test('IDOR-01: a president cannot review another club\'s application', () => {
   assert.equal(canReview({ role: 'president', clubId: 1 }, { clubId: 2, committee: 'IT' }), false);
@@ -197,7 +197,7 @@ test('F1 / AUTH-07: admin logout ends the admin session; a developer staff sessi
 });
 
 test('F2 / IDOR-10: application status and delete write only inside the session club (and committee for heads)', () => {
-  const ctx = vm.createContext({}); vm.runInContext(slice('function reviewableApplicationFilter', 'function accountCanReviewApplication'), ctx);
+  const ctx = vm.createContext({ headPermissions: require('../services/clubs/head-permissions') }); vm.runInContext(slice('function reviewableApplicationFilter', 'function accountCanReviewApplication'), ctx);
   const application = { id: 7, clubId: 1, committee: ' it ' };
   assert.deepEqual({ ...ctx.reviewableApplicationFilter({ role: 'president', clubId: 1 }, application) }, { id: 7, clubId: 1 });
   assert.deepEqual({ ...ctx.reviewableApplicationFilter({ role: 'head', clubId: 1, committee: 'IT' }, application) }, { id: 7, clubId: 1, committee: ' it ' });

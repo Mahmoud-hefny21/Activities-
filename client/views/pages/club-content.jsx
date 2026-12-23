@@ -17,9 +17,12 @@ const MODULE_CARDS = [
 ];
 const LINKS = [['event-form', 'Events'], ['feed-form', 'Feed'], ['sponsor-form', 'Sponsors'], ['booth-form', 'Booths']];
 
+// Only the kinds of content this person may create; no list means all of them.
+const allowed = (types, file) => !types || types.includes(file.replace('-form', ''));
+
 export function App() {
   return (
-    <ContentStudio pageTitle="Content Studio" label="CLUB CONTENT" listTitle="Your content" summary panels={role => <>
+    <ContentStudio pageTitle="Content Studio" label="CLUB CONTENT" listTitle="Your content" summary panels={(role, { types, permissions }) => <>
       <div className={'panel' + (role === 'head' ? ' hidden' : '')}>
         <h2>Create content</h2>
         {' '}
@@ -28,7 +31,7 @@ export function App() {
         </p>
         {' '}
         <div className="module-cards">
-          {MODULE_CARDS.map(([file, title, text, icon]) => (
+          {MODULE_CARDS.filter(([file]) => allowed(types, file)).map(([file, title, text, icon]) => (
             <a key={file} className="module-card" href={`/pages/${file}.html`}>
               <svg className="module-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
               {' '}
@@ -40,11 +43,11 @@ export function App() {
         </div>
         {' '}
         <div className={'module-nav' + (role === 'head' ? ' hidden' : '')} aria-label="Content modules">
-          {LINKS.map(([file, text]) => <a key={file} href={`/pages/${file}.html`}>{text}</a>)}
+          {LINKS.filter(([file]) => allowed(types, file)).map(([file, text]) => <a key={file} href={`/pages/${file}.html`}>{text}</a>)}
         </div>
       </div>
       {' '}
-      <YearPlanPanel enabled={role === 'president'} />
+      <YearPlanPanel enabled={role === 'president' || Boolean(permissions?.includes('events'))} />
     </>} />
   );
 }

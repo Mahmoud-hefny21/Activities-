@@ -1,4 +1,5 @@
 const crypto = require('node:crypto');
+const { ownCommitteeOnly } = require('./head-permissions');
 const managerRoles = new Set(['president', 'vice_president', 'head']);
 const { withoutHeadTitle } = require('./committee-match');
 const norm = value => String(value || '').trim().toLowerCase();
@@ -78,13 +79,13 @@ function registerClubQuestions(app, { Club, ClubAccount, requireClubAuth, requir
     let committee = source.committee === undefined ? (req.clubAccount.role === 'head' ? req.clubAccount.committee : '') : source.committee;
     if (typeof committee !== 'string') invalid('Choose a valid committee.');
     committee = committee.trim();
-    if (req.clubAccount.role === 'head' && norm(committee) !== norm(req.clubAccount.committee)) invalid('You can manage questions only for your assigned committee.', 403);
+    if (ownCommitteeOnly(req.clubAccount, 'recruitment') && norm(committee) !== norm(req.clubAccount.committee)) invalid('You can manage questions only for your assigned committee.', 403);
     if (committee) {
       const canonical = committees.find(item => norm(item) === norm(committee));
       if (!canonical) invalid('Choose an assigned committee.');
       committee = canonical;
     }
-    return { club, committee, committees: req.clubAccount.role === 'head' ? [committee] : committees };
+    return { club, committee, committees: ownCommitteeOnly(req.clubAccount, 'recruitment') ? [committee] : committees };
   }
   function fail(res, error) { res.status(error.status || (error.code === 'VERSION_CONFLICT' ? 409 : 503)).json({ message: error.status ? error.message : 'Questions could not be saved or loaded. Reload and try again.' }); }
   for (const kind of ['application', 'interview']) {

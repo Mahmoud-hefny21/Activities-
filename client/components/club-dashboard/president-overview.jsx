@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
+import { clubCan, isClubOwner } from '../../lib/club-access.js';
 
 // the home data module keeps the signed-in club in its top-level `state` (exposed by the home entry).
 /* global state */
@@ -25,7 +26,7 @@ function Item({ tone, title, detail, action, href, onClick }) {
 
 export function PresidentOverview() {
   const [drawn, setDrawn] = useState(null); // { account, needsReview, remote } at the last draw
-  const s = useRef({ lastFetch: 0, remote: { block: null, heads: null }, queued: false, cleared: false }).current;
+  const s = useRef({ lastFetch: 0, remote: { block: null, club: null }, queued: false, cleared: false }).current;
 
   useEffect(() => {
     const list = document.getElementById('presidentTodoList');
@@ -35,25 +36,25 @@ export function PresidentOverview() {
       const account = clubAccount();
       if (!account) return;
       if (!s.cleared) { s.cleared = true; list.replaceChildren(); } // the server-rendered "Checking your club…" line
-      setDrawn({ account: { role: account.role, status: account.status }, needsReview: Number(document.getElementById('statNeedsReview')?.textContent) || 0, remote: s.remote });
+      setDrawn({ account: { role: account.role, status: account.status, permissions: account.permissions }, needsReview: Number(document.getElementById('statNeedsReview')?.textContent) || 0, remote: s.remote });
     };
     const queueRender = () => { if (!s.queued) { s.queued = true; requestAnimationFrame(render); } };
     async function refreshRemote() {
       const account = clubAccount();
       if (!account || Date.now() - s.lastFetch < 60000) return;
       s.lastFetch = Date.now();
-      const president = ['president', 'vice_president'].includes(account.role);
-      const [block, heads] = await Promise.all([
-        president ? fetch('/api/post-event-reports/block-status', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null) : null,
-        president ? fetch('/api/club/heads', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null) : null
+      const [block, club] = await Promise.all([
+        clubCan(account, 'events') ? fetch('/api/post-event-reports/block-status', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null) : null,
+        isClubOwner(account) ? fetch('/api/club/committees', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null) : null
       ]);
-      s.remote = { block, heads: Array.isArray(heads) ? heads : null };
+      s.remote = { block, club };
       queueRender();
     }
     const observers = [];
     const watch = (node, options, callback) => { if (!node) return; const observer = new MutationObserver(callback); observer.observe(node, options); observers.push(observer); };
     const form = document.getElementById('presidentClubStatusForm');
     const onSubmit = () => setTimeout(queueRender, 800);
+    const onCommittees = () => { s.lastFetch = 0; void refreshRemote(); };
     let live = true;
     whenReady(() => {
       if (!live) return;
@@ -64,23 +65,27 @@ export function PresidentOverview() {
       const overview = document.getElementById('presidentOverviewPanel');
       watch(overview, { attributes: true, attributeFilter: ['class'] }, () => { if (!overview.classList.contains('hidden')) { void refreshRemote(); queueRender(); } });
       form?.addEventListener('submit', onSubmit);
+      for (const change of ['miu:committees-changed', 'miu:members-changed']) window.addEventListener(change, onCommittees);
       if (view?.classList.contains('active')) { void refreshRemote(); queueRender(); }
     });
-    return () => { live = false; observers.forEach(observer => observer.disconnect()); form?.removeEventListener('submit', onSubmit); };
+    return () => { live = false; observers.forEach(observer => observer.disconnect()); form?.removeEventListener('submit', onSubmit); for (const change of ['miu:committees-changed', 'miu:members-changed']) window.removeEventListener(change, onCommittees); };
   }, []);
 
   const list = document.getElementById('presidentTodoList');
   if (!drawn || !list) return null;
   const { account, needsReview, remote } = drawn;
-  const president = ['president', 'vice_president'].includes(account.role);
   const items = [];
   if (needsReview > 0) items.push(<Item key="review" tone="warning" title={`${needsReview} applicant${needsReview === 1 ? '' : 's'} waiting for review`} detail="Interview, accept or reject new applications." action="Review" onClick={() => openSection('presidentApplicantsPanel')} />);
-  if (president && remote.block?.blocked) {
+  if (clubCan(account, 'events') && remote.block?.blocked) {
     const count = remote.block.pendingReports.length;
     items.push(<Item key="reports" tone="danger" title={`${count} post-event report${count === 1 ? '' : 's'} needed`} detail="Your new events go live on the website after the Dean approves these reports." action="Open reports" href={remote.block.pendingReports[0]?.link || '/pages/post-event-reports.html'} />);
   }
-  if (president && ['closed', 'full'].includes(account.status)) items.push(<Item key="status" tone="info" title={`Applications are ${account.status}`} detail="Students cannot apply to your club right now." action="Change status" onClick={() => openSection('presidentClubStatusPanel')} />);
-  if (president && remote.heads && !remote.heads.length) items.push(<Item key="heads" tone="info" title="No committee heads yet" detail="Add a head for each committee so applicants reach the right person." action="Add heads" onClick={() => openSection('presidentHeadManager')} />);
+  if (clubCan(account, 'recruitment') && ['closed', 'full'].includes(account.status)) items.push(<Item key="status" tone="info" title={`Applications are ${account.status}`} detail="Students cannot apply to your club right now." action="Change status" onClick={() => openSection('presidentClubStatusPanel')} />);
+  if (isClubOwner(account) && remote.club?.needCommittee) {
+    const count = remote.club.needCommittee;
+    items.push(<Item key="committee" tone="warning" title={`${count} member${count === 1 ? ' needs' : 's need'} a committee`} detail="Their committee was removed. Choose a new one for each of them." action="Assign" onClick={() => document.getElementById('openMemberManagerBtn')?.click()} />);
+  }
+  if (isClubOwner(account) && remote.club?.committees && !remote.club.committees.some(item => item.heads.length)) items.push(<Item key="heads" tone="info" title="No committee heads yet" detail="Add a head for each committee so applicants reach the right person." action="Add heads" onClick={() => openSection('presidentHeadManager')} />);
   if (!items.length) items.push(<li key="done" className="president-todo-item is-done"><div><strong>You’re all caught up</strong><span>Nothing needs your attention right now.</span></div></li>);
   return createPortal(items, list);
 }

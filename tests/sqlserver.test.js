@@ -75,6 +75,8 @@ test('SQL predicates bind attacker-controlled values and reject identifier/opera
 });
 test('query compilation preserves null/missing checks, trailing-space equality and nested role scopes', () => {
   assert.match(compile(spec('Club'), { archivedAt: null }).text, /IS NULL/);
+  // The first member of a new club: an empty list has nobody with this email, so "not equal" must hold.
+  for (const rule of [{ $ne: 'a@miuegypt.edu.eg' }, { $nin: ['a@miuegypt.edu.eg'] }]) assert.match(compile(spec('Club'), { 'memberRoster.email': rule }).text, /NOT \(\(?EXISTS \(SELECT 1 FROM OPENJSON/);
   assert.match(compile(spec('Club'), { archivedAt: { $ne: null } }).text, /IS NOT NULL/);
   assert.match(compile(spec('SpeakerRequest'), { activeRequesterKey: { $exists: false } }).text, /NOT \(EXISTS/);
   assert.match(compile(spec('StudentAccount'), { email: 'a@example.test' }).text, /DATALENGTH/);

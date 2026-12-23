@@ -1,6 +1,7 @@
 // The page at /dashboards/dean-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { AttendanceApprovals, AttendanceReviewDialog } from '../../components/attendance/attendance-approvals.jsx';
 import { CommitteeAttendance, CommitteeAttendancePanel } from '../../components/attendance/committee-attendance.jsx';
+import { AddClub, AddClubPanel } from '../../components/staff/add-club.jsx';
 import { CommitteeReview, AttachmentPreviewDialog, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review.jsx';
 import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/speaker-invitations.jsx';
 import { SpeakerReview } from '../../components/staff/speaker-review.jsx';
@@ -10,7 +11,7 @@ import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, Num
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
-export const Head = () => <ApprovalHead title="Dean Dashboard" styles={['pages/speaker-requests']} />;
+export const Head = () => <ApprovalHead title="Dean Dashboard" styles={['pages/speaker-requests']} scripts={['cloudinary-upload']} />;
 
 export function Body() {
   return (
@@ -18,6 +19,7 @@ export function Body() {
       menu={<>
         <MenuStart requests="Pending requests" />
         <h3>CLUB OPERATIONS</h3>
+        <MenuItem panel="addClubPanel">Add a club</MenuItem>
         <MenuItem href="/pages/report-downloads.html?type=reports">Download all event reports</MenuItem>
         <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">Event attendance</MenuItem>
         <MenuItem id="openAttendanceReviewBtn" panel="attendanceReviewDialog" badge="attendanceApprovals">Attendance lists</MenuItem>
@@ -79,6 +81,7 @@ export function Body() {
         </OverviewPanel>
         <RequestsPanel />
         <StudentFeedbackPanel />
+        <AddClubPanel />
         <section id="speakerReviewPanel" className="committee-inline-panel speaker-dashboard-panel" hidden aria-labelledby="speakerReviewTitle">
           <SpeakerLinkPanel id="deanSpeakerInviteSection">
             <div id="deanSpeakerInvitePanel" className="speaker-panel"></div>
@@ -120,7 +123,7 @@ export function Body() {
 export function App() {
   return (
     <>
-      <CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><SpeakerReview /><FeedbackReview />
+      <CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><SpeakerReview /><FeedbackReview /><AddClub />
       {createPortal(<SpeakerInvitations base="/api/dean/speaker-invites" setupClassName="speaker-form-actions speaker-invite-setup-actions" lazyPanel="speakerReviewPanel" />, document.getElementById('deanSpeakerInvitePanel'))}
     </>
   );

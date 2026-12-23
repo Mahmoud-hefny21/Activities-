@@ -3,6 +3,7 @@
 // so a failed load keeps the panel hidden.
 import { useEffect, useState } from 'react';
 import { fileToDataUrl } from './content-studio.jsx';
+import { confirmAction } from '../shared/site-dialog.jsx';
 
 const STAGES = { pending_supervisor: 'the Faculty Advisor', pending_pr: 'the PR Department', pending_english: 'the English Department', pending_dean: 'the Dean' };
 const formatDate = value => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
@@ -53,7 +54,7 @@ export function YearPlanPanel({ enabled }) {
     }
   }
   async function clear() {
-    if (!window.confirm('Remove the approved year plan from your club calendar?')) return;
+    if (!await confirmAction('Remove the approved year plan from your club calendar?')) return;
     try {
       const response = await fetch('/api/club/year-plan', { method: 'DELETE' });
       if (!response.ok) return say('Could not remove the plan. Try again.', true);

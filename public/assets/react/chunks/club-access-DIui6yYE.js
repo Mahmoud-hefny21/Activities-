@@ -1,0 +1,1 @@
+var e=e=>[`president`,`vice_president`].includes(e?.role),t=(t,n)=>e(t)||!!t?.permissions?.includes(n),n=(e,n)=>e?.role===`head`&&!t(e,n);export{e as n,n as r,t};

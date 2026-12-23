@@ -2,6 +2,7 @@ import { scrollToPageStart } from '../../lib/page-scroll.mjs';
 import { mountInHost } from '../../lib/mount.jsx';
 import { RegistrationCards } from '../content/registration-sheet-list.jsx';
 import { MIU_LOGO } from '../../lib/brand.js';
+import { clubCan, isClubOwner, ownCommitteeOnly } from '../../lib/club-access.js';
 import { holdCheckpointSpace } from './approval-checkpoints.jsx';
 
 function ClubRegistrationList({ events }) {
@@ -14,6 +15,114 @@ function ClubPortalError({ message, retry }) {
 
 function renderClubPortalError(message) {
   mountInHost(views.authLoading, <ClubPortalError message={message} retry={() => openClubPortal()} />);
+}
+
+// What this person sees on the dashboard: their name plate, tiles, tools and menu lines. Drawn when it opens, and again
+// in place when the president changes a head's permissions.
+function showClubAccess(club) {
+  const canManageSpeakers = ['president', 'vice_president', 'head'].includes(club.role);
+  if (canManageSpeakers && !window.speakerDashboardScriptLoaded) {
+    window.speakerDashboardScriptLoaded = true;
+    const speakerScript = document.createElement('script');
+    speakerScript.src = '/assets/js/speaker-request.js?v=20261207confirm1';
+    speakerScript.defer = true;
+    speakerScript.onerror = () => { window.speakerDashboardScriptLoaded = false; };
+    document.body.append(speakerScript);
+  }
+  clubDashboardName.textContent = club.name;
+  clubDashboardLogo.src = club.image;
+  clubDashboardLogo.alt = `${club.name} logo`;
+  // One dashboard for everyone in the club; a committee head sees only their own committee and tools.
+  const dashboardTitle = { president: 'President Dashboard', vice_president: 'Vice President Dashboard' }[club.role] || `${club.committee} Committee`;
+  document.getElementById('clubDashboardRoleLabel').textContent = dashboardTitle.toUpperCase();
+  document.getElementById('applicantCommitteeFilter')?.closest('label').classList.toggle('hidden', ownCommitteeOnly(club, 'recruitment'));
+  document.querySelectorAll('[data-speaker-manager-only]').forEach(element => element.classList.toggle('hidden', !canManageSpeakers));
+  // The vice president runs the club like the president: same tiles, tools and sections.
+  const isPresident = ['president', 'vice_president'].includes(club.role);
+  const canManageQuestions = ['president', 'vice_president', 'head'].includes(club.role);
+  // Use the same resolved image for the foreground logo and both responsive covers.
+  const dashboardHeader = clubDashboardLogo.closest('.committee-top');
+  if (dashboardHeader) {
+    if (club.image) dashboardHeader.style.setProperty('--club-flag', 'url(' + JSON.stringify(clubDashboardLogo.src) + ')');
+    else dashboardHeader.style.removeProperty('--club-flag');
+  }
+  // Sidebar header: the club's logo, name and dashboard type.
+  const sidebarLogo = document.getElementById('presidentSidebarLogo');
+  if (sidebarLogo) { sidebarLogo.src = club.image || MIU_LOGO; sidebarLogo.alt = `${club.name} logo`; }
+  const sidebarName = document.getElementById('presidentSidebarName');
+  if (sidebarName) sidebarName.textContent = club.name;
+  const sidebarRole = document.getElementById('presidentSidebarRole');
+  if (sidebarRole) sidebarRole.textContent = dashboardTitle;
+  document.getElementById('presidentClubStatusPanel')?.classList.toggle('hidden', !clubCan(club, 'recruitment'));
+  const presidentStatusSelect = document.getElementById('presidentClubStatusSelect');
+  if (presidentStatusSelect) presidentStatusSelect.value = ['open', 'opening-soon', 'full', 'closed'].includes(club.status) ? club.status : 'open';
+  const presidentStatusFeedback = document.getElementById('presidentClubStatusFeedback');
+  if (presidentStatusFeedback) presidentStatusFeedback.textContent = '';
+  // Entry permits have their own dialog, so that permission alone does not open the studio.
+  const managesContent = isPresident || club.canManageContent === true || Boolean(club.contentTypes?.some(type => type !== 'entry_permit'));
+  const contentStudioButton = document.getElementById('openContentStudioBtn');
+  if (contentStudioButton) {
+    const hasAssignedContent = managesContent || club.hasAssignedContent === true;
+    contentStudioButton.classList.toggle('hidden', !hasAssignedContent);
+    contentStudioButton.textContent = managesContent ? 'Open Content Studio' : 'Assigned content task';
+  }
+  // Content Studio is the president's; a committee head only gets it when the president assigns them a task.
+  document.querySelectorAll('[data-assigned-content-only]').forEach(item => item.classList.toggle('hidden', !(managesContent || club.hasAssignedContent === true)));
+  const attendanceCommittee = String(club.committee || '').trim().toLowerCase();
+  const isItCommitteeHead = club.role === 'head'
+    && (/(^|[^a-z])it([^a-z]|$)/.test(attendanceCommittee) || attendanceCommittee.includes('information technology'));
+  const canManageAttendanceTools = clubCan(club, 'attendance') || isItCommitteeHead;
+  const canViewAttendanceHistory = isPresident || club.role === 'head';
+  presidentHeadManager.classList.toggle('hidden', !isPresident);
+  // Only the president appoints vice presidents.
+  for (const part of document.querySelectorAll('#vicePresidentManager, [data-team-tab-btn="vps"]')) part.classList.toggle('hidden', club.role !== 'president');
+  presidentFormManager.classList.toggle('hidden', !canManageQuestions);
+  const canViewClubOperations = canManageQuestions;
+  presidentSidebar.classList.toggle('hidden', !canViewClubOperations);
+  presidentDashboardLayout.classList.toggle('is-president', canViewClubOperations);
+  (document.getElementById('presidentDashboardLayout') || presidentSidebar).querySelectorAll('[data-president-only]').forEach((item) => item.classList.toggle('hidden', !isPresident));
+  // Club-wide views for the president and vice president only (event registrations), not committee heads.
+  document.querySelectorAll('[data-club-owner-only]').forEach((item) => item.classList.toggle('hidden', !['president', 'vice_president'].includes(club.role)));
+  // The vice president and Head of Media create events and posts and follow their reports like the president.
+  if (club.canManageContent) document.querySelectorAll('[data-content-manager]').forEach(item => item.classList.remove('hidden'));
+  // A head also gets the tools of the permissions they were given.
+  document.querySelectorAll('[data-permission]').forEach(item => { if (item.dataset.permission.split(' ').some(key => clubCan(club, key))) item.classList.remove('hidden'); });
+  holdCheckpointSpace();
+  document.getElementById('openMemberManagerBtn')?.classList.toggle('hidden', !['president', 'vice_president', 'head'].includes(club.role));
+  const attendanceButton = document.getElementById('openAttendanceManagerBtn');
+  attendanceButton?.classList.toggle('hidden', !canViewAttendanceHistory);
+  attendanceButton?.setAttribute('aria-label', canManageAttendanceTools ? 'Event attendance and history' : 'Attendance history');
+  if (attendanceButton?.firstChild?.nodeType === Node.TEXT_NODE) {
+    attendanceButton.firstChild.textContent = canManageAttendanceTools ? 'Event attendance ' : 'Attendance history ';
+  }
+  const attendanceDialog = document.getElementById('attendanceQrDialog');
+  if (attendanceDialog) {
+    attendanceDialog.dataset.historyOnly = String(!canManageAttendanceTools);
+    attendanceDialog.dataset.selfCheckin = String(canViewAttendanceHistory);
+    attendanceDialog.dataset.clubId = String(club.id);
+    const attendanceDescription = document.getElementById('attendanceDialogDescription');
+    if (attendanceDescription) attendanceDescription.textContent = canManageAttendanceTools
+      ? 'QR codes refresh every 15 seconds. You can also record your own attendance.'
+      : 'Record your own attendance and browse your club’s attendance history.';
+  }
+  document.getElementById('attendanceDelegationPanel')?.classList.toggle('hidden', !canManageAttendanceTools);
+  // Entry permits are owned by the club president; a committee head creates them only when given that permission.
+  document.getElementById('openEntryPermitDialogBtn')?.classList.toggle('hidden', !clubCan(club, 'entry_permits'));
+  document.getElementById('interviewFormHeading').textContent = !ownCommitteeOnly(club, 'recruitment')
+    ? 'Club interview questions'
+    : `${club.committee} interview questions`;
+  document.getElementById('interviewFormDescription').textContent = !ownCommitteeOnly(club, 'recruitment')
+    ? 'Questions used when reviewing club applicants.'
+    : 'Questions used when reviewing your committee’s applicants.';
+}
+
+function allowedSections(club) {
+  return new Set(
+    isClubOwner(club)
+      ? ['presidentOverviewPanel', 'presidentClubStatusPanel', 'presidentHeadManager', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'clubRegistrationsPanel', 'speakerRequestDashboardPanel', 'speakerInviteDashboardPanel']
+      : ['presidentOverviewPanel', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'speakerRequestDashboardPanel', 'speakerInviteDashboardPanel',
+        ...(clubCan(club, 'recruitment') ? ['presidentClubStatusPanel'] : []), ...(clubCan(club, 'events') ? ['clubRegistrationsPanel'] : [])]
+  );
 }
 
 export async function openClubPortal(initialSession = null) {
@@ -44,101 +153,15 @@ export async function openClubPortal(initialSession = null) {
     if (!club) throw new Error('Could not load club dashboard.');
 
     state.clubAccount = club;
-    const canManageSpeakers = ['president', 'vice_president', 'head'].includes(club.role);
-    if (canManageSpeakers && !window.speakerDashboardScriptLoaded) {
-      window.speakerDashboardScriptLoaded = true;
-      const speakerScript = document.createElement('script');
-      speakerScript.src = '/assets/js/speaker-request.js?v=20261207confirm1';
-      speakerScript.defer = true;
-      speakerScript.onerror = () => { window.speakerDashboardScriptLoaded = false; };
-      document.body.append(speakerScript);
-    }
-    clubDashboardName.textContent = club.name;
-    clubDashboardLogo.src = club.image;
-    clubDashboardLogo.alt = `${club.name} logo`;
-    // One dashboard for everyone in the club; a committee head sees only their own committee and tools.
-    const dashboardTitle = { president: 'President Dashboard', vice_president: 'Vice President Dashboard' }[club.role] || `${club.committee} Committee`;
-    document.getElementById('clubDashboardRoleLabel').textContent = dashboardTitle.toUpperCase();
-    document.getElementById('applicantCommitteeFilter')?.closest('label').classList.toggle('hidden', club.role === 'head');
-    document.querySelectorAll('[data-speaker-manager-only]').forEach(element => element.classList.toggle('hidden', !canManageSpeakers));
-    // The vice president runs the club like the president: same tiles, tools and sections.
-    const isPresident = ['president', 'vice_president'].includes(club.role);
-    const canManageQuestions = ['president', 'vice_president', 'head'].includes(club.role);
-    // Use the same resolved image for the foreground logo and both responsive covers.
-    const dashboardHeader = clubDashboardLogo.closest('.committee-top');
-    if (dashboardHeader) {
-      if (club.image) dashboardHeader.style.setProperty('--club-flag', 'url(' + JSON.stringify(clubDashboardLogo.src) + ')');
-      else dashboardHeader.style.removeProperty('--club-flag');
-    }
-    // Sidebar header: the club's logo, name and dashboard type.
-    const sidebarLogo = document.getElementById('presidentSidebarLogo');
-    if (sidebarLogo) { sidebarLogo.src = club.image || MIU_LOGO; sidebarLogo.alt = `${club.name} logo`; }
-    const sidebarName = document.getElementById('presidentSidebarName');
-    if (sidebarName) sidebarName.textContent = club.name;
-    const sidebarRole = document.getElementById('presidentSidebarRole');
-    if (sidebarRole) sidebarRole.textContent = dashboardTitle;
-    document.getElementById('presidentClubStatusPanel')?.classList.toggle('hidden', !isPresident);
-    const presidentStatusSelect = document.getElementById('presidentClubStatusSelect');
-    if (presidentStatusSelect) presidentStatusSelect.value = ['open', 'opening-soon', 'full', 'closed'].includes(club.status) ? club.status : 'open';
-    const presidentStatusFeedback = document.getElementById('presidentClubStatusFeedback');
-    if (presidentStatusFeedback) presidentStatusFeedback.textContent = '';
-    const contentStudioButton = document.getElementById('openContentStudioBtn');
-    if (contentStudioButton) {
-      const hasAssignedContent = isPresident || club.canManageContent === true || club.hasAssignedContent === true;
-      contentStudioButton.classList.toggle('hidden', !hasAssignedContent);
-      contentStudioButton.textContent = isPresident || club.canManageContent ? 'Open Content Studio' : 'Assigned content task';
-    }
-    // Content Studio is the president's; a committee head only gets it when the president assigns them a task.
-    document.querySelectorAll('[data-assigned-content-only]').forEach(item => item.classList.toggle('hidden', !(isPresident || club.canManageContent === true || club.hasAssignedContent === true)));
-    const attendanceCommittee = String(club.committee || '').trim().toLowerCase();
-    const isItCommitteeHead = club.role === 'head'
-      && (/(^|[^a-z])it([^a-z]|$)/.test(attendanceCommittee) || attendanceCommittee.includes('information technology'));
-    const canManageAttendanceTools = isPresident || isItCommitteeHead;
-    const canViewAttendanceHistory = isPresident || club.role === 'head';
-    presidentHeadManager.classList.toggle('hidden', !isPresident);
-    // Only the president appoints vice presidents.
-    document.getElementById('vicePresidentManager')?.classList.toggle('hidden', club.role !== 'president');
-    presidentFormManager.classList.toggle('hidden', !canManageQuestions);
-    const canViewClubOperations = canManageQuestions;
-    presidentSidebar.classList.toggle('hidden', !canViewClubOperations);
-    presidentDashboardLayout.classList.toggle('is-president', canViewClubOperations);
-    (document.getElementById('presidentDashboardLayout') || presidentSidebar).querySelectorAll('[data-president-only]').forEach((item) => item.classList.toggle('hidden', !isPresident));
-    // Club-wide views for the president and vice president only (event registrations), not committee heads.
-    document.querySelectorAll('[data-club-owner-only]').forEach((item) => item.classList.toggle('hidden', !['president', 'vice_president'].includes(club.role)));
-    // The vice president and Head of Media create events and posts and follow their reports like the president.
-    if (club.canManageContent) document.querySelectorAll('[data-content-manager]').forEach(item => item.classList.remove('hidden'));
-    holdCheckpointSpace();
-    document.getElementById('openMemberManagerBtn')?.classList.toggle('hidden', !['president', 'vice_president', 'head'].includes(club.role));
-    const attendanceButton = document.getElementById('openAttendanceManagerBtn');
-    attendanceButton?.classList.toggle('hidden', !canViewAttendanceHistory);
-    attendanceButton?.setAttribute('aria-label', canManageAttendanceTools ? 'Event attendance and history' : 'Attendance history');
-    if (attendanceButton?.firstChild?.nodeType === Node.TEXT_NODE) {
-      attendanceButton.firstChild.textContent = canManageAttendanceTools ? 'Event attendance ' : 'Attendance history ';
-    }
-    const attendanceDialog = document.getElementById('attendanceQrDialog');
-    if (attendanceDialog) {
-      attendanceDialog.dataset.historyOnly = String(!canManageAttendanceTools);
-      attendanceDialog.dataset.selfCheckin = String(canViewAttendanceHistory);
-      attendanceDialog.dataset.clubId = String(club.id);
-      const attendanceDescription = document.getElementById('attendanceDialogDescription');
-      if (attendanceDescription) attendanceDescription.textContent = canManageAttendanceTools
-        ? 'QR codes refresh every 15 seconds. You can also record your own attendance.'
-        : 'Record your own attendance and browse your club’s attendance history.';
-    }
-    document.getElementById('attendanceDelegationPanel')?.classList.toggle('hidden', !canManageAttendanceTools);
-    // Entry permits are owned by the club president; committee heads cannot create them.
-    document.getElementById('openEntryPermitDialogBtn')?.classList.toggle('hidden', !isPresident);
+    const isPresident = isClubOwner(club);
+    showClubAccess(club);
     interviewFormManager.classList.add('hidden');
     toggleInterviewFormBtn.classList.remove('hidden');
     toggleInterviewFormBtn.setAttribute('aria-expanded', 'false');
     toggleInterviewFormBtn.textContent = 'Manage interview questions';
     const navigationEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
     const isReloadNavigation = navigationEntry?.type === 'reload' || (!navigationEntry && window.performance?.navigation?.type === 1);
-    const allowedSections = new Set(
-      isPresident
-        ? ['presidentOverviewPanel', 'presidentClubStatusPanel', 'presidentHeadManager', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'clubRegistrationsPanel', 'speakerRequestDashboardPanel', 'speakerInviteDashboardPanel']
-        : ['presidentOverviewPanel', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'speakerRequestDashboardPanel', 'speakerInviteDashboardPanel']
-    );
+    const allowed = allowedSections(club);
     let savedSection = '';
     if (isReloadNavigation) {
       try {
@@ -148,14 +171,8 @@ export async function openClubPortal(initialSession = null) {
       } catch { /* Start at Overview when storage is unavailable. */ }
     }
     const requestedSection = location.hash.slice(1);
-    const initialSection = allowedSections.has(requestedSection) ? requestedSection : savedSection;
-    setPresidentDashboardSection(allowedSections.has(initialSection) ? initialSection : 'presidentOverviewPanel');
-    document.getElementById('interviewFormHeading').textContent = club.role !== 'head'
-      ? 'Club interview questions'
-      : `${club.committee} interview questions`;
-    document.getElementById('interviewFormDescription').textContent = club.role !== 'head'
-      ? 'Questions used when reviewing club applicants.'
-      : 'Questions used when reviewing your committee’s applicants.';
+    const initialSection = allowed.has(requestedSection) ? requestedSection : savedSection;
+    setPresidentDashboardSection(allowed.has(initialSection) ? initialSection : 'presidentOverviewPanel');
     showView('head');
     document.documentElement.classList.remove('auth-route-pending');
     const dashboardLoads = ['president', 'vice_president'].includes(club.role)
@@ -207,7 +224,7 @@ export function setPresidentDashboardSection(sectionId) {
   if (sectionId === 'speakerInviteDashboardPanel') {
     sectionId = 'speakerRequestDashboardPanel';
     const invite = document.getElementById('speakerInviteDashboardPanel');
-    if (invite && ['president', 'vice_president'].includes(state.clubAccount?.role)) invite.open = true;
+    if (invite && clubCan(state.clubAccount, 'speakers')) invite.open = true;
   }
   if (sectionId === 'speakerRequestDashboardPanel' && !['president', 'vice_president', 'head'].includes(state.clubAccount?.role)) sectionId = 'presidentOverviewPanel';
   const sectionIds = ['presidentOverviewPanel', 'presidentClubStatusPanel', 'presidentHeadManager', 'presidentFormManager', 'interviewFormManager', 'presidentApplicantsPanel', 'clubRegistrationsPanel', 'speakerRequestDashboardPanel', 'reportInlinePanel'];
@@ -252,6 +269,23 @@ export async function loadClubEventRegistrations() {
     mountInHost(list, null);
   }
 }
+// Permissions given or taken back change the open dashboard where it stands: tools appear or go, nothing reloads.
+async function showNewPermissions(club) {
+  state.clubAccount = club;
+  const open = document.querySelector('#presidentSidebar [data-dashboard-section].is-active')?.dataset.dashboardSection || 'presidentOverviewPanel';
+  const top = window.scrollY, stays = allowedSections(club).has(open);
+  showClubAccess(club);
+  setPresidentDashboardSection(stays ? open : 'presidentOverviewPanel');
+  if (stays) window.scrollTo(0, top);
+  await readCommitteesAgain();
+}
+
+// The lists and forms that depend on the club's committees or on what this person may see. Unsaved questions are kept.
+async function readCommitteesAgain() {
+  state.clubCommittees = [];
+  await Promise.allSettled([loadClubMembers(true), loadApplications(), state.interviewFormDirty || loadInterviewForm(), state.applicationFormDirty || loadPresidentApplicationForm()]);
+}
+
 // A role changed by the president or an administrator applies to the open dashboard, without signing in again.
 async function followRoleChange() {
   const response = await fetch('/api/club-auth/session', { cache: 'no-store' });
@@ -259,12 +293,16 @@ async function followRoleChange() {
   const session = await response.json();
   const current = state.clubAccount;
   if (!session.authenticated && !session.student) return false;
-  if (session.authenticated && ['id', 'role', 'committee'].every(key => session.club?.[key] === current[key])) return false;
+  if (session.authenticated && ['id', 'role', 'committee'].every(key => String(session.club?.[key]) === String(current[key]))) {
+    if (String(session.club.permissions) !== String(current.permissions)) await showNewPermissions(session.club);
+    return false;
+  }
   window.location.reload();
   return true;
 }
 
 export function initializeClubPortal() {
+  window.addEventListener('miu:committees-changed', () => void readCommitteesAgain());
   document.getElementById('refreshClubRegistrationsBtn')?.addEventListener('click', loadClubEventRegistrations);
 
   // Overview quick actions that open a dashboard section.

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useMemo, useRef, useSta
 import { createPortal } from 'react-dom';
 import { paths } from '../../lib/admin-icons.mjs';
 import { confirmAction, matches, number, plain, request } from '../../lib/admin-api.mjs';
+import { confirmQuestion } from '../shared/site-dialog.jsx';
 
 export function Icon({ name }) {
   return <svg className="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: paths[name] || paths.grid }} />;
@@ -139,15 +140,6 @@ export function Dialog({ title, note, onClose, side = false, wide = false, foote
 }
 
 // Every "are you sure?" of the dashboard, embedded tools included (window.miuConfirmAction).
-// Tools that send one sentence get its own verb on the button: "Archive this club? …" → Archive.
-const VERBS = /\b(archive|delete|remove|restore|reject|accept|publish|close|open|reopen|reset|cancel|load|undo|import|replace|discard|send)\b/i;
-export function confirmQuestion(options) {
-  if (typeof options === 'object' && options) return options;
-  const text = String(options || 'Continue?').trim(), end = text.indexOf('?') + 1;
-  const title = end ? text.slice(0, end) : text, verb = VERBS.exec(title)?.[1].toLowerCase();
-  return { title, message: end ? text.slice(end).trim() : '', confirm: verb ? verb[0].toUpperCase() + verb.slice(1) : 'Continue',
-    danger: ['archive', 'delete', 'remove', 'reject', 'discard', 'load', 'replace'].includes(verb) };
-}
 export function ConfirmHost() {
   const [ask, setAsk] = useState(null);
   const pending = useRef(null);

@@ -6,7 +6,8 @@
 const crypto = require('node:crypto');
 const { resolveMiuId } = require('../../public/assets/js/student-fields');
 const { findClub } = require('../../public/assets/js/club-names');
-const { isViceBadge } = require('../clubs/member-badges');
+const { isViceBadge, isBoardBadge, isHeadBadge } = require('../clubs/member-badges');
+const { headCan } = require('../clubs/head-permissions');
 
 const clean = (value, max) => String(value ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, max);
 const normalizeName = value => clean(value, 200).toLocaleLowerCase('en-US');
@@ -65,7 +66,7 @@ const applicationAsEntry = application => application && ({
 // One import for the admin (any club) and for a club's owners (their club only).
 // Compares every row with what the website has: new people are added, changed fields are updated (the sheet is the
 // newest copy), identical rows are skipped, and members missing from the sheet are listed and kept. Nothing is deleted.
-async function runMemberImport({ Club, Application, StudentAccount = null, body, onlyClubId = null, vicePresidents = null, canAddVice = true }) {
+async function runMemberImport({ Club, Application, StudentAccount = null, body, onlyClubId = null, vicePresidents = null, canAddVice = true, membersOnly = false }) {
   let rows = body?.rows;
   const dryRun = body?.dryRun === true, grid = body?.grid;
   if (Array.isArray(grid) ? !grid.length || grid.length > 3100 : !Array.isArray(rows) || !rows.length || rows.length > 3000) return { status: 400, json: { message: 'Send between 1 and 3,000 member rows.' } };
@@ -111,6 +112,10 @@ async function runMemberImport({ Club, Application, StudentAccount = null, body,
     const rosterEntry = target.roster.get(member.email), application = target.applications.get(member.email);
     const current = rosterEntry || applicationAsEntry(application);
     const next = toRosterEntry(member, current);
+    // A head given Members imports plain members: the Board and committee heads stay with the president.
+    if (membersOnly && [current?.position, next.position].some(position => isBoardBadge(position) || isHeadBadge(position)) && (!current || memberChanges(current, next).length)) {
+      report.push({ rowNumber, name: member.name, email: member.email, club: club.name, status: 'error', message: 'Only the club president or vice president can add or change the Board and committee heads' }); continue;
+    }
     // The sheet can make someone vice president, but never takes that access away from the person who has it.
     const isVice = target.vices.has(member.email);
     const keepsVice = isVice && isViceBadge(current?.position) && !isViceBadge(next.position);
@@ -203,7 +208,7 @@ function registerClubMemberImport(app, { Club, Application, StudentAccount = nul
     if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
     if (!requireLiveDatabase(res)) return;
     try {
-      const result = await runMemberImport({ Club, Application, StudentAccount, body: req.body, onlyClubId: req.clubAccount.clubId, vicePresidents, canAddVice: req.clubAccount.role === 'president' });
+      const result = await runMemberImport({ Club, Application, StudentAccount, body: req.body, onlyClubId: req.clubAccount.clubId, vicePresidents, canAddVice: req.clubAccount.role === 'president', membersOnly: headCan(req.clubAccount, 'members') });
       res.status(result.status).json(result.json);
     } catch (error) {
       console.error('Club member import failed:', error.name, error.message);

@@ -1,4 +1,5 @@
 import { mountInHost } from '../../lib/mount.jsx';
+import { ownCommitteeOnly } from '../../lib/club-access.js';
 import { detailOr } from './dashboard-applicants.jsx';
 import { InterviewAnswers, InterviewQuestions } from './interview-review.jsx';
 
@@ -38,7 +39,7 @@ export async function openReviewModal(appId) {
   document.getElementById('modalInterviewFeedback').textContent = 'Loading interview questions...';
   reviewModal.classList.remove('hidden');
   try {
-    const response = await fetch('/api/club/interview-form', { cache: 'no-store' });
+    const response = await fetch('/api/club/interview-form' + (getInterviewScope(app) === '__president__' && state.clubAccount?.role === 'head' ? '?committee=' : ''), { cache: 'no-store' });
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || 'Could not load interview questions.');
     if (state.selectedApplication?.id !== appId) return;
@@ -55,13 +56,15 @@ export async function openReviewModal(appId) {
   reviewModal.classList.remove('hidden');
 }
 
-function getInterviewScope() {
-  return state.clubAccount?.role === 'head' ? state.clubAccount.committee : '__president__';
+// The server picks the same questions (getInterviewFormScope): a head's own committee, or the club's for another one.
+function getInterviewScope(app) {
+  const club = state.clubAccount, name = value => String(value || '').trim().toLowerCase();
+  return ownCommitteeOnly(club, 'recruitment') || club?.role === 'head' && name(app.committee) === name(club.committee) ? club.committee : '__president__';
 }
 
 function renderInterviewReviewQuestions(app) {
   const container = document.getElementById('modalInterviewQuestions');
-  const evaluation = (app.interviewEvaluations || []).find(item => item.scope === getInterviewScope());
+  const evaluation = (app.interviewEvaluations || []).find(item => item.scope === getInterviewScope(app));
   mountInHost(container, <InterviewQuestions sections={state.reviewInterviewSections || []} evaluation={evaluation} />);
   container.classList.toggle('hidden', !container.childElementCount);
 }

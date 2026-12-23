@@ -30,7 +30,7 @@ test('My Forms merges device and student forms, opens edits and reports removal 
   const edit = vi.fn();
   vi.stubGlobal('startEditingMyForm', edit);
   vi.stubGlobal('fetch', fetch);
-  vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValue(true);
+  vi.stubGlobal('miuConfirmAction', vi.fn().mockReturnValueOnce(false).mockReturnValue(true));
 
   await act(() => loadMyForms(state));
   expect(list.textContent).toBe('Your applications will appear here after you submit them.');
@@ -46,6 +46,7 @@ test('My Forms merges device and student forms, opens edits and reports removal 
   fireEvent.click(list.querySelector('.secondary-btn'));
   expect(edit).toHaveBeenCalledWith(state.myForms[0]);
   fireEvent.click(list.querySelector('.delete-btn'));
+  await act(async () => {});
   expect(fetch).toHaveBeenCalledTimes(3);
   fireEvent.click(list.querySelector('.delete-btn'));
   await waitFor(() => expect(feedback.textContent).toBe('Removal unavailable.'));

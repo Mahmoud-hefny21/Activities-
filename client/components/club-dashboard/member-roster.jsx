@@ -3,6 +3,9 @@ import { text } from '../../lib/helpers.js';
 
 // Every member is shown by the committee they belong to (from the club's database record), not by a new/senior level.
 export const committeePill = committee => String(committee || '').trim() ? `${String(committee).trim()} committee` : 'No committee';
+// A member whose committee was removed: a General member until they get a new one.
+export const NEEDS_COMMITTEE = 'Needs committee assignment';
+export const committeeGroup = member => (member.unassignedFrom ? NEEDS_COMMITTEE : String(member.committee || '').trim());
 export const normalizeMemberSearch = text => String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
 
 // Badges list from the top of the club down: President, Vice, Secretary General, Director, Head, others A-Z, Member last.
@@ -217,22 +220,22 @@ function MemberCard({ member, options, president, reload, reloadAfterRemoval }) 
     }
   }, [mode]);
   const search = normalizeMemberSearch([member.name, member.email, member.universityId, member.committee,
-    member.position, member.major, member.phone].filter(Boolean).join(' '));
-  const badge = committeePill(member.committee);
-  return <article className="member-roster-card" data-member-search={search} data-member-committee={String(member.committee || '').trim().toLowerCase()}>
+    member.position, member.major, member.phone, member.unassignedFrom && NEEDS_COMMITTEE].filter(Boolean).join(' '));
+  const badge = member.unassignedFrom ? NEEDS_COMMITTEE : committeePill(member.committee);
+  return <article className="member-roster-card" data-member-search={search} data-member-committee={committeeGroup(member).toLowerCase()}>
     {mode === 'edit' ? <EditBadge member={member} options={options} cancel={() => setMode('')} reload={async () => { await reload(); setMode(''); }} />
       : mode === 'remove' ? <RemoveMember member={member} reload={reloadAfterRemoval} cancel={() => {
         focusRemove.current = true;
         setMode('');
       }} /> : <>
         <div>
-          <strong>{text(member.name)}</strong><p>{String(member.position || 'Member')}</p>
+          <strong>{text(member.name)}</strong><p>{String(member.position || 'Member')}{member.unassignedFrom ? ` · General member, was in ${member.unassignedFrom}` : ''}</p>
           <MemberDetails member={member} />
         </div>
         <div className="member-roster-actions">
           <span className="member-type-pill">{badge}</span>
           <button type="button" className="secondary-btn member-role-edit-btn"
-            aria-label={`Edit ${member.name}\u2019s committee and badge`} onClick={() => setMode('edit')}>Edit badge</button>
+            aria-label={`Edit ${member.name}\u2019s committee and badge`} onClick={() => setMode('edit')}>{member.unassignedFrom && options.canManage ? 'Assign committee' : 'Edit badge'}</button>
           {president ? <button ref={removeButton} type="button" className="delete-btn member-role-edit-btn"
             aria-label={`Remove ${member.name} from this club`} onClick={() => setMode('remove')}>Remove member</button> : null}
         </div>

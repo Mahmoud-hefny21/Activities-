@@ -1,4 +1,5 @@
 // The page at /dashboards/miu-events-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
+import { confirmAction } from '../../components/shared/site-dialog.jsx';
 import { localInputValue, publishTime } from '../../lib/publish-time.js';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -124,7 +125,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
     element('universityPostTitle').focus({ preventScroll: true });
   }
   async function remove(post, button) {
-    if (!await (window.miuConfirmAction || window.confirm)('Remove this MIU post from the public website?')) return;
+    if (!await confirmAction('Remove this MIU post from the public website?')) return;
     button.disabled = true;
     try { await request(`/api/miu-events/content/${post.id}`, { method: 'DELETE' }); window.miuLiveData?.invalidate(['universityContent']); await reload(); }
     catch (error) { setListMessage({ text: error.message, error: true }); button.disabled = false; }

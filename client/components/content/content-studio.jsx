@@ -10,6 +10,8 @@ import { FeedMedia, siteTime } from './public-content.jsx';
 import { SiteHead } from '../shared/page-head.jsx';
 import { CollaboratorPicker, CollaboratorStatuses } from './collaboration.jsx';
 import { plainWords } from '../../lib/helpers.js';
+import { clubCan } from '../../lib/club-access.js';
+import { confirmAction } from '../shared/site-dialog.jsx';
 
 const REVIEWERS = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' };
 const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year Plan' };
@@ -259,7 +261,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
     } finally { select.disabled = false; }
   }
   async function remove(id) {
-    if (!window.confirm('Delete this content?')) return;
+    if (!await confirmAction('Delete this content?')) return;
     setFeedback('');
     try {
       const response = await fetch(`/api/club/content/${id}`, { method: 'DELETE' });
@@ -355,19 +357,24 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
     let live = true;
     const embed = new URLSearchParams(window.location.search).get('embed') === '1';
     if (embed) document.body.classList.add('embed');
+    let access;
     (async () => {
-      let club;
+      let club, rights;
       try {
         const data = await (await fetch('/api/club-auth/session')).json();
         club = data.club;
+        rights = club?.contentTypes;
+        // A head given permissions manages those kinds of content; the others stay tasks assigned to them.
+        const types = club?.canManageContent || !club?.contentTypes?.length ? null : club.contentTypes;
+        const manages = Boolean(types && (type ? types.includes(type) : types.some(kind => kind !== 'entry_permit')));
         const refusal = !data.authenticated || !club ? 'Please log in as a club president or head to manage content.'
           : !['president', 'head'].includes(club.role) && !club.canManageContent ? 'This account is for a committee dashboard. Open the right dashboard instead.'
-            : type === 'entry_permit' && !['president', 'vice_president'].includes(club.role) ? 'Only the club president or vice president can create or manage Entry Permits.'
-              : club.role === 'head' && !club.canManageContent && club.hasAssignedContent !== true ? 'There are no content tasks assigned to you.' : '';
+            : type === 'entry_permit' && !clubCan(club, 'entry_permits') ? 'Only the club president or vice president can create or manage Entry Permits.'
+              : club.role === 'head' && !club.canManageContent && !manages && club.hasAssignedContent !== true ? 'There are no content tasks assigned to you.' : '';
         // The vice president has every president tool here (assigning heads, year plan, entry permits). The Head of
         // Media works like them on content ("manager"); other heads see only the tasks assigned to them.
         if (club?.role === 'vice_president') club = { ...club, role: 'president' };
-        if (club?.canManageContent && club.role !== 'president') club = { ...club, role: 'manager' };
+        if ((club?.canManageContent || manages) && club.role !== 'president') club = { ...club, role: 'manager', types };
         if (refusal) { if (live) setSession(current => ({ ...current, message: refusal })); return; }
         if (club.role === 'president') {
           const response = await fetch('/api/club/heads');
@@ -379,7 +386,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
       }
       if (!live) return;
       state.current.role = club.role;
-      setSession({ message: '', ready: true, role: club.role, club: club.name });
+      setSession({ message: '', ready: true, role: club.role, club: club.name, types: club.types, permissions: club.permissions });
       if (club.role === 'head') setFormOpen(false);
       if (type === 'event' || type === null) {
         // New events are approved as usual but go live only after the reports of completed events are approved.
@@ -388,15 +395,21 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
           .then(result => { if (live && result) setBlock(result); })
           .catch(() => { /* The server still enforces the rule. */ });
       }
+      // A permission given or taken back while the page is open: read the page again with the new rights.
+      if (club.role !== 'president') access = setInterval(async () => {
+        const now = document.visibilityState === 'visible' && await fetch('/api/club-auth/session', { cache: 'no-store' }).then(response => (response.ok ? response.json() : null)).catch(() => null);
+        if (live && now && String((now.club?.contentTypes || []).includes(type)) !== String((rights || []).includes(type))) window.location.reload();
+      }, 15000);
       await loadContent();
       const requested = Number(new URLSearchParams(window.location.search).get('edit'));
       if (live && club.role === 'head' && requested > 0) await startEdit(requested);
     })();
-    return () => { live = false; if (embed) document.body.classList.remove('embed'); };
+    return () => { live = false; clearInterval(access); if (embed) document.body.classList.remove('embed'); };
   }, []);
 
   const actions = { edit: startEdit, submit: submitExisting, remove, assign, reschedule };
   const isPublished = item => ['published', 'approved'].includes(item.status) && !needsNewTime(item);
+  const roleFor = item => (session.types && !session.types.includes(item.type) ? 'head' : role);
   const cards = hidden => {
     if (typeof items === 'string') return <div className="content-list" id="contentList">{items}</div>;
     if (!Array.isArray(items)) return <div className="content-list" id="contentList" />;
@@ -404,7 +417,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
     if (summary) {
       return (
         <div className="content-list" id="contentList">
-          {items.map((item, index) => <ContentCard key={item.id} item={item} role={role} heads={heads} hidden={hidden?.[index]} actions={actions} />)}
+          {items.map((item, index) => <ContentCard key={item.id} item={item} role={roleFor(item)} heads={heads} hidden={hidden?.[index]} actions={actions} />)}
         </div>
       );
     }
@@ -412,12 +425,12 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
     const publishedItems = items.filter(isPublished);
     return (
       <div className="content-list" id="contentList">
-        {activeItems.map(item => <ContentCard key={item.id} item={item} role={role} heads={heads} actions={actions} />)}
+        {activeItems.map(item => <ContentCard key={item.id} item={item} role={roleFor(item)} heads={heads} actions={actions} />)}
         {publishedItems.length > 0 && (
           <details className="content-published-collapse">
             <summary>{`Published (${publishedItems.length})`}</summary>
             <div className="content-published-list">
-              {publishedItems.map(item => <ContentCard key={item.id} item={item} role={role} heads={heads} actions={actions} />)}
+              {publishedItems.map(item => <ContentCard key={item.id} item={item} role={roleFor(item)} heads={heads} actions={actions} />)}
             </div>
           </details>
         )}
@@ -442,7 +455,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
         {' '}
         {type && (
           <nav className={'module-nav' + (role === 'head' ? ' hidden' : '')} aria-label="Content modules">
-            {MODULES.map(([key, file, text]) => <a key={file} href={`/pages/${file}.html`} className={key === type ? 'is-active' : undefined}>{text}</a>)}
+            {MODULES.filter(([key]) => !key || !session.types || session.types.includes(key)).map(([key, file, text]) => <a key={file} href={`/pages/${file}.html`} className={key === type ? 'is-active' : undefined}>{text}</a>)}
           </nav>
         )}
         {' '}
@@ -456,7 +469,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
           </div>
         )}
         <div className="content-layout" id="contentLayout" hidden={!session.ready}>
-          {panels ? panels(role) : (
+          {panels ? panels(role, session) : (
             <div className={'panel' + (formOpen ? '' : ' hidden')}>
               <h2 id="formTitle">{title}</h2>
               {' '}

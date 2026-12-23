@@ -7,6 +7,7 @@ import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
 import { stayText } from '../../lib/checkout-label.js';
 import { el } from '../../lib/helpers.js';
+import { confirmAction } from '../shared/site-dialog.jsx';
 
 const formatDate = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString(); };
 const formatTime = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : window.formatSiteTime(date); };
@@ -177,7 +178,7 @@ export function AttendanceManager() {
   }
 
   async function endActivity(activity, setBusy) {
-    if (!window.confirm(`End attendance for “${activity.title}”? New check-ins will stop and the full list will go to the Faculty Advisor.`)) return;
+    if (!await confirmAction(`End attendance for “${activity.title}”? New check-ins will stop and the full list will go to the Faculty Advisor.`)) return;
     setBusy(true);
     say(feedback(), 'Ending attendance and sending the list to the Faculty Advisor…');
     try {

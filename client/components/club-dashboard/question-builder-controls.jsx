@@ -1,4 +1,6 @@
+import { confirmAction } from '../shared/site-dialog.jsx';
 import { mountInHost } from '../../lib/mount.jsx';
+import { ownCommitteeOnly } from '../../lib/club-access.js';
 import { ApplicationQuestionList, InterviewSectionList } from './question-builders.jsx';
 
 export function initializeQuestionBuilders() {
@@ -123,7 +125,7 @@ export function initializeQuestionBuilders() {
   function updateQuestionScope(kind, result) {
     const select = questionEditorScope(kind);
     select.replaceChildren();
-    if (state.clubAccount?.role !== 'head') select.add(new Option(kind === 'application' ? 'Whole club' : 'Club interviews', ''));
+    if (!ownCommitteeOnly(state.clubAccount, 'recruitment')) select.add(new Option(kind === 'application' ? 'Whole club' : 'Club interviews', ''));
     for (const committee of result.committees || []) select.add(new Option(committee, committee));
     if (Array.isArray(result.committees) && result.committees.length && typeof state === 'object' && state) {
       const merged = new Map();
@@ -135,7 +137,7 @@ export function initializeQuestionBuilders() {
       window.refreshClubApplicantFilters?.();
     }
     select.value = result.committee || '';
-    select.disabled = state.clubAccount?.role === 'head';
+    select.disabled = ownCommitteeOnly(state.clubAccount, 'recruitment');
     if (kind === 'application') document.getElementById('presidentApplicationIntro').closest('.field-group').classList.toggle('hidden', Boolean(result.committee));
   }
   for (const kind of ['application', 'interview']) {
@@ -151,7 +153,7 @@ export function initializeQuestionBuilders() {
     button.disabled = true;
     setQuestionFeedback('presidentFormFeedback', 'Loading questions…');
     try {
-      const scope = state.clubAccount?.role === 'head' ? state.clubAccount.committee : questionEditorScope('application').value;
+      const scope = ownCommitteeOnly(state.clubAccount, 'recruitment') ? state.clubAccount.committee : questionEditorScope('application').value;
       const response = await fetch('/api/club/application-form?committee=' + encodeURIComponent(scope || ''), { cache: 'no-store' });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not load your application form.');
@@ -265,7 +267,7 @@ export function initializeQuestionBuilders() {
     button.disabled = true;
     setInterviewFeedback('Loading questions…');
     try {
-      const scope = state.clubAccount?.role === 'head' ? state.clubAccount.committee : questionEditorScope('interview').value;
+      const scope = ownCommitteeOnly(state.clubAccount, 'recruitment') ? state.clubAccount.committee : questionEditorScope('interview').value;
       const response = await fetch('/api/club/interview-form?committee=' + encodeURIComponent(scope || ''), { cache: 'no-store' });
       const result = await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not load interview questions.');
@@ -300,7 +302,7 @@ export function initializeQuestionBuilders() {
   const interviewSectionList = document.getElementById('interviewSectionList');
   interviewSectionList.addEventListener('keydown', questionListKeydown);
   for (const type of ['click', 'input', 'change']) {
-    interviewSectionList.addEventListener(type, (event) => {
+    interviewSectionList.addEventListener(type, async (event) => {
       const sectionElement = event.target.closest('[data-s]');
       if (!sectionElement) return;
       const sectionIndex = Number(sectionElement.dataset.s);
@@ -319,7 +321,7 @@ export function initializeQuestionBuilders() {
         }
         if (action === 'remove-section') {
           const name = section.title.trim() || `Section ${sectionIndex + 1}`;
-          if (section.questions.length && !window.confirm(`Delete “${name}” and its ${section.questions.length} question${section.questions.length === 1 ? '' : 's'}? You can undo with “Reload questions” before saving.`)) return;
+          if (section.questions.length && !await confirmAction(`Delete “${name}” and its ${section.questions.length} question${section.questions.length === 1 ? '' : 's'}? You can undo with “Reload questions” before saving.`)) return;
           sections.splice(sectionIndex, 1);
           markQuestionFormDirty('interview'); renderInterviewSections(); return;
         }

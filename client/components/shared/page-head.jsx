@@ -2,7 +2,7 @@
 // To ship a changed stylesheet or classic script, bump its version here once: every page follows.
 
 const VERSIONS = {
-  '/assets/css/base.css': '20261223share1',
+  '/assets/css/base.css': '20261223team1',
   '/assets/css/content-pagination.css': '20261202undo1',
   '/assets/css/dark.css': '20261223share1',
   '/assets/css/event-modal.css': '20261207clean1',
@@ -13,7 +13,7 @@ const VERSIONS = {
   '/assets/css/pages/admin.css': '20261223audit1',
   '/assets/css/pages/admin-login.css': '20261202undo1',
   '/assets/css/pages/applicant-login.css': '20261207ui1',
-  '/assets/css/staff-dashboard.css': '20261223appr3',
+  '/assets/css/staff-dashboard.css': '20261223appr7',
   '/assets/css/pages/approval-dashboard.css': '20261223staff1',
   '/assets/css/pages/ask-ai.css': '20261202undo1',
   '/assets/css/pages/attendance.css': '20261207ui1',
@@ -37,10 +37,10 @@ const VERSIONS = {
   '/assets/css/pages/public-listings.css': '20261223share1',
   '/assets/css/pages/reverse-attendance.css': '20261222clean1',
   '/assets/css/pages/saved.css': '20261223saved1',
-  '/assets/css/pages/speaker-requests.css': '20261222clean1',
+  '/assets/css/pages/speaker-requests.css': '20261223appr5',
   '/assets/css/pages/supervisor-dashboard.css': '20261223cards1',
   '/assets/css/pages/workflow.css': '20261223staff1',
-  '/assets/css/redesign.css': '20261223share1',
+  '/assets/css/redesign.css': '20261223team3',
   '/assets/css/responsive.css': '20261223share1',
   '/assets/css/sidebar-clean.css': '20261223tidy1',
   '/assets/css/site-polish.css': '20261222clean1',

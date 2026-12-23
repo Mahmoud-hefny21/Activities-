@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { createStore, useStore } from '../../lib/store.js';
 import { MIU_LOGO } from '../../lib/brand.js';
+import { confirmAction } from '../shared/site-dialog.jsx';
 
 const storageKey = 'miu-my-forms';
 const statusLabels = { pending: 'Pending', processing: 'Processing', accepted: 'Accepted', rejected: 'Rejected', removed: 'Removed' };
@@ -68,7 +69,7 @@ export async function loadMyForms(state) {
 
 async function removeMyForm(item, state) {
   const club = state.clubs.find(entry => entry.id === item.application.clubId);
-  if (!window.confirm('Remove your application to ' + (club?.name || 'this club') + '?')) return;
+  if (!await confirmAction('Remove your application to ' + (club?.name || 'this club') + '?')) return;
   const response = await fetch('/api/my-forms/' + encodeURIComponent(item.id), {
     method: 'DELETE',
     headers: item.token ? { Authorization: 'Bearer ' + item.token } : {}
