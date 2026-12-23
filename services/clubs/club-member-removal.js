@@ -23,9 +23,12 @@ function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident,
         const target = applicationId === null ? roster.find(member => member.id === memberId) : accepted.find(member => member.id === applicationId);
         if (!target) return;
         const email = normalizeEmail(target.email);
-        await removeAccess({ account: req.clubAccount, email, position: target.position || target.memberPosition, session });
         const matches = member => member === target || (email && normalizeEmail(member.email) === email);
-        const removedApplications = accepted.filter(matches).map(member => member.id);
+        const matchingApplications = accepted.filter(matches);
+        // The committees the person is in, as the members list shows them: an accepted application is newer than the roster.
+        const committees = (matchingApplications.length ? matchingApplications : roster.filter(matches)).map(member => member.committee);
+        await removeAccess({ account: req.clubAccount, email, position: target.position || target.memberPosition, committees, session });
+        const removedApplications = matchingApplications.map(member => member.id);
         // An accepted application grants membership throughout the site. Revoke that
         // status, retaining the application and its interview/attendance history.
         if (removedApplications.length) {

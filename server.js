@@ -2597,6 +2597,8 @@ function requireClubPresident(req, res, next) {
 // What the president or a vice president gave this head on top of their own committee (committee-heads permissions).
 const headPermissions = require('./services/clubs/head-permissions');
 const requireClubPermission = key => (req, res, next) => headPermissions.headCan(req.clubAccount, key) ? next() : requireClubPresident(req, res, next);
+// Every head adds and removes members of their own committee (the routes check which); the Members permission covers the whole club.
+const requireMemberEditor = (req, res, next) => req.clubAccount?.role === 'head' ? next() : requireClubPresident(req, res, next);
 
 // The club's owners: the president and the vice presidents (including a second vice president).
 // They add members and give them their committee and badge.
@@ -5493,9 +5495,12 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
 });
 
 require('./services/clubs/club-member-removal').registerClubMemberRemoval(app, {
-  requireClubAuth, requireClubPresident: requireClubPermission('members'), requireLiveDatabase, persistence, Club, Application, clubs, applications,
+  requireClubAuth, requireClubPresident: requireMemberEditor, requireLiveDatabase, persistence, Club, Application, clubs, applications,
   // A vice president or head who is removed from the club also loses its dashboard; only the president removes a vice president.
-  async removeAccess({ account, email, position, session }) {
+  async removeAccess({ account, email, position, committees, session }) {
+    if (headPermissions.ownCommitteeOnly(account, 'members') && !committees.every(name => sameCommittee(name, account.committee))) {
+      throw Object.assign(new Error('You can remove only members of your own committee.'), { status: 403 });
+    }
     const clubId = Number(account.clubId), roles = (await clubRolesOf(clubId, email)).map(item => item.role);
     if (!isClubOwner(account) && isClubLeader(roles, position)) throw leadersOnlyByOwner();
     if (roles.includes('vice_president')) {
@@ -5526,9 +5531,9 @@ async function getClubMemberDirectory() {
   return directoryClubs.map((club) => buildClubMemberListing(club, acceptedByClub.get(club.id) || []));
 }
 
-// The club's owners add a member by their MIU email; the club then appears on that student's dashboard
+// The club's owners, and a head for their own committee, add a member by their MIU email; the club then appears on that student's dashboard
 // (My clubs) with the committee and badge given here, like every other member.
-app.post('/api/club/members', requireClubAuth, requireClubPermission('members'), async (req, res) => {
+app.post('/api/club/members', requireClubAuth, requireMemberEditor, async (req, res) => {
   const club = clubs.find((item) => item.id === req.clubAccount.clubId);
   if (!club) return res.status(404).json({ message: 'Club not found.' });
   try {
@@ -5539,13 +5544,17 @@ app.post('/api/club/members', requireClubAuth, requireClubPermission('members'),
     ]);
     if (!persistedClub) return res.status(404).json({ message: 'Club not found.' });
     const committees = clubCommitteeNames(req.clubAccount.clubId, persistedClub.memberRoster || [], acceptedCommittees, persistedClub);
+    // A head adds to their own committee only, written the way the club already writes it.
+    const ownCommittee = headPermissions.ownCommitteeOnly(req.clubAccount, 'members')
+      && (committees.find(name => sameCommittee(name, req.clubAccount.committee)) || req.clubAccount.committee);
+    if (ownCommittee && !sameCommittee(req.body?.committee, ownCommittee)) return res.status(403).json({ message: `You can add members only to ${ownCommittee}.` });
     const interviewScope = getInterviewFormScope(req.clubAccount);
     const interviewSections = getInterviewFormSections(persistedClub.interviewForms, interviewScope);
     const questions = interviewSections.flatMap((section) => section.questions || []);
     let memberDetails;
     try {
       memberDetails = require('./services/clubs/club-member-intake').validateDirectMember(
-        req.body || {}, committees, questions, require('./services/clubs/club-questions').validateAnswers
+        ownCommittee ? { ...req.body, committee: ownCommittee } : req.body || {}, ownCommittee ? [ownCommittee] : committees, questions, require('./services/clubs/club-questions').validateAnswers
       );
     } catch (error) { return res.status(400).json({ message: error.message }); }
     const { isBoardBadge, isViceBadge, isHeadTitle } = require('./services/clubs/member-badges');

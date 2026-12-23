@@ -1,7 +1,8 @@
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { mountInHost } from '../../lib/mount.jsx';
-import { clubCan, ownCommitteeOnly } from '../../lib/club-access.js';
+import { clubCan, isClubOwner, ownCommitteeOnly } from '../../lib/club-access.js';
+import { sameCommittee } from '../../../services/clubs/committee-match.js';
 import { committeeGroup, DirectMemberQuestions, MemberRoster, normalizeMemberSearch, sortMembers } from './member-roster.jsx';
 
 let clubMembersLoadedAt = 0;
@@ -180,14 +181,20 @@ async function readClubMembers(force) {
     count.textContent = ownCommitteeOnly(state.clubAccount, 'members')
       ? `${members.length} members in ${data.committee || state.clubAccount.committee}`
       : `${members.length} listed · ${Number(data.totalCount) || 0} total club members`;
-    const selectedCommittee = committeeSelect.value;
-    committeeSelect.replaceChildren(new Option('Choose a committee', ''));
-    committees.forEach((committee) => committeeSelect.add(new Option(committee, committee)));
-    if (committees.includes(selectedCommittee)) committeeSelect.value = selectedCommittee;
-    document.getElementById('showMemberFormBtn').disabled = committees.length === 0;
+    const head = ownCommitteeOnly(state.clubAccount, 'members');
+    if (head) {
+      // A head adds to their own committee only, so it is the one choice.
+      const own = data.committee || state.clubAccount.committee, name = committees.find(item => sameCommittee(item, own)) || own;
+      committeeSelect.replaceChildren(new Option(name, name));
+    } else {
+      const selectedCommittee = committeeSelect.value;
+      committeeSelect.replaceChildren(new Option('Choose a committee', ''));
+      committees.forEach((committee) => committeeSelect.add(new Option(committee, committee)));
+      if (committees.includes(selectedCommittee)) committeeSelect.value = selectedCommittee;
+    }
+    document.getElementById('showMemberFormBtn').disabled = !head && committees.length === 0;
     const excelButton = document.getElementById('downloadMembersExcelBtn');
     if (excelButton) excelButton.hidden = !clubCan(state.clubAccount, 'members');
-    const head = ownCommitteeOnly(state.clubAccount, 'members');
     let notice = '';
     if (!committees.length && !head) notice = 'No members yet. Add a member with their MIU email.';
     else if (!members.length) notice = head
@@ -198,7 +205,7 @@ async function readClubMembers(force) {
     const sortControl = document.getElementById('memberSort');
     if (sortControl) sortControl.hidden = members.length < 2;
     const reload = () => { refreshAccessLists(); return loadClubMembers(true); };
-    const president = clubCan(state.clubAccount, 'members');
+    const president = isClubOwner(state.clubAccount);
     drawRoster = () => renderRoster(list, <MemberRoster members={sortMembers(members, memberSortMode)} options={clubMemberOptions}
       president={president} notice={notice} reload={reload}
       reloadAfterRemoval={() => { clubMembersLoadedAt = 0; return reload(); }} />);
@@ -276,15 +283,12 @@ export function initializeMemberRoster() {
     const heading = document.getElementById('memberManagerTitle');
     const eyebrow = dialog?.querySelector('.admin-eyebrow');
     const description = dialog?.querySelector('.member-dialog-header p');
-    const addButton = document.getElementById('showMemberFormBtn');
     if (heading) heading.textContent = isHead ? `${state.clubAccount.committee} members` : 'Club members';
     if (eyebrow) eyebrow.textContent = state.clubAccount?.role === 'head' ? 'COMMITTEE DASHBOARD' : 'PRESIDENT DASHBOARD';
     if (description) description.textContent = isHead
-      ? 'Members and accepted applicants in your committee.'
+      ? 'Add and remove members of your committee, and edit their badges.'
       : 'Manage club members, committees, and badges.';
-    addButton?.classList.toggle('hidden', isHead);
     document.getElementById('clubMemberForm')?.classList.add('hidden');
-    document.getElementById('clubMemberFeedback')?.classList.toggle('hidden', isHead);
     document.querySelector('.member-dialog-toolbar')?.classList.toggle('head-member-toolbar', isHead);
     dialog?.showModal();
     loadDirectMemberInterviewQuestions();

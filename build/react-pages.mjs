@@ -11,7 +11,7 @@ var __exportAll = (all, flags) => {
 	if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
 	return flags & 2 ? target : Object.preventExtensions(target);
 };
-// node_modules/react/cjs/react.production.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react/cjs/react.production.js
 /**
 * @license React
 * react.production.js
@@ -397,7 +397,7 @@ var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// node_modules/react/cjs/react.development.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react/cjs/react.development.js
 /**
 * @license React
 * react.development.js
@@ -1176,12 +1176,12 @@ var require_react_development = /* @__PURE__ */ __commonJSMin(((exports, module)
 		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
 	})();
 }));
-// node_modules/react/index.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react/index.js
 var require_react = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_production();
 	else module.exports = require_react_development();
 }));
-// node_modules/react/cjs/react-jsx-runtime.production.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react/cjs/react-jsx-runtime.production.js
 /**
 * @license React
 * react-jsx-runtime.production.js
@@ -1215,7 +1215,7 @@ var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((expor
 	exports.jsx = jsxProd;
 	exports.jsxs = jsxProd;
 }));
-// node_modules/react/cjs/react-jsx-runtime.development.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react/cjs/react-jsx-runtime.development.js
 /**
 * @license React
 * react-jsx-runtime.development.js
@@ -1426,7 +1426,7 @@ var require_react_jsx_runtime_development = /* @__PURE__ */ __commonJSMin(((expo
 		};
 	})();
 }));
-// node_modules/react/jsx-runtime.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react/jsx-runtime.js
 var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_jsx_runtime_production();
 	else module.exports = require_react_jsx_runtime_development();
@@ -3033,7 +3033,7 @@ function Body$42() {
 		})
 	}) });
 }
-// node_modules/react-dom/cjs/react-dom.production.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react-dom/cjs/react-dom.production.js
 /**
 * @license React
 * react-dom.production.js
@@ -3185,7 +3185,7 @@ var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// node_modules/react-dom/cjs/react-dom.development.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react-dom/cjs/react-dom.development.js
 /**
 * @license React
 * react-dom.development.js
@@ -39443,7 +39443,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=7d17397a42",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=0bcd203fc7",
 		"preloads": [],
 		"spa": false
 	},
@@ -39825,7 +39825,7 @@ var bundles = {
 	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=21285dc2c6",
 	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=ca93c80959",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=01f68b4b70",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=7d17397a42",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=0bcd203fc7",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=ca93c80959",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=62b6e6880b",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=97c7d965da",
@@ -39850,7 +39850,7 @@ var bundles = {
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",
 	"event-modal": "/assets/react/event-modal.js?v=e9da256e47",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=7c9e913007",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=a2c73ecb8e",
 	"install-welcome": "/assets/react/install-welcome.js?v=11398e7255",
 	"mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
 	"quiz": "/assets/react/quiz.js?v=99a4340e8f",

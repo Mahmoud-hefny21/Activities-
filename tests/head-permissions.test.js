@@ -196,6 +196,36 @@ test('members: a head given Members manages the whole roster but never the peopl
   assert.match(slice("app.post('/api/club/members'", 'const existingRosterMember'), /!isClubOwner\(req\.clubAccount\) && isClubLeader\(\[\], memberDetails\.position\)/);
 });
 
+test('members: every head adds and removes members of their own committee only', async t => {
+  const person = (id, committee, position = 'Member') => ({ id, name: id, email: `${id}@miuegypt.edu.eg`, position, committee });
+  const club = { id: 1, members: 5, memberRoster: [person('mine', 'Public Relations'), person('other', 'HR'), person('co', 'PR', 'Co-Head of PR'), person('moved', 'PR'), person('both', 'HR')], async save() {} };
+  const accepted = [{ id: 7, clubId: 1, status: 'accepted', studentName: 'Moved', email: 'moved@miuegypt.edu.eg', committee: 'HR' }, { id: 8, clubId: 1, status: 'accepted', studentName: 'Both', email: 'both@miuegypt.edu.eg', committee: 'PR' },
+    { id: 9, clubId: 1, status: 'accepted', studentName: 'Both', email: 'both@miuegypt.edu.eg', committee: 'HR' }];
+  const live = value => ({ select() { return this; }, session() { return this; }, lean: async () => structuredClone({ ...value, save: undefined }), then: (resolve, reject) => Promise.resolve(value).then(resolve, reject) });
+  const api = await serve(t, slice("require('./services/clubs/club-member-removal')", 'async function getClubMemberDirectory')
+    + slice("app.post('/api/club/members'", "require('./services/clubs/club-questions').registerClubQuestions") + slice('const vicePresidentOnlyByPresident', '// Before a member'), {
+    crypto: require('node:crypto'), clubs: [{ id: 1, members: 5, memberRoster: [] }], persistence: { startSession: async () => ({ withTransaction: work => work(), endSession: async () => {} }) },
+    Club: { findOne: () => live(club), exists: async filter => club.memberRoster.some(item => item.email === filter['memberRoster.email']),
+      findOneAndUpdate: (filter, change) => { club.memberRoster.push(change.$push.memberRoster); club.members += 1; return { select: async () => club }; } },
+    Application: { find: () => query(accepted), exists: async () => false, updateMany: async () => {} }, ClubAccount: { findOne: () => query(null) }, StudentAccount: { findOne: async () => null, updateOne: async () => {} },
+    clubCommitteeNames: () => ['General', 'HR', 'Public Relations'], getInterviewFormScope: () => 'PR', getInterviewFormSections: () => [], refreshCachedClubAccounts: async () => {}, applyBadgeAccess: async () => { throw new Error('must not change access'); } });
+  const pr = head(null), add = (as, email, committee, position = 'Member') => api.call(as, 'POST', '/api/club/members', { name: 'New Person', email: `${email}@miuegypt.edu.eg`, universityId: '2024/00001', major: 'Computer Science', phone: '01000000000', committee, position, interviewAnswers: [] });
+  const added = await add(pr, 'new2400001', 'PR');
+  assert.equal(added.status, 201, JSON.stringify(added.body)); assert.equal(added.body.member.committee, 'Public Relations', 'as the club writes it');
+  for (const committee of ['HR', 'General', '']) assert.equal((await add(pr, 'other2400002', committee)).status, 403, committee);
+  for (const position of ['Head of PR', 'Co-Head of PR', 'Vice President', 'Treasurer']) assert.equal((await add(pr, 'lead2400003', 'PR', position)).status, 403, position);
+  assert.equal((await add(head(['members']), 'any2400004', 'HR')).status, 201, 'the permission covers every committee');
+  assert.equal((await add({ role: 'member', clubId: 1 }, 'no2400005', 'PR')).status, 403);
+  const remove = (as, id) => api.call(as, 'DELETE', `/api/club/members/${id}`).then(result => result.status);
+  assert.equal(await remove(pr, 'other'), 403, 'another committee');
+  assert.equal(await remove(pr, 'co'), 403, 'a co-head of the same committee');
+  assert.equal(await remove(pr, 'moved'), 403, 'their accepted application moved them to HR');
+  assert.equal(await remove(pr, 'application-8'), 403, 'also in another committee');
+  assert.equal(await remove(pr, 'mine'), 200);
+  assert.deepEqual(club.memberRoster.map(item => item.id).slice(0, 4), ['other', 'co', 'moved', 'both']);
+  assert.equal(await remove(head(['members']), 'other'), 200);
+});
+
 test('members: an import by a head given Members refuses rows for the Board and committee heads', async () => {
   const { runMemberImport } = require('../services/admin/admin-member-import');
   const club = { id: 1, name: 'Club', members: 1, memberRoster: [{ id: 't', name: 'Tara Adel', email: 'tara@miuegypt.edu.eg', position: 'Treasurer', committee: 'Board' }] };

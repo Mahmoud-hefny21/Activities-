@@ -143,20 +143,21 @@ test('members of a removed committee are marked, found with one filter, and assi
   expect(card().querySelector('.member-type-pill').textContent).toBe('Design committee');
 });
 
-test('a head manages the roster only with the Members permission', async () => {
+test('a head adds and removes members of their own committee; the Members permission covers the whole club', async () => {
   const open = async permissions => {
     document.body.innerHTML = renderToStaticMarkup(<Body />);
     const get = id => document.getElementById(id), given = Boolean(permissions);
-    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ members: [{ id: 7, name: 'Test Member', email: 'student@example.test', committee: 'Media', position: 'Writer' }],
-      committees: ['Media', 'Design'], badges: ['Writer'], totalCount: 5, committee: 'PR', canManage: given }) })));
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ members: [{ id: 7, name: 'Test Member', email: 'student@example.test', committee: 'PR', position: 'Writer' }, { id: 8, name: 'Test Head', email: 'head@example.test', committee: 'PR', position: 'Head of PR' }],
+      committees: ['Media', 'Public Relations'], badges: ['Writer'], totalCount: 5, committee: 'PR', canManage: given }) })));
     vi.stubGlobal('state', { clubAccount: { role: 'head', committee: 'PR', permissions } });
     get('memberManagerDialog').showModal = vi.fn();
     initializeMemberRoster();
     await act(() => loadClubMembers(true));
     await act(async () => { fireEvent.click(get('openMemberManagerBtn')); });
     return { add: !get('showMemberFormBtn').classList.contains('hidden'), importExcel: !get('importMembersExcelBtn').hidden, download: !get('downloadMembersExcelBtn').hidden,
-      remove: Boolean(get('clubMemberList').querySelector('.member-roster-card .delete-btn')) };
+      committees: [...get('clubMemberCommittee').options].map(option => option.value).filter(Boolean),
+      remove: [...get('clubMemberList').querySelectorAll('.delete-btn')].map(button => button.getAttribute('aria-label')) };
   };
-  expect(await open()).toEqual({ add: false, importExcel: false, download: false, remove: false });
-  expect(await open(['members'])).toEqual({ add: true, importExcel: true, download: true, remove: true });
+  expect(await open()).toEqual({ add: true, importExcel: false, download: false, committees: ['Public Relations'], remove: ['Remove Test Member from this club'] });
+  expect(await open(['members'])).toEqual({ add: true, importExcel: true, download: true, committees: ['Media', 'Public Relations'], remove: ['Remove Test Member from this club'] });
 });

@@ -67,7 +67,7 @@
       "_add-club-DbYMU9ww.js",
       "_committee-review-0q5DEZoj.js",
       "_jsx-runtime-DU-12f7g.js",
-      "_member-roster-KJA99LrQ.js",
+      "_member-roster-mOTxGc7o.js",
       "_when-ready-BJ12tVp0.js",
       "_helpers-COnv8Jd6.js",
       "_student-feedback-B4VUICOT.js",
@@ -448,8 +448,8 @@
     "file": "chunks/jsx-runtime-DU-12f7g.js",
     "name": "jsx-runtime"
   },
-  "_member-roster-KJA99LrQ.js": {
-    "file": "chunks/member-roster-KJA99LrQ.js",
+  "_member-roster-mOTxGc7o.js": {
+    "file": "chunks/member-roster-mOTxGc7o.js",
     "name": "member-roster",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
@@ -887,7 +887,7 @@
       "_club-access-DIui6yYE.js",
       "_jsx-runtime-DU-12f7g.js",
       "_client-BqV-FI-Z.js",
-      "_member-roster-KJA99LrQ.js",
+      "_member-roster-mOTxGc7o.js",
       "_site-dialog-CstkZwAh.js",
       "_helpers-COnv8Jd6.js",
       "_homepage-club-stats-Bqrx8IK0.js",

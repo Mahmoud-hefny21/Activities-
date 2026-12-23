@@ -236,7 +236,8 @@ function MemberCard({ member, options, president, reload, reloadAfterRemoval }) 
           <span className="member-type-pill">{badge}</span>
           <button type="button" className="secondary-btn member-role-edit-btn"
             aria-label={`Edit ${member.name}\u2019s committee and badge`} onClick={() => setMode('edit')}>{member.unassignedFrom && options.canManage ? 'Assign committee' : 'Edit badge'}</button>
-          {president ? <button ref={removeButton} type="button" className="delete-btn member-role-edit-btn"
+          {/* A head never removes the people who lead the club; the server refuses it too. */}
+          {president || !badgeNote(member.position || '') ? <button ref={removeButton} type="button" className="delete-btn member-role-edit-btn"
             aria-label={`Remove ${member.name} from this club`} onClick={() => setMode('remove')}>Remove member</button> : null}
         </div>
       </>}

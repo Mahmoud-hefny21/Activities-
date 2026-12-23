@@ -5,7 +5,7 @@
   { "key": "booths", "group": "Content Studio", "label": "Booths", "detail": "Campus booths" },
   { "key": "entry_permits", "group": "Content Studio", "label": "Entry permits", "detail": "Campus entry permits" },
   { "key": "attendance", "group": "Club team", "label": "Attendance", "detail": "Attendance sessions, assignments and sheets" },
-  { "key": "members", "group": "Club team", "label": "Members", "detail": "Add, edit, import and remove members" },
+  { "key": "members", "group": "Club team", "label": "Members", "detail": "Members of every committee: add, edit, import and remove" },
   { "key": "recruitment", "group": "Club team", "label": "Recruitment", "detail": "Applications, interviews and questions of every committee" },
   { "key": "speakers", "group": "Club team", "label": "Speakers", "detail": "Speaker invitation link and every speaker request" }
 ]
