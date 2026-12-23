@@ -3,17 +3,10 @@
 // into #speakerReviewList. Loads after startup or when the panel opens.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { el, plainWords as plain, api } from '../../lib/helpers.js';
 
-const el = id => document.getElementById(id);
-async function api(url, options = {}) {
-  const response = await fetch(url, { cache: 'no-store', ...options });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.message || 'Request failed.');
-  return data;
-}
 const attachmentsOf = item => (Array.isArray(item.attachments) && item.attachments.length ? item.attachments : item.cvAvailable ? [{ index: 0, name: item.cvName || 'Speaker material' }] : []);
 const searchable = item => [item.speakerName, item.speakerEmail, item.jobTitleCompany, item.linkedinProfile, item.proposedTopic, item.speakerSelectionReason, item.expectedStudentBenefit, item.shortBio, item.sessionFormat, item.availability, item.specialRequirements, item.clubName];
-const plain = value => (window.MiuUI?.plainWords || (text => String(text || '').replaceAll('_', ' ')))(value);
 
 function SpeakerCard({ item, hidden, feedback, reload }) {
   const [busy, setBusy] = useState('');

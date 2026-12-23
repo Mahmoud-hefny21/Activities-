@@ -2,35 +2,14 @@
 import { useCallback, useState } from 'react';
 import { DetailSheet, HubCard, Meta, Pagination, SearchBox, FilterPills, image, siteTime, usePagedContent } from '../../components/content/public-content.jsx';
 import { MIU_LOGO } from '../../lib/brand.js';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta, pageFrame } from '../../components/shared/page-head.jsx';
+import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
-export function Head() {
-  return (
-    <>
-      <PageMeta />
-      <CoreScripts />
-      <script src={asset('/assets/js/public-live-data.js')}></script>
-      <title>{"Booths - MIU Activities"}</title>
-      <FontPreconnect />
-      <FontPreload />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript />
-      <CoreStyles />
-      <link rel="stylesheet" href={asset('/assets/css/pages/events.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/public-listings.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/event-modal.css')} />
-      <AppIcons />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/content-pagination.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/miu-hub.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/portal-details.css')} />
-    </>
-  );
-}
+export const Head = () => (
+  <SiteHead title="Booths - MIU Activities" live
+    styles={['pages/events', 'pages/public-listings', 'event-modal', 'modal-controls', 'content-pagination']}
+    late={['pages/miu-hub', 'pages/portal-details']} />
+);
 
 export const Body = () => pageFrame('app-container catalog-page miu-hub-page miu-booths-page');
 

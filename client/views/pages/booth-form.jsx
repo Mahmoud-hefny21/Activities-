@@ -3,7 +3,7 @@ import { ContentStudio, StudioHead, PickerInput, readFields, writeFields } from 
 import { pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
-export const Head = () => <StudioHead title="Booth Studio · MIU Activities" />;
+export const Head = () => <StudioHead title="Booth Studio" />;
 
 export const Body = () => pageFrame('app-container', false);
 

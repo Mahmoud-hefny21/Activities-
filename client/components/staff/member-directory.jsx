@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { committeePill } from '../club-dashboard/member-roster.jsx';
 import { whenReady } from '../../lib/when-ready.js';
+import { el } from '../../lib/helpers.js';
 
-const el = id => document.getElementById(id);
 const FRESH = 25_000;
 
 function updateUnread(clubs) {

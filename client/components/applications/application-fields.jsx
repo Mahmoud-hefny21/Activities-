@@ -1,4 +1,4 @@
-const text = value => String(value ?? '');
+import { text } from '../../lib/helpers.js';
 
 function ApplicationField({ field }) {
   const name = 'club-answer-' + field.key;

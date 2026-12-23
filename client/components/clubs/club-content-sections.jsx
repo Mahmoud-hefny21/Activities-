@@ -2,11 +2,11 @@ import { CLUB_CONTENT_SECTIONS, clubBoothLiveStatus, compareClubNewest, compareC
 import { FeedMedia } from '../content/public-content.jsx';
 import { CollabAttribution, CollabLogos } from '../content/collaboration.jsx';
 import { MIU_LOGO } from '../../lib/brand.js';
+import { text } from '../../lib/helpers.js';
 
 const arrow = '\u203a';
 const right = '\u2192';
 const viewAll = { event: '/pages/events.html', feed: '/pages/feed.html', sponsor: '/pages/sponsors.html', booth: '/pages/booths.html' };
-const text = value => String(value ?? '');
 
 function EventDate({ value }) {
   const date = /^\d{4}-\d{2}-\d{2}$/.test(value || '') ? new Date(value + 'T12:00:00') : null;

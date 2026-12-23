@@ -7,6 +7,7 @@ import { CollaboratorStatuses } from '../content/collaboration.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
+import { el, plainWords as plain } from '../../lib/helpers.js';
 
 const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year Plan' };
 const ITEM_LABELS = { event: 'event', feed: 'feed post', sponsor: 'sponsor request', booth: 'booth request', entry_permit: 'Entry Permit', year_plan: 'year plan' };
@@ -31,8 +32,6 @@ const ACTIONS = {
   returned_to_english: 'Returned the request to English review', returned_to_security: 'Returned the permit to the Security Office',
   comment: 'Added a comment', comment_deleted: 'Deleted a comment', deleted: 'Deleted the request'
 };
-const plain = value => (window.MiuUI?.plainWords || (text => String(text || '').replaceAll('_', ' ')))(value);
-const el = id => document.getElementById(id);
 const isActive = item => !CLOSED.has(item?.status);
 const isPending = item => /^pending_/.test(item?.status || '');
 const typeLabel = type => TYPE_LABELS[type] || type || 'Content';
@@ -743,7 +742,7 @@ export function CommitteeReview() {
 }
 
 // The frames this file fills, rendered on the server by the dashboards that share them.
-export function RequestDialog({ restart = 'Restart Review', children }) {
+export function RequestDialog({ label = 'REQUEST DETAILS', imageAlt = 'Club request image', approve = 'Accept', restart = 'Restart Review', children }) {
   return (
     <dialog id="requestDialog" className="request-dialog" aria-labelledby="detailTitle">
       <div className="request-dialog-inner">
@@ -755,12 +754,12 @@ export function RequestDialog({ restart = 'Restart Review', children }) {
         {' '}
         <div className="request-details-hero">
           <div id="requestDetailImageWrap" className="request-detail-image-wrap" hidden>
-            <img id="requestDetailImage" className="request-detail-image" alt="Club request image" />
+            <img id="requestDetailImage" className="request-detail-image" alt={imageAlt} />
           </div>
           {' '}
           <div className="request-dialog-head request-details-head">
             <div>
-              <div className="committee-label">REQUEST DETAILS</div>
+              <div className="committee-label">{label}</div>
               <h2 id="detailTitle"></h2>
             </div>
           </div>
@@ -769,7 +768,7 @@ export function RequestDialog({ restart = 'Restart Review', children }) {
         <div id="requestDetails" className="detail-grid"></div>
         {' '}
         <div className="dialog-actions">
-          <button id="dialogApproveBtn" className="approve" data-dialog-action="approve">Accept</button>
+          <button id="dialogApproveBtn" className="approve" data-dialog-action="approve">{approve}</button>
           <button id="dialogRejectBtn" className="reject" data-dialog-action="reject">Reject</button>
           <button id="requestChangesBtn" className="changes" data-dialog-action="request_edit" hidden>
             Request Edit

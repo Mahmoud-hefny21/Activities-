@@ -1,217 +1,84 @@
 // The page at /dashboards/pr-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { AttendanceApprovals, AttendanceReviewDialog } from '../../components/attendance/attendance-approvals.jsx';
-import { CommitteeAttendance } from '../../components/attendance/committee-attendance.jsx';
+import { CommitteeAttendance, CommitteeAttendancePanel } from '../../components/attendance/committee-attendance.jsx';
 import { CommitteeReview, AttachmentPreviewDialog, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review.jsx';
 import { MemberDirectory } from '../../components/staff/member-directory.jsx';
 import { PrStudentAttendance } from '../../components/attendance/student-attendance.jsx';
 import { FeedbackReview } from '../../components/content/student-feedback.jsx';
-import { approvalBodyProps, StaffBrand, ApprovalHead, StaffBanner, ApprovalScripts } from '../../components/shared/staff-dashboard.jsx';
+import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, NumberCard, OverviewPanel, RequestsPanel, ReviewCard, StudentFeedbackPanel } from '../../components/shared/staff-dashboard.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
-export function Head() {
-  return <ApprovalHead title="PR Dashboard" />;
-}
+export const Head = () => <ApprovalHead title="PR Dashboard" />;
 
 export function Body() {
   return (
-    <>
-      <div id="site-header"></div>
-      {' '}
-      <main className="app-container committee-dashboard-layout">
-        <h1 className="visually-hidden">PR dashboard</h1>
-        {' '}
-        <aside className="committee-sidebar" data-unread-scope="pr" aria-label="PR dashboard navigation">
-          <StaffBrand name="PR Department" />
-          <h2>DASHBOARD</h2>
-          <a className="committee-sidebar-link is-active" href="#committeeOverviewPanel" data-dashboard-panel="committeeOverviewPanel">
-            Overview
-          </a>
-          <a className="committee-sidebar-link" href="#pendingRequestsSection" data-dashboard-panel="pendingRequestsSection">
-            Pending requests
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="requests" hidden></span>
-          </a>
-          {' '}
-          <h3>CLUB OPERATIONS</h3>
-          <button id="prMemberDirectoryBtn" className="committee-sidebar-link" type="button" data-dashboard-panel="memberDirectoryDialog" data-open-member-directory="pr" hidden>
-            Club members
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="clubMembers" hidden></span>
-          </button>
-          <button id="openCommitteeAttendanceBtn" className="committee-sidebar-link" data-dashboard-panel="committeeAttendanceDialog" type="button">
-            Event attendance
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="eventAttendance" hidden></span>
-          </button>
-          <button id="openAttendanceReviewBtn" className="committee-sidebar-link" data-dashboard-panel="attendanceReviewDialog" type="button">
-            Attendance approvals
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="attendanceApprovals" hidden></span>
-          </button>
-          <button id="studentAttendanceNav" className="committee-sidebar-link" type="button" data-dashboard-panel="studentAttendancePanel">
-            Student attendance
-          </button>
-          <button id="studentFeedbackNav" className="committee-sidebar-link" type="button" data-dashboard-panel="studentFeedbackPanel" data-unread-section="studentFeedback">
-            Student feedback
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="studentFeedback" hidden></span>
-          </button>
-          {' '}
-          <h3>REQUESTS</h3>
-          <button id="openEntryPermitStatusBtn" className="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" data-status-mode="entry_permits" data-entry-permit-overview="" type="button">
-            Entry permits
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="entryPermits" hidden></span>
-          </button>
-          <button id="openStatusOverviewBtn" className="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button">
-            All requests
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="allRequests" hidden></span>
-          </button>
-          {' '}
-          <a className="committee-sidebar-link" href="/pages/post-event-reports.html">Post-event reports</a>
-        </aside>
-        {' '}
-        <section id="committee-overview" className="committee-card">
-          <StaffBanner title="PR Department" note="Club requests and event attendance." />
-          {' '}
-          <p id="sessionMessage"></p>
-          {' '}
-          <section id="committeeOverviewPanel" className="committee-overview-panel">
-            <h2>Overview</h2>
-            {' '}
-            <div className="committee-overview-stats overview-grid-4">
-              <button className="overview-stat-card" type="button" data-dashboard-panel="pendingRequestsSection">
-                <span>Pending requests</span>
-                <strong data-overview-count="requests">—</strong>
-                <small>Open review queue</small>
-              </button>
-              <button className="overview-stat-card" type="button" data-entry-permit-overview="">
-                <span>Entry permits</span>
-                <strong data-entry-permit-count="">—</strong>
-                <small>Track permit reviews</small>
-              </button>
-              <button className="overview-stat-card" type="button" id="overviewAttendanceBtn">
-                <span>Event attendance</span>
-                <strong data-overview-count="eventAttendance">—</strong>
-                <small>View check-in records</small>
-              </button>
-              <button className="overview-stat-card" type="button" id="overviewReviewsBtn">
-                <span>Attendance reviews</span>
-                <strong data-overview-count="attendanceApprovals">—</strong>
-                <small>Approve complete events</small>
-              </button>
-              <button className="overview-stat-card" type="button" data-dashboard-panel="studentAttendancePanel">
-                <span>Students who attended</span>
-                <strong data-sa-overview="students">—</strong>
-                <small>Events per student</small>
-              </button>
-              <button className="overview-stat-card" type="button" data-dashboard-panel="studentAttendancePanel">
-                <span>Events attended</span>
-                <strong data-sa-overview="checkIns">—</strong>
-                <small>Confirmed check-ins</small>
-              </button>
-            </div>
-          </section>
-          {' '}
-          <section id="pendingRequestsSection" className="committee-requests-section" hidden>
-            <h2>Pending requests</h2>
-            <p id="hintText"></p>
-            <div id="requestsList"></div>
-          </section>
-          {' '}
-          <section id="studentAttendancePanel" className="committee-inline-panel" hidden aria-labelledby="studentAttendanceTitle">
-            <header className="student-feedback-inline-header">
+    <ApprovalPage heading="PR dashboard" scope="pr" label="PR dashboard" brand="PR Department"
+      menu={<>
+        <MenuStart requests="Pending requests" />
+        <h3>CLUB OPERATIONS</h3>
+        <MenuItem id="prMemberDirectoryBtn" data-open-member-directory="pr" hidden panel="memberDirectoryDialog" badge="clubMembers">Club members</MenuItem>
+        <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">Event attendance</MenuItem>
+        <MenuItem id="openAttendanceReviewBtn" panel="attendanceReviewDialog" badge="attendanceApprovals">Attendance approvals</MenuItem>
+        <MenuItem id="studentAttendanceNav" panel="studentAttendancePanel">Student attendance</MenuItem>
+        <MenuItem id="studentFeedbackNav" data-unread-section="studentFeedback" panel="studentFeedbackPanel" badge="studentFeedback">Student feedback</MenuItem>
+        <h3>REQUESTS</h3>
+        <MenuItem id="openEntryPermitStatusBtn" data-status-mode="entry_permits" data-entry-permit-overview="" panel="statusOverviewDialog" badge="entryPermits">Entry permits</MenuItem>
+        <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog" badge="allRequests">All requests</MenuItem>
+        <MenuItem href="/pages/post-event-reports.html">Post-event reports</MenuItem>
+      </>}
+      dialogs={<>
+        <RequestDialog restart="Restart PR Review" />
+        <AttachmentPreviewDialog />
+        <StatusOverviewDialog />
+        <dialog id="memberDirectoryDialog" className="member-directory-dialog" aria-labelledby="memberDirectoryTitle">
+          <div className="member-directory-inner">
+            <header className="member-directory-header">
               <div>
-                <span className="committee-label">STUDENT ATTENDANCE</span>
-                <h2 id="studentAttendanceTitle">Events each student attended</h2>
-                <p>Confirmed check-ins only · Excel export available.</p>
+                <span className="admin-eyebrow">PR DASHBOARD</span>
+                <h2 id="memberDirectoryTitle">Club member directory</h2>
+                <p id="memberDirectoryDescription">Choose a club to view its named member profiles.</p>
               </div>
+              <button className="request-dialog-close" type="button" data-close-member-directory="" aria-label="Close member directory">
+                ×
+              </button>
             </header>
-            <div id="studentAttendanceHost"></div>
-          </section>
-          {' '}
-          <section id="studentFeedbackPanel" className="committee-inline-panel student-feedback-inline-panel" hidden aria-labelledby="studentFeedbackTitle">
-            <header className="student-feedback-inline-header">
-              <div>
-                <span className="committee-label">STUDENT FEEDBACK</span>
-                <h2 id="studentFeedbackTitle">{"Club ratings & MIU results"}</h2>
-                <p>Review student ratings, polls, and evaluations.</p>
-              </div>
-              <button id="refreshStudentFeedbackBtn" className="secondary-btn" type="button">Refresh results</button>
-            </header>
-            <div id="studentFeedbackResults" className="feedback-results student-feedback-results" aria-live="polite">
-              Loading feedback…
+            <label className="member-directory-filter">
+              Choose a club
+              <select id="memberDirectoryClubSelect"><option value="">Choose a club</option></select>
+            </label>
+            <a className="secondary-btn member-directory-download" href="/api/committee/club-members.xlsx" download="" title="One sheet per club, plus a summary and an all-members sheet">
+              {"Download all clubs' members (Excel)"}
+            </a>
+            <div id="memberDirectoryList" className="member-directory-list" aria-live="polite"></div>
+          </div>
+        </dialog>
+        <AttendanceReviewDialog title="Attendance processing" note="Lists appear here after the club ends attendance." />
+        <CommitteeAttendancePanel dialog note="Approvals open after the activity day ends." />
+      </>}>
+      <ReviewCard title="PR Department" note="Club requests and event attendance.">
+        <OverviewPanel columns="4">
+          <NumberCard label="Pending requests" note="Open review queue" count="requests" panel="pendingRequestsSection" />
+          <NumberCard label="Entry permits" note="Track permit reviews" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />
+          <NumberCard label="Event attendance" note="View check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
+          <NumberCard label="Attendance reviews" note="Approve complete events" count="attendanceApprovals" id="overviewReviewsBtn" />
+          <NumberCard label="Students who attended" note="Events per student" count={{ 'data-sa-overview': 'students' }} panel="studentAttendancePanel" />
+          <NumberCard label="Events attended" note="Confirmed check-ins" count={{ 'data-sa-overview': 'checkIns' }} panel="studentAttendancePanel" />
+        </OverviewPanel>
+        <RequestsPanel />
+        <section id="studentAttendancePanel" className="committee-inline-panel" hidden aria-labelledby="studentAttendanceTitle">
+          <header className="student-feedback-inline-header">
+            <div>
+              <span className="committee-label">STUDENT ATTENDANCE</span>
+              <h2 id="studentAttendanceTitle">Events each student attended</h2>
+              <p>Confirmed check-ins only · Excel export available.</p>
             </div>
-          </section>
+          </header>
+          <div id="studentAttendanceHost"></div>
         </section>
-      </main>
-      {' '}
-      <RequestDialog restart="Restart PR Review" />
-      {' '}
-      <AttachmentPreviewDialog />
-      {' '}
-      <StatusOverviewDialog />
-      {' '}
-      <dialog id="memberDirectoryDialog" className="member-directory-dialog" aria-labelledby="memberDirectoryTitle">
-        <div className="member-directory-inner">
-          <header className="member-directory-header">
-            <div>
-              <span className="admin-eyebrow">PR DASHBOARD</span>
-              {' '}
-              <h2 id="memberDirectoryTitle">Club member directory</h2>
-              {' '}
-              <p id="memberDirectoryDescription">Choose a club to view its named member profiles.</p>
-            </div>
-            {' '}
-            <button className="request-dialog-close" type="button" data-close-member-directory="" aria-label="Close member directory">
-              ×
-            </button>
-          </header>
-          {' '}
-          <label className="member-directory-filter">
-            Choose a club
-            {' '}
-            <select id="memberDirectoryClubSelect"><option value="">Choose a club</option></select>
-            {' '}
-          </label>
-          {' '}
-          <a className="secondary-btn member-directory-download" href="/api/committee/club-members.xlsx" download="" title="One sheet per club, plus a summary and an all-members sheet">
-            {"Download all clubs' members (Excel)"}
-          </a>
-          {' '}
-          <div id="memberDirectoryList" className="member-directory-list" aria-live="polite"></div>
-        </div>
-      </dialog>
-      {' '}
-      <AttendanceReviewDialog title="Attendance processing" note="Lists appear here after the club ends attendance." />
-      {' '}
-      <dialog id="committeeAttendanceDialog" className="committee-attendance-dialog" aria-labelledby="committeeAttendanceTitle">
-        <div className="committee-attendance-inner">
-          <header className="committee-attendance-header">
-            <div>
-              <span className="admin-eyebrow">EVENT ATTENDANCE</span>
-              <h2 id="committeeAttendanceTitle">Attendance by event</h2>
-              <p>Approvals open after the activity day ends.</p>
-            </div>
-          </header>
-          {' '}
-          <label className="committee-attendance-search">
-            Search events, clubs, or attendees
-            <input id="committeeAttendanceSearch" type="search" placeholder="Search by event, club, name, or email" />
-          </label>
-          {' '}
-          <p id="committeeAttendanceFeedback" className="admin-feedback" role="status" aria-live="polite"></p>
-          {' '}
-          <div id="committeeAttendanceRecords" className="committee-attendance-records" aria-live="polite"></div>
-        </div>
-      </dialog>
-      <div data-react-root hidden></div>
-      {' '}
-      <div id="site-footer"></div>
-      <ApprovalScripts />
-    </>
+        <StudentFeedbackPanel />
+      </ReviewCard>
+    </ApprovalPage>
   );
 }
 

@@ -1,126 +1,45 @@
 // The page at /dashboards/miu-events-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { localInputValue, publishTime } from '../../lib/publish-time.js';
-import { Slot } from '../../lib/slot.js';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { StorySharePanel } from '../../components/content/story-share-panel.jsx';
 import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
-import { StaffBanner, StaffBrand } from '../../components/shared/staff-dashboard.jsx';
-import { asset, CoreScripts, CoreStyles, FontNoscript, FontPreload } from '../../components/shared/page-head.jsx';
+import { ApprovalPage, MenuItem, MenuStart, NumberCard, OverviewPanel, StaffBanner, StaffHead } from '../../components/shared/staff-dashboard.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
+import { plural } from '../../lib/helpers.js';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "miu-events-dashboard-page staff-dashboard approval-dashboard" };
 
-export function Head() {
-  return (
-    <>
-      <meta charSet="utf-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-      <meta name="theme-color" content="#101827" />
-      <title>{"MIU Events Dashboard · MIU Activities"}</title>
-      <link rel="manifest" href="/manifest.webmanifest" />
-      <FontPreload />
-      <FontNoscript />
-      <CoreStyles />
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/event-reports.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/miu-events-dashboard.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/story-share-card.css')} />
-      <CoreScripts />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <script src={asset('/assets/js/layout.js')} defer></script>
-      <script src={asset('/assets/js/public-live-data.js')}></script>
-      <script src={asset('/assets/js/theme.js')} defer></script>
-      <script src={asset('/assets/js/cloudinary-upload.js')} defer></script>
-      <script src={asset('/assets/js/pwa-register.js')} defer></script>
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/club-dashboard-ref.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/sidebar-clean.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/staff-dashboard.css')} />
-    </>
-  );
-}
+export const Head = () => (
+  <StaffHead title="MIU Events Dashboard" live meta={<meta name="theme-color" content="#101827" />}
+    styles={['modal-controls', 'pages/event-reports', 'pages/miu-events-dashboard', 'story-share-card']}
+    scripts={['cloudinary-upload', 'story-share-card', 'story-layout-editor']} />
+);
 
 export function Body() {
   return (
-    <>
-      <div id="site-header"></div>
-      {' '}
-      <main className="app-container committee-dashboard-layout">
-        <h1 className="visually-hidden">MIU Events dashboard</h1>
-        <aside className="committee-sidebar" data-unread-scope="miu_events" aria-label="MIU Events dashboard navigation">
-          <StaffBrand name="MIU Events" note="Events Dashboard" />
-          <h2>MIU EVENTS</h2>
-          {' '}
-          <a className="committee-sidebar-link is-active" href="#miuEventsOverview" data-dashboard-panel="miuEventsOverview">
-            Overview
-          </a>
-          {' '}
-          <h3>EVENT MANAGEMENT</h3>
-          {' '}
-          <a className="committee-sidebar-link" href="#miuEventsPanel" data-dashboard-panel="miuEventsPanel">
-            {"MIU events & posts"}
-          </a>
-          {' '}
-          <a className="committee-sidebar-link" href="#miuEventRegistrationsPanel" data-dashboard-panel="miuEventRegistrationsPanel">
-            Registrations
-          </a>
-          {' '}
-          <h3>DOWNLOADS</h3>
-          {' '}
-          <a className="committee-sidebar-link" href="/pages/miu-attendance.html">Take MIU event attendance</a>
-        </aside>
-        {' '}
-        <section id="committee-overview" className="committee-card miu-events-dashboard-content">
-          <StaffBanner title="MIU Events" note="University events and announcements." />
-          {' '}
-          <section id="miuEventsOverview" className="committee-overview-panel">
-            <h2>Overview</h2>
-            <div className="committee-overview-stats overview-grid-4">
-              <button className="overview-stat-card" type="button" data-dashboard-panel="miuEventsPanel">
-                <span>Published updates</span>
-                <strong id="miuEventsCount"></strong>
-                <small>All events and announcements</small>
-              </button>
-              <button className="overview-stat-card" type="button" data-dashboard-panel="miuEventsPanel">
-                <span>Upcoming events</span>
-                <strong id="miuUpcomingCount"></strong>
-                <small>Shown on Home and Calendar</small>
-              </button>
-              <button className="overview-stat-card" type="button" data-dashboard-panel="miuEventsPanel">
-                <span>Announcements</span>
-                <strong id="miuAnnouncementCount"></strong>
-                <small>Listed in MIU Hub</small>
-              </button>
-              <button className="overview-stat-card" type="button" data-dashboard-panel="miuEventsPanel">
-                <span>Faculty posts</span>
-                <strong id="miuFacultyCount"></strong>
-                <small>Published as a faculty</small>
-              </button>
-            </div>
-            {' '}
-            <p className="miu-events-overview-actions">
-              <a className="secondary-btn" href="/pages/miu-hub.html">Open MIU Hub</a>
-            </p>
-          </section>
-          {' '}
-          <section id="miuEventsPanel" className="committee-overview-panel" hidden>
-          </section>
-          {' '}
-          <section id="miuEventRegistrationsPanel" className="committee-overview-panel" hidden>
-          </section>
-        </section>
-      </main>
-      {' '}
-      <div data-react-root hidden></div>
-      <div id="site-footer"></div>
-      <Slot name="BUNDLE:dashboard-sidebar" />
-      <Slot name="BUNDLE:report-dashboard-panels" />
-      <Slot name="BUNDLE:staff-overview-card" />
-      <script src={asset('/assets/js/story-share-card.js')} defer></script>
-      <script src={asset('/assets/js/story-layout-editor.js')} defer></script>
-    </>
+    <ApprovalPage heading="MIU Events dashboard" scope="miu_events" label="MIU Events dashboard" brand="MIU Events" brandNote="Events Dashboard"
+      menu={<>
+        <MenuStart title="MIU EVENTS" overview="miuEventsOverview" />
+        <h3>EVENT MANAGEMENT</h3>
+        <MenuItem href="#miuEventsPanel" panel="miuEventsPanel">{"MIU events & posts"}</MenuItem>
+        <MenuItem href="#miuEventRegistrationsPanel" panel="miuEventRegistrationsPanel">Registrations</MenuItem>
+        <h3>DOWNLOADS</h3>
+        <MenuItem href="/pages/miu-attendance.html">Take MIU event attendance</MenuItem>
+      </>}>
+      <section id="committee-overview" className="committee-card miu-events-dashboard-content">
+        <StaffBanner title="MIU Events" note="University events and announcements." />
+        <OverviewPanel id="miuEventsOverview" columns="4"
+          after={<p className="miu-events-overview-actions"><a className="secondary-btn" href="/pages/miu-hub.html">Open MIU Hub</a></p>}>
+          <NumberCard label="Published updates" note="All events and announcements" count={{ id: 'miuEventsCount', children: '' }} panel="miuEventsPanel" />
+          <NumberCard label="Upcoming events" note="Shown on Home and Calendar" count={{ id: 'miuUpcomingCount', children: '' }} panel="miuEventsPanel" />
+          <NumberCard label="Announcements" note="Listed in MIU Hub" count={{ id: 'miuAnnouncementCount', children: '' }} panel="miuEventsPanel" />
+          <NumberCard label="Faculty posts" note="Published as a faculty" count={{ id: 'miuFacultyCount', children: '' }} panel="miuEventsPanel" />
+        </OverviewPanel>
+        <section id="miuEventsPanel" className="committee-overview-panel" hidden></section>
+        <section id="miuEventRegistrationsPanel" className="committee-overview-panel" hidden></section>
+      </section>
+    </ApprovalPage>
   );
 }
 
@@ -130,7 +49,6 @@ export function Body() {
 const MIU = { key: 'miu', name: 'Misr International University', image: MIU_SEAL };
 const FILL = { universityPostType: 'type', universityPostTitle: 'title', universityPostDescription: 'description', universityPostDate: 'date', universityPostTime: 'time', universityPostLocation: 'location', universityQuestion: 'question' };
 const isLogo = source => window.isMiuEventLogo(source);
-const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 async function request(url, options = {}) {
   const response = await fetch(url, { credentials: 'same-origin', ...options, headers: { ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) } });

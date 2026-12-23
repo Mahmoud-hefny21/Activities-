@@ -33,12 +33,13 @@ anything users see or do. Read all of this before changing code.
 - `client/app/` is the SPA router (`routes.js` lists in-app pages). `client/components/` holds
   the React components by feature: admin, applications, attendance, clubs, club-dashboard, content, home, staff,
   student, and shared (page head, navigation, small parts every page uses).
-- `client/lib/` holds code without its own markup that several features share (`mount.jsx`, `when-ready.js`, `brand.js` for the
+- `client/lib/` holds code without its own markup that several features share (`helpers.js` for the small helpers, `mount.jsx`, `when-ready.js`, `brand.js` for the
   MIU logo addresses, stores, admin and dashboard data).
 - The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:
-  `client/components/shared/staff-dashboard.jsx` (banner, sidebar brand; head and scripts of the first six) and
-  `public/assets/css/staff-dashboard.css`. Change those two files, not the single pages. The club president's
-  dashboard is separate. `staff-sidebar.jsx` joins related sidebar tools into sections with tabs
+  `client/components/shared/staff-dashboard.jsx` (`ApprovalPage` is the whole page; menu lines, number cards, banner
+  and the panels they share are there too) and `public/assets/css/staff-dashboard.css`. Change those two files, not the
+  single pages; a dashboard file only lists its own menu, cards and dialogs. The club dashboard is separate: one page
+  (`client/views/index.jsx`) for the president, vice president and committee heads; `club-portal.jsx` shows each their tools. `staff-sidebar.jsx` joins related sidebar tools into sections with tabs
   (`SECTIONS`); the original links stay in the sidebar, hidden, because panels, badges and Back use them.
 - `client/entries/<name>.jsx` builds `/assets/react/<name>.js` for pages that still run old scripts; a page
   includes one with `<Slot name="BUNDLE:<name>" />` (`client/lib/slot.js`).
@@ -51,8 +52,8 @@ anything users see or do. Read all of this before changing code.
   `.committee-inline-panel`, or React's tree breaks.
 - Page `<head>` asset versions live in one place: `VERSIONS` in `client/components/shared/page-head.jsx`
   (pages write `asset('/assets/css/x.css')`). Changing a stylesheet or classic script means bumping it there.
-  Shared head tags (`PageMeta`, `AppIcons`, font links) and `pageFrame()`, the body of the pages React draws
-  completely, come from the same file. `public/sw.js` names some of the same versions; a test compares them.
+  The same file has the whole `<head>` of an ordinary page (`SiteHead`: give it the page's own `styles`, `late` styles
+  and `scripts`), of the small tool pages (`ToolHead`), and `pageFrame()`, the body of the pages React draws completely. `public/sw.js` names some of the same versions; a test compares them.
 
 ## Checks (all must pass before every commit)
 

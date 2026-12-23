@@ -4,8 +4,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
+import { el } from '../../lib/helpers.js';
 
-const el = id => document.getElementById(id);
 const plain = slot => ({ id: slot.id, date: slot.date, start: slot.start, end: slot.end, capacity: Number(slot.capacity), location: slot.location || '' });
 const say = (text, error = false) => { const feedback = el('interviewSlotFeedback'); feedback.textContent = text; feedback.classList.toggle('is-error', error); };
 const toMinutes = hhmm => { const [h, m] = String(hhmm || '').split(':').map(Number); return Number.isInteger(h) && Number.isInteger(m) ? h * 60 + m : NaN; };

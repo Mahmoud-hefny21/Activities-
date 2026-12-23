@@ -229,15 +229,6 @@ dialog::backdrop {
 }
 
 /* Inline dashboard sections keep their dismissal in dashboard navigation. */
-body .committee-inline-panel .attendance-review-panel .attendance-review-actions > [data-close-attendance-reviews] {
-  position: static !important;
-  top: auto !important;
-  z-index: auto !important;
-  margin: 0;
-  box-shadow: none;
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-}
 
 /* One calm MIU close control replaces the sticky glass circles used by older
    page-specific rules. Dialog rails keep their own close control reachable. */

@@ -171,8 +171,7 @@
     justify-content: flex-start;
   }
 
-  .committee-top,
-  .application-row {
+  .committee-top {
     align-items: flex-start;
   }
 

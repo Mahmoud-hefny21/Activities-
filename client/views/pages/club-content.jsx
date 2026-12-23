@@ -4,7 +4,7 @@ import { YearPlanPanel } from '../../components/content/year-plan.jsx';
 import { pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
-export const Head = () => <StudioHead title="Club Content Studio · MIU Activities" styles={['/assets/css/pages/club-content.css']} />;
+export const Head = () => <StudioHead title="Club Content Studio" styles={['pages/club-content']} />;
 
 export const Body = () => pageFrame('app-container', false);
 

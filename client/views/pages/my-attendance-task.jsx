@@ -1,29 +1,13 @@
 // The page at /pages/my-attendance-task.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
-import { asset, CoreStyles, SiteFont } from '../../components/shared/page-head.jsx';
+import { ToolHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
-export function Head() {
-  return (
-    <>
-      <meta charSet="utf-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-      <title>{"Attendance usher task · MIU Activities"}</title>
-      <SiteFont />
-      <CoreStyles />
-      <link rel="stylesheet" href={asset('/assets/css/pages/event-reports.css')} />
-      <script src={asset('/assets/js/student-fields.js')}></script>
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/theme.js')} defer></script>
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <script src={asset('/assets/js/layout.js')} defer></script>
-    </>
-  );
-}
+export const Head = () => (
+  <ToolHead title="Attendance usher task · MIU Activities"
+    styles={['pages/event-reports']} first={['student-fields']}
+    scripts={['pwa-register', 'layout']} />
+);
 
 export function Body() {
   return (

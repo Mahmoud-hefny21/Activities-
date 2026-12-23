@@ -4,40 +4,14 @@ import { FeedMedia, Pagination, StudentFeedbackForm, usePagedContent, useLiveRef
 import { FeedComments, FeedShare, Notice, goToLogin, request, sharePost, signedIn, useFeedSummaries } from '../../components/content/feed-engagement.jsx';
 import { FeedStories } from '../../components/content/feed-stories.jsx';
 import { CollabAttribution, CollabLogos } from '../../components/content/collaboration.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta, pageFrame } from '../../components/shared/page-head.jsx';
+import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
-export function Head() {
-  return (
-    <>
-      <PageMeta />
-      <CoreScripts />
-      <script src={asset('/assets/js/public-live-data.js')}></script>
-      <title>{"Community Feed - MIU Activities"}</title>
-      <FontPreconnect />
-      <FontPreload />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript />
-      <CoreStyles />
-      <link rel="stylesheet" href={asset('/assets/css/event-modal.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/events.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/feed.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/story-share-card.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/public-listings.css')} />
-      <AppIcons />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <script src={asset('/assets/js/feed-media.js')} defer></script>
-      <script src={asset('/assets/js/event-popup-loader.js')} defer></script>
-      <script src={asset('/assets/js/story-share-card.js')} defer></script>
-      <script src={asset('/assets/js/story-layout-editor.js')} defer></script>
-      <script src={asset('/assets/js/saved-content.js')} defer></script>
-      <link rel="stylesheet" href={asset('/assets/css/content-pagination.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-    </>
-  );
-}
+export const Head = () => (
+  <SiteHead title="Community Feed - MIU Activities" live
+    styles={['event-modal', 'pages/events', 'pages/feed', 'story-share-card', 'pages/public-listings', 'modal-controls', 'content-pagination']}
+    scripts={['feed-media', 'event-popup-loader', 'story-share-card', 'story-layout-editor', 'saved-content']} />
+);
 
 export const Body = () => pageFrame('app-container catalog-page community-feed-page social-feed-page');
 

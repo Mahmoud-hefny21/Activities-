@@ -1,28 +1,15 @@
 // The page at /pages/saved.html, served by Express (services/platform/react-pages.js) from this file.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { icons } from '../../components/content/public-content.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, PageMeta, pageFrame, SiteFont } from '../../components/shared/page-head.jsx';
+import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
-export function Head() {
-  return (
-    <>
-      <PageMeta />
-      <CoreScripts />
-      <title>{"Saved - MIU Activities"}</title>
-      <SiteFont />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <CoreStyles />
-      <link rel="stylesheet" href={asset('/assets/css/pages/public-listings.css')} />
-      <AppIcons />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <script src={asset('/assets/js/saved-content.js')} defer></script>
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/saved.css')} />
-    </>
-  );
-}
+export const Head = () => (
+  <SiteHead title="Saved - MIU Activities"
+    styles={['pages/public-listings']}
+    scripts={['saved-content']}
+    late={['pages/saved']} />
+);
 
 export const Body = () => pageFrame('app-container catalog-page saved-page');
 

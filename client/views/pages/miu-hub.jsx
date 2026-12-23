@@ -1,37 +1,16 @@
 // The page at /pages/miu-hub.html, served by Express (services/platform/react-pages.js) from this file.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { FeedMedia, Meta, StudentFeedbackForm, icons, siteTime, selecting, useLiveRefresh, useSavedVersion } from '../../components/content/public-content.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta, pageFrame } from '../../components/shared/page-head.jsx';
+import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
-export function Head() {
-  return (
-    <>
-      <PageMeta />
-      <CoreScripts />
-      <script src={asset('/assets/js/public-live-data.js')}></script>
-      <title>{"MIU Hub - MIU Activities"}</title>
-      <meta name="description" content="Official MIU and faculty events and announcements in one place." />
-      <FontPreconnect />
-      <FontPreload />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript />
-      <CoreStyles />
-      <link rel="stylesheet" href={asset('/assets/css/event-modal.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/events.css')} />
-      <AppIcons />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <script src={asset('/assets/js/event-popup-loader.js')} defer></script>
-      <script src={asset('/assets/js/saved-content.js')} defer></script>
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <script src={asset('/assets/js/feed-media.js')} defer></script>
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/miu-hub.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/portal-details.css')} />
-    </>
-  );
-}
+export const Head = () => (
+  <SiteHead title="MIU Hub - MIU Activities" live
+    meta={<meta name="description" content="Official MIU and faculty events and announcements in one place." />}
+    styles={['event-modal', 'pages/events', 'modal-controls']}
+    late={['pages/miu-hub', 'pages/portal-details']}
+    scripts={['event-popup-loader', 'saved-content', 'feed-media']} />
+);
 
 export const Body = () => pageFrame('app-container miu-hub-page');
 

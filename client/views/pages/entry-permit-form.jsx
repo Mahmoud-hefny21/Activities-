@@ -4,7 +4,7 @@ import { ContentStudio, StudioHead, PickerIcon, fileToDataUrl, openPicker } from
 import { pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
-export const Head = () => <StudioHead title="Entry Permit · MIU Activities" />;
+export const Head = () => <StudioHead title="Entry Permit" />;
 
 export const Body = () => pageFrame('app-container', false);
 

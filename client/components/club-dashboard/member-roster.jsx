@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef, useState } from 'react';
+import { text } from '../../lib/helpers.js';
 
 // Every member is shown by the committee they belong to (from the club's database record), not by a new/senior level.
 export const committeePill = committee => String(committee || '').trim() ? `${String(committee).trim()} committee` : 'No committee';
 export const normalizeMemberSearch = text => String(text || '').toLowerCase().replace(/\s+/g, ' ').trim();
-const text = value => String(value ?? '');
 
 // Badges list from the top of the club down: President, Vice, Secretary General, Director, Head, others A-Z, Member last.
 const BADGE_RANKS = [/\bvice[\s-]*president\b/i, /\bpresident\b/i, /\bsecretary[\s-]*general\b/i, /\bdirector\b/i, /\b(head|leader)\b/i];

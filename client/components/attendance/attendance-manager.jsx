@@ -6,8 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
 import { stayText } from '../../lib/checkout-label.js';
+import { el } from '../../lib/helpers.js';
 
-const el = id => document.getElementById(id);
 const formatDate = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString(); };
 const formatTime = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : window.formatSiteTime(date); };
 const approvalLabel = status => ({

@@ -10,9 +10,9 @@ export function Head() {
       <PageMeta />
       <meta name="robots" content="noindex, nofollow" />
       <title>{"Speaker proposal · MIU Activities"}</title>
-      <FontPreload weights="400;500;600;700;800" />
+      <FontPreload />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript weights="400;500;600;700;800" />
+      <FontNoscript />
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
       <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
       <link rel="stylesheet" href={asset('/assets/css/dark.css')} />

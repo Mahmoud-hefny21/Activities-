@@ -1,28 +1,14 @@
 // The page at /pages/reset-password.html, served by Express (services/platform/react-pages.js) from this file.
 import { useRef, useState } from 'react';
 import { PasswordInput } from '../../components/shared/password-input.jsx';
-import { AppIcons, asset, CoreScripts, CoreStyles, pageFrame, PageMeta, SiteFont } from '../../components/shared/page-head.jsx';
+import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
-export function Head() {
-  return (
-    <>
-      <PageMeta />
-      <CoreScripts />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <meta name="referrer" content="no-referrer" />
-      <title>{"Reset Password · MIU Activities"}</title>
-      <SiteFont />
-      <CoreStyles />
-      <AppIcons />
-      <link rel="stylesheet" href={asset('/assets/css/pages/password-recovery.css')} />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-    </>
-  );
-}
+export const Head = () => (
+  <SiteHead title="Reset Password · MIU Activities"
+    meta={<meta name="referrer" content="no-referrer" />}
+    styles={['pages/password-recovery', 'modal-controls']} />
+);
 
 export const Body = () => pageFrame('app-container');
 

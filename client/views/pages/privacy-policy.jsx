@@ -1,30 +1,12 @@
 // The page at /pages/privacy-policy.html, served by Express (services/platform/react-pages.js) from this file.
-import { asset, AppIcons, CoreScripts, FontNoscript, FontPreconnect, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
+import { asset, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
-export function Head() {
-  return (
-    <>
-      <PageMeta />
-      <CoreScripts />
-      <meta name="description" content="Privacy information for the MIU Student Clubs website." />
-      <title>{"Privacy Policy · MIU Activities"}</title>
-      <FontPreconnect />
-      <FontPreload weights="400;500;600;700;800" />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript weights="400;500;600;700;800" />
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/privacy-policy.css')} />
-      <AppIcons />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-    </>
-  );
-}
+export const Head = () => (
+  <SiteHead title="Privacy Policy · MIU Activities" features={false}
+    meta={<meta name="description" content="Privacy information for the MIU Student Clubs website." />}
+    styles={['pages/privacy-policy', 'modal-controls']} />
+);
 
 export function Body() {
   return (

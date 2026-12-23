@@ -9,9 +9,7 @@
       #adminLoginForm { text-align: left; }
       #adminLoginForm .primary-btn, #unifiedLoginForm .primary-btn { width: 100%; min-height: 44px; padding: 10px 12px; font-size: .95rem; border-radius: var(--radius-md); }
       .admin-google-signin { margin-top: 11px; }
-      
-      
-      
+
       .admin-google-signin .admin-feedback { margin: 8px 0 0; font-size: .86rem; }
       #adminLoginForgotWrap { text-align: center; margin: 9px 0 0; }
       .admin-login-panel .admin-feedback, .club-login-panel .admin-feedback { margin: 8px 0 0; }
@@ -24,7 +22,6 @@
       .content-type-badge.feed { background: #ede9fe; color: #6d28d9; }
       .content-type-badge.sponsor { background: #fef3c7; color: #92400e; }
       .content-type-badge.booth { background: #d1fae5; color: #065f46; }
-      
 
       @media (max-height: 800px) {
         .admin-login-panel, .club-login-panel { margin: 10px auto; padding: 18px 24px; }
@@ -111,29 +108,6 @@
 #homeView #clubGrid { min-height: 240px; }
 #homeView #searchFilterSection { min-height: 54px; box-sizing: border-box; }
 
-#homeView .events-slideshow-head h2 {
-  margin-bottom: 4px;
-  color: var(--text-main);
-  font-size: 1.08rem;
-  letter-spacing: -.015em;
-}
-
-#homeView .events-heading-typewriter {
-  display: inline-block;
-  min-height: 1.2em;
-  white-space: nowrap;
-}
-
-#homeView .events-heading-typewriter.is-typing::after {
-  display: inline-block;
-  height: .95em;
-  margin-left: 2px;
-  border-right: 2px solid currentColor;
-  content: "";
-  vertical-align: -.08em;
-  animation: events-heading-caret .7s steps(1, end) infinite;
-}
-
 @keyframes events-heading-caret {
   50% { opacity: 0; }
 }
@@ -206,8 +180,6 @@
   text-overflow: ellipsis;
 }
 
-
-
 #homeView .events-slideshow-dots { margin-top: 4px; }
 
 @media (max-width: 640px) {
@@ -217,9 +189,7 @@
   }
   #homeView > .hero-panel h1 { margin: 0; line-height: 1.15; }
   #homeView > .hero-panel p { margin-top: 4px; font-size: .82rem; line-height: 1.4; }
-  
-  
-  
+
   #homeView .events-slideshow .slide-arrow { display: none !important; }
   #homeView > .events-slideshow {
     margin-top: 10px;
@@ -230,7 +200,6 @@
   #homeView .events-slideshow-track {
     touch-action: pan-y;
   }
-  #homeView .events-slideshow-head h2 { font-size: 1rem; }
   #homeView .event-slide {
     box-sizing: border-box;
     width: 100%;
@@ -305,8 +274,6 @@
   overflow: hidden;
 }
 
-#homeView .events-slideshow-head { flex: 0 0 auto; }
-#homeView .events-slideshow-head h2 { min-height: 1.3em; }
 #homeView .events-slideshow-track {
   height: 112px;
   min-height: 112px;
@@ -403,7 +370,6 @@
     line-height: 18px;
   }
 }
-
 
 /* Featured carousel polish (desktop/tablet): red accent edge matching the hero,
    centred slide content, a clearer call to action and a pill for the active dot. */

@@ -62,11 +62,6 @@ body.has-bottom-bar #eventBackLink.page-back-control { display: inline-flex !imp
 .miu-hub-event .miu-hub-cover > .miu-hub-media.university-brand-image { object-fit: contain; padding: 14px; background: #fff; }
 .miu-hub-event .miu-hub-cover-campus { background-position: center 60%; }
 
-.miu-events-listing .events-timeline {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-  gap: 10px;
-}
-
 .portal-date {
   display: grid;
   place-content: center;

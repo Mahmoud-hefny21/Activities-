@@ -1,3 +1,5 @@
+import { text } from '../../lib/helpers.js';
+
 const paths = {
   up: <path d="m18 15-6-6-6 6" />,
   down: <path d="m6 9 6 6 6-6" />,
@@ -5,7 +7,6 @@ const paths = {
   close: <path d="M18 6 6 18M6 6l12 12" />
 };
 const types = [['text', 'Short answer'], ['textarea', 'Paragraph'], ['select', 'Multiple choice']];
-const text = value => String(value ?? '');
 
 function Tool({ action, label, icon, disabled = false, danger = false }) {
   return <button type="button" className={'qb-icon-btn' + (danger ? ' is-danger' : '')} data-qb={action}

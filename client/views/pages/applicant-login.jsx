@@ -2,32 +2,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { googleReturnTarget, studentReturnTarget } from '../../lib/return-target.mjs';
 import { PasswordInput } from '../../components/shared/password-input.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
+import { asset, SiteHead } from '../../components/shared/page-head.jsx';
 import { MIU_LOGO } from '../../lib/brand.js';
 export const htmlProps = { "lang": "en" };
 
-export function Head() {
-  return (
-    <>
-      <PageMeta />
-      <CoreScripts />
-      <title>{"Sign in · MIU Activities"}</title>
-      <FontPreload />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <noscript>
-        <link rel="preconnect" href="https://accounts.google.com" crossOrigin="" />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" />
-      </noscript>
-      <CoreStyles />
-      <AppIcons />
-      <link rel="stylesheet" href={asset('/assets/css/pages/applicant-login.css')} />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-    </>
-  );
-}
+export const Head = () => <SiteHead title="Sign in · MIU Activities" styles={['pages/applicant-login', 'modal-controls']} />;
 
 export function Body() {
   return (

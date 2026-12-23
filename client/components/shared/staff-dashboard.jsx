@@ -1,40 +1,26 @@
 // The one design of the approval team (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events):
-// the banner and the sidebar's brand row, plus the <head> and scripts of the six approval pages.
+// the <head>, the page frame, the sidebar, the banner and the panels they have in common.
+// ApprovalPage is the whole page; a dashboard gives it its menu, its panels and its dialogs.
 // Its styles are in public/assets/css/staff-dashboard.css. Edit these two files to change all seven.
 import { Slot } from '../../lib/slot.js';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from './page-head.jsx';
+import { asset, SiteHead } from './page-head.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
 
 export const approvalBodyProps = { className: 'staff-dashboard approval-dashboard' };
 
-export function ApprovalHead({ title, children }) {
+export function StaffHead({ title, ...rest }) {
+  return <SiteHead title={`${title} · MIU Activities`} late={['pages/club-dashboard-ref', 'sidebar-clean', 'staff-dashboard']} {...rest} />;
+}
+
+export function ApprovalHead({ styles = [], ...rest }) {
   return (
-    <>
-      <PageMeta />
-      <CoreScripts />
-      <title>{`${title} · MIU Activities`}</title>
-      <FontPreload />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript />
-      <CoreStyles />
-      <AppIcons />
-      <link rel="stylesheet" href={asset('/assets/css/pages/approval-dashboard.css')} />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/event-reports.css')} />
-      {children}
-      <script src={asset('/assets/js/feed-media.js')} defer></script>
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/club-dashboard-ref.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/sidebar-clean.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/staff-dashboard.css')} />
-    </>
+    <StaffHead {...rest} scripts={['feed-media']}
+      styles={['pages/approval-dashboard', 'modal-controls', 'pages/event-reports', ...styles]} />
   );
 }
 
 // Same brand row as the club dashboard's sidebar (desktop only; the phone drawer has its own heading).
-export function StaffBrand({ name, note = 'Approval Dashboard' }) {
+function StaffBrand({ name, note = 'Approval Dashboard' }) {
   return (
     <div className="president-sidebar-brand" aria-hidden="true">
       <img src={MIU_SEAL} alt="" />
@@ -64,7 +50,7 @@ export function StaffBanner({ title, note, children }) {
   );
 }
 
-export function ApprovalScripts() {
+function ApprovalScripts() {
   return (
     <>
       <Slot name="BUNDLE:dashboard-sidebar" />
@@ -73,5 +59,118 @@ export function ApprovalScripts() {
       <Slot name="BUNDLE:report-dashboard-panels" />
       <Slot name="BUNDLE:staff-overview-card" />
     </>
+  );
+}
+
+const Unread = ({ name }) => <span className="sidebar-unread-badge" data-unread-badge={name} hidden></span>;
+
+// One line of the sidebar: a link (href) or a button that opens a panel. badge: its unread counter.
+export function MenuItem({ panel, badge, active = false, children, ...rest }) {
+  const Tag = rest.href ? 'a' : 'button';
+  return (
+    <Tag className={'committee-sidebar-link' + (active ? ' is-active' : '')} data-dashboard-panel={panel} type={rest.href ? undefined : 'button'} {...rest}>
+      {children}{badge && <>{' '}<Unread name={badge} /></>}
+    </Tag>
+  );
+}
+
+// The first lines of every menu.
+export function MenuStart({ title = 'DASHBOARD', overview = 'committeeOverviewPanel', requests }) {
+  return (
+    <>
+      <h2>{title}</h2>
+      <MenuItem href={'#' + overview} panel={overview} active>Overview</MenuItem>
+      {requests && <MenuItem href="#pendingRequestsSection" panel="pendingRequestsSection" badge="requests">{requests}</MenuItem>}
+    </>
+  );
+}
+
+// A number card on the Overview; it opens the panel it counts. count: the counter's name, or its own attributes.
+export function NumberCard({ label, note, count, panel, ...rest }) {
+  const counter = { children: '—', ...(typeof count === 'string' ? { 'data-overview-count': count } : count) };
+  return (
+    <button className="overview-stat-card" type="button" data-dashboard-panel={panel} {...rest}>
+      <span>{label}</span>
+      <strong {...counter} />
+      <small>{note}</small>
+    </button>
+  );
+}
+
+export function OverviewPanel({ id = 'committeeOverviewPanel', columns, after, children }) {
+  return (
+    <section id={id} className="committee-overview-panel">
+      <h2>Overview</h2>
+      <div className={'committee-overview-stats' + (columns ? ' overview-grid-' + columns : '')}>{children}</div>
+      {after}
+    </section>
+  );
+}
+
+export function RequestsPanel({ title = 'Pending requests' }) {
+  return (
+    <section id="pendingRequestsSection" className="committee-requests-section" hidden>
+      <h2>{title}</h2>
+      <p id="hintText"></p>
+      <div id="requestsList"></div>
+    </section>
+  );
+}
+
+// Filled by FeedbackReview (client/components/content/student-feedback.jsx).
+export function StudentFeedbackPanel() {
+  return (
+    <section id="studentFeedbackPanel" className="committee-inline-panel student-feedback-inline-panel" hidden aria-labelledby="studentFeedbackTitle">
+      <header className="student-feedback-inline-header">
+        <div>
+          <span className="committee-label">STUDENT FEEDBACK</span>
+          <h2 id="studentFeedbackTitle">{"Club ratings & MIU results"}</h2>
+          <p>Review student ratings, polls, and evaluations.</p>
+        </div>
+        <button id="refreshStudentFeedbackBtn" className="secondary-btn" type="button">Refresh results</button>
+      </header>
+      <div id="studentFeedbackResults" className="feedback-results student-feedback-results" aria-live="polite">
+        Loading feedback…
+      </div>
+    </section>
+  );
+}
+
+// The page of an approval dashboard. menu: the sidebar's lines; children: the content card; dialogs: what follows it.
+export function ApprovalPage({ heading, scope, label, brand, brandNote, menu, dialogs, children }) {
+  return (
+    <>
+      <div id="site-header"></div>
+      {' '}
+      <main className="app-container committee-dashboard-layout">
+        <h1 className="visually-hidden">{heading}</h1>
+        {' '}
+        <aside className="committee-sidebar" data-unread-scope={scope} aria-label={`${label} navigation`}>
+          <StaffBrand name={brand} note={brandNote} />
+          {menu}
+        </aside>
+        {' '}
+        {children}
+      </main>
+      {' '}
+      {dialogs}
+      <div data-react-root hidden></div>
+      {' '}
+      <div id="site-footer"></div>
+      <ApprovalScripts />
+    </>
+  );
+}
+
+// The content card of the dashboards that review club requests.
+export function ReviewCard({ title, note, children }) {
+  return (
+    <section id="committee-overview" className="committee-card">
+      <StaffBanner title={title} note={note} />
+      {' '}
+      <p id="sessionMessage"></p>
+      {' '}
+      {children}
+    </section>
   );
 }

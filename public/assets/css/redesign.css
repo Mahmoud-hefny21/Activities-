@@ -216,7 +216,7 @@ h1, h2 {
   }
 }
 
-.admin-header h2, .events-slideshow-head h2, .student-dashboard-section>h2, .student-dashboard-section>header h2 {
+.admin-header h2, .student-dashboard-section>h2, .student-dashboard-section>header h2 {
   position: relative
 }
 
@@ -1205,10 +1205,6 @@ dialog::backdrop {
   margin-top: 5px
 }
 
-.miu-events-listing .events-timeline::before {
-  display: none
-}
-
 #browseClubs, #clubGrid {
   scroll-margin-top: calc(var(--sticky-site-header-height, 64px) + 12px)
 }
@@ -1726,15 +1722,6 @@ dialog::backdrop {
   background: var(--miu-grad);
   border-color: transparent;
   color: #fff
-}
-
-.miu-events-listing .events-timeline {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr));
-  gap: 13px;
-  max-width: none;
-  padding: 0;
-  margin: 0
 }
 
 .miu-events-listing .events-empty {
@@ -2387,13 +2374,6 @@ main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero
 
 .miu-events-listing>.portal-heading {
   background: linear-gradient(90deg, var(--portal-wash, #fff4f3) 30%, rgb(var(--portal-wash-rgb, 255 244 243)/.88) 55%, rgb(var(--portal-wash-rgb, 255 244 243)/.22)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 57%/cover !important
-}
-
-#eventsList.events-timeline {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)) !important;
-  align-items: stretch;
-  gap: 14px
 }
 
 #eventsList .miu-slide-date {
@@ -8524,7 +8504,6 @@ html body .status-overview-sort {
   margin: 4px 0 14px;
   align-self: flex-start;
 }
-html body .status-overview-sort select.status-overview-sort-select,
 html body .status-overview-sort select,
 html body .miu-events-sort select,
 :root body .status-overview-dialog .status-overview-sort select {
@@ -8549,7 +8528,6 @@ html body .miu-events-sort select,
 :root body .committee-inline-panel button.request-dialog-close,
 :root body .committee-inline-panel button.calendar-close-btn,
 :root body .committee-inline-panel [data-close-attendance-reviews],
-:root body .committee-inline-panel .attendance-review-actions,
 :root body .committee-inline-panel .modal-close-rail,
 :root body .committee-inline-panel .request-dialog-close-rail,
 :root body .committee-inline-panel .request-dialog-head > button[class*="close" i],
@@ -12332,7 +12310,6 @@ dialog#attendanceQrDialog .attendance-qr-form .attendance-all-students-option {
   width: fit-content;
   max-width: 100%;
 }
-
 
 /* --- Dedicated Collaborations dialog in President & Vice President dashboard --- */
 dialog#collabInvitationsDialog {

@@ -1,16 +1,10 @@
 // The page at /pages/sponsor-form.html, served by Express (services/platform/react-pages.js) from this file.
 import { useRef } from 'react';
 import { ContentStudio, StudioHead, fileToDataUrl, readFields, writeFields } from '../../components/content/content-studio.jsx';
-import { asset, pageFrame } from '../../components/shared/page-head.jsx';
+import { pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
-export function Head() {
-  return (
-    <StudioHead title="Sponsor Studio · MIU Activities">
-      <script src={asset('/assets/js/cloudinary-upload.js')} defer></script>
-    </StudioHead>
-  );
-}
+export const Head = () => <StudioHead title="Sponsor Studio" scripts={['cloudinary-upload']} />;
 
 export const Body = () => pageFrame('app-container', false);
 

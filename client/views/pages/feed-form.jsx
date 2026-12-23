@@ -2,18 +2,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ContentStudio, StudioHead, PickerInput } from '../../components/content/content-studio.jsx';
 import { StorySharePanel } from '../../components/content/story-share-panel.jsx';
-import { asset, pageFrame } from '../../components/shared/page-head.jsx';
+import { pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
-export function Head() {
-  return (
-    <StudioHead title="Feed Studio · MIU Activities" styles={['/assets/css/pages/content-form.css', '/assets/css/story-share-card.css']}>
-      <script src={asset('/assets/js/cloudinary-upload.js')} defer></script>
-      <script src={asset('/assets/js/story-share-card.js')} defer></script>
-      <script src={asset('/assets/js/story-layout-editor.js')} defer></script>
-    </StudioHead>
-  );
-}
+export const Head = () => <StudioHead title="Feed Studio" styles={['pages/content-form', 'story-share-card']}
+  scripts={['cloudinary-upload', 'story-share-card', 'story-layout-editor']} />;
 
 export const Body = () => pageFrame('app-container', false);
 

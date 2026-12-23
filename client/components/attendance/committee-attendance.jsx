@@ -6,12 +6,12 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
 import { checkoutLine } from '../../lib/checkout-label.js';
+import { plural } from '../../lib/helpers.js';
 
 const LABELS = { pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO', approved: 'SSO approved', rejected: 'Rejected' };
 const STAGES = { pr: 'pending_pr', sso: 'pending_sso' };
 const FRESH_MS = 25_000;
 // Run after the page's deferred scripts (the dashboard sidebar component defines dashboardPanels / dashboardUnread / dashboardSync).
-const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
 export const formatDateTime = value => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short', hour12: true });
@@ -239,30 +239,32 @@ export function CommitteeAttendance() {
   );
 }
 
-// The frame this file fills, rendered on the server by the SSO and Dean dashboards (PR has its own).
-export function CommitteeAttendancePanel() {
+// The frame this file fills. PR approves here, so its copy is a dialog with its own note.
+export function CommitteeAttendancePanel({ dialog = false, note = 'Grouped by event after attendance ends.' }) {
+  const Frame = dialog ? 'dialog' : 'section';
+  const search = (
+    <label className="committee-attendance-search">
+      Search events, clubs, or attendees
+      <input id="committeeAttendanceSearch" type="search" placeholder="Search by event, club, name, or email" />
+    </label>
+  );
   return (
-    <section id="committeeAttendanceDialog" className="committee-attendance-dialog committee-inline-panel" aria-labelledby="committeeAttendanceTitle" hidden>
+    <Frame id="committeeAttendanceDialog" className={'committee-attendance-dialog' + (dialog ? '' : ' committee-inline-panel')} aria-labelledby="committeeAttendanceTitle" hidden={!dialog}>
       <div className="committee-attendance-inner">
         <header className="committee-attendance-header">
           <div>
             <span className="admin-eyebrow">EVENT ATTENDANCE</span>
             <h2 id="committeeAttendanceTitle">Attendance by event</h2>
-            <p>Grouped by event after attendance ends.</p>
+            <p>{note}</p>
           </div>
         </header>
         {' '}
-        <div className="committee-attendance-toolbar">
-          <label className="committee-attendance-search">
-            Search events, clubs, or attendees
-            <input id="committeeAttendanceSearch" type="search" placeholder="Search by event, club, name, or email" />
-          </label>
-        </div>
+        {dialog ? search : <div className="committee-attendance-toolbar">{search}</div>}
         {' '}
         <p id="committeeAttendanceFeedback" className="admin-feedback" role="status" aria-live="polite"></p>
         {' '}
         <div id="committeeAttendanceRecords" className="committee-attendance-records" aria-live="polite"></div>
       </div>
-    </section>
+    </Frame>
   );
 }

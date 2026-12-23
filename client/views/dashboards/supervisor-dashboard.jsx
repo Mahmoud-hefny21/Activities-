@@ -6,101 +6,48 @@ import { CollaboratorStatuses } from '../../components/content/collaboration.jsx
 import { AttentionList } from '../../components/staff/staff-attention.jsx';
 import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/speaker-invitations.jsx';
 import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
-import { asset } from '../../components/shared/page-head.jsx';
-import { approvalBodyProps, StaffBrand, ApprovalHead, StaffBanner, ApprovalScripts } from '../../components/shared/staff-dashboard.jsx';
+import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, StaffBanner } from '../../components/shared/staff-dashboard.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
+import { el, plainWords as plain } from '../../lib/helpers.js';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
-export function Head() {
-  return (
-    <ApprovalHead title="Faculty Advisor Dashboard">
-      <link rel="stylesheet" href={asset('/assets/css/pages/supervisor-dashboard.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/speaker-requests.css')} />
-    </ApprovalHead>
-  );
-}
+export const Head = () => <ApprovalHead title="Faculty Advisor Dashboard" styles={['pages/supervisor-dashboard', 'pages/speaker-requests']} />;
 
 export function Body() {
   return (
-    <>
-      <div id="site-header"></div>
-      {' '}
-      <main className="app-container committee-dashboard-layout">
-        <h1 className="visually-hidden">Faculty Advisor dashboard</h1>
-        {' '}
-        <aside className="committee-sidebar" data-unread-scope="supervisor" aria-label="Faculty Advisor Dashboard navigation">
-          <StaffBrand name="Faculty Advisor" />
-          <h2>DASHBOARD</h2>
-          {' '}
-          <button className="committee-sidebar-link is-active" data-panel="overview" aria-current="page">
-            Overview
-          </button>
-          {' '}
-          <a className="committee-sidebar-link" href="/pages/report-downloads.html?type=reports">
-            Download all event reports
-          </a>
-          {' '}
-          <h3>CLUB</h3>
-          {' '}
-          <button className="committee-sidebar-link" data-panel="events">Events</button>
-          {' '}
-          <button className="committee-sidebar-link" data-panel="registrations">Registrations</button>
-          {' '}
-          <h3>REQUESTS</h3>
-          {' '}
-          <button className="committee-sidebar-link" data-panel="requests" data-unread-section="requests">
-            Club requests
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="requests" hidden></span>
-          </button>
-          {' '}
-          <h3>SPEAKERS</h3>
-          {' '}
-          <button className="committee-sidebar-link" data-panel="speakers" data-unread-section="speakerRequests">
-            External speaker requests
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="speakerRequests" hidden></span>
-          </button>
-          {' '}
-          <h3>REPORTS</h3>
-          {' '}
-          <button className="committee-sidebar-link" data-panel="reports">Attendance approvals</button>
-          {' '}
-          <a className="committee-sidebar-link" href="/pages/report-downloads.html?type=attendance">
-            Download attendance
-          </a>
-          {' '}
-          <button className="committee-sidebar-link" data-panel="miuAttendance" data-unread-section="miuAttendance">
-            MIU event attendance
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="miuAttendance" hidden></span>
-          </button>
-          {' '}
-          <a className="committee-sidebar-link" href="/pages/post-event-reports.html">Post-event reports</a>
-        </aside>
-        {' '}
-        <section className="committee-card supervisor-main" aria-labelledby="committeeTitle">
-          <StaffBanner title="Faculty Advisor" note={<>Requests and events of <strong id="supervisorTitle">your club</strong>.</>}>
-            <p id="facultyAdvisorProfile" className="club-dashboard-subtitle" hidden></p>
-          </StaffBanner>
-          {' '}
-          <p id="supervisorFeedback" role="status" aria-live="polite">Loading assigned clubs…</p>
-          {' '}
-          <SpeakerLinkPanel id="deanSpeakerInvitePanel" hidden>
-            <div id="supervisorSpeakerLinkContent" className="speaker-panel"></div>
-          </SpeakerLinkPanel>
-          {' '}
-          <div id="supervisorContent" aria-busy="true"></div>
-        </section>
-      </main>
-      {' '}
-      <dialog id="supervisorRequestDialog" className="request-dialog supervisor-request-dialog" aria-labelledby="supervisorRequestDetailTitle"></dialog>
-      <div data-react-root hidden></div>
-      {' '}
-      <div id="site-footer"></div>
-      <ApprovalScripts />
-    </>
+    <ApprovalPage heading="Faculty Advisor dashboard" scope="supervisor" label="Faculty Advisor Dashboard" brand="Faculty Advisor"
+      menu={<>
+        <h2>DASHBOARD</h2>
+        <MenuItem active data-panel="overview" aria-current="page">Overview</MenuItem>
+        <MenuItem href="/pages/report-downloads.html?type=reports">Download all event reports</MenuItem>
+        <h3>CLUB</h3>
+        <MenuItem data-panel="events">Events</MenuItem>
+        <MenuItem data-panel="registrations">Registrations</MenuItem>
+        <h3>REQUESTS</h3>
+        <MenuItem data-panel="requests" data-unread-section="requests" badge="requests">Club requests</MenuItem>
+        <h3>SPEAKERS</h3>
+        <MenuItem data-panel="speakers" data-unread-section="speakerRequests" badge="speakerRequests">External speaker requests</MenuItem>
+        <h3>REPORTS</h3>
+        <MenuItem data-panel="reports">Attendance approvals</MenuItem>
+        <MenuItem href="/pages/report-downloads.html?type=attendance">Download attendance</MenuItem>
+        <MenuItem data-panel="miuAttendance" data-unread-section="miuAttendance" badge="miuAttendance">MIU event attendance</MenuItem>
+        <MenuItem href="/pages/post-event-reports.html">Post-event reports</MenuItem>
+      </>}
+      dialogs={<>
+        <dialog id="supervisorRequestDialog" className="request-dialog supervisor-request-dialog" aria-labelledby="supervisorRequestDetailTitle"></dialog>
+      </>}>
+      <section className="committee-card supervisor-main" aria-labelledby="committeeTitle">
+        <StaffBanner title="Faculty Advisor" note={<>Requests and events of <strong id="supervisorTitle">your club</strong>.</>}>
+          <p id="facultyAdvisorProfile" className="club-dashboard-subtitle" hidden></p>
+        </StaffBanner>
+        <p id="supervisorFeedback" role="status" aria-live="polite">Loading assigned clubs…</p>
+        <SpeakerLinkPanel id="deanSpeakerInvitePanel" hidden>
+          <div id="supervisorSpeakerLinkContent" className="speaker-panel"></div>
+        </SpeakerLinkPanel>
+        <div id="supervisorContent" aria-busy="true"></div>
+      </section>
+    </ApprovalPage>
   );
 }
 
@@ -113,8 +60,6 @@ export function Body() {
 const FRESH_MS = 25_000;
 const TYPES = { event: 'Event', booth: 'Booth', feed: 'Feed post', entry_permit: 'Entry permit', year_plan: 'Year plan' };
 const str = value => String(value ?? '');
-const plain = value => (window.MiuUI?.plainWords || (text => String(text || '').replaceAll('_', ' ')))(value);
-const el = id => document.getElementById(id);
 const json = body => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
 const workflowOf = item => (item.workflowRevision ? { revision: item.workflowRevision, actions: item.workflowActions, editableFields: item.workflowEditableFields } : null);
 const submitter = event => event.nativeEvent.submitter?.value;

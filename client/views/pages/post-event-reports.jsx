@@ -2,28 +2,10 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { toWebp } from '../../lib/webp.js';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
+import { asset, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
-export function Head() {
-  return (
-    <>
-      <PageMeta />
-      <CoreScripts />
-      <title>{"Post-event reports · MIU Activities"}</title>
-      <FontPreload />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript />
-      <CoreStyles />
-      <AppIcons />
-      <link rel="stylesheet" href={asset('/assets/css/pages/post-event-reports.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-    </>
-  );
-}
+export const Head = () => <SiteHead title="Post-event reports · MIU Activities" styles={['pages/post-event-reports', 'modal-controls']} />;
 
 export function Body() {
   return (

@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
+import { el } from '../../lib/helpers.js';
 
-const el = id => document.getElementById(id);
 let nextRow = 0;
 const blankRow = (values = {}) => ({ id: ++nextRow, quantity: String(Number(values.quantity) || 1), number: values.number || '', details: values.details || '' });
 

@@ -5,8 +5,8 @@
 // React port of pages/feed-stories.js; `reloadRef.current()` reloads the row (after a share).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLiveRefresh } from './public-content.jsx';
+import { image } from '../../lib/helpers.js';
 
-const image = (src, width) => (window.miuImage || String)(src, width);
 const isVideo = src => window.FeedMedia?.isVideo ? window.FeedMedia.isVideo(src) : /\/video\/upload\//.test(src);
 const SEEN_KEY = 'miu-seen-stories';
 const PHOTO_MS = 5000;

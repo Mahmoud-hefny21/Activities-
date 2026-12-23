@@ -6,224 +6,112 @@ import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/spe
 import { SpeakerReview } from '../../components/staff/speaker-review.jsx';
 import { FeedbackReview } from '../../components/content/student-feedback.jsx';
 import { createPortal } from 'react-dom';
-import { asset } from '../../components/shared/page-head.jsx';
-import { approvalBodyProps, StaffBrand, ApprovalHead, StaffBanner, ApprovalScripts } from '../../components/shared/staff-dashboard.jsx';
+import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, NumberCard, OverviewPanel, RequestsPanel, ReviewCard, StudentFeedbackPanel } from '../../components/shared/staff-dashboard.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
-export function Head() {
-  return (
-    <ApprovalHead title="Dean Dashboard">
-      <link rel="stylesheet" href={asset('/assets/css/pages/speaker-requests.css')} />
-    </ApprovalHead>
-  );
-}
+export const Head = () => <ApprovalHead title="Dean Dashboard" styles={['pages/speaker-requests']} />;
 
 export function Body() {
   return (
-    <>
-      <div id="site-header"></div>
-      {' '}
-      <main className="app-container committee-dashboard-layout">
-        <h1 className="visually-hidden">Dean dashboard</h1>
-        {' '}
-        <aside className="committee-sidebar" data-unread-scope="dean" aria-label="Dean dashboard navigation">
-          <StaffBrand name="Dean" />
-          <h2>DASHBOARD</h2>
-          <a className="committee-sidebar-link is-active" href="#committeeOverviewPanel" data-dashboard-panel="committeeOverviewPanel">
-            Overview
-          </a>
-          <a className="committee-sidebar-link" href="#pendingRequestsSection" data-dashboard-panel="pendingRequestsSection">
-            Pending requests
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="requests" hidden></span>
-          </a>
-          {' '}
-          <h3>CLUB OPERATIONS</h3>
-          {' '}
-          <a className="committee-sidebar-link" href="/pages/report-downloads.html?type=reports">
-            Download all event reports
-          </a>
-          {' '}
-          <button id="openCommitteeAttendanceBtn" className="committee-sidebar-link" data-dashboard-panel="committeeAttendanceDialog" type="button">
-            Event attendance
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="eventAttendance" hidden></span>
+    <ApprovalPage heading="Dean dashboard" scope="dean" label="Dean dashboard" brand="Dean"
+      menu={<>
+        <MenuStart requests="Pending requests" />
+        <h3>CLUB OPERATIONS</h3>
+        <MenuItem href="/pages/report-downloads.html?type=reports">Download all event reports</MenuItem>
+        <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">Event attendance</MenuItem>
+        <MenuItem id="openAttendanceReviewBtn" panel="attendanceReviewDialog" badge="attendanceApprovals">Attendance lists</MenuItem>
+        <MenuItem id="studentFeedbackNav" data-unread-section="studentFeedback" panel="studentFeedbackPanel" badge="studentFeedback">Student feedback</MenuItem>
+        <h3>REQUESTS</h3>
+        <MenuItem id="openEntryPermitStatusBtn" data-status-mode="entry_permits" data-entry-permit-overview="" panel="statusOverviewDialog">Entry permits</MenuItem>
+        <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog" badge="allRequests">All requests</MenuItem>
+        <h3>SPEAKERS</h3>
+        <MenuItem panel="speakerReviewPanel">External speaker requests</MenuItem>
+        <MenuItem href="/pages/post-event-reports.html">Post-event reports</MenuItem>
+      </>}
+      dialogs={<>
+        <RequestDialog>
+          <button id="returnToPrBtn" className="return-review" type="button" hidden>Send back to PR</button>
+          <button id="returnToEnglishBtn" className="return-review" type="button" hidden>
+            Send back to English
           </button>
-          <button id="openAttendanceReviewBtn" className="committee-sidebar-link" data-dashboard-panel="attendanceReviewDialog" type="button">
-            Attendance lists
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="attendanceApprovals" hidden></span>
+          <button id="returnToSecurityBtn" className="return-review" type="button" hidden>
+            Send back to Security Office
           </button>
-          <button id="studentFeedbackNav" className="committee-sidebar-link" type="button" data-dashboard-panel="studentFeedbackPanel" data-unread-section="studentFeedback">
-            Student feedback
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="studentFeedback" hidden></span>
-          </button>
-          {' '}
-          <h3>REQUESTS</h3>
-          <button id="openEntryPermitStatusBtn" className="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" data-status-mode="entry_permits" data-entry-permit-overview="" type="button">
-            Entry permits
-          </button>
-          <button id="openStatusOverviewBtn" className="committee-sidebar-link" data-dashboard-panel="statusOverviewDialog" type="button">
-            All requests
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="allRequests" hidden></span>
-          </button>
-          {' '}
-          <h3>SPEAKERS</h3>
-          <button className="committee-sidebar-link" type="button" data-dashboard-panel="speakerReviewPanel">
-            External speaker requests
-          </button>
-          {' '}
-          <a className="committee-sidebar-link" href="/pages/post-event-reports.html">Post-event reports</a>
-        </aside>
-        {' '}
-        <section id="committee-overview" className="committee-card">
-          <StaffBanner title="Dean" note="Final decision on club requests." />
-          {' '}
-          <p id="sessionMessage"></p>
-          {' '}
-          <section id="committeeOverviewPanel" className="committee-overview-panel">
-            <h2>Overview</h2>
-            {' '}
-            <div className="committee-overview-stats overview-grid-4">
-              <button className="overview-stat-card" type="button" data-dashboard-panel="pendingRequestsSection">
-                <span>Requests awaiting decision</span>
-                <strong data-overview-count="requests">—</strong>
-                <small>Open final review queue</small>
-              </button>
-              <button className="overview-stat-card" type="button" data-entry-permit-overview="">
-                <span>Entry permits</span>
-                <strong data-entry-permit-count="">—</strong>
-                <small>View permit status (Dean is view-only)</small>
-              </button>
-              <button className="overview-stat-card" type="button" id="overviewAttendanceBtn">
-                <span>Event attendance</span>
-                <strong data-overview-count="eventAttendance">—</strong>
-                <small>View check-in records</small>
-              </button>
-              <button className="overview-stat-card" type="button" id="overviewReviewsBtn">
-                <span>Attendance lists</span>
-                <strong data-overview-count="attendanceApprovals">—</strong>
-                <small>Lists before SSO approval</small>
-              </button>
-            </div>
-          </section>
-          {' '}
-          <section id="pendingRequestsSection" className="committee-requests-section" hidden>
-            <h2>Pending requests</h2>
-            <p id="hintText"></p>
-            <div id="requestsList"></div>
-          </section>
-          {' '}
-          <section id="studentFeedbackPanel" className="committee-inline-panel student-feedback-inline-panel" hidden aria-labelledby="studentFeedbackTitle">
-            <header className="student-feedback-inline-header">
+          <button id="deleteRequestBtn" className="delete-request" type="button" hidden>Delete</button>
+        </RequestDialog>
+        <AttachmentPreviewDialog />
+        <StatusOverviewDialog />
+        <dialog id="reviewHistoryDialog" className="review-history-dialog" aria-labelledby="reviewHistoryTitle">
+          <div className="review-history-inner">
+            <div className="request-dialog-head review-history-head">
               <div>
-                <span className="committee-label">STUDENT FEEDBACK</span>
-                <h2 id="studentFeedbackTitle">{"Club ratings & MIU results"}</h2>
-                <p>Review student ratings, polls, and evaluations.</p>
+                <div className="committee-label">FULL REVIEW AUDIT</div>
+                <h2 id="reviewHistoryTitle">Review All Edits</h2>
               </div>
-              <button id="refreshStudentFeedbackBtn" className="secondary-btn" type="button">Refresh results</button>
-            </header>
-            <div id="studentFeedbackResults" className="feedback-results student-feedback-results" aria-live="polite">
-              Loading feedback…
+              <button type="button" id="closeReviewHistoryXBtn" className="request-dialog-close" aria-label="Close review history" data-close-dialog="reviewHistoryDialog">
+                ×
+              </button>
             </div>
-          </section>
-          {' '}
-          <section id="speakerReviewPanel" className="committee-inline-panel speaker-dashboard-panel" hidden aria-labelledby="speakerReviewTitle">
-            <SpeakerLinkPanel id="deanSpeakerInviteSection">
-              <div id="deanSpeakerInvitePanel" className="speaker-panel"></div>
-            </SpeakerLinkPanel>
-            <div className="speaker-panel">
-              <span className="committee-label">FINAL REVIEW</span>
-              <h2 id="speakerReviewTitle">External speaker requests</h2>
-              {' '}
-              <p id="speakerReviewMessage" className="speaker-message" role="status" aria-live="polite">
-                Checking reviewer access…
+            <div id="reviewHistoryList" className="review-history-list" aria-live="polite"></div>
+            <section id="historyReturnPanel" className="history-return-panel" hidden>
+              <h3 id="historyReturnTitle">Return event to committee</h3>
+              <p id="historyReturnHelp">
+                Add a comment explaining why the event is being returned. The club will be notified.
               </p>
-              {' '}
-              <div id="speakerReviewTools" className="speaker-review-tools" hidden>
-                <label>
-                  Search requests
-                  <input id="speakerReviewSearch" type="search" autoComplete="off" placeholder="Name, email, topic, or company" />
-                </label>
-                {' '}
-                <label>
-                  Filter by status
-                  <select id="speakerReviewFilter">
-                    <option value="all">All statuses</option>
-                    <option value="pending_club">Pending club</option>
-                    <option value="pending_dean">Pending Dean</option>
-                    <option value="approved">Approved</option>
-                    <option value="rejected">Rejected</option>
-                    <option value="changes_requested">Changes requested</option>
-                  </select>
-                </label>
-                {' '}
-                <button id="speakerReviewExport" className="secondary-btn" type="button" disabled>Export Excel</button>
+              <textarea id="historyReturnComment" maxLength="2000" placeholder="Explain what needs to be reviewed" />
+              <div className="dialog-actions">
+                <button type="button" id="cancelHistoryReturnBtn">Cancel</button>
+                <button type="button" id="submitHistoryReturnBtn" className="return-review">Send back</button>
               </div>
-              {' '}
-              <div id="speakerReviewList" className="speaker-request-list" aria-live="polite"></div>
-            </div>
-          </section>
-        </section>
-      </main>
-      {' '}
-      <RequestDialog>
-        <button id="returnToPrBtn" className="return-review" type="button" hidden>Send back to PR</button>
-        <button id="returnToEnglishBtn" className="return-review" type="button" hidden>
-          Send back to English
-        </button>
-        <button id="returnToSecurityBtn" className="return-review" type="button" hidden>
-          Send back to Security Office
-        </button>
-        <button id="deleteRequestBtn" className="delete-request" type="button" hidden>Delete</button>
-      </RequestDialog>
-      {' '}
-      <AttachmentPreviewDialog />
-      {' '}
-      <StatusOverviewDialog />
-      {' '}
-      <dialog id="reviewHistoryDialog" className="review-history-dialog" aria-labelledby="reviewHistoryTitle">
-        <div className="review-history-inner">
-          <div className="request-dialog-head review-history-head">
-            <div>
-              <div className="committee-label">FULL REVIEW AUDIT</div>
-              <h2 id="reviewHistoryTitle">Review All Edits</h2>
-            </div>
-            <button type="button" id="closeReviewHistoryXBtn" className="request-dialog-close" aria-label="Close review history" data-close-dialog="reviewHistoryDialog">
-              ×
-            </button>
+            </section>
           </div>
-          {' '}
-          <div id="reviewHistoryList" className="review-history-list" aria-live="polite"></div>
-          {' '}
-          <section id="historyReturnPanel" className="history-return-panel" hidden>
-            <h3 id="historyReturnTitle">Return event to committee</h3>
-            {' '}
-            <p id="historyReturnHelp">
-              Add a comment explaining why the event is being returned. The club will be notified.
+        </dialog>
+        <AttendanceReviewDialog title="Attendance lists" note="Approval flow: PR → SSO (final)." />
+        <CommitteeAttendancePanel />
+      </>}>
+      <ReviewCard title="Dean" note="Final decision on club requests.">
+        <OverviewPanel columns="4">
+          <NumberCard label="Requests awaiting decision" note="Open final review queue" count="requests" panel="pendingRequestsSection" />
+          <NumberCard label="Entry permits" note="View permit status (Dean is view-only)" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />
+          <NumberCard label="Event attendance" note="View check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
+          <NumberCard label="Attendance lists" note="Lists before SSO approval" count="attendanceApprovals" id="overviewReviewsBtn" />
+        </OverviewPanel>
+        <RequestsPanel />
+        <StudentFeedbackPanel />
+        <section id="speakerReviewPanel" className="committee-inline-panel speaker-dashboard-panel" hidden aria-labelledby="speakerReviewTitle">
+          <SpeakerLinkPanel id="deanSpeakerInviteSection">
+            <div id="deanSpeakerInvitePanel" className="speaker-panel"></div>
+          </SpeakerLinkPanel>
+          <div className="speaker-panel">
+            <span className="committee-label">FINAL REVIEW</span>
+            <h2 id="speakerReviewTitle">External speaker requests</h2>
+            <p id="speakerReviewMessage" className="speaker-message" role="status" aria-live="polite">
+              Checking reviewer access…
             </p>
-            {' '}
-            <textarea id="historyReturnComment" maxLength="2000" placeholder="Explain what needs to be reviewed" />
-            {' '}
-            <div className="dialog-actions">
-              <button type="button" id="cancelHistoryReturnBtn">Cancel</button>
-              <button type="button" id="submitHistoryReturnBtn" className="return-review">Send back</button>
+            <div id="speakerReviewTools" className="speaker-review-tools" hidden>
+              <label>
+                Search requests
+                <input id="speakerReviewSearch" type="search" autoComplete="off" placeholder="Name, email, topic, or company" />
+              </label>
+              <label>
+                Filter by status
+                <select id="speakerReviewFilter">
+                  <option value="all">All statuses</option>
+                  <option value="pending_club">Pending club</option>
+                  <option value="pending_dean">Pending Dean</option>
+                  <option value="approved">Approved</option>
+                  <option value="rejected">Rejected</option>
+                  <option value="changes_requested">Changes requested</option>
+                </select>
+              </label>
+              <button id="speakerReviewExport" className="secondary-btn" type="button" disabled>Export Excel</button>
             </div>
-          </section>
-        </div>
-      </dialog>
-      {' '}
-      <AttendanceReviewDialog title="Attendance lists" note="Approval flow: PR → SSO (final)." />
-      {' '}
-      <CommitteeAttendancePanel />
-      <div data-react-root hidden></div>
-      {' '}
-      <div id="site-footer"></div>
-      <ApprovalScripts />
-    </>
+            <div id="speakerReviewList" className="speaker-request-list" aria-live="polite"></div>
+          </div>
+        </section>
+      </ReviewCard>
+    </ApprovalPage>
   );
 }
 

@@ -58,15 +58,6 @@
 }
 .catalog-page .secondary-btn:hover { border-color: #b11c23; color: #a31820; }
 
-.catalog-page .events-timeline {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-  align-items: stretch;
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-}
-.catalog-page .events-timeline::before { display: none; }
 .catalog-page .event-timeline-location { color: var(--text-muted, #58677d); line-height: 1.55; }
 .catalog-page .events-empty {
   grid-column: 1 / -1;
@@ -116,7 +107,6 @@
   .catalog-page, .community-feed-page { width: min(100% - 24px, 1120px); padding: 16px 0 38px; }
   .catalog-page .welcome-box { margin-bottom: 16px; padding: 21px 18px; border-radius: 18px; }
   .catalog-page .welcome-box::after { right: -90px; bottom: -110px; }
-  .catalog-page .events-timeline,
   .community-feed-list { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .community-feed-panel { padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
   .community-feed-toolbar { flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }

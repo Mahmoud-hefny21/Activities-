@@ -1,4 +1,4 @@
-const text = value => String(value ?? '');
+import { text } from '../../lib/helpers.js';
 
 export function InterviewAnswers({ answers, history = false }) {
   return answers.map((answer, index) => <div key={index} className="review-answer">

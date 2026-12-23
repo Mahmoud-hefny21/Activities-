@@ -1,4 +1,5 @@
-const text = value => String(value ?? '');
+import { text } from '../../lib/helpers.js';
+
 export const detailOr = value => text(value || 'Not provided');
 
 export function RecentApplicants({ applications, committee, formatDate, onReview }) {

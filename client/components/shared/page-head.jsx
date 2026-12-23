@@ -2,18 +2,18 @@
 // To ship a changed stylesheet or classic script, bump its version here once: every page follows.
 
 const VERSIONS = {
-  '/assets/css/base.css': '20261223jump1',
+  '/assets/css/base.css': '20261223share1',
   '/assets/css/content-pagination.css': '20261202undo1',
-  '/assets/css/dark.css': '20261223appr2',
+  '/assets/css/dark.css': '20261223share1',
   '/assets/css/event-modal.css': '20261207clean1',
-  '/assets/css/features.css': '20261223appr2',
+  '/assets/css/features.css': '20261223share1',
   '/assets/css/mobile-sidebars.css': '20261223tidy1',
-  '/assets/css/modal-controls.css': '20261223appr2',
+  '/assets/css/modal-controls.css': '20261223share1',
   '/assets/css/offline.css': '20261216webp1',
   '/assets/css/pages/admin.css': '20261223audit1',
   '/assets/css/pages/admin-login.css': '20261202undo1',
   '/assets/css/pages/applicant-login.css': '20261207ui1',
-  '/assets/css/staff-dashboard.css': '20261223jump1',
+  '/assets/css/staff-dashboard.css': '20261223appr3',
   '/assets/css/pages/approval-dashboard.css': '20261223staff1',
   '/assets/css/pages/ask-ai.css': '20261202undo1',
   '/assets/css/pages/attendance.css': '20261207ui1',
@@ -23,25 +23,25 @@ const VERSIONS = {
   '/assets/css/pages/dashboard-hero.css': '20261223hero1',
   '/assets/css/pages/error-page.css': '20261119ui1',
   '/assets/css/pages/event-reports.css': '20261223appr2',
-  '/assets/css/pages/events.css': '20261223tidy1',
+  '/assets/css/pages/events.css': '20261223share1',
   '/assets/css/pages/feed.css': '20261222clean1',
   '/assets/css/pages/help.css': '20261222clean1',
   '/assets/css/pages/home-sections.css': '20261223tidy1',
-  '/assets/css/pages/home.css': '20261223tidy1',
+  '/assets/css/pages/home.css': '20261223share1',
   '/assets/css/pages/miu-events-dashboard.css': '20261223hero1',
   '/assets/css/pages/miu-hub.css': '20261222clean1',
   '/assets/css/pages/password-recovery.css': '20261202undo1',
-  '/assets/css/pages/portal-details.css': '20261222clean1',
+  '/assets/css/pages/portal-details.css': '20261223share1',
   '/assets/css/pages/post-event-reports.css': '20261221dean1',
   '/assets/css/pages/privacy-policy.css': '20261202undo1',
-  '/assets/css/pages/public-listings.css': '20261222clean1',
+  '/assets/css/pages/public-listings.css': '20261223share1',
   '/assets/css/pages/reverse-attendance.css': '20261222clean1',
   '/assets/css/pages/saved.css': '20261223saved1',
   '/assets/css/pages/speaker-requests.css': '20261222clean1',
   '/assets/css/pages/supervisor-dashboard.css': '20261223cards1',
   '/assets/css/pages/workflow.css': '20261223staff1',
-  '/assets/css/redesign.css': '20261223saved1',
-  '/assets/css/responsive.css': '20261223appr2',
+  '/assets/css/redesign.css': '20261223share1',
+  '/assets/css/responsive.css': '20261223share1',
   '/assets/css/sidebar-clean.css': '20261223tidy1',
   '/assets/css/site-polish.css': '20261222clean1',
   '/assets/css/story-share-card.css': '20261217collapse1',
@@ -74,7 +74,9 @@ export function asset(path) {
 }
 
 const FONT_WEIGHTS = '400;500;600;700;800;900';
-const fontCss = (weights = FONT_WEIGHTS) => `https://fonts.googleapis.com/css2?family=Inter:wght@${weights}&display=swap`;
+const FONT_CSS = `https://fonts.googleapis.com/css2?family=Inter:wght@${FONT_WEIGHTS}&display=swap`;
+const VIEWPORT = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
+const ZOOM_VIEWPORT = 'width=device-width, initial-scale=1, viewport-fit=cover';
 const APP_ICON = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png';
 
 export function PageMeta() {
@@ -82,7 +84,7 @@ export function PageMeta() {
     <>
       <link rel="manifest" href="/manifest.webmanifest" />
       <meta charSet="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+      <meta name="viewport" content={VIEWPORT} />
     </>
   );
 }
@@ -96,14 +98,14 @@ export function FontPreconnect() {
   );
 }
 
-export function FontPreload({ weights }) {
-  return <link rel="preload" as="style" href={fontCss(weights)} data-async-style="" />;
+export function FontPreload() {
+  return <link rel="preload" as="style" href={FONT_CSS} data-async-style="" />;
 }
 
-export function FontNoscript({ weights }) {
+export function FontNoscript() {
   return (
     <noscript>
-      <link rel="stylesheet" href={fontCss(weights)} />
+      <link rel="stylesheet" href={FONT_CSS} />
     </noscript>
   );
 }
@@ -124,14 +126,14 @@ export function AppIcons() {
   );
 }
 
-// The four stylesheets almost every page loads first, in this order.
-export function CoreStyles() {
+// The four stylesheets almost every page loads first, in this order (simple text pages do without features.css).
+export function CoreStyles({ features = true }) {
   return (
     <>
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
       <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
       <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/features.css')} />
+      {features && <link rel="stylesheet" href={asset('/assets/css/features.css')} />}
     </>
   );
 }
@@ -143,6 +145,49 @@ export function CoreScripts() {
       <script src={asset('/assets/js/shared.js')}></script>
       <script src={asset('/assets/js/search-text.js')}></script>
       <script src={asset('/assets/js/site-loading.js')}></script>
+    </>
+  );
+}
+
+// Stylesheets and scripts by short name: 'pages/feed' is /assets/css/pages/feed.css.
+const styles = names => names.map(name => <link key={name} rel="stylesheet" href={asset(`/assets/css/${name}.css`)} />);
+const scripts = (names, props = { defer: true }) => names.map(name => <script key={name} src={asset(`/assets/js/${name}.js`)} {...props}></script>);
+
+// The whole <head> of an ordinary page. A page's own stylesheets load before the site theme (redesign.css), the
+// `late` ones after it; its own scripts run after the shared ones. live: the page shows published content.
+export function SiteHead({ title, meta, live, features, styles: own = [], late = [], scripts: extra = [], children }) {
+  return (
+    <>
+      <PageMeta />
+      <CoreScripts />
+      {live && scripts(['public-live-data'], {})}
+      <title>{title}</title>
+      {meta}
+      <SiteFont />
+      <CoreStyles features={features} />
+      {styles(own)}
+      <AppIcons />
+      {scripts(['inline-actions', 'pwa-register', ...extra])}
+      {styles(['site-polish', 'redesign', ...late])}
+      {children}
+    </>
+  );
+}
+
+// The <head> of the small tool pages staff and ushers open from a dashboard (reports, attendance): no app icons,
+// no loading screen. first: scripts that must run before the shared ones; zoom: the page may be pinched bigger (QR codes).
+export function ToolHead({ title, zoom = false, features, styles: own, late = [], first = [], scripts: extra, children }) {
+  return (
+    <>
+      <meta charSet="utf-8" />
+      <meta name="viewport" content={zoom ? ZOOM_VIEWPORT : VIEWPORT} />
+      <title>{title}</title>
+      <SiteFont />
+      <CoreStyles features={features} />
+      {styles([...own, 'site-polish', 'redesign', ...late])}
+      {scripts([...first, 'shared', 'search-text'], {})}
+      {scripts(['theme', 'inline-actions', ...extra])}
+      {children}
     </>
   );
 }

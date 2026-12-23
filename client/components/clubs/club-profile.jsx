@@ -3,10 +3,10 @@ import { CLUB_CONTENT_SECTIONS } from '../../lib/club-content.js';
 import { bindClubProfileControls } from './club-profile-controls.js';
 import { ClubContentSections } from './club-content-sections.jsx';
 import { StudentFeedbackForm } from '../content/student-feedback.jsx';
+import { text } from '../../lib/helpers.js';
 
 const tabs = { event: 'Events', feed: 'Feed', sponsor: 'Sponsors', booth: 'Booths' };
 const fallbackCover = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp';
-const text = value => String(value ?? '');
 
 const socialIcons = {
   instagram: ['Instagram', <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none" /></>],

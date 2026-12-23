@@ -7,14 +7,14 @@ import { useEffect, useRef, useState } from 'react';
 import { toWebp } from '../../lib/webp.js';
 import { localInputValue, publishTime } from '../../lib/publish-time.js';
 import { FeedMedia, siteTime } from './public-content.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../shared/page-head.jsx';
+import { SiteHead } from '../shared/page-head.jsx';
 import { CollaboratorPicker, CollaboratorStatuses } from './collaboration.jsx';
+import { plainWords } from '../../lib/helpers.js';
 
 const REVIEWERS = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' };
 const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year Plan' };
 const EDITABLE = ['draft', 'changes_requested', 'rejected'];
 const MODULES = [['event', 'event-form', 'Events'], ['feed', 'feed-form', 'Feed'], ['sponsor', 'sponsor-form', 'Sponsors'], ['booth', 'booth-form', 'Booths'], [null, 'club-content', 'All content']];
-const plainWords = value => (window.MiuUI?.plainWords || (text => String(text || '').replaceAll('_', ' ')))(value);
 const GROUPS = [
   { key: 'action', label: 'Needs your action', test: (status, item) => EDITABLE.includes(status) || (item ? needsNewTime(item) : false) },
   { key: 'review', label: 'In review', test: status => status.startsWith('pending_') },
@@ -178,28 +178,10 @@ function SummaryList({ items, render }) {
   );
 }
 
-// The <head> of the content forms. styles: the form's own stylesheets; children: its extra scripts.
-export function StudioHead({ title, styles = ['/assets/css/pages/content-form.css'], children }) {
-  return (
-    <>
-      <PageMeta />
-      <CoreScripts />
-      <title>{title}</title>
-      <FontPreload />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript />
-      <CoreStyles />
-      <AppIcons />
-      {styles.map(href => <link key={href} rel="stylesheet" href={asset(href)} />)}
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <script src={asset('/assets/js/feed-media.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      {children}
-    </>
-  );
-}
+// The <head> of the content forms. styles: the form's own stylesheets; scripts: its extra scripts.
+export const StudioHead = ({ title, styles = ['pages/content-form'], scripts = [] }) => (
+  <SiteHead title={`${title} · MIU Activities`} styles={[...styles, 'modal-controls']} scripts={['feed-media', ...scripts]} />
+);
 
 export function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, collect, fill, reset, formNote, feedbackProps, panels, after, summary = false, children }) {
   const page = useRef(null);

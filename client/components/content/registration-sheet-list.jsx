@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { text } from '../../lib/helpers.js';
 
-const text = value => String(value ?? '');
 
 function formatRegistrationTime(value) {
   if (!value) return '';

@@ -1072,16 +1072,6 @@ button:disabled,
   text-transform: uppercase;
 }
 
-.admin-settings-form {
-  margin-bottom: 28px;
-  padding: 20px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  background: var(--bg-panel);
-}
-
-.admin-settings-form h3 { margin: 0 0 14px; }
-
 .admin-section-heading {
   display: flex;
   align-items: center;
@@ -1214,12 +1204,6 @@ button:disabled,
 .interview-form-panel > .admin-section-heading .admin-eyebrow { display: block; margin-bottom: 4px; }
 .interview-form-panel > .admin-section-heading h3 { font-size: 1.15rem; }
 .interview-form-panel > .admin-section-heading > .secondary-btn { padding: 8px 13px; font-size: .82rem; }
-.application-question-controls { display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, .42fr) auto auto; align-items: end; gap: 10px; }
-.application-question-controls .field-group { min-width: 0; margin: 0; }
-.application-question-required { min-height: 38px; padding: 0 4px; color: var(--text-muted); font-size: .78rem; white-space: nowrap; }
-.application-question-required input { accent-color: var(--primary-700); }
-.application-question-remove { min-height: 34px; padding: 6px 10px; border-radius: 8px; font-size: .74rem; }
-.application-question-options { margin-top: 10px; }
 .interview-form-panel .president-form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); }
 .interview-form-panel .president-form-actions .primary-btn { min-height: 38px; padding: 8px 14px; font-size: .82rem; }
 .interview-form-panel .admin-feedback { margin: 0 auto 0 0; font-size: .8rem; }
@@ -1743,16 +1727,6 @@ button:disabled,
   box-shadow: var(--shadow-sm);
 }
 
-.application-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 16px;
-}
-
-.application-row > div { min-width: 0; }
-.application-row > .badge { margin-top: 2px; }
-
 .application-card .badge {
   flex: 0 0 auto;
   padding: 6px 12px;
@@ -1852,8 +1826,6 @@ button:disabled,
 
 @media (max-width: 560px) {
   .application-card { padding: 15px; }
-  .application-row { gap: 10px; }
-  .application-row > .badge { font-size: .72rem; }
   .application-card .preview-btn { flex: 1 1 150px; min-width: 0; }
 }
 
@@ -1869,7 +1841,6 @@ button:disabled,
   margin: 12px 0 16px;
   padding: 8px 46px 8px 14px;
 }
-#homeView .events-slideshow-head h2 { margin: 0 0 4px; font-size: 1rem; }
 #homeView .event-slide { gap: 12px; }
 #homeView .event-slide img { width: 88px !important; height: 64px !important; }
 #homeView .event-slide-copy {

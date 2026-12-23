@@ -3,8 +3,9 @@
 // MIU Hub card icons, the booth-sheet popup and the live-refresh hook.
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { MIU_LOGO } from '../../lib/brand.js';
+import { image } from '../../lib/helpers.js';
 
-export const image = (value, width) => (window.miuImage || String)(value, width);
+export { image };
 export const siteTime = value => value ? (window.formatSiteTime?.(value) || value) : '';
 export const selecting = () => Boolean(window.getSelection?.().toString());
 

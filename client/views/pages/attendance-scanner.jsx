@@ -1,35 +1,17 @@
 // The page at /pages/attendance-scanner.html, served by Express (services/platform/react-pages.js) from this file.
 import { Slot } from '../../lib/slot.js';
 import { Scanner } from '../../components/attendance/reverse-attendance.jsx';
-import { asset, SiteFont } from '../../components/shared/page-head.jsx';
+import { ToolHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
-export function Head() {
-  return (
-    <>
-      <meta charSet="utf-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-      <title>{"Attendance Scanner · MIU Activities"}</title>
-      <SiteFont />
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/mobile-sidebars.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/reverse-attendance.css')} />
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/theme.js')} defer></script>
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <script src={asset('/assets/js/layout.js')} defer></script>
-      <script src={asset('/assets/js/attendance-qr-style.js')} defer></script>
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <Slot name="BUNDLE:bottom-bar" />
-    </>
-  );
-}
+export const Head = () => (
+  <ToolHead title="Attendance Scanner · MIU Activities" zoom features={false}
+    styles={['modal-controls', 'mobile-sidebars']}
+    late={['pages/reverse-attendance']}
+    scripts={['layout', 'attendance-qr-style', 'pwa-register']}>
+    <Slot name="BUNDLE:bottom-bar" />
+  </ToolHead>
+);
 
 export function Body() {
   return (

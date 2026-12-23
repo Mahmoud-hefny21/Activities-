@@ -1,4 +1,4 @@
-.detail-section{margin-top:26px}.detail-section h3{font-size:18px;font-weight:800;color:#111;margin:0 0 14px}.detail-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}.post-tile{border:1px solid #eee;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.05);display:flex;flex-direction:column;transition:transform .2s ease,box-shadow .2s ease}.post-tile:hover{transform:translateY(-4px);box-shadow:0 12px 28px rgba(0,0,0,.10)}.post-tile img{width:100%;height:140px;object-fit:cover;display:block}.event-info-btn{margin-top:auto;padding:8px 14px;border:1px solid #f2c9c9;border-radius:999px;background:#fff7f7;color:#b71c1c;font-weight:700;cursor:pointer;transition:background .2s}.event-info-btn:hover{background:#fde8e8}.post-tile-label{padding:12px 14px;font-weight:700;color:#111;font-size:14px}.post-detail{margin-top:16px;padding:18px 20px;border:1px solid #eee;border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(0,0,0,.05)}.post-detail h4{margin:0 0 8px;font-size:16px}.post-detail p{margin:0 0 8px;color:#444;font-size:14px;line-height:1.6}.post-detail span{color:#9ca3af;font-size:12px;font-weight:600}.feed-card{min-height:0}.feed-card .club-image-wrap{width:120px;height:120px;flex-basis:120px;margin:18px auto 0}.feed-card .club-actions{margin-top:auto}
+.detail-section{margin-top:26px}.detail-section h3{font-size:18px;font-weight:800;color:#111;margin:0 0 14px}.detail-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px}.event-info-btn{margin-top:auto;padding:8px 14px;border:1px solid #f2c9c9;border-radius:999px;background:#fff7f7;color:#b71c1c;font-weight:700;cursor:pointer;transition:background .2s}.event-info-btn:hover{background:#fde8e8}.feed-card{min-height:0}.feed-card .club-image-wrap{width:120px;height:120px;flex-basis:120px;margin:18px auto 0}.feed-card .club-actions{margin-top:auto}
 
 /* Shared club profile content rows: category sections stay stacked while their
    cards can be swiped on touch screens or moved with the visible controls. */
@@ -160,7 +160,7 @@
 
 .hero-panel h1{font-size:clamp(1.5rem,2.4vw,2.2rem) !important}.hero-panel{padding:14px 20px 12px !important}.hero-panel p{font-size:.9rem;margin:6px 0 0}.events-slideshow{margin:16px 0 22px;background:#fff;border:1px solid rgba(185,27,31,.15);border-radius:20px}.events-slideshow-track{position:relative}.event-slide{display:none;gap:18px;align-items:center}.event-slide.active{display:flex}.event-slide img{object-fit:cover}.event-slide-club{color:#b71c1c;font-weight:700;text-transform:uppercase;letter-spacing:.05em}.event-slide-meta{color:#6b7280;font-weight:600;margin:0 0 6px;font-size:.85rem}.events-slideshow-dots{display:flex;justify-content:center}.events-slideshow-dots button{width:8px;height:8px;border-radius:50%;border:none;background:#e5cdcd;cursor:pointer}.events-slideshow-dots button.active{background:#c9222a}.events-empty{color:#6b7280;text-align:center;padding:20px 0}.calendar-modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:200}.calendar-modal.hidden{display:none}.calendar-panel{background:#fff;border-radius:20px;max-width:760px;width:92%;max-height:85vh;overflow:auto}.calendar-head{display:flex;justify-content:space-between;align-items:center}.calendar-week{display:grid;color:#9ca3af;font-size:.75rem;font-weight:700;text-align:center}.calendar-days{display:grid;grid-template-columns:repeat(7,1fr)}.calendar-day{border:1px solid #f0e3e3;border-radius:10px}.calendar-day strong{display:block}.calendar-event{display:block;width:100%;border:none;text-align:left;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.calendar-event img{object-fit:cover;border-radius:4px;vertical-align:middle}#regFeedback{margin-top:8px;color:#15803d;font-weight:700}
 
-.events-slideshow{position:relative;padding:14px 48px 14px 16px}.events-slideshow-head h2{font-size:1rem;margin:0 0 10px}.event-slide img{width:110px !important;height:80px !important;flex-shrink:0;border-radius:12px}.event-slide-copy h3{margin:2px 0 4px;font-size:1rem}.event-slide-copy p{margin:0;font-size:.85rem;color:#555}.event-slide-club{font-size:.68rem}.slide-arrow{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:1px solid #f0d7d7;background:#fff;color:#b71c1c;font-size:1.6rem;line-height:1;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}.slide-prev{left:-16px}.slide-next{right:-16px}.events-slideshow-dots{margin-top:10px}
+.events-slideshow{position:relative;padding:14px 48px 14px 16px}.event-slide img{width:110px !important;height:80px !important;flex-shrink:0;border-radius:12px}.event-slide-copy h3{margin:2px 0 4px;font-size:1rem}.event-slide-copy p{margin:0;font-size:.85rem;color:#555}.event-slide-club{font-size:.68rem}.slide-arrow{position:absolute;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:50%;border:1px solid #f0d7d7;background:#fff;color:#b71c1c;font-size:1.6rem;line-height:1;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0}.slide-prev{left:-16px}.slide-next{right:-16px}.events-slideshow-dots{margin-top:10px}
 
 .calendar-panel{padding:16px 18px}.calendar-head h2{font-size:1.1rem;margin:0}.calendar-head{margin-bottom:10px}.calendar-week span{padding:6px 0}.calendar-day{padding:3px 4px;font-size:.7rem}.calendar-day strong{font-size:.75rem;margin-bottom:3px}.calendar-event{padding:2px 5px;font-size:.68rem;border-radius:8px;margin-bottom:3px;background:#fbeaea}.calendar-event img{width:12px;height:12px;margin-right:4px}.calendar-week{grid-template-columns:repeat(7,1fr) !important;gap:6px !important;margin-bottom:4px}.calendar-days{gap:6px !important}.calendar-day{min-height:64px;max-height:64px;overflow:hidden}
 
@@ -473,7 +473,6 @@
 .attendance-review-dialog { width: min(1040px, calc(100% - 28px)); max-height: 88vh; padding: 0; border: 1px solid var(--border-color); border-radius: var(--radius-xl); background: var(--bg-panel); color: var(--text-main); box-shadow: var(--shadow-xl); }
 .attendance-review-dialog::backdrop { background: rgba(15, 23, 42, .58); backdrop-filter: blur(4px); }
 .attendance-review-dialog .attendance-review-panel { box-sizing: border-box; max-height: min(88vh, 88dvh); margin: 0; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; border: 0; }
-.attendance-review-actions { display: flex; align-items: center; gap: 10px; }
 .attendance-review-panel > header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .attendance-review-panel h2 { margin: 3px 0; }
 .attendance-review-panel header p { margin: 0; color: var(--text-muted); }
@@ -552,10 +551,8 @@
   .committee-attendance-records .attendance-activity-content { width: 100%; }
   .committee-attendance-records .attendance-activity-meta { font-size: .875rem; line-height: 1.7; overflow-wrap: normal; word-break: normal; }
   .attendance-review-panel { padding: 15px; }
-  .attendance-review-actions { width: 100%; justify-content: space-between; }
   .attendance-review-panel > header { position: relative; display: block; padding-right: 50px; }
   .attendance-review-panel > header > div:first-child { min-width: 0; }
-  .attendance-review-panel > header .attendance-review-actions { display: block; width: auto; margin-top: 12px; }
   .attendance-review-panel > header [data-close-attendance-reviews] { position: absolute !important; top: 0 !important; right: 0 !important; margin: 0 !important; }
   .request-details-hero { grid-template-columns: 54px minmax(0, 1fr); gap: 8px; }
   .request-details-head { padding-right: 0; }
@@ -797,8 +794,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
 .attendance-qr-canvas { display: grid; place-items: center; width: 220px; min-height: 0; max-width: 100%; margin: 0 auto; padding: 0; background: transparent; border-radius: 0; }
 .attendance-qr-canvas canvas, .attendance-qr-canvas img { display: block; max-width: 100%; }
 .attendance-qr-canvas .attendance-qr-art { width: min(220px, 100%); max-width: 100%; height: auto; aspect-ratio: 1; border-radius: 50%; }
-.attendance-records-section { margin-top: 28px; }
-.attendance-records-section .admin-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .attendance-records-table { width: 100%; min-width: 2080px; table-layout: fixed; border-collapse: collapse; text-align: left; }
 .attendance-records-table th, .attendance-records-table td { padding: 10px 12px; border-bottom: 1px solid var(--border-color); text-align: left; vertical-align: top; word-break: normal; overflow-wrap: break-word; }
 .attendance-records-table th { color: var(--text-muted); font-size: .82rem; line-height: 1.35; white-space: nowrap; }
@@ -1569,7 +1564,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
 /* ===== Staff dashboards (Supervisor, PR, English, Security, SSO, Dean): same sidebar as the club dashboard ===== */
 .committee-sidebar.is-arranged { gap: 2px; padding: 12px 10px; background: var(--bg-panel); box-shadow: var(--shadow-sm); }
 .committee-sidebar.is-arranged > h2 { margin: 4px 10px 8px; color: var(--text-main); font-size: .8rem; }
-.committee-sidebar.is-arranged > .staff-sidebar-group { margin: 6px 0 0; padding: 10px 10px 4px; border-top: 0; color: var(--text-muted); font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .committee-sidebar.is-arranged .committee-sidebar-link { position: relative; justify-content: flex-start; gap: 10px; min-height: 38px; padding: 7px 10px; border-radius: 10px; font-size: .88rem; font-weight: 600; text-align: left; box-shadow: none; }
 .committee-sidebar.is-arranged .sidebar-icon { flex: none; width: 18px; height: 18px; color: var(--text-muted); }
 .committee-sidebar.is-arranged .sidebar-label { flex: 1; min-width: 0; text-align: left; }
@@ -1583,7 +1577,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
 :root[data-theme="dark"] .overview-stat-card.has-items { background: rgba(217, 119, 6, .12); }
 @media (max-width: 1024px) {
   .committee-sidebar.is-arranged.mobile-dashboard-drawer > .committee-sidebar-link { justify-content: flex-start !important; text-align: left !important; border: 0 !important; }
-  .committee-sidebar.is-arranged.mobile-dashboard-drawer > .staff-sidebar-group { display: block !important; text-align: left !important; }
 }
 @media (max-width: 1024px) {
   aside.committee-sidebar.is-arranged.mobile-dashboard-drawer > :is(a, button).committee-sidebar-link { justify-content: flex-start !important; min-height: 46px; padding: 10px 12px !important; border: 0 !important; border-radius: 10px !important; background: transparent !important; box-shadow: none !important; text-align: left !important; }
@@ -1629,7 +1622,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
   .committee-dashboard-layout { align-items: start; grid-auto-rows: auto !important; grid-template-rows: none !important; }
   .committee-dashboard-layout > #committee-overview, .committee-dashboard-layout > section { min-height: 0 !important; }
   body .committee-dashboard-layout aside.committee-sidebar.mobile-dashboard-drawer > h2 { display: none !important; }
-  .committee-sidebar.mobile-dashboard-drawer > .staff-sidebar-group { border-top: 1px solid var(--border-color) !important; margin-top: 8px !important; }
 }
 
 /* Phones and tablets: keep dashboard sidebars hidden until the menu script turns them into the slide-out menu,
@@ -1804,7 +1796,6 @@ html[data-theme="dark"] .student-attendance-status.is-verified { background: rgb
 
 /* Standard square QR inside dashboards (booth and organizer codes): no circle crop. */
 .attendance-qr-art.is-standard-qr { border-radius: 14px !important; width: min(240px, 100%); height: auto; aspect-ratio: 1; background: #fff; }
-
 
 /* President "Interview times" (inside Club status) and the applicant's time choice. */
 .president-interview-slots { grid-column: 1 / -1; display: grid; gap: 10px; margin-top: 8px; padding-top: 16px; border-top: 1px solid var(--border-color, #e2e8f0); }

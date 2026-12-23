@@ -4,6 +4,7 @@
 import { CollaboratorStatuses } from '../content/collaboration.jsx';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { toWebp } from '../../lib/webp.js';
+import { plainWords } from '../../lib/helpers.js';
 
 export async function request(url, options = {}) {
   const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options, headers: { 'Content-Type': 'application/json', ...options.headers } });
@@ -19,7 +20,6 @@ export const roleName = role => roleLabels[role] || (String(role).startsWith('cu
 export const actionLabels = { approve: 'Approve', reject: 'Reject', request_changes: 'Request corrections', comment: 'Add comments', forward: 'Escalate', assign: 'Assign reviewers', history: 'View history', view_all: 'View all in scope' };
 // Readable labels so people never see internal codes like "changes_requested" or "pr".
 const stateLabels = { new: 'New', review: 'Awaiting review', changes_requested: 'Needs corrections', resubmitted: 'Resubmitted', approved: 'Approved', rejected: 'Rejected', published: 'Published' };
-const plainWords = value => (window.MiuUI?.plainWords || (text => String(text || '').replaceAll('_', ' ')))(value);
 const stateLabel = state => stateLabels[state] || plainWords(state);
 export const typeLabels = { event: 'Event', feed: 'Feed post', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry permit', year_plan: 'Year plan', speaker: 'Club speaker', speaker_miu: 'MIU speaker', speaker_public: 'External speaker' };
 const historyLabels = { remove_media: 'Photo or video removed', submitted: 'Submitted', approve: 'Approved', approved: 'Approved', reject: 'Rejected', request_changes: 'Corrections requested', resubmit: 'Corrections resubmitted', resubmitted: 'Corrections resubmitted', comment: 'Comment added', forward: 'Escalated', assign: 'Reviewers assigned', automatic_forward: 'Moved on automatically' };
@@ -144,7 +144,7 @@ export function Board({ context = {}, onReady }) {
           <label>Type<select name="type" value={filters.type} onChange={event => change({ type: event.target.value })}><Options items={types} /></select></label>
           <label>Club<select name="clubId" value={filters.clubId} onChange={event => change({ clubId: event.target.value })}><Options items={[{ id: '', name: 'All clubs' }, ...choices.clubs]} /></select></label>
           <label>Review stage<select name="stage" value={filters.stage} onChange={event => change({ stage: event.target.value })}><Options items={[{ id: '', name: 'All stages' }, ...choices.stages]} /></select></label>
-          {!CLUB_ROLES.includes(context.role) && <label>Assigned reviewer<input name="reviewer" type="email" value={filters.reviewer}
+          {!CLUB_ROLES.includes(context.role) && <label>Assigned reviewer<input name="reviewer" type="email" placeholder="Filter by reviewer email…" value={filters.reviewer}
             onChange={event => setFilters(current => ({ ...current, reviewer: event.target.value }))}
             onBlur={event => { if (event.target.value !== applied.current) change({ reviewer: event.target.value }); }} /></label>}
           <button className="secondary-btn" hidden>Apply filters</button>

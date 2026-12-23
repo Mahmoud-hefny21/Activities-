@@ -73,6 +73,10 @@ export function Head() {
   );
 }
 
+const LineIcon = ({ className, children }) => (
+  <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
+);
+
 export function Body() {
   return (
     <>
@@ -915,38 +919,38 @@ export function Body() {
                   <span className="president-sidebar-title">Club dashboard</span>
                   {' '}
                   <a href="#presidentOverviewPanel" data-dashboard-section="presidentOverviewPanel">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <path d="m3 10 9-7 9 7"></path>
                       <path d="M5 9v11h14V9"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">Overview</span>
                   </a>
                   {' '}
                   <span className="president-sidebar-group-title">Club</span>
                   {' '}
                   <a href="#presidentClubStatusPanel" data-dashboard-section="presidentClubStatusPanel" data-president-only="">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <circle cx="12" cy="12" r="9"></circle>
                       <path d="m8 12 3 3 5-6"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">Club status</span>
                   </a>
                   {' '}
                   <a href="#presidentHeadManager" data-dashboard-section="presidentHeadManager" data-unread-section="committeeHeads" data-president-only="">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <circle cx="9" cy="8" r="3"></circle>
                       <path d="M3 20v-1a6 6 0 0 1 12 0v1"></path>
                       <path d="M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">Committee Heads</span>
                     <span className="sidebar-unread-badge" data-unread-badge="committeeHeads" hidden></span>
                   </a>
                   {' '}
                   <button id="openMemberManagerBtn" className="president-sidebar-action hidden" data-unread-section="clubMembers" type="button">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <circle cx="12" cy="7" r="3.5"></circle>
                       <path d="M5 21v-1a7 7 0 0 1 14 0v1"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">Club members</span>
                     <span className="sidebar-unread-badge" data-unread-badge="clubMembers" hidden></span>
                   </button>
@@ -954,26 +958,26 @@ export function Body() {
                   <span className="president-sidebar-group-title">Recruitment</span>
                   {' '}
                   <a href="#presidentFormManager" data-dashboard-section="presidentFormManager">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <rect x="5" y="3" width="14" height="18" rx="2"></rect>
                       <path d="M9 8h6M9 12h6M9 16h4"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">Application form</span>
                   </a>
                   {' '}
                   <a href="#interviewFormManager" data-dashboard-section="interviewFormManager">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">Interview questions</span>
                   </a>
                   {' '}
                   <a href="#presidentApplicantsPanel" data-dashboard-section="presidentApplicantsPanel" data-unread-section="applicants">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <path d="M16 21v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"></path>
                       <circle cx="9" cy="8" r="4"></circle>
                       <path d="m17 11 2 2 4-4"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">Applicants</span>
                     <span className="sidebar-unread-badge" data-unread-badge="applicants" hidden></span>
                   </a>
@@ -981,78 +985,78 @@ export function Body() {
                   <span className="president-sidebar-group-title">Events</span>
                   {' '}
                   <button id="openAttendanceManagerBtn" className="president-sidebar-action hidden" data-unread-section="eventAttendance" type="button">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <rect x="3" y="3" width="7" height="7" rx="1"></rect>
                       <rect x="14" y="3" width="7" height="7" rx="1"></rect>
                       <rect x="3" y="14" width="7" height="7" rx="1"></rect>
                       <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">Event attendance</span>
                     <span className="sidebar-unread-badge" data-unread-badge="eventAttendance" hidden></span>
                   </button>
                   {' '}
                   <a href="#clubRegistrationsPanel" data-dashboard-section="clubRegistrationsPanel" data-club-owner-only="">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <path d="M9 5h6M9 3h6v4H9z"></path>
                       <rect x="5" y="5" width="14" height="16" rx="2"></rect>
                       <path d="m9 14 2 2 4-4"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">Event registrations</span>
                   </a>
                   {' '}
                   <a href="/pages/report-downloads.html?type=attendance" className="president-sidebar-action" data-president-only="">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
                       <path d="M14 3v6h6M8 13h8M8 17h8"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">Attendance sheets</span>
                   </a>
                   {' '}
                   <a href="/pages/report-downloads.html?type=attendance&audience=all_students" className="president-sidebar-action" data-president-only="">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <circle cx="12" cy="12" r="9"></circle>
                       <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">Open event attendance</span>
                   </a>
                   {' '}
                   <a href="/pages/post-event-reports.html" data-president-only="" data-content-manager="">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <rect x="3" y="5" width="18" height="14" rx="2"></rect>
                       <circle cx="9" cy="11" r="2"></circle>
                       <path d="m21 17-5-5-8 7"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">Post-event reports</span>
                   </a>
                   {' '}
                   <a href="/pages/report-downloads.html?type=reports" data-president-only="">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">Event reports</span>
                   </a>
                   {' '}
                   <span className="president-sidebar-group-title">Requests</span>
                   {' '}
                   <button id="openClubRequestHistoryBtn" className="president-sidebar-action hidden" data-president-only="" type="button">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">All requests</span>
                   </button>
                   {' '}
                   <button id="openEntryPermitDialogBtn" className="president-sidebar-action hidden" type="button">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">Entry permits</span>
                   </button>
                   {' '}
                   <a href="#speakerRequestDashboardPanel" data-dashboard-section="speakerRequestDashboardPanel" data-speaker-manager-only="">
-                    <svg className="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <LineIcon className="sidebar-icon">
                       <rect x="9" y="2" width="6" height="12" rx="3"></rect>
                       <path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"></path>
-                    </svg>
+                    </LineIcon>
                     <span className="sidebar-label">External speaker requests</span>
                   </a>
                   {' '}
@@ -1505,10 +1509,10 @@ export function Body() {
                     <section className="president-quick-actions" aria-label="Quick actions">
                       <div className="president-quick-grid">
                         <a className="president-quick-card" href="/pages/event-form.html" data-president-only="" data-content-manager="">
-                          <svg className="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <LineIcon className="president-quick-icon">
                             <rect x="3" y="4" width="18" height="17" rx="2"></rect>
                             <path d="M8 2v4M16 2v4M3 10h18M12 14v4M10 16h4"></path>
-                          </svg>
+                          </LineIcon>
                           <span className="president-quick-text">
                             <strong>Create an event</strong>
                             <span>Send a new event for approval</span>
@@ -1516,10 +1520,10 @@ export function Body() {
                         </a>
                         {' '}
                         <a className="president-quick-card" href="/pages/club-content.html" data-assigned-content-only="">
-                          <svg className="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <LineIcon className="president-quick-icon">
                             <path d="M12 20h9"></path>
                             <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
-                          </svg>
+                          </LineIcon>
                           <span className="president-quick-text">
                             <strong>Content Studio</strong>
                             <span>Posts, sponsors, booths and the year plan</span>
@@ -1527,11 +1531,11 @@ export function Body() {
                         </a>
                         {' '}
                         <button className="president-quick-card" type="button" data-quick-section="presidentApplicantsPanel">
-                          <svg className="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <LineIcon className="president-quick-icon">
                             <path d="M16 21v-1a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v1"></path>
                             <circle cx="9" cy="8" r="4"></circle>
                             <path d="m17 11 2 2 4-4"></path>
-                          </svg>
+                          </LineIcon>
                           <span className="president-quick-text">
                             <strong>Review applicants</strong>
                             <span>Accept or reject new applications</span>
@@ -1539,11 +1543,11 @@ export function Body() {
                         </button>
                         {' '}
                         <a className="president-quick-card" href="/pages/post-event-reports.html" data-president-only="" data-content-manager="">
-                          <svg className="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <LineIcon className="president-quick-icon">
                             <rect x="3" y="5" width="18" height="14" rx="2"></rect>
                             <circle cx="9" cy="11" r="2"></circle>
                             <path d="m21 17-5-5-8 7"></path>
-                          </svg>
+                          </LineIcon>
                           <span className="president-quick-text">
                             <strong>Post-event reports</strong>
                             <span>Report on events that have ended</span>
@@ -1551,12 +1555,12 @@ export function Body() {
                         </a>
                         {' '}
                         <button className="president-quick-card" type="button" data-president-only="" data-club-qr-open="">
-                          <svg className="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <LineIcon className="president-quick-icon">
                             <rect x="3" y="3" width="7" height="7" rx="1"></rect>
                             <rect x="14" y="3" width="7" height="7" rx="1"></rect>
                             <rect x="3" y="14" width="7" height="7" rx="1"></rect>
                             <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"></path>
-                          </svg>
+                          </LineIcon>
                           <span className="president-quick-text">
                             <strong>Club QR code</strong>
                             <span>Download a QR with your logo; students scan it to apply</span>
@@ -1564,12 +1568,12 @@ export function Body() {
                         </button>
                         {' '}
                         <button className="president-quick-card" type="button" data-president-only="" data-collab-dialog-open="">
-                          <svg className="president-quick-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <LineIcon className="president-quick-icon">
                             <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
                             <circle cx="9" cy="7" r="4"></circle>
                             <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
                             <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-                          </svg>
+                          </LineIcon>
                           <span className="president-quick-text">
                             <strong>Collaborations</strong>
                             <span>Accept or decline club invitations</span>

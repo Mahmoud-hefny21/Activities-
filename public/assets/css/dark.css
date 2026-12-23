@@ -181,7 +181,6 @@
 :root[data-theme="dark"] #homeView .event-slide-copy .event-slide-cta { border-color: rgba(255, 146, 153, .35); }
 :root[data-theme="dark"] #homeView .event-slide:hover .event-slide-cta,
 :root[data-theme="dark"] #homeView .events-slideshow .slide-arrow:hover { background: var(--primary-500) !important; border-color: var(--primary-500) !important; color: #fff !important; }
-:root[data-theme="dark"] #homeView .events-slideshow-head h2,
 :root[data-theme="dark"] #homeView .event-slide-copy h3 { color: var(--text-main) !important; }
 :root[data-theme="dark"] #homeView .event-slide-club,
 :root[data-theme="dark"] #homeView .event-slide-copy .event-slide-cta { color: var(--miu-dark-accent) !important; }
@@ -342,7 +341,6 @@
   .page-shell { padding-right: 0; padding-left: 0; }
   #site-header { width: 100%; margin-right: 0; margin-left: 0; }
   .modal-actions { grid-template-columns: 1fr; }
-  .application-row { flex-direction: column; }
   .card-actions { gap: 8px; }
 }
 

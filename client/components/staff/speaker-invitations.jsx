@@ -1,6 +1,7 @@
 // Speaker form invitations (Faculty Advisor and Dean dashboards): choose MIU or the hosting club, then share
 // its permanent link or QR code (React port of supervisor-speaker-invitations.js and the invite half of speaker-review.js).
 import { useEffect, useRef, useState } from 'react';
+import { api } from '../../lib/helpers.js';
 
 export function SpeakerLinkPanel({ children, titleId, ...props }) {
   return (
@@ -16,12 +17,6 @@ export function SpeakerLinkPanel({ children, titleId, ...props }) {
   );
 }
 
-async function api(url, options = {}) {
-  const response = await fetch(url, { cache: 'no-store', ...options });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.message || 'Request failed.');
-  return data;
-}
 
 export function SpeakerInvitations({ base, setupClassName = 'speaker-form-actions', lazyPanel = '' }) {
   const [clubs, setClubs] = useState(null);

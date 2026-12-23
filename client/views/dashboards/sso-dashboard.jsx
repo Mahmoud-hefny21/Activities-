@@ -1,75 +1,33 @@
 // The page at /dashboards/sso-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { AttendanceApprovals, AttendanceReviewDialog } from '../../components/attendance/attendance-approvals.jsx';
 import { CommitteeAttendance, CommitteeAttendancePanel } from '../../components/attendance/committee-attendance.jsx';
-import { approvalBodyProps, StaffBrand, ApprovalHead, StaffBanner, ApprovalScripts } from '../../components/shared/staff-dashboard.jsx';
+import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, NumberCard, OverviewPanel, StaffBanner } from '../../components/shared/staff-dashboard.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
-export function Head() {
-  return (
-    <ApprovalHead title="Student Support Office">
-      <meta name="robots" content="noindex, nofollow, noarchive" />
-    </ApprovalHead>
-  );
-}
+export const Head = () => <ApprovalHead title="Student Support Office" meta={<meta name="robots" content="noindex, nofollow, noarchive" />} />;
 
 export function Body() {
   return (
-    <>
-      <div id="site-header"></div>
-      {' '}
-      <main className="app-container committee-dashboard-layout">
-        <h1 className="visually-hidden">SSO dashboard</h1>
-        {' '}
-        <aside className="committee-sidebar" data-unread-scope="sso" aria-label="SSO dashboard navigation">
-          <StaffBrand name="SSO" />
-          <h2>DASHBOARD</h2>
-          <a className="committee-sidebar-link is-active" href="#ssoOverviewPanel" data-dashboard-panel="ssoOverviewPanel">
-            Overview
-          </a>
-          {' '}
-          <h3>ATTENDANCE</h3>
-          <button id="openAttendanceReviewBtn" className="committee-sidebar-link" data-dashboard-panel="attendanceReviewDialog" type="button">
-            Attendance approvals
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="attendanceApprovals" hidden></span>
-          </button>
-          <button id="openCommitteeAttendanceBtn" className="committee-sidebar-link" data-dashboard-panel="committeeAttendanceDialog" type="button">
-            All attendance history
-            {' '}
-            <span className="sidebar-unread-badge" data-unread-badge="eventAttendance" hidden></span>
-          </button>
-        </aside>
-        {' '}
-        <section className="committee-card sso-content">
-          <StaffBanner title="Student Support Office" note="Final check of event attendance." />
-          {' '}
-          <section id="ssoOverviewPanel" className="committee-overview-panel">
-            <h2>Overview</h2>
-            <div className="committee-overview-stats">
-              <button className="overview-stat-card" type="button" id="overviewReviewsBtn">
-                <span>Pending SSO reviews</span>
-                <strong data-overview-count="attendanceApprovals">—</strong>
-                <small>Open attendance approval queue</small>
-              </button>
-              <button className="overview-stat-card" type="button" id="overviewAttendanceBtn">
-                <span>Attendance history</span>
-                <strong data-overview-count="eventAttendance">—</strong>
-                <small>View check-in records</small>
-              </button>
-            </div>
-          </section>
-        </section>
-      </main>
-      {' '}
-      <AttendanceReviewDialog label="PR APPROVED" title="Pending SSO review" note="PR-approved lists · SSO approval is final." />
-      {' '}
-      <CommitteeAttendancePanel />
-      <div data-react-root hidden></div>
-      {' '}
-      <div id="site-footer"></div>
-      <ApprovalScripts />
-    </>
+    <ApprovalPage heading="SSO dashboard" scope="sso" label="SSO dashboard" brand="SSO"
+      menu={<>
+        <MenuStart overview="ssoOverviewPanel" />
+        <h3>ATTENDANCE</h3>
+        <MenuItem id="openAttendanceReviewBtn" panel="attendanceReviewDialog" badge="attendanceApprovals">Attendance approvals</MenuItem>
+        <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">All attendance history</MenuItem>
+      </>}
+      dialogs={<>
+        <AttendanceReviewDialog label="PR APPROVED" title="Pending SSO review" note="PR-approved lists · SSO approval is final." />
+        <CommitteeAttendancePanel />
+      </>}>
+      <section className="committee-card sso-content">
+        <StaffBanner title="Student Support Office" note="Final check of event attendance." />
+        <OverviewPanel id="ssoOverviewPanel">
+          <NumberCard label="Pending SSO reviews" note="Open attendance approval queue" count="attendanceApprovals" id="overviewReviewsBtn" />
+          <NumberCard label="Attendance history" note="View check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
+        </OverviewPanel>
+      </section>
+    </ApprovalPage>
   );
 }
 

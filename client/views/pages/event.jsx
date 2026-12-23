@@ -5,32 +5,15 @@ import { EventCompletion } from '../../components/content/event-completion.jsx';
 import { useLiveRefresh, siteTime } from '../../components/content/public-content.jsx';
 import { CollabAttribution } from '../../components/content/collaboration.jsx';
 import { StudentFeedbackForm } from '../../components/content/student-feedback.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta, pageFrame } from '../../components/shared/page-head.jsx';
+import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "dedicated-event-body" };
 
-export function Head() {
-  return (
-    <>
-      <PageMeta />
-      <CoreScripts />
-      <script src={asset('/assets/js/public-live-data.js')}></script>
-      <title>{"Event - MIU Activities"}</title>
-      <FontPreconnect />
-      <FontPreload />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript />
-      <CoreStyles />
-      <link rel="stylesheet" href={asset('/assets/css/pages/events.css')} />
-      <AppIcons />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/portal-details.css')} />
-    </>
-  );
-}
+export const Head = () => (
+  <SiteHead title="Event - MIU Activities" live
+    styles={['pages/events', 'modal-controls']}
+    late={['pages/portal-details']} />
+);
 
 export const Body = () => pageFrame('app-container dedicated-event-page');
 
