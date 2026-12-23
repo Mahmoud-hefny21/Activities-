@@ -21,7 +21,7 @@ function harness({ status = 'removed', signedIn = true, failRelease = false, fai
     getStudentAccountFromRequest: async () => signedIn ? { _id: 'student', email: 'member@example.test', sessionVersion: 1 } : null,
     getApplicantPhoto: async () => ({ url: '/photo.png', publicId: '' }),
     generateMyFormCode: () => 'fixture-token', hashMyFormToken: () => 'fixture-hash',
-    applications: [], toApiRecord: value => value,
+    applications: [], toApiRecord: value => value, syncStudentToClubs: async () => {},
     console: { error() {} },
     persistence: { async startSession() { return {
       async withTransaction(operation) {

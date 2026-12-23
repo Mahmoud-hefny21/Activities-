@@ -31,7 +31,7 @@ function queue(storage = new Map()) {
     dialogs.push(value); return value;
   };
   const tick = () => { const pending = [...timers.values()]; timers.clear(); pending.forEach(fn => fn()); };
-  return { window, dialog, tick, block(value) { blocked = value; observer(); } };
+  return { window, dialog, tick, timers, block(value) { blocked = value; observer(); } };
 }
 
 test('only one automatic prompt opens per tab session and a requested prompt can still open', () => {
@@ -55,6 +55,15 @@ test('only one automatic prompt opens per tab session and a requested prompt can
   nextPage.tick();
   assert.equal(automatic.shows, 0);
   assert.equal(requested.open, true);
+});
+
+test('a page that never stops changing does not hold a prompt back', () => {
+  const q = queue(), prompt = q.dialog();
+  q.window.queueSitePrompt('student-major', prompt, { requested: true });
+  const [waiting] = q.timers.keys();
+  for (let change = 0; change < 5; change++) q.block(false);
+  assert.deepEqual([...q.timers.keys()], [waiting], 'the first timer keeps running');
+  q.tick(); assert.equal(prompt.open, true);
 });
 
 test('prompts wait for other modals and skip prompts that are no longer needed', () => {

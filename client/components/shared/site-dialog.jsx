@@ -5,12 +5,14 @@ import { useEffect, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 
-export function SiteDialog({ eyebrow, title, note, label = title, onClose, children }) {
+// queue: a name for a popup nobody asked for; it waits until no other popup is open (site-loading.js).
+export function SiteDialog({ eyebrow, title, note, label = title, queue, onClose, children }) {
   const dialogRef = useRef(null);
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog || dialog.open) return;
-    if (typeof dialog.showModal === 'function') dialog.showModal();
+    if (queue && window.queueSitePrompt) window.queueSitePrompt(queue, dialog, { requested: true, eligible: () => dialog.isConnected });
+    else if (typeof dialog.showModal === 'function') dialog.showModal();
     else dialog.setAttribute('open', '');
   }, []);
   function close() {

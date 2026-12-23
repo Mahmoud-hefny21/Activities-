@@ -2,7 +2,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
   syncStudentProfileFromMember,
-  hydrateStudentProfileFromRosters
+  hydrateStudentProfileFromRosters,
+  syncRostersFromStudent
 } = require('../services/accounts/student-profile-sync');
 
 function fakeStudentModel(rows) {
@@ -153,4 +154,28 @@ test('profile hydration prefers the student’s linked application over older ro
   assert.equal(profile.major, 'Faculty of Computer Science');
   assert.equal(profile.phone, '01012345678');
   assert.equal(profile.universityId, '2024/06700');
+});
+
+test('a saved profile reaches every club of the student: changed values replace, untouched ones only fill blanks', async () => {
+  const email = 'student2406700@miuegypt.edu.eg', other = { email: 'other2406701@miuegypt.edu.eg', name: 'Other Person', major: '', phone: '' };
+  const rosters = { 1: [{ email, name: 'Student Name', major: '', phone: '0100', position: 'Member', committee: 'PR' }, { ...other }], 2: [{ email, name: 'Student Name', major: 'Faculty of Pharmacy', phone: '', position: 'Head of HR', committee: 'HR' }] };
+  let saves = 0, applied;
+  const Club = {
+    find: () => ({ select: () => ({ lean: async () => [{ id: 1 }, { id: 2 }] }) }),
+    findOne: ({ id }) => ({ select: () => ({ session: async () => ({ memberRoster: rosters[id], save: async () => { saves += 1; } }) }) })
+  };
+  const Application = { updateMany: async (filter, update) => { applied = { filter, set: update.$set }; } };
+  const persistence = { startSession: async () => ({ withTransaction: work => work(), endSession: async () => {} }) };
+  const clubs = [{ id: 1, memberRoster: [] }], applications = [{ email, status: 'accepted', major: '' }, { email, status: 'pending', major: '' }];
+  const stores = { Club, Application, persistence, clubs, applications }, before = { email, name: 'Student Name', major: '', phone: '0109' };
+  await syncRostersFromStudent(stores, before, { ...before, major: 'computer science' });
+  assert.deepEqual(rosters[1], [{ email, name: 'Student Name', major: 'Faculty of Computer Science', phone: '0100', position: 'Member', committee: 'PR' }, other]);
+  assert.deepEqual(rosters[2], [{ email, name: 'Student Name', major: 'Faculty of Computer Science', phone: '0109', position: 'Head of HR', committee: 'HR' }]);
+  assert.deepEqual(applied, { filter: { email, status: 'accepted' }, set: { major: 'Faculty of Computer Science' } });
+  assert.equal(clubs[0].memberRoster, rosters[1]);
+  assert.deepEqual(applications.map(item => item.major), ['Faculty of Computer Science', '']);
+  // Saving again without a change writes nothing, and a cleared value never empties a club's list.
+  saves = 0; applied = null;
+  await syncRostersFromStudent(stores, { ...before, major: 'Faculty of Computer Science' }, { ...before, major: '' });
+  assert.deepEqual([saves, applied, rosters[1][0].major], [0, null, 'Faculty of Computer Science']);
 });

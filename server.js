@@ -3450,6 +3450,11 @@ app.patch('/api/club/status', requireClubAuth, async (req, res) => {
   }
 });
 
+// What a student saves in their own profile reaches every club they are in.
+function syncStudentToClubs(before, saved) {
+  return require('./services/accounts/student-profile-sync').syncRostersFromStudent({ Club, Application, persistence, clubs, applications }, before, { ...before, ...saved });
+}
+
 function hydrateStudentProfile(account) {
   return require('./services/accounts/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application);
 }
@@ -7580,6 +7585,7 @@ app.put('/api/student-auth/profile', requireStudentAuth, async (req, res) => {
       || updated.major !== profile.major || updated.phone !== profile.phone) {
       return res.status(503).json({ message: 'Your profile could not be verified as saved. Please try again.' });
     }
+    await syncStudentToClubs(req.studentAccount, profile);
     res.setHeader('Cache-Control', 'no-store');
     res.json(toStudentProfile(updated));
   } catch (error) {
@@ -9472,6 +9478,7 @@ app.post('/api/applications', async (req, res) => {
       await saveSubmission(null);
     }
     applications.unshift(newApplication);
+    if (signedInStudent) await syncStudentToClubs(signedInStudent, { name: newApplication.studentName, major: newApplication.major, phone: newApplication.phone });
     res.status(201).json({ application: toApiRecord(newApplication), managementToken, ...(slotNotice ? { slotNotice } : {}) });
   } catch (error) {
     if (error.code === 11000 && (error.keyPattern?.studentClubKey || error.keyValue?.studentClubKey)) {
@@ -9704,6 +9711,7 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
     Object.assign(application, updates);
     const cached = applications.find((item) => item.id === application.id);
     if (cached && cached !== application) Object.assign(cached, updates);
+    if (account && Object.keys(profile).length) await syncStudentToClubs(account, profile);
     return res.json(toApiRecord(updated));
   } catch (error) {
     if (error.status) return res.status(error.status).json({ message: error.message });

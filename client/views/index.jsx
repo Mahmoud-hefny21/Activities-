@@ -26,6 +26,7 @@ import { MemberAssignments } from '../components/attendance/member-assignments.j
 import { PresidentOverview } from '../components/club-dashboard/president-overview.jsx';
 import { StudentNextEvent } from '../components/student/student-next-event.jsx';
 import { StudentProfile } from '../components/student/student-profile.jsx';
+import { MajorPrompt } from '../components/student/major-prompt.jsx';
 import { StudentCheckinAuto } from '../components/attendance/student-checkin-auto.jsx';
 import { asset, AppIcons, CoreStyles, FontNoscript, FontPreconnect, FontPreload } from '../components/shared/page-head.jsx';
 import { MIU_LOGO } from '../lib/brand.js';
@@ -2375,5 +2376,5 @@ export function Body() {
 }
 
 export function App() {
-  return <><HomepageCopy /><HomepageClubStats /><FeaturedClubs /><ClubFilters /><ClubGrid /><TodayEvents /><EventsSlideshow /><HomeCalendar /><MyForms /><ApplicantPhoto /><ApplicationEditor /><ApplicationSubmission /><StudentCheckinAuto /><StudentNextEvent /><StudentClubs /><MyAttendance /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><CollaborationsDialog /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /></>;
+  return <><HomepageCopy /><HomepageClubStats /><FeaturedClubs /><ClubFilters /><ClubGrid /><TodayEvents /><EventsSlideshow /><HomeCalendar /><MyForms /><ApplicantPhoto /><ApplicationEditor /><ApplicationSubmission /><StudentCheckinAuto /><StudentNextEvent /><StudentClubs /><MyAttendance /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><CollaborationsDialog /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /><MajorPrompt /></>;
 }

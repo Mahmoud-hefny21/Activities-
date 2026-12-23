@@ -5,9 +5,10 @@
   let startupPromptShown = false;
   try { startupPromptShown = sessionStorage.getItem(promptSessionKey) === '1'; } catch {}
   let promptTimer;
+  // Never restarted while it waits: the home page changes all the time, and a restarted timer would never end.
   const schedulePrompt = () => {
-    clearTimeout(promptTimer);
-    promptTimer = setTimeout(openNextPrompt, 350);
+    if (!prompts.length) return;
+    promptTimer ||= setTimeout(() => { promptTimer = 0; openNextPrompt(); }, 350);
   };
   const openNextPrompt = () => {
     if (!prompts.length || document.visibilityState !== 'visible'

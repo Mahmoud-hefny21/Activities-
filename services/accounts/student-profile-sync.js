@@ -124,6 +124,45 @@ async function hydrateStudentProfileFromRosters(Club, StudentAccount, account, A
   }
 }
 
+// The other way round: what a student saves in their profile goes to the members list of every club they are in, and to
+// their accepted applications (the members list shows those first). A value the student did not touch only fills a blank.
+// The profile is saved already, so a failure here is only logged; the data script joins the records at the next version.
+async function syncRostersFromStudent({ Club, Application, persistence, clubs = [], applications = [] }, before, after) {
+  const next = normalizeProfileFields(after), old = normalizeProfileFields({ ...before, email: next.email });
+  const keys = ['name', 'major', 'phone'].filter(key => next[key] && !(key === 'name' && isPlaceholderName(next.name, next.email)));
+  const changed = keys.filter(key => next[key] !== old[key]);
+  if (!next.email || !keys.length) return;
+  const same = entry => clean(entry?.email, 254).toLowerCase() === next.email;
+  try {
+    for (const { id } of await Club.find({ 'memberRoster.email': next.email }).select('id').lean()) {
+      const session = await persistence.startSession();
+      try {
+        let roster;
+        await session.withTransaction(async () => {
+          roster = null;
+          const club = await Club.findOne({ id }).select('memberRoster').session(session);
+          let touched = false;
+          for (const member of (club?.memberRoster || []).filter(same)) {
+            for (const key of keys) {
+              if (member[key] === next[key] || member[key] && !changed.includes(key)) continue;
+              member[key] = next[key]; touched = true;
+            }
+          }
+          if (touched) { await club.save({ session }); roster = club.memberRoster; }
+        });
+        const cached = roster && clubs.find(club => club.id === id);
+        if (cached) cached.memberRoster = roster;
+      } finally { await session.endSession(); }
+    }
+    if (!changed.length) return;
+    const values = Object.fromEntries(changed.map(key => [key === 'name' ? 'studentName' : key, next[key]]));
+    await Application.updateMany({ email: next.email, status: 'accepted' }, { $set: values }, { runValidators: true });
+    for (const application of applications) if (application.status === 'accepted' && same(application)) Object.assign(application, values);
+  } catch (error) {
+    console.error('Club members lists were not updated from a student profile:', error?.name || error);
+  }
+}
+
 async function saveApplicationProfile(StudentAccount, account, profile, session) {
   if (!Object.keys(profile).length) return;
   const saved = await StudentAccount.findOneAndUpdate(
@@ -139,5 +178,6 @@ module.exports = {
   normalizeProfileFields,
   syncStudentProfileFromMember,
   hydrateStudentProfileFromRosters,
+  syncRostersFromStudent,
   saveApplicationProfile
 };
