@@ -50,3 +50,9 @@ test('the data script gives a person one full name, and asks when it may be two 
   assert.ok(name('Mona Adel', 'Karim Adel').ask);
   assert.deepEqual(name('Someone2599999'), {});
 });
+
+test('the automatic data script only edits: it has no command that deletes saved data', () => {
+  const read = file => require('node:fs').readFileSync(require('node:path').join(__dirname, '../changed database script', file), 'utf8');
+  for (const file of ['fix-club-data.cjs', 'database-structure.cjs']) assert.doesNotMatch(read(file), /\b(deleteOne|deleteMany|findOneAndDelete|splice|removeHead|removeVicePresident|DELETE|TRUNCATE|DROP)\b/, file);
+  assert.doesNotMatch(read('fix-club-data.cmd'), /remove-ui-test-content/);
+});

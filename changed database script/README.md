@@ -76,6 +76,7 @@ like the double-click file. It does this:
 It only lists: clubs without a president, vice president or Faculty Advisor, committees with two Heads, a "Board" badge
 inside a committee, two names on one email that may be two people, and accounts with a role that leads nowhere.
 
+It only edits and deletes nothing: events, posts, booths, sponsors, requests, members and attendance all stay.
 Nobody is removed and nobody loses a role. Each club is saved
 completely or not at all, and running it again finds nothing to do.
 
