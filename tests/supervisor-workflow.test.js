@@ -132,7 +132,7 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
     committeeStage: { supervisor: 'pending_supervisor', pr: 'pending_pr', english: 'pending_english', security: 'pending_security' },
     appendWorkflowEvent(doc, role, action, fromStatus, toStatus) { doc.workflowHistory.push({ role, action, fromStatus, toStatus }); },
     ContentRequest: {
-      findOne: () => ({ sort: () => ({ lean: async () => null }) }),
+      findOne: () => ({ sort: () => ({ select: () => ({ lean: async () => null }) }) }),
       create: async value => {
         record = new ContentRequest(value);
         record.save = async () => { const error = record.validateSync(); if (error) throw error; return record; };

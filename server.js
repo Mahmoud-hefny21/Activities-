@@ -2646,9 +2646,12 @@ require('./services/platform/public-data-stream').registerPublicDataStream(app, 
 // list stays small; `?media=links` is still accepted for existing callers.
 app.use(['/api/clubs/:id', '/api/admin/clubs/:id'], withLoadedClub(req => req.params.id));
 app.use('/api/admin/club-heads', withLoadedClub(req => req.body?.clubId || req.query.clubId));
-// An application id that is not a whole number is a wrong address (404), not a database failure (503).
-app.use(['/api/my-forms/:id', '/api/applications/:id', '/api/admin/applications/:id'], (req, res, next) => (
-  req.params.id === 'access' || Number.isSafeInteger(Number(req.params.id)) ? next() : res.status(404).json({ message: 'This form could not be found.' })));
+// An application or request id that is not a whole number is a wrong address (404), not a database failure (503).
+const requireNumericId = (message, isRouteName = () => false) => (req, res, next) => (
+  isRouteName(req.params.id) || Number.isSafeInteger(Number(req.params.id)) ? next() : res.status(404).json({ message }));
+app.use(['/api/my-forms/:id', '/api/applications/:id', '/api/admin/applications/:id'], requireNumericId('This form could not be found.', id => id === 'access'));
+app.use('/api/club/content/:id', requireNumericId('Content not found.', id => isContentType(id)));
+app.use(['/api/committee/status/:id', '/api/committee/requests/:id'], requireNumericId('Request not found.'));
 
 app.get('/api/clubs', async (req, res) => {
   try {
@@ -5202,10 +5205,8 @@ app.put('/api/club/year-plan', requireClubAuth, requireClubPresident, async (req
     const inReview = await ContentRequest.findOne({ clubId, type: 'year_plan', status: { $in: YEAR_PLAN_IN_REVIEW } }).select('id').lean();
     if (inReview) return res.status(409).json({ message: 'A year plan is already waiting for approval. Wait for the review to finish before uploading a new one.' });
     const club = clubs.find((item) => item.id === clubId);
-    const last = await ContentRequest.findOne().sort({ id: -1 }).select('id').lean();
     const first = parsed.entries[0].date, finish = parsed.entries[parsed.entries.length - 1];
     const values = {
-      id: (last?.id || 0) + 1,
       clubId,
       clubName: club?.name || '',
       type: 'year_plan',
@@ -5219,9 +5220,9 @@ app.put('/api/club/year-plan', requireClubAuth, requireClubPresident, async (req
     };
     // Same review chain as other club content: supervisor, PR, English, then the Dean publishes.
     const managed = typeof dynamicWorkflowEngine !== 'undefined';
-    const record = managed
-      ? await dynamicWorkflowEngine.createNew('content', values, { email: req.clubAccount.email, role: req.clubAccount.role })
-      : await ContentRequest.create(values);
+    const record = await createWithNextContentId(id => managed
+      ? dynamicWorkflowEngine.createNew('content', { id, ...values }, { email: req.clubAccount.email, role: req.clubAccount.role })
+      : ContentRequest.create({ id, ...values }));
     if (!managed) {
       appendWorkflowEvent(record, 'club', 'submitted', 'draft', 'pending_supervisor', '', req.clubAccount);
       await record.save();
@@ -6400,9 +6401,7 @@ async function createContentRequest(req, res, type) {
       ? await resolveContentHeadAssignment(req, type, req.body.assignedHeadEmail)
       : '';
     if (assignedHeadEmail === null) return res.status(400).json({ message: 'Choose a committee head assigned to this club.' });
-    const last = await ContentRequest.findOne().sort({ id: -1 }).lean();
     const contentValues = {
-      id: (last?.id || 0) + 1,
       clubId: req.clubAccount.clubId,
       clubName: club?.name || '',
       type,
@@ -6428,9 +6427,9 @@ async function createContentRequest(req, res, type) {
       clubNotice: req.body.submit === true ? `Club submitted a new ${contentSingularLabel(type)} for Faculty Advisor review.` : ''
     };
     const managed = req.body.submit === true && typeof dynamicWorkflowEngine !== 'undefined';
-    const record = managed
-      ? await dynamicWorkflowEngine.createNew('content', contentValues, { email: req.clubAccount.email, role: req.clubAccount.role })
-      : await ContentRequest.create(contentValues);
+    const record = await createWithNextContentId(id => managed
+      ? dynamicWorkflowEngine.createNew('content', { id, ...contentValues }, { email: req.clubAccount.email, role: req.clubAccount.role })
+      : ContentRequest.create({ id, ...contentValues }));
     if (req.body.submit === true && !managed) appendWorkflowEvent(record, 'club', 'submitted', 'draft', 'pending_supervisor', '', req.clubAccount);
     if (req.body.submit === true && !managed) {
       await record.save();
@@ -6441,6 +6440,17 @@ async function createContentRequest(req, res, type) {
   } catch (error) {
     console.error('Database operation failed:', error.name);
     res.status(error.status || 503).json({ message: error.status ? error.message : 'Could not save content right now.' });
+  }
+}
+
+// Two submissions in the same moment read the same highest id; the one that loses takes the next number instead of failing.
+async function createWithNextContentId(create, attempts = 8) {
+  const last = await ContentRequest.findOne().sort({ id: -1 }).select('id').lean();
+  try { return await create((last?.id || 0) + 1); }
+  catch (error) {
+    if (error.code !== 11000 || !error.keyPattern?.id || attempts <= 1) throw error;
+    await new Promise(resolve => setTimeout(resolve, Math.random() * 150)); // apart, so they do not collide again
+    return createWithNextContentId(create, attempts - 1);
   }
 }
 
