@@ -6455,7 +6455,10 @@ app.get('/api/club/content', requireClubAuth, async (req, res) => {
     // A head's permissions add every item of those kinds to the tasks assigned to them.
     const records = await ContentRequest.find(!isClubOwner(req.clubAccount) && types.length
       ? { $or: [filter, { clubId: req.clubAccount.clubId, type: { $in: types } }] } : filter).sort({ id: -1 }).lean();
-    res.json(records.map(shapeClubContentRecord));
+    const actor = records.some(record => record.workflow) ? await workflowActor(req, res) : null;
+    // canDelete: the club may still take back a request that waits for its first approval.
+    res.json(records.map(record => ({ ...shapeClubContentRecord(record),
+      ...(record.workflow ? { canDelete: require('./services/workflow/workflow-policy').clubMayTakeBack(actor, record) } : {}) })));
   } catch (error) {
     console.error('Database operation failed:', error.name);
     res.status(503).json({ message: 'Could not load content right now.' });

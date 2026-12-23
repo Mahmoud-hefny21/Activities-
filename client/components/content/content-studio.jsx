@@ -141,7 +141,7 @@ function ContentCard({ item, role, heads, hidden, actions }) {
         {item.clubNotice && <details className="content-review-update"><summary title="Open the full review update">Review update</summary><p>{window.MiuUI.facultyAdvisorText(item.clubNotice)}</p></details>}
         {comment && <section className="review-comments u-gap-above"><strong>Active comment</strong><p className="meta"><strong>{`${REVIEWERS[comment.role]}:`}</strong>{` ${comment.text}`}</p></section>}
         <div className="content-task-actions">
-          {item.workflow ? (role !== 'head' && ['event', 'feed'].includes(item.type) && ['published', 'scheduled', 'approved'].includes(item.status)
+          {item.workflow ? (item.canDelete || role !== 'head' && ['event', 'feed'].includes(item.type) && ['published', 'scheduled', 'approved'].includes(item.status)
             ? <button className="mini-btn" data-delete={item.id} onClick={() => actions.remove(item.id)}>Delete</button> : null) : role === 'head'
             ? <a className="mini-btn" href={`/pages/${item.type.replace('_', '-')}-form.html?edit=${Number(item.id)}`}>Open assigned task</a>
             : <>
@@ -261,10 +261,12 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
     } finally { select.disabled = false; }
   }
   async function remove(id) {
-    if (!await confirmAction('Delete this content?')) return;
+    // Still waiting for its first approval: it leaves the review too. The revision stops it if a reviewer just answered.
+    const item = Array.isArray(items) ? items.find(entry => entry.id === id) : null, waiting = item?.workflow && item.canDelete;
+    if (!await confirmAction(waiting ? { title: `Delete “${item.title || 'this request'}”?`, confirm: 'Delete', danger: true, message: 'It is still waiting for its first approval. It leaves the review and cannot be brought back.' } : 'Delete this content?')) return;
     setFeedback('');
     try {
-      const response = await fetch(`/api/club/content/${id}`, { method: 'DELETE' });
+      const response = await fetch(waiting ? `/api/workflow/requests/content/${id}?revision=${item.workflow.revision}` : `/api/club/content/${id}`, { method: 'DELETE' });
       const result = response.status === 204 ? {} : await response.json();
       if (!response.ok) throw new Error(result.message || 'Could not delete this content.');
       setFeedback('Deleted successfully.');

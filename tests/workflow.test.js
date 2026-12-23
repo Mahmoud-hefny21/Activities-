@@ -519,10 +519,36 @@ test('a club following its own request does not see who reviews it, while the re
   assert.equal((await get('/api/workflow/requests?reviewer=supervisor@example.test', 'president')).total, 0);
 });
 
-test('the approval team and the administrator delete a request for good; clubs and stale pages cannot', async () => {
+test('the club deletes its own request only before the first approval', async () => {
+  const person = (role, extra = {}) => ({ email: `${role}2@example.test`, role, assignments: [{ role, clubId: 1, ...extra }] });
+  const media = person('head', { committee: 'Media & Press' }), granted = person('head', { committee: 'HR', permissions: ['events'] });
+  const pr = person('head', { committee: 'PR' }), stranger = { email: 'x@example.test', assignments: [{ role: 'president', clubId: 2 }] };
+  for (const who of [owner, person('vice_president'), media, granted]) {
+    const f = fixture(), row = await f.create();
+    await f.engine.remove('content', row.id, who, 1);
+    assert.equal(f.ContentRequest.rows.length, 0);
+    assert.deepEqual(f.notifications.rows.filter(item => item.kind === 'message').map(item => item.message.includes('by your club')), who === owner ? [] : [true]);
+  }
+  const f = fixture(); let row = await f.create();
+  for (const who of [pr, stranger]) await assert.rejects(f.engine.remove('content', row.id, who, 1), { status: 404 });
+  assert.equal(P.clubMayTakeBack(media, { ...f.ContentRequest.rows[0], type: 'entry_permit' }), false, 'entry permits stay with the president');
+  // Sent back with corrections, still without an approval: it may be deleted. A page opened before the answer is stale.
+  row = await f.decision(row, 'supervisor', 'request_changes', { fields: ['description'] });
+  assert.equal(P.clubMayTakeBack(owner, row), true);
+  await assert.rejects(f.engine.remove('content', row.id, owner, 1), { status: 409 });
+  row = await f.engine.resubmit('content', row.id, owner, { revision: row.workflow.revision, changes: { description: 'Fixed' } });
+  row = await f.decision(row, 'supervisor');
+  await assert.rejects(f.engine.remove('content', row.id, owner, row.workflow.revision), { status: 403 });
+  await assert.rejects(f.engine.remove('content', row.id, media, row.workflow.revision), { status: 404 });
+  // Sent back by a later reviewer: the first approval was already given.
+  row = await f.decision(row, 'pr', 'request_changes', { fields: ['description'] });
+  await assert.rejects(f.engine.remove('content', row.id, owner, row.workflow.revision), { status: 403 });
+  assert.equal(f.ContentRequest.rows.length, 1);
+});
+
+test('the approval team and the administrator delete a request for good; ordinary heads and stale pages cannot', async () => {
   const f = fixture(), row = await f.create();
   const custom = { email: 'custom@example.test', role: 'custom_x', assignments: [{ role: 'custom_x' }], customRoles: [{ key: 'custom_x', enabled: true, scope: 'global', modules: ['requests'], requestTypes: ['event'], permissions: ['reject', 'view_all'] }] };
-  await assert.rejects(f.engine.remove('content', row.id, owner, 1), { status: 403 });
   await assert.rejects(f.engine.remove('content', row.id, { email: 'other@example.test', assignments: [{ role: 'supervisor', assignedClubIds: [2] }] }, 1), { status: 404 });
   await assert.rejects(f.engine.remove('content', row.id, actor('pr'), 9), { status: 409 });
   assert.equal(P.mayDelete(custom, { ...f.ContentRequest.rows[0], workflow: { definition: { type: 'event', stages: [{ roles: ['custom_x'] }] } } }), false);

@@ -136,10 +136,18 @@ function mayView(actor, record) {
   return record.workflow.definition.stages.some(stage => stage.roles.some(role => scoped(actor, role, record)
     && (stage.id === record.workflow.stageId && (!record.workflow.assignedEmails?.length || record.workflow.assignedEmails.some(email => sameEmail(email, actor.email))) || stage.permissions[role]?.includes('view_all') && permitted(actor, role, 'view_all'))));
 }
+// Before the first approval, the president, a vice president and the heads who manage this kind of content (Media, or the
+// permission) may delete what their club sent. Never a speaker request, which has no content type.
+function clubMayTakeBack(actor, record) {
+  const flow = record.workflow;
+  if (!record.type || !['review', 'changes_requested'].includes(flow.state) || flow.history.some(event => ['approve', 'forward'].includes(event.action))) return false;
+  return grantedContent(actor, record) || assignments(actor).some(item => Number(item.clubId) === Number(record.clubId)
+    && (['president', 'vice_president'].includes(item.role) || item.role === 'head' && record.type !== 'entry_permit' && /\bmedia\b/i.test(item.committee || '')));
+}
 // The administrator and the approval team that reviews this request may delete it for good, whatever its state.
-// Club roles never may (a president reviews external speakers), nor custom roles: deleting is not in their permissions.
+// Custom roles never may: deleting is not in their permissions. The club may only take back its own content (below).
 function mayDelete(actor, record) {
-  return !!actor?.admin || record.workflow.definition.stages.some(stage => stage.roles.some(role =>
+  return !!actor?.admin || clubMayTakeBack(actor, record) || record.workflow.definition.stages.some(stage => stage.roles.some(role =>
     ['supervisor', 'pr', 'english', 'security', 'sso', 'dean', 'miu_events'].includes(role) && scoped(actor, role, record)));
 }
 function authorize(actor, record, action) {
@@ -183,4 +191,4 @@ function revisionPatch(record, patch) {
   if (!Object.entries(result).some(([key, value]) => !isDeepStrictEqual(value, record[key]))) fail(422, 'Change at least one requested field before resubmitting.');
   return result;
 }
-module.exports = { roles, types, actions, fields, descriptors, validateDefinition, customRoleProblems, defaults, assignments, scoped, permitted, owner, eligibleRoles, mayView, mayDelete, authorize, visibleFields, revisionPatch, WorkflowError, fail, clone, clean };
+module.exports = { roles, types, actions, fields, descriptors, validateDefinition, customRoleProblems, defaults, assignments, scoped, permitted, owner, eligibleRoles, mayView, mayDelete, clubMayTakeBack, authorize, visibleFields, revisionPatch, WorkflowError, fail, clone, clean };

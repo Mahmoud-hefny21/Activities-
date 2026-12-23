@@ -227,3 +227,21 @@ test('a head without permissions or tasks still gets no studio', async () => {
   expect($('#contentLayout').hidden).toBe(true);
   expect($('#sessionMessage').textContent).toBe('There are no content tasks assigned to you.');
 });
+
+test('a request waiting for its first approval has a Delete button, also for the Head of Media; an approved one does not', async () => {
+  session = { authenticated: true, club: { name: 'Robotics', role: 'head', committee: 'Media', canManageContent: true } };
+  content = [
+    { id: 5, type: 'event', title: 'New expo', status: 'pending_supervisor', workflow: { revision: 3 }, canDelete: true },
+    { id: 6, type: 'event', title: 'Accepted expo', status: 'pending_pr', workflow: { revision: 4 }, canDelete: false }
+  ];
+  let asked;
+  window.miuConfirmAction = async question => { asked = question; return true; };
+  render(<ClubContentBody />);
+  render(<ClubContent />);
+  await settle();
+  expect([...document.querySelectorAll('[data-delete]')].map(button => button.dataset.delete)).toEqual(['5']);
+  await act(async () => { fireEvent.click($('[data-delete="5"]')); });
+  await settle();
+  expect(asked).toMatchObject({ title: 'Delete “New expo”?', confirm: 'Delete', danger: true });
+  expect(sent.map(item => [item.method, item.path])).toEqual([['DELETE', '/api/workflow/requests/content/5?revision=3']]);
+});

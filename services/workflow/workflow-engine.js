@@ -173,7 +173,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     });
     void deliver(); return record;
   }
-  async function request(kind, id, actor, session) {
+  async function request(kind, id, actor, session, allowed = P.mayView) {
     if (customRoles && actor?.role?.startsWith('custom_')) {
       const currentAccount = await ClubAccount.findOne({ email: actor.email }).session(session).lean();
       actor.assignments = staffRoleAssignments(currentAccount).filter(item => item.role === actor.role);
@@ -181,7 +181,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
       if (!actor.assignments.length || !actor.customRoles.length) P.fail(403, 'This role assignment is no longer active.');
     }
     const record = await modelFor(kind).findOne(filterFor(kind, id)).session(session).lean();
-    if (!record || !P.mayView(actor, record)) P.fail(404, 'Request not found.');
+    if (!record || !allowed(actor, record)) P.fail(404, 'Request not found.');
     return record;
   }
   async function commit(kind, record, revision, actor, event, session, patch = {}) {
@@ -287,8 +287,9 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
   // Deletes a request completely: the request, its notifications and what it published. The activity log keeps who did it.
   async function remove(kind, id, actor, revision) {
     const record = await transaction(async session => {
-      const row = await request(kind, id, actor, session);
-      if (!P.mayDelete(actor, row)) P.fail(403, 'Only the approval team of this request can delete it.');
+      // The Head of Media may take back a request they do not otherwise open.
+      const row = await request(kind, id, actor, session, (who, item) => P.mayView(who, item) || P.clubMayTakeBack(who, item));
+      if (!P.mayDelete(actor, row)) P.fail(403, 'The club can delete a request only before its first approval. Ask the approval team to delete it.');
       if (row.workflow.revision !== revision) P.fail(409, 'This request has changed. Refresh to see the latest version.');
       const result = await modelFor(kind).deleteOne({ ...filterFor(kind, id), 'workflow.revision': revision }, { session });
       if (!result.deletedCount) P.fail(409, 'This request has changed. Refresh to see the latest version.');
@@ -299,7 +300,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
       // The club is told, because its request disappears from every list.
       if (row.workflow.ownerEmail && row.workflow.ownerEmail !== actor.email) await notifications.create([{ recipientEmail: row.workflow.ownerEmail, kind: 'message', requestRef,
         eventKey: crypto.createHash('sha256').update(`deleted:${kind}:${requestRef}:${row.workflow.ownerEmail}`).digest('hex'),
-        title: `${row.clubName || 'MIU'}: request deleted`, message: `“${row.title || row.speakerName}” was deleted by the approval team.`,
+        title: `${row.clubName || 'MIU'}: request deleted`, message: `“${row.title || row.speakerName}” was deleted by ${!actor.admin && P.clubMayTakeBack(actor, row) ? 'your club' : 'the approval team'}.`,
         link: '/pages/workflow.html', delivery: { channel: 'notification' }, emailStatus: null }], { session });
       return row;
     });
