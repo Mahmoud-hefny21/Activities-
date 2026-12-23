@@ -20,7 +20,7 @@ const OUT_DIR = path.join(ROOT, 'public/assets/react');
 const SERVER_FILE = path.join(ROOT, 'build/react-pages.mjs');
 const ENTRY_DIR = path.join(ROOT, '.tmp-react-entries');
 const slash = file => file.split(path.sep).join('/');
-const MOUNT = slash(path.join(CLIENT_DIR, 'mount.jsx'));
+const MOUNT = slash(path.join(CLIENT_DIR, 'lib/mount.jsx'));
 const APP_ENTRY = path.join(CLIENT_DIR, 'app/main.jsx');
 const MANIFEST = path.join(OUT_DIR, '.vite/manifest.json');
 const ENTRIES_DIR = path.join(CLIENT_DIR, 'entries');

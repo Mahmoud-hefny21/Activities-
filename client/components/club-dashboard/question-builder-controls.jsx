@@ -1,4 +1,4 @@
-import { mountInHost } from '../../mount.jsx';
+import { mountInHost } from '../../lib/mount.jsx';
 import { ApplicationQuestionList, InterviewSectionList } from './question-builders.jsx';
 
 export function initializeQuestionBuilders() {

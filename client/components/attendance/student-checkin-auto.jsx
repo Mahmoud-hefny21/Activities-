@@ -4,7 +4,7 @@
 // attendance QR opens once for that event.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { whenReady } from '../../when-ready.js';
+import { whenReady } from '../../lib/when-ready.js';
 
 const seenKey = item => `miu-checkin-opened:${item.source}:${item.clubId}:${item.eventRequestId || item.eventIndex}`;
 const qrUrl = item => '/pages/attendance-qr.html?' + new URLSearchParams({ source: item.source, clubId: String(item.clubId), eventIndex: String(item.eventIndex), ...(item.eventRequestId ? { eventRequestId: String(item.eventRequestId) } : {}) });

@@ -1,6 +1,6 @@
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
-import { mountInHost } from '../../mount.jsx';
+import { mountInHost } from '../../lib/mount.jsx';
 import { CommitteeAvailability, CommitteeHeads, VicePresidents } from './committee-heads.jsx';
 
 const headRoots = new WeakMap();

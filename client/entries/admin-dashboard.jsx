@@ -1,7 +1,7 @@
 // The admin dashboard (/admin and /admin/<tool>): the shared shell, then the open tool. The tools missing here are
 // pages of other dashboards that the server puts into #toolContent (services/admin/admin-dashboard-pages.js).
 import { AdminShell } from '../components/admin/admin-shell.jsx';
-import { mount } from '../mount.jsx';
+import { mount } from '../lib/mount.jsx';
 
 // These merge new data into what is on screen.
 const native = {

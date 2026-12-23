@@ -8,6 +8,7 @@ import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/spe
 import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
 import { asset } from '../../components/shared/page-head.jsx';
 import { approvalBodyProps, ApprovalBrand, ApprovalHead, ApprovalHero, ApprovalScripts } from '../../components/staff/approval-page.jsx';
+import { MIU_SEAL } from '../../lib/brand.js';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
@@ -110,7 +111,6 @@ export function Body() {
 // Each time the old script re-rendered (content.innerHTML = …) the panel remounts (`shown.key`),
 // so inputs and status lines reset exactly as before.
 const FRESH_MS = 25_000;
-const LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
 const TYPES = { event: 'Event', booth: 'Booth', feed: 'Feed post', entry_permit: 'Entry permit', year_plan: 'Year plan' };
 const str = value => String(value ?? '');
 const plain = value => (window.MiuUI?.plainWords || (text => String(text || '').replaceAll('_', ' ')))(value);
@@ -290,7 +290,7 @@ function ClubRequest({ item, ctl }) {
   const type = TYPES[item.type] || plain(item.type);
   return (
     <article className="supervisor-record req-card supervisor-request-card">
-      <img src={item.clubImage || LOGO} alt={`${item.clubName || 'Club'} logo`} loading="lazy" />
+      <img src={item.clubImage || MIU_SEAL} alt={`${item.clubName || 'Club'} logo`} loading="lazy" />
       <div className="req-summary supervisor-request-heading"><strong>{item.title || 'Untitled request'}</strong><div className="req-meta">{[item.clubName, type, item.date].filter(Boolean).map(str).join(' · ')}</div><span className="badge-status">{plain(item.status)}</span></div>
       {item.publishAt && <p className="req-meta content-publish-time">{'Requested publication: ' + new Date(item.publishAt).toLocaleString()}</p>}
       <CollaboratorStatuses collaborators={item.collaborators} />
@@ -541,7 +541,7 @@ function RequestDialog({ open, ctl }) {
       {' '}
       <div className="request-details-hero">
         <div className="request-detail-image-wrap">
-          <img id="supervisorRequestDetailImage" className="request-detail-image" alt={item ? `${item.clubName || 'Club'} logo` : 'Club logo'} src={item ? item.clubImage || LOGO : undefined} />
+          <img id="supervisorRequestDetailImage" className="request-detail-image" alt={item ? `${item.clubName || 'Club'} logo` : 'Club logo'} src={item ? item.clubImage || MIU_SEAL : undefined} />
         </div>
         {' '}
         <div className="request-dialog-head request-details-head">

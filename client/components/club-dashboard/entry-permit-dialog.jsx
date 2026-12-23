@@ -2,7 +2,7 @@
 // The dialog and form stay server-rendered; React draws the people/items rows into #dashboardPermitItemsBody.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { whenReady } from '../../when-ready.js';
+import { whenReady } from '../../lib/when-ready.js';
 
 const el = id => document.getElementById(id);
 let nextRow = 0;

@@ -2,8 +2,8 @@ import { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { createStore, useStore } from '../../lib/store.js';
 import { updateStudentNextEvent } from './student-next-event.jsx';
+import { MIU_SEAL } from '../../lib/brand.js';
 
-const logo = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
 const countIds = ['studentSidebarClubCount', 'studentDashboardClubCount', 'studentProfileClubCount'];
 let loaded = false;
 const store = createStore({ clubs: null, error: null });
@@ -28,7 +28,7 @@ export async function loadStudentClubs(force = false) {
 
 function StudentClubCard({ club }) {
   return <button type="button" className="student-club-card" data-open-club={String(club.id)} onClick={event => openClubDetail(Number(event.currentTarget.dataset.openClub))}>
-    <img src={String(club.image || logo)} alt="" loading="lazy" decoding="async" />
+    <img src={String(club.image || MIU_SEAL)} alt="" loading="lazy" decoding="async" />
     <span className="student-club-copy">
       <strong>{String(club.name ?? '')}</strong>
       <span>{[club.committee, club.position].filter(Boolean).join(' \u00b7 ') || 'Member'}</span>

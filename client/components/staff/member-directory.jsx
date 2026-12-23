@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { committeePill } from '../club-dashboard/member-roster.jsx';
-import { whenReady } from '../../when-ready.js';
+import { whenReady } from '../../lib/when-ready.js';
 
 const el = id => document.getElementById(id);
 const FRESH = 25_000;

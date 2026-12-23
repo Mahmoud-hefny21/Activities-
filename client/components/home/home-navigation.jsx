@@ -1,5 +1,5 @@
 import { scrollToPageStart } from '../../lib/page-scroll.mjs';
-import { mountInHost } from '../../mount.jsx';
+import { mountInHost } from '../../lib/mount.jsx';
 import { HomeLoadError } from './home-load-error.jsx';
 
 export async function deleteApplication(appId) {

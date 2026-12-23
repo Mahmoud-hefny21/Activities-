@@ -1,4 +1,4 @@
-import { mountInHost } from '../../mount.jsx';
+import { mountInHost } from '../../lib/mount.jsx';
 import { detailOr } from './dashboard-applicants.jsx';
 import { InterviewAnswers, InterviewQuestions } from './interview-review.jsx';
 

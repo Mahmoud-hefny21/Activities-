@@ -28,6 +28,7 @@ import { StudentNextEvent } from '../components/student/student-next-event.jsx';
 import { StudentProfile } from '../components/student/student-profile.jsx';
 import { StudentCheckinAuto } from '../components/attendance/student-checkin-auto.jsx';
 import { asset, AppIcons, CoreStyles, FontNoscript, FontPreconnect, FontPreload } from '../components/shared/page-head.jsx';
+import { MIU_LOGO } from '../lib/brand.js';
 
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "home-page" };
@@ -300,7 +301,7 @@ export function Body() {
           {' '}
           <section id="signInView" className="view">
             <div className="admin-login-panel">
-              <img className="club-login-miu-logo" src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" width="1940" height="800" alt="MIU logo" />
+              <img className="club-login-miu-logo" src={MIU_LOGO} width="1940" height="800" alt="MIU logo" />
               {' '}
               <span className="admin-eyebrow">SIGN IN</span>
               {' '}
@@ -351,7 +352,7 @@ export function Body() {
               <div className="student-dashboard-layout">
                 <aside className="student-dashboard-sidebar" aria-label="Student dashboard navigation">
                   <div className="student-sidebar-brand" aria-hidden="true">
-                    <img src="https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp" alt="" />
+                    <img src={MIU_LOGO} alt="" />
                     <span>
                       <strong>My Dashboard</strong>
                       <small>MIU Activities</small>

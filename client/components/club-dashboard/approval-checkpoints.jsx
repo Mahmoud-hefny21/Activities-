@@ -1,4 +1,4 @@
-import { mountInHost } from '../../mount.jsx';
+import { mountInHost } from '../../lib/mount.jsx';
 
 function ApprovalRequest({ request }) {
   const isEntryPermit = request.type === 'entry_permit';

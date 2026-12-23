@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { createStore, useStore } from '../../lib/store.js';
+import { MIU_LOGO } from '../../lib/brand.js';
 
 const storageKey = 'miu-my-forms';
-const defaultLogo = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp';
 const statusLabels = { pending: 'Pending', processing: 'Processing', accepted: 'Accepted', rejected: 'Rejected', removed: 'Removed' };
 let attendancePrefetchScheduled = false;
 const store = createStore({ forms: null, feedback: null });
@@ -56,7 +56,7 @@ export async function loadMyForms(state) {
   const forms = state.myForms.map(item => {
     const app = item.application;
     const club = state.clubs.find(entry => entry.id === app.clubId);
-    return { item, club, logo: (window.miuImage || String)(club?.image || defaultLogo, 120) };
+    return { item, club, logo: (window.miuImage || String)(club?.image || MIU_LOGO, 120) };
   });
   publish({ forms, state });
   if (window.loadMemberAttendanceAssignments && !attendancePrefetchScheduled) {

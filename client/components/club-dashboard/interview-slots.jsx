@@ -3,7 +3,7 @@
 // or set seats below the bookings). The form stays server-rendered; React draws #interviewSlotList.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { whenReady } from '../../when-ready.js';
+import { whenReady } from '../../lib/when-ready.js';
 
 const el = id => document.getElementById(id);
 const plain = slot => ({ id: slot.id, date: slot.date, start: slot.start, end: slot.end, capacity: Number(slot.capacity), location: slot.location || '' });

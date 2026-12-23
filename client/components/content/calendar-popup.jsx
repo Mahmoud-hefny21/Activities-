@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { CalendarMonth } from '../home/home-calendar.jsx';
+import { MIU_SEAL_SMALL } from '../../lib/brand.js';
 
-const MIU_LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto/v1796119905/miu-activities/static/pics/logo-svg.png';
 
 const parseDate = value => {
   const plain = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
@@ -32,7 +32,7 @@ async function loadEvents() {
     .map((event, eventIndex) => ({ ...event, clubId: club.id, clubName: club.name, clubImage: club.image, eventIndex })));
   const universityEvents = universityList.filter(item => item.type === 'event').map(event => ({
     ...event, clubId: 0, clubName: event.organization?.name || 'Misr International University',
-    clubImage: event.organization?.image || MIU_LOGO, eventIndex: event.id, university: true, universityContentId: event.id
+    clubImage: event.organization?.image || MIU_SEAL_SMALL, eventIndex: event.id, university: true, universityContentId: event.id
   }));
   return [...clubEvents, ...universityEvents].map(event => ({ ...event, parsed: parseDate(event.date) })).filter(event => event.parsed);
 }

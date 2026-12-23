@@ -1,6 +1,7 @@
 import { scrollToPageStart } from '../../lib/page-scroll.mjs';
-import { mountInHost } from '../../mount.jsx';
+import { mountInHost } from '../../lib/mount.jsx';
 import { RegistrationCards } from '../content/registration-sheet-list.jsx';
+import { MIU_LOGO } from '../../lib/brand.js';
 
 function ClubRegistrationList({ events }) {
   return <RegistrationCards events={events} emptyText="No club events are available yet." cardClass="club-registration-event" headingTag="h4" emptyClass="club-registration-empty" />;
@@ -83,7 +84,7 @@ export async function openClubPortal(initialSession = null) {
     }
     // Sidebar header: the club's logo, name and dashboard type.
     const sidebarLogo = document.getElementById('presidentSidebarLogo');
-    if (sidebarLogo) { sidebarLogo.src = club.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp'; sidebarLogo.alt = `${club.name} logo`; }
+    if (sidebarLogo) { sidebarLogo.src = club.image || MIU_LOGO; sidebarLogo.alt = `${club.name} logo`; }
     const sidebarName = document.getElementById('presidentSidebarName');
     if (sidebarName) sidebarName.textContent = club.name;
     const sidebarRole = document.getElementById('presidentSidebarRole');

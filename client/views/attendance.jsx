@@ -1,6 +1,7 @@
 // The page at /attendance.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { asset, AppIcons, CoreScripts } from '../components/shared/page-head.jsx';
+import { MIU_LOGO } from '../lib/brand.js';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -37,7 +38,6 @@ export function Body() {
 
 // React logic: renders into <main data-react-root>. A student opens this from an event QR code:
 // it shows the event, signs them in first if needed, then records their attendance.
-const LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp';
 
 export function App() {
   const { token, qrCode } = useMemo(() => {
@@ -113,7 +113,7 @@ export function App() {
 
   return (
     <>
-      <img className="club-login-miu-logo" src={LOGO} width="1940" height="800" alt="MIU logo" />{' '}
+      <img className="club-login-miu-logo" src={MIU_LOGO} width="1940" height="800" alt="MIU logo" />{' '}
       <span className="admin-eyebrow">EVENT CHECK-IN</span>{' '}
       <h1 id="attendanceTitle">{title}</h1>{' '}
       <p id="attendanceEventDetails">{details}</p>{' '}

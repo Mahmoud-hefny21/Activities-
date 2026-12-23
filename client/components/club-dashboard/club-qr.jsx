@@ -3,10 +3,10 @@
 // already asks the student to sign in first. The dialog stays server-rendered; React draws the preview image.
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { MIU_SEAL_SMALL } from '../../lib/brand.js';
 
 /* global state */
 const SIZE = 1000, QR = 760;
-const FALLBACK_LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto/v1796119905/miu-activities/static/pics/logo-svg.png';
 
 const loadImage = src => new Promise(resolve => {
   if (!src) { resolve(null); return; }
@@ -48,7 +48,7 @@ async function drawClubQr(club) {
   const badge = QR * 0.22, center = offset + QR / 2;
   context.fillStyle = '#ffffff';
   roundRect(context, center - badge / 2 - 10, center + 10 - badge / 2 - 10, badge + 20, badge + 20, 26); context.fill();
-  const logo = await loadImage(club.image) || await loadImage(FALLBACK_LOGO);
+  const logo = await loadImage(club.image) || await loadImage(MIU_SEAL_SMALL);
   if (logo) {
     context.save(); roundRect(context, center - badge / 2, center + 10 - badge / 2, badge, badge, 20); context.clip();
     const scale = Math.min(badge / logo.width, badge / logo.height);

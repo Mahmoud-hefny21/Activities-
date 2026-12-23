@@ -4,7 +4,7 @@
 // The rotating QR is drawn by window.renderAttendanceQr (attendance-qr-style.js) inside its box.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { whenReady } from '../../when-ready.js';
+import { whenReady } from '../../lib/when-ready.js';
 
 const todayInCairo = () => {
   const parts = new Intl.DateTimeFormat('en', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());

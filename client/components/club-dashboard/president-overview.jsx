@@ -2,7 +2,7 @@
 // (React port of president-overview.js). Draws into #presidentTodoList.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { whenReady } from '../../when-ready.js';
+import { whenReady } from '../../lib/when-ready.js';
 
 // the home data module keeps the signed-in club in its top-level `state` (exposed by the home entry).
 /* global state */

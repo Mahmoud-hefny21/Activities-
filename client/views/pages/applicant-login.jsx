@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { googleReturnTarget, studentReturnTarget } from '../../lib/return-target.mjs';
 import { PasswordInput } from '../../components/shared/password-input.jsx';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
+import { MIU_LOGO } from '../../lib/brand.js';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -48,7 +49,6 @@ export function Body() {
 // React logic: renders into <main data-react-root>. Email + password sign-in, and Google sign-in
 // (popup, or full-page in in-app browsers and the installed app). The Google button itself comes
 // from window.createMiuGoogleButton (/assets/js/google-signin-button.js).
-const LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp';
 const returnTarget = () => studentReturnTarget(window.location.search, window.location.origin);
 // Set by the home page (Apply, Rate) when a staff account is signed in: those need a student account.
 const studentRequired = () => new URLSearchParams(window.location.search).get('student') === '1';
@@ -219,7 +219,7 @@ export function App() {
 
   return (
     <div className="login-wrap">
-      <img className="club-login-miu-logo login-logo-light" src={LOGO} width="1940" height="800" alt="MIU logo" />
+      <img className="club-login-miu-logo login-logo-light" src={MIU_LOGO} width="1940" height="800" alt="MIU logo" />
       <img className="club-login-miu-logo login-logo-dark" src={LOGO_DARK} width="1940" height="800" alt="MIU logo" />{' '}
       <h1 id="loginTitle">{wording}</h1>{' '}
       <p className="sub">Sign in with your MIU account.</p>{' '}

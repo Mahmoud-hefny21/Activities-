@@ -3,6 +3,7 @@ import { Slot } from '../lib/slot.js';
 import { asset, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload } from '../components/shared/page-head.jsx';
 import { Directory, Sidebar } from '../components/admin/admin-sidebar.jsx';
 import { Icon, Loading } from '../components/admin/admin-ui.jsx';
+import { MIU_LOGO } from '../lib/brand.js';
 export const htmlProps = { "lang": "en", "className": "admin-v2-shell" };
 export const bodyProps = { "className": "admin-v2", "data-tool": "" };
 
@@ -35,7 +36,6 @@ export function Head() {
   );
 }
 
-const LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp';
 
 // The server fills in the open tool: its content, page title, tabs and the marked sidebar link
 // (services/admin/admin-dashboard-pages.js). client/components/admin/admin-shell.jsx brings the controls to life.
@@ -45,7 +45,7 @@ export function Body() {
       <header id="adminWorkspaceHeader" className="ad-header">
         <div className="topbar-container ad-topbar">
           <a href="/admin" className="ad-logo" aria-label="Admin overview">
-            <img data-light-logo-src={LOGO} data-dark-logo-src="/assets/img/brand/miu-logo-dark.webp?v=20261202small1" src={LOGO} alt="Misr International University" />
+            <img data-light-logo-src={MIU_LOGO} data-dark-logo-src="/assets/img/brand/miu-logo-dark.webp?v=20261202small1" src={MIU_LOGO} alt="Misr International University" />
             <span>Admin</span>
           </a>
           <button type="button" id="adminFind" className="ad-find" aria-haspopup="dialog" aria-keyshortcuts="Control+K" aria-label="Find a tool, club or person">

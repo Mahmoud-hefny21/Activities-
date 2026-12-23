@@ -6,6 +6,7 @@ import { createPortal } from 'react-dom';
 import { StorySharePanel } from '../../components/content/story-share-panel.jsx';
 import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
 import { asset, CoreScripts, CoreStyles } from '../../components/shared/page-head.jsx';
+import { MIU_SEAL } from '../../lib/brand.js';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "miu-events-dashboard-page staff-dashboard" };
 
@@ -129,7 +130,7 @@ export function Body() {
 // React logic: a hidden root that draws into the page's own containers (portals), so the sidebar
 // and panels stay server-rendered for the dashboard sidebar component. The admin dashboard's Publishing tool
 // (services/admin/admin-dashboard-pages.js) embeds the same App with only #miuEventsPanel present.
-const MIU = { key: 'miu', name: 'Misr International University', image: 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' };
+const MIU = { key: 'miu', name: 'Misr International University', image: MIU_SEAL };
 const FILL = { universityPostType: 'type', universityPostTitle: 'title', universityPostDescription: 'description', universityPostDate: 'date', universityPostTime: 'time', universityPostLocation: 'location', universityQuestion: 'question' };
 const isLogo = source => window.isMiuEventLogo(source);
 const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;

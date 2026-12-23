@@ -13,7 +13,7 @@ import { ApplicationFields } from '../components/applications/application-fields
 import { ApplicationSlotPicker, ApplicationSlots } from '../components/applications/application-slots.jsx';
 import { openApplicationForm, saveStudentProfile, startEditingMyForm } from '../components/applications/application-editor.jsx';
 import { ClubProfile } from '../components/clubs/club-profile.jsx';
-import { mountInHost } from '../mount.jsx';
+import { mountInHost } from '../lib/mount.jsx';
 import { initializeHomeCalendar } from '../components/home/home-calendar.jsx';
 import { updateEventsSlideshow } from '../components/home/events-slideshow.jsx';
 import { loadMyForms, rememberMyForm } from '../components/student/my-forms.jsx';

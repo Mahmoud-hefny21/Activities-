@@ -2,8 +2,8 @@
 // paged loading from /api/public-content/<section>, the page buttons under a list, the
 // MIU Hub card icons, the booth-sheet popup and the live-refresh hook.
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { MIU_LOGO } from '../../lib/brand.js';
 
-export const MIU_LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp';
 export const image = (value, width) => (window.miuImage || String)(value, width);
 export const siteTime = value => value ? (window.formatSiteTime?.(value) || value) : '';
 export const selecting = () => Boolean(window.getSelection?.().toString());

@@ -2,7 +2,7 @@
 // The panel stays server-rendered; this fills it in and runs its photo button and edit dialog.
 // window.loadStudentProfileView() loads it; calls made before React mounts wait for it.
 import { useEffect } from 'react';
-import { whenReady } from '../../when-ready.js';
+import { whenReady } from '../../lib/when-ready.js';
 
 let loader = null;
 const waiting = [];

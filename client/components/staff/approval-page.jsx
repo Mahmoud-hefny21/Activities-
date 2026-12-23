@@ -2,8 +2,8 @@
 // the <head>, the sidebar's brand row, the banner and the scripts at the end of the page.
 import { Slot } from '../../lib/slot.js';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../shared/page-head.jsx';
+import { MIU_SEAL } from '../../lib/brand.js';
 
-const LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png';
 export const approvalBodyProps = { className: 'staff-dashboard approval-dashboard' };
 
 export function ApprovalHead({ title, children }) {
@@ -35,7 +35,7 @@ export function ApprovalHead({ title, children }) {
 export function ApprovalBrand({ name }) {
   return (
     <div className="president-sidebar-brand" aria-hidden="true">
-      <img src={LOGO} alt="" />
+      <img src={MIU_SEAL} alt="" />
       <span><strong>{name}</strong><small>Approval Dashboard</small></span>
     </div>
   );
@@ -45,7 +45,7 @@ export function ApprovalHero({ label = 'APPROVALS COMMITTEE', title, titleId = '
   return (
     <div className="committee-top">
       <div className="club-dashboard-identity">
-        <span className="club-dashboard-logo"><img src={LOGO} alt="" /></span>
+        <span className="club-dashboard-logo"><img src={MIU_SEAL} alt="" /></span>
         <div>
           <div className="committee-label">{label}</div>
           {' '}

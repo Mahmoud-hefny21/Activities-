@@ -4,7 +4,7 @@
 // activity cards into #committeeAttendanceRecords.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { whenReady } from '../../when-ready.js';
+import { whenReady } from '../../lib/when-ready.js';
 import { checkoutLine } from '../../lib/checkout-label.js';
 
 const LABELS = { pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO', approved: 'SSO approved', rejected: 'Rejected' };

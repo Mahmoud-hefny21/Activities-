@@ -1,4 +1,4 @@
-import { mountInHost } from '../../mount.jsx';
+import { mountInHost } from '../../lib/mount.jsx';
 import { ApplicantList, InterviewRows, RecentApplicants } from './dashboard-applicants.jsx';
 
 export function renderHeadDashboard() {

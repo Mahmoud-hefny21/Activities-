@@ -4,7 +4,7 @@
 // (attendance-qr-style.js) into #attendanceQrCanvas, as before.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { whenReady } from '../../when-ready.js';
+import { whenReady } from '../../lib/when-ready.js';
 import { stayText } from '../../lib/checkout-label.js';
 
 const el = id => document.getElementById(id);

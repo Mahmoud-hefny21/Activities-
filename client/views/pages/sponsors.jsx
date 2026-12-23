@@ -1,6 +1,7 @@
 // The page at /pages/sponsors.html, served by Express (services/platform/react-pages.js) from this file.
 import { useCallback, useState } from 'react';
-import { DetailSheet, HubCard, Meta, MIU_LOGO, Pagination, SearchBox, FilterPills, image, usePagedContent } from '../../components/content/public-content.jsx';
+import { DetailSheet, HubCard, Meta, Pagination, SearchBox, FilterPills, image, usePagedContent } from '../../components/content/public-content.jsx';
+import { MIU_LOGO } from '../../lib/brand.js';
 import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload, PageMeta, pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 

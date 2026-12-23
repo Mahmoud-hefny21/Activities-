@@ -7,7 +7,7 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ClubAvatar } from './committee-attendance.jsx';
-import { whenReady } from '../../when-ready.js';
+import { whenReady } from '../../lib/when-ready.js';
 import { checkoutLine } from '../../lib/checkout-label.js';
 
 const FRESH_MS = 25_000;

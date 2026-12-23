@@ -1,3 +1,4 @@
+import { MIU_SEAL } from './brand.js';
 const state = {
   clubs: [],
   universityContent: [],
@@ -193,7 +194,7 @@ function getAllEvents() {
   );
   const universityEvents = (state.universityContent || []).filter((item) => item.type === 'event').map((event) => ({
     ...event, clubId: 0, clubName: event.organization?.name || 'Misr International University',
-    clubImage: event.organization?.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', eventIndex: event.id, university: true,
+    clubImage: event.organization?.image || MIU_SEAL, eventIndex: event.id, university: true,
     universityContentId: event.id
   }));
   return [...clubEvents, ...universityEvents];
@@ -287,7 +288,7 @@ function renderEventsSlideshow() {
   const universityItems = (state.universityContent || []).map((item) => ({
     ...item, contentType: item.type === 'event' ? 'event' : 'feed',
     clubId: 0, clubName: item.organization?.name || 'Misr International University',
-    clubImage: item.organization?.image || 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png', university: true,
+    clubImage: item.organization?.image || MIU_SEAL, university: true,
     universityContentId: item.id, index: item.id,
     parsedDate: parseEventDate(item.date || item.createdAt) || todayStart
   }));

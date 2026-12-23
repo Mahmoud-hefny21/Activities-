@@ -1,10 +1,10 @@
 import { CLUB_CONTENT_SECTIONS, clubBoothLiveStatus, compareClubNewest, compareClubUpcoming, formatClubCardDate } from '../../lib/club-content.js';
 import { FeedMedia } from '../content/public-content.jsx';
 import { CollabAttribution, CollabLogos } from '../content/collaboration.jsx';
+import { MIU_LOGO } from '../../lib/brand.js';
 
 const arrow = '\u203a';
 const right = '\u2192';
-const baseLogo = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp';
 const viewAll = { event: '/pages/events.html', feed: '/pages/feed.html', sponsor: '/pages/sponsors.html', booth: '/pages/booths.html' };
 const text = value => String(value ?? '');
 
@@ -41,7 +41,7 @@ function EventRow({ club, item, ordinal, original }) {
 
 function MiniCard({ club, item, section, ordinal, original }) {
   const sponsor = section.type === 'sponsor';
-  const logo = (window.miuImage || String)((sponsor && item.sponsorLogo) || club.image || baseLogo, 180);
+  const logo = (window.miuImage || String)((sponsor && item.sponsorLogo) || club.image || MIU_LOGO, 180);
   const status = sponsor ? { key: 'sponsor', label: item.sponsorCompany || 'Sponsor' } : clubBoothLiveStatus(item);
   const title = text(item.title || (sponsor ? item.sponsorName : item.boothName) || section.label);
   return <article className="club-card club-content-card club-ref-mini-card">
