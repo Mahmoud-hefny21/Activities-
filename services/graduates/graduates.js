@@ -15,7 +15,7 @@ const fail = (status, message) => Object.assign(new Error(message), { status });
 const norm = value => String(value || '').trim().toLowerCase();
 const later = (a, b) => (new Date(b.to || b.from || 0)) - (new Date(a.to || a.from || 0));
 
-function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, Application, StudentAccount, AttendanceRecord, UniversityContent }) {
+function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceAssignment, UniversityContent, isActivityEnded }) {
   const major = value => facultyName(value) || String(value || '').trim();
   const clubRolesOf = (account, names) => staffRoleAssignments(account).filter(item => CLUB_ROLES[item.role])
     .map(item => ({ clubId: item.clubId, club: names.get(item.clubId) || `Club ${item.clubId}`, role: CLUB_ROLES[item.role], committee: item.committee }));
@@ -101,6 +101,10 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
     if (roles.length) {
       await removeClubRoles({ ClubAccount, session, email });
       await recordClosedStaffAccount(account, session);
+    }
+    // Attendance tasks of events still to come end the way a president cancels them; tasks of past events stay.
+    for (const task of await AttendanceAssignment.find({ memberEmail: email }).session(session).lean()) {
+      if (!isActivityEnded(task.eventDate)) await AttendanceAssignment.deleteOne({ _id: task._id }, { session });
     }
     const [created] = await Graduate.create([{ email, studentAccountId: student?._id || null, name: person.name, universityId: displayMiuId(person.universityId, email),
       major: person.major || '', graduatedAt: new Date(), graduatedBy: by, roles }], { session });

@@ -26,7 +26,8 @@ function store(rows = []) {
     find: filter => query(() => rows.filter(row => matches(row, filter)).map(plain), () => rows.filter(row => matches(row, filter)).map(save)),
     findOne: filter => query(() => { const row = rows.find(item => matches(item, filter)); return row ? plain(row) : null; }, () => { const row = rows.find(item => matches(item, filter)); return row ? save(row) : null; }),
     create: async data => Array.isArray(data) ? data.map(add) : add(data),
-    updateMany: (filter, update) => change(filter, update, true), updateOne: (filter, update) => change(filter, update, false) };
+    updateMany: (filter, update) => change(filter, update, true), updateOne: (filter, update) => change(filter, update, false),
+    deleteOne: async filter => { rows.splice(rows.findIndex(row => matches(row, filter)), 1); } };
 }
 
 const email = 'nour2100001@miuegypt.edu.eg', studentId = 'a'.repeat(24);
@@ -38,11 +39,12 @@ async function site(t, role = 'pr') {
     Club: store([{ id: 1, name: 'Robotics', members: 2, memberRoster: [{ id: 'm1', name: 'Nour', email, committee: 'PR', position: 'Head' }, { id: 'm2', name: 'Ali', email: 'ali@miuegypt.edu.eg' }], removedMembers: [], events: [] }]),
     Application: store([{ id: 9, clubId: 2, email, studentName: 'Nour', status: 'removed', committee: 'IT', createdAt: new Date('2025-01-01') }]),
     ClubAccount: store([{ email, role: 'english', clubId: 0, committee: '', assignedClubIds: [], roleAssignments: [] }]),
+    AttendanceAssignment: store([{ _id: 't1', memberEmail: email, eventDate: '2020-01-01' }, { _id: 't2', memberEmail: email, eventDate: '2999-01-01' }, { _id: 't3', memberEmail: 'ali@miuegypt.edu.eg', eventDate: '2999-01-01' }]),
     AttendanceRecord: store([checkIn(1), checkIn(2, { email: 'old@miuegypt.edu.eg', studentAccountId: studentId }), checkIn(3, { approvalStatus: 'rejected' }), checkIn(4, { email: 'ali@miuegypt.edu.eg' })])
   };
   const who = { role }, app = express();
   app.use(express.json());
-  registerGraduates(app, { ...models, databaseReady: () => true, sameOrigin: req => !req.headers.origin, inTransaction: work => work({}), recordClosedStaffAccount: async () => {},
+  registerGraduates(app, { ...models, isActivityEnded: date => date < '2026-01-01', databaseReady: () => true, sameOrigin: req => !req.headers.origin, inTransaction: work => work({}), recordClosedStaffAccount: async () => {},
     getAccount: async () => who.role && who.role !== 'admin' ? { role: who.role, email: `${who.role}@miuegypt.edu.eg` } : null, isAdmin: async () => who.role === 'admin' });
   const server = app.listen(0); t.after(() => server.close());
   const call = async (method, path, body, type = 'application/json') => {
@@ -80,6 +82,7 @@ test('graduation ends the membership and keeps the account, the history and ever
   assert.equal(club.removedMembers[0].source, 'graduated');
   assert.deepEqual(models.AttendanceRecord.rows, attendance);
   assert.deepEqual(models.StudentAccount.rows, account);
+  assert.deepEqual(models.AttendanceAssignment.rows.map(task => task._id), ['t1', 't3'], 'only their task for a coming event ends');
   assert.equal(models.ClubAccount.rows[0].role, 'english', 'a role outside the clubs is not touched');
 
   const { body: person } = await call('GET', `/${body.id}`);

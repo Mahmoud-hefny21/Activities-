@@ -8177,7 +8177,7 @@ require('./services/reports/report-downloads').registerReportDownloads(app, {
   }
 });
 require('./services/graduates/graduate-routes').registerGraduates(app, {
-  Club, ClubAccount, Application, StudentAccount, AttendanceRecord, UniversityContent, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest,
+  Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceAssignment, UniversityContent, isActivityEnded: isAttendanceActivityEnded, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest,
   getAccount: getClubAccountFromRequest, isAdmin: isAdminSessionValid, inTransaction, recordClosedStaffAccount,
   async afterGraduation(email, ended) {
     const { refreshCachedMembership } = require('./services/clubs/club-member-removal');
