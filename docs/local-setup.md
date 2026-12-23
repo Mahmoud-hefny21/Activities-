@@ -43,8 +43,10 @@ npm start
 - `npm start` and `npm run dev` install the packages by themselves when `package-lock.json` changed.
 - The first line drops the view counters the server writes, which can otherwise block the pull.
 - The `checkout` line matters on a computer that is still on `react-spa`: a plain `git pull` there brings nothing new.
-- The database is **never** changed automatically. When `changed database script/sync-original-database.sql` changed, take
-  a backup and run it yourself (see the README in that folder). It can be run again safely.
+- The database is updated **automatically**: the first start after taking a new version adds the missing tables and columns
+  to the database in `.env` and fixes its data (names, clubs, heads, badges, committees). It saves at once and makes no
+  backup, so check `.env` and have a backup first. It only edits and never deletes, and it runs once per version and database.
+  It worked when the last line says `0 failed`. Details: the README in `changed database script`.
 
 ## 3. Prepare SQL Server
 
