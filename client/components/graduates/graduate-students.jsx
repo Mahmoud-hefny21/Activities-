@@ -30,9 +30,9 @@ function MarkGraduated({ ui, onClose, onDone }) {
     return () => { stopped = true; clearTimeout(timer); };
   }, [query]);
   async function mark(student) {
-    const ends = [...student.roles, ...student.clubs.map(club => `Member of ${club}`)];
+    const ends = [...student.roles, ...student.clubs.map(club => `Member of ${club}`), ...student.applications.map(club => `Application to ${club}`)];
     if (!await confirmAction({ title: `Mark ${student.name} as graduated?`, danger: true, confirm: 'Mark as graduated', list: ends,
-      message: `${ends.length ? 'These club roles and memberships end now. ' : ''}The account, events and attendance stay saved.` })) return;
+      message: `${ends.length ? 'These club roles, memberships and applications end now. ' : ''}The account, events and attendance stay saved.` })) return;
     setState({ busy: student.email, error: '' });
     try { const graduate = await post(API, { email: student.email }); toast(`${graduate.name} is now a graduate`); onDone(graduate.id); }
     catch (error) { setState({ busy: '', error: error.message }); }

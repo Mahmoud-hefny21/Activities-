@@ -44,8 +44,8 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
 
   // Students who can be marked as graduated: student accounts, and club members who never signed in.
   async function searchStudents(query) {
-    const [clubs, accepted, students, graduates, accounts] = await Promise.all([
-      Club.find({}).select('id name memberRoster').lean(), Application.find({ status: 'accepted' }).select('email studentName universityId major clubId').lean(),
+    const [clubs, applications, students, graduates, accounts] = await Promise.all([
+      Club.find({}).select('id name memberRoster').lean(), Application.find({ status: { $in: ['accepted', 'pending'] } }).select('email studentName universityId major clubId status').lean(),
       StudentAccount.find({}).select('email name universityId major').lean(), Graduate.find({}).select('email').lean(),
       ClubAccount.find({}).select('email role clubId committee assignedClubIds roleAssignments').lean()
     ]);
@@ -53,14 +53,18 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
     const add = (person, clubId) => {
       const email = norm(person.email);
       if (!email || graduated.has(email)) return;
-      const known = people.get(email) || { email, name: person.name, universityId: displayMiuId(person.universityId, email), major: '', clubs: new Set(), roles: [] };
+      const known = people.get(email) || { email, name: person.name, universityId: displayMiuId(person.universityId, email), major: '', clubs: new Set(), roles: [], applications: [] };
       known.major ||= major(person.major);
       if (clubId !== undefined) known.clubs.add(names.get(clubId) || `Club ${clubId}`);
       people.set(email, known);
     };
     for (const student of students) add(student);
     for (const club of clubs) for (const member of club.memberRoster || []) add(member, club.id);
-    for (const application of accepted) add({ ...application, name: application.studentName }, application.clubId);
+    for (const application of applications) {
+      const accepted = application.status === 'accepted';
+      add({ ...application, name: application.studentName }, accepted ? application.clubId : undefined);
+      if (!accepted) people.get(norm(application.email))?.applications.push(names.get(application.clubId) || `Club ${application.clubId}`);
+    }
     for (const account of accounts) {
       const person = people.get(norm(account.email));
       if (person) for (const { club, role, committee } of clubRolesOf(account, names)) { person.clubs.add(club); person.roles.push([role, committee, club].filter(Boolean).join(', ')); }
@@ -77,9 +81,11 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
     const student = await StudentAccount.findOne({ email }).session(session).lean();
     const inRoster = await Club.find({ 'memberRoster.email': email }).select('id').session(session).lean();
     const applications = await Application.find({ email, status: 'accepted' }).session(session).lean();
+    const waiting = await Application.find({ email, status: 'pending' }).session(session).lean();
     const clubIds = [...new Set([...inRoster.map(club => club.id), ...applications.map(item => Number(item.clubId))])];
     const ended = [];
-    let person = student || applications[0] && { ...applications[0], name: applications[0].studentName };
+    const applied = applications[0] || waiting[0];
+    let person = student || applied && { ...applied, name: applied.studentName };
     for (const clubId of clubIds) {
       const club = await Club.findOne({ id: clubId }).select('id members memberRoster removedMembers').session(session);
       if (!club) continue;
@@ -102,13 +108,15 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
       await removeClubRoles({ ClubAccount, session, email });
       await recordClosedStaffAccount(account, session);
     }
+    const closed = waiting.map(item => item.id);
+    if (closed.length) await Application.updateMany({ email, status: 'pending', id: { $in: closed } }, { $set: { status: 'removed' }, $unset: { studentClubKey: 1 } }, { session, runValidators: true });
     // Attendance tasks of events still to come end the way a president cancels them; tasks of past events stay.
     for (const task of await AttendanceAssignment.find({ memberEmail: email }).session(session).lean()) {
       if (!isActivityEnded(task.eventDate)) await AttendanceAssignment.deleteOne({ _id: task._id }, { session });
     }
     const [created] = await Graduate.create([{ email, studentAccountId: student?._id || null, name: person.name, universityId: displayMiuId(person.universityId, email),
-      major: person.major || '', graduatedAt: new Date(), graduatedBy: by, roles }], { session });
-    return { id: String(created._id), name: created.name, ended };
+      major: person.major || '', graduatedAt: new Date(), graduatedBy: by, roles, closedApplications: closed }], { session });
+    return { id: String(created._id), name: created.name, ended, closed };
   }
 
   async function find(id) {
@@ -129,7 +137,7 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
     const clubs = await Club.find({}).select('id name memberRoster removedMembers').lean();
     const applications = await Application.find({ email, status: { $in: ['accepted', 'removed'] } }).select('id clubId committee memberPosition status createdAt').lean();
     const account = await StudentAccount.findOne({ email }).select('name phone universityId major').lean();
-    const names = new Map(clubs.map(club => [club.id, club.name])), memberships = [], told = new Set();
+    const names = new Map(clubs.map(club => [club.id, club.name])), memberships = [], told = new Set(graduate.closedApplications);
     const add = (club, { committee, position }, from, to, now = false) => memberships.push({ club, committee: committee || '', position: position || 'Member', from: from || null, to: to || null, current: now });
     for (const club of clubs) {
       for (const member of club.memberRoster || []) if (norm(member.email) === email) add(club.name, member, member.createdAt, null, true);

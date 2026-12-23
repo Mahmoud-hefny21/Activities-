@@ -23,7 +23,7 @@ const profile = { ...graduates[0], phone: '', graduatedBy: 'pr@x.test', roles: [
   events: [{ title: 'Open Day', club: 'Robotics', type: 'Event', date: '2026-03-01', role: 'Attendee', status: 'Approved', stayed: '2 h' }],
   certificates: [{ id: 'c1', studentName: 'Nour Hassan', activityCount: 2, issuedAt: '2026-06-02', issuedBy: 'dean@x.test' }] };
 const template = { id: 't1', fileName: 'design.pdf', page: { width: 842, height: 595 }, fields: defaultFields({ width: 842, height: 595 }), active: false, createdAt: '2026-06-01' };
-const answers = { '/api/graduates': { graduates }, '/api/graduates/g1': profile, '/api/graduates/students?q=': { students: [{ email: 'new@x.test', name: 'Mona Adel', universityId: '', major: '', clubs: ['Chess'], roles: ['President, Chess'] }] },
+const answers = { '/api/graduates': { graduates }, '/api/graduates/g1': profile, '/api/graduates/students?q=': { students: [{ email: 'new@x.test', name: 'Mona Adel', universityId: '', major: '', clubs: ['Chess'], roles: ['President, Chess'], applications: ['Drama'] }] },
   'POST /api/graduates': { id: 'g1', name: 'Mona Adel' }, 'POST /api/graduates/g1/certificates': { certificate: { id: 'c2' } }, '/api/graduates/templates': { templates: [template] }, 'PUT /api/graduates/templates/t1': { template } };
 const press = async name => { await act(async () => fireEvent.click(screen.getByRole('button', { name }))); await settle(); };
 beforeEach(() => { vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {}); vi.stubGlobal('FontFace', class { load() { return Promise.reject(new Error('no font')); } }); HTMLCanvasElement.prototype.getContext = () => null; });
@@ -65,7 +65,7 @@ test('marking a student asks first, names what ends, then opens the profile', as
   await act(async () => { await new Promise(resolve => setTimeout(resolve, 350)); });
   window.miuConfirmAction.mockResolvedValueOnce(false);
   await press('Mark Mona Adel as graduated');
-  expect(window.miuConfirmAction.mock.calls[0][0].list).toEqual(['President, Chess', 'Member of Chess']);
+  expect(window.miuConfirmAction.mock.calls[0][0].list).toEqual(['President, Chess', 'Member of Chess', 'Application to Drama']);
   expect(writes()).toEqual([]);
   await press('Mark Mona Adel as graduated');
   expect(writes()).toEqual([{ method: 'POST', url: '/api/graduates', body: { email: 'new@x.test' } }]);

@@ -8179,9 +8179,10 @@ require('./services/reports/report-downloads').registerReportDownloads(app, {
 require('./services/graduates/graduate-routes').registerGraduates(app, {
   Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceAssignment, UniversityContent, isActivityEnded: isAttendanceActivityEnded, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest,
   getAccount: getClubAccountFromRequest, isAdmin: isAdminSessionValid, inTransaction, recordClosedStaffAccount,
-  async afterGraduation(email, ended) {
+  async afterGraduation(email, ended, closed) {
     const { refreshCachedMembership } = require('./services/clubs/club-member-removal');
     for (const { club, removed } of ended) refreshCachedMembership({ clubs, applications }, club, removed);
+    for (const application of applications) if (closed.includes(application.id)) { application.status = 'removed'; delete application.studentClubKey; }
     await refreshCachedClubAccounts([email]);
   }
 });

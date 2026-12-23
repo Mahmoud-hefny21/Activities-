@@ -44,8 +44,8 @@ function registerGraduates(app, deps) {
 
   router.get('/', answer(async () => ({ graduates: await graduates.list() })));
   router.post('/', answer(async req => {
-    const { ended, ...graduate } = await inTransaction(session => graduates.graduate({ email: req.body?.email, by: req.graduatesActor, session, recordClosedStaffAccount }));
-    await afterGraduation(String(req.body.email).trim().toLowerCase(), ended);
+    const { ended, closed, ...graduate } = await inTransaction(session => graduates.graduate({ email: req.body?.email, by: req.graduatesActor, session, recordClosedStaffAccount }));
+    await afterGraduation(String(req.body.email).trim().toLowerCase(), ended, closed);
     return graduate;
   }, 201));
   router.get('/students', answer(async req => {

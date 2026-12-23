@@ -37,7 +37,8 @@ async function site(t, role = 'pr') {
     Graduate: store(), GraduateCertificate: store(), CertificateFile: store(), CertificateTemplate: store(), UniversityContent: store(),
     StudentAccount: store([{ _id: studentId, email, name: 'Nour Hassan', universityId: '2021/00001', major: 'Computer Science' }]),
     Club: store([{ id: 1, name: 'Robotics', members: 2, memberRoster: [{ id: 'm1', name: 'Nour', email, committee: 'PR', position: 'Head' }, { id: 'm2', name: 'Ali', email: 'ali@miuegypt.edu.eg' }], removedMembers: [], events: [] }]),
-    Application: store([{ id: 9, clubId: 2, email, studentName: 'Nour', status: 'removed', committee: 'IT', createdAt: new Date('2025-01-01') }]),
+    Application: store([{ id: 9, clubId: 2, email, studentName: 'Nour', status: 'removed', committee: 'IT', createdAt: new Date('2025-01-01') },
+      { id: 10, clubId: 3, email, studentName: 'Nour', status: 'pending', studentClubKey: 'key', committee: 'PR' }, { id: 11, clubId: 3, email: 'ali@miuegypt.edu.eg', studentName: 'Ali', status: 'pending', committee: 'PR' }]),
     ClubAccount: store([{ email, role: 'english', clubId: 0, committee: '', assignedClubIds: [], roleAssignments: [] }]),
     AttendanceAssignment: store([{ _id: 't1', memberEmail: email, eventDate: '2020-01-01' }, { _id: 't2', memberEmail: email, eventDate: '2999-01-01' }, { _id: 't3', memberEmail: 'ali@miuegypt.edu.eg', eventDate: '2999-01-01' }]),
     AttendanceRecord: store([checkIn(1), checkIn(2, { email: 'old@miuegypt.edu.eg', studentAccountId: studentId }), checkIn(3, { approvalStatus: 'rejected' }), checkIn(4, { email: 'ali@miuegypt.edu.eg' })])
@@ -83,6 +84,7 @@ test('graduation ends the membership and keeps the account, the history and ever
   assert.deepEqual(models.AttendanceRecord.rows, attendance);
   assert.deepEqual(models.StudentAccount.rows, account);
   assert.deepEqual(models.AttendanceAssignment.rows.map(task => task._id), ['t1', 't3'], 'only their task for a coming event ends');
+  assert.deepEqual(models.Application.rows.map(item => [item.id, item.status, item.studentClubKey]), [[9, 'removed', undefined], [10, 'removed', undefined], [11, 'pending', undefined]], 'only their waiting application closes');
   assert.equal(models.ClubAccount.rows[0].role, 'english', 'a role outside the clubs is not touched');
 
   const { body: person } = await call('GET', `/${body.id}`);

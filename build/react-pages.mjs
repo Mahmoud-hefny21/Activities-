@@ -9124,13 +9124,17 @@ function MarkGraduated({ ui, onClose, onDone }) {
 		};
 	}, [query]);
 	async function mark(student) {
-		const ends = [...student.roles, ...student.clubs.map((club) => `Member of ${club}`)];
+		const ends = [
+			...student.roles,
+			...student.clubs.map((club) => `Member of ${club}`),
+			...student.applications.map((club) => `Application to ${club}`)
+		];
 		if (!await confirmAction({
 			title: `Mark ${student.name} as graduated?`,
 			danger: true,
 			confirm: "Mark as graduated",
 			list: ends,
-			message: `${ends.length ? "These club roles and memberships end now. " : ""}The account, events and attendance stay saved.`
+			message: `${ends.length ? "These club roles, memberships and applications end now. " : ""}The account, events and attendance stay saved.`
 		})) return;
 		setState({
 			busy: student.email,
@@ -40521,7 +40525,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=d43df4087b",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=8223fcdc24",
 		"preloads": [],
 		"spa": false
 	},
@@ -40539,7 +40543,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=31679189fe",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=0e3c6c5788",
 		"preloads": [],
 		"spa": false
 	},
@@ -40918,10 +40922,10 @@ var info = [
 ];
 var bundles = {
 	"attendance": "/assets/react/attendance.js?v=c93cee4e45",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=d43df4087b",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=8223fcdc24",
 	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=b864f5e7a5",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=d230c2f892",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=31679189fe",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=0e3c6c5788",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=b864f5e7a5",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=87bff1c777",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=fc31a9934c",
@@ -40941,7 +40945,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=754d5b0ec4",
 	"speaker-request": "/assets/react/speaker-request.js?v=75766f3d27",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=6c466484dd",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=8384983daf",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

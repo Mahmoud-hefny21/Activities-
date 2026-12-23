@@ -13,7 +13,9 @@ const graduateSchema = new documents.Schema({
   graduatedAt: { type: Date, required: true },
   graduatedBy: { type: String, default: '', maxlength: 254 },
   // [{ clubId, club, role, committee }]: removing a role from an account leaves no other trace of it.
-  roles: { type: [Mixed], default: [] }
+  roles: { type: [Mixed], default: [] },
+  // Ids of the applications that still waited for an answer that day: they closed without a membership.
+  closedApplications: { type: Mixed, default: () => [] }
 }, { timestamps: true });
 
 // The uploaded design, always kept as a one-page PDF. Rows are never changed or deleted, so a certificate that was
