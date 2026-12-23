@@ -1,6 +1,4 @@
 const crypto = require('node:crypto');
-const fs = require('node:fs');
-const path = require('node:path');
 const { toolIds } = require('./admin-dashboard-pages');
 const dependencies = {
   workflows: ['WorkflowDefinition', 'CustomStaffRole'],
@@ -10,7 +8,7 @@ const dependencies = {
   'quiz-points': ['QuizSubmission', 'Club'],
   committees: ['Club', 'ClubAccount'], 'application-forms': ['Club'],
   'club-feedback': ['StudentFeedback', 'Club'], 'university-feedback': ['StudentFeedback', 'UniversityContent'],
-  'club-analytics': ['Club', 'Application', 'SiteSetting', 'LocalClubViews'], 'event-analytics': ['Club', 'EventRegistration', 'StudentInterest', 'AttendanceRecord', 'SiteSetting', 'LocalEventViews'],
+  'club-analytics': ['Club', 'Application', 'SiteSetting'], 'event-analytics': ['Club', 'EventRegistration', 'StudentInterest', 'AttendanceRecord', 'SiteSetting'],
   'account-passwords': ['ClubAccount'], 'admin-settings': ['AccountPhoto', 'AdminAuthState', 'ClubAccount'],
   'website-content': ['Club', 'UniversityContent'],
   clubs: ['Club'], archives: ['Club'], 'excel-review': ['Club', 'ClubAccount'], 'member-import': ['Club'], homepage: ['SiteSetting'], applications: ['Application', 'Club'],
@@ -27,7 +25,7 @@ function revisionsFromModels(versions) {
   return Object.fromEntries(toolIds.map(tool => [tool, digest((dependencies[tool] || Object.keys(versions)).map(name => `${name}:${versions[name] || ''}`).join('|'))]));
 }
 function changedTools(previous, current) { return toolIds.filter(tool => previous?.[tool] !== current[tool]); }
-function createRevisionReader({ models = require('../../database/catalog').catalog(), runtime = require('../../database/runtime'), localRevisions = async () => ({}) }) {
+function createRevisionReader({ models = require('../../database/catalog').catalog(), runtime = require('../../database/runtime') }) {
   let cached, savedAt = 0, pending, warned = false;
   return async function readRevisions() {
     if (cached && Date.now() - savedAt < 3000) return cached;
@@ -53,7 +51,6 @@ function createRevisionReader({ models = require('../../database/catalog').catal
         result = await runtime.request().query(query(present));
       }
       for (const row of result.recordset) versions[row.model] = row.revision;
-      Object.assign(versions, await localRevisions());
       cached = revisionsFromModels(versions); savedAt = Date.now(); return cached;
     })().finally(() => { pending = null; });
     return pending;
@@ -61,14 +58,7 @@ function createRevisionReader({ models = require('../../database/catalog').catal
 }
 function registerAdminDashboardLive(app, { requireAdmin, sessionSecret, ready }) {
   const models = require('../../database/catalog').catalog();
-  const directory = process.env.LOCAL_DATA_DIRECTORY ? path.resolve(process.env.LOCAL_DATA_DIRECTORY) : path.resolve(__dirname, '../../data');
-  const localRevisions = async () => Object.fromEntries(await Promise.all([
-    ['LocalClubViews', 'club-views.json'], ['LocalEventViews', 'event-views.json']
-  ].map(async ([key, file]) => {
-    const stat = await fs.promises.stat(path.join(directory, file)).catch(() => null);
-    return [key, stat ? `${stat.mtimeMs}:${stat.size}` : 'missing'];
-  })));
-  const readRevisions = createRevisionReader({ models, localRevisions });
+  const readRevisions = createRevisionReader({ models });
   const identity = req => crypto.createHmac('sha256', sessionSecret).update(String(req.headers.cookie || '').split(';')
     .map(value => value.trim()).filter(value => /^(miu_admin|miu_club)=/.test(value)).sort().join(';')).digest('hex');
   app.get('/api/admin/dashboard-state', requireAdmin, async (req, res) => {

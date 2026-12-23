@@ -626,8 +626,8 @@ let homepageSettings = readJsonFile(homepageFile, {
   subtitle: 'Explore all clubs and apply to the ones that match your interests.'
 });
 let adminCredentials = readJsonFile(adminCredentialsFile, null);
-let clubViews = readJsonFile(clubViewsFile, {});
-let eventViews = readJsonFile(eventViewsFile, {});
+const viewCounts = require('./services/content/view-counts').createViewCounts({ SiteSetting,
+  oldCounts: { clubs: readJsonFile(clubViewsFile, {}), events: readJsonFile(eventViewsFile, {}) } });
 let sessionSecret = process.env.ADMIN_SESSION_SECRET || adminCredentials?.sessionSecret || crypto.randomBytes(32).toString('hex');
 if (httpSecurity.production(process.env) && (!process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_SESSION_SECRET.length < 32)) {
   throw new Error('Production requires an explicit ADMIN_SESSION_SECRET of at least 32 characters. Configure it before deploying.');
@@ -2789,18 +2789,18 @@ require('./services/content/university-content').registerPublicUniversityContent
 const isFirstView = require('./services/content/view-dedupe').createViewDeduper({ secret: sessionSecret });
 const firstViewOf = (req, target) => isFirstView(target, httpSecurity.trustedClientIp(req), req.get('user-agent'));
 
-app.post('/api/clubs/:id/view', (req, res) => {
+app.post('/api/clubs/:id/view', async (req, res) => {
   const clubId = Number(req.params.id);
   const club = clubs.find((item) => Number(item.id) === clubId);
   if (!club) return res.status(404).json({ message: 'Club not found.' });
-  if (!firstViewOf(req, `club:${clubId}`)) return res.json({ clubId, views: Number(clubViews[String(clubId)] || 0), counted: false });
-  clubViews[String(clubId)] = Number(clubViews[String(clubId)] || 0) + 1;
+  if (!requireLiveDatabase(res)) return;
   try {
-    writeJsonFile(clubViewsFile, clubViews);
+    if (!firstViewOf(req, `club:${clubId}`)) return res.json({ clubId, views: (await viewCounts.read())('clubs', clubId), counted: false });
+    res.json({ clubId, views: await viewCounts.add('clubs', clubId) });
   } catch (error) {
-    console.error('Could not persist club views:', error.message);
+    console.error('Could not count a club view:', error.name);
+    res.status(503).json({ message: 'Could not record this club view.' });
   }
-  res.json({ clubId, views: clubViews[String(clubId)] });
 });
 
 app.get('/api/admin/session', async (req, res) => {
@@ -3171,9 +3171,8 @@ app.post('/api/events/:clubId/:eventIndex/view', async (req, res) => {
     const key = eventRequestId > 0 ? `${clubId}:request:${eventRequestId}` : `${clubId}:${eventIndex}`;
     res.setHeader('Cache-Control', 'no-store');
     // A repeat view within the window changes neither the counter nor the student's interest score.
-    if (!firstViewOf(req, `event:${key}`)) return res.json({ views: Number(eventViews[key] || 0), counted: false });
-    eventViews[key] = Number(eventViews[key] || 0) + 1;
-    writeJsonFile(eventViewsFile, eventViews);
+    if (!firstViewOf(req, `event:${key}`)) return res.json({ views: (await viewCounts.read())('events', key), counted: false });
+    const views = await viewCounts.add('events', key);
     const student = await getStudentAccountFromRequest(req, res);
     if (student) {
       const interestKey = { studentEmail: student.email, clubId, eventIndex };
@@ -3196,7 +3195,7 @@ app.post('/api/events/:clubId/:eventIndex/view', async (req, res) => {
       }
     }
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ views: eventViews[key] });
+    res.json({ views });
   } catch (error) {
     console.error('Could not track event view:', error.name);
     res.status(503).json({ message: 'Could not record this event view.' });
@@ -8404,13 +8403,16 @@ app.put('/api/admin/clubs/:id/committee-availability', withFreshCommittees, asyn
   await updateCommitteeAvailability(clubId, req.body.committees, res);
 });
 
-app.get('/api/admin/club-views', (req, res) => {
+app.get('/api/admin/club-views', async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
-  res.json(clubs.map((club) => ({
-    clubId: Number(club.id),
-    name: club.name,
-    views: Number(clubViews[String(club.id)] || 0)
-  })));
+  if (!requireLiveDatabase(res)) return;
+  try {
+    const viewsOf = await viewCounts.read();
+    res.json(clubs.map((club) => ({ clubId: Number(club.id), name: club.name, views: viewsOf('clubs', club.id) })));
+  } catch (error) {
+    console.error('Club views could not be read:', error.name);
+    res.status(503).json({ message: 'Could not load club views right now.' });
+  }
 });
 
 app.get('/api/admin/event-analytics', async (req, res) => {
@@ -8418,11 +8420,12 @@ app.get('/api/admin/event-analytics', async (req, res) => {
     return res.status(503).json({ message: 'Live database analytics are unavailable while the database is disconnected.' });
   }
   try {
-    const [clubRecords, registrations, attendance, studentInterests] = await Promise.all([
+    const [clubRecords, registrations, attendance, studentInterests, viewsOf] = await Promise.all([
       Club.find({ archivedAt: null }).select('id name events').sort({ name: 1 }).lean(),
       EventRegistration.find({}).select('clubId eventIndex eventTitle').lean(),
       AttendanceRecord.find({ itemType: 'event' }).select('clubId eventRequestId eventTitle').lean(),
-      StudentInterest.find({}).select('clubId eventIndex registered').lean()
+      StudentInterest.find({}).select('clubId eventIndex registered').lean(),
+      viewCounts.read()
     ]);
     const registrationCounts = new Map();
     for (const registration of registrations) {
@@ -8457,7 +8460,7 @@ app.get('/api/admin/event-analytics', async (req, res) => {
       return {
         clubId: Number(club.id), clubName: club.name || 'Club', eventIndex,
         title, date: String(event.date || ''),
-        views: Math.max(0, Number(eventViews[requestId > 0 ? `${Number(club.id)}:request:${requestId}` : `${Number(club.id)}:${eventIndex}`]) || 0),
+        views: viewsOf('events', requestId > 0 ? `${Number(club.id)}:request:${requestId}` : `${Number(club.id)}:${eventIndex}`),
         registrations: registrationCounts.get(eventKey) || 0,
         studentInterest: studentInterestCounts.get(eventKey) || 0,
         studentRegistrations: studentRegistrationCounts.get(eventKey) || 0,

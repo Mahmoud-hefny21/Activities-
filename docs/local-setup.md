@@ -159,8 +159,6 @@ node --test
 node tests/entry-permit-workflow.js && node tests/speaker-request-workflow.js && node tests/attendance-circular-code.js
 ```
 
-- Running the server changes `data/club-views.json`. Do not commit it; undo it with
-  `git checkout -- data/club-views.json`.
 - Never commit `.env*` or `database-backup/`.
 
 ## 8. Sending your work

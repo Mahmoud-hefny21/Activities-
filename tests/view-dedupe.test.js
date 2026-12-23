@@ -34,8 +34,8 @@ test('memory stays bounded', () => {
 test('both view endpoints check for a first view before incrementing', () => {
   const source = fs.readFileSync(require.resolve('../server'), 'utf8');
   const club = source.slice(source.indexOf("app.post('/api/clubs/:id/view'"), source.indexOf("app.get('/api/admin/session'"));
-  assert.ok(club.indexOf('firstViewOf(req') < club.indexOf('+ 1'));
+  assert.ok(club.indexOf('firstViewOf(req') < club.indexOf('viewCounts.add('));
   const event = source.slice(source.indexOf("app.post('/api/events/:clubId/:eventIndex/view'"), source.indexOf("app.get('/api/club-auth/session'"));
-  assert.ok(event.indexOf('firstViewOf(req') < event.indexOf('+ 1'));
+  assert.ok(event.indexOf('firstViewOf(req') < event.indexOf('viewCounts.add('));
   assert.ok(event.indexOf('firstViewOf(req') < event.indexOf('detailViews'), 'interest score is not raised by repeats');
 });
