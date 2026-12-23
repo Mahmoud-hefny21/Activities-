@@ -78,7 +78,7 @@ test('full-page Google sign-in needs the g_csrf_token cookie and field to match'
 test('the return target after Google sign-in stays on this site', () => {
   assert.equal(safeReturnPath('/pages/events.html?id=4#top'), '/pages/events.html?id=4#top');
   assert.equal(safeReturnPath('/'), '/');
-  for (const target of ['https://attacker.example/', '//attacker.example/x', '/\\attacker.example', 'javascript:alert(1)', 'pages/events.html', '/a\nb', '', undefined, '/' + 'a'.repeat(600)]) {
+  for (const target of ['https://attacker.example/', '//attacker.example/x', '/\\attacker.example', '/.//attacker.example/x', '/x/..//attacker.example', 'javascript:alert(1)', 'pages/events.html', '/a\nb', '', undefined, '/' + 'a'.repeat(600)]) {
     assert.equal(safeReturnPath(target), '/', String(target));
   }
 });

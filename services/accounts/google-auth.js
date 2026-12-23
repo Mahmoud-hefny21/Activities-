@@ -59,7 +59,8 @@ function safeReturnPath(value) {
   if (!target.startsWith('/') || target.startsWith('//') || target.startsWith('/\\') || target.length > 512 || /[\u0000-\u001f\u007f]/.test(target)) return '/';
   try {
     const parsed = new URL(target, 'https://miu.invalid');
-    return parsed.origin === 'https://miu.invalid' ? `${parsed.pathname}${parsed.search}${parsed.hash}` : '/';
+    // "/.//host" normalizes to "//host", which a browser reads as another site.
+    return parsed.origin === 'https://miu.invalid' && !parsed.pathname.startsWith('//') ? `${parsed.pathname}${parsed.search}${parsed.hash}` : '/';
   } catch {
     return '/';
   }

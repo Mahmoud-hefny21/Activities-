@@ -25,6 +25,8 @@ export const typeLabels = { event: 'Event', feed: 'Feed post', sponsor: 'Sponsor
 const historyLabels = { remove_media: 'Photo or video removed', submitted: 'Submitted', approve: 'Approved', approved: 'Approved', reject: 'Rejected', request_changes: 'Corrections requested', resubmit: 'Corrections resubmitted', resubmitted: 'Corrections resubmitted', comment: 'Comment added', forward: 'Escalated', assign: 'Reviewers assigned', automatic_forward: 'Moved on automatically' };
 const when = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
 
+const blockedReason = blocked => blocked.reason === 'no_reviewers' ? 'No eligible reviewers are available. An administrator can review on behalf of this role, or assign staff.' : blocked.assignedEmails?.length ? 'The assigned reviewers cannot complete this stage. An administrator can review on behalf of the role, or reassign reviewers.' : 'Not enough eligible reviewers for this request. An administrator can review on behalf of the required role, or repair staff assignments.';
+
 const StateBadge = ({ state, extra = '' }) => <span className={`workflow-badge workflow-state-${state}`}>{stateLabel(state) + extra}</span>;
 const Feedback = ({ value }) => <p data-workflow-feedback="" role="status" aria-live="polite" className={value.error ? 'workflow-error' : undefined}>{value.text}</p>;
 const useFeedback = () => {

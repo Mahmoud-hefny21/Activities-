@@ -67,7 +67,8 @@ if (!check) {
     base: '/assets/react/',
     build: {
       outDir: OUT_DIR, emptyOutDir: true, target: 'es2020', manifest: true,
-      rolldownOptions: { input, output: { entryFileNames: '[name].js', chunkFileNames: 'chunks/[name]-[hash].js', assetFileNames: 'chunks/[name]-[hash][extname]' } }
+      // strict: shared code never lands in a page's own file. A chunk would import that file without the page's ?v=, so the browser would run it twice.
+      rolldownOptions: { input, preserveEntrySignatures: 'strict', output: { entryFileNames: '[name].js', chunkFileNames: 'chunks/[name]-[hash].js', assetFileNames: 'chunks/[name]-[hash][extname]' } }
     }
   });
 }
@@ -77,8 +78,10 @@ for (const name of [...clientPages.map(page => page.name), 'app', ...ENTRIES.map
   if (!fs.existsSync(bundle)) throw new Error(`Missing bundle ${slash(path.relative(ROOT, bundle))}. Run npm run build:react.`);
   versions.set(name, crypto.createHash('sha256').update(fs.readFileSync(bundle)).digest('hex').slice(0, 10));
 }
-// The chunks an app page needs, so its document can start loading them alongside app.js.
 const manifest = JSON.parse(fs.readFileSync(MANIFEST, 'utf8'));
+const entryImport = Object.values(manifest).flatMap(chunk => (chunk.imports || []).filter(key => manifest[key]?.isEntry).map(key => `${chunk.file} imports ${manifest[key].file}`))[0];
+if (entryImport) throw new Error(`${entryImport}: the browser would run that page script twice.`);
+// The chunks an app page needs, so its document can start loading them alongside app.js.
 const preloadsFor = file => {
   const files = new Set();
   const visit = key => {

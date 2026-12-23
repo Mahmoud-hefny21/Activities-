@@ -47,7 +47,7 @@ export function App() {
   }
   return (
     <ContentStudio type="event" pageTitle="Event Studio" label="EVENT MODULE" formTitle="New event" listTitle="Your events" collect={collect} fill={fill} reset={() => { image.current = ''; }}>
-      <label>Title</label>
+      <label htmlFor="titleInput">Title</label>
       {' '}
       <input id="titleInput" required />
       {' '}
@@ -59,7 +59,7 @@ export function App() {
       {' '}
       <PickerInput id="timeInput" type="time" label="Time" />
       {' '}
-      <label>Location</label>
+      <label htmlFor="locationInput">Location</label>
       {' '}
       <input id="locationInput" />
       {' '}
@@ -97,15 +97,15 @@ export function App() {
         <small className="meta">Requires QR check-in for eligible students.</small>
       </div>
       {' '}
-      <label>Budget</label>
+      <label htmlFor="budgetInput">Budget</label>
       {' '}
       <input id="budgetInput" type="text" placeholder="Optional" />
       {' '}
-      <label>Description</label>
+      <label htmlFor="descInput">Description</label>
       {' '}
       <textarea id="descInput" />
       {' '}
-      <label>Image (required for review)</label>
+      <label htmlFor="imageInput">Image (required for review)</label>
       {' '}
       <input id="imageInput" type="file" accept="image/*" />
       {' '}

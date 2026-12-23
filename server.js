@@ -2646,6 +2646,9 @@ require('./services/platform/public-data-stream').registerPublicDataStream(app, 
 // list stays small; `?media=links` is still accepted for existing callers.
 app.use(['/api/clubs/:id', '/api/admin/clubs/:id'], withLoadedClub(req => req.params.id));
 app.use('/api/admin/club-heads', withLoadedClub(req => req.body?.clubId || req.query.clubId));
+// An application id that is not a whole number is a wrong address (404), not a database failure (503).
+app.use(['/api/my-forms/:id', '/api/applications/:id', '/api/admin/applications/:id'], (req, res, next) => (
+  req.params.id === 'access' || Number.isSafeInteger(Number(req.params.id)) ? next() : res.status(404).json({ message: 'This form could not be found.' })));
 
 app.get('/api/clubs', async (req, res) => {
   try {

@@ -26,6 +26,8 @@ test('security: redirect never leaves the site (open redirect)', () => {
     'https://evil.example/steal',
     '//evil.example/steal',
     '/\\evil.example',
+    '/.//evil.example/steal',
+    '/x/..//evil.example',
     'javascript:alert(1)',
     'data:text/html,<script>alert(1)</script>',
     ' https://evil.example',
@@ -42,6 +44,7 @@ test('Google routes verified staff to their dashboard and students to their safe
   assert.equal(target({ authenticated: true, role: 'vice_president', redirect: '/club-dashboard' }), '/club-dashboard');
   assert.equal(target({ authenticated: true, role: 'student', redirect: '/club-dashboard' }), '/?apply=14');
   assert.equal(target({ authenticated: true, role: 'vice_president', redirect: '//evil.example' }), '/?apply=14');
+  assert.equal(target({ authenticated: true, role: 'vice_president', redirect: '/.//evil.example' }), '/?apply=14');
   assert.equal(target({ authenticated: false, role: 'vice_president', redirect: '/club-dashboard' }), '/?apply=14');
   // Multi-role staff get no redirect from the server, so they stay on the page they signed in from.
   assert.equal(target({ authenticated: true, role: 'vice_president', redirect: null }), '/?apply=14');

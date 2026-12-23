@@ -54,7 +54,7 @@ export function Body() {
           <div className="nav-right ad-header-actions">
             <button type="button" id="adminNavRefresh" className="ad-btn is-quiet is-icon" aria-label="Load the latest data" title="Load the latest data"><Icon name="refresh" /></button>
             <a href="/" className="ad-btn is-quiet is-icon" aria-label="View the website" title="View the website"><Icon name="external" /></a>
-            <button type="button" id="adminOpenAs" className="ad-btn ad-open-as" aria-haspopup="dialog"><Icon name="switch" /><span>Open as</span></button>
+            <button type="button" id="adminOpenAs" className="ad-btn ad-open-as" aria-haspopup="dialog" aria-label="Open as"><Icon name="switch" /><span>Open as</span></button>
             <button type="button" className="ad-account" popoverTarget="adminAccountMenu" aria-label="Your account" title="Your account"><span id="accountInitial" className="ad-avatar">A</span></button>
             <div id="adminAccountMenu" popover="auto" className="ad-menu-list">
               <p><strong id="accountName">Administrator</strong><small id="accountEmail"></small></p>

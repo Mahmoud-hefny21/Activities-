@@ -611,7 +611,8 @@
     .ad-btn.is-small { min-height: 38px; }
     .ad-btn.is-icon { width: 42px; }
     :is(.ad-toolbar, .ad-field, .ad-inline) :is(input:not([type="checkbox"], [type="radio"]), select, textarea) { min-height: 44px; font-size: 16px; }
-    .ad-table-wrap { overflow-x: auto; }
+    /* relative: the hidden labels inside the table stay in its scroll area instead of widening the page. */
+    .ad-table-wrap { position: relative; overflow-x: auto; }
     .ad-table th { position: static; }
     .ad-bulk { bottom: 84px; }
     .ad-segmented button, .ad-state { min-height: 38px; }

@@ -39,27 +39,27 @@ export function App() {
     <ContentStudio type="sponsor" pageTitle="Sponsor Studio" label="SPONSOR MODULE" formTitle="New sponsor request" listTitle="Your sponsors"
       collect={collect} fill={fill} reset={() => { media.current = { logo: '', attachment: '' }; }}>
       {say => <>
-        <label>Sponsor Name</label>
+        <label htmlFor="sponsorNameInput">Sponsor Name</label>
         {' '}
         <input id="sponsorNameInput" required />
         {' '}
-        <label>Company Name</label>
+        <label htmlFor="sponsorCompanyInput">Company Name</label>
         {' '}
         <input id="sponsorCompanyInput" />
         {' '}
-        <label>Contact Person</label>
+        <label htmlFor="sponsorContactInput">Contact Person</label>
         {' '}
         <input id="sponsorContactInput" />
         {' '}
-        <label>Email</label>
+        <label htmlFor="sponsorEmailInput">Email</label>
         {' '}
         <input id="sponsorEmailInput" type="email" />
         {' '}
-        <label>Phone Number</label>
+        <label htmlFor="sponsorPhoneInput">Phone Number</label>
         {' '}
         <input id="sponsorPhoneInput" type="tel" />
         {' '}
-        <label>Sponsorship Type</label>
+        <label htmlFor="sponsorTypeInput">Sponsorship Type</label>
         {' '}
         <select id="sponsorTypeInput">
           <option value="bronze">Bronze</option>
@@ -71,25 +71,25 @@ export function App() {
           <option value="platinum">Platinum</option>
         </select>
         {' '}
-        <label>Sponsorship Amount/Value</label>
+        <label htmlFor="sponsorAmountInput">Sponsorship Amount/Value</label>
         {' '}
         <input id="sponsorAmountInput" type="text" placeholder="e.g. 50,000 EGP" />
         {' '}
-        <label>Sponsorship Benefits</label>
+        <label htmlFor="sponsorBenefitsInput">Sponsorship Benefits</label>
         {' '}
         <textarea id="sponsorBenefitsInput" placeholder="What benefits will the sponsor receive?" />
         {' '}
-        <label>Description</label>
+        <label htmlFor="sponsorDescInput">Description</label>
         {' '}
         <textarea id="sponsorDescInput" />
         {' '}
-        <label>Company Logo (required for review)</label>
+        <label htmlFor="sponsorLogoInput">Company Logo (required for review)</label>
         {' '}
         <input id="sponsorLogoInput" type="file" accept="image/*" />
         {' '}
         <small className="meta">Required to submit; optional for drafts.</small>
         {' '}
-        <label>Attachment/Agreement (optional)</label>
+        <label htmlFor="sponsorAttachmentInput">Attachment/Agreement (optional)</label>
         {' '}
         <input id="sponsorAttachmentInput" type="file" onChange={async event => {
           const input = event.currentTarget, file = input.files[0];
@@ -97,7 +97,7 @@ export function App() {
           if (file) media.current.attachment = await fileToDataUrl(file);
         }} />
         {' '}
-        <label>Additional Notes</label>
+        <label htmlFor="sponsorNotesInput">Additional Notes</label>
         {' '}
         <textarea id="sponsorNotesInput" />
       </>}

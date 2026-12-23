@@ -124,7 +124,7 @@ export function App() {
         {' '}
         <PickerInput id="timeInput" type="time" label="Time" />
         {' '}
-        <label>Description</label>
+        <label htmlFor="descInput">Description</label>
         {' '}
         <textarea id="descInput" />
         {' '}

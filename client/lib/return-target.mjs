@@ -4,7 +4,8 @@ export function studentReturnTarget(search, origin) {
   const target = new URLSearchParams(search).get('redirect') || '/';
   try {
     const parsed = new URL(target, origin);
-    return target.startsWith('/') && parsed.origin === origin
+    // "/.//host" normalizes to "//host", which a browser reads as another site.
+    return target.startsWith('/') && parsed.origin === origin && !parsed.pathname.startsWith('//')
       ? `${parsed.pathname}${parsed.search}${parsed.hash}`
       : '/';
   } catch { return '/'; }
@@ -16,7 +17,7 @@ export function googleReturnTarget(result, search, origin) {
   if (!result?.authenticated || result.role === 'student' || typeof result.redirect !== 'string') return studentReturnTarget(search, origin);
   try {
     const target = new URL(result.redirect, origin);
-    if (result.redirect.startsWith('/') && target.origin === origin) return target.pathname + target.search + target.hash;
+    if (result.redirect.startsWith('/') && target.origin === origin && !target.pathname.startsWith('//')) return target.pathname + target.search + target.hash;
   } catch { /* Fall back to the same-site return link. */ }
   return studentReturnTarget(search, origin);
 }
