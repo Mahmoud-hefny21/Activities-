@@ -173,13 +173,18 @@ test('members: a head given Members manages the whole roster but never the peopl
     + slice("app.patch('/api/club/members/:memberId'", "require('./services/clubs/club-member-removal')") + slice('const vicePresidentOnlyByPresident', '// The Committee Heads change, called for a badge'), {
     Club: { findOne: () => Object.assign(query(club), { select: () => Object.assign(Promise.resolve(record), query(club)) }) }, Application: { find: () => query([]) },
     ClubAccount: { findOne: filter => query(roles[filter.email.split('@')[0]] ? { role: roles[filter.email.split('@')[0]], clubId: 1 } : null) },
-    clubCommittees: require('../services/clubs/club-committees'), clubCommitteeNames: () => ['HR', 'PR'], clubBadgeNames: () => ['Member'], buildClubMemberListing: value => ({ id: 1, members: value.memberRoster, totalCount: value.memberRoster.length }),
+    clubCommittees: require('../services/clubs/club-committees'), clubCommitteeNames: () => ['General', 'HR', 'PR'], clubBadgeNames: () => ['Member'], buildClubMemberListing: value => ({ id: 1, members: value.memberRoster, totalCount: value.memberRoster.length }),
     saveVicePresident: async () => { throw new Error('must not change access'); }, saveHeadBadge: async () => { throw new Error('must not change access'); } });
   const manager = head(['members']);
   assert.deepEqual([(await api.call(manager, 'GET', '/api/club/members')).body].map(body => [body.members.length, body.canManage]), [[5, true]]);
   assert.deepEqual([(await api.call(head(null), 'GET', '/api/club/members')).body].map(body => [body.members.map(item => item.id), body.canManage]), [[['own'], false]]);
   const edit = (as, id, body) => api.call(as, 'PATCH', `/api/club/members/${id}`, body).then(result => result.status);
+  // The committee of 'm' was removed: a new badge alone keeps them waiting, a committee does not.
+  Object.assign(club.memberRoster[0], { committee: 'General', unassignedFrom: 'HR' });
+  assert.equal(await edit(manager, 'm', { position: 'Writer', committee: 'General' }), 200);
+  assert.equal(club.memberRoster[0].unassignedFrom, 'HR');
   assert.equal(await edit(manager, 'm', { position: 'Writer', committee: 'PR' }), 200);
+  assert.equal(club.memberRoster[0].unassignedFrom, undefined);
   assert.equal(club.memberRoster[0].committee, 'PR');
   assert.equal(await edit(head(null), 't', { position: 'Writer' }), 404);
   for (const [id, position] of [['m', 'Vice President'], ['m', 'Head of HR'], ['m', 'Co-Head of HR'], ['m', 'President'], ['t', 'Member'], ['h', 'Member'], ['v', 'Writer']]) {

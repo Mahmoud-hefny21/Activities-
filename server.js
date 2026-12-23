@@ -5433,6 +5433,8 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
         .find(name => name.toLowerCase() === requestedCommittee.toLowerCase()) || '';
       if (!committee) return res.status(400).json({ message: 'Choose a committee of this club.' });
     }
+    // A member who waits for a committee stays marked when only the badge changes: the form sends "General" again.
+    const assigned = committee && committee.toLowerCase() !== 'general';
     // Vice President and Head badges are given and taken away together with their dashboard.
     await applyBadgeAccess(req.clubAccount, memberId, position, committee);
     if (memberId.startsWith('application-')) {
@@ -5446,7 +5448,7 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
         filter.committee = current.committee;
       }
       const application = await Application.findOneAndUpdate(filter, {
-        $set: { memberPosition: position, memberType, ...(committee ? { committee, unassignedFrom: '' } : {}) }
+        $set: { memberPosition: position, memberType, ...(committee ? { committee, ...(assigned ? { unassignedFrom: '' } : {}) } : {}) }
       }, { new: true, runValidators: true });
       if (!application) return res.status(404).json({ message: 'Accepted member not found in your committee.' });
       const cached = applications.find((item) => item.id === applicationId);
@@ -5461,7 +5463,7 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
     if (!member) return res.status(404).json({ message: 'Member not found in your committee.' });
     member.position = position;
     member.memberType = memberType;
-    if (committee) Object.assign(member, { committee, unassignedFrom: undefined });
+    if (committee) Object.assign(member, { committee, ...(assigned ? { unassignedFrom: undefined } : {}) });
     await club.save();
     const cachedClub = clubs.find((item) => item.id === req.clubAccount.clubId);
     if (cachedClub) cachedClub.memberRoster = club.memberRoster || [];

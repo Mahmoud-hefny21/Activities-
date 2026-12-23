@@ -395,10 +395,10 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
           .then(result => { if (live && result) setBlock(result); })
           .catch(() => { /* The server still enforces the rule. */ });
       }
-      // A permission given or taken back while the page is open: read the page again with the new rights.
+      // A permission taken back while the page is open: read the page again without it. A new one never interrupts work.
       if (club.role !== 'president') access = setInterval(async () => {
         const now = document.visibilityState === 'visible' && await fetch('/api/club-auth/session', { cache: 'no-store' }).then(response => (response.ok ? response.json() : null)).catch(() => null);
-        if (live && now && String((now.club?.contentTypes || []).includes(type)) !== String((rights || []).includes(type))) window.location.reload();
+        if (live && now && rights?.includes(type) && !now.club?.contentTypes?.includes(type)) window.location.reload();
       }, 15000);
       await loadContent();
       const requested = Number(new URLSearchParams(window.location.search).get('edit'));

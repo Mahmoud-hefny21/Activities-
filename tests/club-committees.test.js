@@ -18,7 +18,7 @@ test('a new committee is saved in the club once, open for applications, with the
   assert.equal((await add('stage crew')).committee, 'Stage Crew');
   assert.equal(committees.isCreated(mine, 'podcast'), true); assert.equal(committees.isCreated(mine, 'PR'), false);
   const saved = mine.saved;
-  for (const [name, status] of [['', 400], ['General', 400], ['Board', 400], ['pr', 409]]) await assert.rejects(add(name), { status }, name);
+  for (const [name, status] of [['', 400], ['General', 400], ['Board', 400], ['pr', 409], ['P.R', 409]]) await assert.rejects(add(name), { status }, name);
   await assert.rejects(add('New', { clubId: 9 }), { status: 404 });
   assert.equal(mine.saved, saved);
 });

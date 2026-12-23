@@ -22,8 +22,10 @@ async function createCommittee({ Club, session, clubId, committee, known, offere
   const typed = withoutHeadTitle(committee);
   if (!typed) throw fail(400, 'Enter the committee name.');
   if (isFixed(typed)) throw fail(400, `${typed} is already part of every club. Choose another name.`);
-  const taken = offered.find(name => norm(name) === norm(typed)) || offered.find(name => sameCommittee(name, typed));
-  if (taken) throw fail(409, `${taken} is already a committee of this club.`);
+  if (offered.some(name => norm(name) === norm(typed))) throw fail(409, `${typed} is already a committee of this club.`);
+  // Heads see everyone whose committee is written like theirs ("PR" and "Public Relations"), so two such names cannot be two committees.
+  const alike = offered.find(name => sameCommittee(name, typed));
+  if (alike) throw fail(409, `This club has ${alike}, and ${typed} reads as the same committee. Choose a clearly different name.`);
   // Members may already be listed under this name: keep the way it is written there.
   const name = known.find(item => norm(item) === norm(typed)) || typed;
   const club = await Club.findOne({ id: clubId }).select('committeeAvailability').session(session);
