@@ -211,7 +211,7 @@ const initFloatingBack = () => {
     if (!added) addInlineBack();
     else if (findBack(added)) { added.remove(); queue(); }
   };
-  const drawing = new MutationObserver(settleInlineBack);
+  const drawing = new MutationObserver(() => { settleInlineBack(); queue(); });
   const placeInlineBack = () => {
     settleInlineBack();
     drawing.observe(document.body, { childList: true, subtree: true });

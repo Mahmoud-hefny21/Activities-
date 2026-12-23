@@ -48,3 +48,13 @@ test('a page with its own Back never gets a second one', () => {
   vi.advanceTimersByTime(700);
   expect(backs()).toHaveLength(0);
 });
+
+test('a Back button React draws late still gets its arrow', async () => {
+  initFloatingBack();
+  vi.advanceTimersByTime(100);
+  const link = ownBack();
+  document.querySelector('main').append(link);
+  await Promise.resolve();
+  vi.advanceTimersByTime(50);
+  expect(link.textContent).toBe('← Back');
+});
