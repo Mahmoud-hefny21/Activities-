@@ -13,6 +13,9 @@ anything users see or do. Read all of this before changing code.
 3. **Database:** local writes go to a real database. `npm start` and `npm run dev` update and fix the database in `.env`
    once per version (`scripts/sync-database.cjs`); `node server.js` does not. Never run destructive SQL, migrations or
    imports, and never touch Azure, without the owner's explicit OK.
+   Every change to a table, or to how something is saved, comes in the same commit with the step that updates the owner's
+   original database by itself at the next `npm start`: structure = the next file in `database/migrations/`, then
+   `node scripts/build-original-sync.cjs`; data = `changed database script/fix-club-data.cjs`. These only add and edit, never delete.
 4. **Never commit** `.env*`, `database-backup/`, or `data/club-views.json` (running the server
    changes that file; restore it with `git checkout -- data/club-views.json`).
 5. Do not re-add `.html` files. Pages are React files rendered by the server.

@@ -1,6 +1,8 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
+const { createHash } = require('node:crypto');
 const { generate, output } = require('../scripts/build-original-sync.cjs');
 
 test('standalone upgrade matches the migration sources and preserves legacy ages', () => {
@@ -23,4 +25,12 @@ test('upgrade checks target and required schema inside a single guarded batch', 
     ['AttendanceRecord', 'checkedOutAt'], ['UniversityContent', 'publishedAt'], ['ContentRequest', 'publishAt']]) {
     assert.ok(sql.split('\n').some(line => line.includes("    (N'" + table + "', N'") && line.includes(col)), table);
   }
+});
+
+// 001-platform.sql is the whole structure of an empty database, so it changes with every new table, column or rule.
+// An existing database gets the same change only from a numbered migration inside sync-original-database.sql.
+test('a change to the database structure comes with the script that updates the original database', () => {
+  const platform = fs.readFileSync(path.join(__dirname, '../database/migrations/001-platform.sql'), 'utf8').replace(/\r\n/g, '\n');
+  assert.equal(createHash('sha256').update(platform).digest('hex').slice(0, 16), 'bae9353bbbe0be41',
+    'The structure changed. Add the next numbered file in database/migrations, list it in scripts/build-original-sync.cjs, run that script, then update this value.');
 });
