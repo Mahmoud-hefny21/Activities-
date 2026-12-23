@@ -6,7 +6,7 @@
 // Or double-click fix-club-data.cmd: it does everything at once (--auto) on the database in .env. Uses the site's own .env database settings. Nobody is removed and nobody loses a role. A second run finds nothing to do.
 // The trial run makes the same changes in a transaction and rolls them back, so what it prints is what --apply saves.
 const path = require('node:path');
-const { committeeKey, sameCommittee } = require('../services/clubs/committee-match');
+const { committeeKey, sameCommittee, withoutHeadTitle } = require('../services/clubs/committee-match');
 const badgeRules = require('../services/clubs/member-badges');
 const committeeHeads = require('../services/clubs/committee-heads');
 const { staffRoleAssignments } = require('../services/staff/staff-google-auth');
@@ -40,23 +40,30 @@ const sound = word => { const plain = word.toLowerCase().replace(/[^\p{L}]/gu, '
 const wordsOf = name => name.split(' ').filter(Boolean);
 
 // names: every way one person's name is saved, the student account first. The fullest one wins, spelled like the
-// student account. Names that may be two people with one email are never joined: { ask }.
+// student account. Decided by the owner on 2026-12-23: one email is one person, also when the names are different. Then the
+// name that starts like the MIU email wins, or else the student account's: { name, other }.
 function oneName(names, email = '') {
   const typed = [...new Set(names.map(name => String(name || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim()))]
     .filter(name => name && !/\d/.test(name) && norm(name) !== norm(email).split('@')[0]);
   if (!typed.length) return {};
-  const [first] = typed, base = wordsOf(first);
-  let best = base;
-  for (const other of typed.slice(1)) {
+  const joined = joinNames(typed[0], typed);
+  if (!joined.other) return joined;
+  const letters = norm(email).split('@')[0].replace(/[^a-z]/g, ''), likeEmail = typed.find(name => norm(wordsOf(name)[0]) === letters);
+  return joinNames(likeEmail || typed[0], typed);
+}
+function joinNames(first, typed) {
+  const base = wordsOf(first);
+  let best = base, different = '';
+  for (const other of typed) {
     const words = wordsOf(other);
     if (sound(first) === sound(other)) continue;
     let at = 0;
     const joined = words.map(word => (at < base.length && sound(word) === sound(base[at]) ? base[at++] : word));
     const shared = base.filter(word => words.some(item => sound(item) === sound(word))).length;
-    if (sound(words[0]) !== sound(base[0]) || shared < Math.min(2, words.length, base.length)) return { ask: `"${first}" and "${other}"` };
+    if (sound(words[0]) !== sound(base[0]) || shared < Math.min(2, words.length, base.length)) { different ||= other; continue; }
     if (at === base.length && joined.length > best.length) best = joined;
   }
-  return { name: personNameCase(best.join(' ')) };
+  return { name: personNameCase(best.join(' ')), ...(different ? { other: different } : {}) };
 }
 
 // What is wrong in one person's details. known: their one name, and the major and phone their other records have.
@@ -82,6 +89,15 @@ function planSpellings(counts, used) {
   }
   names.forEach((a, i) => names.slice(i + 1).forEach(b => { if (committeeKey(a) !== committeeKey(b) && sameCommittee(a, b)) ask.push([a, b]); }));
   return { rename, ask };
+}
+
+// Decided by the owner on 2026-12-23: a committee has one Head, and its other Heads are Co-Heads (the same dashboard).
+// heads: [{ email, position }] of one committee in the order of the member list. The Head is the first whose badge names
+// exactly this committee ("Event Planning Head" before "Event Planning (Coordination) Head"), or else the first.
+function extraHeads(committee, heads) {
+  const main = heads.filter(item => badgeRules.isHeadTitle(item.position) && badgeRules.headTitle(item) === 'Head');
+  const keep = main.find(item => sameCommittee(withoutHeadTitle(item.position), committee)) || main[0];
+  return main.filter(item => item !== keep);
 }
 
 async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmin, known = new Map() }) {
@@ -176,6 +192,18 @@ async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmi
     await badgeRules.followRoles(badges, email, [], here);
     const now = badges.get(email);
     if (now.position !== current.position) fixed.push(`${email}: the badge is now ${now.position} (was ${current.position})`);
+  }
+
+  // One Head for each committee.
+  const committeesLed = new Map(), holding = new Map((await accounts()).map(account => [account.email, account]));
+  for (const email of people) {
+    const account = holding.get(email), role = account?.here.find(item => item.role === 'head');
+    if (!role || account.all.some(item => item.role === 'software_development')) continue;
+    committeesLed.set(norm(role.committee), [...(committeesLed.get(norm(role.committee)) || []), { email, committee: role.committee, position: badges.get(email).position }]);
+  }
+  for (const heads of committeesLed.values()) for (const { email, committee, position } of extraHeads(heads[0].committee, heads)) {
+    await badges.set(email, `Co-Head of ${committee}`, badges.get(email).committee);
+    fixed.push(`${email}: the badge is now Co-Head of ${committee} (was ${position}): one Head for each committee`);
   }
 
   // 5. Member details, and the saved number of members.
@@ -289,15 +317,15 @@ async function main() {
     if (norm(person.email)) known.set(norm(person.email), { major: old.major || standardMajor(person.major), phone: old.phone || person.phone || '' });
   }
   const applications = await Application.find({ status: { $in: ['accepted', 'pending'] } }).select('id clubId email studentName status committee memberPosition memberType').lean();
-  const names = new Map(), nameQuestions = [];
+  const names = new Map(), joinedNames = [];
   for (const person of [...students, ...clubs.flatMap(club => club.memberRoster || []), ...applications.filter(item => item.status === 'accepted').map(item => ({ email: item.email, name: item.studentName }))]) {
     if (norm(person.email)) names.set(norm(person.email), [...(names.get(norm(person.email)) || []), person.name]);
   }
   for (const [email, all] of names) {
     if (new Set(all).size < 2 && !/[\d(]/.test(all[0])) continue;
-    const { name, ask } = oneName(all, email);
+    const { name, other } = oneName(all, email);
     if (name) known.get(email) ? known.get(email).name = name : known.set(email, { name });
-    if (ask) nameQuestions.push(`${email}: ${ask} share one email: one person, or two?`);
+    if (other) joinedNames.push(`${email}: "${other}" is now "${name}", one name for one email`);
   }
   let fixes = 0, questions = 0, failures = 0;
   const jobs = [...clubs.map(({ id, name }) => [name, session => fixClub({ Club, ClubAccount, Application, session, clubId: id, isAdmin: email => norm(email) === adminEmail, known })]),
@@ -319,12 +347,12 @@ async function main() {
       console.log(`${name}: NOT CHANGED: ${error.message}`);
     } finally { await session.endSession(); }
   }
-  for (const line of nameQuestions) { console.log(`Names: PLEASE CHECK: ${line}`); questions += 1; }
+  for (const line of joinedNames) console.log(`Names: ${line}`);
   for (const line of checkStaff(accounts, allClubs)) { console.log(`Staff: PLEASE CHECK: ${line}`); questions += 1; }
   console.log(`\nChecked ${clubs.length} clubs, ${clubs.reduce((sum, club) => sum + (club.memberRoster || []).length, 0)} memberships, ${students.length} student accounts, ${accounts.length} staff accounts.`);
   console.log(`${database}: ${fixes} ${apply ? 'fixed' : 'to fix (trial run, nothing saved)'}, ${questions} for you to check, ${failures} failed`);
   process.exit(failures ? 1 : 0);
 }
 
-module.exports = { decidedName, oneName, planSpellings, standardMajor, tidyPerson, checkStaff, fixClub };
+module.exports = { decidedName, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, checkStaff, fixClub };
 if (require.main === module) main().catch(error => { console.error(error.message); process.exit(1); });

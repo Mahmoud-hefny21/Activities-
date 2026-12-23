@@ -77,11 +77,15 @@ like the double-click file. It does this:
 - a missing major or phone number is filled in from the person's other records, never replaced
 - a person whose name is written differently between clubs, or in their student account, gets one name everywhere: the
   fullest one, spelled like the student account ("Mona Adel" and "Mona Adel Samir" become "Mona Adel Samir")
+- one email is one person: when its names are different, all records get the student account's name, or the one that
+  starts like the MIU email. The old name is printed
+- a committee with two or more Heads keeps one, and the others become Co-Heads with the same dashboard. The Head is the
+  one whose badge names exactly that committee, or else the first in the member list
 - attendance still waiting for the Dean becomes approved, because SSO is the last step now. This is also needed after
   running sync-original-database.sql by hand: that file changes the column, and the site reads the record itself
 
-It only lists: clubs without a president, vice president or Faculty Advisor, committees with two Heads, a "Board" badge
-inside a committee, two names on one email that may be two people, and accounts with a role that leads nowhere.
+It only lists: clubs without a president, vice president or Faculty Advisor, a "Board" badge inside a committee, and
+accounts with a role that leads nowhere.
 
 It only edits and deletes nothing: events, posts, booths, sponsors, requests, members and attendance all stay.
 Nobody is removed and nobody loses a role. Each club is saved
