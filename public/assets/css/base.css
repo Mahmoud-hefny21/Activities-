@@ -258,7 +258,6 @@ html.site-startup-pending::after {
   left: 50%;
   pointer-events: none;
 }
-html.site-startup-pending { scrollbar-gutter: auto; }
 html.site-startup-pending,
 html.site-startup-pending body {
   overflow: hidden !important;
@@ -666,6 +665,8 @@ dialog :is(h1, h2, h3)[tabindex="-1"][autofocus]:focus {
 .floating-back-control:focus-visible { outline: 3px solid var(--primary-700); outline-offset: 3px; }
 /* Back button added at the top of pages that have none of their own. */
 .page-back-inline { display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 40px; margin: 0 0 12px; padding: 8px 16px; border-radius: 999px; font-weight: 650; }
+/* Phones and tablets have Back in the bottom bar; hidden here too, because the bar's own stylesheet arrives later. */
+@media (max-width: 1024px) { body.has-bottom-bar .page-back-inline { display: none !important; } }
 main > .page-back-inline { grid-column: 1 / -1; justify-self: start; align-self: start; margin-bottom: 0; }
 
 
@@ -2572,7 +2573,7 @@ html.quiz-scroll-lock .quiz-launcher-circle,
   96%, 100% { transform: rotate(-360deg); }
 }
 
-/* Compact translucent message bubble beside the circle. */
+/* Compact message bubble beside the circle; solid, so the page text under it never shows through. */
 .quiz-launcher-bubble {
   position: fixed;
   z-index: 1;
@@ -2590,10 +2591,7 @@ html.quiz-scroll-lock .quiz-launcher-circle,
   padding: 8px 10px 8px 16px;
   border-radius: 24px;
   border: 1px solid var(--slate-300);
-  background: rgba(255, 255, 255, 0.38);
-  background: color-mix(in srgb, var(--bg-panel) 38%, transparent);
-  backdrop-filter: blur(16px) saturate(1.15);
-  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  background: var(--bg-panel);
   box-shadow: var(--shadow-md);
   color: var(--text-main);
   font-size: 0.82rem;

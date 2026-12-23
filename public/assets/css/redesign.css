@@ -2065,14 +2065,14 @@ html.clubs-page #browseClubs>.miu-section-heading {
 
 @media (min-width:741px) {
   #homeView>.miu-home-hero::before {
-    left: 0 !important;
+    left: 24% !important;
     -webkit-mask-image: none !important;
     mask-image: none !important;
     background-position: 100% 62% !important
   }
 
   :root:not([data-theme=dark]) #homeView>.miu-home-hero::after {
-    background: linear-gradient(90deg, rgb(251 238 237/.94)0, rgb(251 238 237/.86) 30%, rgb(251 238 237/.5) 46%, rgb(251 238 237/0) 62%) !important
+    background: linear-gradient(90deg, #fbeeed 0, #fbeeed 38%, rgb(251 238 237/.6) 48%, rgb(251 238 237/0) 62%) !important
   }
 }
 
@@ -4431,17 +4431,17 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline {
 
 @media (max-width:740px) {
   .miu-ref-hero:not(.miu-hero-wide)::before {
-    inset: 0 0 0 34%;
+    inset: 0 0 0 46%;
     background-size: cover;
     background-position: 30% 40%
   }
 
   .miu-ref-hero:not(.miu-hero-wide)::after {
-    background: linear-gradient(90deg, #fdf3f2 0, rgb(253 243 242/.95) 38%, rgb(253 243 242/.55) 52%, rgb(253 243 242/0) 68%) !important
+    background: linear-gradient(90deg, #fdf3f2 0, #fdf3f2 54%, rgb(253 243 242/.72) 62%, rgb(253 243 242/0) 80%) !important
   }
 
   :root[data-theme=dark] .miu-ref-hero:not(.miu-hero-wide)::after {
-    background: linear-gradient(90deg, #0b1220 0, rgb(11 18 32/.94) 40%, rgb(11 18 32/.5) 55%, rgb(11 18 32/0) 70%) !important
+    background: linear-gradient(90deg, #0b1220 0, #0b1220 54%, rgb(11 18 32/.7) 62%, rgb(11 18 32/0) 80%) !important
   }
 
   .miu-ref-hero:not(.miu-hero-wide) {
@@ -5108,6 +5108,9 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline {
   font-weight: 700
 }
 
+/* The same space under the header as on the other pages */
+html.clubs-page body main.app-container { padding-top: 14px !important; }
+
 html.clubs-page #browseClubs .clubs-page-hero .miu-ref-hero-copy {
   display: flex;
   flex-direction: column;
@@ -5250,6 +5253,8 @@ html.clubs-page .clubs-chips-scroller {
 
 html.clubs-page .clubs-chips-scroller #categoryChips {
   flex: 1;
+  margin-bottom: 0;
+  padding-block: 5px;
   min-width: 0;
   padding-right: 0;
   -webkit-mask-image: none;
@@ -7878,7 +7883,17 @@ html:has(.nav-profile-backdrop:not([hidden])) {
     background-image: url("https://res.cloudinary.com/dksecydgj/image/upload/c_limit,w_1440/e_sharpen:60/q_92/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") !important;
     background-size: cover !important;
     background-position: 34% 40% !important;
+    left: 42% !important;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 42%) !important;
+    mask-image: linear-gradient(90deg, transparent 0, #000 42%) !important;
   }
+  /* The text side stays plain; the photo starts after it, fading in from any theme's background. */
+  :root #homeView > .miu-home-hero::after { background: linear-gradient(90deg, #fbeeed 0, #fbeeed 48%, rgb(251 238 237/.6) 58%, rgb(251 238 237/0) 76%) !important; }
+}
+/* Tablets: the short line wraps before it reaches the building. */
+@media (min-width: 741px) and (max-width: 1024px) {
+  #homeView #homePageSubtitle { max-width: 34ch !important; }
+  .miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-sub { max-width: 28ch; }
 }
 
 /* Desktop dashboard layouts use their actual content height. */
@@ -13389,6 +13404,7 @@ html body .per-page #perOverview { min-width: 0; }
 @media (max-width: 640px) {
   .approval-request-checkpoint .approval-request-step > span:last-child { font-size: clamp(.59rem, 2.7vw, .7rem); }
   #approvalCheckpointPanel .approval-checkpoint-more { font-size: .8rem; min-height: 36px; }
+  .approval-request-checkpoint .approval-request-identity { flex-basis: 100%; }
 }
 
 /* ==========================================================================

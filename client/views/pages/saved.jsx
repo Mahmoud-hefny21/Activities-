@@ -1,6 +1,6 @@
 // The page at /pages/saved.html, served by Express (services/platform/react-pages.js) from this file.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { asset } from '../../components/shared/page-head.jsx';
+import { asset, SiteFont } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -9,6 +9,7 @@ export function Head() {
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       <title>{"Saved · MIU Activities"}</title>
+      <SiteFont />
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
       <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
       <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
@@ -18,6 +19,7 @@ export function Head() {
       <script src={asset('/assets/js/shared.js')}></script>
       <script src={asset('/assets/js/search-text.js')}></script>
       <script src={asset('/assets/js/theme.js')} defer></script>
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <script src={asset('/assets/js/layout.js')} defer></script>
       <script src={asset('/assets/js/saved-content.js')} defer></script>
     </>

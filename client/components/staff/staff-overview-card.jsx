@@ -10,13 +10,14 @@ export function StaffOverviewCard() {
     let timeout;
 
     async function load(host) {
+      // Shown at once like the other cards, so the count arriving never pushes the page down.
+      setCard({ host });
+      let waiting;
       try {
         const response = await fetch('/api/post-event-reports/overview', { cache: 'no-store', siteStartupNonBlocking: true });
-        if (!response.ok) return;
-        const data = await response.json();
-        const waiting = (data.reports || []).filter(report => report.awaitingYou).length;
-        if (active) setCard({ host, waiting });
+        if (response.ok) waiting = ((await response.json()).reports || []).filter(report => report.awaitingYou).length;
       } catch { /* The overview still works when the reports queue is unavailable. */ }
+      if (active) setCard(waiting === undefined ? null : { host, waiting });
     }
 
     const host = document.querySelector('.committee-overview-stats');
@@ -45,8 +46,8 @@ export function StaffOverviewCard() {
   return createPortal(
     <a className={`overview-stat-card${waiting ? ' has-items' : ''}`} href="/pages/post-event-reports.html" data-post-event-card="">
       <span>Post-event reports</span>
-      <strong>{waiting}</strong>
-      <small>{waiting ? 'Waiting for your decision' : 'Nothing waiting for you'}</small>
+      <strong>{waiting ?? '—'}</strong>
+      <small>{waiting === undefined ? 'Open the reports' : waiting ? 'Waiting for your decision' : 'Nothing waiting for you'}</small>
     </a>,
     host
   );

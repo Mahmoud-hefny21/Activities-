@@ -1,6 +1,6 @@
 // The page at /pages/forgot-password.html, served by Express (services/platform/react-pages.js) from this file.
 import { useRef, useState } from 'react';
-import { asset, AppIcons, CoreScripts, CoreStyles, PageMeta, pageFrame } from '../../components/shared/page-head.jsx';
+import { AppIcons, asset, CoreScripts, CoreStyles, pageFrame, PageMeta, SiteFont } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -8,8 +8,10 @@ export function Head() {
     <>
       <PageMeta />
       <CoreScripts />
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <meta name="referrer" content="no-referrer" />
       <title>{"Forgot Password · MIU Activities"}</title>
+      <SiteFont />
       <CoreStyles />
       <AppIcons />
       <link rel="stylesheet" href={asset('/assets/css/pages/password-recovery.css')} />

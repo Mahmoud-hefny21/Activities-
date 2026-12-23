@@ -1,6 +1,6 @@
 // The page at /attendance.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { asset, AppIcons, CoreScripts } from '../components/shared/page-head.jsx';
+import { AppIcons, asset, CoreScripts, SiteFont } from '../components/shared/page-head.jsx';
 import { MIU_LOGO } from '../lib/brand.js';
 export const htmlProps = { "lang": "en" };
 
@@ -13,6 +13,7 @@ export function Head() {
       <CoreScripts />
       <meta name="referrer" content="no-referrer" />
       <title>{"Event attendance · MIU Activities"}</title>
+      <SiteFont />
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
       <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
       <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
@@ -32,6 +33,7 @@ export function Body() {
       <main className="club-login-panel attendance-checkin" data-react-root></main>
       <script src={asset('/assets/js/layout.js')} defer></script>
       <script src={asset('/assets/js/theme.js')} defer></script>
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
     </>
   );
 }

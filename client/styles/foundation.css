@@ -116,7 +116,6 @@ html.site-startup-pending::after {
   left: 50%;
   pointer-events: none;
 }
-html.site-startup-pending { scrollbar-gutter: auto; }
 html.site-startup-pending,
 html.site-startup-pending body {
   overflow: hidden !important;

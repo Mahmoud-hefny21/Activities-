@@ -1,5 +1,5 @@
 // The page at /500.html, served by Express (services/platform/react-pages.js) from this file.
-import { asset, AppIcons } from '../components/shared/page-head.jsx';
+import { AppIcons, asset, SiteFont } from '../components/shared/page-head.jsx';
 import { ErrorCard } from '../components/shared/error-card.jsx';
 export const htmlProps = { "lang": "en" };
 
@@ -11,6 +11,7 @@ export function Head() {
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <meta name="theme-color" content="#f8fafc" />
       <title>{"Something went wrong | MIU Activities"}</title>
+      <SiteFont />
       <link rel="stylesheet" href={asset('/assets/css/pages/error-page.css')} />
       <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
       <script defer src={asset('/assets/js/pwa-register.js')}></script>

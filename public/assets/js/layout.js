@@ -161,8 +161,8 @@ const initFloatingBack = () => {
   const isHome = () => location.pathname === '/' && Boolean(document.querySelector('#homeView.active'));
 
   const headerOffset = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-site-header-height')) || 72;
-  const findBack = () => [...document.querySelectorAll(backSelector)].find((el) =>
-    el !== floating && el.getClientRects().length && isBackLabel(el)
+  const findBack = (except) => [...document.querySelectorAll(backSelector)].find((el) =>
+    el !== floating && el !== except && el.getClientRects().length && isBackLabel(el)
     && !el.closest('#site-header, header.site-header, dialog, .modal, .event-modal, .login-foot, .recovery-card'));
 
   // Give every Back control on the page the same look: pill style with a leading arrow.
@@ -186,6 +186,7 @@ const initFloatingBack = () => {
   window.addEventListener('resize', queue);
   document.addEventListener('click', () => setTimeout(queue, 50));
   // Pages without their own Back control get one at the top of the content (Home excepted).
+  let inlineBackTimer;
   const addInlineBack = () => {
     if (findBack() || isHome() || location.pathname === '/' || /^\/admin\/?$/.test(location.pathname)) return;
     // Sign-in, password and error pages have no Back button.
@@ -193,6 +194,8 @@ const initFloatingBack = () => {
       || document.querySelector('.home-action, .retry-action, .error-reference')) return;
     const main = document.querySelector('main') || document.querySelector('.page-shell, .container');
     if (!main) return;
+    // These pages all get the bottom bar on small screens; saying so now keeps this button hidden there from the start.
+    document.body.classList.toggle('has-bottom-bar', window.matchMedia('(max-width: 1024px)').matches);
     const back = document.createElement('button');
     back.type = 'button';
     back.className = 'secondary-btn page-back-inline';
@@ -201,13 +204,27 @@ const initFloatingBack = () => {
     main.prepend(back);
     queue();
   };
-  let inlineBackTimer = setTimeout(addInlineBack, 600);
+  // Added before the page shows, so nothing moves down later. While the page is still drawing, the button is
+  // put back if React cleared it, and removed if the page brings its own Back.
+  const settleInlineBack = () => {
+    const added = document.querySelector('.page-back-inline');
+    if (!added) addInlineBack();
+    else if (findBack(added)) { added.remove(); queue(); }
+  };
+  const drawing = new MutationObserver(settleInlineBack);
+  const placeInlineBack = () => {
+    settleInlineBack();
+    drawing.observe(document.body, { childList: true, subtree: true });
+    clearTimeout(inlineBackTimer);
+    inlineBackTimer = setTimeout(() => { drawing.disconnect(); settleInlineBack(); }, 600);
+  };
+  placeInlineBack();
   update();
   // React app page change: the new page decides again whether it needs the added Back button.
   return () => {
     clearTimeout(inlineBackTimer);
     document.querySelectorAll('.page-back-inline').forEach(control => control.remove());
-    inlineBackTimer = setTimeout(addInlineBack, 600);
+    placeInlineBack();
     queue();
   };
 };

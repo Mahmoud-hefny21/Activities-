@@ -74,11 +74,13 @@ test('Featured Clubs keeps desktop arrows, mobile rotation, swipe, focus and emp
   fireEvent.error(track.querySelector('img'));
   expect(track.querySelector('img')).toBeNull();
   expect(next.hidden).toBe(false);
+  const two = track.children[1];
   fireEvent.click(previous);
   expect(names()).toEqual(['Four', 'One', 'Two']);
+  // A club that stays visible keeps its card, so its picture does not load again.
+  expect(track.children[2]).toBe(two);
   fireEvent.click(next);
   expect(names()).toEqual(['One', 'Two', 'Three']);
-  expect(track.querySelector('img')).not.toBeNull();
 
   const thirdDot = dotList.querySelector('[data-featured="2"]');
   thirdDot.focus();

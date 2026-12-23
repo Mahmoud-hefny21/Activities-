@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createStore, useStore } from '../../lib/store.js';
 
@@ -26,7 +26,7 @@ function FeaturedClubCard({ club }) {
   const name = String(club.name ?? '');
 
   return <article className="miu-featured-card">
-    {club.image && !imageFailed ? <img className="miu-featured-image" src={getClubCardImageUrl(club.image)} alt="" loading="lazy" decoding="async" onError={() => setImageFailed(true)} /> : null}
+    {club.image && !imageFailed ? <img className="miu-featured-image" src={getClubCardImageUrl(club.image)} alt="" decoding="sync" onError={() => setImageFailed(true)} /> : null}
     <span className={'miu-featured-status status-pill status-' + String(club.status ?? '')}>{recruiting ? 'Recruiting' : getClubStatusLabel(club.status)}</span>
     <div className="miu-featured-copy">
       <a className="miu-featured-details" href={'/?club=' + id}><strong>{name}</strong></a>
@@ -135,22 +135,25 @@ export function FeaturedClubs() {
     };
   }, [list, track, dots, move]);
 
-  const [lastDraw, setLastDraw] = useState(null);
-  if (lastDraw?.list !== list || lastDraw?.selection !== selection || lastDraw?.isWide !== isWide) {
-    setLastDraw({ list, selection, isWide, id: (lastDraw?.id ?? 0) + 1 });
-  }
-  if (!list || !track || !dots || !lastDraw) return null;
+  // The clubs beside the visible ones are fetched ahead, so a card never slides in without its picture.
+  useEffect(() => {
+    if (!list || total <= shown) return;
+    for (const club of [list[(index + shown) % total], list[(index - 1 + total) % total]]) {
+      if (club.image) new Image().src = getClubCardImageUrl(club.image);
+    }
+  }, [list, index, shown, total]);
+
+  if (!list || !track || !dots) return null;
 
   return <>
-    {createPortal(<Fragment key={lastDraw.id}>
-      {Array.from({ length: shown }, (_, offset) => <FeaturedClubCard key={offset} club={list[(index + offset) % total]} />)}
-    </Fragment>, track)}
-    {createPortal(<Fragment key={lastDraw.id}>
+    {createPortal(Array.from({ length: shown }, (_, offset) => list[(index + offset) % total])
+      .map(club => <FeaturedClubCard key={club.id} club={club} />), track)}
+    {createPortal(<>
       {total > 1 && list.map((club, dot) => <button key={dot} type="button" data-featured={dot}
         aria-label={'Show ' + String(club.name ?? '')} aria-current={dot === index} onClick={event => {
           focusDot.current = document.activeElement === event.currentTarget;
           setSelection({ index: dot });
         }} />)}
-    </Fragment>, dots)}
+    </>, dots)}
   </>;
 }

@@ -2,7 +2,7 @@
 // To ship a changed stylesheet or classic script, bump its version here once: every page follows.
 
 const VERSIONS = {
-  '/assets/css/base.css': '20261223appr2',
+  '/assets/css/base.css': '20261223jump1',
   '/assets/css/content-pagination.css': '20261202undo1',
   '/assets/css/dark.css': '20261223appr2',
   '/assets/css/event-modal.css': '20261207clean1',
@@ -13,7 +13,7 @@ const VERSIONS = {
   '/assets/css/pages/admin.css': '20261223audit1',
   '/assets/css/pages/admin-login.css': '20261202undo1',
   '/assets/css/pages/applicant-login.css': '20261207ui1',
-  '/assets/css/staff-dashboard.css': '20261223staff1',
+  '/assets/css/staff-dashboard.css': '20261223jump1',
   '/assets/css/pages/approval-dashboard.css': '20261223staff1',
   '/assets/css/pages/ask-ai.css': '20261202undo1',
   '/assets/css/pages/attendance.css': '20261207ui1',
@@ -40,7 +40,7 @@ const VERSIONS = {
   '/assets/css/pages/speaker-requests.css': '20261222clean1',
   '/assets/css/pages/supervisor-dashboard.css': '20261223cards1',
   '/assets/css/pages/workflow.css': '20261223staff1',
-  '/assets/css/redesign.css': '20261223fb1',
+  '/assets/css/redesign.css': '20261223jump1',
   '/assets/css/responsive.css': '20261223appr2',
   '/assets/css/sidebar-clean.css': '20261223tidy1',
   '/assets/css/site-polish.css': '20261222clean1',
@@ -53,7 +53,7 @@ const VERSIONS = {
   '/assets/js/feed-media.js': '20261120done1',
   '/assets/js/google-signin-button.js': '20261201pill2',
   '/assets/js/inline-actions.js': '20261122csp1',
-  '/assets/js/layout.js': '20261223appr3',
+  '/assets/js/layout.js': '20261223jump1',
   '/assets/js/offline-theme.js': '20261217paint1',
   '/assets/js/public-live-data.js': '20261207local1',
   '/assets/js/pwa-register.js': '20261223tidy1',
@@ -64,7 +64,7 @@ const VERSIONS = {
   '/assets/js/story-layout-editor.js': '20261202sharemenu',
   '/assets/js/story-share-card.js': '20261202sharemenu',
   '/assets/js/student-fields.js': '20261217miuid1',
-  '/assets/js/theme.js': '20261216webp1',
+  '/assets/js/theme.js': '20261223jump1',
 };
 
 // '/assets/css/base.css' -> '/assets/css/base.css?v=…' (unversioned assets stay as they are).
@@ -106,6 +106,11 @@ export function FontNoscript({ weights }) {
       <link rel="stylesheet" href={fontCss(weights)} />
     </noscript>
   );
+}
+
+// The whole font set, for pages that need nothing special.
+export function SiteFont() {
+  return <><FontPreconnect /><FontPreload /><FontNoscript /></>;
 }
 
 export function AppIcons() {

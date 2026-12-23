@@ -1,7 +1,7 @@
 // The page at /pages/event-reports.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
 import { FloatingBack } from '../../components/shared/floating-back.jsx';
-import { asset, CoreStyles } from '../../components/shared/page-head.jsx';
+import { asset, CoreStyles, SiteFont } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -10,11 +10,13 @@ export function Head() {
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <title>{"Semester event reports · MIU Activities"}</title>
+      <SiteFont />
       <CoreStyles />
       <link rel="stylesheet" href={asset('/assets/css/pages/event-reports.css')} />
       <script src={asset('/assets/js/shared.js')}></script>
       <script src={asset('/assets/js/search-text.js')}></script>
       <script src={asset('/assets/js/theme.js')} defer></script>
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
       <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
       <script src={asset('/assets/js/layout.js')} defer></script>

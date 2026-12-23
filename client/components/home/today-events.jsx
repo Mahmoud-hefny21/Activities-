@@ -15,6 +15,8 @@ export function updateTodayEvents() {
     .map(event => ({ ...event, parsed: parseEventDate(event.date) }))
     .filter(event => event.parsed && event.parsed >= start && event.parsed < end)
     .sort((left, right) => left.parsed - right.parsed);
+  // Unchanged events keep their strip, so its pictures and scroll position stay put.
+  if (JSON.stringify(store.get()?.events) === JSON.stringify(events)) return;
   store.set({ events, previousScroll, revision: (store.get()?.revision ?? 0) + 1 });
 }
 

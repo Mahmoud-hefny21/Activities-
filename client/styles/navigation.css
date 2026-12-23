@@ -221,6 +221,8 @@
 .floating-back-control:focus-visible { outline: 3px solid var(--primary-700); outline-offset: 3px; }
 /* Back button added at the top of pages that have none of their own. */
 .page-back-inline { display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 40px; margin: 0 0 12px; padding: 8px 16px; border-radius: 999px; font-weight: 650; }
+/* Phones and tablets have Back in the bottom bar; hidden here too, because the bar's own stylesheet arrives later. */
+@media (max-width: 1024px) { body.has-bottom-bar .page-back-inline { display: none !important; } }
 main > .page-back-inline { grid-column: 1 / -1; justify-self: start; align-self: start; margin-bottom: 0; }
 
 

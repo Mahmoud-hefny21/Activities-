@@ -1,7 +1,7 @@
 // The page at /dashboards/custom-role.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
 import { Board, Notifications } from '../../components/staff/workflow.jsx';
-import { asset, CoreScripts, CoreStyles } from '../../components/shared/page-head.jsx';
+import { asset, CoreScripts, CoreStyles, SiteFont } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "custom-role-page staff-dashboard" };
 
@@ -11,7 +11,9 @@ export function Head() {
       <meta charSet="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <title>{"Staff dashboard · MIU Activities"}</title>
+      <SiteFont />
       <CoreScripts />
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <CoreStyles />
       <link rel="stylesheet" href={asset('/assets/css/pages/approval-dashboard.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/workflow.css')} />

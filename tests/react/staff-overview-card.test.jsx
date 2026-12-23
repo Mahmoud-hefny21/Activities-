@@ -22,8 +22,11 @@ test.each([
   [[], 0, 'Nothing waiting for you']
 ])('retains the reports overview link and count for %j', async (reports, count, hint) => {
   const { fetch, host } = renderOverview({ ok: true, json: async () => ({ reports }) });
-  await waitFor(() => expect(host.lastElementChild.getAttribute('data-post-event-card')).toBe(''));
   const card = host.lastElementChild;
+  // The card is there before the answer, so nothing moves when the count arrives.
+  expect(card.getAttribute('data-post-event-card')).toBe('');
+  expect(card.querySelector('strong').textContent).toBe('—');
+  await waitFor(() => expect(card.querySelector('strong').textContent).toBe(String(count)));
   expect(fetch).toHaveBeenCalledExactlyOnceWith('/api/post-event-reports/overview', { cache: 'no-store', siteStartupNonBlocking: true });
   expect(card.getAttribute('href')).toBe('/pages/post-event-reports.html');
   expect(card.className).toBe(count ? 'overview-stat-card has-items' : 'overview-stat-card');
@@ -34,7 +37,7 @@ test.each([
 
 test('leaves the overview available when the reports request fails', async () => {
   const { fetch, host } = renderOverview({ ok: false });
-  await waitFor(() => expect(fetch).toHaveBeenCalledOnce());
-  expect(host.querySelector('[data-post-event-card]')).toBeNull();
+  await waitFor(() => expect(host.querySelector('[data-post-event-card]')).toBeNull());
+  expect(fetch).toHaveBeenCalledOnce();
   expect(host.querySelector('.overview-stat-card')).not.toBeNull();
 });

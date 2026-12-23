@@ -82,6 +82,11 @@
   document.addEventListener('DOMContentLoaded', () => {
     if (mountButton()) return;
     button.classList.add('is-floating');
+    // Without its stylesheet the button would sit in the page for a moment and push it down.
+    if (!stylesheet.sheet) {
+      button.hidden = true;
+      for (const done of ['load', 'error']) stylesheet.addEventListener(done, () => { button.hidden = false; }, { once: true });
+    }
     document.body.append(button);
     if (!document.getElementById('site-header')) return;
     const observer = new MutationObserver(() => {

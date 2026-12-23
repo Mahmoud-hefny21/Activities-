@@ -169,6 +169,25 @@ function showCheckpointPanel(visible) {
   document.getElementById('approvalCheckpointPanel')?.classList.toggle('hidden', !owner || !visible);
 }
 
+// The strip's last height for this club. A refresh keeps that space, so the dashboard does not jump down when
+// the requests arrive.
+const stripHeightKey = () => `miu-club-workflows-height:${state.clubAccount?.id}`;
+export function holdCheckpointSpace() {
+  let height = 0;
+  try { height = Number(localStorage.getItem(stripHeightKey())) || 0; } catch { /* Without storage the strip simply appears when loaded. */ }
+  const panel = document.getElementById('approvalCheckpointPanel');
+  if (panel) panel.style.minHeight = height ? `${height}px` : '';
+  showCheckpointPanel(height > 0);
+}
+function releaseCheckpointSpace() {
+  const panel = document.getElementById('approvalCheckpointPanel');
+  if (!panel) return;
+  panel.style.minHeight = '';
+  const hidden = panel.classList.contains('hidden');
+  if (!hidden && !panel.offsetHeight) return;
+  try { localStorage.setItem(stripHeightKey(), String(hidden ? 0 : panel.offsetHeight)); } catch { /* See above. */ }
+}
+
 function renderApprovalCheckpoints(items, attendanceRecords = []) {
   const track = document.getElementById('approvalCheckpointTrack');
   const requestLabel = document.getElementById('approvalCheckpointRequest');
@@ -205,6 +224,7 @@ function renderApprovalCheckpoints(items, attendanceRecords = []) {
   moreButton.textContent = `All requests · ${allRequests.length}`;
   mountInHost(track, requests.length ? <Checkpoint request={requests[0]} />
     : allRequests.length ? <p className="approval-checkpoint-empty">No active requests. Open All requests to view the full history.</p> : null);
+  releaseCheckpointSpace();
   const historyRequests = allRequests.filter(request => request.kind === 'attendance'
     ? request.data.status === 'approved' && workflowDateHasPassed(request.data.eventDate)
     : isCompletedClubRequest(request.data));

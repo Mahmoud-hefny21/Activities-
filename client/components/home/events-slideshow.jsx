@@ -7,7 +7,7 @@ let index = 0;
 
 export function updateEventsSlideshow(items, redraw) {
   if (items.length && index >= items.length) index = 0;
-  store.set({ items, redraw, index, revision: (store.get()?.revision ?? 0) + 1 });
+  store.set({ items, redraw, index });
 }
 
 function UpcomingSlide({ item, active, onClick }) {
@@ -175,14 +175,14 @@ export function EventsSlideshow() {
 
   return <>
     {countPortal(stat, items.filter(item => item.contentType === 'event').length)}
-    {createPortal(total ? items.map((_, position) => <UpcomingSlide key={position}
-      item={items[(view.index + position) % total]} active={position === 0} onClick={openSlide} />) : <EmptyUpcoming />, track, `track-${view.revision}`)}
+    {createPortal(total ? items.map((_, position) => items[(view.index + position) % total]).map((item, position) =>
+      <UpcomingSlide key={`${item.contentType}-${item.clubId}-${item.index}`} item={item} active={position === 0} onClick={openSlide} />) : <EmptyUpcoming />, track)}
     {createPortal(total > 1 ? items.map((_, dot) => <button key={dot} type="button"
       className={dot === view.index ? 'active' : ''} aria-current={dot === view.index}
       data-slide={dot} aria-label={`Go to slide ${dot + 1} of ${total}`} onClick={event => {
         index = Number(event.currentTarget.dataset.slide);
         restoreFocus.current = document.activeElement === event.currentTarget;
         view.redraw();
-      }} />) : null, dots, `dots-${view.revision}`)}
+      }} />) : null, dots)}
   </>;
 }

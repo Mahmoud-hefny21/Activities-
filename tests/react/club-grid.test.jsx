@@ -73,6 +73,12 @@ test('the club loader renders the club grid, card actions and empty state', asyn
   expect(apply.mock.calls).toEqual([[1]]);
   expect(empty.classList.contains('hidden')).toBe(true);
 
+  // New data for the same clubs keeps every card on the page: only the text changes, pictures never reload.
+  act(() => updateClubGrid(clubs.map(club => ({ ...club, members: 9 }))));
+  expect(grid.children[0]).toBe(first);
+  expect(grid.children[1]).toBe(second);
+  expect(second.querySelector('.clubs-banner-count').textContent).toBe('9 Members');
+
   await act(() => loadClubs(true));
   expect(grid.childElementCount).toBe(0);
   expect(empty.classList.contains('hidden')).toBe(false);

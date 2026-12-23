@@ -125,7 +125,7 @@ html.quiz-scroll-lock .quiz-launcher-circle,
   96%, 100% { transform: rotate(-360deg); }
 }
 
-/* Compact translucent message bubble beside the circle. */
+/* Compact message bubble beside the circle; solid, so the page text under it never shows through. */
 .quiz-launcher-bubble {
   position: fixed;
   z-index: 1;
@@ -143,10 +143,7 @@ html.quiz-scroll-lock .quiz-launcher-circle,
   padding: 8px 10px 8px 16px;
   border-radius: 24px;
   border: 1px solid var(--slate-300);
-  background: rgba(255, 255, 255, 0.38);
-  background: color-mix(in srgb, var(--bg-panel) 38%, transparent);
-  backdrop-filter: blur(16px) saturate(1.15);
-  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  background: var(--bg-panel);
   box-shadow: var(--shadow-md);
   color: var(--text-main);
   font-size: 0.82rem;

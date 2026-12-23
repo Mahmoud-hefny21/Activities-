@@ -5,10 +5,7 @@ import { createStore, useStore } from '../../lib/store.js';
 const store = createStore(null);
 
 export function updateClubGrid(filteredClubs) {
-  store.set({
-    revision: (store.get()?.revision ?? 0) + 1,
-    clubs: getOrderedClubs(filteredClubs)
-  });
+  store.set({ clubs: getOrderedClubs(filteredClubs) });
 }
 
 // Cloudinary serves CORS headers, so its images can be read back from a canvas.
@@ -94,7 +91,7 @@ function ClubCard({ club }) {
     data-club-id={id} onClick={event => {
       if (!event.target.closest('button, a')) showDetails(event.currentTarget.dataset.clubId);
     }}>
-    <div className="club-image-wrap clubs-banner-media"><ClubCardImage club={club} /></div>
+    <div className="club-image-wrap clubs-banner-media"><ClubCardImage key={club.image} club={club} /></div>
     <div className="club-card-content clubs-banner-body">
       <div className="club-card-header clubs-banner-top">
         <div className="clubs-banner-heading">
@@ -132,5 +129,6 @@ export function ClubGrid() {
   }, [grid, empty]);
 
   if (!grid || !host) return null;
-  return createPortal(grid.clubs.map((club, index) => <ClubCard key={index} club={club} />), host, String(grid.revision));
+  // Keyed by club: a data refresh keeps every card, so its picture never disappears and loads again.
+  return createPortal(grid.clubs.map(club => <ClubCard key={club.id} club={club} />), host);
 }

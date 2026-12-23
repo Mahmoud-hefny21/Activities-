@@ -2,7 +2,7 @@ import { act, cleanup, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { loadClubReviewNotifications } from '../../client/components/club-dashboard/approval-checkpoints.jsx';
+import { holdCheckpointSpace, loadClubReviewNotifications } from '../../client/components/club-dashboard/approval-checkpoints.jsx';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.clear(); });
 
@@ -86,5 +86,31 @@ test('an empty dashboard shows the panel again for attendance or request history
   expect(panel.textContent).toContain('All requests');
   account.role = 'head';
   await refresh(history, []);
+  expect(panel.classList.contains('hidden')).toBe(true);
+});
+
+test('a refresh holds the strip\'s last height until the requests arrive, and nothing for a club without requests', async () => {
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
+  const panel = container.querySelector('#approvalCheckpointPanel');
+  Object.defineProperty(panel, 'offsetHeight', { value: 204 });
+  const ok = data => ({ ok: true, json: async () => data });
+  const fetch = vi.fn();
+  vi.stubGlobal('state', { clubAccount: { id: 31, role: 'president' } });
+  vi.stubGlobal('formatSiteTime', () => '4:25 AM');
+  vi.stubGlobal('fetch', fetch);
+  const load = async items => {
+    fetch.mockResolvedValueOnce(ok(items)).mockResolvedValueOnce(ok([]));
+    await act(() => loadClubReviewNotifications(false));
+  };
+
+  holdCheckpointSpace();
+  expect(panel.classList.contains('hidden')).toBe(true);
+  await load([{ id: 8, title: 'Past event', status: 'published', date: '2020-01-01', type: 'event' }]);
+  holdCheckpointSpace();
+  expect(panel.classList.contains('hidden')).toBe(false);
+  expect(panel.style.minHeight).toBe('204px');
+  await load([]);
+  expect(panel.style.minHeight).toBe('');
+  holdCheckpointSpace();
   expect(panel.classList.contains('hidden')).toBe(true);
 });

@@ -2,6 +2,7 @@ import { scrollToPageStart } from '../../lib/page-scroll.mjs';
 import { mountInHost } from '../../lib/mount.jsx';
 import { RegistrationCards } from '../content/registration-sheet-list.jsx';
 import { MIU_LOGO } from '../../lib/brand.js';
+import { holdCheckpointSpace } from './approval-checkpoints.jsx';
 
 function ClubRegistrationList({ events }) {
   return <RegistrationCards events={events} emptyText="No club events are available yet." cardClass="club-registration-event" headingTag="h4" emptyClass="club-registration-empty" />;
@@ -119,7 +120,7 @@ export async function openClubPortal(initialSession = null) {
     document.querySelectorAll('[data-club-owner-only]').forEach((item) => item.classList.toggle('hidden', !['president', 'vice_president'].includes(club.role)));
     // The vice president and Head of Media create events and posts and follow their reports like the president.
     if (club.canManageContent) document.querySelectorAll('[data-content-manager]').forEach(item => item.classList.remove('hidden'));
-    document.getElementById('approvalCheckpointPanel')?.classList.add('hidden');
+    holdCheckpointSpace();
     document.getElementById('openMemberManagerBtn')?.classList.toggle('hidden', !['president', 'vice_president', 'head'].includes(club.role));
     const attendanceButton = document.getElementById('openAttendanceManagerBtn');
     attendanceButton?.classList.toggle('hidden', !canViewAttendanceHistory);
