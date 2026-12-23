@@ -97,12 +97,16 @@ test('a Faculty Advisor is asked for their own name and phone; another advisor i
   assert.deepEqual((await call({ phone: '01012345678', name: 'Someone Else' })).data, { missing: [] });
   assert.deepEqual(clubs[0].officers, { president: { name: 'P' }, supervisor: { name: 'Dr. Mona Ali', email, phone: '01012345678' } });
   assert.deepEqual(clubs[1].officers, { supervisor: { phone: '01012345678', email } });
-  assert.deepEqual([clubs[2].officers, clubs[3].officers, writes], [{ supervisor: other }, {}, [1, 2]]);
+  assert.deepEqual(clubs[2].officers, { supervisor: other, otherSupervisors: [{ phone: '01012345678', email }] }, 'a second advisor is saved beside the first');
+  assert.deepEqual([clubs[3].officers, writes], [{}, [1, 2, 3]]);
   const fresh = [{ id: 1, officers: {} }], second = await serve(t, { rows: [], staff, clubs: fresh });
   assert.deepEqual(await second.asked(), ['name', 'phone']);
   assert.deepEqual((await second.call({ name: 'dr. mona ali', phone: '01012345678' })).data, { missing: [] });
   assert.equal(fresh[0].officers.supervisor.name, 'Dr. Mona Ali');
-  assert.deepEqual(await (await serve(t, { rows: [], staff, clubs: [clubs[2]] })).asked(), []);
+  const both = await serve(t, { rows: [], staff, clubs: [clubs[2]] });
+  assert.deepEqual(await both.asked(), ['name']);
+  assert.deepEqual((await both.call({ name: 'Dr. Mona Ali' })).data, { missing: [] });
+  assert.deepEqual(clubs[2].officers, { supervisor: other, otherSupervisors: [{ phone: '01012345678', email, name: 'Dr. Mona Ali' }] });
 });
 
 test('an acting administrator, visitors and other sites are not served', async t => {

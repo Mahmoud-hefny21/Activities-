@@ -20,16 +20,19 @@ const READ = {
 const missingOf = account => Object.keys(READ).filter(key => (key === 'name' ? isPlaceholderName(account.name, account.email)
   : key === 'universityId' ? !text(account.universityId, 40) && !miuIdFromEmail(account.email) : !text(account[key], 160)));
 const mayAsk = photo => { const later = photo?.detailsLater || []; return !later.length || later.length === 1 && Date.now() - new Date(later[0]) >= WEEK; };
-// A club's saved advisor contact is this advisor's when it has their email, or nobody's yet. Another person's is never touched.
-const contactOf = (club, email) => {
-  const contact = club.officers?.supervisor || {}, saved = text(contact.email, 254).toLowerCase();
-  return saved === email || !saved && !text(contact.name, 120) ? contact : null;
-};
+// A club can have several advisors: the first contact is officers.supervisor, the others are in officers.otherSupervisors.
+// An advisor's contact is the one with their email, else the first when it is nobody's yet, else a new one beside it.
+const sameEmail = email => contact => text(contact?.email, 254).toLowerCase() === email;
+function contactOf(club, email) {
+  const first = club.officers?.supervisor || {}, others = club.officers?.otherSupervisors || [], other = others.find(sameEmail(email));
+  if (sameEmail(email)(first) || !other && !text(first.email, 254) && !text(first.name, 120)) return { contact: first, put: saved => ({ supervisor: saved }) };
+  return { contact: other || {}, put: saved => ({ otherSupervisors: [...others.filter(item => item !== other), saved] }) };
+}
 
 function registerMissingDetails(app, { Club, Application, StudentAccount, AccountPhoto, persistence, getStaff, getStudent, ready, sameOrigin, afterSave }) {
   const advised = staff => Club.find({ id: { $in: staff.assignedClubIds || [] }, archivedAt: null });
   async function advisor(staff, email) {
-    const contacts = (await advised(staff).select('id officers').lean()).map(club => contactOf(club, email)).filter(Boolean);
+    const contacts = (await advised(staff).select('id officers').lean()).map(club => contactOf(club, email).contact);
     return { email, advisor: staff, missing: contacts.length ? ['name', 'phone'].filter(key => !contacts.some(contact => text(contact[key], 120))) : [] };
   }
   // Fills the blanks in every club they advise.
@@ -38,10 +41,10 @@ function registerMissingDetails(app, { Club, Application, StudentAccount, Accoun
       const session = await persistence.startSession();
       try {
         await session.withTransaction(async () => {
-          const club = await Club.findOne({ id }).select('officers').session(session), contact = club && contactOf(club, email);
+          const club = await Club.findOne({ id }).select('officers').session(session), { contact, put } = club ? contactOf(club, email) : {};
           const blank = contact && Object.fromEntries(Object.entries(values).filter(([key]) => !text(contact[key], 120)));
           if (!blank || !Object.keys(blank).length) return;
-          club.officers = { ...club.officers, supervisor: { ...contact, ...blank, email } };
+          club.officers = { ...club.officers, ...put({ ...contact, ...blank, email }) };
           await club.save({ session });
         });
       } finally { await session.endSession(); }

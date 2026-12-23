@@ -46,7 +46,7 @@ function registerSupervisorDashboard(app, deps) {
         records.sort((a, b) => Number(b.id === preferred) - Number(a.id === preferred));
       }
       const email = String(req.supervisor.email || '').trim().toLowerCase();
-      const contacts = records.map(club => club.officers?.supervisor)
+      const contacts = records.flatMap(club => [club.officers?.supervisor, ...(club.officers?.otherSupervisors || [])])
         .filter(contact => email && String(contact?.email || '').trim().toLowerCase() === email);
       const profile = { name: facultyAdvisorName(contacts.find(contact => contact.name)?.name), email,
         phone: contacts.find(contact => contact.phone)?.phone || '' };
