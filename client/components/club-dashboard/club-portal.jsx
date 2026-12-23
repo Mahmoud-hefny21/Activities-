@@ -56,27 +56,14 @@ export async function openClubPortal(initialSession = null) {
     clubDashboardName.textContent = club.name;
     clubDashboardLogo.src = club.image;
     clubDashboardLogo.alt = `${club.name} logo`;
-    document.getElementById('clubDashboardRoleLabel').textContent = club.role === 'president'
-      ? 'PRESIDENT DASHBOARD - ALL COMMITTEES'
-      : `${club.committee} COMMITTEE · ${club.name}`;
-    // Committee heads get the interview dashboard: one template for every committee, filled from its applications.
-    const isCommitteeHead = club.role === 'head';
-    document.getElementById('headDashboardView')?.classList.toggle('is-head-interview', isCommitteeHead);
-    document.querySelectorAll('.head-hero-title, .head-hero-subtitle').forEach(element => { element.hidden = !isCommitteeHead; });
-    const headOverview = document.getElementById('headInterviewOverview');
-    // The club's owners (president and vice presidents) keep their stat tiles and get the same Recruitment Overview
-    // and Next Interviews cards right after them, for the whole club.
-    const isClubOwner = ['president', 'vice_president'].includes(club.role);
-    const presidentStats = document.querySelector('#presidentOverviewPanel .stats-row');
-    if (headOverview && isClubOwner && presidentStats) presidentStats.after(headOverview);
-    if (headOverview) headOverview.hidden = !(isCommitteeHead || isClubOwner);
-    const headViewAll = document.getElementById('headApplicantsViewAll');
-    if (headViewAll) headViewAll.hidden = !isCommitteeHead;
+    // One dashboard for everyone in the club; a committee head sees only their own committee and tools.
+    const dashboardTitle = { president: 'President Dashboard', vice_president: 'Vice President Dashboard' }[club.role] || `${club.committee} Committee`;
+    document.getElementById('clubDashboardRoleLabel').textContent = dashboardTitle.toUpperCase();
+    document.getElementById('applicantCommitteeFilter')?.closest('label').classList.toggle('hidden', club.role === 'head');
     document.querySelectorAll('[data-speaker-manager-only]').forEach(element => element.classList.toggle('hidden', !canManageSpeakers));
     // The vice president runs the club like the president: same tiles, tools and sections.
     const isPresident = ['president', 'vice_president'].includes(club.role);
     const canManageQuestions = ['president', 'vice_president', 'head'].includes(club.role);
-    if (club.role === 'vice_president') document.getElementById('clubDashboardRoleLabel').textContent = 'VICE PRESIDENT DASHBOARD';
     // Use the same resolved image for the foreground logo and both responsive covers.
     const dashboardHeader = clubDashboardLogo.closest('.committee-top');
     if (dashboardHeader) {
@@ -89,7 +76,7 @@ export async function openClubPortal(initialSession = null) {
     const sidebarName = document.getElementById('presidentSidebarName');
     if (sidebarName) sidebarName.textContent = club.name;
     const sidebarRole = document.getElementById('presidentSidebarRole');
-    if (sidebarRole) sidebarRole.textContent = { president: 'President Dashboard', vice_president: 'Vice President Dashboard' }[club.role] || 'Head Dashboard';
+    if (sidebarRole) sidebarRole.textContent = dashboardTitle;
     document.getElementById('presidentClubStatusPanel')?.classList.toggle('hidden', !isPresident);
     const presidentStatusSelect = document.getElementById('presidentClubStatusSelect');
     if (presidentStatusSelect) presidentStatusSelect.value = ['open', 'opening-soon', 'full', 'closed'].includes(club.status) ? club.status : 'open';

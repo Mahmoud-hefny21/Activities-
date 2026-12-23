@@ -30,7 +30,7 @@ export function InterviewRows({ upcoming, committee, onSelect }) {
   });
 }
 
-function PresidentApplicant({ app, committee, onReview, onDelete }) {
+function Applicant({ app, committee, onReview, onDelete }) {
   const id = Number(app.id);
   const processing = app.status === 'pending' && app.interviewed;
   return <article className="application-card head-applicant-card">
@@ -54,33 +54,7 @@ function PresidentApplicant({ app, committee, onReview, onDelete }) {
   </article>;
 }
 
-function HeadApplicant({ app, onReview, onDelete }) {
-  const id = Number(app.id);
-  const name = text(app.studentName || 'Applicant');
-  const [label, tone] = app.status === 'pending'
-    ? (app.interviewed ? ['Interviewed', 'interviewed'] : ['Pending', 'pending'])
-    : [{ accepted: 'Accepted', rejected: 'Rejected', removed: 'Removed' }[app.status] || app.status, app.status];
-  return <article className="head-applicant-row">
-    <button type="button" className="head-applicant-open" data-action="preview" data-id={String(id)}
-      aria-label={app.interviewed ? 'Preview ' + name + '\u2019s interview' : 'Interview ' + name} onClick={() => onReview(id)}>
-      <span className="head-applicant-avatar">
-        {/^https:\/\//i.test(app.photo || '')
-          ? <img src={text((window.miuImage || String)(app.photo, 96))} alt="" loading="lazy" decoding="async" />
-          : <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>}
-      </span>
-      <span className="head-applicant-text"><strong>{name}</strong><span>{text(app.major || app.committee || 'Applicant')}</span></span>
-    </button>
-    <span className={'head-status-pill is-' + text(tone)}>{text(label)}</span>
-    <details className="head-applicant-menu">
-      <summary aria-label={'More actions for ' + name}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="12" cy="19" r="1.6" /></svg></summary>
-      <div><button type="button" data-action="preview" data-id={String(id)} onClick={() => onReview(id)}>{app.interviewed ? 'Preview interview' : 'Interview now'}</button>
-        <button type="button" className="is-danger" data-action="delete" data-id={String(id)} onClick={() => onDelete(id)}>Delete</button></div>
-    </details>
-  </article>;
-}
-
-export function ApplicantList({ applications, head, committee, onReview, onDelete }) {
+export function ApplicantList({ applications, committee, onReview, onDelete }) {
   if (!applications.length) return <p className="application-filter-empty">No applicants match these filters.</p>;
-  const Card = head ? HeadApplicant : PresidentApplicant;
-  return applications.map((app, index) => <Card key={index} app={app} committee={committee} onReview={onReview} onDelete={onDelete} />);
+  return applications.map((app, index) => <Applicant key={index} app={app} committee={committee} onReview={onReview} onDelete={onDelete} />);
 }

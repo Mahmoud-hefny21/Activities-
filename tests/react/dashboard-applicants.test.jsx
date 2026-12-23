@@ -6,7 +6,10 @@ import { initializeDashboardApplicants, renderHeadDashboard } from '../../client
 
 afterEach(() => vi.unstubAllGlobals());
 
-test('dashboard applicant filters and review buttons preserve president and committee-head views', async () => {
+const datedSlot = days => new Date(Date.now() + days * 864e5)
+  .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }) + ' \u00b7 1:00 PM \u2013 1:15 PM';
+
+test('dashboard applicant filters and review buttons work the same for the president and a committee head', async () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
   const get = id => container.querySelector('#' + id);
   const list = get('applicationsList');
@@ -14,7 +17,7 @@ test('dashboard applicant filters and review buttons preserve president and comm
   const fetch = vi.fn().mockResolvedValue({ ok: true });
   const applications = Array.from({ length: 6 }, (_, index) => ({
     id: index + 1, studentName: 'Applicant ' + (index + 1), committee: index === 0 ? 'Events' : 'Design',
-    status: index === 4 ? 'accepted' : 'pending', interviewed: index === 1, slot: 'Saturday 1:00 PM - 1:10 PM'
+    status: index === 4 ? 'accepted' : 'pending', interviewed: index === 1, slot: index === 5 ? datedSlot(3) : index === 3 ? datedSlot(-3) : 'Saturday 1:00 PM - 1:10 PM'
   }));
   const state = { applications, clubAccount: { role: 'president', name: 'Art Club' } };
   for (const [key, value] of Object.entries({
@@ -45,11 +48,13 @@ test('dashboard applicant filters and review buttons preserve president and comm
   get('applicantSearchFilter').value = '';
   get('applicantStatusFilter').value = 'all';
   act(renderHeadDashboard);
-  expect(list.querySelectorAll('.head-applicant-row')).toHaveLength(5);
-  expect(get('headNextInterviewsList').querySelectorAll('.head-next-item')).toHaveLength(3);
-  fireEvent.click(get('headApplicantsViewAll'));
-  expect(list.querySelectorAll('.head-applicant-row')).toHaveLength(6);
-  expect(get('headApplicantsViewAll').firstChild.textContent).toBe('Show less ');
-  fireEvent.click(get('headNextInterviewsList').querySelector('.head-next-item'));
-  expect(review).toHaveBeenLastCalledWith(1);
+  expect(list.querySelectorAll('.head-applicant-card')).toHaveLength(6);
+  // Waiting: 1 and 3 on Saturdays, 6 on a dated slot in three days; 4's dated slot has passed.
+  const next = [...get('headNextInterviewsList').querySelectorAll('.head-next-item')];
+  expect(next.map(item => item.dataset.headInterview).sort()).toEqual(['1', '3', '6']);
+  const dated = next.find(item => item.dataset.headInterview === '6');
+  expect(dated.querySelector('.head-next-time').textContent).toBe('1:00 PM');
+  expect(dated.textContent).toContain(datedSlot(3).split(' 20')[0]);
+  fireEvent.click(dated);
+  expect(review).toHaveBeenLastCalledWith(6);
 });

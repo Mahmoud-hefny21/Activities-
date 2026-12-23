@@ -70,19 +70,20 @@ export function renderHeadDashboard() {
   const resultsCount = document.getElementById('applicantResultsCount');
   if (resultsCount) resultsCount.textContent = `${visibleApplications.length} of ${clubApplications.length} applicants`;
 
-  if (['president', 'vice_president'].includes(state.clubAccount?.role)) renderHeadInterviewOverview(clubApplications);
-  if (state.clubAccount?.role === 'head') {
-    renderHeadInterviewOverview(clubApplications);
-    renderHeadApplicantRows(visibleApplications, Boolean(search) || statusFilter !== 'all');
-    return;
-  }
-
+  renderInterviewOverview(clubApplications);
   mountInHost(applicationsList, <ApplicantList applications={visibleApplications} committee={state.clubAccount?.committee}
     onReview={openReviewModal} onDelete={deleteApplication} />);
 }
 
-// Interview slots read like "Saturday 1:00 PM - 1:10 PM": the next date that weekday and time falls on.
+// Interview slots read like "Fri, 25 Dec 2026 · 1:00 PM – 1:15 PM" (services/clubs/interview-slots.js). Older
+// applications have "Saturday 1:00 PM - 1:10 PM": the next date that weekday and time falls on.
 function nextSlotDate(slot) {
+  const dated = /^(\w+, (\d{1,2}) (\w{3})\w*) (\d{4}) \S (\d{1,2}):(\d{2}) (AM|PM)/.exec(String(slot || ''));
+  if (dated) {
+    const [, label, day, month, year, hour, minutes, half] = dated;
+    const date = new Date(`${month} ${day}, ${year} ${hour}:${minutes} ${half}`);
+    return date < new Date(Date.now() - 15 * 60000) ? null : { date, day: label, time: `${hour}:${minutes} ${half}` };
+  }
   const match = /^(sunday|monday|tuesday|wednesday|thursday|friday|saturday)\s+(\d{1,2}):(\d{2})\s*(am|pm)/i.exec(String(slot || '').trim());
   if (!match) return null;
   const day = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'].indexOf(match[1].toLowerCase());
@@ -103,7 +104,7 @@ function renderInterviewRows(list, upcoming, onSelect) {
   return mountInHost(list, <InterviewRows upcoming={upcoming} committee={state.clubAccount?.committee} onSelect={onSelect} />);
 }
 
-function renderHeadInterviewOverview(applications) {
+function renderInterviewOverview(applications) {
   const count = test => applications.filter(test).length;
   const accepted = count(app => app.status === 'accepted');
   const decided = accepted + count(app => app.status === 'rejected');
@@ -124,17 +125,7 @@ function renderHeadInterviewOverview(applications) {
   if (list) renderInterviewRows(list, upcomingInterviews(applications).slice(0, 3), openReviewModal);
 }
 
-let headApplicantsExpanded = false;
-function renderHeadApplicantRows(applications, filtered) {
-  const limit = headApplicantsExpanded || filtered ? applications.length : 5;
-  const shown = applications.slice(0, limit);
-  const viewAll = document.getElementById('headApplicantsViewAll');
-  if (viewAll) { viewAll.hidden = applications.length <= 5 || filtered; viewAll.firstChild.textContent = headApplicantsExpanded ? 'Show less ' : 'View All '; }
-  mountInHost(applicationsList, <ApplicantList applications={shown} head onReview={openReviewModal} onDelete={deleteApplication} />);
-}
-
 export function initializeDashboardApplicants() {
-  document.getElementById('headApplicantsViewAll')?.addEventListener('click', () => { headApplicantsExpanded = !headApplicantsExpanded; renderHeadDashboard(); });
   document.getElementById('headViewScheduleBtn')?.addEventListener('click', () => {
     const list = document.createElement('div');
     list.className = 'head-next-list';

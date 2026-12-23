@@ -160,6 +160,16 @@ test('a committee head sees only their own tiles: president tools and Content St
     for (const name of ['Create an event', 'Content Studio', 'Post-event reports', 'Club QR code']) expect(hidden(name), role + ': ' + name).toBe(false);
     expect(document.getElementById('presidentHeadManager').classList.contains('hidden'), role).toBe(false);
   }
+  // One design: the same Overview, in the same order, for everyone; only the committee filter is the owners'.
+  const overview = [];
+  for (const role of ['president', 'vice_president', 'head']) {
+    await open({ role, committee: role === 'head' ? 'Media' : '' });
+    overview.push([...document.getElementById('presidentOverviewPanel').children].map(item => item.id || item.className).join(' | '));
+    expect(document.getElementById('applicantCommitteeFilter').closest('label').classList.contains('hidden'), role).toBe(role === 'head');
+  }
+  expect(overview[0]).toMatch(/stats-row \| headInterviewOverview \| presidentTodo \| presidentRecentApplicants$/);
+  expect(new Set(overview).size).toBe(1);
+  expect(document.getElementById('clubDashboardRoleLabel').textContent).toBe('MEDIA COMMITTEE');
   // The phone layout of these tiles uses display:grid !important; hidden tiles must still be hidden there.
   expect(readFileSync('public/assets/css/pages/club-dashboard-ref.css', 'utf8')).toMatch(/#headDashboardView \.president-quick-actions \.president-quick-card\.hidden \{ display: none !important; \}/);
 });
