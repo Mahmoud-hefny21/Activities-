@@ -5641,7 +5641,7 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerso
       const dropHeadBadge = async (address) => {
         const badge = badges.get(address);
         if (!badge || !memberBadges.isHeadBadge(badge.position)) return;
-        const next = memberBadges.badgeAfterHead(await clubRolesOf(clubId, address, session), badge.committee);
+        const next = memberBadges.badgeForRoles(await clubRolesOf(clubId, address, session), badge.committee);
         await badges.set(address, next.position, next.committee);
       };
       if (mode === 'add') {
@@ -5830,7 +5830,8 @@ async function applyBadgeAccess(account, memberId, position, committee) {
     if (memberBadges.isHeadTitle(position)) {
       headCommittee = committee || member.committee || '';
       if (!head || !sameCommittee(head.committee, headCommittee) || memberBadges.headTitle(member) !== memberBadges.headTitle({ position })) headMode = head ? 'update' : 'add';
-    } else if (head && memberBadges.isHeadBadge(member.position)) headMode = 'remove';
+    // Taking the Vice President badge away also closes a committee they headed, unless the new badge is a Head badge.
+    } else if (head && (viceChanges || memberBadges.isHeadBadge(member.position))) headMode = 'remove';
   }
   if (viceChanges && account.role !== 'president') throw vicePresidentOnlyByPresident();
   if (headMode && !isClubOwner(account)) throw Object.assign(new Error('Only the club president or vice president can give or remove a Head badge.'), { status: 403 });
@@ -5846,21 +5847,12 @@ async function saveHeadBadge({ clubId, mode, email, committee, position }) {
   if (res.code >= 400) throw Object.assign(new Error(res.body.message), { status: res.code });
 }
 
-// The administrator saved or deleted an account: its Head and Vice President badges follow the roles it has now.
+// The administrator saved or deleted an account: its President, Vice President and Head badges follow the roles it has now.
 async function syncBadgesWithRoles(email, before, after) {
   const { staffRoleAssignments } = require('./services/staff/staff-google-auth');
-  const rolesIn = (account, clubId) => staffRoleAssignments(account).filter(item => item.clubId === clubId && ['president', 'vice_president', 'head'].includes(item.role));
-  const clubIds = new Set([before, after].flatMap(staffRoleAssignments).map(item => item.clubId).filter(Boolean));
-  for (const clubId of clubIds) {
-    const [old, now] = [rolesIn(before, clubId), rolesIn(after, clubId)];
-    const key = roles => roles.map(item => `${item.role}:${item.committee}`).sort().join('|');
-    if (key(old) === key(now)) continue;
-    let badges;
-    await inTransaction(async session => {
-      badges = await memberBadges.openBadges({ Club, Application, clubId, session });
-      await memberBadges.followRoles(badges, email, old, now);
-    });
-    refreshCachedBadges(clubId, badges, [email]);
+  for (const clubId of new Set([before, after].flatMap(staffRoleAssignments).map(item => item.clubId).filter(Boolean))) {
+    const badges = await inTransaction(session => memberBadges.syncClubBadges({ Club, Application, session, clubId, people: [{ email, before, after }] }));
+    if (badges) refreshCachedBadges(clubId, badges, [email]);
   }
 }
 
@@ -5882,7 +5874,7 @@ async function saveVicePresident({ clubId, email, add, badge }) {
     if (add) await committeeHeads.addVicePresident({ ClubAccount, session, clubId, email, blockedEmail: emailMatches });
     else await revokeVicePresident({ session, clubId, email });
     const next = badge || (add ? { position: 'Vice President', committee: 'Board' }
-      : memberBadges.isBoardBadge(badges.get(email)?.position) && { position: 'Member', committee: 'General' });
+      : memberBadges.isBoardBadge(badges.get(email)?.position) && memberBadges.badgeForRoles(await clubRolesOf(clubId, email, session)));
     if (next) await badges.set(email, next.position, next.committee);
     await session.commitTransaction();
   } catch (error) {
@@ -8585,7 +8577,7 @@ app.post('/api/admin/clubs/import/undo', async (req, res) => {
     }
     const session = await persistence.startSession();
     const restoredClubs = [], deletedClubIds = [];
-    const restoredAccounts = new Map();
+    const restoredAccounts = new Map(), people = [];
     try {
       session.startTransaction();
       for (const entry of snapshot.clubs) {
@@ -8612,6 +8604,7 @@ app.post('/api/admin/clubs/import/undo', async (req, res) => {
         if (fingerprint !== entry.afterFingerprint) {
           throw Object.assign(new Error(`The club account ${entry.email} changed after import. No undo changes were applied.`), { status: 409 });
         }
+        people.push({ email: entry.email, before: current, after: entry.before });
       }
       for (const entry of snapshot.clubs) {
         if (entry.before) {
@@ -8631,6 +8624,9 @@ app.post('/api/admin/clubs/import/undo', async (req, res) => {
           const [restored] = await ClubAccount.create([entry.before], { session });
           restoredAccounts.set(entry.email, restored?.toObject ? restored.toObject() : restored);
         } else restoredAccounts.set(entry.email, null);
+      }
+      for (const [index, club] of restoredClubs.entries()) {
+        if (await require('./services/clubs/member-badges').syncClubBadges({ Club, Application, session, clubId: club.id, people })) restoredClubs[index] = await Club.findOne({ id: club.id }).session(session).lean();
       }
       await AuditLog.create([{ id: clubImportUndoAuditId(), actorEmail: adminAuthState?.email || getConfiguredAdminEmail() || 'admin',
         actorRole: 'admin', action: clubImportUndoDoneAction, targetType: 'club_import', targetId: importId,
@@ -8822,10 +8818,19 @@ app.post('/api/admin/clubs/import', async (req, res) => {
         if (row.vicePresidentEmail) { await captureAccount(row.vicePresidentEmail, session); savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: row.vicePresidentEmail, clubId: club.id, role: 'vice_president' })); }
         if (row.secondVicePresidentEmail) { await captureAccount(row.secondVicePresidentEmail, session); savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: row.secondVicePresidentEmail, clubId: club.id, role: 'vice_president' })); }
       }
-      const undoAccounts = [];
+      const undoAccounts = [], people = [];
       for (const [email, before] of accountBefore) {
         const after = await ClubAccount.findOne({ email }).session(session).lean();
         undoAccounts.push({ email, before, afterFingerprint: after ? clubImportUndoService.fingerprint(after) : null });
+        people.push({ email, before, after });
+      }
+      // Members of these clubs: their badge follows the president and vice presidents in the sheet, before the undo point is saved.
+      for (const entry of undoClubs.filter(item => item.before)) {
+        if (!await require('./services/clubs/member-badges').syncClubBadges({ Club, Application, session, clubId: entry.id, people })) continue;
+        const saved = await Club.findOne({ id: entry.id }).session(session).lean();
+        entry.after = clubImportUndoFields(saved);
+        entry.afterFingerprint = clubImportUndoService.fingerprint(entry.after);
+        importedClubs[importedClubs.findIndex(club => club.id === entry.id)] = saved;
       }
       // The audit log is append-only (SQL Server denies UPDATE on it), so every batch adds its own undo record;
       // readClubImportUndo() merges all records of one import when undoing.

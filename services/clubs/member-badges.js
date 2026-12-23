@@ -3,6 +3,7 @@
 // other badge is a title only. services/clubs/committee-heads.js decides who can sign in to a dashboard.
 const { committeeFromPosition } = require('./committee-names');
 const { memberTypeFor } = require('./club-member-intake');
+const { staffRoleAssignments } = require('../staff/staff-google-auth');
 
 const norm = value => String(value || '').trim().toLowerCase();
 const fail = (status, message) => Object.assign(new Error(message), { status });
@@ -63,25 +64,38 @@ async function giveHeadBadge(badges, email, title, committee) {
   await badges.set(email, `${title} of ${committee}`, committee);
 }
 
-// The badge of someone who stops being a head. roles: what they still are in this club.
-const badgeAfterHead = (roles, committee) => roles.some(item => item.role === 'president') ? { position: 'President', committee: 'Board' }
-  : roles.some(item => item.role === 'vice_president') ? { position: 'Vice President', committee: 'Board' } : { position: 'Member', committee };
+// The badge that goes with the roles someone still has in this club, after one of them ended.
+function badgeForRoles(roles, committee = 'General') {
+  const head = roles.find(item => item.role === 'head');
+  if (roles.some(item => item.role === 'president')) return { position: 'President', committee: 'Board' };
+  if (roles.some(item => item.role === 'vice_president')) return { position: 'Vice President', committee: 'Board' };
+  return head ? { position: `Head of ${head.committee}`, committee: head.committee } : { position: 'Member', committee };
+}
 
-// The administrator changed someone's roles in this club: the Head and Vice President badges follow.
+// The administrator changed someone's roles in this club: the President, Vice President and Head badges follow.
+// A badge that never matched a role is left alone.
 async function followRoles(badges, email, before, after) {
   const current = badges.get(email);
   if (!current) return;
-  const headBefore = before.find(item => item.role === 'head'), head = after.find(item => item.role === 'head');
-  const wasVice = before.some(item => item.role === 'vice_president'), isVice = after.some(item => item.role === 'vice_president');
-  if (head) {
-    if (norm(headBefore?.committee) !== norm(head.committee)) await giveHeadBadge(badges, email, headTitle(current), head.committee);
-    return;
-  }
+  const { position } = current, had = role => before.find(item => item.role === role), has = role => after.find(item => item.role === role);
+  const badgeRole = isViceBadge(position) ? 'vice_president' : isOwnerBadge(position) ? 'president' : isHeadBadge(position) ? 'head' : '';
+  const gained = role => has(role) && !had(role);
   let next = null;
-  if (headBefore && isHeadBadge(current.position)) next = badgeAfterHead(after, current.committee);
-  else if (isVice && !wasVice && !isOwnerBadge(current.position) && !isHeadBadge(current.position)) next = { position: 'Vice President', committee: 'Board' };
-  else if (wasVice && !isVice && isViceBadge(current.position)) next = { position: 'Member', committee: 'General' };
+  if (badgeRole && had(badgeRole) && !has(badgeRole)) next = badgeForRoles(after, badgeRole === 'head' ? current.committee : 'General');
+  else if (has('head') && norm(had('head')?.committee) !== norm(has('head').committee)) return giveHeadBadge(badges, email, headTitle(current), has('head').committee);
+  else if ((gained('president') || gained('vice_president')) && badgeRole !== 'head') next = badgeForRoles(after);
   if (next) await badges.set(email, next.position, next.committee);
 }
 
-module.exports = { isHeadBadge, isBoardBadge, isViceBadge, isHeadTitle, headTitle, openBadges, requireFreeHead, giveHeadBadge, badgeAfterHead, followRoles };
+// people: [{ email, before, after }], their accounts around a change. Returns the badges, or null when nothing changed in this club.
+async function syncClubBadges({ Club, Application, session, clubId, people }) {
+  const rolesIn = account => staffRoleAssignments(account).filter(item => item.clubId === clubId && ['president', 'vice_president', 'head'].includes(item.role));
+  const key = account => rolesIn(account).map(item => `${item.role}:${item.committee}`).sort().join('|');
+  const changed = people.filter(person => key(person.before) !== key(person.after));
+  if (!changed.length) return null;
+  const badges = await openBadges({ Club, Application, clubId, session });
+  for (const { email, before, after } of changed) await followRoles(badges, email, rolesIn(before), rolesIn(after));
+  return badges;
+}
+
+module.exports = { isHeadBadge, isBoardBadge, isViceBadge, isHeadTitle, headTitle, openBadges, requireFreeHead, giveHeadBadge, badgeForRoles, followRoles, syncClubBadges };

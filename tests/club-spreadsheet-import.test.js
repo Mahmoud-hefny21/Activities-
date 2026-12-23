@@ -56,10 +56,18 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
     clubs: [], clubAccounts: [], console: { error() {} }, crypto, sessionSecret: 'test-session-secret', persistence: { startSession: async () => session() },
     Club: {
       find: () => ({ select() { return this; }, read() { return this; }, lean: async () => state.clubs.map(club => ({ ...club })) }),
-      findOne(filter) { let active; return { session(value) { active = value; return this; }, read() { return this; }, lean: async () => {
+      findOne(filter) { let active; const view = () => {
         const club = [...state.clubs, ...(active?.pendingClubs || [])].find(item => item.id === filter.id);
-        return club ? { ...club } : null;
-      } }; },
+        return club ? Object.assign(structuredClone(club), ...(active?.pendingClubUpdates || []).filter(item => item.existing === club).map(item => structuredClone(item.value))) : null;
+      };
+      return { select() { return this; }, session(value) { active = value; return this; }, read() { return this; }, lean: async () => view(),
+        then(resolve, reject) {
+          const found = view();
+          if (found) { found.memberRoster ||= []; found.save = async () => {
+            active.pendingClubUpdates.push({ existing: state.clubs.find(item => item.id === filter.id), value: { memberRoster: structuredClone(found.memberRoster), updatedAt: `saved-${++sessionNumber}` } });
+          }; }
+          return Promise.resolve(found).then(resolve, reject);
+        } }; },
       findOneAndUpdate(filter, operation, options) {
         const existing = state.clubs.find(club => club.id === filter.id && !club.archivedAt);
         if (!existing) return query(null);
@@ -126,7 +134,7 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
       },
       create: async ([record], options) => { options.session.pendingUndoRecords.push(structuredClone(record)); return [record]; }
     },
-    Application: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
+    Application: { find: () => query([]), countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
     ContentRequest: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
     EventRegistration: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
     AttendanceSession: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
@@ -334,6 +342,24 @@ test('club import replaces the old officers, preserves their unrelated roles, an
   assert.equal(harness.state.accounts.some(account => account.email === 'new-president@miuegypt.edu.eg' && account.role === 'president'), true);
   assert.equal(harness.state.accounts.some(account => account.email === 'new-vice@miuegypt.edu.eg' && account.role === 'vice_president'), true);
   assert.deepEqual(harness.state.imagesDeleted, []);
+});
+
+test('club import moves the President and Vice President badges with the roles, and undo moves them back', async () => {
+  const mail = name => `${name}@miuegypt.edu.eg`;
+  const member = (name, position, committee) => ({ id: name, name, email: mail(name), position, committee });
+  const harness = createImportHarness({
+    clubs: [{ id: 7, name: 'Existing Club', category: 'Old', description: 'Old', image: 'old-image', imagePublicId: 'clubs/old-image', archivedAt: null,
+      memberRoster: [member('old-president', 'President', 'Board'), member('old-vice', 'Vice President', 'Board'), member('new-president', 'Member', 'PR'), member('other', 'Head of PR', 'PR')] }],
+    accounts: [['old-president', 'president'], ['old-vice', 'vice_president']].map(([name, role]) => ({ _id: name, email: mail(name), role, clubId: 7, sessionVersion: 0, roleAssignments: [{ role, clubId: 7, committee: '' }] }))
+  });
+  const badges = () => harness.state.clubs[0].memberRoster.map(item => `${item.position}|${item.committee}`);
+  // The old president becomes the vice president.
+  const result = await harness.importBatch([row('Existing Club', 2, mail('new-president'), mail('old-president'))]);
+  assert.equal(result.statusCode, 200, JSON.stringify(result.body));
+  assert.deepEqual(badges(), ['Vice President|Board', 'Member|General', 'President|Board', 'Head of PR|PR']);
+  const undone = await harness.undoImport(result.body.importId);
+  assert.equal(undone.statusCode, 200, JSON.stringify(undone.body));
+  assert.deepEqual(badges(), ['President|Board', 'Vice President|Board', 'Member|General', 'Head of PR|PR']);
 });
 
 test('club import rejects malformed manager identities before making any database changes', async () => {

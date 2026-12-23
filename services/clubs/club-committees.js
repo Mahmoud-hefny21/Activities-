@@ -45,7 +45,7 @@ async function removeCommittee({ Club, ClubAccount, Application, session, clubId
   const boardBadges = new Map(); // a president or vice president who headed it goes back to the Board
   for (const email of heads) {
     const previous = await ClubAccount.findOne({ email }).session(session).lean();
-    const badge = memberBadges.badgeAfterHead(staffRoleAssignments(previous).filter(item => item.clubId === clubId), GENERAL);
+    const badge = memberBadges.badgeForRoles(staffRoleAssignments(previous).filter(item => item.clubId === clubId && item.role !== 'head'), GENERAL);
     if (badge.position !== 'Member') boardBadges.set(email.trim().toLowerCase(), badge);
     await committeeHeads.removeHead({ ClubAccount, session, email, clubId });
     await onHeadRemoved(previous, session);
