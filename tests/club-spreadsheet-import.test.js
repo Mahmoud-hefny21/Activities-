@@ -1,10 +1,5 @@
 ﻿const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const vm = require('node:vm');
-const crypto = require('node:crypto');
-const accountsService = require('../services/clubs/new-club-accounts');
-const source = fs.readFileSync(require.resolve('../server'), 'utf8');
 
 function createImportHarness({ clubs = [], accounts = [], failCommit = false } = {}) {
   const routes = new Map();
@@ -43,7 +38,7 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
   const context = {
     app: { post: (path, ...handlers) => routes.set(`POST ${path}`, handlers.at(-1)), get: (path, ...handlers) => routes.set(`GET ${path}`, handlers.at(-1)) },
     isSameOriginRequest: () => true, requireLiveDatabase: () => true,
-    personNameCase: require('../services/clubs/excel-autofix').personNameCase, cleanText: (value, max) => String(value || '').trim().slice(0, max), emailMatches: () => false,
+    cleanText: (value, max) => String(value || '').trim().slice(0, max), emailMatches: () => false,
     cloudinaryFolders: { club: 'clubs' }, cloudinaryConfigured: true,
     cloudinary: { uploader: { destroy: async id => { state.imagesDeleted.push(id); } } },
     readCloudinaryAsset: async (url, publicId) => ({ url, publicId }),
@@ -53,7 +48,7 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
       image: image.url, imagePublicId: image.publicId, imageFit: 'contain', status: 'open', seats: 0, members: 0,
       memberRoster: [], committeeAvailability: [], applicants: 0, applicationFields: [], archivedAt: null }),
     removeClubImage: async club => { state.imagesDeleted.push(club.imagePublicId); }, writePrivateClubAccountsFile() {},
-    clubs: [], clubAccounts: [], console: { error() {} }, crypto, sessionSecret: 'test-session-secret', persistence: { startSession: async () => session() },
+    clubs: [], clubAccounts: [], persistence: { startSession: async () => session() },
     Club: {
       find: () => ({ select() { return this; }, read() { return this; }, lean: async () => state.clubs.map(club => ({ ...club })) }),
       findOne(filter) { let active; const view = () => {
@@ -143,14 +138,11 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
     SpeakerRequest: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
     SpeakerInvite: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
     StudentInterest: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
-    adminAuthState: { email: 'admin@miuegypt.edu.eg' }, getConfiguredAdminEmail: () => 'admin@miuegypt.edu.eg',
-    require: name => name === './services/clubs/new-club-accounts' ? accountsService
-      : name.startsWith('./services/') ? require('.' + name) : require(name)
+    adminEmail: () => 'admin@miuegypt.edu.eg'
   };
-  vm.createContext(context);
-  const start = source.indexOf("app.post('/api/admin/clubs/import/cleanup'");
-  const end = source.indexOf("app.get('/api/admin/applications'", start);
-  vm.runInContext(source.slice(start, end), context);
+  require('../services/clubs/club-import-routes').registerClubImport(context.app, {
+    ...context, getClubs: () => context.clubs, getClubAccounts: () => context.clubAccounts, getSessionSecret: () => 'test-session-secret'
+  });
   async function importBatch(records, importId, source) {
     const res = { statusCode: 200, headers: {}, status(code) { this.statusCode = code; return this; },
       setHeader(key, value) { this.headers[key] = value; }, json(body) { this.body = body; return this; } };

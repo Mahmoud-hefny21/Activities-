@@ -28,7 +28,7 @@ test('Excel club import is an admin-only, full-workbook review with an explicit 
   const tools = fs.readFileSync(path.join(root, 'client/lib/admin-dashboard-tools.mjs'), 'utf8');
   const shell = fs.readFileSync(path.join(root, 'client/components/admin/admin-shell.jsx'), 'utf8');
   const importer = fs.readFileSync(path.join(root, 'public/assets/js/pages/admin-excel-import.js'), 'utf8');
-  const server = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+  const server = fs.readFileSync(path.join(root, 'services/clubs/club-import-routes.js'), 'utf8');
   assert.match(tools, /\['excel-review', 'Import clubs'/);
   assert.match(importer, /workbook\.xlsx\.load\(await file\.arrayBuffer\(\)\)/);
   assert.match(importer, /rows\.length\s*>\s*2000/);
