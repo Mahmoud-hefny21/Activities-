@@ -5568,6 +5568,7 @@ app.post('/api/club/members', requireClubAuth, requireMemberEditor, async (req, 
     const existingRosterMember = await Club.exists({ id: req.clubAccount.clubId, 'memberRoster.email': memberDetails.email });
     const existingAcceptedApplication = await Application.exists({ clubId: req.clubAccount.clubId, email: memberDetails.email, status: 'accepted' });
     if (existingRosterMember || existingAcceptedApplication) return res.status(409).json({ message: 'This person is already listed as a member of the club.' });
+    await refuseGraduates(Graduate, [memberDetails.email]);
     const member = { id: crypto.randomBytes(16).toString('hex'), ...memberDetails, createdAt: new Date().toISOString() };
     const savedClub = await Club.findOneAndUpdate(
       { id: req.clubAccount.clubId, 'memberRoster.email': { $ne: member.email } },
@@ -5598,6 +5599,7 @@ app.post('/api/club/members', requireClubAuth, requireMemberEditor, async (req, 
     }
     res.status(201).json({ member: memberPayload, totalCount: club.members });
   } catch (error) {
+    if (error.status) return res.status(error.status).json({ message: error.message });
     console.error('Database operation failed:', error.name);
     res.status(503).json({ message: 'Could not add this member right now.' });
   }
@@ -5608,6 +5610,8 @@ require('./services/clubs/club-questions').registerClubQuestions(app, {
 });
 
 const committeeHeads = require('./services/clubs/committee-heads');
+const { Graduate } = require('./services/graduates/graduate-models');
+const { refuseGraduates } = require('./services/graduates/graduate-check');
 const memberBadges = require('./services/clubs/member-badges');
 const clubCommittees = require('./services/clubs/club-committees');
 
@@ -5660,6 +5664,7 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerso
       session.startTransaction();
       const args = { ClubAccount, session, clubId, committee, blockedEmail: emailMatches };
       await session.pending;
+      if (mode !== 'remove') await refuseGraduates(Graduate, [email], session);
       badges = await memberBadges.openBadges({ Club, Application, clubId, session });
       const heads = await committeeHeads.listHeads(ClubAccount, clubId, session);
       const previousAccount = await ClubAccount.findOne({ email: oldEmail }).session(session).lean();
@@ -5895,6 +5900,7 @@ async function saveVicePresident({ clubId, email, add, badge }) {
   try {
     session.startTransaction();
     await session.pending;
+    if (add) await refuseGraduates(Graduate, [email], session);
     badges = await memberBadges.openBadges({ Club, Application, clubId, session });
     if (add) await committeeHeads.addVicePresident({ ClubAccount, session, clubId, email, blockedEmail: emailMatches });
     else await revokeVicePresident({ session, clubId, email });
@@ -8115,8 +8121,8 @@ const importHeads = {
   committees: async clubId => new Map((await committeeHeads.listHeads(ClubAccount, clubId)).map(head => [head.email.toLowerCase(), head.committee])),
   save: (clubId, email, badge, mode) => saveHeadBadge({ clubId, mode, email, ...badge })
 };
-require('./services/admin/admin-member-import').registerAdminMemberImport(app, { Club, Application, StudentAccount, requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents, heads: importHeads });
-require('./services/admin/admin-member-import').registerClubMemberImport(app, { Club, Application, StudentAccount, requireClubAuth, requireClubOwner: requireClubPermission('members'), requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents, heads: importHeads });
+require('./services/admin/admin-member-import').registerAdminMemberImport(app, { Club, Application, Graduate, StudentAccount, requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents, heads: importHeads });
+require('./services/admin/admin-member-import').registerClubMemberImport(app, { Club, Application, Graduate, StudentAccount, requireClubAuth, requireClubOwner: requireClubPermission('members'), requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents, heads: importHeads });
 require('./services/clubs/drive-logo').registerDriveLogoImport(app, { cloudinary, cloudinaryConfigured: () => cloudinaryConfigured, folder: cloudinaryFolders.club, isSameOriginRequest });
 app.get('/api/site/homepage', (req, res) => {
   res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
@@ -8131,7 +8137,7 @@ app.get('/api/admin/login-settings', (req, res) => {
     environmentManaged: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) });
 });
 require('./services/staff/staff-account-admin').registerStaffAccountAdmin(app, {
-  ClubAccount, Club, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest, isAdminEmail: emailMatches, syncBadges: syncBadgesWithRoles,
+  ClubAccount, Club, Graduate, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest, isAdminEmail: emailMatches, syncBadges: syncBadgesWithRoles,
   refreshAccount(account) {
     const index = clubAccounts.findIndex(item => item.email === account.email);
     if (index < 0) clubAccounts.push(account); else clubAccounts[index] = account;
@@ -8857,6 +8863,7 @@ app.post('/api/admin/clubs/import', async (req, res) => {
           }
         }
       }
+      await refuseGraduates(Graduate, preparedRows.flatMap(({ row }) => [row.presidentEmail, row.vicePresidentEmail, row.secondVicePresidentEmail]), session);
       for (const { row, club } of preparedRows) {
         if (row.presidentEmail) { await captureAccount(row.presidentEmail, session); savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: row.presidentEmail, clubId: club.id, role: 'president' })); }
         if (row.supervisorEmail) { await captureAccount(row.supervisorEmail, session); savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: row.supervisorEmail, clubId: club.id, role: 'supervisor' })); }
@@ -8968,8 +8975,9 @@ app.patch('/api/admin/applications/:id/status', async (req, res) => {
 
   try {
     if (!requireLiveDatabase(res)) return;
-    const previousApplication = await Application.findOne({ id: appId }).select('status').lean();
+    const previousApplication = await Application.findOne({ id: appId }).select('status email').lean();
     if (!previousApplication) return res.status(404).json({ message: 'Application not found.' });
+    if (['pending', 'accepted'].includes(status) && previousApplication.status !== status) await refuseGraduates(Graduate, [previousApplication.email]);
     const updated = await Application.findOneAndUpdate({ id: appId }, { $set: updates }, { new: true }).lean();
     if (!updated) return res.status(404).json({ message: 'Application not found.' });
     const cached = applications.find((item) => item.id === appId);
@@ -8979,6 +8987,7 @@ app.patch('/api/admin/applications/:id/status', async (req, res) => {
     }
     return res.json(toApiRecord(updated));
   } catch (error) {
+    if (error.status) return res.status(error.status).json({ message: error.message });
     console.error('Database operation failed:', error.name);
     res.status(503).json({ message: 'The data store is temporarily unavailable.' });
   }
@@ -9123,6 +9132,7 @@ async function createClub(req, res) {
     const session = await persistence.startSession();
     try {
       session.startTransaction();
+      await refuseGraduates(Graduate, [presidentEmail], session);
       await Club.create([club], { session });
       if (presidentEmail) savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: presidentEmail, clubId: nextId, role: 'president' }));
       if (supervisorEmail) savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: supervisorEmail, clubId: nextId, role: 'supervisor' }));
@@ -9322,7 +9332,7 @@ app.get('/api/student/club-membership/:clubId', requireStudentAuth, async (req, 
   try {
     if (!requireLiveDatabase(res)) return;
     const clubMembership = require('./services/clubs/club-membership-check');
-    const reason = await clubMembership.findClubMembership({ Club, ClubAccount, Application, clubId, emails: [req.studentAccount.email] });
+    const reason = await clubMembership.findClubMembership({ Club, ClubAccount, Application, Graduate, clubId, emails: [req.studentAccount.email] });
     res.json(reason ? { member: true, reason, message: clubMembership.MESSAGES[reason] } : { member: false });
   } catch (error) {
     console.error('Club membership check failed:', error.name);
@@ -9379,7 +9389,7 @@ app.post('/api/applications', async (req, res) => {
     }
     // Members and people with a role in this club (president, vice president, committee head) cannot apply to it.
     const clubMembership = require('./services/clubs/club-membership-check');
-    const membership = await clubMembership.findClubMembership({ Club, ClubAccount, Application, clubId, club: selectedClub,
+    const membership = await clubMembership.findClubMembership({ Club, ClubAccount, Application, Graduate, clubId, club: selectedClub,
       emails: [applicantEmail, signedInStudent?.email] });
     if (membership) return res.status(409).json({ message: clubMembership.MESSAGES[membership] });
     const existingApplication = await Application.findOne({ clubId, status: { $ne: 'removed' }, $or: duplicateIdentityFilters })
@@ -9833,8 +9843,9 @@ app.patch('/api/applications/:id/status', requireClubAuth, async (req, res) => {
     }
     if (!requireLiveDatabase(res)) return;
     const scope = reviewableApplicationFilter(req.clubAccount, app);
-    const previousApplication = await Application.findOne(scope).select('status').lean();
+    const previousApplication = await Application.findOne(scope).select('status email').lean();
     if (!previousApplication) return res.status(404).json({ message: 'Application not found.' });
+    if (['pending', 'accepted'].includes(status) && previousApplication.status !== status) await refuseGraduates(Graduate, [previousApplication.email]);
     const updatedApplication = await Application.findOneAndUpdate(scope, { $set: updates }, { new: true }).lean();
     if (!updatedApplication) return res.status(404).json({ message: 'Application not found.' });
     if (updates.photoPublicId && updates.photoPublicId !== app.photoPublicId) {
@@ -9846,6 +9857,7 @@ app.patch('/api/applications/:id/status', requireClubAuth, async (req, res) => {
     }
     return res.json(toApiRecord(updatedApplication));
   } catch (error) {
+    if (error.status) return res.status(error.status).json({ message: error.message });
     console.error('Database operation failed:', error.name);
     res.status(503).json({ message: 'The data store is temporarily unavailable.' });
   }

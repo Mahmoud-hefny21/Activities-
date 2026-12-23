@@ -9194,7 +9194,7 @@ function MarkGraduated({ ui, onClose, onDone }) {
 	});
 }
 var period = ({ from, to, current }) => current ? words(from && `Since ${shortDate$1(from)}`, "Member now") : from && to ? `${shortDate$1(from)} to ${shortDate$1(to)}` : to ? `Until ${shortDate$1(to)}` : from ? `Since ${shortDate$1(from)}` : "Dates not recorded";
-function Profile({ ui, id, onClose, onIssued }) {
+function Profile({ ui, id, onClose, onIssued, onUndone }) {
 	const [person, setPerson] = (0, import_react.useState)(null), [error, setError] = (0, import_react.useState)(""), [view, setView] = (0, import_react.useState)(null), [ready, setReady] = (0, import_react.useState)(false), [busy, setBusy] = (0, import_react.useState)(false);
 	const load = (0, import_react.useCallback)(async () => {
 		try {
@@ -9225,6 +9225,29 @@ function Profile({ ui, id, onClose, onIssued }) {
 			setError(failure.message);
 		}
 		setBusy(false);
+	}
+	async function undo() {
+		const issued = person.certificates.length;
+		if (!await confirmAction({
+			title: `Undo the graduation of ${person.name}?`,
+			danger: true,
+			confirm: "Undo graduation",
+			list: person.roles.map((item) => words(item.role, item.committee, item.club)),
+			message: `They become a student again and can join clubs. Club roles, memberships and applications that ended do not come back by themselves.${issued ? ` ${count$1(issued, "certificate")} will no longer be listed.` : ""}${person.roles.length ? " The club roles listed here have to be given again." : ""}`
+		})) return;
+		setBusy(true);
+		setError("");
+		try {
+			await api$4(`${API}/${id}`, {
+				method: "DELETE",
+				headers: { "X-Miu-Silent": "1" }
+			});
+			toast(`${person.name} is no longer a graduate`);
+			onUndone();
+		} catch (failure) {
+			setError(failure.message);
+			setBusy(false);
+		}
 	}
 	const problem = error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 		className: "certificate-error",
@@ -9274,12 +9297,18 @@ function Profile({ ui, id, onClose, onIssued }) {
 		title: person.name,
 		note: words("Graduate", `since ${shortDate$1(person.graduatedAt)}`),
 		onClose,
-		footer: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+		footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [ui.canUndo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+			kind: "danger",
+			className: "is-start",
+			busy,
+			onClick: undo,
+			children: "Undo graduation"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
 			kind: "primary",
 			icon: "badgeCheck",
 			onClick: () => show("new"),
 			children: "Generate Certificate"
-		}),
+		})] }),
 		children: [
 			problem,
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Stats, { items: [
@@ -9424,7 +9453,11 @@ function GraduateStudents({ ui }) {
 				ui,
 				id: openId,
 				onClose: () => setOpenId(""),
-				onIssued: load
+				onIssued: load,
+				onUndone: () => {
+					setOpenId("");
+					load();
+				}
 			}, openId)
 		]
 	});
@@ -40525,7 +40558,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=8223fcdc24",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=627192eece",
 		"preloads": [],
 		"spa": false
 	},
@@ -40543,7 +40576,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=0e3c6c5788",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=5a3f304c4b",
 		"preloads": [],
 		"spa": false
 	},
@@ -40922,10 +40955,10 @@ var info = [
 ];
 var bundles = {
 	"attendance": "/assets/react/attendance.js?v=c93cee4e45",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=8223fcdc24",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=627192eece",
 	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=b864f5e7a5",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=d230c2f892",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=0e3c6c5788",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=5a3f304c4b",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=b864f5e7a5",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=87bff1c777",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=fc31a9934c",
@@ -40945,7 +40978,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=754d5b0ec4",
 	"speaker-request": "/assets/react/speaker-request.js?v=75766f3d27",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=8384983daf",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=6d8a258461",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

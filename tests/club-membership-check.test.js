@@ -7,6 +7,7 @@ const { clubMembershipReason, findClubMembership, MESSAGES } = require('../servi
 const query = value => ({ select() { return this; }, lean: async () => value });
 function models({ roster = [], accounts = [], applications = [] } = {}) {
   return {
+    Graduate: require('./helpers/graduates.cjs').graduatesOf(),
     Club: { findOne: ({ id }) => query({ id, memberRoster: roster }) },
     ClubAccount: { find: ({ email }) => query(accounts.filter(account => email.$in.includes(account.email))) },
     Application: { find: ({ clubId, status, email }) => query(applications.filter(row => row.clubId === clubId && row.status === status && email.$in.includes(row.email))) }

@@ -48,7 +48,7 @@ function MarkGraduated({ ui, onClose, onDone }) {
 
 const period = ({ from, to, current }) => current ? words(from && `Since ${shortDate(from)}`, 'Member now') : from && to ? `${shortDate(from)} to ${shortDate(to)}` : to ? `Until ${shortDate(to)}` : from ? `Since ${shortDate(from)}` : 'Dates not recorded';
 
-function Profile({ ui, id, onClose, onIssued }) {
+function Profile({ ui, id, onClose, onIssued, onUndone }) {
   const [person, setPerson] = useState(null), [error, setError] = useState(''), [view, setView] = useState(null), [ready, setReady] = useState(false), [busy, setBusy] = useState(false);
   const load = useCallback(async () => { try { setPerson(await api(`${API}/${id}`)); } catch (failure) { setError(failure.message); } }, [id]);
   useEffect(() => { void load(); }, [load]);
@@ -63,6 +63,14 @@ function Profile({ ui, id, onClose, onIssued }) {
     } catch (failure) { setError(failure.message); }
     setBusy(false);
   }
+  async function undo() {
+    const issued = person.certificates.length;
+    if (!await confirmAction({ title: `Undo the graduation of ${person.name}?`, danger: true, confirm: 'Undo graduation', list: person.roles.map(item => words(item.role, item.committee, item.club)),
+      message: `They become a student again and can join clubs. Club roles, memberships and applications that ended do not come back by themselves.${issued ? ` ${count(issued, 'certificate')} will no longer be listed.` : ''}${person.roles.length ? ' The club roles listed here have to be given again.' : ''}` })) return;
+    setBusy(true); setError('');
+    try { await api(`${API}/${id}`, { method: 'DELETE', headers: { 'X-Miu-Silent': '1' } }); toast(`${person.name} is no longer a graduate`); onUndone(); }
+    catch (failure) { setError(failure.message); setBusy(false); }
+  }
   const problem = error && <p className="certificate-error" role="alert">{error}</p>;
   if (!person) return <ui.Dialog title="Graduate" onClose={onClose}>{problem || <p className="sa-note" role="status">Loading the graduate…</p>}</ui.Dialog>;
   if (view) {
@@ -74,8 +82,9 @@ function Profile({ ui, id, onClose, onIssued }) {
     </>}>{problem}<PdfPage url={url} label={`Certificate of ${person.name}`} onReady={() => setReady(true)} /></ui.Dialog>;
   }
   const clubs = new Set(person.memberships.map(item => item.club));
-  return <ui.Dialog key="profile" title={person.name} note={words('Graduate', `since ${shortDate(person.graduatedAt)}`)} onClose={onClose} footer={
-    <ui.Button kind="primary" icon="badgeCheck" onClick={() => show('new')}>Generate Certificate</ui.Button>}>
+  return <ui.Dialog key="profile" title={person.name} note={words('Graduate', `since ${shortDate(person.graduatedAt)}`)} onClose={onClose} footer={<>
+    {ui.canUndo && <ui.Button kind="danger" className="is-start" busy={busy} onClick={undo}>Undo graduation</ui.Button>}
+    <ui.Button kind="primary" icon="badgeCheck" onClick={() => show('new')}>Generate Certificate</ui.Button></>}>
     {problem}
     <ui.Stats items={[{ icon: 'calendarCheck', label: 'Activities', value: number(person.activities) }, { icon: 'users', label: 'Clubs', value: number(clubs.size) }, { icon: 'badgeCheck', label: 'Certificates', value: number(person.certificates.length) }]} />
     <ui.Details items={[['MIU ID', person.universityId], ['Email', person.email], ['Major', person.major], ['Phone', person.phone], ['Marked as graduated by', person.graduatedBy]]} />
@@ -119,7 +128,7 @@ export function GraduateStudents({ ui }) {
       {!graduates ? !error && <p className="sa-note" role="status">Loading graduates…</p> : <ui.GraduateList graduates={graduates} onOpen={graduate => setOpenId(graduate.id)} />}
     </>}
     {adding && <MarkGraduated ui={ui} onClose={() => setAdding(false)} onDone={id => { setAdding(false); setOpenId(id); void load(); }} />}
-    {openId && <Profile key={openId} ui={ui} id={openId} onClose={() => setOpenId('')} onIssued={load} />}
+    {openId && <Profile key={openId} ui={ui} id={openId} onClose={() => setOpenId('')} onIssued={load} onUndone={() => { setOpenId(''); void load(); }} />}
   </div>;
 }
 

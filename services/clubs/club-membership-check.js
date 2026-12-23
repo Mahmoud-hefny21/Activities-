@@ -1,14 +1,16 @@
-// Whether someone already belongs to a club, so they cannot apply to it again.
+// Whether someone already belongs to a club, so they cannot apply to it again. A graduate cannot apply to any club.
 // A person belongs to a club when they hold one of its roles (president, vice president or committee head),
 // are on its imported member roster, or have an accepted application to it.
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
+const { graduatedAmong } = require('../graduates/graduate-check');
 
 const CLUB_ROLES = new Set(['president', 'vice_president', 'head']);
 const norm = value => String(value || '').trim().toLowerCase();
 
 const MESSAGES = {
   role: 'You already have a role in this club, so you cannot apply to it.',
-  member: 'You are already a member of this club, so you cannot apply to it.'
+  member: 'You are already a member of this club, so you cannot apply to it.',
+  graduate: 'You are marked as graduated, so you cannot apply to clubs.'
 };
 
 // Pure check over data already loaded: the club (with memberRoster), the accounts that may hold its roles,
@@ -27,9 +29,10 @@ function clubMembershipReason({ club, clubId, emails, accounts = [], acceptedApp
 }
 
 // Loads what clubMembershipReason needs. `club` may be passed when the caller already has it with memberRoster.
-async function findClubMembership({ Club, ClubAccount, Application, clubId, emails, club = null }) {
+async function findClubMembership({ Club, ClubAccount, Application, Graduate, clubId, emails, club = null }) {
   const list = [...new Set((emails || []).map(norm).filter(Boolean))];
   if (!list.length) return null;
+  if ((await graduatedAmong(Graduate, list)).size) return 'graduate';
   const id = Number(clubId);
   const [loadedClub, accounts, acceptedApplications] = await Promise.all([
     club?.memberRoster ? club : Club.findOne({ id }).select('id memberRoster').lean(),

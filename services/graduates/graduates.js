@@ -124,6 +124,13 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
     if (!graduate) throw fail(404, 'This graduate was not found.');
     return graduate;
   }
+  // For a student marked by mistake. Only the mark goes: club roles, memberships and applications that ended stay ended.
+  async function undo(id) {
+    const graduate = await find(id);
+    const { deletedCount } = await Graduate.deleteOne({ _id: graduate._id });
+    if (!deletedCount) throw fail(404, 'This graduate was not found.');
+    return { name: graduate.name };
+  }
   // What a certificate prints: the name of the student's own account and the real number of activities.
   async function certificateFacts(graduate) {
     const account = await StudentAccount.findOne({ email: graduate.email }).select('name').lean();
@@ -161,7 +168,7 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
       activities: attended?.attended || 0, approved: attended?.approved || 0, waiting: attended?.waiting || 0, events: attended?.events || [] };
   }
 
-  return { list, searchStudents, graduate, find, certificateFacts, history };
+  return { list, searchStudents, graduate, undo, find, certificateFacts, history };
 }
 
 module.exports = { createGraduates };

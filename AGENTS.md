@@ -45,6 +45,8 @@ anything users see or do. Read all of this before changing code.
 - Graduate Students (Admin, PR, Dean): `services/graduates/` and `client/components/graduates/`, one page with each dashboard's own parts
   (`staff-ui.jsx`, `admin/admin-graduates.jsx`). An issued certificate keeps its own name, number and field positions and points to a design
   file that is never edited, so a new template cannot change it. Every check-in saves `studentAccountId`.
+  A graduate cannot be in a club: every place that adds a member, accepts an application or gives a club role asks
+  `services/graduates/graduate-check.js`. Only the Admin can undo a graduation, and that removes the mark alone.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
 - The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:

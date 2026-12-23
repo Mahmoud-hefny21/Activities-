@@ -1,6 +1,7 @@
 const crypto = require('crypto');
 const { passwordInputError, hashAccountPassword, verifyAccountPasswordSaved } = require('../accounts/account-passwords');
 const { STAFF_ROUTES, STAFF_ROLE_LABELS, staffRoleAssignments } = require('./staff-google-auth');
+const { graduatedAmong, graduateMessage } = require('../graduates/graduate-check');
 const ROLE_LABELS = STAFF_ROLE_LABELS;
 const CLUB_ROLES = new Set(['president', 'vice_president', 'head', 'supervisor']);
 
@@ -57,7 +58,7 @@ async function countOtherSoftwareDevelopmentAccounts(ClubAccount, email) {
   ] });
 }
 
-function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, sameOrigin, refreshAccount, removeAccount = () => {}, isAdminEmail = () => false, syncBadges = async () => {} }) {
+function registerStaffAccountAdmin(app, { ClubAccount, Club, Graduate, databaseReady, sameOrigin, refreshAccount, removeAccount = () => {}, isAdminEmail = () => false, syncBadges = async () => {} }) {
   // The roles are already saved when the badges follow, so a failure here is told, not undone.
   const badgeProblem = (email, before, after) => syncBadges(email, before, after).then(() => '', error => {
     console.error('Member badge sync failed:', error.name);
@@ -104,6 +105,9 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, same
         ? item.assignedClubIds : ['president', 'vice_president', 'head'].includes(item.role) ? [item.clubId] : []))];
       if (ids.length && await Club.countDocuments({ id: { $in: ids }, archivedAt: null }) !== ids.length) {
         return res.status(400).json({ message: 'Select existing, active clubs.' });
+      }
+      if (value.roleAssignments.some(item => ['president', 'vice_president', 'head'].includes(item.role)) && (await graduatedAmong(Graduate, [value.email])).size) {
+        return res.status(409).json({ message: graduateMessage(value.email) });
       }
       const existing = await ClubAccount.findOne({ email: value.email }).lean();
       // The club's president gives a head's permissions: this editor keeps them.

@@ -44,7 +44,7 @@ async function fixture(t) {
   const end = source.indexOf("app.post('/api/admin/setup'", start);
   vm.runInContext(source.slice(start, end), context);
   app.use('/api/admin', (req, res, next) => req.headers['x-admin'] === 'yes' ? next() : res.status(403).json({ message: 'Admin required' }));
-  const deps = { ClubAccount, Club: { countDocuments: async () => 1 }, StudentAccount: { exists: async () => false },
+  const deps = { ClubAccount, Graduate: require('./helpers/graduates.cjs').graduatesOf(), Club: { countDocuments: async () => 1 }, StudentAccount: { exists: async () => false },
     databaseReady: () => available, sameOrigin: () => true, refreshAccount: account => { context.clubAccounts = [account]; } };
   registerSupervisorAdmin(app, deps); registerStaffAccountAdmin(app, deps);
   const server = await new Promise(resolve => { const instance = app.listen(0, '127.0.0.1', () => resolve(instance)); });

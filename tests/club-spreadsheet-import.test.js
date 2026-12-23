@@ -143,6 +143,7 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
     SpeakerRequest: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
     SpeakerInvite: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
     StudentInterest: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
+    Graduate: require('./helpers/graduates.cjs').graduatesOf(), refuseGraduates: require('../services/graduates/graduate-check').refuseGraduates,
     adminAuthState: { email: 'admin@miuegypt.edu.eg' }, getConfiguredAdminEmail: () => 'admin@miuegypt.edu.eg',
     require: name => name === './services/clubs/new-club-accounts' ? accountsService
       : name.startsWith('./services/') ? require('.' + name) : require(name)

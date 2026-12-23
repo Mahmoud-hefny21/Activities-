@@ -27,7 +27,7 @@ function store(rows = []) {
     findOne: filter => query(() => { const row = rows.find(item => matches(item, filter)); return row ? plain(row) : null; }, () => { const row = rows.find(item => matches(item, filter)); return row ? save(row) : null; }),
     create: async data => Array.isArray(data) ? data.map(add) : add(data),
     updateMany: (filter, update) => change(filter, update, true), updateOne: (filter, update) => change(filter, update, false),
-    deleteOne: async filter => { rows.splice(rows.findIndex(row => matches(row, filter)), 1); } };
+    deleteOne: async filter => { const at = rows.findIndex(row => matches(row, filter)); if (at >= 0) rows.splice(at, 1); return { deletedCount: at < 0 ? 0 : 1 }; } };
 }
 
 const email = 'nour2100001@miuegypt.edu.eg', studentId = 'a'.repeat(24);
@@ -94,6 +94,21 @@ test('graduation ends the membership and keeps the account, the history and ever
   assert.equal((await call('POST', '', { email })).status, 409);
   assert.equal((await call('POST', '', { email: 'nobody@miuegypt.edu.eg' })).status, 404);
   assert.deepEqual((await call('GET', '/students?q=nour')).body.students, []);
+});
+
+test('only an admin undoes a graduation, and only the mark goes', async t => {
+  const { models, who, call } = await site(t);
+  const { body: { id } } = await call('POST', '', { email });
+  const rest = () => structuredClone([models.Club, models.Application, models.AttendanceRecord, models.StudentAccount, models.ClubAccount].map(model => model.rows.map(({ save, toObject, ...row }) => row)));
+  const before = rest();
+  for (const role of ['pr', 'dean']) { who.role = role; assert.equal((await call('DELETE', `/${id}`)).status, 403, role); }
+  assert.equal(models.Graduate.rows.length, 1);
+  who.role = 'admin';
+  assert.deepEqual([(await call('DELETE', `/${id}`)).status, models.Graduate.rows.length], [200, 0]);
+  assert.deepEqual(rest(), before);
+  assert.equal((await call('DELETE', `/${id}`)).status, 404);
+  assert.equal((await call('GET', '/students?q=nour')).body.students.length, 1, 'they can be marked again');
+  assert.equal((await call('POST', '', { email })).status, 201);
 });
 
 test('a new design leaves earlier certificates byte for byte the same', async t => {

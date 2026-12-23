@@ -70,6 +70,10 @@ function registerGraduates(app, deps) {
     const graduate = await graduates.find(req.params.id);
     return { ...await graduates.history(graduate), certificates: await certificates.issued(graduate) };
   }));
+  router.delete('/:id', answer(async (req, res) => {
+    if (!await isAdmin(req, res)) throw Object.assign(new Error('Only an admin can undo a graduation.'), { status: 403 });
+    return graduates.undo(req.params.id);
+  }));
   router.get('/:id/certificate-preview', answer(async (req, res) => pdf(res, await certificates.preview(await graduates.certificateFacts(await graduates.find(req.params.id))), 'Preview')));
   router.post('/:id/certificates', answer(async req => {
     const graduate = await graduates.find(req.params.id);
