@@ -5,11 +5,11 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { StorySharePanel } from '../../components/content/story-share-panel.jsx';
 import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
-import { ApprovalHero } from '../../components/staff/approval-page.jsx';
+import { StaffBanner, StaffBrand } from '../../components/shared/staff-dashboard.jsx';
 import { asset, CoreScripts, CoreStyles, FontNoscript, FontPreload } from '../../components/shared/page-head.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
 export const htmlProps = { "lang": "en" };
-export const bodyProps = { "className": "miu-events-dashboard-page staff-dashboard" };
+export const bodyProps = { "className": "miu-events-dashboard-page staff-dashboard approval-dashboard" };
 
 export function Head() {
   return (
@@ -37,6 +37,7 @@ export function Head() {
       <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/club-dashboard-ref.css')} />
       <link rel="stylesheet" href={asset('/assets/css/sidebar-clean.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/staff-dashboard.css')} />
     </>
   );
 }
@@ -49,6 +50,7 @@ export function Body() {
       <main className="app-container committee-dashboard-layout">
         <h1 className="visually-hidden">MIU Events dashboard</h1>
         <aside className="committee-sidebar" data-unread-scope="miu_events" aria-label="MIU Events dashboard navigation">
+          <StaffBrand name="MIU Events" note="Events Dashboard" />
           <h2>MIU EVENTS</h2>
           {' '}
           <a className="committee-sidebar-link is-active" href="#miuEventsOverview" data-dashboard-panel="miuEventsOverview">
@@ -71,7 +73,7 @@ export function Body() {
         </aside>
         {' '}
         <section id="committee-overview" className="committee-card miu-events-dashboard-content">
-          <ApprovalHero title="MIU Events" />
+          <StaffBanner title="MIU Events" note="University events and announcements." />
           {' '}
           <section id="miuEventsOverview" className="committee-overview-panel">
             <h2>Overview</h2>
@@ -115,6 +117,7 @@ export function Body() {
       <div id="site-footer"></div>
       <Slot name="BUNDLE:dashboard-sidebar" />
       <Slot name="BUNDLE:report-dashboard-panels" />
+      <Slot name="BUNDLE:staff-overview-card" />
       <script src={asset('/assets/js/story-share-card.js')} defer></script>
       <script src={asset('/assets/js/story-layout-editor.js')} defer></script>
     </>

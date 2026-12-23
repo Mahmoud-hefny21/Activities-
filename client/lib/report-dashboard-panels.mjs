@@ -253,8 +253,8 @@ export function connectReportDashboardPanels() {
         return;
       }
       if (isWorkflow) {
-        ensureStyle('/assets/css/pages/workflow.css?v=20261223clean1', 'inlineWorkflowStyle');
-        await ensureScript('mountWorkflowBoard', '/assets/react/pages/workflow.js?v=20261207inline1', 'inlineWorkflowBoard', 'module');
+        ensureStyle('/assets/css/pages/workflow.css?v=20261223staff1', 'inlineWorkflowStyle');
+        await ensureScript('mountWorkflowBoard', '/assets/react/pages/workflow.js?v=20261223staff1', 'inlineWorkflowBoard', 'module');
         if (current !== revision) return;
         const root = document.createElement('div');
         root.className = 'workflow-page';

@@ -35,9 +35,10 @@ anything users see or do. Read all of this before changing code.
   student, and shared (page head, navigation, small parts every page uses).
 - `client/lib/` holds code without its own markup that several features share (`mount.jsx`, `when-ready.js`, `brand.js` for the
   MIU logo addresses, stores, admin and dashboard data).
-- The six approval-team dashboards (PR, English, Dean, Faculty Advisor, Security, SSO) share one frame,
-  `client/components/staff/approval-page.jsx` (head, sidebar brand, banner, scripts), and one stylesheet,
-  `public/assets/css/pages/approval-dashboard.css`. `staff-sidebar.jsx` joins related sidebar tools into sections with tabs
+- The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:
+  `client/components/shared/staff-dashboard.jsx` (banner, sidebar brand; head and scripts of the first six) and
+  `public/assets/css/staff-dashboard.css`. Change those two files, not the single pages. The club president's
+  dashboard is separate. `staff-sidebar.jsx` joins related sidebar tools into sections with tabs
   (`SECTIONS`); the original links stay in the sidebar, hidden, because panels, badges and Back use them.
 - `client/entries/<name>.jsx` builds `/assets/react/<name>.js` for pages that still run old scripts; a page
   includes one with `<Slot name="BUNDLE:<name>" />` (`client/lib/slot.js`).

@@ -1,8 +1,7 @@
 // The page at /dashboards/custom-role.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
 import { Board, Notifications } from '../../components/staff/workflow.jsx';
-import { ApprovalHero } from '../../components/staff/approval-page.jsx';
-import { asset, CoreScripts, CoreStyles, FontNoscript, FontPreload } from '../../components/shared/page-head.jsx';
+import { asset, CoreScripts, CoreStyles } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "custom-role-page staff-dashboard" };
 
@@ -13,9 +12,6 @@ export function Head() {
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <title>{"Staff dashboard · MIU Activities"}</title>
       <CoreScripts />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontPreload />
-      <FontNoscript />
       <CoreStyles />
       <link rel="stylesheet" href={asset('/assets/css/pages/approval-dashboard.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/workflow.css')} />
@@ -26,6 +22,8 @@ export function Head() {
       <script defer src={asset('/assets/js/pwa-register.js')}></script>
       <link rel="stylesheet" href={asset('/assets/css/pages/club-dashboard-ref.css')} />
       <link rel="stylesheet" href={asset('/assets/css/sidebar-clean.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/staff-dashboard.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/dashboard-hero.css')} />
     </>
   );
 }
@@ -96,9 +94,13 @@ export function App() {
       </aside>
       {' '}
       <section className="committee-card">
-        <ApprovalHero titleId="customRoleTitle" title={role ? role.name : 'Your dashboard'}>
-          <p id="customRoleDescription" className="club-dashboard-subtitle">{role?.description}</p>
-        </ApprovalHero>
+        <div className="committee-top miu-ref-hero miu-campus-dashboard-hero">
+          <div className="miu-ref-hero-copy">
+            <span className="committee-label admin-eyebrow">STAFF DASHBOARD</span>
+            <h1 id="customRoleTitle" className="miu-ref-hero-title">{role ? role.name : 'Your dashboard'}</h1>
+            <p id="customRoleDescription" className="miu-ref-hero-sub">{role?.description}</p>
+          </div>
+        </div>
         <p id="customRoleFeedback" role="status">{feedback}</p>
         {' '}
         <section id="customOverviewPanel" hidden={panel !== 'overview'}>

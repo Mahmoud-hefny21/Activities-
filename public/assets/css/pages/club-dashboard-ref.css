@@ -686,143 +686,6 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   :root:not([data-theme="dark"]) body.home-page #myFormsView .student-dashboard-sidebar .student-sidebar-brand small { opacity: .75; }
 }
 
-/* ==========================================================================
-   Staff dashboards (PR, English, Security, SSO, Dean, MIU Events, Supervisor):
-   the same header card, tiles and "Needs your attention" as the club dashboard.
-   The header card rules above are shared through :is(#headDashboardView, .staff-dashboard).
-   ========================================================================== */
-.staff-dashboard { --cd-burgundy: #8e1b2c; --cd-blush: #fbe9eb; --cd-navy: #1b2340; --cd-shadow: 0 10px 26px -18px rgba(110, 18, 34, .45); }
-
-/* Overview numbers: one card for every staff dashboard (PR, English, Dean, Advisor, Security, SSO, MIU Events, custom roles).
-   Wide screens: icon on the left, the text beside it. Phones: icon and number share the first line, so the text below
-   has the card's full width. */
-html body.staff-dashboard:not(#_a) :is(.committee-overview-stats, .supervisor-summary) {
-  position: relative;
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(max(210px, 24%), 1fr)) !important;
-  gap: 12px !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-html body.staff-dashboard .committee-overview-stats::before { display: none !important; }
-.staff-dashboard .overview-stat-card {
-  --tile-bg: var(--cd-blush);
-  --tile-fg: var(--cd-burgundy);
-  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h4'/%3E%3C/svg%3E");
-}
-html body.staff-dashboard .overview-stat-card {
-  position: relative;
-  box-sizing: border-box;
-  width: 100%;
-  min-width: 0;
-  min-height: 0;
-  display: grid !important;
-  grid-template-columns: 34px minmax(0, 1fr);
-  grid-template-rows: auto auto auto;
-  align-content: center;
-  align-items: center;
-  gap: 0 14px;
-  padding: 14px 16px !important;
-  border: 1px solid color-mix(in srgb, var(--tile-fg) 14%, transparent) !important;
-  border-radius: 16px !important;
-  background: var(--tile-bg) !important;
-  box-shadow: none !important;
-  opacity: 1 !important; /* zero is a normal number here, not a disabled card */
-  text-align: left;
-  cursor: pointer;
-  transition: border-color .16s ease;
-}
-html body.staff-dashboard .overview-stat-card::before {
-  content: "";
-  grid-column: 1;
-  grid-row: 1 / span 3;
-  width: 32px;
-  height: 32px;
-  background: var(--tile-fg);
-  -webkit-mask: var(--tile-icon) center / contain no-repeat;
-  mask: var(--tile-icon) center / contain no-repeat;
-}
-html body.staff-dashboard .overview-stat-card > :is(strong, span, small) { grid-column: 2; justify-self: start; align-self: start !important; max-width: none; margin: 0 !important; padding: 0 !important; text-align: left !important; overflow-wrap: break-word; }
-html body.staff-dashboard .overview-stat-card > strong { grid-row: 1; color: var(--cd-navy) !important; font-size: clamp(1.4rem, 2vw, 1.8rem) !important; font-weight: 900 !important; line-height: 1.1 !important; letter-spacing: -.02em; }
-html body.staff-dashboard .overview-stat-card > span { grid-row: 2; margin-top: 3px !important; color: var(--text-main) !important; font-size: .84rem !important; font-weight: 750; line-height: 1.3; }
-html body.staff-dashboard .overview-stat-card > small { grid-row: 3; margin-top: 2px !important; color: var(--text-muted) !important; font-size: .74rem !important; line-height: 1.35; }
-html body.staff-dashboard .overview-stat-card:hover { border-color: color-mix(in srgb, var(--tile-fg) 42%, transparent) !important; }
-.staff-dashboard .overview-stat-card:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--tile-fg) 35%, transparent);
-  outline-offset: 2px;
-}
-/* Permits and stuck items */
-.staff-dashboard .overview-stat-card:is([data-entry-permit-overview], #overviewRestartsBtn) {
-  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z'/%3E%3C/svg%3E");
-}
-/* Reviews waiting: amber clock */
-.staff-dashboard .overview-stat-card#overviewReviewsBtn {
-  --tile-bg: #fdf4e3; --tile-fg: #c27a12;
-  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
-}
-/* Attendance and students: green */
-.staff-dashboard .overview-stat-card:is(#overviewAttendanceBtn, [data-dashboard-panel="studentAttendancePanel"]) {
-  --tile-bg: #e9f6ee; --tile-fg: #16794c;
-  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");
-}
-/* MIU events and posts: calendar */
-.staff-dashboard .overview-stat-card[data-dashboard-panel="miuEventsPanel"] {
-  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='17' rx='2'/%3E%3Cpath d='M8 2v4M16 2v4M3 10h18'/%3E%3C/svg%3E");
-}
-/* Each tool keeps its own colour and icon (requests: the default burgundy sheet) */
-.staff-dashboard .overview-stat-card[data-entry-permit-overview] { --tile-bg: #e8f0fd; --tile-fg: #1d4ed8; }
-.staff-dashboard .overview-stat-card:is(#overviewRestartsBtn, [data-panel="speakers"]) { --tile-bg: #eef0f7; --tile-fg: #1b2340; }
-.staff-dashboard .overview-stat-card#overviewRestartsBtn {
-  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 3.5v5h5'/%3E%3C/svg%3E");
-}
-.staff-dashboard .overview-stat-card[data-panel="speakers"] {
-  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='12' rx='3'/%3E%3Cpath d='M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8'/%3E%3C/svg%3E");
-}
-.staff-dashboard .overview-stat-card[data-panel="events"] {
-  --tile-bg: #e8f0fd; --tile-fg: #1d4ed8;
-  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='17' rx='2'/%3E%3Cpath d='M8 2v4M16 2v4M3 10h18'/%3E%3C/svg%3E");
-}
-.staff-dashboard .overview-stat-card[data-panel="reports"] {
-  --tile-bg: #e9f6ee; --tile-fg: #16794c;
-  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");
-}
-.staff-dashboard .overview-stat-card[data-dashboard-panel="studentAttendancePanel"] {
-  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Cpath d='M3 20v-1a6 6 0 0 1 12 0v1M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6'/%3E%3C/svg%3E");
-}
-.staff-dashboard .overview-stat-card[data-post-event-card] {
-  --tile-bg: #eef0f7; --tile-fg: #1b2340;
-  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Ccircle cx='9' cy='11' r='2'/%3E%3Cpath d='m21 17-5-5-8 7'/%3E%3C/svg%3E");
-}
-/* MIU Events: four calendars, told apart by colour */
-.staff-dashboard .overview-stat-card[data-dashboard-panel="miuEventsPanel"]:nth-child(2) { --tile-bg: #e8f0fd; --tile-fg: #1d4ed8; }
-.staff-dashboard .overview-stat-card[data-dashboard-panel="miuEventsPanel"]:nth-child(3) { --tile-bg: #fdf4e3; --tile-fg: #c27a12; }
-.staff-dashboard .overview-stat-card[data-dashboard-panel="miuEventsPanel"]:nth-child(4) { --tile-bg: #eef0f7; --tile-fg: #1b2340; }
-:root[data-theme="dark"] .staff-dashboard .overview-stat-card:not(#_a) { --tile-bg: var(--bg-soft); --tile-fg: #f48a97; }
-:root[data-theme="dark"] .staff-dashboard .overview-stat-card:not(#_a):is([data-entry-permit-overview], [data-panel="events"], [data-dashboard-panel="miuEventsPanel"]) { --tile-fg: #93c5fd; }
-:root[data-theme="dark"] .staff-dashboard .overview-stat-card:not(#_a):is(#overviewAttendanceBtn, [data-panel="reports"], [data-dashboard-panel="studentAttendancePanel"]) { --tile-fg: #86efac; }
-:root[data-theme="dark"] .staff-dashboard .overview-stat-card:not(#_a)#overviewReviewsBtn { --tile-fg: #fcd34d; }
-:root[data-theme="dark"] .staff-dashboard .overview-stat-card:not(#_a):is(#overviewRestartsBtn, [data-panel="speakers"], [data-post-event-card]) { --tile-fg: #a5b4fc; }
-:root[data-theme="dark"] body.staff-dashboard .overview-stat-card > strong:not(#_a) { color: var(--text-main) !important; }
-.staff-dashboard .staff-todo { margin-top: 18px; }
-.staff-dashboard .staff-todo .president-quick-title { margin: 0 0 10px; color: var(--cd-navy); font-size: 1.1rem; font-weight: 850; }
-:root[data-theme="dark"] .staff-dashboard .staff-todo .president-quick-title { color: var(--text-main); }
-/* The overview panel is a flex column that orders the tiles 4th; the list follows them. */
-.staff-dashboard .staff-todo { order: 5; }
-@media (max-width: 640px) {
-  html body.staff-dashboard:not(#_a) :is(.committee-overview-stats, .supervisor-summary) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
-  html body.staff-dashboard .overview-stat-card { grid-template-columns: 26px minmax(0, 1fr); align-content: start; column-gap: 10px; padding: 13px 13px 14px !important; }
-  html body.staff-dashboard .overview-stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  html body.staff-dashboard .overview-stat-card::before { grid-row: 1; width: 26px; height: 26px; }
-  html body.staff-dashboard .overview-stat-card > strong { align-self: center !important; font-size: 1.5rem !important; }
-  html body.staff-dashboard .overview-stat-card > :is(span, small) { grid-column: 1 / -1; }
-  html body.staff-dashboard .overview-stat-card > span { margin-top: 9px !important; }
-  html body.staff-dashboard .overview-stat-card:not(:has(> strong)) > span { grid-row: 1; grid-column: 2; align-self: center !important; margin-top: 0 !important; }
-  html body.staff-dashboard .overview-stat-card:not(:has(> strong)) > small { grid-row: 2; margin-top: 8px !important; }
-}
-
 /* Club members: owners' "Import from Excel" panel (the admin uploader, styled for the club dashboard). */
 .club-member-import:not([hidden]) { display: grid; gap: 10px; margin: 0 0 14px; padding: 14px; border: 1px solid rgba(142, 27, 44, .14); border-radius: 16px; background: var(--bg-soft, #fdf7f6); }
 .club-member-import .v2-excel-review { display: grid; gap: 10px; }
@@ -952,22 +815,25 @@ html body.staff-dashboard .overview-stat-card:hover { border-color: color-mix(in
   #headDashboardView .head-applicant-avatar { flex-basis: 44px; width: 44px; height: 44px; }
 }
 
-/* Banner: the campus photo stays; the title block is the club dashboard's (logo and name). */
-html body.staff-dashboard:not(#_a) .committee-card > .committee-top { margin: 0 0 16px !important; align-items: center !important; }
-.staff-dashboard .committee-top .club-dashboard-identity > div { min-width: 0; overflow-wrap: anywhere; }
-.staff-dashboard .committee-top .club-dashboard-logo { box-sizing: border-box; flex: 0 0 72px; width: 72px; height: 72px; padding: 6px; border-radius: 18px; background: #fff; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .45); }
-.staff-dashboard .committee-top .club-dashboard-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
-/* Dark mode: these two sit on the photo, so they need a solid background to be read. */
-html[data-theme="dark"] body.staff-dashboard:not(#_a) .committee-card > .committee-top .top-actions > a { border-color: var(--border-color) !important; background: var(--bg-panel) !important; }
-.staff-dashboard .committee-top h2 { margin: 4px 0 0; font-size: clamp(1.2rem, 1.7vw, 1.45rem); font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
-@media (max-width: 960px) {
-  /* Phones and tablets: the photo itself, sharp, with a shade on the left so the white title stays readable */
-  html body.staff-dashboard:not(#_a) main > .committee-card > .committee-top::before { inset: 0 !important; background-position: 68% center !important; filter: none !important; opacity: 1 !important; transform: none !important; }
-  html body.staff-dashboard:not(#_a) main > .committee-card > .committee-top::after { background: linear-gradient(90deg, rgba(43, 16, 29, .94) 0%, rgba(43, 16, 29, .84) 52%, rgba(43, 16, 29, .3) 100%) !important; }
-}
+/* Custom-role dashboards use the MIU Hub page hero (.miu-ref-hero) for their header. Home / Back live in the page's back button and the phone bottom bar, not in the hero. */
+body.staff-dashboard .committee-top.miu-ref-hero { margin: 0 0 16px; padding-bottom: 0; border-bottom: 0; }
+body.staff-dashboard .committee-top.miu-ref-hero .top-actions > :is(a[href="/"], a[href="/?explore=clubs"]) { display: none !important; }
+body.staff-dashboard .committee-top.miu-ref-hero .top-actions:not(:has(> :not(a[href="/"], a[href="/?explore=clubs"], [hidden]))) { display: none !important; }
+body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-copy { align-self: flex-start; margin-inline: 0; max-width: min(72%, 520px); text-align: left; }
+body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-title { padding-inline: 0; font-size: clamp(1.75rem, 2.85vw, 2.85rem); font-weight: 850; line-height: 1; letter-spacing: -.052em; overflow-wrap: anywhere; word-break: normal; hyphens: none; }
 @media (max-width: 640px) {
-  html body.staff-dashboard:not(#_a) .committee-card > .committee-top { min-height: 0 !important; margin-bottom: 14px !important; padding: 16px !important; border-radius: 18px !important; }
-  .staff-dashboard .committee-top .club-dashboard-logo { flex-basis: 56px; width: 56px; height: 56px; border-radius: 15px; }
+  body.staff-dashboard .committee-card:has(> .committee-top.miu-ref-hero) { box-sizing: border-box; min-width: 0; max-width: 100%; }
+  body.staff-dashboard .committee-top.miu-ref-hero {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    min-height: 144px;
+    padding: 16px;
+    justify-content: center;
+  }
+  body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-copy { width: 100%; min-width: 0; }
+  body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-title { font-size: clamp(1.375rem, 5.5vw, 1.9rem); }
 }
 
 /* Tiles a committee head may not use (data-president-only, Content Studio without an assigned task) are

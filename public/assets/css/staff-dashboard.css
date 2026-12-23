@@ -1,0 +1,266 @@
+/* The one design of the approval team: PR, English, Dean, Faculty Advisor, Security, SSO and MIU Events.
+   Change it here and all seven change (custom roles use only the number cards; the club president has its own page). Markup: client/components/shared/staff-dashboard.jsx. */
+.staff-dashboard { --cd-burgundy: #8e1b2c; --cd-blush: #fbe9eb; --cd-navy: #1b2340; --cd-shadow: 0 10px 26px -18px rgba(110, 18, 34, .45); }
+
+/* ---------- Banner ----------
+   Desktop: logo, name and buttons on the left, the campus photo on the right.
+   Phones and tablets: the photo stays clear on the right and fades into the dark side, where the text is. */
+html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+  display: flex !important;
+  align-items: center !important;
+  min-height: clamp(156px, 14vw, 196px) !important;
+  margin: 0 0 16px !important;
+  padding: 22px 28px !important;
+  border: 1px solid rgba(142, 27, 44, .1) !important;
+  border-radius: 22px !important;
+  background: linear-gradient(180deg, #fff 0%, #fff7f6 100%) !important;
+  color: var(--text-main) !important;
+  box-shadow: var(--miu-card-shadow, var(--shadow-md)) !important;
+}
+html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top::before,
+html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 0 0 52% !important;
+  z-index: -1 !important;
+  clip-path: ellipse(100% 150% at 100% 100%) !important;
+  background: #3a1226 url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") center / cover no-repeat !important;
+  pointer-events: none !important;
+}
+/* The pink curve beside the photo */
+html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top::before { left: calc(52% - 22px) !important; z-index: -2 !important; background: linear-gradient(165deg, #f7dadf 0%, #e9aab3 55%, #d9808e 100%) !important; }
+html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .club-dashboard-identity { position: relative !important; z-index: 1 !important; max-width: 50% !important; }
+.approval-dashboard .committee-top .club-dashboard-identity > div { min-width: 0; overflow-wrap: anywhere; }
+.approval-dashboard .committee-top .club-dashboard-logo { box-sizing: border-box; flex: 0 0 72px; width: 72px; height: 72px; padding: 6px; border-radius: 18px; background: #fff; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .45); }
+.approval-dashboard .committee-top .club-dashboard-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top h2 { margin: 4px 0 0; color: #172033 !important; font-size: clamp(1.2rem, 1.7vw, 1.45rem); font-weight: 800; line-height: 1.25; letter-spacing: -.01em; text-shadow: none !important; }
+html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top p { margin: 2px 0 0; color: var(--text-muted) !important; font-size: .88rem; font-weight: 600; line-height: 1.4; }
+/* Home and Back: small, under the name, like the club dashboard's buttons; never on the photo */
+html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .top-actions { display: flex !important; flex-wrap: wrap; justify-content: flex-start !important; gap: 8px !important; width: auto !important; margin: 10px 0 0 !important; }
+html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .top-actions > a { flex: 0 0 auto !important; width: auto !important; min-height: 34px !important; padding: 5px 16px !important; border: 1px solid rgba(142, 27, 44, .24) !important; border-radius: 999px !important; background: var(--bg-panel, #fff) !important; color: var(--primary-700, #8e1b2c) !important; font-size: .8rem !important; font-weight: 700 !important; box-shadow: none !important; }
+html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .top-actions > a:hover { border-color: var(--primary-700, #8e1b2c) !important; background: var(--miu-blush, #fff5f5) !important; }
+html[data-theme="dark"] body.approval-dashboard:not(#_a) main > .committee-card > .committee-top { border-color: rgba(255, 255, 255, .1) !important; background: linear-gradient(180deg, #1b2234 0%, #141927 100%) !important; }
+html[data-theme="dark"] body.approval-dashboard:not(#_a) main > .committee-card > .committee-top::before { background: linear-gradient(165deg, #6e1829 0%, #4c111e 100%) !important; }
+html[data-theme="dark"] body.approval-dashboard:not(#_a) main > .committee-card > .committee-top h2 { color: #f8fafc !important; }
+html[data-theme="dark"] body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .top-actions > a { border-color: var(--border-color) !important; background: var(--bg-soft) !important; color: var(--text-main) !important; }
+@media (max-width: 1024px) {
+  /* The bottom bar has Back, its menu has Home. */
+  html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .top-actions { display: none !important; }
+}
+@media (max-width: 960px) {
+  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top { min-height: 140px !important; padding: 20px 18px !important; border-color: rgba(255, 255, 255, .14) !important; background: #2b101d !important; box-shadow: 0 18px 36px -22px rgba(30, 8, 20, .72) !important; }
+  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top::before { inset: 0 0 0 34% !important; clip-path: none !important; background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 60% 45% / cover no-repeat !important; }
+  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top::after { inset: 0 !important; clip-path: none !important; background: linear-gradient(90deg, #2b101d 34%, rgba(43, 16, 29, .82) 52%, rgba(43, 16, 29, .28) 76%, rgba(43, 16, 29, 0) 100%) !important; }
+  html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .club-dashboard-identity { max-width: none !important; }
+  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top h2 { color: #fff !important; text-shadow: 0 2px 10px rgba(0, 0, 0, .32) !important; }
+  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top p { color: rgba(255, 230, 236, .92) !important; }
+}
+@media (max-width: 640px) {
+  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top { min-height: 0 !important; margin-bottom: 14px !important; padding: 16px !important; border-radius: 18px !important; }
+  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top::before { left: 40% !important; }
+  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top::after { background: linear-gradient(90deg, #2b101d 42%, rgba(43, 16, 29, .88) 60%, rgba(43, 16, 29, .5) 78%, rgba(43, 16, 29, .05) 100%) !important; }
+  html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top p { max-width: 20ch; font-size: .82rem; line-height: 1.35; text-wrap: balance; }
+  .approval-dashboard .committee-top .club-dashboard-logo { flex-basis: 56px; width: 56px; height: 56px; border-radius: 15px; }
+}
+
+/* ---------- Page: the club president dashboard's layout ----------
+   Banner, tabs and each tool are separate cards on the page. ":not(#_a)" outranks the shared rules in
+   redesign.css and club-dashboard-ref.css, which carry the id of the club dashboard. */
+.approval-dashboard { --ap-line: rgba(142, 27, 44, .08); }
+:root[data-theme="dark"] .approval-dashboard { --ap-line: var(--border-color); }
+html body.approval-dashboard:not(#_a) main > .committee-card { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+html body.approval-dashboard:not(#_a) .committee-card > :is(.committee-overview-panel, .committee-requests-section, section.committee-inline-panel, dialog.committee-inline-panel, #supervisorContent) {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-width: 0;
+  margin: 0 !important;
+  padding: 18px 20px !important;
+  border: 1px solid var(--ap-line) !important;
+  border-radius: 22px !important;
+  background: var(--bg-panel) !important;
+  box-shadow: var(--cd-shadow) !important;
+}
+/* The card above is the frame: the tool inside needs no second one. */
+html body.approval-dashboard:not(#_a) .committee-card > .committee-inline-panel > :is(.status-overview-inner, .attendance-review-panel, .committee-attendance-inner, .member-directory-inner, .workflow-page, .per-page) { max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+html body.approval-dashboard:not(#_a) #supervisorContent:empty,
+.approval-dashboard :is(#sessionMessage, #supervisorFeedback):empty { display: none; }
+
+.approval-dashboard #reportInlinePanel .report-panel-back { margin-bottom: 14px; }
+
+/* Sidebar: same gap above and below as the club dashboard's, with the brand row on top. */
+@media (min-width: 1025px) {
+  html body.approval-dashboard:not(#_a) main > .committee-sidebar { margin-block: 24px 40px !important; }
+  html body.approval-dashboard:not(#_a) main > .committee-card { padding-bottom: 40px !important; }
+  .approval-dashboard .committee-sidebar > h2 { display: none; }
+}
+.approval-dashboard .committee-sidebar .president-sidebar-brand img { object-fit: contain; padding: 3px; box-sizing: border-box; }
+/* A tool shown as a tab keeps its place in the sidebar for the scripts that open it, but is neither seen nor focusable. */
+.committee-sidebar.committee-sidebar > .is-in-section { position: absolute !important; visibility: hidden !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; }
+
+/* Tabs of the open section */
+.staff-tabs { display: flex; gap: 4px; box-sizing: border-box; width: fit-content; max-width: 100%; margin: 0 0 16px; padding: 4px; overflow-x: auto; border: 1px solid var(--ap-line); border-radius: 999px; background: var(--bg-panel); box-shadow: var(--cd-shadow); scrollbar-width: none; }
+.staff-tabs button { display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 40px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--text-main); font: inherit; font-size: .86rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.staff-tabs button:hover { background: var(--cd-blush); color: var(--cd-burgundy); }
+.staff-tabs button[aria-current] { background: var(--cd-burgundy); color: #fff; }
+.staff-tabs button:focus-visible { outline: 3px solid var(--cd-burgundy); outline-offset: -3px; }
+.staff-tabs button[aria-current]:focus-visible { outline-color: #fff; }
+.staff-tab-count { min-width: 20px; padding: 2px 6px; box-sizing: border-box; border-radius: 999px; background: var(--cd-blush); color: var(--cd-burgundy); font-size: .72rem; font-weight: 800; line-height: 1.35; text-align: center; }
+:root[data-theme="dark"] .staff-tabs button:not([aria-current]):hover { background: var(--bg-soft); color: var(--text-main); }
+
+/* Titles: the club dashboard's burgundy bar (redesign.css draws the bar) */
+.approval-dashboard .committee-card > :not(.committee-top) h2 { margin: 2px 0 14px; color: var(--cd-navy); font-size: 1.1rem; font-weight: 850; line-height: 1.3; letter-spacing: 0; }
+:root[data-theme="dark"] .approval-dashboard .committee-card > :not(.committee-top) h2 { color: var(--text-main); }
+.approval-dashboard #supervisorContent > h2:not(:first-child, .committee-label + h2) { margin-top: 22px; }
+
+@media (max-width: 640px) {
+  html body.approval-dashboard:not(#_a) .committee-card > :is(.committee-overview-panel, .committee-requests-section, section.committee-inline-panel, dialog.committee-inline-panel, #supervisorContent) { padding: 14px !important; border-radius: 18px !important; }
+  /* Advisor decisions, same as PR: Approve and Reject share a row, the other two are full width */
+  html body.approval-dashboard:not(#_a) .supervisor-request-card .req-actions > :is(.approve, .reject) { grid-column: auto !important; width: 100% !important; }
+  html body.approval-dashboard:not(#_a) .supervisor-request-card .req-actions > :is(.changes, .view-details) { grid-column: 1 / -1 !important; width: 100% !important; }
+  /* Tabs scroll sideways; each one is a full-size touch target */
+  .staff-tabs { width: auto; margin-bottom: 14px; }
+  .staff-tabs button { min-height: 44px; padding: 0 14px; }
+}
+
+/* The pages that open inside a dashboard have a page-size h1: same title as every other tool. */
+html body.approval-dashboard:not(#_a) .committee-inline-panel h1:not(.per-title) { margin: 2px 0 14px; color: var(--cd-navy); font-size: 1.1rem; font-weight: 850; line-height: 1.3; letter-spacing: 0; }
+html[data-theme="dark"] body.approval-dashboard:not(#_a) .committee-inline-panel h1:not(.per-title) { color: var(--text-main); }
+/* Approval requests: the card around it is the frame, so it fills the card and its parts are flat. */
+html body.approval-dashboard:not(#_a) .committee-inline-panel > .workflow-page { width: 100%; }
+html body.approval-dashboard:not(#_a) .committee-inline-panel .workflow-toolbar :is(select, input) { box-sizing: border-box; height: 44px; margin: 0; }
+html body.approval-dashboard:not(#_a) .committee-inline-panel .workflow-panel { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+html body.approval-dashboard:not(#_a) .committee-inline-panel .workflow-panel + .workflow-panel { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--ap-line); }
+
+/* Overview numbers: one card for every staff dashboard (PR, English, Dean, Advisor, Security, SSO, MIU Events, custom roles).
+   Wide screens: icon on the left, the text beside it. Phones: icon and number share the first line, so the text below
+   has the card's full width. */
+html body.staff-dashboard:not(#_a) :is(.committee-overview-stats, .supervisor-summary) {
+  position: relative;
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(max(210px, 24%), 1fr)) !important;
+  gap: 12px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html body.staff-dashboard .committee-overview-stats::before { display: none !important; }
+.staff-dashboard .overview-stat-card {
+  --tile-bg: var(--cd-blush);
+  --tile-fg: var(--cd-burgundy);
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M9 8h6M9 12h6M9 16h4'/%3E%3C/svg%3E");
+}
+html body.staff-dashboard .overview-stat-card {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: grid !important;
+  grid-template-columns: 34px minmax(0, 1fr);
+  grid-template-rows: auto auto auto;
+  align-content: center;
+  align-items: center;
+  gap: 0 14px;
+  padding: 14px 16px !important;
+  border: 1px solid color-mix(in srgb, var(--tile-fg) 14%, transparent) !important;
+  border-radius: 16px !important;
+  background: var(--tile-bg) !important;
+  box-shadow: none !important;
+  opacity: 1 !important; /* zero is a normal number here, not a disabled card */
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .16s ease;
+}
+html body.staff-dashboard .overview-stat-card::before {
+  content: "";
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 32px;
+  height: 32px;
+  background: var(--tile-fg);
+  -webkit-mask: var(--tile-icon) center / contain no-repeat;
+  mask: var(--tile-icon) center / contain no-repeat;
+}
+html body.staff-dashboard .overview-stat-card > :is(strong, span, small) { grid-column: 2; justify-self: start; align-self: start !important; max-width: none; margin: 0 !important; padding: 0 !important; text-align: left !important; overflow-wrap: break-word; }
+html body.staff-dashboard .overview-stat-card > strong { grid-row: 1; color: var(--cd-navy) !important; font-size: clamp(1.4rem, 2vw, 1.8rem) !important; font-weight: 900 !important; line-height: 1.1 !important; letter-spacing: -.02em; }
+html body.staff-dashboard .overview-stat-card > span { grid-row: 2; margin-top: 3px !important; color: var(--text-main) !important; font-size: .84rem !important; font-weight: 750; line-height: 1.3; }
+html body.staff-dashboard .overview-stat-card > small { grid-row: 3; margin-top: 2px !important; color: var(--text-muted) !important; font-size: .74rem !important; line-height: 1.35; }
+html body.staff-dashboard .overview-stat-card:hover { border-color: color-mix(in srgb, var(--tile-fg) 42%, transparent) !important; }
+.staff-dashboard .overview-stat-card:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--tile-fg) 35%, transparent);
+  outline-offset: 2px;
+}
+/* Permits and stuck items */
+.staff-dashboard .overview-stat-card:is([data-entry-permit-overview], #overviewRestartsBtn) {
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z'/%3E%3C/svg%3E");
+}
+/* Reviews waiting: amber clock */
+.staff-dashboard .overview-stat-card#overviewReviewsBtn {
+  --tile-bg: #fdf4e3; --tile-fg: #c27a12;
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
+}
+/* Attendance and students: green */
+.staff-dashboard .overview-stat-card:is(#overviewAttendanceBtn, [data-dashboard-panel="studentAttendancePanel"]) {
+  --tile-bg: #e9f6ee; --tile-fg: #16794c;
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");
+}
+/* MIU events and posts: calendar */
+.staff-dashboard .overview-stat-card[data-dashboard-panel="miuEventsPanel"] {
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='17' rx='2'/%3E%3Cpath d='M8 2v4M16 2v4M3 10h18'/%3E%3C/svg%3E");
+}
+/* Each tool keeps its own colour and icon (requests: the default burgundy sheet) */
+.staff-dashboard .overview-stat-card[data-entry-permit-overview] { --tile-bg: #e8f0fd; --tile-fg: #1d4ed8; }
+.staff-dashboard .overview-stat-card:is(#overviewRestartsBtn, [data-panel="speakers"]) { --tile-bg: #eef0f7; --tile-fg: #1b2340; }
+.staff-dashboard .overview-stat-card#overviewRestartsBtn {
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12a8 8 0 1 0 2.5-5.8L4 8.5M4 3.5v5h5'/%3E%3C/svg%3E");
+}
+.staff-dashboard .overview-stat-card[data-panel="speakers"] {
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='9' y='2' width='6' height='12' rx='3'/%3E%3Cpath d='M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8'/%3E%3C/svg%3E");
+}
+.staff-dashboard .overview-stat-card[data-panel="events"] {
+  --tile-bg: #e8f0fd; --tile-fg: #1d4ed8;
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='17' rx='2'/%3E%3Cpath d='M8 2v4M16 2v4M3 10h18'/%3E%3C/svg%3E");
+}
+.staff-dashboard .overview-stat-card[data-panel="reports"] {
+  --tile-bg: #e9f6ee; --tile-fg: #16794c;
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='m8 12 3 3 5-6'/%3E%3C/svg%3E");
+}
+.staff-dashboard .overview-stat-card[data-dashboard-panel="studentAttendancePanel"] {
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Cpath d='M3 20v-1a6 6 0 0 1 12 0v1M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6'/%3E%3C/svg%3E");
+}
+.staff-dashboard .overview-stat-card[data-post-event-card] {
+  --tile-bg: #eef0f7; --tile-fg: #1b2340;
+  --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Ccircle cx='9' cy='11' r='2'/%3E%3Cpath d='m21 17-5-5-8 7'/%3E%3C/svg%3E");
+}
+/* MIU Events: four calendars, told apart by colour */
+.staff-dashboard .overview-stat-card[data-dashboard-panel="miuEventsPanel"]:nth-child(2) { --tile-bg: #e8f0fd; --tile-fg: #1d4ed8; }
+.staff-dashboard .overview-stat-card[data-dashboard-panel="miuEventsPanel"]:nth-child(3) { --tile-bg: #fdf4e3; --tile-fg: #c27a12; }
+.staff-dashboard .overview-stat-card[data-dashboard-panel="miuEventsPanel"]:nth-child(4) { --tile-bg: #eef0f7; --tile-fg: #1b2340; }
+:root[data-theme="dark"] .staff-dashboard .overview-stat-card:not(#_a) { --tile-bg: var(--bg-soft); --tile-fg: #f48a97; }
+:root[data-theme="dark"] .staff-dashboard .overview-stat-card:not(#_a):is([data-entry-permit-overview], [data-panel="events"], [data-dashboard-panel="miuEventsPanel"]) { --tile-fg: #93c5fd; }
+:root[data-theme="dark"] .staff-dashboard .overview-stat-card:not(#_a):is(#overviewAttendanceBtn, [data-panel="reports"], [data-dashboard-panel="studentAttendancePanel"]) { --tile-fg: #86efac; }
+:root[data-theme="dark"] .staff-dashboard .overview-stat-card:not(#_a)#overviewReviewsBtn { --tile-fg: #fcd34d; }
+:root[data-theme="dark"] .staff-dashboard .overview-stat-card:not(#_a):is(#overviewRestartsBtn, [data-panel="speakers"], [data-post-event-card]) { --tile-fg: #a5b4fc; }
+:root[data-theme="dark"] body.staff-dashboard .overview-stat-card > strong:not(#_a) { color: var(--text-main) !important; }
+.staff-dashboard .staff-todo { margin-top: 18px; }
+.staff-dashboard .staff-todo .president-quick-title { margin: 0 0 10px; color: var(--cd-navy); font-size: 1.1rem; font-weight: 850; }
+:root[data-theme="dark"] .staff-dashboard .staff-todo .president-quick-title { color: var(--text-main); }
+/* The overview panel is a flex column that orders the tiles 4th; the list follows them. */
+.staff-dashboard .staff-todo { order: 5; }
+@media (max-width: 640px) {
+  html body.staff-dashboard:not(#_a) :is(.committee-overview-stats, .supervisor-summary) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px !important; }
+  html body.staff-dashboard .overview-stat-card { grid-template-columns: 26px minmax(0, 1fr); align-content: start; column-gap: 10px; padding: 13px 13px 14px !important; }
+  html body.staff-dashboard .overview-stat-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  html body.staff-dashboard .overview-stat-card::before { grid-row: 1; width: 26px; height: 26px; }
+  html body.staff-dashboard .overview-stat-card > strong { align-self: center !important; font-size: 1.5rem !important; }
+  html body.staff-dashboard .overview-stat-card > :is(span, small) { grid-column: 1 / -1; }
+  html body.staff-dashboard .overview-stat-card > span { margin-top: 9px !important; }
+  html body.staff-dashboard .overview-stat-card:not(:has(> strong)) > span { grid-row: 1; grid-column: 2; align-self: center !important; margin-top: 0 !important; }
+  html body.staff-dashboard .overview-stat-card:not(:has(> strong)) > small { grid-row: 2; margin-top: 8px !important; }
+}

@@ -1,7 +1,8 @@
-// What every approval-team dashboard page shares (PR, English, Dean, Faculty Advisor, Security, SSO):
-// the <head>, the sidebar's brand row, the banner and the scripts at the end of the page.
+// The one design of the approval team (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events):
+// the banner and the sidebar's brand row, plus the <head> and scripts of the six approval pages.
+// Its styles are in public/assets/css/staff-dashboard.css. Edit these two files to change all seven.
 import { Slot } from '../../lib/slot.js';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../shared/page-head.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from './page-head.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
 
 export const approvalBodyProps = { className: 'staff-dashboard approval-dashboard' };
@@ -27,37 +28,37 @@ export function ApprovalHead({ title, children }) {
       <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/club-dashboard-ref.css')} />
       <link rel="stylesheet" href={asset('/assets/css/sidebar-clean.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/staff-dashboard.css')} />
     </>
   );
 }
 
 // Same brand row as the club dashboard's sidebar (desktop only; the phone drawer has its own heading).
-export function ApprovalBrand({ name }) {
+export function StaffBrand({ name, note = 'Approval Dashboard' }) {
   return (
     <div className="president-sidebar-brand" aria-hidden="true">
       <img src={MIU_SEAL} alt="" />
-      <span><strong>{name}</strong><small>Approval Dashboard</small></span>
+      <span><strong>{name}</strong><small>{note}</small></span>
     </div>
   );
 }
 
-// Logo and name only. `label` is for the Faculty Advisor, whose title is the club's name.
-export function ApprovalHero({ label, title, titleId = 'committeeTitle', children }) {
+// Logo, name, one short line, Home and Back (phones and tablets have those two in the bottom bar and menu).
+export function StaffBanner({ title, note, children }) {
   return (
     <div className="committee-top">
       <div className="club-dashboard-identity">
         <span className="club-dashboard-logo"><img src={MIU_SEAL} alt="" /></span>
         <div>
-          {label && <div className="committee-label">{label}</div>}
-          <h2 id={titleId}>{title}</h2>
+          <h2 id="committeeTitle">{title}</h2>
+          <p className="club-dashboard-subtitle">{note}</p>
           {children}
+          <div className="top-actions">
+            <a className="secondary-btn" href="/">Home</a>
+            {' '}
+            <a className="secondary-btn" href="/" data-history-back="">Back</a>
+          </div>
         </div>
-      </div>
-      {' '}
-      <div className="top-actions">
-        <a className="secondary-btn" href="/?explore=clubs">Home</a>
-        {' '}
-        <a className="secondary-btn" href="/" data-history-back="">Back</a>
       </div>
     </div>
   );

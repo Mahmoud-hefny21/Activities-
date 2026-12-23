@@ -1,7 +1,7 @@
 // The page at /pages/workflow.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
 import { Board, Detail, request } from '../../components/staff/workflow.jsx';
-import { asset, CoreScripts } from '../../components/shared/page-head.jsx';
+import { asset, CoreScripts, FontNoscript, FontPreload } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -11,6 +11,9 @@ export function Head() {
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <title>{"Request workflow · MIU Activities"}</title>
       <CoreScripts />
+      <FontPreload />
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
+      <FontNoscript />
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
       <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
       <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
@@ -52,15 +55,10 @@ export function App({ standalone = true } = {}) {
       {standalone ? (
         <header className="workflow-hero">
           <a href={context?.dashboardUrl || '/club-dashboard'} className="workflow-back-pill" data-history-back="">← Back to dashboard</a>
-          <span className="workflow-hero-eyebrow">WORKFLOW</span>
           <h1>Approval requests</h1>
-          <p>Review approvals and requested changes.</p>
         </header>
       ) : (
-        <>
-          <h1>Approval requests</h1>
-          <p>Review approvals and requested changes.</p>
-        </>
+        <h1>Approval requests</h1>
       )}
       <div id="workflowWorkspace" aria-live="polite">
         {error ? error : !context ? <p>Loading your requests…</p>

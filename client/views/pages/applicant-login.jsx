@@ -52,6 +52,13 @@ export function Body() {
 const returnTarget = () => studentReturnTarget(window.location.search, window.location.origin);
 // Set by the home page (Apply, Rate) when a staff account is signed in: those need a student account.
 const studentRequired = () => new URLSearchParams(window.location.search).get('student') === '1';
+// The student session check does not know staff and administrators, so they are asked for separately.
+async function accountSignedIn() {
+  try {
+    const response = await fetch('/api/site/account-session', { cache: 'no-store' });
+    return response.ok && (await response.json()).authenticated === true;
+  } catch { return false; }
+}
 const LOGO_DARK = '/assets/img/brand/miu-logo-dark.webp';
 const STAFF_NOTE = 'Signed in as staff. Student actions require your MIU Google account.';
 
@@ -124,6 +131,13 @@ export function App() {
         ]);
         // Already signed in: go where the visitor was heading. Club pages need a club account, so a student session must not bounce there and back.
         if (active && sessionResponse.status === 200 && !returnTarget().startsWith('/club-') && returnTarget() !== window.location.pathname + window.location.search) { window.location.replace(returnTarget()); return; }
+        // Staff go to the home page. Not when a page sent them here (?redirect=): it may need another account, and
+        // leaving would only bring them back. Pressing Back onto this page is never such a case.
+        const pressedBack = performance.getEntriesByType?.('navigation')[0]?.type === 'back_forward';
+        if (sessionResponse.status !== 200 && !studentRequired() && (pressedBack || !new URLSearchParams(window.location.search).has('redirect')) && await accountSignedIn()) {
+          if (active) window.location.replace('/');
+          return;
+        }
         const config = await configResponse.json();
         if (!active) return;
         if (!configResponse.ok || !config.enabled || !config.clientId || !config.nonce) {
@@ -192,7 +206,11 @@ export function App() {
       }
     })();
     // Back/Forward restores this page from memory: check the session again.
-    const recheck = event => { if (event.persisted) window.location.reload(); };
+    const recheck = async event => {
+      if (!event.persisted) return;
+      if (!studentRequired() && await accountSignedIn()) window.location.replace('/');
+      else window.location.reload();
+    };
     window.addEventListener('pageshow', recheck);
     return () => { active = false; window.removeEventListener('pageshow', recheck); };
   }, []);

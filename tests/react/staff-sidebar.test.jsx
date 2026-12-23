@@ -64,11 +64,12 @@ test('approval dashboards merge related tools into one entry with tabs and a sum
   expect(allClick).toHaveBeenCalledOnce();
 });
 
-test('the MIU Events sidebar keeps its separate entries under group headings', () => {
+test('the MIU Events sidebar uses the same merged sections as the approval dashboards', () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<EventsBody />) }} />);
   render(<StaffSidebar />);
-  expect(container.querySelector('.staff-sidebar-group')).not.toBeNull();
-  expect(container.querySelector('.staff-section-link, .is-in-section')).toBeNull();
+  const events = [...container.querySelectorAll('.staff-section-link')].find(item => item.textContent.startsWith('Events'));
+  expect(events.hidden).toBe(false);
+  expect([...container.querySelectorAll('.is-in-section')].map(item => item.textContent.trim())).toEqual(['MIU events & posts', 'Registrations']);
 });
 
 test('marks overview cards waiting or empty when their counts update', async () => {

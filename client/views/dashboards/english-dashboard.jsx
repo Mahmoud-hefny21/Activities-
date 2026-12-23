@@ -1,6 +1,6 @@
 // The page at /dashboards/english-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { CommitteeReview, AttachmentPreviewDialog, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review.jsx';
-import { approvalBodyProps, ApprovalBrand, ApprovalHead, ApprovalHero, ApprovalScripts } from '../../components/staff/approval-page.jsx';
+import { approvalBodyProps, StaffBrand, ApprovalHead, StaffBanner, ApprovalScripts } from '../../components/shared/staff-dashboard.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
@@ -17,7 +17,7 @@ export function Body() {
         <h1 className="visually-hidden">English department dashboard</h1>
         {' '}
         <aside className="committee-sidebar" data-unread-scope="english" aria-label="English Department dashboard navigation">
-          <ApprovalBrand name="English Dept." />
+          <StaffBrand name="English Dept." />
           <h2>DASHBOARD</h2>
           <a className="committee-sidebar-link is-active" href="#committeeOverviewPanel" data-dashboard-panel="committeeOverviewPanel">
             Overview
@@ -42,7 +42,7 @@ export function Body() {
         </aside>
         {' '}
         <section id="committee-overview" className="committee-card">
-          <ApprovalHero title="English Department" />
+          <StaffBanner title="English Department" note="Language review of club requests." />
           {' '}
           <p id="sessionMessage"></p>
           {' '}

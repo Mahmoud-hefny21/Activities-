@@ -7,7 +7,7 @@ import { AttentionList } from '../../components/staff/staff-attention.jsx';
 import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/speaker-invitations.jsx';
 import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
 import { asset } from '../../components/shared/page-head.jsx';
-import { approvalBodyProps, ApprovalBrand, ApprovalHead, ApprovalHero, ApprovalScripts } from '../../components/staff/approval-page.jsx';
+import { approvalBodyProps, StaffBrand, ApprovalHead, StaffBanner, ApprovalScripts } from '../../components/shared/staff-dashboard.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
@@ -30,7 +30,7 @@ export function Body() {
         <h1 className="visually-hidden">Faculty Advisor dashboard</h1>
         {' '}
         <aside className="committee-sidebar" data-unread-scope="supervisor" aria-label="Faculty Advisor Dashboard navigation">
-          <ApprovalBrand name="Faculty Advisor" />
+          <StaffBrand name="Faculty Advisor" />
           <h2>DASHBOARD</h2>
           {' '}
           <button className="committee-sidebar-link is-active" data-panel="overview" aria-current="page">
@@ -80,10 +80,10 @@ export function Body() {
           <a className="committee-sidebar-link" href="/pages/post-event-reports.html">Post-event reports</a>
         </aside>
         {' '}
-        <section className="committee-card supervisor-main" aria-labelledby="supervisorTitle">
-          <ApprovalHero label="FACULTY ADVISOR DASHBOARD" titleId="supervisorTitle" title="Faculty Advisor">
+        <section className="committee-card supervisor-main" aria-labelledby="committeeTitle">
+          <StaffBanner title="Faculty Advisor" note={<>Requests and events of <strong id="supervisorTitle">your club</strong>.</>}>
             <p id="facultyAdvisorProfile" className="club-dashboard-subtitle" hidden></p>
-          </ApprovalHero>
+          </StaffBanner>
           {' '}
           <p id="supervisorFeedback" role="status" aria-live="polite">Loading assigned clubs…</p>
           {' '}

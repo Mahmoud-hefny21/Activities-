@@ -17,31 +17,29 @@ const ICONS = {
   events: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'
 };
-// Group and icon by the link's label; anything unknown keeps its place under "More".
+// Icon by the link's label.
 const RULES = [
-  [/^overview/i, 'Overview', 'overview'],
-  [/pending requests|club requests|approval requests|all requests/i, 'Reviews', 'requests'],
-  [/attendance approvals/i, 'Reviews', 'approve'],
-  [/entry permit/i, 'Reviews', 'permit'],
-  [/post-event/i, 'Reviews', 'photo'],
-  [/club members|assigned clubs/i, 'Clubs', 'members'],
-  [/^events$/i, 'Clubs', 'events'],
-  [/registrations/i, 'Clubs', 'sheet'],
-  [/feedback/i, 'Clubs', 'feedback'],
-  [/open event attendance|miu event attendance/i, 'Attendance', 'globe'],
-  [/attendance sheets|download attendance/i, 'Attendance', 'sheet'],
-  [/attendance/i, 'Attendance', 'attendance'],
-  [/report/i, 'Reports', 'report'],
-  [/speaker link/i, 'Speakers', 'link'],
-  [/speaker/i, 'Speakers', 'speaker']
+  [/^overview/i, 'overview'],
+  [/pending requests|club requests|approval requests|all requests/i, 'requests'],
+  [/attendance approvals/i, 'approve'],
+  [/entry permit/i, 'permit'],
+  [/post-event/i, 'photo'],
+  [/club members|assigned clubs/i, 'members'],
+  [/^events$/i, 'events'],
+  [/registrations/i, 'sheet'],
+  [/feedback/i, 'feedback'],
+  [/open event attendance|miu event attendance/i, 'globe'],
+  [/attendance sheets|download attendance/i, 'sheet'],
+  [/attendance/i, 'attendance'],
+  [/report/i, 'report'],
+  [/speaker link/i, 'link'],
+  [/speaker/i, 'speaker']
 ];
-const GROUP_ORDER = ['Overview', 'Reviews', 'Clubs', 'Attendance', 'Reports', 'Speakers', 'More'];
-// Approval dashboards: tools that belong together share one sidebar entry, and tabs above the page switch between them.
-const APPROVAL_SCOPES = ['pr', 'english', 'dean', 'supervisor', 'security', 'sso'];
+// Tools that belong together share one sidebar entry, and tabs above the page switch between them.
 const SECTIONS = [
   ['Requests', 'requests', /pending requests|club requests|entry permit|all requests|restart review|approval requests/i],
   ['Attendance', 'attendance', /attendance/i],
-  ['Events', 'events', /^events$|registrations/i],
+  ['Events', 'events', /^events$|^miu events & posts|registrations/i],
   ['Reports', 'report', /report/i]
 ];
 // The tool that opens first is the one with work to decide on.
@@ -49,14 +47,13 @@ const FIRST_TOOL = /^(pending requests|club requests|attendance (approvals|lists
 // Tracking lists repeat items already counted by the tool above, so they do not add to the section's number.
 const TRACKING = /^(all requests|entry permits|event attendance|all attendance history)/i;
 const labelOf = (item) => (item.querySelector('.sidebar-label')?.textContent || item.childNodes[0]?.textContent || item.textContent).replace(/\s+/g, ' ').trim();
-const classify = (item) => RULES.find(([pattern]) => pattern.test(labelOf(item))) || [null, 'More', null];
 const toolsOf = (sidebar) => [...sidebar.children].filter((child) => child.matches('a, button') && !child.matches('.dashboard-drawer-close, .staff-section-link'));
 const badgeOf = (item) => { const badge = item.querySelector('[data-unread-badge]'); return badge && !badge.hidden ? badge.textContent.trim() : ''; };
 const iconSvg = (icon) => `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[icon]}</svg>`;
 
 function decorate(item) {
   if (item.querySelector('.sidebar-icon')) return;
-  const [, , icon] = classify(item);
+  const [, icon] = RULES.find(([pattern]) => pattern.test(labelOf(item))) || [];
   // Keep badges and other child elements; wrap the text label so it can be styled.
   const textNode = [...item.childNodes].find((node) => node.nodeType === 3 && node.textContent.trim());
   if (textNode) {
@@ -70,7 +67,6 @@ function decorate(item) {
 
 // Keep the original sidebar nodes because other dashboard controllers bind to them.
 function connectStaffSidebar(sidebar, setSection) {
-  const approval = APPROVAL_SCOPES.includes(sidebar.dataset.unreadScope);
   let arranging = false, frame;
   function arrange() {
     frame = undefined;
@@ -78,33 +74,18 @@ function connectStaffSidebar(sidebar, setSection) {
     const items = toolsOf(sidebar);
     const heading = sidebar.querySelector(':scope > h2');
     items.forEach(decorate);
-    // Old group headings are replaced by the grouped ones below.
+    // The sections below replace the group headings.
     sidebar.querySelectorAll(':scope > h3').forEach((node) => node.remove());
     const after = heading || sidebar.querySelector(':scope > .dashboard-drawer-heading');
     const fragment = document.createDocumentFragment();
-    if (approval) {
-      const sectionOf = (item) => (item === items[0] ? -1 : SECTIONS.findIndex(([, , pattern]) => pattern.test(labelOf(item))));
-      const order = (item) => { const index = sectionOf(item); return (index < 0 ? (item === items[0] ? -1 : SECTIONS.length) : index) * 2 + (FIRST_TOOL.test(labelOf(item)) ? 0 : 1); };
-      items.sort((a, b) => order(a) - order(b));
-      for (const item of items) {
-        const section = sections[sectionOf(item)];
-        if (section && !fragment.contains(section.button)) { section.tools = []; fragment.append(section.button); }
-        section?.tools.push(item);
-        fragment.append(item);
-      }
-    } else {
-      const groups = new Map(GROUP_ORDER.map((name) => [name, []]));
-      for (const item of items) groups.get(classify(item)[1]).push(item);
-      for (const [name, members] of groups) {
-        if (!members.length) continue;
-        if (name !== 'Overview') {
-          const title = document.createElement('h3');
-          title.className = 'staff-sidebar-group';
-          title.textContent = name;
-          fragment.append(title);
-        }
-        members.forEach((member) => fragment.append(member));
-      }
+    const sectionOf = (item) => (item === items[0] ? -1 : SECTIONS.findIndex(([, , pattern]) => pattern.test(labelOf(item))));
+    const order = (item) => { const index = sectionOf(item); return (index < 0 ? (item === items[0] ? -1 : SECTIONS.length) : index) * 2 + (FIRST_TOOL.test(labelOf(item)) ? 0 : 1); };
+    items.sort((a, b) => order(a) - order(b));
+    for (const item of items) {
+      const section = sections[sectionOf(item)];
+      if (section && !fragment.contains(section.button)) { section.tools = []; fragment.append(section.button); }
+      section?.tools.push(item);
+      fragment.append(item);
     }
     if (after) after.after(fragment); else sidebar.append(fragment);
     sidebar.classList.add('is-arranged');
@@ -114,7 +95,7 @@ function connectStaffSidebar(sidebar, setSection) {
   }
 
   // Each section button follows the tools behind it: selected with them, and showing their waiting work.
-  const sections = !approval ? [] : SECTIONS.map(([name, icon]) => {
+  const sections = SECTIONS.map(([name, icon]) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'committee-sidebar-link staff-section-link';
@@ -158,7 +139,7 @@ function connectStaffSidebar(sidebar, setSection) {
   observer.observe(sidebar, { childList: true });
   arrange();
   observer.takeRecords();
-  if (approval) sectionObserver.observe(sidebar, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
+  sectionObserver.observe(sidebar, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
 
   // Overview cards: mark the ones waiting for this reviewer so phones and tablets show them first.
   const markCards = () => document.querySelectorAll('.committee-overview-stats .overview-stat-card').forEach((card) => {

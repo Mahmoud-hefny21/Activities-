@@ -7,7 +7,7 @@ import { SpeakerReview } from '../../components/staff/speaker-review.jsx';
 import { FeedbackReview } from '../../components/content/student-feedback.jsx';
 import { createPortal } from 'react-dom';
 import { asset } from '../../components/shared/page-head.jsx';
-import { approvalBodyProps, ApprovalBrand, ApprovalHead, ApprovalHero, ApprovalScripts } from '../../components/staff/approval-page.jsx';
+import { approvalBodyProps, StaffBrand, ApprovalHead, StaffBanner, ApprovalScripts } from '../../components/shared/staff-dashboard.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
@@ -28,7 +28,7 @@ export function Body() {
         <h1 className="visually-hidden">Dean dashboard</h1>
         {' '}
         <aside className="committee-sidebar" data-unread-scope="dean" aria-label="Dean dashboard navigation">
-          <ApprovalBrand name="Dean" />
+          <StaffBrand name="Dean" />
           <h2>DASHBOARD</h2>
           <a className="committee-sidebar-link is-active" href="#committeeOverviewPanel" data-dashboard-panel="committeeOverviewPanel">
             Overview
@@ -80,7 +80,7 @@ export function Body() {
         </aside>
         {' '}
         <section id="committee-overview" className="committee-card">
-          <ApprovalHero title="Dean" />
+          <StaffBanner title="Dean" note="Final decision on club requests." />
           {' '}
           <p id="sessionMessage"></p>
           {' '}

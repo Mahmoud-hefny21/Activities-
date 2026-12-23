@@ -1,6 +1,6 @@
 // The page at /dashboards/security-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { CommitteeReview, AttachmentPreviewDialog } from '../../components/staff/committee-review.jsx';
-import { approvalBodyProps, ApprovalBrand, ApprovalHead, ApprovalHero, ApprovalScripts } from '../../components/staff/approval-page.jsx';
+import { approvalBodyProps, StaffBrand, ApprovalHead, StaffBanner, ApprovalScripts } from '../../components/shared/staff-dashboard.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
@@ -17,7 +17,7 @@ export function Body() {
         <h1 className="visually-hidden">Security dashboard</h1>
         {' '}
         <aside className="committee-sidebar" data-unread-scope="security" aria-label="Security Office dashboard navigation">
-          <ApprovalBrand name="Security Office" />
+          <StaffBrand name="Security Office" />
           <h2>DASHBOARD</h2>
           <a className="committee-sidebar-link is-active" href="#committeeOverviewPanel" data-dashboard-panel="committeeOverviewPanel">
             Overview
@@ -37,7 +37,7 @@ export function Body() {
         </aside>
         {' '}
         <section id="committee-overview" className="committee-card">
-          <ApprovalHero title="Security Office" />
+          <StaffBanner title="Security Office" note="Entry permits for club events." />
           {' '}
           <p id="sessionMessage"></p>
           {' '}

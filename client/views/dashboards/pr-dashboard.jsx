@@ -5,7 +5,7 @@ import { CommitteeReview, AttachmentPreviewDialog, RequestDialog, StatusOverview
 import { MemberDirectory } from '../../components/staff/member-directory.jsx';
 import { PrStudentAttendance } from '../../components/attendance/student-attendance.jsx';
 import { FeedbackReview } from '../../components/content/student-feedback.jsx';
-import { approvalBodyProps, ApprovalBrand, ApprovalHead, ApprovalHero, ApprovalScripts } from '../../components/staff/approval-page.jsx';
+import { approvalBodyProps, StaffBrand, ApprovalHead, StaffBanner, ApprovalScripts } from '../../components/shared/staff-dashboard.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
@@ -22,7 +22,7 @@ export function Body() {
         <h1 className="visually-hidden">PR dashboard</h1>
         {' '}
         <aside className="committee-sidebar" data-unread-scope="pr" aria-label="PR dashboard navigation">
-          <ApprovalBrand name="PR Department" />
+          <StaffBrand name="PR Department" />
           <h2>DASHBOARD</h2>
           <a className="committee-sidebar-link is-active" href="#committeeOverviewPanel" data-dashboard-panel="committeeOverviewPanel">
             Overview
@@ -74,7 +74,7 @@ export function Body() {
         </aside>
         {' '}
         <section id="committee-overview" className="committee-card">
-          <ApprovalHero title="PR Department" />
+          <StaffBanner title="PR Department" note="Club requests and event attendance." />
           {' '}
           <p id="sessionMessage"></p>
           {' '}

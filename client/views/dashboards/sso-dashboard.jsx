@@ -1,7 +1,7 @@
 // The page at /dashboards/sso-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
 import { AttendanceApprovals, AttendanceReviewDialog } from '../../components/attendance/attendance-approvals.jsx';
 import { CommitteeAttendance, CommitteeAttendancePanel } from '../../components/attendance/committee-attendance.jsx';
-import { approvalBodyProps, ApprovalBrand, ApprovalHead, ApprovalHero, ApprovalScripts } from '../../components/staff/approval-page.jsx';
+import { approvalBodyProps, StaffBrand, ApprovalHead, StaffBanner, ApprovalScripts } from '../../components/shared/staff-dashboard.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
@@ -22,7 +22,7 @@ export function Body() {
         <h1 className="visually-hidden">SSO dashboard</h1>
         {' '}
         <aside className="committee-sidebar" data-unread-scope="sso" aria-label="SSO dashboard navigation">
-          <ApprovalBrand name="SSO" />
+          <StaffBrand name="SSO" />
           <h2>DASHBOARD</h2>
           <a className="committee-sidebar-link is-active" href="#ssoOverviewPanel" data-dashboard-panel="ssoOverviewPanel">
             Overview
@@ -42,7 +42,7 @@ export function Body() {
         </aside>
         {' '}
         <section className="committee-card sso-content">
-          <ApprovalHero title="Student Support Office" />
+          <StaffBanner title="Student Support Office" note="Final check of event attendance." />
           {' '}
           <section id="ssoOverviewPanel" className="committee-overview-panel">
             <h2>Overview</h2>

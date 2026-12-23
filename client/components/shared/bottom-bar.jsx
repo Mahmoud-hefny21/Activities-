@@ -104,6 +104,7 @@ export function initializeBottomBar() {
     if (/post|feed|announce/.test(text)) return 'megaphone';
     if (/check-in|take .*attendance|event attendance/.test(text)) return 'qr';
     if (/report/.test(text)) return 'report';
+    if (text === 'events') return 'events';
     if (/member|head|registration|my clubs/.test(text)) return 'users';
     return 'check';
   };
@@ -120,7 +121,7 @@ export function initializeBottomBar() {
     const overview = links[0];
     const rest = links.slice(1);
     // The two sections people use most on each dashboard, in order of importance.
-    const PRIORITY = [/^my clubs/i, /^requests$/i, /^pending requests/i, /^club requests/i, /^applicants/i, /^all requests/i, /^attendance( approvals)?$/i,
+    const PRIORITY = [/^my clubs/i, /^requests$/i, /^pending requests/i, /^club requests/i, /^applicants/i, /^all requests/i, /^attendance( approvals)?$/i, /^events$/i,
       /^entry permits/i, /^miu events & posts/i, /^registrations/i, /^take miu event attendance/i, /^post-event reports/i];
     const rank = (el) => { const index = PRIORITY.findIndex((pattern) => pattern.test(labelOf(el))); return index < 0 ? 99 : index; };
     const picks = rest.filter((el) => !hiddenInside(el, sidebar)).sort((a, b) => rank(a) - rank(b)).slice(0, 2);

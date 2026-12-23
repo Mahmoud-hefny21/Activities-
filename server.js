@@ -3927,6 +3927,8 @@ async function requireAttendanceTaskAuth(req, res, next) {
     if (student) { req.attendanceTaskAccount = student; req.attendanceTaskIsStudent = true; return next(); }
     const staff = await getClubAccountFromRequest(req, res);
     if (staff) { req.attendanceTaskAccount = staff; return next(); }
+    // The header asks on every page: an administrator is signed in and simply has no task.
+    if (req.method === 'GET' && req.path === '/api/miu-attendance-task' && await isAdminSessionValid(req, res)) return res.json({ task: null });
     if (!req.path.startsWith('/api/')) return sendHttpErrorPage(res, 401, 'Sign in required', 'Sign in to the student or staff account assigned to this task.');
     return res.status(401).json({ message: 'Sign in to the student or staff account assigned to this task.' });
   } catch {
