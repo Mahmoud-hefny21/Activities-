@@ -112,12 +112,12 @@ export function CommitteeHeads({ heads, onSave, onSavePermissions, onDelete, onC
         <div className="team-filter-bar">
           <label>
             Search heads
-            <input type="search" placeholder="Committee, email, or permission…" value={query} onChange={event => setQuery(event.target.value)} />
+            <input type="search" placeholder="Name, email, or permission…" value={query} onChange={event => setQuery(event.target.value)} />
           </label>
           <label>
             Committee
             <select value={committee} onChange={event => setCommittee(event.target.value)}>
-              <option value="">All committees ({heads.length})</option>
+              <option value="">All ({heads.length})</option>
               {committees.map(name => <option key={name} value={name}>{name}</option>)}
             </select>
           </label>
@@ -185,7 +185,7 @@ export function ClubCommittees({ committees, onOffer, onRemove }) {
                 <details className="committee-leaders-peek">
                   <summary>{leaderSummary(heads)}</summary>
                   <ul>
-                    {heads.map(({ email, title }) => <li key={email}><span>{title || 'Head'}</span>{email}</li>)}
+                    {[...heads].sort((a, b) => /^Co-/.test(a.title) - /^Co-/.test(b.title)).map(({ email, title }) => <li key={email}><span>{title || 'Head'}</span>{email}</li>)}
                   </ul>
                 </details>
               )}

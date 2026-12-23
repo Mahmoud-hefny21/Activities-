@@ -10126,16 +10126,27 @@ dialog#attendanceQrDialog .attendance-self-checkin-heading span {
   color: var(--text-muted);
 }
 dialog#attendanceQrDialog .attendance-self-checkin-who {
+  position: relative;
+  overflow: hidden;
   margin: 0;
-  padding: 10px 13px;
+  padding: 10px 14px 10px 18px;
   border: 1px solid var(--border-color);
-  border-left: 3px solid var(--primary-700, #8e1b2c);
   border-radius: 12px;
   background: var(--bg-panel);
   color: var(--text-main);
   font-size: 0.83rem;
   font-weight: 700;
   line-height: 1.45;
+}
+dialog#attendanceQrDialog .attendance-self-checkin-who::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 7px;
+  width: 3.5px;
+  border-radius: 999px;
+  background: var(--primary-700, #8e1b2c);
 }
 dialog#attendanceQrDialog .attendance-self-checkin-form input {
   box-sizing: border-box;
@@ -15005,14 +15016,27 @@ html body #headDashboardView .committee-head-grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
   gap: 10px;
 }
-/* A head's three buttons sit under the name, which then has the whole width of the card. */
-html body #headDashboardView #presidentHeadManager .committee-head-grid > .committee-head-row {
+/* The buttons sit under the name, which then has the whole width of the card. */
+html body #headDashboardView #presidentHeadManager :is(.committee-head-grid, .committee-cards-grid) > .committee-head-row {
   grid-template-columns: minmax(0, 1fr);
   align-content: space-between;
 }
-html body #headDashboardView #presidentHeadManager .committee-head-grid > .committee-head-row > .committee-head-actions > button {
-  flex: 1 1 auto;
+html body #headDashboardView #presidentHeadManager :is(.committee-head-grid, .committee-cards-grid) > .committee-head-row > .committee-head-actions > :is(button, select, .miu-select-ui) {
+  flex: 1 1 0;
 }
+html body #headDashboardView #presidentCommitteeAvailability .committee-head-actions .miu-select-trigger {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding-block: 0 !important;
+  border-radius: 999px !important;
+  font-size: 0.8rem !important;
+}
+/* A card that opens its list of heads grows alone; the cards beside it keep their height. */
+html body #headDashboardView #presidentHeadManager .committee-cards-grid { align-items: start; }
+html body #headDashboardView #presidentHeadManager .committee-cards-grid .committee-title-line { flex-wrap: nowrap; align-items: flex-start; }
+html body #headDashboardView #presidentHeadManager .committee-cards-grid .committee-title-line > strong { min-width: 0; overflow-wrap: anywhere; }
+html body #headDashboardView #presidentHeadManager .committee-cards-grid .committee-title-line > span { flex: none; }
+html body #headDashboardView #presidentHeadManager .committee-cards-grid .committee-single-leader { white-space: normal !important; overflow-wrap: anywhere; }
 
 html body #headDashboardView #presidentCommitteeAvailability .committee-head-actions > select {
   box-sizing: border-box !important;
@@ -15427,4 +15451,78 @@ html[data-theme="dark"] body #presidentHeadManager .committee-leaders-peek > ul 
   html body #presidentHeadManager .team-filter-bar {
     grid-template-columns: 1fr;
   }
+}
+
+/* Global dialog edge fix: remove Windows scrollbar-gutter white strip beside burgundy headers on all popups */
+html body :is(
+  dialog,
+  .modal-card,
+  .member-dialog-inner,
+  .committee-attendance-inner,
+  .attendance-review-panel,
+  .status-overview-list,
+  .member-directory-list,
+  .committee-attendance-records,
+  .club-rating-dialog,
+  .approval-checkpoint-more-list
+) {
+  scrollbar-gutter: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(142, 27, 44, 0.28) transparent;
+}
+html body :is(.member-dialog-inner, .committee-attendance-inner, .attendance-review-panel)::-webkit-scrollbar {
+  width: 6px;
+}
+html body :is(.member-dialog-inner, .committee-attendance-inner, .attendance-review-panel)::-webkit-scrollbar-track {
+  background: transparent;
+}
+html body :is(.member-dialog-inner, .committee-attendance-inner, .attendance-review-panel)::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(142, 27, 44, 0.28);
+}
+html body dialog:is(.member-manager-dialog, .committee-attendance-dialog, .entry-permit-dialog, .attendance-review-dialog, .member-directory-dialog, .status-overview-dialog) {
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+html body dialog :is(.member-dialog-header, .committee-attendance-header, .member-directory-header, .attendance-review-header) {
+  width: 100%;
+  box-sizing: border-box;
+}
+/* Attendance records Activity filter pill: match Refresh records button beside it */
+html body #attendanceQrDialog .attendance-record-filter {
+  padding: 2px 10px 2px 14px !important;
+  border: 1px solid rgba(142, 27, 44, 0.18) !important;
+  border-radius: 999px !important;
+  background: var(--bg-panel) !important;
+  min-height: 38px !important;
+  color: var(--text-muted) !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+}
+html body #attendanceQrDialog .attendance-record-filter > select {
+  width: auto !important;
+  min-width: 0 !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 24px 0 4px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background-color: transparent !important;
+  color: var(--text-main) !important;
+  font-size: 0.82rem !important;
+  font-weight: 750 !important;
+  box-shadow: none !important;
+}
+html body #attendanceQrDialog .attendance-records-toolbar > button {
+  min-height: 38px !important;
+  padding: 6px 16px !important;
+  font-size: 0.82rem !important;
+}
+html[data-theme="dark"] body #attendanceQrDialog .attendance-record-filter {
+  border-color: var(--border-color) !important;
+  background: var(--bg-soft) !important;
+}
+html[data-theme="dark"] body #attendanceQrDialog .attendance-self-checkin-who::before {
+  background: #f48a97;
 }
