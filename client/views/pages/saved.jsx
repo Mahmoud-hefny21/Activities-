@@ -1,42 +1,30 @@
 // The page at /pages/saved.html, served by Express (services/platform/react-pages.js) from this file.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { asset, SiteFont } from '../../components/shared/page-head.jsx';
+import { icons } from '../../components/content/public-content.jsx';
+import { asset, AppIcons, CoreScripts, CoreStyles, PageMeta, pageFrame, SiteFont } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
   return (
     <>
-      <meta charSet="utf-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-      <title>{"Saved · MIU Activities"}</title>
+      <PageMeta />
+      <CoreScripts />
+      <title>{"Saved - MIU Activities"}</title>
       <SiteFont />
-      <link rel="stylesheet" href={asset('/assets/css/base.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
+      <script src={asset('/assets/js/inline-actions.js')} defer></script>
+      <CoreStyles />
+      <link rel="stylesheet" href={asset('/assets/css/pages/public-listings.css')} />
+      <AppIcons />
+      <script defer src={asset('/assets/js/pwa-register.js')}></script>
+      <script src={asset('/assets/js/saved-content.js')} defer></script>
       <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
       <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/saved.css')} />
-      <script src={asset('/assets/js/shared.js')}></script>
-      <script src={asset('/assets/js/search-text.js')}></script>
-      <script src={asset('/assets/js/theme.js')} defer></script>
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <script src={asset('/assets/js/layout.js')} defer></script>
-      <script src={asset('/assets/js/saved-content.js')} defer></script>
     </>
   );
 }
 
-export function Body() {
-  return (
-    <>
-      <div id="site-header"></div>
-      {' '}
-      <main className="app-container saved-page" data-react-root></main>
-      {' '}
-      <div id="site-footer"></div>
-    </>
-  );
-}
+export const Body = () => pageFrame('app-container catalog-page saved-page');
 
 // React logic: renders into <main data-react-root>. window.MiuSaved comes from /assets/js/saved-content.js.
 
@@ -54,7 +42,8 @@ function SavedRow({ item, ids, onError }) {
     catch (error) { onError(error.message); setBusy(false); }
   }
   return (
-    <li>
+    <li className="saved-item">
+      <span className="saved-item-icon">{icons[item.kind === 'event' ? 'calendar' : 'post']()}</span>
       <div className="saved-item-copy">
         <strong>{item.unavailable ? 'This item is no longer available.' : <a href={item.href}>{item.title}</a>}</strong>
         {item.organizer && <span>{formatMeta(item)}</span>}
@@ -70,14 +59,17 @@ function SavedRow({ item, ids, onError }) {
   );
 }
 
-function SavedGroup({ id, title, rows, emptyText, emptyLink, emptyHref, onError }) {
+function SavedGroup({ id, title, rows, emptyText, browseText, browseHref, onError }) {
   return (
     <section className="saved-group" aria-labelledby={id}>
-      <h2 id={id}>{title}</h2>
+      <header className="miu-ref-section-head">
+        <h2 id={id}>{title}</h2>
+        <a className="miu-ref-section-meta" href={browseHref}>{browseText} <span aria-hidden="true">→</span></a>
+      </header>
       <ul>
         {rows.map(({ key, item, ids }) => <SavedRow key={key} item={item} ids={ids} onError={onError} />)}
       </ul>
-      <p className="saved-empty" hidden={rows.length > 0}>{emptyText} <a href={emptyHref}>{emptyLink}</a></p>
+      <p className="events-empty" hidden={rows.length > 0}>{emptyText}</p>
     </section>
   );
 }
@@ -123,19 +115,22 @@ export function App() {
   }
 
   return (
-    <>
-      <header className="saved-heading">
-        <h1>Saved</h1>
-        <p>Find the posts and events you bookmarked.</p>
+    <section className="events-page">
+      <header className="miu-ref-hero">
+        <div className="miu-ref-hero-copy">
+          <span className="admin-eyebrow">Your bookmarks</span>
+          <h1 className="miu-ref-hero-title is-burgundy">Saved</h1>
+          <p className="miu-ref-hero-sub">Find the posts and events you bookmarked.</p>
+        </div>
       </header>
       <p id="savedFeedback" role="status" aria-live="polite">{feedback}</p>
       <button id="importDeviceBookmarks" className="secondary-btn" type="button" hidden={!canImport} disabled={importing} onClick={importDevice}>
         Copy device bookmarks to my account
       </button>
       <div className="saved-groups" hidden={!groups}>
-        <SavedGroup id="saved-feed-title" title="Feed posts" rows={groups?.feed || []} emptyText="No saved posts yet." emptyLink="Browse Feed" emptyHref="/pages/feed.html" onError={setFeedback} />
-        <SavedGroup id="saved-events-title" title="Events" rows={groups?.event || []} emptyText="No saved events yet." emptyLink="Browse Events" emptyHref="/pages/events.html" onError={setFeedback} />
+        <SavedGroup id="saved-feed-title" title="Feed posts" rows={groups?.feed || []} emptyText="No saved posts yet. Tap the bookmark on a post to keep it here." browseText="Browse Feed" browseHref="/pages/feed.html" onError={setFeedback} />
+        <SavedGroup id="saved-events-title" title="Events" rows={groups?.event || []} emptyText="No saved events yet. Tap the bookmark on an event to keep it here." browseText="Browse Events" browseHref="/pages/events.html" onError={setFeedback} />
       </div>
-    </>
+    </section>
   );
 }

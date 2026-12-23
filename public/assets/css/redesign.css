@@ -2377,7 +2377,7 @@ main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero
 }
 
 @media (min-width:741px) {
-  body main.app-container.catalog-page:has(#sponsorsList, #boothsList) {
+  body main.app-container.catalog-page:has(.events-page) {
     box-sizing: border-box;
     width: 100% !important;
     max-width: 100% !important;
@@ -2387,15 +2387,6 @@ main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero
 
 .miu-events-listing>.portal-heading {
   background: linear-gradient(90deg, var(--portal-wash, #fff4f3) 30%, rgb(var(--portal-wash-rgb, 255 244 243)/.88) 55%, rgb(var(--portal-wash-rgb, 255 244 243)/.22)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 57%/cover !important
-}
-
-@media (min-width:741px) {
-  body main.app-container.catalog-page:has(.miu-events-listing) {
-    box-sizing: border-box;
-    width: 100% !important;
-    max-width: 100% !important;
-    padding-inline: clamp(32px, 6vw, 112px) !important
-  }
 }
 
 #eventsList.events-timeline {
@@ -6189,13 +6180,6 @@ html body #clubView #clubDetail .club-ref-feed-card .portal-club-publisher {
   gap: 8px
 }
 
-@media (min-width:741px) {
-  html body .app-container.miu-sponsors-page {
-    max-width: 100% !important;
-    padding-inline: clamp(32px, 6vw, 112px) !important
-  }
-}
-
 :root[data-theme=dark] body #myFormsView .my-form-actions .secondary-btn {
   background: rgba(180, 42, 58, .22) !important;
   color: #ffd6dc !important
@@ -8334,14 +8318,14 @@ html body :is(#boothDetail .booth-sheet-logo img, #sponsorDetail .booth-sheet-lo
 
 /* One template for every section title: the rounded 4px burgundy-gradient bar used by
    .miu-section-heading h2 (home, MIU Hub), instead of a flat border, on every page. */
-html body :is(#headDashboardView .president-quick-title, #headDashboardView .president-overview-heading h3, #myFormsView .student-section-heading h3, .miu-hub-toolbar h2, #clubDetail .detail-section h3, #clubDetail .detail-requirements h3, .saved-heading h1, .staff-dashboard .staff-todo .president-quick-title, .approval-dashboard .committee-card > :not(.committee-top) :is(h1:not(.per-title), h2)) {
+html body :is(#headDashboardView .president-quick-title, #headDashboardView .president-overview-heading h3, #myFormsView .student-section-heading h3, .miu-hub-toolbar h2, #clubDetail .detail-section h3, #clubDetail .detail-requirements h3, .staff-dashboard .staff-todo .president-quick-title, .approval-dashboard .committee-card > :not(.committee-top) :is(h1:not(.per-title), h2)) {
   position: relative;
   padding-inline-start: 12px !important;
   border-inline-start: 0 !important;
   border-left: 0 !important;
   box-shadow: none !important;
 }
-html body :is(#headDashboardView .president-quick-title, #headDashboardView .president-overview-heading h3, #myFormsView .student-section-heading h3, .miu-hub-toolbar h2, #clubDetail .detail-section h3, #clubDetail .detail-requirements h3, .saved-heading h1, .staff-dashboard .staff-todo .president-quick-title, .approval-dashboard .committee-card > :not(.committee-top) :is(h1:not(.per-title), h2))::before {
+html body :is(#headDashboardView .president-quick-title, #headDashboardView .president-overview-heading h3, #myFormsView .student-section-heading h3, .miu-hub-toolbar h2, #clubDetail .detail-section h3, #clubDetail .detail-requirements h3, .staff-dashboard .staff-todo .president-quick-title, .approval-dashboard .committee-card > :not(.committee-top) :is(h1:not(.per-title), h2))::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
