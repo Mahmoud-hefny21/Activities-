@@ -1983,7 +1983,7 @@ export function Body() {
                 <span className="admin-eyebrow">CLUB OPERATIONS</span>
                 <h2 id="attendanceDialogTitle">Event attendance</h2>
                 <p id="attendanceDialogDescription">
-                  Today’s events and booths. QR codes refresh every 15 seconds.
+                  Scan students at events, or show a QR at booths.
                 </p>
               </div>
             </header>
@@ -2002,7 +2002,7 @@ export function Body() {
                 {' '}
               </label>
               {' '}
-              <button id="createAttendanceQrBtn" className="primary-btn" type="submit">Show attendance QR</button>
+              <button id="createAttendanceQrBtn" className="primary-btn" type="submit">Take attendance</button>
             </form>
             {' '}
             <section className="attendance-activity-manager" aria-labelledby="attendanceActivityManagerTitle">

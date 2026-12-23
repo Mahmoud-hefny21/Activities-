@@ -15488,6 +15488,26 @@ html body dialog :is(.member-dialog-header, .committee-attendance-header, .membe
   width: 100%;
   box-sizing: border-box;
 }
+/* These popups scroll inside, so their header ends where the scrollbar starts. The popup paints the header's own
+   burgundy behind it, tied to the header's place while it scrolls. Without anchor support the thin strip stays. */
+@supports (anchor-name: --popup-header) {
+  html body dialog:is(.member-manager-dialog, .entry-permit-dialog):not(.committee-inline-panel) :is(.member-dialog-header, .committee-attendance-header) {
+    anchor-name: --popup-header;
+  }
+  /* Dark mode gives the inner box the popup's own colour, which would cover the strip. */
+  html:root[data-theme="dark"] body dialog:is(#memberManagerDialog, #attendanceQrDialog) > .member-dialog-inner:not(#a#b) {
+    background: transparent !important;
+  }
+  html body dialog:is(.member-manager-dialog, .entry-permit-dialog):not(.committee-inline-panel)::before {
+    content: "";
+    position: absolute;
+    position-anchor: --popup-header;
+    inset: anchor(top) 0 anchor(bottom);
+    z-index: -1;
+    background: radial-gradient(120% 140% at 100% 0, rgba(255, 255, 255, 0.12), transparent 55%), linear-gradient(110deg, #341824, #722237);
+    pointer-events: none;
+  }
+}
 /* Attendance records Activity filter pill: match Refresh records button beside it */
 html body #attendanceQrDialog .attendance-record-filter {
   padding: 2px 10px 2px 14px !important;

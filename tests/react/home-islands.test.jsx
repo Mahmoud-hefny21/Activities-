@@ -233,6 +233,12 @@ test('event attendance dialog: options, activities, records filter and ending at
   expect([...$('#attendanceEventSelect').options].map(option => option.textContent)).toEqual(['Choose an event or booth happening today', 'Booth · Chess · Stand · 2026-12-06 · 10:00']);
   expect($('#attendanceEventSelect').options[1].dataset.attendanceAudience).toBe('members');
   expect($('#createAttendanceQrBtn').disabled).toBe(false);
+  // The button says what it does: a booth shows a code, an event opens the scanner.
+  const choose = async (value, type) => { const select = $('#attendanceEventSelect'); select.options[1].dataset.itemType = type; select.value = value; await act(async () => { select.dispatchEvent(new Event('change')); }); return $('#createAttendanceQrBtn').textContent; };
+  const booth = $('#attendanceEventSelect').options[1].value;
+  expect($('#createAttendanceQrBtn').textContent).toBe('Take attendance');
+  expect(await choose(booth, 'event')).toBe('Open scanner');
+  expect(await choose(booth, 'booth')).toBe('Show attendance QR');
   expect($('#attendanceActivityList .attendance-activity-status').textContent).toBe('Attendance open');
   expect([...$('#attendanceRecordsActivityFilter').options].map(option => option.textContent)).toEqual(['All event and booth history', 'Booth · Chess · Stand · 2026-12-06 · 10:00', 'Event · Old talk · 2026-12-01']);
   expect(document.querySelectorAll('#attendanceRecordsList tbody tr').length).toBe(2);

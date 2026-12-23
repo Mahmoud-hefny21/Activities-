@@ -103,7 +103,7 @@ function showClubAccess(club) {
     attendanceDialog.dataset.clubId = String(club.id);
     const attendanceDescription = document.getElementById('attendanceDialogDescription');
     if (attendanceDescription) attendanceDescription.textContent = canManageAttendanceTools
-      ? 'QR codes refresh every 15 seconds. You can also record your own attendance.'
+      ? 'Scan students at events, or show a QR at booths. You can also check yourself in.'
       : 'Record your own attendance and browse your club’s attendance history.';
   }
   document.getElementById('attendanceDelegationPanel')?.classList.toggle('hidden', !canManageAttendanceTools);

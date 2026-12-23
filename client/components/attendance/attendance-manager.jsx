@@ -111,6 +111,13 @@ export function AttendanceManager() {
     }
   }
 
+  // Staff scan the students' passes at an event; only a booth shows a code that visitors scan.
+  function nameQrButton() {
+    const type = el('attendanceEventSelect')?.selectedOptions[0]?.dataset.itemType, button = el('createAttendanceQrBtn');
+    if (button) button.textContent = type === 'event' ? 'Open scanner' : type === 'booth' ? 'Show attendance QR' : 'Take attendance';
+  }
+  useEffect(nameQrButton);
+
   async function loadEvents() {
     s.eventsLoading = true; rerender();
     // A failed load leaves the "Loading…" choice in place, as before.
@@ -321,6 +328,7 @@ export function AttendanceManager() {
       finally { button.disabled = eventSelect.disabled; }
     };
     const onEventChoice = () => {
+      nameQrButton();
       const option = eventSelect.selectedOptions[0], control = el('attendanceAllStudents');
       if (!control) return;
       const configured = option?.dataset.attendanceAudience || '';
