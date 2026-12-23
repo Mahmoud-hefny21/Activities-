@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { decidedName, planSpellings, standardMajor, tidyPerson, checkStaff } = require('../changed database script/fix-club-data.cjs');
+const { decidedName, oneName, planSpellings, standardMajor, tidyPerson, checkStaff } = require('../changed database script/fix-club-data.cjs');
 
 test('the data script joins only two spellings of the same committee name, and asks about the rest', () => {
   const plan = (people, used = []) => { const { rename, ask } = planSpellings(new Map(Object.entries(people)), new Set(used)); return [Object.fromEntries(rename), ask]; };
@@ -36,4 +36,17 @@ test('the data script lists staff roles that lead nowhere and clubs without a Fa
   const ask = checkStaff([{ email: 'a@miuegypt.edu.eg', roleAssignments: [role('head', 1), role('supervisor', 1, { assignedClubIds: [1] })] }, { email: 'b@gmail.com', roleAssignments: [role('president', 9)] }],
     [{ id: 1, name: 'One' }, { id: 2, name: 'Two' }, { id: 3, name: 'Old', archivedAt: new Date() }]);
   assert.deepEqual(ask, ['a@miuegypt.edu.eg: head without a committee', 'b@gmail.com is not an MIU email', 'b@gmail.com: president of a club that does not exist (9)', 'Two has no Faculty Advisor']);
+});
+
+test('the data script gives a person one full name, and asks when it may be two people', () => {
+  const name = (...names) => oneName(names, 'someone2599999@miuegypt.edu.eg');
+  assert.deepEqual(name('Mona Mohamed', 'Mona Mohammed Tarek'), { name: 'Mona Mohamed Tarek' });
+  assert.deepEqual(name('Mona Adel Samir', 'Mona Adel'), { name: 'Mona Adel Samir' });
+  assert.deepEqual(name('Mona Emadeldin Adel', 'Mona Emad Eldin Adel'), { name: 'Mona Emadeldin Adel' });
+  assert.deepEqual(name('Mona (Momo) Adel', 'Mona Adel'), { name: 'Mona Adel' });
+  assert.deepEqual(name('Someone2599999', 'Mona Adel'), { name: 'Mona Adel' });
+  assert.deepEqual(name('Mona', 'Mona Adel'), { name: 'Mona Adel' });
+  assert.ok(name('Mona Adel', 'Mona Samir').ask);
+  assert.ok(name('Mona Adel', 'Karim Adel').ask);
+  assert.deepEqual(name('Someone2599999'), {});
 });

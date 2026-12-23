@@ -1,5 +1,6 @@
 // Checks every member, student account, staff account and active club, and makes the saved data agree with itself:
-// badges, dashboard roles, committees, member numbers, MIU IDs and majors.
+// names, badges, dashboard roles, committees, member numbers, MIU IDs and majors. An older database first gets its
+// missing tables and columns (database-structure.cjs), after a full backup.
 // Trial run (saves nothing):  node "changed database script/fix-club-data.cjs"
 // Save:                       node "changed database script/fix-club-data.cjs" --apply --database <name>
 // Or double-click fix-club-data.cmd. Uses the site's own .env database settings. Nobody is removed and nobody loses a role. A second run finds nothing to do.
@@ -11,6 +12,8 @@ const badgeRules = require('../services/clubs/member-badges');
 const committeeHeads = require('../services/clubs/committee-heads');
 const { staffRoleAssignments } = require('../services/staff/staff-google-auth');
 const { facultyName, miuIdFromEmail } = require('../public/assets/js/student-fields');
+const { personNameCase } = require('../services/clubs/excel-autofix');
+const structure = require('./database-structure.cjs');
 
 const norm = value => String(value || '').trim().toLowerCase();
 const MIU_EMAIL = /^[a-z0-9._%+-]+@miuegypt\.edu\.eg$/;
@@ -32,14 +35,38 @@ const SAME_COMMITTEE = {
 };
 const decidedName = (clubName, committee) => Object.entries(SAME_COMMITTEE[clubName] || {}).find(([from]) => norm(from) === norm(committee))?.[1] || '';
 
-// What is wrong in one person's details. known: the major and phone other records of the same person have.
+// Arabic names are typed in many ways: "Mohammed" and "Mohamed", "Eldeen" and "Elden" sound the same without their vowels.
+const sound = word => { const plain = word.toLowerCase().replace(/[^\p{L}]/gu, ''); return plain.replace(/g/g, 'j').replace(/[aeiou]/g, '').replace(/(.)\1+/g, '$1') || plain; };
+const wordsOf = name => name.split(' ').filter(Boolean);
+
+// names: every way one person's name is saved, the student account first. The fullest one wins, spelled like the
+// student account. Names that may be two people with one email are never joined: { ask }.
+function oneName(names, email = '') {
+  const typed = [...new Set(names.map(name => String(name || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim()))]
+    .filter(name => name && !/\d/.test(name) && norm(name) !== norm(email).split('@')[0]);
+  if (!typed.length) return {};
+  const [first] = typed, base = wordsOf(first);
+  let best = base;
+  for (const other of typed.slice(1)) {
+    const words = wordsOf(other);
+    if (sound(first) === sound(other)) continue;
+    let at = 0;
+    const joined = words.map(word => (at < base.length && sound(word) === sound(base[at]) ? base[at++] : word));
+    const shared = base.filter(word => words.some(item => sound(item) === sound(word))).length;
+    if (sound(words[0]) !== sound(base[0]) || shared < Math.min(2, words.length, base.length)) return { ask: `"${first}" and "${other}"` };
+    if (at === base.length && joined.length > best.length) best = joined;
+  }
+  return { name: personNameCase(best.join(' ')) };
+}
+
+// What is wrong in one person's details. known: their one name, and the major and phone their other records have.
 function tidyPerson(person, known = {}) {
-  const right = { universityId: miuIdFromEmail(norm(person.email)) || person.universityId || '', major: standardMajor(person.major) || known.major || '', phone: person.phone || known.phone || '' };
+  const right = { name: known.name || person.name || '', universityId: miuIdFromEmail(norm(person.email)) || person.universityId || '', major: standardMajor(person.major) || known.major || '', phone: person.phone || known.phone || '' };
   return Object.fromEntries(Object.entries(right).filter(([key, value]) => value && value !== person[key]));
 }
 function describe(changes, was) {
   const filled = key => changes.filter((change, i) => change[key] && !was[i][key]).length, all = key => changes.filter(change => change[key]).length;
-  return [[all('major') - filled('major'), 'majors written the standard way'], [filled('major'), 'missing majors filled in'], [filled('phone'), 'missing phone numbers filled in'],
+  return [[all('major') - filled('major'), 'majors written the standard way'], [filled('major'), 'missing majors filled in'], [filled('phone'), 'missing phone numbers filled in'], [all('name'), 'names written like in the person\'s other records'],
     [all('universityId'), 'MIU IDs now match the MIU email']].filter(([count]) => count).map(([count, text]) => `${count} ${text}`);
 }
 
@@ -60,7 +87,7 @@ function planSpellings(counts, used) {
 async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmin, known = new Map() }) {
   const fixed = [], ask = [];
   const club = await Club.findOne({ id: clubId }).session(session);
-  const accepted = await Application.find({ clubId, status: { $in: ['accepted', 'pending'] } }).select('id email status committee memberPosition').session(session).lean();
+  const accepted = await Application.find({ clubId, status: { $in: ['accepted', 'pending'] } }).select('id email status studentName committee memberPosition').session(session).lean();
   const accounts = async () => (await ClubAccount.find({ $or: [{ clubId }, { roleAssignments: { $elemMatch: { clubId } } }] }).session(session).lean())
     .map(account => ({ email: norm(account.email), all: staffRoleAssignments(account), here: staffRoleAssignments(account).filter(item => item.clubId === clubId) }));
 
@@ -157,8 +184,14 @@ async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmi
   for (const member of last.memberRoster) {
     const change = tidyPerson(member, known.get(norm(member.email)));
     if (!Object.keys(change).length) continue;
-    was.push({ universityId: member.universityId, major: member.major, phone: member.phone }); changes.push(change);
+    was.push({ name: member.name, universityId: member.universityId, major: member.major, phone: member.phone }); changes.push(change);
     Object.assign(member, change);
+  }
+  for (const item of accepted) {
+    const { name } = known.get(norm(item.email)) || {};
+    if (item.status !== 'accepted' || !name || name === item.studentName) continue;
+    await Application.updateOne({ id: item.id, clubId }, { $set: { studentName: name } }, { session, runValidators: true });
+    fixed.push(`${item.email}: the application has the same name now`);
   }
   fixed.push(...describe(changes, was));
   const total = last.memberRoster.filter(member => !norm(member.email)).length + accepted.filter(item => item.status === 'accepted' && !norm(item.email)).length + people.size;
@@ -185,16 +218,17 @@ async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmi
   return { fixed, ask };
 }
 
-// Student accounts: the same rules. The student's own major, phone and name are never replaced by a club's.
+// Student accounts: the same rules. The student's own major and phone are never replaced by a club's.
 async function fixStudents({ StudentAccount, session, known }) {
-  const changes = [], was = [];
-  for (const student of await StudentAccount.find({}).select('email universityId major phone').session(session).lean()) {
+  const changes = [], was = [], names = [];
+  for (const student of await StudentAccount.find({}).select('email name universityId major phone').session(session).lean()) {
     const change = tidyPerson(student, known.get(norm(student.email)));
     if (!Object.keys(change).length) continue;
     await StudentAccount.updateOne({ _id: student._id }, { $set: change }, { session, runValidators: true });
     was.push(student); changes.push(change);
+    if (change.name) names.push(`${student.email}: "${student.name}" is now "${change.name}"`);
   }
-  return { fixed: describe(changes, was), ask: [] };
+  return { fixed: [...describe(changes, was), ...names], ask: [] };
 }
 
 // Staff accounts as a whole: every role is real and points to a club that exists.
@@ -217,27 +251,54 @@ function checkStaff(accounts, clubs) {
 async function main() {
   process.chdir(path.resolve(__dirname, '..'));
   require('dotenv').config({ quiet: true });
-  const apply = process.argv.includes('--apply'), named = process.argv[process.argv.indexOf('--database') + 1], database = process.env.SQLSERVER_DATABASE;
+  const { sqlPrefix } = require('../database/config');
+  const apply = process.argv.includes('--apply'), named = process.argv[process.argv.indexOf('--database') + 1], database = process.env[`${sqlPrefix()}_DATABASE`];
   if (apply && (!process.argv.includes('--database') || named !== database)) throw new Error(`Add --database ${database} to confirm the database to change.`);
+  process.env[`${sqlPrefix()}_REQUEST_TIMEOUT_MS`] ||= '120000'; // the backup and the upgrade take longer than a page
   const persistence = require('../database');
+  await require('../database/runtime').connect({ readiness: false }); // an older database is not ready for the site yet
+  const missing = await structure.missingStructure();
+  for (const line of missing) console.log(`Structure: ${line}`);
+  if (apply) {
+    try { console.log(`Full backup saved on the database server: ${await structure.fullBackup(database)}`); }
+    catch (error) {
+      if (!process.argv.includes('--have-backup')) throw Object.assign(new Error(`No backup could be made (${[...(error.precedingErrors || []), error].map(item => item.message).join(' ')}). Nothing was changed. Make a backup yourself, then add --have-backup.`), { exitCode: 2 });
+    }
+    if (missing.length) { await structure.updateStructure(); console.log('Structure: updated'); }
+  } else if (missing.length) {
+    console.log(`${database}: the structure is updated first. The list of data fixes comes after that.`);
+    process.exit(0);
+  }
+  // A new connection: the SQL above leaves settings behind (NOCOUNT) that make every save look like a conflict.
+  await persistence.disconnect();
   await persistence.connect();
   const { Club, ClubAccount, Application, StudentAccount } = require('../models');
   const adminEmail = norm(process.env.ADMIN_EMAIL);
   const allClubs = await Club.find({}).select('id name archivedAt members memberRoster').sort({ name: 1 }).lean(), clubs = allClubs.filter(club => !club.archivedAt);
   const accounts = await ClubAccount.find({}).select('email role clubId committee assignedClubIds roleAssignments').lean();
-  const students = await StudentAccount.find({}).select('email universityId major phone').lean();
+  const students = await StudentAccount.find({}).select('email name universityId major phone').lean();
   // What we know about each person: their own account first, then the clubs they are in.
   const known = new Map();
   for (const person of [...students, ...allClubs.flatMap(club => club.memberRoster || [])]) {
     const old = known.get(norm(person.email)) || {};
     if (norm(person.email)) known.set(norm(person.email), { major: old.major || standardMajor(person.major), phone: old.phone || person.phone || '' });
   }
+  const applications = await Application.find({ status: { $in: ['accepted', 'pending'] } }).select('id clubId email studentName status committee memberPosition memberType').lean();
+  const names = new Map(), nameQuestions = [];
+  for (const person of [...students, ...clubs.flatMap(club => club.memberRoster || []), ...applications.filter(item => item.status === 'accepted').map(item => ({ email: item.email, name: item.studentName }))]) {
+    if (norm(person.email)) names.set(norm(person.email), [...(names.get(norm(person.email)) || []), person.name]);
+  }
+  for (const [email, all] of names) {
+    if (new Set(all).size < 2 && !/[\d(]/.test(all[0])) continue;
+    const { name, ask } = oneName(all, email);
+    if (name) known.get(email) ? known.get(email).name = name : known.set(email, { name });
+    if (ask) nameQuestions.push(`${email}: ${ask} share one email: one person, or two?`);
+  }
   if (apply) {
     // What the script can change, as it was. This folder is never committed.
     const file = path.join('database-backup', `before-fix-club-data-${database}-${new Date().toISOString().replace(/[:.]/g, '-')}.json`);
     fs.mkdirSync('database-backup', { recursive: true });
-    fs.writeFileSync(file, JSON.stringify({ clubs, accounts, students,
-      applications: await Application.find({ status: { $in: ['accepted', 'pending'] } }).select('id clubId committee memberPosition memberType').lean() }));
+    fs.writeFileSync(file, JSON.stringify({ clubs, accounts, students, applications }));
     console.log(`Old values saved in ${file}`);
   }
   let fixes = 0, questions = 0, failures = 0;
@@ -259,11 +320,12 @@ async function main() {
       console.log(`${name}: NOT CHANGED: ${error.message}`);
     } finally { await session.endSession(); }
   }
+  for (const line of nameQuestions) { console.log(`Names: PLEASE CHECK: ${line}`); questions += 1; }
   for (const line of checkStaff(accounts, allClubs)) { console.log(`Staff: PLEASE CHECK: ${line}`); questions += 1; }
   console.log(`\nChecked ${clubs.length} clubs, ${clubs.reduce((sum, club) => sum + (club.memberRoster || []).length, 0)} memberships, ${students.length} student accounts, ${accounts.length} staff accounts.`);
   console.log(`${database}: ${fixes} ${apply ? 'fixed' : 'to fix (trial run, nothing saved)'}, ${questions} for you to check, ${failures} failed`);
   process.exit(failures ? 1 : 0);
 }
 
-module.exports = { decidedName, planSpellings, standardMajor, tidyPerson, checkStaff, fixClub };
-if (require.main === module) main().catch(error => { console.error(error.message); process.exit(1); });
+module.exports = { decidedName, oneName, planSpellings, standardMajor, tidyPerson, checkStaff, fixClub };
+if (require.main === module) main().catch(error => { console.error(error.message); process.exit(error.exitCode || 1); });

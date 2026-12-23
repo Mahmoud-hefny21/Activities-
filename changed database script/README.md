@@ -1,4 +1,22 @@
-# Updating an existing MIU SQL Server database
+# After taking the branch: one double-click
+
+1. Check that `.env` in the project folder points to the database you want to update, and stop the site.
+2. Double-click **fix-club-data.cmd** in this folder. It installs new packages if the branch needs them, then shows what
+   it would change. Nothing is saved yet.
+3. Type the database name to save, or press Enter to cancel.
+4. Start the site again.
+
+When you save, it does everything in this order:
+
+- makes a full backup in SQL Server's own backup folder; without a backup it stops and asks you
+- adds the tables and columns this version needs, only when some are missing (sync-original-database.sql, below)
+- fixes the data of all members, students, staff and clubs (the list is further down)
+
+It never runs by itself when you pull: it changes real data, so a person starts it. It can be run again at any time;
+when everything is right it changes nothing. On an older database the data fixes are listed only after the structure is
+updated, so they are not in the first list.
+
+# Updating only the structure, by hand in SSMS
 
 Use **sync-original-database.sql** for an existing MIU v1 database from the original SQL Server schema or a later release through 020. It requires compatibility level 130 or later. A database with custom constraints, triggers or divergent tables needs separate review.
 
@@ -35,17 +53,15 @@ and a second run does nothing. Photos kept on Cloudinary are not affected (the d
 ## Checking and fixing all members, staff and clubs in one go
 
 **fix-club-data.cjs** checks every member, student account, staff account and active club, and makes the saved data agree
-with itself. It replaces give-badge-access.cjs. The easy way: double-click **fix-club-data.cmd** in this folder. It shows
-what would be fixed and saves only after you type the database name. The same by hand, from the project folder, with the
-`.env` settings of the database you want to fix:
+with itself. The easy way is the double-click file above. The same by hand, from the project folder:
 
 ```
 node "changed database script/fix-club-data.cjs"
 node "changed database script/fix-club-data.cjs" --apply --database <your database name>
 ```
 
-The first command saves nothing: it lists what would be fixed, and what a person has to check. Read that list, take a
-database backup, then run the second one and restart the site. It does this:
+The first command saves nothing: it lists what would be fixed, and what a person has to check. The second one makes the
+full backup and saves (if no backup can be made, make one yourself and add `--have-backup`). It does this:
 
 - a Vice President, Head or Co-Head badge without its dashboard gets the dashboard
 - someone who has one of those roles but a plain badge gets the badge (developer accounts are left alone)
@@ -57,12 +73,14 @@ database backup, then run the second one and restart the site. It does this:
 - an MIU ID that does not match the MIU email follows the email, in clubs and student accounts
 - majors are written as in the site's own list ("BI", "2023-Pharmacy"); unclear ones stay as they are
 - a missing major or phone number is filled in from the person's other records, never replaced
+- a person whose name is written differently between clubs, or in their student account, gets one name everywhere: the
+  fullest one, spelled like the student account ("Mona Adel" and "Mona Adel Samir" become "Mona Adel Samir")
 
 It only lists: clubs without a president, vice president or Faculty Advisor, committees with two Heads, a "Board" badge
-inside a committee, and accounts with a role that leads nowhere.
+inside a committee, two names on one email that may be two people, and accounts with a role that leads nowhere.
 
 Nobody is removed and nobody loses a role. The old values are saved first in `database-backup/`. Each club is saved
-completely or not at all, and running it again finds nothing to do. No table or column changes.
+completely or not at all, and running it again finds nothing to do.
 
 ## Removing the Rawi "[UI Test]" sample content
 
