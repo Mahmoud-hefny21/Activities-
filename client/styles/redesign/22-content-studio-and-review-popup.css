@@ -1,0 +1,453 @@
+/* ==========================================================================
+   Club Members Modal (#memberManagerDialog): single-row scrollable committee strip
+   ========================================================================== */
+html body #memberManagerDialog .member-committee-filter {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 7px !important;
+  margin: 0 20px 12px !important;
+  padding: 2px 2px 8px !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(142, 27, 44, 0.28) transparent;
+}
+html body #memberManagerDialog .member-committee-filter::-webkit-scrollbar {
+  height: 4px;
+}
+html body #memberManagerDialog .member-committee-filter::-webkit-scrollbar-track {
+  background: transparent;
+}
+html body #memberManagerDialog .member-committee-filter::-webkit-scrollbar-thumb {
+  background: rgba(142, 27, 44, 0.25);
+  border-radius: 999px;
+}
+html body #memberManagerDialog .member-committee-filter .member-committee-chip {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+  max-width: none !important;
+  min-height: 34px !important;
+  padding: 5px 12px !important;
+  gap: 6px !important;
+}
+@media (max-width: 640px) {
+  html body #memberManagerDialog .member-dialog-toolbar {
+    padding: 12px 14px 10px !important;
+    gap: 8px !important;
+  }
+  html body #memberManagerDialog .member-roster-controls {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+    margin: 10px 14px 10px !important;
+  }
+  html body #memberManagerDialog .member-committee-filter {
+    margin: 0 14px 10px !important;
+    scrollbar-width: none;
+  }
+  html body #memberManagerDialog .member-committee-filter::-webkit-scrollbar {
+    display: none;
+  }
+}
+html body #memberManagerDialog .member-sort {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  padding: 0 12px 0 14px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 14px !important;
+  background: var(--bg-soft) !important;
+  box-sizing: border-box !important;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+html body #memberManagerDialog .member-sort:focus-within {
+  border-color: var(--primary-700) !important;
+  background: var(--bg-panel) !important;
+}
+html body #memberManagerDialog .member-sort > span {
+  flex: 0 0 auto !important;
+  padding-right: 10px !important;
+  border-right: 1px solid var(--border-color) !important;
+  color: var(--text-muted) !important;
+  font-size: 0.74rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.05em !important;
+  text-transform: uppercase !important;
+  line-height: 1 !important;
+}
+html body #memberManagerDialog .member-sort .miu-select-ui {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 152px !important;
+  max-width: 100% !important;
+}
+html body #memberManagerDialog .member-sort .miu-select-trigger,
+html body #memberManagerDialog #memberSortSelect:not(.miu-select-native) {
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  min-height: 42px !important;
+  padding: 6px 26px 6px 2px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  color: var(--text-main) !important;
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
+}
+html[data-theme="dark"] body #memberManagerDialog .member-sort {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+html[data-theme="dark"] body #memberManagerDialog .member-sort > span {
+  border-right-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* ==========================================================================
+   Content Studio (.content-form-actions): crisp un-squeezed action buttons
+   ========================================================================== */
+html body .content-form-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-top: 16px !important;
+  padding-top: 14px !important;
+  border-top: 1px solid var(--border-color) !important;
+}
+html body .content-form-actions > button {
+  min-height: 44px !important;
+  padding: 10px 20px !important;
+  border-radius: 999px !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+html body .content-form-actions > #submitReviewBtn {
+  order: 1 !important;
+  border: 0 !important;
+  background: linear-gradient(110deg, #5c1627 0%, #8e1b2c 52%, #a8202f 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 8px 18px rgba(142, 27, 44, 0.24) !important;
+}
+html body .content-form-actions > #submitReviewBtn:hover {
+  filter: brightness(1.06);
+}
+html body .content-form-actions > button[value="draft"] {
+  order: 2 !important;
+  border: 1px solid rgba(142, 27, 44, 0.28) !important;
+  background: var(--bg-panel, #ffffff) !important;
+  color: var(--primary-700, #8e1b2c) !important;
+}
+html body .content-form-actions > button[value="draft"]:hover {
+  background: var(--miu-blush, #fff5f5) !important;
+  border-color: var(--primary-700, #8e1b2c) !important;
+}
+html body .content-form-actions > #resetFormBtn {
+  order: 3 !important;
+  margin-inline-start: auto !important;
+  border: 1px solid var(--border-color) !important;
+  background: var(--bg-soft) !important;
+  color: var(--text-muted) !important;
+}
+html body .content-form-actions > #resetFormBtn:hover {
+  color: var(--text-main) !important;
+  border-color: rgba(142, 27, 44, 0.26) !important;
+}
+html[data-theme="dark"] body .content-form-actions > button[value="draft"] {
+  background: rgba(244, 161, 170, 0.08) !important;
+  border-color: rgba(244, 161, 170, 0.34) !important;
+  color: #fecdd3 !important;
+}
+html[data-theme="dark"] body .content-form-actions > button[value="draft"]:hover {
+  background: rgba(244, 161, 170, 0.16) !important;
+}
+html[data-theme="dark"] body .content-form-actions > #resetFormBtn {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+  color: #cbd5e1 !important;
+}
+@media (max-width: 760px) {
+  html body .content-form-actions {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr) !important;
+    gap: 10px !important;
+  }
+  html body .content-form-actions > button {
+    width: 100% !important;
+    min-width: 0 !important;
+    padding: 10px 14px !important;
+    white-space: nowrap !important;
+  }
+  html body .content-form-actions > #submitReviewBtn {
+    grid-column: 1 / -1 !important;
+    min-height: 46px !important;
+  }
+  html body .content-form-actions > #resetFormBtn {
+    margin-inline-start: 0 !important;
+  }
+}
+
+/* ==========================================================================
+   Interview Preview / Evaluation Modal (#reviewModal): match website popup design
+   ========================================================================== */
+html body #reviewModal .modal-card {
+  width: min(860px, calc(100vw - 24px)) !important;
+  max-width: 860px !important;
+  max-height: min(90dvh, 880px) !important;
+  padding: 0 !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 22px !important;
+  background: var(--bg-panel) !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-gutter: auto !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28) !important;
+}
+html body #reviewModal .modal-card > .modal-close-rail {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 12 !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 16px !important;
+  overflow: visible !important;
+  pointer-events: none !important;
+}
+html body #reviewModal .modal-close-rail > button,
+html body #reviewModal .modal-header > button,
+html body #reviewModal #closeModalBtn {
+  position: relative !important;
+  top: 14px !important;
+  display: grid !important;
+  place-items: center !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid rgba(255, 255, 255, 0.32) !important;
+  border-radius: 50% !important;
+  background: rgba(52, 24, 36, 0.72) !important;
+  color: #ffffff !important;
+  font-size: 1.2rem !important;
+  line-height: 1 !important;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  pointer-events: auto !important;
+}
+html body #reviewModal .modal-header > button {
+  top: 0 !important;
+}
+html body #reviewModal .modal-close-rail > button:hover,
+html body #reviewModal .modal-header > button:hover,
+html body #reviewModal #closeModalBtn:hover {
+  background: #8e1b2c !important;
+  border-color: rgba(255, 255, 255, 0.62) !important;
+  color: #ffffff !important;
+}
+html body #reviewModal .modal-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  min-height: 62px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  padding: 16px 60px 16px 22px !important;
+  border: 0 !important;
+  background: radial-gradient(120% 140% at 100% 0, rgba(255, 255, 255, 0.14), transparent 55%), linear-gradient(110deg, #341824, #722237) !important;
+  color: #ffffff !important;
+}
+html body #reviewModal .modal-header h3 {
+  margin: 0 !important;
+  color: #ffffff !important;
+  font-size: clamp(1.08rem, 2.6vw, 1.26rem) !important;
+  font-weight: 800 !important;
+  letter-spacing: -0.01em !important;
+}
+html body #reviewModal .modal-card > .review-applicant-summary {
+  display: grid !important;
+  grid-template-columns: 58px minmax(0, 1fr) !important;
+  align-items: center !important;
+  gap: 14px !important;
+  margin: 18px 20px 14px !important;
+  padding: 14px 16px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 16px !important;
+  background: var(--bg-soft) !important;
+}
+html body #reviewModal .review-applicant-photo,
+html body #reviewModal .avatar-box {
+  width: 58px !important;
+  height: 58px !important;
+  font-size: 1.35rem !important;
+}
+html body #reviewModal .review-applicant-summary .form-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.35fr) !important;
+  gap: 8px 20px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html body #reviewModal .review-applicant-summary .field-value {
+  font-size: 0.9rem !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere !important;
+}
+html body #reviewModal .modal-card > #modalApplicantDetails.head-applicant-details {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin: 0 20px 16px !important;
+  padding: 0 !important;
+}
+html body #reviewModal #modalApplicantDetails.head-applicant-details > div {
+  padding: 10px 12px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--border-color) !important;
+  background: var(--bg-soft) !important;
+}
+html body #reviewModal #modalApplicantDetails.head-applicant-details > div:last-child:nth-child(4n + 1) {
+  grid-column: 1 / -1 !important;
+}
+html body #reviewModal .modal-card > .form-row,
+html body #reviewModal .modal-card > .modal-interview-questions,
+html body #reviewModal .modal-card > .modal-custom-answers,
+html body #reviewModal .modal-card > #modalInterviewFeedback {
+  padding-inline: 20px !important;
+}
+html body #reviewModal .modal-card > .form-row:has(> .modal-field:only-child) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+html body #reviewModal .modal-card > .form-row {
+  align-items: start !important;
+}
+html body #reviewModal .modal-actions {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 4 !important;
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin: 16px 0 0 !important;
+  padding: 14px 20px !important;
+  border-top: 1px solid var(--border-color) !important;
+  background: var(--bg-panel) !important;
+}
+html body #reviewModal .modal-actions > .action-btn {
+  min-width: 108px !important;
+  min-height: 42px !important;
+  padding: 9px 22px !important;
+  border-radius: 999px !important;
+  font-size: 0.88rem !important;
+  font-weight: 750 !important;
+  line-height: 1.2 !important;
+  box-shadow: none !important;
+}
+html body #reviewModal #saveReviewBtn {
+  background: linear-gradient(110deg, #5c1627 0%, #8e1b2c 52%, #a8202f 100%) !important;
+  border: 0 !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(142, 27, 44, 0.22) !important;
+}
+html body #reviewModal #acceptReviewBtn {
+  background: #ecfdf5 !important;
+  border: 1px solid #86efac !important;
+  color: #15803d !important;
+}
+html body #reviewModal #acceptReviewBtn:hover {
+  background: #dcfce7 !important;
+  border-color: #4ade80 !important;
+}
+html body #reviewModal #rejectReviewBtn {
+  background: #fff1f2 !important;
+  border: 1px solid #fecdd3 !important;
+  color: #be123c !important;
+}
+html body #reviewModal #rejectReviewBtn:hover {
+  background: #ffe4e6 !important;
+  border-color: #fda4af !important;
+}
+html[data-theme="dark"] body #reviewModal #acceptReviewBtn {
+  background: rgba(16, 185, 129, 0.14) !important;
+  border-color: rgba(52, 211, 153, 0.34) !important;
+  color: #86efac !important;
+}
+html[data-theme="dark"] body #reviewModal #rejectReviewBtn {
+  background: rgba(244, 63, 94, 0.14) !important;
+  border-color: rgba(251, 113, 133, 0.34) !important;
+  color: #fda4af !important;
+}
+@media (max-width: 640px) {
+  html body #reviewModal .modal-card {
+    width: calc(100vw - 16px) !important;
+    border-radius: 20px !important;
+  }
+  html body #reviewModal .modal-header {
+    padding: 16px 56px 16px 16px !important;
+  }
+  html body #reviewModal .modal-card > .modal-close-rail {
+    padding: 0 12px !important;
+  }
+  html body #reviewModal .modal-card > .review-applicant-summary {
+    grid-template-columns: 50px minmax(0, 1fr) !important;
+    gap: 12px !important;
+    margin: 14px 14px 12px !important;
+    padding: 12px 14px !important;
+  }
+  html body #reviewModal .review-applicant-photo,
+  html body #reviewModal .avatar-box {
+    width: 50px !important;
+    height: 50px !important;
+    font-size: 1.15rem !important;
+  }
+  html body #reviewModal .review-applicant-summary .form-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 6px !important;
+  }
+  html body #reviewModal .review-applicant-summary .field-value {
+    font-size: 0.84rem !important;
+  }
+  html body #reviewModal .modal-card > #modalApplicantDetails.head-applicant-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin: 0 14px 14px !important;
+  }
+  html body #reviewModal #modalApplicantDetails.head-applicant-details > div:last-child:nth-child(4n + 1) {
+    grid-column: auto !important;
+  }
+  html body #reviewModal #modalApplicantDetails.head-applicant-details > div:last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+  }
+  html body #reviewModal .modal-card > .form-row,
+  html body #reviewModal .modal-card > .modal-interview-questions,
+  html body #reviewModal .modal-card > .modal-custom-answers,
+  html body #reviewModal .modal-card > #modalInterviewFeedback {
+    padding-inline: 14px !important;
+  }
+  html body #reviewModal .modal-actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 12px 14px !important;
+  }
+  html body #reviewModal .modal-actions > .action-btn {
+    min-width: 0 !important;
+    width: 100% !important;
+    padding: 9px 10px !important;
+    font-size: 0.84rem !important;
+  }
+}
+

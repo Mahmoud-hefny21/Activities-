@@ -1,14 +1,48 @@
-{
-  "output": "public/assets/css/base.css",
-  "sources": [
-    "client/styles/tokens.css",
-    "client/styles/theme.css",
-    "client/styles/foundation.css",
-    "client/styles/navigation.css",
-    "client/styles/buttons.css",
-    "client/styles/forms.css",
-    "client/styles/components.css",
-    "client/styles/quiz.css",
-    "client/styles/collaboration.css"
-  ]
-}
+[
+  {
+    "output": "public/assets/css/base.css",
+    "sources": [
+      "client/styles/tokens.css",
+      "client/styles/theme.css",
+      "client/styles/foundation.css",
+      "client/styles/navigation.css",
+      "client/styles/buttons.css",
+      "client/styles/forms.css",
+      "client/styles/components.css",
+      "client/styles/quiz.css",
+      "client/styles/collaboration.css"
+    ]
+  },
+  {
+    "output": "public/assets/css/redesign.css",
+    "sources": [
+      "client/styles/redesign/01-foundation.css",
+      "client/styles/redesign/02-home.css",
+      "client/styles/redesign/03-listing-pages-and-header.css",
+      "client/styles/redesign/04-clubs-page.css",
+      "client/styles/redesign/05-club-profile.css",
+      "client/styles/redesign/06-feed-and-calendar.css",
+      "client/styles/redesign/07-club-profile-details.css",
+      "client/styles/redesign/08-event-booth-sponsor-popups.css",
+      "client/styles/redesign/09-profile-menu-and-my-forms.css",
+      "client/styles/redesign/10-menus-and-dashboard-layout.css",
+      "client/styles/redesign/11-titles-cards-and-actions.css",
+      "client/styles/redesign/12-date-inputs-and-popup-design.css",
+      "client/styles/redesign/13-club-quiz.css",
+      "client/styles/redesign/14-dialogs.css",
+      "client/styles/redesign/15-club-members.css",
+      "client/styles/redesign/16-hub-popups-and-social.css",
+      "client/styles/redesign/17-navbar-form-builder-and-dropdowns.css",
+      "client/styles/redesign/18-student-attendance.css",
+      "client/styles/redesign/19-collaborations-and-roles.css",
+      "client/styles/redesign/20-approval-dashboards-and-profile-menu.css",
+      "client/styles/redesign/21-reports-club-view-and-sharing.css",
+      "client/styles/redesign/22-content-studio-and-review-popup.css",
+      "client/styles/redesign/23-ratings-and-feedback.css",
+      "client/styles/redesign/24-edit-history-and-heads.css",
+      "client/styles/redesign/25-site-dialog-and-photo.css",
+      "client/styles/redesign/26-club-management.css",
+      "client/styles/redesign/27-latest.css"
+    ]
+  }
+]

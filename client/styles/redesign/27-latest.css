@@ -1,0 +1,112 @@
+/* Global dialog edge fix: remove Windows scrollbar-gutter white strip beside burgundy headers on all popups */
+html body :is(
+  dialog,
+  .modal-card,
+  .member-dialog-inner,
+  .committee-attendance-inner,
+  .attendance-review-panel,
+  .status-overview-list,
+  .member-directory-list,
+  .committee-attendance-records,
+  .club-rating-dialog,
+  .approval-checkpoint-more-list
+) {
+  scrollbar-gutter: auto !important;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(142, 27, 44, 0.28) transparent;
+}
+html body :is(.member-dialog-inner, .committee-attendance-inner, .attendance-review-panel)::-webkit-scrollbar {
+  width: 6px;
+}
+html body :is(.member-dialog-inner, .committee-attendance-inner, .attendance-review-panel)::-webkit-scrollbar-track {
+  background: transparent;
+}
+html body :is(.member-dialog-inner, .committee-attendance-inner, .attendance-review-panel)::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: rgba(142, 27, 44, 0.28);
+}
+html body dialog:is(.member-manager-dialog, .committee-attendance-dialog, .entry-permit-dialog, .attendance-review-dialog, .member-directory-dialog, .status-overview-dialog) {
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+html body dialog :is(.member-dialog-header, .committee-attendance-header, .member-directory-header, .attendance-review-header) {
+  width: 100%;
+  box-sizing: border-box;
+}
+/* These popups scroll inside, so their header ends where the scrollbar starts. The popup paints the header's own
+   burgundy behind it, tied to the header's place while it scrolls. Without anchor support the thin strip stays. */
+@supports (anchor-name: --popup-header) {
+  html body dialog:is(.member-manager-dialog, .entry-permit-dialog):not(.committee-inline-panel) :is(.member-dialog-header, .committee-attendance-header) {
+    anchor-name: --popup-header;
+  }
+  /* Dark mode gives the inner box the popup's own colour, which would cover the strip. */
+  html:root[data-theme="dark"] body dialog:is(#memberManagerDialog, #attendanceQrDialog) > .member-dialog-inner:not(#a#b) {
+    background: transparent !important;
+  }
+  html body dialog:is(.member-manager-dialog, .entry-permit-dialog):not(.committee-inline-panel)::before {
+    content: "";
+    position: absolute;
+    position-anchor: --popup-header;
+    inset: anchor(top) 0 anchor(bottom);
+    z-index: -1;
+    background: radial-gradient(120% 140% at 100% 0, rgba(255, 255, 255, 0.12), transparent 55%), linear-gradient(110deg, #341824, #722237);
+    pointer-events: none;
+  }
+}
+/* Assign attendance: the member search field looks like the dropdown beside it, and the panel does not cut its names. */
+html body #attendanceDelegationPanel#attendanceDelegationPanel[open] { overflow: visible !important; }
+html body #attendanceDelegationMember > input {
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 0;
+  padding: 9px 14px !important;
+  border: 1px solid var(--miu-line, var(--border-color)) !important;
+  border-radius: 14px !important;
+  background: var(--bg-panel) !important;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+}
+html[data-theme="dark"] body #attendanceDelegationMember > input {
+  border-color: var(--border-color) !important;
+  background: var(--bg-soft, #1a2133) !important;
+}
+/* Attendance records Activity filter pill: match Refresh records button beside it */
+html body #attendanceQrDialog .attendance-record-filter {
+  padding: 2px 10px 2px 14px !important;
+  border: 1px solid rgba(142, 27, 44, 0.18) !important;
+  border-radius: 999px !important;
+  background: var(--bg-panel) !important;
+  min-height: 38px !important;
+  color: var(--text-muted) !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+}
+html body #attendanceQrDialog .attendance-record-filter > select {
+  width: auto !important;
+  min-width: 0 !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 24px 0 4px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background-color: transparent !important;
+  color: var(--text-main) !important;
+  font-size: 0.82rem !important;
+  font-weight: 750 !important;
+  box-shadow: none !important;
+}
+html body #attendanceQrDialog .attendance-records-toolbar > button {
+  min-height: 38px !important;
+  padding: 6px 16px !important;
+  font-size: 0.82rem !important;
+}
+html[data-theme="dark"] body #attendanceQrDialog .attendance-record-filter {
+  border-color: var(--border-color) !important;
+  background: var(--bg-soft) !important;
+}
+html[data-theme="dark"] body #attendanceQrDialog .attendance-self-checkin-who::before {
+  background: #f48a97;
+}

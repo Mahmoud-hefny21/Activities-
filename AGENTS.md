@@ -59,6 +59,8 @@ anything users see or do. Read all of this before changing code.
 - `MiuUI.initModalControls` (in `public/assets/js/shared.js`) moves close buttons into a
   `.modal-close-rail`. Render React close buttons already inside `.modal-close-rail`, or in a
   `.committee-inline-panel`, or React's tree breaks.
+- `public/assets/css/base.css` and `redesign.css` are built: edit their parts in `client/styles/` (`redesign/01-…` to `27-latest.css`,
+  joined in the order of `manifest.json`), then run `npm run build:frontend`. The order decides which rule wins: new rules go in `27-latest.css`.
 - Page `<head>` asset versions live in one place: `VERSIONS` in `client/components/shared/page-head.jsx`
   (pages write `asset('/assets/css/x.css')`). Changing a stylesheet or classic script means bumping it there.
   The same file has the whole `<head>` of an ordinary page (`SiteHead`: give it the page's own `styles`, `late` styles

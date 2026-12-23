@@ -1,0 +1,682 @@
+/* Site menu popup (both bottom-bar Menu and topbar mobile Menu): scrolls without the grey native scrollbar. */
+html body #bottomBarMenu.bottom-bar-menu,
+html body #topbarNav #navLinks.nav-links { scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior: contain; }
+html body #bottomBarMenu.bottom-bar-menu::-webkit-scrollbar,
+html body #topbarNav #navLinks.nav-links::-webkit-scrollbar { display: none; }
+
+/* Same menu look at every width: burgundy header with frosted close button, pink icon tiles. */
+@media (max-width: 1024px) {
+  html body #bottomBarMenu .bottom-bar-menu-head,
+  html body #topbarNav #navLinks.nav-links .mobile-nav-heading { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; margin: 0 -9px 6px !important; padding: 14px !important; border: 0 !important; border-radius: 18px 18px 0 0; background: linear-gradient(110deg, #341824, #722237) !important; }
+  html body #bottomBarMenu .bottom-bar-menu-head strong,
+  html body #topbarNav #navLinks.nav-links .mobile-nav-heading strong { font-size: 1rem; font-weight: 850; color: #fff !important; }
+  html:root body #topbarNav #navLinks.nav-links .mobile-nav-heading button.bottom-bar-menu-close { display: grid; place-items: center; flex: 0 0 38px; width: 38px !important; min-width: 38px !important; height: 38px !important; min-height: 38px !important; box-sizing: border-box; padding: 0 !important; border: 1px solid rgba(255, 255, 255, .3) !important; border-radius: 50% !important; background: rgba(255, 255, 255, .14) !important; color: #fff !important; font-size: 1.2rem; line-height: 1; box-shadow: none !important; }
+  html body #bottomBarMenu .bottom-bar-menu-item,
+  html body #topbarNav #navLinks.nav-links .nav-link { display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: flex-start !important; gap: 10px !important; min-height: 46px !important; padding: 7px 10px !important; border: 0 !important; border-radius: 14px !important; background: none !important; color: var(--text-main) !important; font-weight: 700 !important; box-shadow: none !important; }
+  html body #bottomBarMenu .bottom-bar-menu-item svg,
+  html body #topbarNav #navLinks.nav-links .nav-link svg { flex: none; box-sizing: content-box; width: 18px !important; height: 18px !important; padding: 6px !important; border-radius: 10px; background: #f9edeb !important; color: #8e1b2c !important; }
+  html body #bottomBarMenu .bottom-bar-menu-item:is(:hover, [aria-current=page]),
+  html body #topbarNav #navLinks.nav-links .nav-link:is(:hover, .active, [aria-current=page]) { background: #fdf3f2 !important; color: #781724 !important; }
+  :root[data-theme=dark] body #bottomBarMenu .bottom-bar-menu-item:is(:hover, [aria-current=page]),
+  :root[data-theme=dark] body #topbarNav #navLinks.nav-links .nav-link:is(:hover, .active, [aria-current=page]) { background: rgba(180, 42, 58, .18) !important; color: #ffd6dc !important; }
+  :root[data-theme=dark] body #bottomBarMenu .bottom-bar-menu-item svg,
+  :root[data-theme=dark] body #topbarNav #navLinks.nav-links .nav-link svg { background: rgba(255, 255, 255, .92) !important; color: #8e1b2c !important; }
+}
+
+/* Popup pictures open bigger on tap. */
+html body :is(#boothDetail .booth-sheet-logo img, #sponsorDetail .booth-sheet-logo img, #clubDetail .detail-logo-frame img) { cursor: zoom-in; }
+
+/* One template for every section title: the rounded 4px burgundy-gradient bar used by
+   .miu-section-heading h2 (home, MIU Hub), instead of a flat border, on every page. */
+html body :is(#headDashboardView .president-quick-title, #headDashboardView .president-overview-heading h3, #myFormsView .student-section-heading h3, .miu-hub-toolbar h2, #clubDetail .detail-section h3, #clubDetail .detail-requirements h3, .staff-dashboard .staff-todo .president-quick-title, .approval-dashboard .committee-card > :not(.committee-top) :is(h1:not(.per-title), h2)) {
+  position: relative;
+  padding-inline-start: 12px !important;
+  border-inline-start: 0 !important;
+  border-left: 0 !important;
+  box-shadow: none !important;
+}
+html body :is(#headDashboardView .president-quick-title, #headDashboardView .president-overview-heading h3, #myFormsView .student-section-heading h3, .miu-hub-toolbar h2, #clubDetail .detail-section h3, #clubDetail .detail-requirements h3, .staff-dashboard .staff-todo .president-quick-title, .approval-dashboard .committee-card > :not(.committee-top) :is(h1:not(.per-title), h2))::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--miu-grad);
+}
+
+/* Filter pills look the same whether they are links or buttons (dark mode colours every link pink otherwise). */
+:root .miu-ref-pill:not(:is(.is-active, [aria-pressed=true], [aria-current=page])) { color: var(--text-main); }
+:root .miu-ref-pill:is(.is-active, [aria-pressed=true], [aria-current=page]) { color: #fff; }
+:root[data-theme=dark] .miu-ref-pill:hover:not(:is(.is-active, [aria-pressed=true], [aria-current=page])) { color: #ffc2c9; }
+:root:not([data-theme=dark]) .miu-ref-pill:hover:not(:is(.is-active, [aria-pressed=true], [aria-current=page])) { color: var(--miu-burgundy); }
+
+/* Card footer used by MIU Hub and Events cards: organizer on the left, round burgundy arrow button on the right. */
+.miu-hub-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+.miu-hub-circle-btn {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--miu-grad, linear-gradient(135deg, #a8202f, #7d1426));
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-primary);
+  transition: transform .18s var(--miu-ease, ease), filter .18s var(--miu-ease, ease);
+}
+.miu-hub-circle-btn:hover:not(:disabled) { transform: translateX(2px); filter: brightness(1.08); }
+.miu-hub-circle-btn:focus-visible { outline: 3px solid rgba(155, 28, 44, .35); outline-offset: 2px; }
+.miu-hub-publisher { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.miu-hub-publisher img { width: 30px; height: 30px; flex: 0 0 30px; padding: 2px; border: 1px solid var(--border-color); border-radius: 50%; background: #fff; object-fit: contain; }
+.miu-hub-publisher div { display: grid; min-width: 0; gap: 1px; overflow-wrap: anywhere; }
+.miu-hub-publisher strong { color: var(--text-main); font-size: .76rem; line-height: 1.2; }
+.miu-hub-publisher span { color: var(--text-muted); font-size: .68rem; line-height: 1.2; }
+.miu-hub-publisher strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.miu-hub-card-footer { min-height: 48px; }
+
+/* Save bookmark (Events and MIU Hub cards): the Feed's bookmark, at the far right of the card's first info row. */
+.miu-save-row { display: flex; align-items: center; gap: 8px; width: 100%; min-width: 0; }
+.miu-save-row > :first-child { min-width: 0; }
+.miu-save-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: -6px -8px -6px auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #a8202f;
+  cursor: pointer;
+}
+.miu-save-btn svg { width: 26px; height: 26px; }
+.miu-save-btn[aria-pressed="true"] svg { fill: currentColor; }
+.miu-save-btn:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 10px; }
+:root[data-theme="dark"] .miu-save-btn { color: var(--miu-dark-accent); }
+
+/* Phones: filter pills are text only and a little narrower, so a row of four fits without scrolling. */
+@media (max-width: 640px) {
+  html body .miu-ref-pills { gap: 6px; }
+  html body .miu-ref-pill { padding-inline: 8px; font-size: .72rem; }
+  html body .miu-ref-pill svg { display: none; }
+}
+
+/* Action buttons on every dashboard (requests, request popups, attendance reviews, records, applicants): one template.
+   Most actions use the site's light button; Accept is the primary burgundy button; Reject / Delete
+   are a quiet red outline. */
+html body :is(.req-actions, .dialog-actions, .attendance-review-actions, .attendance-review-card-actions, .record-actions, .head-applicant-actions) > :is(button, a) {
+  justify-content: center;
+  text-align: center;
+  border: 1px solid rgb(142 27 44 / .18) !important;
+  border-radius: 999px !important;
+  background: #fff4f2 !important;
+  color: #781724 !important;
+  font-weight: 750 !important;
+  box-shadow: none !important;
+}
+html body :is(.req-actions, .dialog-actions, .attendance-review-actions, .attendance-review-card-actions, .record-actions, .head-applicant-actions) > :is(.approve, .is-approved, .attendance-review-approve) {
+  border-color: transparent !important;
+  background: var(--miu-grad) !important;
+  color: #fff !important;
+}
+html body :is(.req-actions, .dialog-actions, .attendance-review-actions, .attendance-review-card-actions, .record-actions, .head-applicant-actions) > :is(.reject, .delete, .delete-request, .attendance-review-reject, .delete-btn, .danger) {
+  border-color: #f1b8bd !important;
+  background: #fff !important;
+  color: #b42318 !important;
+}
+:root[data-theme="dark"] body :is(.req-actions, .dialog-actions, .attendance-review-actions, .attendance-review-card-actions, .record-actions, .head-applicant-actions) > :is(button, a) {
+  border-color: var(--border-color) !important;
+  background: var(--bg-soft) !important;
+  color: var(--text-main) !important;
+}
+:root[data-theme="dark"] body :is(.req-actions, .dialog-actions, .attendance-review-actions, .attendance-review-card-actions, .record-actions, .head-applicant-actions) > :is(.approve, .is-approved, .attendance-review-approve) {
+  border-color: transparent !important;
+  background: var(--miu-grad) !important;
+  color: #fff !important;
+}
+:root[data-theme="dark"] body :is(.req-actions, .dialog-actions, .attendance-review-actions, .attendance-review-card-actions, .record-actions, .head-applicant-actions) > :is(.reject, .delete, .delete-request, .attendance-review-reject, .delete-btn, .danger) {
+  border-color: rgb(255 143 160 / .35) !important;
+  background: rgb(180 42 58 / .14) !important;
+  color: #ffb4bc !important;
+}
+:root[data-theme="dark"] body .req-actions > input { border-color: var(--border-color) !important; background: var(--bg-soft) !important; color: var(--text-main) !important; }
+
+/* Request popup actions on phones: two per row (Accept | Reject, Request Edit | Restart Review, send-backs
+   in pairs), shorter buttons, Delete across the bottom. */
+@media (max-width: 640px) {
+  html body .dialog-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: stretch !important; gap: 8px !important; }
+  html body .dialog-actions > :is(button, a) { width: 100% !important; height: 100%; min-width: 0 !important; min-height: 42px !important; border-radius: 12px !important; padding: 8px 10px !important; font-size: .8rem !important; line-height: 1.2; white-space: normal; }
+  html body .dialog-actions > :is(.delete-request, .delete):last-child,
+  html body .dialog-actions > :is(button, a):only-child { grid-column: 1 / -1; }
+}
+
+/* Request cards in every dashboard list (All requests, Entry permits, Restart review): MIU Hub card look.
+   Logo tile + title, details and status on top; actions below; the comment box is a normal text field. */
+html body .status-overview-list { display: grid; gap: 12px; }
+html body .status-overview-list .req-card {
+  display: grid !important;
+  grid-template-columns: 60px minmax(0, 1fr) !important;
+  align-items: start !important;
+  gap: 6px 14px !important;
+  margin: 0 !important;
+  padding: 15px !important;
+  box-sizing: border-box !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 18px !important;
+  background: var(--bg-panel) !important;
+  box-shadow: var(--miu-card-shadow, 0 10px 24px -18px rgb(60 10 20 / .35)) !important;
+}
+html body .status-overview-list .req-card > img,
+html body .status-overview-list .req-card.no-image::before {
+  grid-row: span 1;
+  width: 60px !important;
+  height: 60px !important;
+  padding: 0 !important;
+  box-sizing: border-box;
+  border: 1px solid var(--border-color);
+  border-radius: 14px !important;
+  background: var(--bg-soft, #f7eef0);
+  object-fit: cover !important;
+  display: block;
+}
+html body .status-overview-list .req-card > div:not(.req-actions) { display: grid; gap: 4px; min-width: 0; }
+html body .status-overview-list .req-card > div:not(.req-actions) > strong { font-size: .98rem; font-weight: 820; line-height: 1.28; overflow-wrap: anywhere; }
+html body .status-overview-list .req-card .status-overview-meta { color: var(--text-muted); font-size: .81rem; line-height: 1.38; }
+html body .status-overview-list .req-card .status-overview-pill { justify-self: start; margin-top: 4px; padding: 4px 10px; font-size: .7rem; letter-spacing: .02em; }
+html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions {
+  grid-column: 1 / -1;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 8px !important;
+  margin-top: 10px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--border-color);
+}
+html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > button {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  flex: 0 0 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 36px !important;
+  padding: 6px 15px !important;
+  font-size: .82rem !important;
+  line-height: 1.2 !important;
+  white-space: nowrap !important;
+  justify-self: stretch !important;
+}
+html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > button.delete:not(:first-child) {
+  margin-left: auto !important;
+}
+@media (max-width: 700px) {
+  html body .status-overview-list .req-card {
+    grid-template-columns: 56px minmax(0, 1fr) !important;
+    gap: 5px 12px !important;
+    padding: 13px !important;
+    border-radius: 16px !important;
+  }
+  html body .status-overview-list .req-card > img,
+  html body .status-overview-list .req-card.no-image::before {
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 12px !important;
+  }
+  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > input {
+    grid-column: 1 / -1 !important;
+  }
+  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > button {
+    grid-column: auto !important;
+    justify-self: stretch !important;
+    width: 100% !important;
+    min-height: 38px !important;
+    padding: 7px 12px !important;
+    margin-left: 0 !important;
+    font-size: .81rem !important;
+    white-space: nowrap !important;
+  }
+  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > button:only-of-type,
+  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions > .reopen-review {
+    grid-column: 1 / -1 !important;
+  }
+  /* 3-action cards (e.g. View Details + Review All Edits + Delete): View Details full row, Review All Edits & Delete balanced 50/50 */
+  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions:not(:has(.approve, .reopen-review)):has(> button:nth-of-type(3):last-of-type) > button:first-of-type {
+    grid-column: 1 / -1 !important;
+  }
+  /* Restart review + 3 buttons or Review + odd trailing button: never leave an orphan half-width button */
+  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions:has(.reopen-review):has(> button:nth-of-type(4):last-of-type) > button:last-of-type,
+  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions:has(.approve):not(:has(.changes)):has(> button:nth-of-type(3):last-of-type) > button:last-of-type,
+  html body :is(#statusOverviewList, .status-overview-list) .req-card > .req-actions:has(.approve):has(> button:nth-of-type(5):last-of-type) > button:last-of-type {
+    grid-column: 1 / -1 !important;
+  }
+  /* Pending requests list (e.g. Dean without Request Edit): pair Delete cleanly with View Details instead of leaving an orphan */
+  html body #requestsList > .req-card > .req-actions:not(:has(.changes)):has(> .delete):has(> .view-details) > .view-details {
+    grid-column: auto !important;
+  }
+}
+html body .status-overview-list .req-actions > input {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-height: 40px;
+  padding: 8px 12px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 12px !important;
+  background: var(--bg-soft, #fbf6f6) !important;
+  color: var(--text-main) !important;
+  font: inherit;
+  font-size: .85rem !important;
+  font-weight: 500 !important;
+  text-align: left !important;
+}
+html body .status-overview-sort,
+html body .miu-events-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  min-height: 36px;
+  height: auto;
+  padding: 2px 6px 2px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  font-size: .78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: none;
+}
+html body .status-overview-sort {
+  margin: 4px 0 14px;
+  align-self: flex-start;
+}
+html body .status-overview-sort select,
+html body .miu-events-sort select,
+:root body .status-overview-dialog .status-overview-sort select {
+  width: auto !important;
+  min-width: 0 !important;
+  min-height: 30px !important;
+  height: 30px !important;
+  margin: 0 !important;
+  padding: 0 24px 0 4px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background-color: transparent !important;
+  color: var(--text-main) !important;
+  font-size: .82rem !important;
+  font-weight: 750 !important;
+  line-height: 1.2 !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+/* Inline dashboard panels are full tab views, not dismissible popups: hide stray close buttons (beats modal-controls.css :root body :is(button[...])). */
+:root body .committee-inline-panel .request-dialog-close,
+:root body .committee-inline-panel button.request-dialog-close,
+:root body .committee-inline-panel button.calendar-close-btn,
+:root body .committee-inline-panel [data-close-attendance-reviews],
+:root body .committee-inline-panel .modal-close-rail,
+:root body .committee-inline-panel .request-dialog-close-rail,
+:root body .committee-inline-panel .request-dialog-head > button[class*="close" i],
+:root body .committee-inline-panel .request-dialog-head > button[id*="close" i],
+:root body .committee-inline-panel .member-directory-header > button[class*="close" i] {
+  display: none !important;
+}
+:root body dialog.committee-inline-panel[open].status-overview-dialog,
+:root body dialog.committee-inline-panel[open].review-history-dialog,
+:root body dialog.committee-inline-panel[open].attendance-review-dialog,
+:root body section.committee-inline-panel.committee-attendance-dialog:not([hidden]) {
+  width: 100% !important;
+  max-width: none !important;
+  margin: 16px 0 0 !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 22px !important;
+  background: var(--bg-panel) !important;
+  box-shadow: var(--miu-card-shadow, 0 10px 24px -18px rgb(60 10 20 / .35)) !important;
+}
+:root body .committee-inline-panel .request-dialog-head,
+:root body .committee-inline-panel .attendance-review-panel > header,
+:root body .committee-inline-panel .committee-attendance-header {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin: 0 0 14px !important;
+  padding: 0 0 14px !important;
+  border-bottom: 1px solid var(--border-color);
+  background: transparent !important;
+  position: static !important;
+}
+:root body .committee-inline-panel .attendance-review-panel > header > div,
+:root body .committee-inline-panel .committee-attendance-header > div {
+  width: 100%;
+  min-width: 0;
+}
+:root body .committee-inline-panel .attendance-review-panel > header p,
+:root body .committee-inline-panel .committee-attendance-header p {
+  margin: 6px 0 0;
+  color: var(--text-muted);
+  font-size: .92rem;
+  line-height: 1.45;
+  max-width: 62ch;
+}
+:root body .committee-inline-panel .status-overview-inner,
+:root body .committee-inline-panel .review-history-inner,
+:root body .committee-inline-panel .attendance-review-panel,
+:root body .committee-inline-panel .committee-attendance-inner {
+  padding: 18px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+:root body .committee-inline-panel [data-attendance-review-message]:empty,
+:root body .committee-inline-panel #committeeAttendanceFeedback:empty {
+  display: none !important;
+}
+:root body .committee-inline-panel .status-overview-list > p:only-child,
+:root body .committee-inline-panel .review-history-list > p:only-child,
+:root body .committee-inline-panel [data-attendance-review-list] > .attendance-review-message,
+:root body .committee-inline-panel .committee-attendance-empty {
+  margin: 4px 0 0;
+  padding: 16px;
+  border: 1px dashed var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  text-align: center;
+  font-size: .9rem;
+  line-height: 1.45;
+}
+
+/* Keep every committee and count visible, including the last one. */
+.member-committee-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 20px 12px;
+}
+.member-committee-filter[hidden] { display: none !important; }
+html body .member-committee-filter .member-committee-chip {
+  max-width: 100%;
+  gap: 6px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.member-committee-chip-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(142, 27, 44, .1);
+  color: var(--primary-800, #8e1b2c);
+  font-size: .7rem;
+  font-weight: 800;
+}
+.member-committee-chip.is-active .member-committee-chip-count { background: rgba(255, 255, 255, .22); color: #fff; }
+:root[data-theme="dark"] .member-committee-chip-count { background: rgba(255, 255, 255, .1); color: #fecdd3; }
+/* Search and the committee chips hide cards with [hidden]; the dialog's grid layout must not show them again. */
+.member-roster-card[hidden],
+#memberManagerDialog .member-roster-card[hidden] {
+  display: none !important;
+}
+html body .member-committee-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  font: 700 .78rem/1.2 Inter, system-ui, sans-serif;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease, border-color .15s ease;
+}
+html body .member-committee-chip:hover {
+  border-color: rgba(142, 27, 44, .35);
+  color: var(--primary-800, #8e1b2c);
+}
+html body .member-committee-chip.is-active {
+  background: linear-gradient(110deg, #4a1524 0%, #8e1b2c 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+:root[data-theme="dark"] body .member-committee-chip {
+  background: rgba(255, 255, 255, .06);
+  border-color: rgba(255, 255, 255, .14);
+  color: #cbd5e1;
+}
+:root[data-theme="dark"] body .member-committee-chip.is-active {
+  background: linear-gradient(110deg, #6e1a2e 0%, #b3222f 100%);
+  border-color: transparent;
+  color: #ffffff;
+}
+
+/* Save feedback floats just below the site header. */
+@keyframes miu-toast-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.saved-toast-region {
+  position: fixed;
+  top: calc(var(--sticky-site-header-height, 64px) + 8px + env(safe-area-inset-top, 0px));
+  inset-inline: 0;
+  margin-inline: auto;
+  width: max-content;
+  max-width: min(360px, calc(100% - 24px));
+  z-index: 10001;
+  pointer-events: none;
+}
+.saved-toast {
+  --toast-action: #8e1b2c;
+  --toast-hover: rgb(142 27 44 / 8%);
+  --toast-close: #475569;
+  --toast-ok: #087443;
+  --toast-error: #b3222f;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 5px 4px 12px;
+  background: #fff;
+  border: 1px solid #eadfe1;
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgb(27 35 64 / 16%);
+  color: #1b2340;
+  font: 650 .86rem/1.4 Inter, system-ui, sans-serif;
+  animation: miu-toast-in 180ms ease-out;
+}
+:root[data-theme="dark"] .saved-toast {
+  --toast-action: #ffa7b4;
+  --toast-hover: rgb(255 255 255 / 10%);
+  --toast-close: #d3ddec;
+  --toast-ok: #78e8b6;
+  --toast-error: #ff97a7;
+  background: #182338;
+  border-color: #35445c;
+  box-shadow: 0 8px 24px rgb(5 12 30 / 24%);
+  color: #fff;
+}
+.saved-toast-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  color: var(--toast-ok);
+}
+.saved-toast-icon svg { width: 22px; height: 22px; }
+.saved-toast.is-error .saved-toast-icon { color: var(--toast-error); }
+.saved-toast-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: inherit;
+}
+:root body .saved-toast :is(a, button):is(.saved-toast-action, .saved-toast-undo, .saved-toast-close) {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  min-width: 40px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--toast-action);
+  font: 750 .85rem/1.3 Inter, system-ui, sans-serif;
+  text-decoration: none;
+  box-shadow: none;
+  cursor: pointer;
+}
+:root body .saved-toast-region .saved-toast button.saved-toast-close {
+  position: static !important;
+  align-self: center;
+  margin: 0;
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--toast-close) !important;
+}
+:root body .saved-toast-region .saved-toast button.saved-toast-close:hover {
+  background: var(--toast-hover) !important;
+}
+.saved-toast-close svg { width: 18px; height: 18px; }
+:root body .saved-toast :is(a, button):hover:not(:disabled) { background: var(--toast-hover); }
+.saved-toast button:disabled { opacity: .65; cursor: progress; }
+.saved-toast :is(button, a):focus-visible { outline: 2px solid var(--toast-action); outline-offset: 1px; }
+@media (max-width: 350px) {
+  .saved-toast { gap: 4px; padding-inline: 9px 3px; font-size: .8rem; }
+  .saved-toast-icon svg { width: 18px; height: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .saved-toast { animation: none; } }
+button.is-saving { position: relative; cursor: progress; opacity: .85; }
+button.is-saving::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: miu-save-spin .7s linear infinite; }
+button.is-saved { box-shadow: 0 0 0 3px rgb(8 116 67 / .22); }
+@keyframes miu-save-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { button.is-saving::before { animation-duration: 2s; } }
+.miu-unsaved-flag { display: inline-flex; align-items: center; gap: 6px; margin: 0 10px 0 0; padding: 3px 10px; border-radius: 999px; background: #fff7e6; color: #8a5300; font: 600 .78rem/1.4 Inter, system-ui, sans-serif; vertical-align: middle; }
+.miu-unsaved-flag::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #d97706; }
+:root[data-theme="dark"] .miu-unsaved-flag { background: rgb(217 119 6 / .18); color: #fcd34d; }
+
+/* Event page: the student's participation status for a completed event. */
+.event-participation-status { justify-self: start; display: inline-flex; gap: 6px; margin: 0; padding: 6px 14px; border-radius: 999px; font-size: .88rem; background: var(--miu-blush, #fbeff0); color: var(--miu-burgundy, #8e1b2c); }
+.event-participation-status.is-attended, .event-participation-status.is-submitted { background: #e7f6ee; color: #087443; }
+.event-participation-status.is-missed { background: #f3f4f6; color: #4a5170; }
+:root[data-theme="dark"] .event-participation-status { background: #292929; color: #f8fafc; }
+
+/* Save (bookmark) buttons on cards: no box or ring after a click, light or dark; a round ring for keyboard focus only. */
+html body .miu-save-btn { background: transparent !important; box-shadow: none !important; border-radius: 50%; }
+html body .miu-save-btn:focus:not(:focus-visible) { outline: none; }
+html body .miu-save-btn:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; border-radius: 50%; }
+:root[data-theme="dark"] body .miu-save-btn { color: var(--miu-dark-accent) !important; }
+
+/* Club profile: the top banner stays inside the page width (same edges as the cards below) on
+   tablets and desktops; "Rate this Club" fits; "View post" buttons get their full pill size. */
+@media (min-width: 741px) {
+  html body #clubDetail .club-profile-banner { margin: 0 0 20px !important; border: 1px solid var(--border-color) !important; border-radius: 22px !important; }
+}
+html body #clubDetail .club-detail-actions .club-rate-button { width: auto; min-width: 0; }
+html body #clubDetail .club-detail-actions .club-rate-button .detail-label-extra { margin-left: .28em; }
+:root[data-theme="dark"] body #clubView #clubDetail .club-ref-feed-footer .event-info-btn { background: rgb(168 32 47 / .22) !important; color: var(--miu-dark-accent) !important; }
+.story-share-thumb { display: block; }
+.story-share-upload .primary-btn { justify-self: start; min-width: 160px; }
+/* "Show all (N)" under a shortened list (shared.js, data-collapse-after). */
+.miu-collapse-toggle { justify-self: center; margin: 10px auto 0; display: block; min-height: 38px; padding: 6px 18px; border-radius: 999px; }
+[data-collapse-after] > [hidden] { display: none !important; }
+/* Header "Saved" bookmark icon colour (was an inline style; the site allows no inline styles). */
+.site-saved-icon { color: var(--miu-dark-accent, var(--miu-burgundy, #a8202f)); }
+html.clubs-page body #clubGrid .clubs-banner-media:has(> img),
+html body :is(.miu-featured-image, #clubDetail .detail-logo-frame, .booth-sheet-logo, .club-ref-mini-logo, .club-ref-event-thumb):has(> img) {
+  background-color: transparent !important;
+}
+
+/* Match the MUNAL card's centered inset while keeping wide and tall marks whole. */
+html.clubs-page body #clubGrid .clubs-banner-media .club-image {
+  padding: 5px !important;
+  background-color: var(--logo-tile-color, #fff) !important;
+}
+
+html body img.university-brand-image,
+html body .event-photo-dialog img.is-logo,
+html body .feed-story-logo img,
+html body .social-feed-page #communityFeedList img.feed-author-image,
+html body .miu-hub-publisher img,
+html body .portal-club-publisher img,
+html body :is(#applicationClubLogo, #clubDashboardLogo, #presidentSidebarLogo) {
+  box-sizing: border-box;
+  object-fit: contain !important;
+  object-position: center !important;
+  background: var(--logo-tile-color, #fff) !important;
+}
+
+html body :is(.feed-story-logo img, .miu-hub-publisher img, .portal-club-publisher img),
+html body .social-feed-page #communityFeedList img.feed-author-image {
+  padding: 2px !important;
+}
+
+html body .feed-story-ring .feed-story-logo:has(> img) {
+  padding: 0;
+}
+
+html body .social-feed-page #communityFeedList .feed-photo img.university-brand-image {
+  padding: clamp(8px, 3vw, 22px);
+}
+
+/* Cover and feed photos fill their frame cleanly; organizer logos and story share cards stay uncropped. */
+html body .miu-hub-cover > img:not(.university-brand-image),
+html body :is(#communityFeedList, .feed-post-view-body) .feed-carousel .feed-photo img:not(.university-brand-image) {
+  object-fit: cover !important;
+  object-position: center;
+}
+html body .miu-hub-cover > img.university-brand-image,
+html body :is(#communityFeedList, .feed-post-view-body) .feed-carousel .feed-photo img.university-brand-image,
+html body .feed-story-share-card img {
+  object-fit: contain !important;
+  object-position: center;
+}
+
+html body .miu-hub-cover > img.university-brand-image {
+  padding: 14px clamp(24px, 12%, 80px);
+}
+
+html body .miu-hub-page {
+  max-inline-size: min(100%, 1320px);
+  min-inline-size: 0;
+  margin-inline: auto;
+}
+
+@media (max-width: 679px) {
+  html body .miu-hub-cover > img.university-brand-image {
+    padding: 8px 6px 26px;
+  }
+}
+

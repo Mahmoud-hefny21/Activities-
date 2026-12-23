@@ -1,0 +1,335 @@
+/* --- Approval team dashboards (PR, Dean, English, Security): clean 2-col card actions & unified Request Details modal --- */
+.staff-dashboard :is(.status-overview-item, .request-card) .req-actions {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  margin-top: 12px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--miu-line, var(--border-color));
+}
+.staff-dashboard :is(.status-overview-item, .request-card) .req-actions > button {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 40px !important;
+  margin: 0 !important;
+  justify-content: center;
+  border-radius: 999px !important;
+  font-size: 0.84rem !important;
+  font-weight: 750 !important;
+}
+.staff-dashboard :is(.status-overview-item, .request-card) .req-actions > button:last-child:nth-child(odd) {
+  grid-column: 1 / -1 !important;
+}
+
+dialog#requestDialog {
+  width: min(680px, calc(100vw - 24px)) !important;
+  max-height: calc(100dvh - 28px) !important;
+  padding: 0 !important;
+  border: 1px solid var(--miu-line, var(--border-color)) !important;
+  border-radius: 22px !important;
+  background: var(--bg-panel) !important;
+  box-shadow: 0 28px 60px -24px rgba(15, 23, 42, 0.55) !important;
+  overflow: hidden !important;
+}
+dialog#requestDialog .request-dialog-inner {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  max-height: calc(100dvh - 28px);
+  padding: 0 !important;
+  margin: 0 !important;
+  background: var(--bg-panel) !important;
+}
+dialog#requestDialog .request-dialog-close-rail {
+  position: absolute !important;
+  top: 14px !important;
+  right: 14px !important;
+  z-index: 5 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+dialog#requestDialog .request-dialog-close {
+  width: 36px !important;
+  height: 36px !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  border-radius: 50% !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+  backdrop-filter: blur(6px);
+}
+dialog#requestDialog .request-dialog-close:hover {
+  background: rgba(255, 255, 255, 0.26) !important;
+}
+dialog#requestDialog .request-details-hero {
+  margin: 0 !important;
+  padding: 20px 58px 20px 20px !important;
+  background: radial-gradient(120% 140% at 100% 0, rgba(255, 255, 255, 0.14), transparent 55%), linear-gradient(110deg, #341824 0%, #722237 100%) !important;
+  color: #ffffff !important;
+  gap: 14px !important;
+}
+dialog#requestDialog .request-detail-image-wrap {
+  width: 60px !important;
+  height: 60px !important;
+  border-radius: 14px !important;
+  border: 2px solid rgba(255, 255, 255, 0.85) !important;
+  background: #ffffff !important;
+  overflow: hidden !important;
+}
+dialog#requestDialog .request-detail-image {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
+dialog#requestDialog .request-details-hero .committee-label {
+  color: rgba(255, 232, 236, 0.85) !important;
+  font-size: 0.7rem !important;
+  letter-spacing: 0.09em !important;
+}
+dialog#requestDialog .request-details-hero #detailTitle {
+  color: #ffffff !important;
+  font-size: clamp(1.08rem, 2.8vw, 1.32rem) !important;
+  font-weight: 850 !important;
+  line-height: 1.25 !important;
+  margin: 2px 0 0 !important;
+}
+dialog#requestDialog #requestDetails.detail-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  padding: 16px 18px !important;
+  margin: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+dialog#requestDialog #requestDetails .detail-item {
+  margin: 0 !important;
+  padding: 10px 12px !important;
+  border: 1px solid var(--miu-line, var(--border-color)) !important;
+  border-radius: 12px !important;
+  background: var(--miu-blush, var(--bg-soft)) !important;
+  min-width: 0;
+}
+dialog#requestDialog #requestDetails .detail-item h3 {
+  margin: 0 0 3px !important;
+  font-size: 0.68rem !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  color: var(--primary-700, #8e1b2c) !important;
+}
+dialog#requestDialog #requestDetails .detail-item p {
+  margin: 0 !important;
+  font-size: 0.88rem !important;
+  font-weight: 600 !important;
+  color: var(--text-main) !important;
+  line-height: 1.4 !important;
+  overflow-wrap: anywhere;
+}
+dialog#requestDialog #requestDetails .detail-item.detail-wide {
+  grid-column: 1 / -1 !important;
+}
+dialog#requestDialog .dialog-actions {
+  margin: 0 !important;
+  padding: 12px 18px 16px !important;
+  border-top: 1px solid var(--miu-line, var(--border-color));
+  background: var(--bg-panel);
+}
+dialog#requestDialog .dialog-actions:empty {
+  display: none !important;
+}
+:root[data-theme="dark"] dialog#requestDialog #requestDetails .detail-item {
+  background: var(--bg-soft) !important;
+}
+:root[data-theme="dark"] dialog#requestDialog #requestDetails .detail-item h3 {
+  color: #f48a97 !important;
+}
+
+/* --- Global fix: inline Sort by / filter pill dropdowns (.miu-select-trigger sits seamlessly inside its pill wrapper) --- */
+:is(.miu-events-sort, .status-overview-sort, .attendance-record-filter, .calendar-month-filter) {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-height: 38px;
+}
+:is(.miu-events-sort, .status-overview-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui {
+  flex: 0 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+}
+:is(.miu-events-sort, .status-overview-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui .miu-select-trigger {
+  min-height: 0 !important;
+  height: auto !important;
+  padding: 2px 4px !important;
+  gap: 6px !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  font-weight: 750 !important;
+  color: var(--text-main) !important;
+}
+:is(.miu-events-sort, .status-overview-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui.is-open .miu-select-trigger,
+:is(.miu-events-sort, .status-overview-sort, .attendance-record-filter, .calendar-month-filter) > .miu-select-ui .miu-select-trigger:focus-visible {
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--primary-700, #8e1b2c) !important;
+}
+
+/* --- Lone quick-action card (e.g. Committee Head Overview with only "Review applicants"): full-width horizontal banner --- */
+#headDashboardView .president-quick-grid:not(:has(> .president-quick-card:not(.hidden) ~ .president-quick-card:not(.hidden))) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+#headDashboardView .president-quick-grid:not(:has(> .president-quick-card:not(.hidden) ~ .president-quick-card:not(.hidden))) > .president-quick-card:not(.hidden) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 16px 18px !important;
+}
+
+/* --- Profile dropdown (.nav-profile-dropdown): pinned header/signout, compact scrollable dashboard list, sleek thin scrollbar & dark mode borders --- */
+html body .nav-profile-dropdown {
+  max-height: calc(100dvh - 84px) !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+}
+html body .nav-profile-dropdown[hidden] {
+  display: none !important;
+}
+html body .nav-profile-dropdown .nav-profile-dashboard-choices {
+  max-height: min(48dvh, 340px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(142, 27, 44, 0.24) transparent;
+  padding: 6px 2px 6px 0 !important;
+}
+html body .nav-profile-dropdown .nav-profile-dashboard-choices::-webkit-scrollbar {
+  width: 5px;
+}
+html body .nav-profile-dropdown .nav-profile-dashboard-choices::-webkit-scrollbar-track {
+  background: transparent;
+}
+html body .nav-profile-dropdown .nav-profile-dashboard-choices::-webkit-scrollbar-thumb {
+  background: rgba(142, 27, 44, 0.24);
+  border-radius: 999px;
+}
+html body .nav-profile-dropdown .nav-profile-dashboard-choices .nav-profile-item {
+  min-height: 36px;
+  padding: 6px 10px !important;
+  font-size: 0.85rem !important;
+}
+html body .nav-profile-dropdown .nav-profile-dashboard-choices .nav-profile-item::before {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background-size: 14px;
+}
+html[data-theme="dark"] body .nav-profile-dropdown {
+  border-color: rgba(255, 255, 255, 0.1) !important;
+  background: #141a29 !important;
+}
+html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-dashboard-choices {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.08) !important;
+  scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+}
+html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-dashboard-choices::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.2);
+}
+html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item:hover,
+html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item:focus-visible {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #ffffff !important;
+}
+html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-current="page"] {
+  background: rgba(240, 120, 128, 0.14) !important;
+  color: #f4a1aa !important;
+}
+html[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn {
+  border-top-color: rgba(255, 255, 255, 0.08) !important;
+  color: #fda4af !important;
+}
+html[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn:hover {
+  background: rgba(225, 29, 72, 0.16) !important;
+  color: #fecdd3 !important;
+}
+html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item::before {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+}
+html[data-theme="dark"] body .nav-profile-dropdown #headerAccountPhotoButton {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .nav-profile-dropdown #headerAccountPhotoDeleteButton {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .nav-profile-dropdown :is(.nav-profile-dashboard-option, #headerAccountDashboardLink) {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='9' rx='1.5'/%3E%3Crect x='14' y='3' width='7' height='5' rx='1.5'/%3E%3Crect x='14' y='12' width='7' height='9' rx='1.5'/%3E%3Crect x='3' y='16' width='7' height='5' rx='1.5'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .nav-profile-dropdown #headerStudentFormsLink {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M8 8h8M8 12h8M8 16h5'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .nav-profile-dropdown :is(#headerPersonalAttendanceLink, #headerAttendanceScannerLink, #headerAttendanceUsherTaskLink) {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .nav-profile-dropdown :is(#headerNotificationToggle, #headerEmailNotificationToggle) {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fda4af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn::before {
+  background-color: rgba(225, 29, 72, 0.16) !important;
+  border: 1px solid rgba(244, 63, 94, 0.28) !important;
+}
+
+/* Collaborative Feed post header: uniform overlapping club avatars and matching bold club names */
+html body #communityFeedList .feed-author .collab-logos {
+  display: inline-flex !important;
+  flex: none !important;
+  align-items: center !important;
+  margin-left: -20px !important;
+  position: relative;
+  z-index: 1;
+}
+html body #communityFeedList .feed-author .collab-logos img {
+  box-sizing: border-box !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  max-width: 32px !important;
+  min-height: 32px !important;
+  max-height: 32px !important;
+  margin-left: -10px !important;
+  padding: 2px !important;
+  border: 2px solid var(--bg-panel, #ffffff) !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  object-fit: contain !important;
+  box-shadow: 0 0 0 1.5px #a8202f !important;
+}
+html body #communityFeedList .feed-author .collab-logos img:first-child {
+  margin-left: 0 !important;
+}
+html[data-theme="dark"] body #communityFeedList .feed-author .collab-logos img {
+  border-color: var(--bg-panel, #141a29) !important;
+  box-shadow: 0 0 0 1.5px rgba(244, 161, 170, 0.55) !important;
+}
+html body #communityFeedList .feed-author-copy strong .collab-names,
+html body #communityFeedList .feed-author-copy strong .collab-names > span {
+  display: inline !important;
+  font: inherit !important;
+  color: inherit !important;
+  letter-spacing: inherit !important;
+}
+html body #communityFeedList .feed-author-copy strong .collab-name {
+  color: inherit !important;
+  font: inherit !important;
+  text-decoration: none !important;
+}
+html body #communityFeedList .feed-author-copy strong .collab-name:hover,
+html body #communityFeedList .feed-author-copy strong .collab-name:focus-visible {
+  text-decoration: underline !important;
+}
+

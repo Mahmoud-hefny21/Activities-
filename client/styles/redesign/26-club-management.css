@@ -1,0 +1,621 @@
+/* Club dashboard management panels (Committee Heads, Committees, Vice Presidents, Application/Interview Forms, Club Status) */
+html body #headDashboardView .committee-head-manager > .admin-section-heading,
+html body #headDashboardView .president-club-status-panel > .president-club-status-copy {
+  margin-bottom: 10px;
+}
+html body #headDashboardView .committee-head-manager > .admin-section-heading {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px 14px !important;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--miu-line, var(--border-color));
+}
+html body #headDashboardView .committee-head-manager > .admin-section-heading .admin-eyebrow,
+html body #headDashboardView .president-club-status-copy .admin-eyebrow {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--primary-700, #8e1b2c);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+html body #headDashboardView .committee-head-manager > .admin-section-heading h3,
+html body #headDashboardView .president-club-status-copy h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 !important;
+  color: var(--cd-navy, var(--text-main));
+  font-size: clamp(1.08rem, 2.2vw, 1.24rem) !important;
+  font-weight: 850 !important;
+  line-height: 1.25 !important;
+}
+html body #headDashboardView .committee-head-manager > .admin-section-heading h3::before,
+html body #headDashboardView .president-club-status-copy h3::before {
+  content: "";
+  display: inline-block;
+  width: 3.5px;
+  height: 1.05em;
+  border-radius: 999px;
+  background: var(--primary-700, #8e1b2c);
+  flex: none;
+}
+html body #headDashboardView .committee-head-manager > .admin-section-heading .admin-club-count {
+  display: inline-flex !important;
+  align-items: center !important;
+  flex: 0 0 auto;
+  padding: 4px 11px !important;
+  border-radius: 999px !important;
+  background: var(--cd-blush, #fbe9eb) !important;
+  color: var(--primary-700, #8e1b2c) !important;
+  font-size: 0.75rem !important;
+  font-weight: 800 !important;
+  white-space: nowrap;
+}
+html body #headDashboardView .committee-head-manager > p:first-of-type,
+html body #headDashboardView .president-club-status-copy > p {
+  margin: 4px 0 14px !important;
+  color: var(--text-muted) !important;
+  font-size: 0.85rem !important;
+  line-height: 1.45 !important;
+}
+html body #headDashboardView .committee-availability-settings,
+html body #headDashboardView #vicePresidentManager {
+  margin: 14px 0 !important;
+  padding: 14px 16px !important;
+  border: 1px solid var(--miu-line, var(--border-color)) !important;
+  border-radius: 16px !important;
+  background: var(--bg-soft, #fdf8f8) !important;
+  box-shadow: none !important;
+}
+html body #headDashboardView :is(.committee-availability-settings, #vicePresidentManager) > .admin-section-heading {
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+html body #headDashboardView :is(.committee-availability-settings, #vicePresidentManager) > .admin-section-heading h4 {
+  margin: 0 !important;
+  color: var(--text-main) !important;
+  font-size: 0.98rem !important;
+  font-weight: 820 !important;
+  line-height: 1.25 !important;
+}
+html body #headDashboardView :is(.committee-availability-settings, #vicePresidentManager) > .admin-section-heading p {
+  margin: 3px 0 0 !important;
+  color: var(--text-muted) !important;
+  font-size: 0.82rem !important;
+  line-height: 1.4 !important;
+}
+html body #headDashboardView .committee-head-form,
+html body #headDashboardView .committee-head-edit-form {
+  margin: 14px 0 !important;
+  padding: 14px 16px !important;
+  border: 1px solid var(--miu-line, var(--border-color)) !important;
+  border-radius: 16px !important;
+  background: var(--bg-soft, #fdf8f8) !important;
+  gap: 10px 12px !important;
+}
+/* Forms nested inside an already-tinted sub-panel stay flat (no box inside box) */
+html body #headDashboardView :is(.committee-availability-settings, #vicePresidentManager) > .committee-head-form {
+  margin: 0 0 12px !important;
+  padding: 0 0 12px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--miu-line, var(--border-color)) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+html body #headDashboardView #createCommitteeForm {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: end !important;
+  gap: 10px !important;
+}
+html body #headDashboardView #createCommitteeForm > .primary-btn {
+  grid-column: auto !important;
+  justify-self: stretch !important;
+}
+html body #headDashboardView #createVicePresidentForm {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: start !important;
+  gap: 10px !important;
+}
+html body #headDashboardView #createVicePresidentForm > .primary-btn {
+  grid-column: auto !important;
+  margin-top: 21px;
+}
+html body #headDashboardView :is(.committee-head-form, .committee-head-edit-form, .president-club-status-form, .interview-slot-form, .president-form-manager) :is(.field-group > label, label:not(.qb-switch)) {
+  color: var(--text-muted) !important;
+  font-size: 0.71rem !important;
+  font-weight: 750 !important;
+  letter-spacing: 0.04em !important;
+  text-transform: uppercase !important;
+}
+html body #headDashboardView :is(.committee-head-form, .committee-head-edit-form) .field-group {
+  display: grid;
+  gap: 5px;
+}
+html body #headDashboardView :is(.committee-head-form, .committee-head-edit-form) .field-group > small {
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+}
+html body #headDashboardView :is(.committee-head-form, .committee-head-edit-form, .president-club-status-form, .interview-slot-form) :is(input:not([type="checkbox"]), select) {
+  box-sizing: border-box !important;
+  width: 100%;
+  height: 38px !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  border: 1px solid rgba(142, 27, 44, 0.16) !important;
+  border-radius: 11px !important;
+  background-color: var(--bg-panel) !important;
+  color: var(--text-main) !important;
+  font-size: 0.84rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
+}
+html body #headDashboardView :is(.committee-head-form, .committee-head-edit-form, .president-club-status-form, .interview-slot-form) select {
+  padding-right: 28px !important;
+}
+html body #headDashboardView :is(.committee-head-form, .committee-head-edit-form, .committee-availability-settings) :is(.primary-btn, .secondary-btn) {
+  min-height: 38px !important;
+  padding: 7px 18px !important;
+  border-radius: 999px !important;
+  font-size: 0.82rem !important;
+  font-weight: 750 !important;
+}
+/* Compact committee rows (ClubCommittees) */
+html body #headDashboardView #presidentCommitteeAvailability {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 10px !important;
+}
+html body #headDashboardView .committee-cards-grid,
+html body #headDashboardView .committee-head-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  gap: 10px;
+}
+/* The buttons sit under the name, which then has the whole width of the card. */
+html body #headDashboardView #presidentHeadManager :is(.committee-head-grid, .committee-cards-grid) > .committee-head-row {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+}
+html body #headDashboardView #presidentHeadManager :is(.committee-head-grid, .committee-cards-grid) > .committee-head-row > .committee-head-actions > :is(button, select, .miu-select-ui) {
+  flex: 1 1 0;
+}
+html body #headDashboardView #presidentCommitteeAvailability .committee-head-actions .miu-select-trigger {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding-block: 0 !important;
+  border-radius: 999px !important;
+  font-size: 0.8rem !important;
+}
+/* A card that opens its list of heads grows alone; the cards beside it keep their height. */
+html body #headDashboardView #presidentHeadManager .committee-cards-grid { align-items: start; }
+html body #headDashboardView #presidentHeadManager .committee-cards-grid .committee-title-line { flex-wrap: nowrap; align-items: flex-start; }
+html body #headDashboardView #presidentHeadManager .committee-cards-grid .committee-title-line > strong { min-width: 0; overflow-wrap: anywhere; }
+html body #headDashboardView #presidentHeadManager .committee-cards-grid .committee-title-line > span { flex: none; }
+html body #headDashboardView #presidentHeadManager .committee-cards-grid .committee-single-leader { white-space: normal !important; overflow-wrap: anywhere; }
+
+html body #headDashboardView #presidentCommitteeAvailability .committee-head-actions > select {
+  box-sizing: border-box !important;
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 28px 0 12px !important;
+  border: 1px solid rgba(142, 27, 44, 0.18) !important;
+  border-radius: 999px !important;
+  background-color: var(--bg-soft, #fdf8f8) !important;
+  color: var(--text-main) !important;
+  font-size: 0.8rem !important;
+  font-weight: 700 !important;
+  margin: 0 !important;
+}
+html body #headDashboardView #presidentCommitteeAvailability .committee-head-row {
+  padding: 11px 13px !important;
+  border-radius: 14px !important;
+  gap: 8px 12px !important;
+}
+html body #headDashboardView #presidentCommitteeAvailability .committee-head-actions {
+  gap: 6px !important;
+}
+html body #headDashboardView #presidentCommitteeAvailability .committee-head-actions > button {
+  min-height: 34px !important;
+  padding: 5px 12px !important;
+  font-size: 0.78rem !important;
+}
+html body #headDashboardView .committee-availability-settings > .president-form-actions {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  margin-top: 12px !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--miu-line, var(--border-color));
+}
+html[data-theme="dark"] body #headDashboardView .committee-head-manager > .admin-section-heading .admin-eyebrow,
+html[data-theme="dark"] body #headDashboardView .president-club-status-copy .admin-eyebrow {
+  color: #f48a97 !important;
+}
+html[data-theme="dark"] body #headDashboardView .committee-head-manager > .admin-section-heading h3,
+html[data-theme="dark"] body #headDashboardView .president-club-status-copy h3 {
+  color: var(--text-main) !important;
+}
+html[data-theme="dark"] body #headDashboardView .committee-head-manager > .admin-section-heading .admin-club-count {
+  background: rgba(244, 138, 151, 0.16) !important;
+  color: #f48a97 !important;
+}
+html[data-theme="dark"] body #headDashboardView :is(.committee-availability-settings, #vicePresidentManager, .committee-head-form, .committee-head-edit-form) {
+  background: rgba(255, 255, 255, 0.03) !important;
+  border-color: var(--border-color) !important;
+}
+html[data-theme="dark"] body #headDashboardView :is(.committee-availability-settings, #vicePresidentManager) .committee-head-form { background: none !important; }
+html[data-theme="dark"] body #headDashboardView :is(.committee-head-form, .committee-head-edit-form, .president-club-status-form, .interview-slot-form) :is(input:not([type="checkbox"]), select),
+html[data-theme="dark"] body #headDashboardView #presidentCommitteeAvailability .committee-head-actions > select {
+  border-color: var(--border-color) !important;
+}
+@media (max-width: 700px) {
+  html body #headDashboardView .committee-availability-settings,
+  html body #headDashboardView #vicePresidentManager,
+  html body #headDashboardView .committee-head-form,
+  html body #headDashboardView .committee-head-edit-form {
+    padding: 12px !important;
+    border-radius: 14px !important;
+  }
+  html body #headDashboardView #presidentCommitteeAvailability {
+    grid-template-columns: 1fr !important;
+  }
+  html body #headDashboardView #presidentCommitteeAvailability .committee-head-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  html body #headDashboardView #presidentCommitteeAvailability .committee-head-actions > :is(select, button) {
+    width: 100% !important;
+  }
+  html body #headDashboardView .committee-availability-settings > .president-form-actions {
+    justify-content: stretch !important;
+  }
+  html body #headDashboardView .committee-availability-settings > .president-form-actions > .primary-btn {
+    width: 100% !important;
+  }
+  html body #headDashboardView #createVicePresidentForm {
+    grid-template-columns: 1fr !important;
+  }
+  html body #headDashboardView #createVicePresidentForm > .primary-btn {
+    margin-top: 0;
+    width: 100% !important;
+  }
+}
+@media (max-width: 420px) {
+  html body #headDashboardView #createCommitteeForm {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Permissions popup: one group for Content Studio, one for the club's other tools */
+html body .head-permission-group + .head-permission-group { margin-top: 14px; }
+html body .head-permission-group > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+html body .head-permission-group h5 {
+  margin: 0;
+  color: var(--primary-700, #8e1b2c);
+  font-size: 0.76rem;
+  font-weight: 850;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+html[data-theme="dark"] body .head-permission-group h5 { color: #f48a97; }
+html body .head-permission-group > header > button {
+  min-height: 28px !important;
+  padding: 3px 11px !important;
+  border: 1px solid rgba(142, 27, 44, 0.22) !important;
+  border-radius: 999px !important;
+  background: var(--bg-soft, #fff4f5) !important;
+  color: var(--primary-700, #8e1b2c) !important;
+  font-size: 0.72rem !important;
+  font-weight: 750 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] body .head-permission-group > header > button {
+  border-color: var(--border-color) !important;
+  background: var(--bg-soft) !important;
+  color: var(--text-main) !important;
+}
+@media (max-width: 640px) {
+  html body dialog.site-dialog .head-permission-item {
+    padding: 9px 12px !important;
+  }
+  html body dialog.site-dialog .head-permissions-list {
+    gap: 7px !important;
+  }
+}
+
+/* Committee Heads segmented workspace tabs, collapsible Add Head drawer, search bar & compact committee cards */
+html body #presidentHeadManager .team-tabs {
+  display: flex;
+  gap: 4px;
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 14px;
+  padding: 4px;
+  overflow-x: auto;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 999px;
+  background: var(--bg-soft, #fdf8f8);
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+html body #presidentHeadManager .team-tabs::-webkit-scrollbar { display: none; }
+html body #presidentHeadManager .team-tabs > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: none;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+html body #presidentHeadManager .team-tabs > button:hover {
+  background: var(--cd-blush, #fbe9eb);
+  color: var(--primary-700, #8e1b2c);
+}
+html body #presidentHeadManager .team-tabs > button[aria-current="page"] {
+  background: var(--primary-700, #8e1b2c);
+  color: #ffffff;
+  box-shadow: 0 4px 12px -6px rgba(142, 27, 44, 0.55);
+}
+html body #presidentHeadManager .team-tab-count {
+  min-width: 19px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--cd-blush, #fbe9eb);
+  color: var(--primary-700, #8e1b2c);
+  font-size: 0.7rem;
+  font-weight: 800;
+  line-height: 1.35;
+  text-align: center;
+}
+html body #presidentHeadManager .team-tabs > button[aria-current="page"] .team-tab-count {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+html body #presidentHeadManager:has(#vicePresidentManager.hidden) [data-team-tab-btn="vps"] {
+  display: none !important;
+}
+/* Show only the active workspace tab without modifying #vicePresidentManager.hidden */
+html body #presidentHeadManager[data-team-tab="heads"] [data-team-panel="committees"],
+html body #presidentHeadManager[data-team-tab="heads"] [data-team-panel="vps"],
+html body #presidentHeadManager[data-team-tab="committees"] [data-team-panel="heads"],
+html body #presidentHeadManager[data-team-tab="committees"] [data-team-panel="vps"],
+html body #presidentHeadManager[data-team-tab="vps"] [data-team-panel="heads"],
+html body #presidentHeadManager[data-team-tab="vps"] [data-team-panel="committees"] {
+  display: none !important;
+}
+html body #presidentHeadManager .team-add-drawer {
+  margin: 0 0 12px;
+  border: 1px solid rgba(142, 27, 44, 0.16);
+  border-radius: 15px;
+  background: var(--bg-soft, #fdf8f8);
+  overflow: hidden;
+}
+html body #presidentHeadManager .team-add-drawer > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  list-style: none;
+  padding: 11px 14px;
+  color: var(--primary-700, #8e1b2c);
+  font-size: 0.86rem;
+  font-weight: 780;
+  cursor: pointer;
+  user-select: none;
+}
+html body #presidentHeadManager .team-add-drawer > summary::-webkit-details-marker { display: none; }
+html body #presidentHeadManager .team-add-drawer > summary::after {
+  content: "Open";
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(142, 27, 44, 0.2);
+  background: var(--bg-panel);
+  color: var(--primary-700, #8e1b2c);
+  font-size: 0.74rem;
+  font-weight: 750;
+}
+html body #presidentHeadManager .team-add-drawer[open] > summary {
+  border-bottom: 1px solid var(--miu-line, var(--border-color));
+}
+html body #presidentHeadManager .team-add-drawer[open] > summary::after {
+  content: "Close";
+}
+html body #presidentHeadManager .team-add-drawer > .committee-head-form {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+html body #presidentHeadManager .team-filter-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 14px;
+  background: var(--bg-soft, #fdf8f8);
+}
+html body #presidentHeadManager .team-filter-bar.team-filter-single {
+  grid-template-columns: minmax(0, 1fr);
+  margin-bottom: 2px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+html body #presidentHeadManager .team-filter-bar > label {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+html body #presidentHeadManager .team-filter-bar :is(input, select) {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid rgba(142, 27, 44, 0.16);
+  border-radius: 10px;
+  background-color: var(--bg-panel);
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+html body #presidentHeadManager .team-filter-bar select { padding-right: 26px; }
+html body #presidentHeadManager .committee-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
+}
+html body #presidentHeadManager .committee-title-line .committee-head-perms {
+  margin-top: 0 !important;
+}
+html body #presidentHeadManager .committee-no-head {
+  color: var(--text-muted) !important;
+  font-size: 0.8rem !important;
+  font-style: italic;
+}
+html body #presidentHeadManager .committee-single-leader {
+  font-size: 0.81rem !important;
+  color: var(--text-muted) !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+html body #presidentHeadManager .committee-leaders-peek {
+  margin-top: 2px;
+}
+html body #presidentHeadManager .committee-leaders-peek > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+  cursor: pointer;
+  user-select: none;
+}
+html body #presidentHeadManager .committee-leaders-peek > summary::-webkit-details-marker { display: none; }
+html body #presidentHeadManager .committee-leaders-peek > summary::after {
+  content: "▾";
+  font-size: 0.78rem;
+  color: var(--primary-700, #8e1b2c);
+}
+html body #presidentHeadManager .committee-leaders-peek[open] > summary::after {
+  content: "▴";
+}
+html body #presidentHeadManager .committee-leaders-peek > ul {
+  display: grid;
+  gap: 4px;
+  margin: 6px 0 0;
+  padding: 8px 10px;
+  list-style: none;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 10px;
+  background: var(--bg-soft, #fdf8f8);
+  font-size: 0.78rem;
+  color: var(--text-main);
+}
+html body #presidentHeadManager .committee-leaders-peek > ul > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  overflow-wrap: anywhere;
+}
+html body #presidentHeadManager .committee-leaders-peek > ul > li > span {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--cd-blush, #fbe9eb);
+  color: var(--primary-700, #8e1b2c);
+  font-size: 0.68rem !important;
+  font-weight: 800;
+}
+html[data-theme="dark"] body #presidentHeadManager .team-tabs,
+html[data-theme="dark"] body #presidentHeadManager .team-add-drawer,
+html[data-theme="dark"] body #presidentHeadManager .team-filter-bar:not(.team-filter-single),
+html[data-theme="dark"] body #presidentHeadManager .committee-leaders-peek > ul {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: var(--border-color);
+}
+html[data-theme="dark"] body #presidentHeadManager .team-add-drawer > summary,
+html[data-theme="dark"] body #presidentHeadManager .team-add-drawer > summary::after,
+html[data-theme="dark"] body #presidentHeadManager .committee-leaders-peek > summary::after {
+  color: #f48a97;
+}
+html[data-theme="dark"] body #presidentHeadManager .team-add-drawer > summary::after,
+html[data-theme="dark"] body #presidentHeadManager .team-filter-bar :is(input, select) {
+  border-color: var(--border-color);
+}
+html[data-theme="dark"] body #presidentHeadManager .team-tabs > button:not([aria-current="page"]) .team-tab-count,
+html[data-theme="dark"] body #presidentHeadManager .committee-leaders-peek > ul > li > span {
+  background: rgba(244, 138, 151, 0.16);
+  color: #f48a97;
+}
+@media (max-width: 640px) {
+  html body #presidentHeadManager .team-tabs {
+    width: 100%;
+    gap: 3px;
+    border-radius: 14px;
+  }
+  html body #presidentHeadManager .team-tabs > button {
+    flex: 1 1 auto;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+  }
+  html body #presidentHeadManager .team-filter-bar {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    gap: 8px;
+    padding: 9px 10px;
+  }
+}
+@media (max-width: 380px) {
+  html body #presidentHeadManager .team-filter-bar {
+    grid-template-columns: 1fr;
+  }
+}
+

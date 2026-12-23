@@ -1,5 +1,6 @@
 # Preserve the original CSS fragment whitespace so assembly stays byte-identical.
 client/styles/*.css whitespace=-blank-at-eol,-blank-at-eof
+client/styles/redesign/*.css whitespace=-blank-at-eol,-blank-at-eof
 # Third-party distribution and license are copied without editing upstream bytes, line endings included:
 # npm run check:frontend compares them with node_modules byte for byte.
 public/assets/vendor/* -text -whitespace

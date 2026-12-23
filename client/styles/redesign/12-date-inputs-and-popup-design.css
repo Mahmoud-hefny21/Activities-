@@ -1,0 +1,257 @@
+/* Easy date & time inputs: tap anywhere + properly themed picker icon + 1-tap quick-select chips. */
+input[type="date"],
+input[type="time"] {
+  cursor: pointer;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] input[type="date"],
+html[data-theme="dark"] input[type="time"] {
+  color-scheme: dark;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="time"]::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.85;
+  padding: 5px;
+  margin-right: -2px;
+  border-radius: 8px;
+  background-color: rgba(128, 19, 35, 0.08);
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+
+input[type="date"]:hover::-webkit-calendar-picker-indicator,
+input[type="time"]:hover::-webkit-calendar-picker-indicator {
+  opacity: 1;
+  background-color: rgba(128, 19, 35, 0.15);
+}
+
+html[data-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator {
+  opacity: 0.9;
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+html[data-theme="dark"] input[type="date"]:hover::-webkit-calendar-picker-indicator,
+html[data-theme="dark"] input[type="time"]:hover::-webkit-calendar-picker-indicator {
+  opacity: 1;
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.miu-dt-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.miu-dt-chip {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color, #e6d7d9);
+  background: var(--bg-soft, #fff7f7);
+  color: var(--text-main, #2b1d22);
+  font: inherit;
+  font-size: 0.77rem;
+  font-weight: 600;
+  line-height: 1.1;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.miu-dt-chip:hover {
+  border-color: rgba(128, 19, 35, 0.35);
+  background: rgba(128, 19, 35, 0.08);
+  color: var(--primary-800, #801323);
+}
+
+.miu-dt-chip:active {
+  transform: scale(0.97);
+}
+
+.miu-dt-chip.is-active {
+  background: var(--primary-800, #801323);
+  border-color: var(--primary-800, #801323);
+  color: #ffffff;
+}
+
+.miu-dt-chip.is-clear {
+  background: transparent;
+  border-style: dashed;
+  color: var(--text-muted, #6b5b60);
+}
+
+.miu-dt-chip.is-clear:hover {
+  color: var(--primary-800, #801323);
+  border-color: rgba(128, 19, 35, 0.4);
+}
+
+html[data-theme="dark"] .miu-dt-chip {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #f3e8ea;
+}
+
+html[data-theme="dark"] .miu-dt-chip:hover {
+  background: rgba(224, 90, 109, 0.18);
+  border-color: rgba(224, 90, 109, 0.45);
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .miu-dt-chip.is-active {
+  background: #a41e34;
+  border-color: #a41e34;
+  color: #ffffff;
+}
+
+/* Keep the floating quiz launcher below every modal/popup backdrop so it blurs with the page. */
+.quiz-launcher {
+  z-index: 55 !important;
+}
+
+/* Unified popup design across Event, Booth, and Sponsor popups (.booth-sheet). */
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head {
+  grid-template-columns: 64px minmax(0, 1fr) !important;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 60px 16px 16px !important;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-logo {
+  width: 64px !important;
+  height: 64px !important;
+  border-radius: 15px !important;
+  align-self: center;
+}
+html body :is(#boothDetail, #sponsorDetail) .booth-sheet-logo img,
+html body #eventModal .booth-sheet-logo img.university-brand-image {
+  object-fit: contain !important;
+  padding: 6px !important;
+  background: #ffffff !important;
+}
+html body #eventModal .booth-sheet-logo img:not(.university-brand-image) {
+  object-fit: cover !important;
+  padding: 0 !important;
+  width: 100%;
+  height: 100%;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-heading {
+  gap: 3px;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-club {
+  font-size: 0.7rem;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  color: rgba(255, 240, 242, 0.78);
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-heading h2 {
+  font-size: clamp(1.18rem, 3.6vw, 1.45rem);
+  font-weight: 850;
+  line-height: 1.2;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-status {
+  margin-top: 3px;
+  padding: 3px 10px 3px 8px;
+  font-size: 0.7rem;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet .booth-sheet-close {
+  border-radius: 50% !important;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts {
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) !important;
+  gap: 8px !important;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts > div {
+  padding: 10px 11px;
+  gap: 9px;
+  align-items: center;
+  border-radius: 14px;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts .booth-sheet-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts dt {
+  font-size: 0.65rem;
+  letter-spacing: 0.06em;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts dd {
+  font-size: 0.84rem;
+  font-weight: 750;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts > div:last-child:nth-child(odd) dd {
+  white-space: normal;
+}
+@media (max-width: 640px) {
+  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head {
+    grid-template-columns: 56px minmax(0, 1fr) !important;
+    gap: 12px;
+    padding: 14px 54px 14px 14px !important;
+  }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-logo {
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 14px !important;
+  }
+  html body :is(#boothDetail, #sponsorDetail) .booth-sheet-logo img,
+  html body #eventModal .booth-sheet-logo img.university-brand-image {
+    padding: 5px !important;
+  }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts > div {
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts .booth-sheet-icon {
+    width: 30px;
+    height: 30px;
+  }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts dd {
+    font-size: 0.8rem;
+  }
+}
+#regForm.student-event-registration-active:not(:has(> :is(a, button):not(.primary-btn):not([hidden]))) > .primary-btn,
+#eventModalForm.student-event-registration-active:not(:has(> :is(a, button):not(.primary-btn):not([hidden]))) > .primary-btn {
+  grid-column: 1 / -1;
+}
+html body #eventModal .booth-sheet-body #eventModalForm.student-event-registration-active:not([hidden]) {
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  gap: 8px;
+}
+html body #eventModal .booth-sheet-body #eventModalFeedback {
+  margin: -2px 0 2px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--text-muted, #6b5b60);
+  text-align: center;
+}
+html body #eventModal .booth-sheet-body:has(form:not([hidden])) .booth-sheet-cta {
+  background: #fdf7f6 !important;
+  color: #8e1b2c !important;
+  border: 1px solid #e7c8cc !important;
+  box-shadow: none !important;
+}
+html body #eventModal .booth-sheet-body:has(form:not([hidden])) .booth-sheet-cta:hover {
+  background: #fbe9eb !important;
+  border-color: rgba(142, 27, 44, 0.4) !important;
+}
+:root[data-theme="dark"] body #eventModal .booth-sheet-body:has(form:not([hidden])) .booth-sheet-cta {
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #ffd6dc !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+

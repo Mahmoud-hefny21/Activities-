@@ -1,0 +1,454 @@
+/* Off-screen cards skip layout, so typing in a search stays quick in clubs with hundreds of people.
+   A card being edited is excluded: its badge menu opens past the card's edge. */
+#memberManagerDialog .member-roster-card:not(:has(> form)),
+.head-applicant-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 150px;
+}
+
+/* Club Members Toolbar: clean grid on mobile & clean row on desktop (fixes base.css column flex-basis void). */
+#memberManagerDialog .member-dialog-toolbar {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+  margin: 0 !important;
+  padding: 14px 20px 12px !important;
+  border-bottom: 1px solid var(--border-color);
+  background: var(--bg-panel);
+}
+#memberManagerDialog #memberRosterCount {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-align: left;
+}
+/* Download/Import Excel are hidden for committee heads; the toolbar layout must not show them again. */
+#memberManagerDialog .member-dialog-toolbar [hidden] {
+  display: none !important;
+}
+#memberManagerDialog .member-dialog-toolbar button {
+  flex: 0 0 auto !important;
+  min-height: 38px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+#memberManagerDialog #clubMemberImport,
+#memberManagerDialog #clubMemberForm,
+#memberManagerDialog #clubMemberFeedback {
+  margin-inline: 20px;
+}
+#memberManagerDialog #clubMemberFeedback:empty {
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+#memberManagerDialog .member-roster-controls {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 20px 12px;
+}
+#memberManagerDialog .member-roster-controls:not(:has(> :not([hidden]))) { display: none; }
+#memberManagerDialog #memberSearch.member-search {
+  flex: 1 1 340px;
+  min-width: 0;
+  position: relative;
+  display: flex;
+  align-items: center;
+  margin: 0;
+}
+#memberManagerDialog #memberSearch.member-search[hidden] {
+  display: none !important;
+}
+#memberManagerDialog .member-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px !important;
+  height: 18px !important;
+  max-width: 18px !important;
+  max-height: 18px !important;
+  color: var(--text-muted);
+  pointer-events: none;
+  flex: none;
+}
+#memberManagerDialog #memberSearchInput {
+  box-sizing: border-box;
+  width: 100% !important;
+  min-height: 44px;
+  padding: 10px 40px 10px 42px !important;
+  border: 1px solid var(--border-color);
+  border-radius: 14px !important;
+  background: var(--bg-soft);
+  color: var(--text-main);
+  font-size: 0.92rem;
+}
+#memberManagerDialog #memberSearchInput:focus {
+  border-color: var(--primary-700);
+  background: var(--bg-panel);
+  outline: none;
+}
+#memberManagerDialog .member-search-clear {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-grid;
+  place-items: center;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: var(--bg-strong) !important;
+  color: var(--text-main) !important;
+  cursor: pointer;
+}
+#memberManagerDialog .member-search-clear[hidden] {
+  display: none !important;
+}
+#memberManagerDialog .member-search-clear svg {
+  width: 14px !important;
+  height: 14px !important;
+  display: block;
+}
+#memberManagerDialog .member-sort {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+#memberManagerDialog .member-sort .miu-select-ui { width: 190px; max-width: 100%; }
+#memberManagerDialog .member-sort .miu-select-trigger,
+#memberManagerDialog #memberSortSelect:not(.miu-select-native) {
+  min-height: 44px;
+  padding: 8px 12px !important;
+  border-radius: 14px !important;
+  background: var(--bg-soft) !important;
+  color: var(--text-main) !important;
+  font-size: .86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+#memberManagerDialog .member-committee-filter,
+#memberManagerDialog .member-search-status {
+  flex-shrink: 0;
+}
+#memberManagerDialog .member-sort[hidden] {
+  display: none !important;
+}
+#memberManagerDialog .member-search-status {
+  margin: 0 22px 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+#memberManagerDialog .member-search-status[hidden] {
+  display: none !important;
+}
+#memberManagerDialog #clubMemberList.member-roster-list {
+  display: grid;
+  gap: 10px;
+  padding: 4px 20px 6px;
+}
+#memberManagerDialog .member-roster-card {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 15px 16px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 18px;
+  background: var(--bg-panel);
+  box-shadow: 0 8px 22px -18px rgba(52, 24, 36, 0.35);
+}
+#memberManagerDialog .member-roster-card:has(> form) {
+  grid-template-columns: minmax(0, 1fr);
+}
+#memberManagerDialog .member-roster-card > div:first-child {
+  min-width: 0;
+}
+#memberManagerDialog .member-roster-card strong {
+  display: block;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text-main);
+  line-height: 1.3;
+}
+#memberManagerDialog .member-roster-card > div > p {
+  margin: 3px 0 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+#memberManagerDialog .member-intake-details {
+  margin-top: 9px;
+}
+#memberManagerDialog .member-intake-details > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  list-style: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+#memberManagerDialog .member-intake-details > summary::-webkit-details-marker {
+  display: none;
+}
+#memberManagerDialog .member-intake-details > summary::after {
+  content: "▾";
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  transition: transform 0.15s ease;
+}
+#memberManagerDialog .member-intake-details[open] > summary {
+  border-color: rgba(142, 27, 44, 0.28);
+  background: var(--miu-blush, var(--bg-soft));
+  color: var(--primary-700, #8e1b2c);
+}
+#memberManagerDialog .member-intake-details[open] > summary::after {
+  transform: rotate(180deg);
+  color: var(--primary-700, #8e1b2c);
+}
+#memberManagerDialog .member-intake-details > p {
+  margin: 6px 0 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+#memberManagerDialog .member-roster-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+#memberManagerDialog .member-roster-actions .member-role-edit-btn,
+#memberManagerDialog .member-roster-actions > button {
+  width: auto !important;
+  flex: none;
+  min-height: 32px;
+  padding: 5px 14px !important;
+  border-radius: 999px !important;
+  font-size: 0.78rem !important;
+  font-weight: 750;
+}
+#memberManagerDialog .member-role-edit-form {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: 100%;
+}
+#memberManagerDialog .member-role-edit-form label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+#memberManagerDialog .member-role-edit-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 2px;
+}
+#memberManagerDialog .member-role-edit-error {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.badge-combobox {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.badge-combobox input {
+  width: 100% !important;
+  padding-right: 36px !important;
+}
+.badge-combobox-toggle {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-grid;
+  place-items: center;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  color: var(--text-muted) !important;
+  cursor: pointer;
+}
+.badge-combobox-toggle svg {
+  width: 16px;
+  height: 16px;
+  display: block;
+}
+.badge-combobox-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 40;
+  max-height: 210px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-lg);
+}
+.badge-combobox-option {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-main);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.badge-combobox-option:hover,
+.badge-combobox-option.is-selected {
+  background: var(--primary-50);
+  color: var(--primary-800);
+}
+/* Badge list: compact rows, long titles wrap cleanly, the chosen badge carries a tick. */
+.badge-combobox .badge-combobox-menu { max-height: 240px; padding: 6px; border-radius: 14px; overscroll-behavior: contain; }
+.badge-combobox .badge-combobox-menu li + li { margin-top: 2px; }
+.badge-combobox .badge-combobox-option { display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 8px 12px; font-size: .88rem; font-weight: 600; line-height: 1.3; text-align: start; }
+.badge-combobox .badge-combobox-option span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.badge-combobox .badge-combobox-option.is-selected { font-weight: 750; }
+.badge-combobox .badge-combobox-option.is-selected::after { content: "\2713"; flex: none; font-weight: 800; }
+:root[data-theme="dark"] .badge-combobox-option:hover,
+:root[data-theme="dark"] .badge-combobox-option.is-selected {
+  background: rgba(240, 120, 128, 0.16);
+  color: #ffd6dc;
+}
+@media (max-width: 700px) {
+  dialog.member-manager-dialog,
+  dialog#entryPermitDialog,
+  dialog#clubQrDialog,
+  dialog.member-directory-dialog:not(.committee-inline-panel) {
+    width: calc(100vw - 16px);
+    border-radius: 20px !important;
+  }
+  dialog.member-manager-dialog .member-dialog-header,
+  dialog#entryPermitDialog .committee-attendance-header,
+  dialog.member-directory-dialog:not(.committee-inline-panel) .member-directory-header {
+    padding: 16px 56px 14px 16px !important;
+  }
+  dialog.member-manager-dialog .modal-close-rail > button,
+  dialog#entryPermitDialog .modal-close-rail > button,
+  dialog.member-directory-dialog:not(.committee-inline-panel) .modal-close-rail > button {
+    top: 12px !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+  }
+  #memberManagerDialog .member-dialog-toolbar {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    padding: 12px 14px 12px !important;
+  }
+  #memberManagerDialog #memberRosterCount {
+    grid-column: 1 / -1 !important;
+    margin: 0 0 2px !important;
+  }
+  #memberManagerDialog .member-dialog-toolbar button {
+    width: 100% !important;
+    min-width: 0 !important;
+    justify-content: center;
+    padding: 9px 10px;
+  }
+  #memberManagerDialog #showMemberFormBtn {
+    grid-column: 1 / -1 !important;
+  }
+  #memberManagerDialog #clubMemberImport,
+  #memberManagerDialog #clubMemberForm,
+  #memberManagerDialog #clubMemberFeedback {
+    margin-inline: 14px;
+  }
+  #memberManagerDialog .member-roster-controls { margin: 12px 14px 10px; }
+  #memberManagerDialog .member-committee-filter { margin-inline: 14px; }
+  #memberManagerDialog .member-sort { flex: 1 1 100%; }
+  #memberManagerDialog .member-sort .miu-select-ui { flex: 1; width: auto; }
+  #memberManagerDialog #clubMemberList.member-roster-list {
+    padding: 2px 14px 6px;
+  }
+  #memberManagerDialog .member-roster-card {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 13px 14px;
+    gap: 10px;
+  }
+  #memberManagerDialog .member-roster-actions {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+  #memberManagerDialog .member-roster-actions .member-type-pill {
+    max-width: 100%;
+    padding: 4px 10px;
+    font-size: 0.74rem;
+  }
+  #memberManagerDialog .member-roster-actions .member-role-edit-btn,
+  #memberManagerDialog .member-roster-actions > button {
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 32px;
+    padding: 5px 13px !important;
+    justify-content: center;
+  }
+  #memberManagerDialog .member-role-edit-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+

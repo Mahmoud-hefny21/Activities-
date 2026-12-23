@@ -1,0 +1,533 @@
+/* --- 2. Unified MIU Hub Popups: Event, Sponsor, Booth, Registration & Info --- */
+html body :is(#boothDetail, #sponsorDetail, #eventModal, #eventCardInfoModal, .registration-detail-modal) .booth-sheet-head {
+  grid-template-columns: 64px minmax(0, 1fr) !important;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 66px 18px 18px !important;
+}
+html body #eventCardInfoModal .booth-sheet-head:not(:has(.booth-sheet-logo)) {
+  grid-template-columns: minmax(0, 1fr) !important;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal, #eventCardInfoModal, .registration-detail-modal) .booth-sheet .booth-sheet-close {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  border-radius: 50% !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.42) !important;
+  background: rgba(52, 24, 36, 0.88) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(24, 10, 16, 0.28) !important;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal, #eventCardInfoModal, .registration-detail-modal) .booth-sheet .booth-sheet-close:hover {
+  background: #8e1b2c !important;
+  border-color: rgba(255, 255, 255, 0.68) !important;
+  color: #ffffff !important;
+}
+/* Always keep a clean white tile behind transparent/brand logos on dark maroon headers (Ref 15). */
+html body :is(#eventModal, #eventCardInfoModal, #boothDetail, #sponsorDetail) .booth-sheet-logo {
+  background: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  overflow: hidden;
+}
+html body :is(#eventModal, #eventCardInfoModal) .booth-sheet-logo img {
+  object-fit: contain !important;
+  padding: 5px !important;
+  background: #ffffff !important;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+}
+/* Fix Sponsor/Booth/Event facts grid so "SUPPORTED CLUB" never splits mid-word (Ref 17). */
+html body :is(#boothDetail, #sponsorDetail, #eventModal, .registration-detail-modal) .booth-sheet-facts {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) !important;
+  gap: 8px !important;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal, .registration-detail-modal) .booth-sheet-facts > div {
+  min-width: 0;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal, .registration-detail-modal) .booth-sheet-facts > div > span:last-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal, .registration-detail-modal) .booth-sheet-facts dt {
+  word-break: normal !important;
+  overflow-wrap: normal !important;
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+}
+html body :is(#boothDetail, #sponsorDetail, #eventModal, .registration-detail-modal) .booth-sheet-facts dd {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+@media (max-width: 640px) {
+  html body :is(#boothDetail, #sponsorDetail, #eventModal, #eventCardInfoModal, .registration-detail-modal) .booth-sheet-head {
+    grid-template-columns: 54px minmax(0, 1fr) !important;
+    gap: 12px;
+    padding: 16px 58px 16px 14px !important;
+  }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal, #eventCardInfoModal, .registration-detail-modal) .booth-sheet .booth-sheet-close {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+  }
+  html body :is(#boothDetail, #sponsorDetail, #eventModal, .registration-detail-modal) .booth-sheet-facts {
+    grid-template-columns: repeat(auto-fit, minmax(144px, 1fr)) !important;
+  }
+}
+
+/* Registration Event Cards & Detail Popup (Refs 06, 07) */
+.registration-event-card {
+  cursor: pointer;
+  padding: 16px 18px !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: 16px !important;
+  background: var(--bg-panel) !important;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+.registration-event-card:hover,
+.registration-event-card:focus-visible {
+  border-color: var(--primary-700) !important;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+  outline: none;
+}
+.registration-card-head {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+.registration-card-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.registration-card-title {
+  margin: 0 0 4px !important;
+  font-size: 1rem !important;
+  font-weight: 800;
+  color: var(--text-main);
+}
+.registration-card-meta {
+  margin: 0 !important;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+.registration-card-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+  flex: none;
+}
+.registration-count-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.registration-count-pill.has-signups {
+  background: var(--primary-50);
+  color: var(--primary-800);
+}
+:root[data-theme="dark"] .registration-count-pill.has-signups {
+  background: rgba(240, 120, 128, 0.18);
+  color: #ffd6dc;
+}
+.registration-card-cta {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--primary-700);
+}
+:root[data-theme="dark"] .registration-card-cta {
+  color: #f08a94;
+}
+.registration-card-empty-note {
+  margin: 8px 0 0 !important;
+  font-size: 0.82rem;
+  color: var(--text-light);
+}
+dialog.registration-detail-modal {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  overflow: visible;
+}
+dialog.registration-detail-modal::backdrop {
+  background: rgba(10, 14, 24, 0.62);
+  backdrop-filter: blur(4px);
+}
+dialog.registration-detail-modal .registration-detail-sheet {
+  margin: auto;
+  width: min(560px, calc(100vw - 24px));
+  max-height: min(88dvh, 780px);
+  overflow-y: auto;
+}
+.registration-sheet-badge {
+  display: grid !important;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+  color: #ffffff !important;
+}
+.registration-sheet-badge svg {
+  width: 26px;
+  height: 26px;
+}
+.registration-sheet-downloads {
+  display: grid;
+  gap: 8px;
+}
+.registration-sheet-download-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.registration-sheet-download-actions button {
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+  font-weight: 750;
+  justify-content: center;
+}
+.registration-sheet-feedback {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.registration-sheet-feedback.is-error {
+  color: var(--danger);
+}
+.registration-people-list {
+  display: grid;
+  gap: 8px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.registration-person-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 11px 13px;
+  border: 1px solid var(--border-color);
+  border-radius: 13px;
+  background: var(--bg-soft);
+}
+.registration-person-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+.registration-person-info strong {
+  font-size: 0.9rem;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+.registration-person-info a {
+  font-size: 0.8rem;
+  color: var(--primary-700);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+:root[data-theme="dark"] .registration-person-info a {
+  color: #f08a94;
+}
+.registration-person-card time {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.registration-empty-note {
+  margin: 6px 0 0;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+}
+@media (max-width: 520px) {
+  .registration-sheet-download-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .registration-card-head {
+    align-items: flex-start;
+  }
+}
+
+/* Unify Calendar Day Events popup & Club Rating popup with MIU Hub sheet */
+#calendarDayEventsModal .calendar-day-events-panel {
+  position: relative;
+  overflow: hidden;
+  padding: 0 !important;
+  border-radius: 22px;
+}
+#calendarDayEventsModal .modal-close-rail {
+  position: absolute !important;
+  top: 12px;
+  right: 12px;
+  z-index: 6;
+  height: auto !important;
+  margin: 0 !important;
+}
+#calendarDayEventsModal .event-modal-close {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  background: rgba(255, 255, 255, 0.14) !important;
+  color: #ffffff !important;
+}
+#calendarDayEventsModal .calendar-day-events-title {
+  margin: 0 !important;
+  padding: 16px 56px 16px 18px !important;
+  background: radial-gradient(120% 140% at 100% 0, rgba(255, 255, 255, 0.12), transparent 55%), linear-gradient(110deg, #341824, #722237);
+  color: #ffffff !important;
+  font-size: 1.12rem;
+}
+#calendarDayEventsModal .calendar-day-events-list {
+  padding: 14px 16px 18px;
+}
+
+/* --- 3. Social Media Icons (Ref 16) --- */
+html body .detail-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+html body .club-social-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+html body .club-social-links a.club-social-link {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--border-color);
+  background: var(--bg-panel);
+  color: var(--text-main) !important;
+  line-height: 0;
+  text-decoration: none;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+html body .club-social-links a.club-social-link svg {
+  display: block;
+  width: 17px !important;
+  height: 17px !important;
+}
+html body .club-social-links a.club-social-link:hover,
+html body .club-social-links a.club-social-link:focus-visible {
+  transform: translateY(-1px);
+  border-color: var(--primary-700);
+  background: var(--primary-50);
+  color: var(--primary-800) !important;
+}
+:root[data-theme="dark"] body .club-social-links a.club-social-link {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #f3f6fb !important;
+}
+:root[data-theme="dark"] body .club-social-links a.club-social-link:hover,
+:root[data-theme="dark"] body .club-social-links a.club-social-link:focus-visible {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.34);
+  color: #ffffff !important;
+}
+@media (max-width: 640px) {
+  html body #clubDetail .club-profile-banner .club-social-links a.club-social-link {
+    background: rgba(255, 255, 255, 0.15) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    color: #ffffff !important;
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+  html body #clubDetail .club-profile-banner .club-social-links a.club-social-link:hover {
+    background: rgba(255, 255, 255, 0.26) !important;
+  }
+}
+
+/* --- 4. Student Dashboard Attendance Redesign & Quiz FAB Overlap Guard (Refs 12, 13) --- */
+body:has(#myFormsView.active, #headDashboardView.active, #navLinks.open, .nav-profile-dropdown.open, .bottom-bar-menu.is-open, dialog[open]) .quiz-launcher {
+  display: none !important;
+}
+#myFormsView .student-dashboard-hero {
+  margin-bottom: 18px;
+}
+/* Show open check-in banner only inside the My Attendance QR tab, never on My Profile / My Clubs / Applications. */
+#myFormsView .student-dashboard-main:has(> [data-student-panel="my-attendance"][hidden]) > .student-checkin-banner {
+  display: none !important;
+}
+#myFormsView .student-checkin-banner {
+  display: grid;
+  gap: 14px;
+  margin: 0 0 18px;
+  padding: 18px 20px;
+  border: 1px solid rgba(143, 65, 82, 0.42) !important;
+  border-radius: 20px !important;
+  background: radial-gradient(120% 140% at 100% 0, rgba(255, 255, 255, 0.12), transparent 55%), linear-gradient(110deg, #341824 0%, #722237 100%) !important;
+  color: #ffffff !important;
+  box-shadow: var(--miu-card-shadow, var(--shadow-md)) !important;
+}
+#myFormsView .student-checkin-banner .student-checkin-row {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-left: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+}
+#myFormsView .student-checkin-banner .student-checkin-row + .student-checkin-row {
+  padding-top: 14px !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+#myFormsView .student-checkin-banner .student-checkin-row > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+#myFormsView .student-checkin-banner .admin-eyebrow {
+  color: rgba(255, 224, 230, 0.9) !important;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+#myFormsView .student-checkin-banner strong,
+#myFormsView .student-checkin-banner h3 {
+  color: #ffffff !important;
+  font-size: 1.15rem;
+  font-weight: 850;
+  line-height: 1.25;
+}
+#myFormsView .student-checkin-banner p,
+#myFormsView .student-checkin-banner small,
+#myFormsView .student-checkin-banner .student-checkin-row span:not(.admin-eyebrow) {
+  color: rgba(255, 240, 242, 0.88) !important;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+#myFormsView .student-checkin-banner .primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  background: #fff4f2 !important;
+  color: #781724 !important;
+  border: 0 !important;
+  border-radius: 999px !important;
+  font-weight: 800;
+  box-shadow: 0 6px 16px -8px rgba(15, 6, 10, 0.45) !important;
+  text-decoration: none;
+}
+#myFormsView .student-checkin-banner .primary-btn:hover {
+  background: #ffffff !important;
+}
+@media (max-width: 600px) {
+  #myFormsView .student-checkin-banner .student-checkin-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  #myFormsView .student-checkin-banner .primary-btn {
+    width: 100%;
+    justify-self: stretch;
+  }
+}
+#myFormsView .student-attendance-card {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px 12px;
+  padding: 16px 18px !important;
+  border: 1px solid var(--miu-line, var(--border-color)) !important;
+  border-radius: 18px !important;
+  background: var(--bg-panel) !important;
+  box-shadow: var(--shadow-sm);
+}
+#myFormsView .student-attendance-card .student-club-copy {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+#myFormsView .student-attendance-card .student-club-copy strong {
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  color: var(--text-main);
+  overflow-wrap: anywhere;
+}
+#myFormsView .student-attendance-card .student-club-copy span {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  font-size: 0.84rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+}
+#myFormsView .student-attendance-card .student-attendance-status {
+  justify-self: end;
+  align-self: start;
+  padding: 4px 11px;
+  white-space: nowrap;
+}
+#myFormsView .student-attendance-card .secondary-btn {
+  grid-column: 1 / -1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 42px;
+  padding: 9px 18px;
+  border-radius: 999px !important;
+  font-weight: 750;
+  text-decoration: none;
+  box-sizing: border-box;
+}
+@media (min-width: 641px) {
+  #myFormsView .student-attendance-card {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  #myFormsView .student-attendance-card .student-attendance-status {
+    align-self: center;
+  }
+  #myFormsView .student-attendance-card .secondary-btn {
+    grid-column: auto;
+    width: auto;
+    white-space: nowrap;
+  }
+}
+

@@ -1,0 +1,979 @@
+.miu-listing-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 13px
+}
+
+.miu-listing-nav>a[aria-current=page] {
+  background: var(--miu-grad);
+  border-color: transparent;
+  color: #fff
+}
+
+.miu-events-listing .events-empty {
+  border: 1px solid var(--border-color);
+  background: var(--bg-panel)
+}
+
+.miu-events-listing .events-empty {
+  grid-column: 1/-1;
+  padding: 18px;
+  margin: 0;
+  border-radius: 16px;
+  color: var(--text-muted)
+}
+
+.community-feed-page .community-feed-panel {
+  padding: 0;
+  border: 0;
+  background: 0 0;
+  box-shadow: none
+}
+
+.community-feed-page .community-feed-toolbar {
+  gap: 6px;
+  margin: 0 0 12px
+}
+
+.community-feed-page .feed-filter {
+  min-height: 36px;
+  padding: 6px 12px;
+  background: var(--bg-panel);
+  font-size: .75rem;
+  box-shadow: var(--shadow-sm)
+}
+
+.community-feed-page .feed-filter:is(.is-active, :hover) {
+  background: var(--miu-grad);
+  border-color: transparent;
+  color: #fff
+}
+
+.community-feed-page .feed-post-card {
+  border-color: var(--border-color);
+  box-shadow: var(--miu-card-shadow)
+}
+
+:root:not([data-theme=dark]) #calendarModal .calendar-panel {
+  background: var(--miu-ivory)
+}
+
+#calendarModal .calendar-head h2 {
+  font-size: 1.35rem;
+  letter-spacing: -.04em
+}
+
+#calendarModal .calendar-month-filter {
+  border-radius: 16px;
+  background: var(--bg-panel)
+}
+
+#calendarModal .calendar-day.is-selected>strong {
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--miu-grad);
+  color: #fff
+}
+
+.reverse-attendance-page[data-reverse-attendance=student] {
+  max-width: 570px;
+  padding: clamp(15px, 4vw, 28px);
+  border-radius: 23px;
+  box-shadow: var(--miu-card-shadow)
+}
+
+.reverse-attendance-page[data-reverse-attendance=student] h1 {
+  margin-block: 14px 5px;
+  font-size: clamp(1.55rem, 4vw, 2.2rem);
+  letter-spacing: -.05em
+}
+
+.reverse-attendance-page[data-reverse-attendance=student] .miu-listing-nav+p {
+  margin-block: 0 12px;
+  color: var(--text-muted);
+  font-size: .88rem
+}
+
+.reverse-attendance-page[data-reverse-attendance=student] .reverse-qr:not(:empty) {
+  padding: 10px;
+  border: 1px solid var(--miu-line);
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: var(--miu-card-shadow)
+}
+
+#myFormsView .my-forms-panel>.admin-header {
+  min-height: 120px
+}
+
+#myFormsView .student-dashboard-main {
+  min-width: 0
+}
+
+#myFormsView .student-dashboard-shortcut {
+  border-radius: 17px;
+  box-shadow: var(--miu-card-shadow)
+}
+
+#myFormsView .student-clubs-preview {
+  margin-top: 16px
+}
+
+#myFormsView .student-clubs-preview .miu-section-heading button {
+  padding: 5px 0;
+  border: 0;
+  background: 0 0;
+  color: var(--primary-800);
+  font: inherit;
+  font-size: .75rem;
+  font-weight: 750;
+  cursor: pointer
+}
+
+#studentNextEventButton {
+  width: 100%;
+  min-height: 88px;
+  justify-content: center;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer
+}
+
+#headDashboardView :is(.president-quick-title, .president-overview-heading h3), #myFormsView .student-section-heading h3 {
+  padding-inline-start: 10px;
+  border-inline-start: 4px solid var(--miu-burgundy)
+}
+
+:root:not([data-theme=dark]) #myFormsView .student-club-card {
+  min-height: 74px;
+  padding: 8px;
+  background: var(--miu-grad);
+  border-color: var(--miu-line);
+  color: #fff
+}
+
+:root:not([data-theme=dark]) #myFormsView .student-club-card .student-club-copy>span:not(.student-club-tag), :root:not([data-theme=dark]) #myFormsView .student-club-card .student-club-open {
+  color: #ffe5e4
+}
+
+#headDashboardView .president-quick-actions .president-quick-card {
+  background: var(--miu-grad);
+  border-color: transparent;
+  color: #fff
+}
+
+#headDashboardView .president-quick-actions .president-quick-card .president-quick-text>strong {
+  color: #fff
+}
+
+#headDashboardView .president-quick-actions .president-quick-card :is(.president-quick-text>span, .president-quick-icon) {
+  color: #ffe9e7
+}
+
+#headDashboardView .president-quick-actions .president-quick-icon {
+  background: rgb(255 255 255/.15)
+}
+
+#headDashboardView .president-quick-actions .president-quick-card::after {
+  color: #ffe9e7
+}
+
+:root:not([data-theme=dark]) body.admin-v2 {
+  background: #fcf3f2
+}
+
+@media (max-width:740px) {
+
+  #calendarModal .calendar-day {
+    text-align: center
+  }
+
+  #calendarModal .calendar-day>strong {
+    display: grid;
+    place-items: center;
+    margin: 0 auto
+  }
+
+  #calendarModal .calendar-day:not(:has(.calendar-event, .calendar-more)) {
+    border-color: transparent;
+    background: 0 0
+  }
+
+  #myFormsView .my-forms-panel>.admin-header {
+    min-height: 110px;
+    margin-bottom: 12px
+  }
+
+  #myFormsView .my-forms-panel>.admin-header h2 {
+    margin: 0;
+    max-width: 14ch;
+    font-size: 1.4rem;
+    letter-spacing: -.05em
+  }
+
+  #myFormsView .my-forms-panel>.admin-header p {
+    max-width: 29ch;
+    margin: 6px 0 0;
+    font-size: .76rem;
+    line-height: 1.4
+  }
+
+  .community-feed-page .feed-post-card {
+    padding: 12px
+  }
+
+  .community-feed-page .community-feed-list {
+    gap: 11px
+  }
+
+  #myFormsView .student-dashboard-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px
+  }
+
+  #myFormsView .student-dashboard-shortcut {
+    grid-template-columns: 1fr;
+    gap: 4px;
+    padding: 10px
+  }
+
+  #myFormsView .student-dashboard-shortcut>strong {
+    font-size: 1.45rem;
+    margin-top: 3px
+  }
+
+  #myFormsView .student-dashboard-shortcut>button {
+    padding-inline: 7px;
+    font-size: .72rem
+  }
+
+  #myFormsView .student-dashboard-shortcut>p {
+    font-size: .74rem
+  }
+
+  #headDashboardView .president-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr))
+  }
+
+  #headDashboardView .president-quick-grid .president-quick-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 10px
+  }
+
+  #headDashboardView .president-quick-grid .president-quick-card::after {
+    content: none
+  }
+}
+
+html.clubs-page #homeView>:not(#browseClubs), html:not(.clubs-page) #homeView>#browseClubs {
+  display: none !important
+}
+
+html.clubs-page #homeView>#browseClubs {
+  display: block !important
+}
+
+.clubs-page-hero {
+  margin-bottom: 22px
+}
+
+html.clubs-page .clubs-page-hero h1 {
+  margin: 6px 0 0;
+  font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+  font-weight: 850;
+  color: var(--miu-navy)
+}
+
+html.clubs-page .clubs-page-hero p {
+  max-width: 460px
+}
+
+html.clubs-page #browseClubs>.miu-section-heading {
+  margin-top: 4px
+}
+
+@media (min-width:741px) {
+  .home-page:has(#homeView.active) .footer-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: var(--miu-home-width);
+    padding-inline: var(--miu-home-gutter)
+  }
+
+  .home-page:has(#homeView.active) footer.site-footer {
+    padding-inline: 0 !important
+  }
+}
+
+@media (min-width:1000px) {
+  #homeView>.miu-home-hero {
+    min-height: clamp(300px, 22vw, 520px)
+  }
+
+  #homeView>.miu-home-hero::before {
+    left: 42%;
+    background-size: cover;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 26%)
+  }
+}
+
+@media (min-width:1600px) {
+  #homeView>.miu-home-hero::before {
+    left: 46%
+  }
+}
+
+@media (min-width:741px) {
+  #homeView>.miu-home-hero::before {
+    background-size: cover !important
+  }
+}
+
+@media (min-width:741px) {
+  #homeView>.miu-home-hero::before {
+    left: 24% !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    background-position: 100% 62% !important
+  }
+
+  :root:not([data-theme=dark]) #homeView>.miu-home-hero::after {
+    background: linear-gradient(90deg, #fbeeed 0, #fbeeed 38%, rgb(251 238 237/.6) 48%, rgb(251 238 237/0) 62%) !important
+  }
+}
+
+@media (min-width:1000px) {
+  #homeView>.miu-home-hero::before {
+    background-position: 100% 22% !important
+  }
+}
+
+:root:has(#site-header) {
+  --sticky-site-header-height: 63px
+}
+
+#site-header {
+  min-height: var(--sticky-site-header-height, 63px)
+}
+
+#topbarNav {
+  --site-header-logo-width: 88px;
+  --site-header-gutter: 12px;
+  --site-header-control-size: 34px;
+  --site-header-auth-width: 76px;
+  --site-header-auth-height: 40px;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--sticky-site-header-height, 63px)
+}
+
+#topbarNav .topbar-container {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  padding: 0 var(--site-header-gutter);
+  gap: 8px
+}
+
+#topbarNav .brand-link {
+  flex: 0 0 var(--site-header-logo-width);
+  width: var(--site-header-logo-width);
+  margin-inline: 0 auto
+}
+
+#topbarNav .brand-logo {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  transform: none;
+  object-fit: contain
+}
+
+#topbarNav .nav-right {
+  flex: 0 0 auto;
+  order: 3;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-inline: 0
+}
+
+#topbarNav .nav-right .site-theme-toggle {
+  flex: 0 0 var(--site-header-control-size);
+  width: var(--site-header-control-size);
+  height: var(--site-header-control-size)
+}
+
+#topbarNav .nav-right #headerAuthBtn {
+  box-sizing: border-box;
+  justify-content: center;
+  gap: 6px;
+  width: var(--site-header-auth-width);
+  min-width: 0;
+  max-width: none;
+  height: var(--site-header-auth-height);
+  min-height: 0;
+  padding: 0 7px;
+  font-size: .75rem
+}
+
+#topbarNav .nav-right #headerAuthBtn svg {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px
+}
+
+#topbarNav .nav-right .nav-profile-trigger {
+  min-width: 54px;
+  height: var(--site-header-auth-height)
+}
+
+@media (max-width:1024px) {
+  #topbarNav .mobile-menu-toggle {
+    order: 2;
+    margin-inline: 0
+  }
+
+  #topbarNav .nav-links {
+    top: 100%;
+    max-height: calc(100dvh - var(--sticky-site-header-height, 63px));
+    overflow-y: auto
+  }
+}
+
+@media (min-width:1025px) {
+  #topbarNav {
+    --site-header-logo-width: 111px;
+    --site-header-gutter: clamp(24px, 6vw, 112px);
+    --site-header-control-size: 48px;
+    --site-header-auth-width: 98px;
+    --site-header-auth-height: 46px
+  }
+
+  #topbarNav .topbar-container {
+    gap: 12px
+  }
+
+  #topbarNav .brand-link {
+    margin-inline-end: 0
+  }
+
+  #topbarNav .mobile-menu-toggle {
+    display: none
+  }
+
+  #topbarNav .nav-links {
+    position: static;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: clamp(3px, .63vw, 12px);
+    order: 2;
+    padding: 0;
+    border: 0;
+    background: 0 0;
+    box-shadow: none
+  }
+
+  #topbarNav .nav-links .nav-link {
+    display: inline-flex;
+    width: auto;
+    min-height: 36px;
+    padding: 7px 12px;
+    gap: 7px;
+    font-size: .82rem;
+    font-weight: 650
+  }
+
+  #topbarNav .nav-links .nav-link svg {
+    display: block;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px
+  }
+
+  #topbarNav .nav-right {
+    flex: 0 0 206px;
+    gap: 10px
+  }
+
+  #topbarNav .nav-right #headerAuthBtn {
+    font-size: .87rem
+  }
+
+  #topbarNav .nav-right #headerAuthBtn svg {
+    flex-basis: 19px;
+    width: 19px;
+    height: 19px
+  }
+
+  :root:not([data-theme=dark]) #topbarNav .nav-links .nav-link:is(.active, [aria-current=page]) {
+    background: var(--miu-blush-2) !important;
+    color: var(--miu-burgundy) !important;
+    box-shadow: inset 0 0 0 1px rgb(142 27 44/.12)
+  }
+}
+
+@media (min-width:1025px) and (max-width:1199px) {
+  #topbarNav {
+    --site-header-gutter: 24px
+  }
+
+  #topbarNav .nav-links {
+    gap: 3px
+  }
+
+  #topbarNav .nav-links .nav-link {
+    padding-inline: 7px;
+    gap: 5px;
+    font-size: .79rem
+  }
+}
+
+:is(.portal-heading, .club-profile-banner)::before {
+  display: none !important
+}
+
+@media (min-width:741px) {
+  body .app-container.miu-hub-page {
+    max-width: 100%;
+    padding-inline: clamp(32px, 6vw, 112px)
+  }
+}
+
+.miu-hub-page .miu-hub-list {
+  align-items: stretch
+}
+
+.miu-hub-page .miu-hub-card, .miu-hub-page .miu-hub-card-body {
+  display: flex;
+  flex-direction: column
+}
+
+.miu-hub-page .miu-hub-card-body {
+  flex: 1;
+  gap: 10px
+}
+
+.miu-hub-page .miu-hub-announcement {
+  border-left-width: 1px;
+  border-left-color: var(--border-color)
+}
+
+.miu-hub-page .miu-hub-card:not(:has(.miu-hub-cover, .miu-hub-announcement-media))::before {
+  content: "";
+  display: block;
+  flex: 0 0 auto;
+  height: clamp(125px, 14vw, 175px);
+  border-bottom: 1px solid var(--border-color);
+  background: linear-gradient(112deg, rgb(98 18 31/.62), rgb(98 18 31/.12)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)center 60%/cover
+}
+
+@media (min-width:741px) {
+  body:not(.admin-v2) footer.site-footer {
+    padding-inline: 0 !important
+  }
+
+  body:not(.admin-v2) .footer-container {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    padding-inline: clamp(32px, 6vw, 112px)
+  }
+}
+
+html body #clubView #clubDetail .club-ref-event-thumb img, html body #clubView #clubDetail .club-ref-mini-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain
+}
+
+.social-feed-page .feed-social-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0
+}
+
+.social-feed-page .feed-social-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px
+}
+
+@media (min-width:741px) {
+  body .app-container.social-feed-page {
+    max-width: 100%;
+    padding-inline: clamp(32px, 6vw, 112px)
+  }
+
+  .social-feed-page #communityFeedList {
+    display: grid;
+    align-items: stretch
+  }
+
+  .social-feed-page #communityFeedList>.feed-social-card {
+    margin: 0
+  }
+}
+
+main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero-panel {
+  min-height: clamp(150px, 14vw, 200px) !important;
+  padding: 22px clamp(18px, 3vw, 34px) !important;
+  border: 1px solid var(--border-color) !important;
+  border-radius: var(--miu-radius-card, 18px) !important;
+  background: linear-gradient(90deg, #fff4f3 32%, rgb(255 244 243/.9) 52%, rgb(255 244 243/.25)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 57%/cover !important
+}
+
+:root[data-theme=dark] main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero-panel {
+  background: linear-gradient(90deg, #271a22 32%, rgb(39 26 34/.9) 52%, rgb(39 26 34/.3)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 57%/cover !important
+}
+
+main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero-panel::after, main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero-panel::before {
+  display: none !important
+}
+
+main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero-panel h1 {
+  font-size: clamp(1.6rem, 3.25vw, 2.5rem) !important
+}
+
+main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero-panel p {
+  max-width: 52ch
+}
+
+@media (min-width:741px) {
+  body main.app-container.catalog-page:has(.events-page) {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-inline: clamp(32px, 6vw, 112px) !important
+  }
+}
+
+.miu-events-listing>.portal-heading {
+  background: linear-gradient(90deg, var(--portal-wash, #fff4f3) 30%, rgb(var(--portal-wash-rgb, 255 244 243)/.88) 55%, rgb(var(--portal-wash-rgb, 255 244 243)/.22)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 57%/cover !important
+}
+
+#eventsList .miu-slide-date {
+  flex: 0 0 auto;
+  background: rgba(255, 255, 255, .14) !important;
+  border: 1px solid rgba(255, 255, 255, .28);
+  color: #fff !important
+}
+
+#eventsList .miu-slide-date *, footer.site-footer a {
+  color: #fff !important
+}
+
+#eventsList .event-attendance-status {
+  align-self: flex-start
+}
+
+:root:not([data-theme=dark]) footer.site-footer, :root[data-theme=dark] footer.site-footer {
+  background: #2c2d31 !important;
+  border-top: 1px solid #3a3b40 !important
+}
+
+footer.site-footer :is(.footer-title, .footer-copy, .footer-credit) {
+  color: #e4e5e8 !important
+}
+
+footer.site-footer .footer-subtitle {
+  color: #b6b8be !important
+}
+
+footer.site-footer .footer-bottom {
+  border-top-color: rgba(255, 255, 255, .1) !important
+}
+
+.miu-ref-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: clamp(168px, 16vw, 224px);
+  margin: 4px 0 18px;
+  padding: clamp(22px, 3vw, 38px) clamp(20px, 3.6vw, 44px);
+  border: 1px solid var(--miu-line);
+  border-radius: 26px;
+  background: #fdf4f3;
+  box-shadow: var(--miu-card-shadow)
+}
+
+.miu-ref-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 28%;
+  z-index: -2;
+  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp)right 58%/cover no-repeat
+}
+
+.miu-ref-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1
+}
+
+:root[data-theme=dark] .miu-ref-hero {
+  background: #21161c;
+  border-color: var(--border-color)
+}
+
+.miu-ref-hero-copy {
+  position: relative;
+  z-index: 1;
+  max-width: min(100%, 480px)
+}
+
+.miu-ref-hero-title {
+  position: relative;
+  display: inline-block;
+  margin: 0;
+  padding-inline-start: 26px;
+  font-size: clamp(1.9rem, 3.6vw, 3.1rem);
+  font-weight: 850;
+  line-height: 1.05;
+  letter-spacing: -.04em;
+  color: var(--miu-navy)
+}
+
+.miu-ref-hero-title::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: 0;
+  width: 20px;
+  height: 22px;
+  background: linear-gradient(126deg, transparent 38%, #9b1c2c 40% 58%, transparent 60%) 2px 0/10px 10px no-repeat, linear-gradient(156deg, transparent 38%, #9b1c2c 40% 58%, transparent 60%)0 8px/13px 7px no-repeat, linear-gradient(14deg, transparent 38%, #9b1c2c 40% 58%, transparent 60%) 2px 15px/11px 7px no-repeat
+}
+
+.miu-ref-hero-title em, .miu-ref-hero-title.is-burgundy {
+  color: var(--miu-burgundy);
+  font-style: normal
+}
+
+:root[data-theme=dark] .miu-ref-hero-title {
+  color: #fff4f4
+}
+
+:root[data-theme=dark] .miu-ref-hero-title em, :root[data-theme=dark] .miu-ref-hero-title.is-burgundy, :root[data-theme=dark] .miu-ref-section-head .miu-ref-section-meta {
+  color: var(--miu-dark-accent)
+}
+
+:root[data-theme=dark] .miu-ref-hero-title::before {
+  background: linear-gradient(126deg, transparent 38%, #ff8d99 40% 58%, transparent 60%) 2px 0/10px 10px no-repeat, linear-gradient(156deg, transparent 38%, #ff8d99 40% 58%, transparent 60%)0 8px/13px 7px no-repeat, linear-gradient(14deg, transparent 38%, #ff8d99 40% 58%, transparent 60%) 2px 15px/11px 7px no-repeat
+}
+
+.miu-ref-hero-sub {
+  margin: 8px 0 0 26px;
+  max-width: 44ch;
+  color: var(--text-muted);
+  font-size: clamp(.86rem, 1.3vw, 1rem);
+  line-height: 1.45
+}
+
+.miu-ref-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: safe center;
+  justify-content: space-between;
+  gap: 12px 16px;
+  margin-bottom: 20px
+}
+
+.miu-ref-pills {
+  display: flex;
+  flex-wrap: balance;
+  align-items: center;
+  gap: 8px
+}
+
+.miu-ref-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 37px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font: inherit;
+  font-size: .76rem;
+  font-weight: 720;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background-color .18s var(--miu-ease), color .18s var(--miu-ease), border-color .18s var(--miu-ease), box-shadow .18s var(--miu-ease)
+}
+
+.miu-ref-pill:hover {
+  border-color: var(--primary-700);
+  background: var(--miu-blush);
+  color: var(--miu-burgundy)
+}
+
+.miu-ref-pill:is(.is-active, [aria-pressed=true], [aria-current=page]) {
+  border-color: transparent;
+  background: var(--miu-grad);
+  color: #fff;
+  box-shadow: var(--shadow-primary)
+}
+
+:root[data-theme=dark] .miu-ref-pill:hover:not(.is-active):not([aria-pressed=true]):not([aria-current=page]) {
+  background: rgba(180, 42, 58, .22);
+  color: #ffc2c9
+}
+
+.miu-ref-search-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 260px;
+  max-width: 380px;
+  margin-inline-start: auto
+}
+
+.miu-ref-search-group .miu-search {
+  flex: 1 1 auto
+}
+
+.miu-ref-search-group .miu-search input[type=search] {
+  min-height: 40px;
+  padding: 8px 14px 8px 38px;
+  border-radius: 999px !important;
+  background: var(--bg-panel);
+  box-shadow: var(--shadow-sm)
+}
+
+.miu-ref-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px
+}
+
+.miu-ref-section-head h2 {
+  position: relative;
+  margin: 0;
+  padding-inline-start: 13px;
+  font-size: clamp(1.1rem, 2vw, 1.38rem);
+  font-weight: 820;
+  letter-spacing: -.03em;
+  color: var(--text-main)
+}
+
+.miu-ref-section-head h2::before {
+  content: "";
+  position: absolute;
+  inset: 2px auto 2px 0;
+  width: 4px;
+  border-radius: 4px;
+  background: var(--miu-grad)
+}
+
+.miu-ref-section-head .miu-ref-section-meta {
+  font-size: .82rem;
+  font-weight: 700;
+  color: var(--miu-burgundy);
+  text-decoration: none
+}
+
+@media (max-width:640px) {
+  .miu-ref-hero {
+    min-height: 146px;
+    padding: 20px 18px;
+    border-radius: 20px
+  }
+
+  .miu-ref-hero::before {
+    inset: 0;
+    background-position: 75%center
+  }
+
+  .miu-ref-hero-title {
+    padding-inline-start: 22px
+  }
+
+  .miu-ref-hero-sub {
+    margin-inline-start: 22px
+  }
+
+  .miu-ref-search-group {
+    max-width: none;
+    width: 100%;
+    margin-inline-start: 0
+  }
+}
+
+.social-feed-page .community-feed-toolbar {
+  gap: 8px;
+  margin-bottom: 18px
+}
+
+.social-feed-page .feed-filter {
+  min-height: 38px;
+  padding: 7px 16px;
+  font-size: .82rem;
+  font-weight: 650;
+  border-color: var(--border-color)
+}
+
+.social-feed-page .feed-social-card {
+  border-radius: 20px;
+  border: 1px solid var(--border-color);
+  box-shadow: var(--miu-card-shadow);
+  transition: transform .2s var(--miu-ease), box-shadow .2s var(--miu-ease)
+}
+
+@media (hover:hover) {
+  .social-feed-page .feed-social-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--miu-card-shadow-hover)
+  }
+}
+
+.reverse-attendance-page[data-reverse-attendance=student] {
+  margin-top: 16px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-panel)
+}
+
+.reverse-attendance-page[data-reverse-attendance=student] .miu-listing-nav {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--miu-blush);
+  border: 1px solid var(--border-color)
+}
+
+:root[data-theme=dark] .reverse-attendance-page[data-reverse-attendance=student] .miu-listing-nav {
+  background: rgba(180, 42, 58, .16)
+}
+
+.reverse-attendance-page[data-reverse-attendance=student] .miu-listing-nav>a {
+  border: 0;
+  background: 0 0;
+  box-shadow: none
+}
+
+.reverse-attendance-page[data-reverse-attendance=student] .miu-listing-nav>a[aria-current=page] {
+  background: var(--miu-grad);
+  color: #fff;
+  box-shadow: var(--shadow-primary)
+}
+

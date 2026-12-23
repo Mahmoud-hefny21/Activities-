@@ -1,0 +1,1199 @@
+html body .nav-profile-dropdown {
+  width: min(300px, calc(100vw - 24px)) !important;
+  padding: 8px !important;
+  border: 1px solid #f1dcdc !important;
+  border-radius: 20px !important;
+  box-shadow: 0 24px 50px -20px rgba(52, 24, 36, .45) !important
+}
+
+html body .nav-profile-dropdown .nav-profile-account {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 6px !important;
+  padding: 12px !important;
+  border-radius: 14px !important;
+  background: linear-gradient(110deg, #341824, #722237) !important;
+  color: #fff !important;
+  text-decoration: none
+}
+
+html body .nav-profile-dropdown .nav-profile-account strong {
+  color: #fff !important;
+  font-size: .95rem
+}
+
+html body .nav-profile-dropdown .nav-profile-account-copy {
+  display: grid;
+  gap: 2px;
+  min-width: 0
+}
+
+html body .nav-profile-dropdown .nav-profile-account-copy span {
+  color: rgba(255, 240, 242, .82) !important;
+  font-size: .76rem !important;
+  overflow-wrap: anywhere;
+  line-height: 1.35
+}
+
+html body .nav-profile-dropdown .nav-profile-avatar {
+  flex: none;
+  width: 44px !important;
+  height: 44px !important;
+  border: 2px solid #fff !important
+}
+
+html body .nav-profile-dropdown .nav-profile-item {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  margin: 0 !important;
+  padding: 8px 10px !important;
+  border: 0 !important;
+  border-radius: 12px !important;
+  background: 0 0 !important;
+  color: var(--text-main) !important;
+  font: inherit;
+  font-size: .88rem !important;
+  font-weight: 650 !important;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer
+}
+
+html body .nav-profile-dropdown .nav-profile-item:focus-visible, html body .nav-profile-dropdown .nav-profile-item:hover {
+  background: #fdf3f2 !important;
+  color: #781724 !important
+}
+
+html body .nav-profile-dropdown .nav-profile-item::before {
+  content: "";
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #f9edeb var(--menu-icon) center/16px no-repeat
+}
+
+html body .nav-profile-dropdown .nav-profile-item[aria-current=page] {
+  background: #fdf3f2 !important;
+  color: #781724 !important
+}
+
+html body .nav-profile-dropdown .nav-profile-item[aria-current=page]::after {
+  content: "Current";
+  flex: none;
+  margin-left: auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #edf6eb;
+  color: #285638;
+  font-size: .68rem;
+  font-weight: 750;
+  line-height: 1.2;
+  white-space: nowrap;
+  word-break: keep-all
+}
+
+html body .nav-profile-dropdown .nav-profile-dashboard-choices {
+  margin: 4px 0 !important;
+  border-top: 1px solid #f3e4e4;
+  border-bottom: 1px solid #f3e4e4
+}
+
+html body .nav-profile-dropdown .nav-profile-dashboard-label {
+  display: block;
+  padding: 4px 10px 6px;
+  color: var(--text-muted);
+  font-size: .68rem !important;
+  font-weight: 800 !important;
+  letter-spacing: .08em;
+  text-transform: uppercase
+}
+
+html body .nav-profile-dropdown #headerStudentSignoutBtn {
+  margin-top: 4px !important;
+  border-top: 1px solid #f3e4e4 !important;
+  border-radius: 0 0 12px 12px !important;
+  color: #b3222f !important
+}
+
+html body .nav-profile-dropdown #headerStudentSignoutBtn:hover {
+  background: #fdecec !important
+}
+
+html body .nav-profile-dropdown .nav-profile-notice {
+  display: block;
+  padding: 2px 10px 6px 50px;
+  color: var(--text-muted);
+  font-size: .74rem
+}
+
+html body .nav-profile-dropdown .nav-profile-notice[hidden] {
+  display: none
+}
+
+html body .nav-profile-dropdown #headerAccountPhotoButton {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e1b2c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h3l2-3h6l2 3h3v11H4z'/%3E%3Ccircle cx='12' cy='13' r='3.5'/%3E%3C/svg%3E")
+}
+
+html body .nav-profile-dropdown #headerAccountPhotoDeleteButton {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e1b2c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3'/%3E%3C/svg%3E")
+}
+
+html body .nav-profile-dropdown :is(.nav-profile-dashboard-option, #headerAccountDashboardLink) {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e1b2c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='9' rx='1.5'/%3E%3Crect x='14' y='3' width='7' height='5' rx='1.5'/%3E%3Crect x='14' y='12' width='7' height='9' rx='1.5'/%3E%3Crect x='3' y='16' width='7' height='5' rx='1.5'/%3E%3C/svg%3E")
+}
+
+html body .nav-profile-dropdown #headerStudentFormsLink {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e1b2c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M8 8h8M8 12h8M8 16h5'/%3E%3C/svg%3E")
+}
+
+html body .nav-profile-dropdown :is(#headerPersonalAttendanceLink, #headerAttendanceScannerLink, #headerAttendanceUsherTaskLink) {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e1b2c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10'/%3E%3C/svg%3E")
+}
+
+html body .nav-profile-dropdown :is(#headerNotificationToggle, #headerEmailNotificationToggle) {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238e1b2c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4'/%3E%3C/svg%3E")
+}
+
+html body .nav-profile-dropdown #headerStudentSignoutBtn {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b3222f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11'/%3E%3C/svg%3E")
+}
+
+html body .nav-profile-dropdown #headerStudentSignoutBtn::before {
+  background-color: #fdecec
+}
+
+:root[data-theme=dark] body .nav-profile-dropdown .nav-profile-item {
+  color: #eef1f7 !important
+}
+
+:root[data-theme=dark] body .nav-profile-dropdown .nav-profile-item::before {
+  background-color: rgba(255, 255, 255, .92)
+}
+
+:root[data-theme=dark] body .nav-profile-dropdown .nav-profile-item:hover, :root[data-theme=dark] body .nav-profile-dropdown .nav-profile-item[aria-current=page] {
+  background: rgba(180, 42, 58, .18) !important;
+  color: #ffd6dc !important
+}
+
+:root[data-theme=dark] body .nav-profile-dropdown :is(.nav-profile-dashboard-choices, #headerStudentSignoutBtn) {
+  border-color: rgba(255, 255, 255, .1) !important
+}
+
+:root[data-theme=dark] body .nav-profile-dropdown #headerStudentSignoutBtn {
+  color: #ff8f9c !important
+}
+
+html body #eventModal .booth-sheet-body form:not([hidden]) {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid #f1dcdc;
+  border-radius: 16px;
+  background: #fdf7f6
+}
+
+html body #eventModal .booth-sheet-body form[hidden], html body #eventModal .booth-sheet-cta[hidden], html body #eventModal .booth-sheet-status[hidden], html body #headDashboardView>#backHomeBtn.club-dashboard-back {
+  display: none !important
+}
+
+html body #eventModal .booth-sheet-body form .primary-btn {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 999px !important
+}
+
+html body #eventModal .booth-sheet-body #eventModalFeedback:empty {
+  display: none
+}
+
+html body #eventModal .booth-sheet-logo img.university-brand-image {
+  object-fit: contain
+}
+
+:root[data-theme=dark] body #eventModal .booth-sheet-body form {
+  background: rgba(255, 255, 255, .04);
+  border-color: rgba(255, 255, 255, .1)
+}
+
+html body #myFormsView .portal-profile .portal-heading {
+  margin-inline: 0 !important
+}
+
+html body #myFormsView .portal-profile .portal-heading>div {
+  min-width: 0;
+  margin: 0 !important
+}
+
+html body #myFormsView .my-form-card {
+  display: grid !important;
+  gap: 12px;
+  padding: 14px !important;
+  box-sizing: border-box !important;
+  border: 1px solid #f1dcdc !important;
+  border-left: 1px solid #f1dcdc !important;
+  border-radius: 18px !important;
+  background: var(--bg-panel) !important;
+  box-shadow: 0 10px 24px -20px rgba(52, 24, 36, .45) !important
+}
+
+html body #myFormsView .my-form-summary {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px
+}
+
+html body #myFormsView .my-form-logo {
+  width: 48px;
+  height: 48px;
+  box-sizing: border-box;
+  border: 1px solid #f1dcdc;
+  border-radius: 14px;
+  background: #fff;
+  object-fit: contain
+}
+
+html body #myFormsView .my-form-copy {
+  min-width: 0
+}
+
+html body #myFormsView .my-form-copy h3 {
+  margin: 0 !important;
+  font-size: 1rem !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+html body #myFormsView .my-form-copy p {
+  margin: 2px 0 0 !important;
+  color: var(--text-muted);
+  font-size: .82rem !important
+}
+
+html body #myFormsView .my-form-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  background: #f9edeb;
+  color: #671f31;
+  font-size: .72rem;
+  font-weight: 750;
+  white-space: nowrap
+}
+
+html body #myFormsView .my-form-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor
+}
+
+html body #myFormsView .my-form-status.is-accepted {
+  background: #edf6eb;
+  color: #285638
+}
+
+html body #myFormsView .my-form-status.is-processing {
+  background: #fdf3e3;
+  color: #8a5a12
+}
+
+html body #myFormsView .my-form-status:is(.is-rejected, .is-removed) {
+  background: #f3f4f6;
+  color: #4b5563
+}
+
+html body #myFormsView .my-form-actions {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 0 !important;
+  padding: 12px 0 0 !important;
+  border-top: 1px solid #f3e4e4
+}
+
+html body #myFormsView .my-form-actions>button {
+  min-height: 40px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  font-size: .82rem !important
+}
+
+html body #myFormsView .my-form-actions .secondary-btn {
+  background: #fff4f2 !important;
+  color: #781724 !important;
+  border: 0 !important
+}
+
+html body #myFormsView .my-form-actions .delete-btn {
+  background: #fff !important;
+  color: #b3222f !important;
+  border: 1px solid #f1cfd3 !important
+}
+
+html body #myFormsView .my-form-locked {
+  grid-column: 1/-1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: .8rem;
+  font-weight: 600
+}
+
+html body #myFormsView .my-form-locked::before {
+  content: "🔒";
+  font-size: .8rem
+}
+
+:root[data-theme=dark] body #myFormsView .my-form-card {
+  border-color: rgba(255, 255, 255, .1) !important
+}
+
+:root[data-theme=dark] body #myFormsView .my-form-actions {
+  border-color: rgba(255, 255, 255, .1)
+}
+
+:root[data-theme=dark] body #myFormsView .my-form-actions .delete-btn {
+  background: 0 0 !important;
+  color: #ff8f9c !important;
+  border-color: rgba(255, 143, 156, .35) !important
+}
+
+html body #headDashboardView .committee-card {
+  max-width: none !important;
+  width: 100% !important
+}
+
+@media (min-width:1025px) {
+  html body #headDashboardView .president-dashboard-layout {
+    grid-template-columns: var(--dashboard-sidebar-width) minmax(0, 1fr) !important;
+    gap: 20px !important;
+    align-items: start
+  }
+}
+
+html body #headDashboardView .committee-top {
+  min-height: 0 !important;
+  padding: clamp(16px, 2vw, 24px) !important
+}
+
+html body #headDashboardView .stats-row {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 12px !important
+}
+
+html body #headDashboardView .stat-box {
+  min-height: 0 !important;
+  padding: 14px 16px !important;
+  border-radius: 16px !important
+}
+
+html body #headDashboardView .stat-box strong {
+  font-size: 1.6rem !important;
+  line-height: 1 !important
+}
+
+html body #headDashboardView .president-quick-grid {
+  display: grid !important;
+  gap: 12px !important
+}
+
+html body #headDashboardView .president-quick-card {
+  min-height: 0 !important;
+  padding: 14px !important;
+  box-sizing: border-box !important;
+  border-radius: 16px !important
+}
+
+@media (max-width:900px) {
+  html body #headDashboardView .president-quick-grid, html body #headDashboardView .stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important
+  }
+}
+
+@media (max-width:640px) {
+  html body.has-bottom-bar #headDashboardView>.club-dashboard-back {
+    display: none !important
+  }
+
+  html body #headDashboardView .president-quick-card, html body #headDashboardView .stat-box {
+    padding: 12px !important
+  }
+
+  html body #headDashboardView .stat-box strong {
+    font-size: 1.35rem !important
+  }
+
+  html body #headDashboardView .president-quick-card :is(small, p, span:not(:first-child)) {
+    font-size: .72rem !important
+  }
+}
+
+html body #myFormsView .portal-profile .portal-heading {
+  position: relative;
+  overflow: hidden !important;
+  min-height: 130px !important;
+  margin: 0 !important;
+  padding: 26px 28px !important;
+  border: 1px solid #f1dcdc !important;
+  border-radius: 22px !important;
+  background: linear-gradient(90deg, #fdf3f2 38%, rgba(253, 243, 242, .6) 60%, rgba(253, 243, 242, 0) 80%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right center/cover no-repeat !important
+}
+
+html body #myFormsView .portal-profile .portal-heading h2 {
+  font-size: clamp(1.5rem, 3vw, 2.1rem) !important;
+  color: #1b2340 !important
+}
+
+html body #myFormsView .portal-profile .portal-heading p {
+  margin: 4px 0 0;
+  max-width: 28ch;
+  color: #475569;
+  font-size: .88rem;
+  line-height: 1.4;
+}
+
+html body #myFormsView .portal-profile-identity {
+  position: relative;
+  z-index: 1;
+  margin-top: -44px !important
+}
+
+html body #myFormsView .portal-avatar {
+  box-shadow: 0 0 0 5px var(--bg-panel), 0 12px 26px -12px rgba(52, 24, 36, .5) !important
+}
+
+html body #myFormsView .portal-profile-stats {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px !important
+}
+
+html body #myFormsView .portal-profile-stats>button {
+  display: grid !important;
+  place-items: center;
+  gap: 2px;
+  min-height: 0 !important;
+  padding: 14px 8px !important;
+  border-radius: 16px !important;
+  font-size: .78rem !important;
+  line-height: 1.25
+}
+
+html body #myFormsView .portal-profile-stats strong {
+  font-size: 1.45rem !important;
+  line-height: 1 !important
+}
+
+html body #myFormsView .portal-profile-actions {
+  border-radius: 18px !important;
+  overflow: hidden
+}
+
+:root[data-theme=dark] body #myFormsView .portal-profile .portal-heading {
+  border-color: rgba(255, 255, 255, .1) !important;
+  background: linear-gradient(90deg, #1a1220 38%, rgba(26, 18, 32, .65) 60%, rgba(26, 18, 32, .1) 85%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right center/cover no-repeat !important
+}
+
+:root[data-theme=dark] body #myFormsView .portal-profile .portal-heading h2 {
+  color: #fff !important
+}
+
+:root[data-theme=dark] body #myFormsView .portal-profile .portal-heading p {
+  color: #cbd2e0
+}
+
+@media (max-width:640px) {
+  html body #myFormsView .portal-profile .portal-heading {
+    min-height: 126px !important;
+    padding: 18px 18px 46px !important;
+    background: linear-gradient(90deg, rgb(253 243 242) 48%, rgb(253 243 242 / .9) 62%, rgb(253 243 242 / .55) 76%, rgb(253 243 242 / .12) 92%, rgb(253 243 242 / 0) 100%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp) right -24px center/auto 150px no-repeat, #fdf3f2 !important
+  }
+
+  :root[data-theme=dark] body #myFormsView .portal-profile .portal-heading {
+    background: linear-gradient(90deg, rgb(26 18 32) 48%, rgb(26 18 32 / .9) 62%, rgb(26 18 32 / .55) 76%, rgb(26 18 32 / .12) 92%, rgb(26 18 32 / 0) 100%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp) right -24px center/auto 150px no-repeat, #1a1220 !important
+  }
+
+  html body #myFormsView .portal-profile .portal-heading > div {
+    max-width: 64%;
+  }
+
+  html body #myFormsView .portal-profile-identity {
+    margin-top: -36px !important
+  }
+
+  html body #myFormsView .portal-profile-stats {
+    gap: 8px !important
+  }
+
+  html body #myFormsView .portal-profile-stats>button {
+    padding: 12px 4px !important;
+    font-size: .72rem !important
+  }
+
+  html body #myFormsView .portal-profile-stats strong {
+    font-size: 1.25rem !important
+  }
+}
+
+@media (min-width:741px) {
+  html body.home-page:has(#headDashboardView.active, #myFormsView.active) .app-container {
+    max-width: 100% !important;
+    padding-inline: clamp(32px, 6vw, 112px) !important
+  }
+
+  html body #myFormsView, html body #myFormsView .student-dashboard-layout, html body #myFormsView .student-dashboard-section {
+    max-width: none !important
+  }
+
+  html body #myFormsView .student-dashboard-layout {
+    grid-template-columns: var(--dashboard-sidebar-width) minmax(0, 1fr) !important;
+    gap: 20px !important;
+    align-items: start !important
+  }
+}
+
+html body #myFormsView .student-dashboard-sidebar {
+  align-self: start !important
+}
+
+html body #myFormsView .student-dashboard-sidebar::after {
+  max-height: 120px !important
+}
+
+@media (max-width:760px) {
+  html body .bottom-bar-menu {
+    width: min(300px, calc(100vw - 24px)) !important;
+    max-height: min(70dvh, 560px);
+    overflow-y: auto;
+    padding: 8px !important;
+    border: 1px solid #f1dcdc !important;
+    border-radius: 20px !important;
+    box-shadow: 0 24px 50px -20px rgba(52, 24, 36, .45) !important;
+    overscroll-behavior: contain
+  }
+
+  html body .bottom-bar-menu-item svg {
+    box-sizing: content-box;
+    width: 16px !important;
+    height: 16px !important;
+    border-radius: 9px
+  }
+
+  :root[data-theme=dark] body .bottom-bar-menu {
+    border-color: rgba(255, 255, 255, .1) !important
+  }
+
+  :root[data-theme=dark] body .bottom-bar-menu-item:hover, :root[data-theme=dark] body .bottom-bar-menu-item[aria-current=page] {
+    background: rgba(180, 42, 58, .18) !important;
+    color: #ffd6dc !important
+  }
+}
+
+@media (max-width:640px) {
+
+  html body #headDashboardView .committee-label {
+    letter-spacing: .06em !important
+  }
+
+  html body #headDashboardView .club-dashboard-subtitle {
+    font-size: .82rem !important
+  }
+
+  html body #headDashboardView .committee-top .top-actions, html body #headDashboardView .committee-top .top-actions+* {
+    max-width: none !important
+  }
+}
+
+@media (min-width:741px) {
+  html body main.committee-dashboard-layout, html body main.supervisor-main {
+    box-sizing: border-box;
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-inline: clamp(32px, 6vw, 112px) !important
+  }
+}
+
+@media (max-width:640px) {
+  html body #headDashboardView .committee-card {
+    padding: 0 !important;
+    border: 0 !important;
+    background: 0 0 !important;
+    box-shadow: none !important
+  }
+
+  html body #headDashboardView .committee-top {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+    margin-bottom: 12px !important;
+    padding: 14px !important;
+  box-sizing: border-box !important;
+    border-radius: 20px !important
+  }
+
+  html body #headDashboardView .club-dashboard-identity {
+    display: grid !important;
+    grid-template-columns: 52px minmax(0, 1fr) !important;
+    align-items: center !important;
+    gap: 12px !important;
+    max-width: none !important
+  }
+
+  html body #headDashboardView .club-dashboard-logo {
+    width: 52px !important;
+    height: 52px !important;
+    margin: 0 !important
+  }
+
+  html body #headDashboardView .committee-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: .6rem !important
+  }
+
+  html body #headDashboardView #clubDashboardName {
+    margin: 1px 0 !important;
+    font-size: 1.3rem !important;
+    line-height: 1.15 !important
+  }
+
+  html body #headDashboardView .club-dashboard-subtitle {
+    display: none !important
+  }
+
+  html body #headDashboardView .committee-top .top-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    align-self: stretch !important
+  }
+
+  html body #headDashboardView .committee-top .top-actions>:is(a, button) {
+    justify-content: center;
+    width: 100% !important;
+    min-height: 38px !important;
+    margin: 0 !important;
+    padding: 6px 8px !important;
+    font-size: .76rem !important;
+    text-align: center;
+    white-space: nowrap
+  }
+
+  html body #headDashboardView .committee-top .top-actions>:only-child {
+    grid-column: 1/-1
+  }
+}
+
+@media (max-width:760px) {
+  html body .bottom-bar-menu-heading {
+    display: block;
+    font-size: .66rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase
+  }
+
+  html body .bottom-bar-menu-heading:first-child {
+    padding-top: 4px
+  }
+
+  html body .bottom-bar-menu-item svg {
+    fill: none;
+    stroke: currentColor
+  }
+
+  html body .bottom-bar-menu-badge {
+    min-width: 20px;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: #b3222f;
+    color: #fff;
+    font-size: .68rem;
+    font-weight: 800;
+    text-align: center
+  }
+
+  html body.has-bottom-bar .mobile-menu-toggle {
+    display: none !important
+  }
+}
+
+html body .approval-checkpoint-more-list {
+  align-content: start !important;
+  grid-auto-rows: max-content !important
+}
+
+html body .approval-checkpoint-history-heading {
+  margin: 6px 0 0 !important
+}
+
+@media (max-width:760px) {
+  html body .bottom-bar-menu:not([hidden]) {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 6px !important;
+    right: 12px !important;
+    left: 12px !important;
+    width: auto !important;
+    max-width: 420px;
+    margin-inline: auto;
+    max-height: min(72dvh, 620px)
+  }
+
+  html body .bottom-bar-menu-head {
+    grid-column: 1/-1;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between
+  }
+
+  html body .bottom-bar-menu-head strong {
+    font-size: 1rem;
+    font-weight: 850;
+    color: var(--text-main);
+    color: #fff !important
+  }
+
+  html body .bottom-bar-menu-close {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer
+  }
+
+  html body .bottom-bar-menu-heading {
+    grid-column: 1/-1
+  }
+
+  html body .bottom-bar-menu-item {
+    display: flex !important;
+    justify-content: flex-start;
+    position: relative;
+    min-width: 0;
+    border-radius: 14px !important;
+    line-height: 1.25;
+    text-align: left
+  }
+
+  html body .bottom-bar-menu-item span {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden
+  }
+
+  html body .bottom-bar-menu-item[aria-current=page] {
+    border-color: #e9b9bf !important;
+    background: #fdf0ef !important
+  }
+
+  html body .bottom-bar-menu-badge {
+    top: 8px;
+    right: 8px;
+    margin: 0 !important
+  }
+
+  :root[data-theme=dark] body .bottom-bar-menu-head {
+    background: var(--bg-panel);
+    border-color: rgba(255, 255, 255, .1)
+  }
+
+  :root[data-theme=dark] body .bottom-bar-menu-close {
+    background: rgba(180, 42, 58, .22);
+    color: #ffd6dc
+  }
+
+  :root[data-theme=dark] body .bottom-bar-menu-item {
+    border-color: rgba(255, 255, 255, .08) !important;
+    background: rgba(255, 255, 255, .03) !important;
+    color: #eef1f7 !important
+  }
+
+  html body .bottom-bar-menu-item {
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    min-height: 50px !important;
+    padding: 8px !important;
+    font-size: .8rem !important
+  }
+
+  html body .bottom-bar-menu-item svg {
+    flex: none;
+    padding: 6px !important;
+    background: #f9edeb !important;
+    color: #8e1b2c !important
+  }
+
+  html body .bottom-bar-menu-badge {
+    position: static !important;
+    margin-left: auto !important
+  }
+
+  html body .bottom-bar-menu-heading {
+    padding: 8px 4px 0 !important
+  }
+
+  html body .bottom-bar-menu:not([hidden]) {
+    padding: 0 8px 8px !important;
+    border-radius: 20px !important
+  }
+
+  html body .bottom-bar-menu-head {
+    margin: 0-8px 4px !important;
+    padding: 14px !important;
+  box-sizing: border-box !important;
+    border: 0 !important;
+    border-radius: 20px 20px 0 0;
+    background: linear-gradient(110deg, #341824, #722237) !important
+  }
+
+  html body .bottom-bar-menu-close {
+    border: 1px solid rgba(255, 255, 255, .3) !important;
+    background: rgba(255, 255, 255, .14) !important;
+    color: #fff !important;
+    box-shadow: none !important
+  }
+
+  html body .bottom-bar-menu-item {
+    border: 0 !important;
+    background: 0 0 !important;
+    color: var(--text-main) !important;
+    font-weight: 700 !important
+  }
+
+  html body .bottom-bar-menu-item:hover, html body .bottom-bar-menu-item[aria-current=page] {
+    background: #fdf3f2 !important;
+    color: #781724 !important
+  }
+
+  html body .bottom-bar-menu-heading {
+    color: #64748b !important
+  }
+
+  :root[data-theme=dark] body .bottom-bar-menu-item:is(:hover, [aria-current=page]) {
+    background: rgba(180, 42, 58, .18) !important;
+    color: #ffd6dc !important
+  }
+
+  :root[data-theme=dark] body .bottom-bar-menu-item svg {
+    background: rgba(255, 255, 255, .92) !important;
+    color: #8e1b2c !important
+  }
+}
+
+@media (max-width: 1024px) {
+  html:root body #bottomBarMenu.bottom-bar-menu .bottom-bar-menu-head button.bottom-bar-menu-close {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px !important;
+    min-width: 44px !important;
+    height: 44px !important;
+    min-height: 44px !important;
+    box-sizing: border-box;
+    padding: 0 !important;
+    border: 1px solid rgba(255, 255, 255, .3) !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, .14) !important;
+    color: #fff !important;
+    font-size: 1.2rem;
+    line-height: 1;
+    box-shadow: none !important
+  }
+
+  html body #bottomBarMenu.bottom-bar-menu:not([hidden]),
+  html body #topbarNav #navLinks.nav-links {
+    position: fixed;
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    width: min(310px, 78vw) !important;
+    margin: 0;
+    padding: 0 9px 9px !important;
+    overflow: auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--border-color);
+    border-radius: 18px !important;
+    background: var(--bg-panel);
+    box-shadow: var(--shadow-xl);
+    transform: translateX(calc(100% + 12px));
+    visibility: hidden;
+    animation: none;
+    transition: transform .24s ease, visibility .24s;
+  }
+  html body #topbarNav #navLinks.nav-links {
+    inset: max(16px, calc(var(--sticky-site-header-height, 63px) + 8px)) 10px auto auto !important;
+    max-height: calc(100dvh - max(16px, calc(var(--sticky-site-header-height, 63px) + 8px)) - 80px);
+  }
+  html body #bottomBarMenu.bottom-bar-menu:not([hidden]) {
+    inset: auto max(12px, env(safe-area-inset-right)) var(--site-menu-bottom, 76px) auto !important;
+    max-height: calc(100dvh - var(--site-menu-bottom, 76px) - var(--sticky-site-header-height, 63px) - 8px);
+  }
+  html body #bottomBarMenu.bottom-bar-menu.opens-down:not([hidden]) {
+    inset: var(--site-menu-top) var(--site-menu-right, 10px) auto auto !important;
+    max-height: calc(100dvh - var(--site-menu-top) - 10px);
+  }
+  html body #bottomBarMenu.bottom-bar-menu.is-open,
+  html body #topbarNav #navLinks.nav-links.open {
+    transform: translateX(0);
+    visibility: visible;
+  }
+  #topbarNav .mobile-nav-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 5px;
+  }
+  #topbarNav .mobile-nav-heading button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--border-color);
+    border-radius: 50%;
+    background: var(--bg-soft);
+    color: var(--text-main);
+    font-size: 1.3rem;
+    line-height: 1;
+  }
+}
+@media (min-width: 1025px) {
+  #topbarNav .mobile-nav-heading, #bottomBarMenu.bottom-bar-menu { display: none !important; }
+}
+@media (max-width: 1024px) and (prefers-reduced-motion: reduce) {
+  html body #bottomBarMenu.bottom-bar-menu:not([hidden]), html body #topbarNav #navLinks.nav-links { transition: none; }
+}
+
+html body .committee-overview-stats {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
+  gap: 12px !important
+}
+
+@media (max-width:640px) {
+  html body .committee-overview-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important
+  }
+
+  html body #headDashboardView .president-recent-applicant::before, html body.has-bottom-bar .committee-card .top-actions a[href="/"], html body.has-bottom-bar .top-actions>a.secondary-btn[href="/"], html body.has-bottom-bar .top-actions>a.secondary-btn[href^="/?explore"] {
+    display: none !important
+  }
+
+  html body .committee-overview-stats.committee-overview-stats, html body .committee-overview-stats:is(.overview-grid-2, .overview-grid-3, .overview-grid-4) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important
+  }
+
+  html body #headDashboardView .committee-card>.committee-top>.top-actions {
+    display: grid !important;
+    grid-template-columns: 1fr 1fr !important;
+    gap: 8px !important
+  }
+
+  html body #headDashboardView .committee-card>.committee-top>.top-actions>* {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    font-size: .74rem !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    grid-column: auto !important;
+    grid-row: auto !important;
+    flex: none !important
+  }
+
+  html body #headDashboardView .president-recent-applicant {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-rows: auto auto;
+    align-items: center;
+    gap: 6px 10px !important;
+    padding: 10px 12px !important
+  }
+
+  html body #headDashboardView .president-recent-applicant>div:first-of-type {
+    grid-column: 1;
+    grid-row: 1/span 2;
+    min-width: 0;
+    padding: 0 !important
+  }
+
+  html body #headDashboardView .president-recent-applicant>div:first-of-type :is(strong, span) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+  }
+
+  html body #headDashboardView .president-recent-applicant .badge {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    margin: 0 !important
+  }
+
+  html body #headDashboardView .president-recent-applicant .secondary-btn {
+    grid-column: 2;
+    grid-row: 2;
+    width: auto !important;
+    min-height: 32px !important;
+    padding: 4px 14px !important;
+    margin: 0 !important;
+    font-size: .76rem !important
+  }
+
+  html body #headDashboardView .president-recent-heading {
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 8px;
+    display: flex !important;
+    justify-content: space-between !important;
+    text-align: left !important
+  }
+
+  html body #headDashboardView .president-recent-heading .secondary-btn {
+    width: auto !important;
+    flex: none;
+    min-height: 34px !important;
+    padding: 4px 12px !important;
+    font-size: .76rem !important
+  }
+
+  html body #headDashboardView .president-recent-applicant>div:first-child {
+    grid-column: 1 !important;
+    grid-row: 1/span 2 !important
+  }
+
+  html body #headDashboardView .president-recent-applicant>.badge {
+    grid-column: 2 !important;
+    grid-row: 1 !important
+  }
+
+  html body #headDashboardView .president-recent-applicant>.secondary-btn {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    justify-self: end !important
+  }
+
+  html body #headDashboardView .president-recent-applicant>div:first-child span {
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: .76rem
+  }
+}
+
+html body #headDashboardView .president-dashboard-section .stats-row .stat-box>strong {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  justify-self: start !important;
+  text-align: left !important;
+  line-height: 1 !important
+}
+
+html body #headDashboardView .president-dashboard-section .stats-row .stat-box>span {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  justify-self: start !important;
+  margin-top: 4px
+}
+
+@media (min-width:1025px) {
+  html body #headDashboardView .committee-top {
+    min-height: 0 !important
+  }
+}
+
+html body #headDashboardView .president-quick-grid {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)) !important
+}
+
+html body .nav-profile-initial:empty::before {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21v-1a8 8 0 0 1 16 0v1'/%3E%3C/svg%3E")center/contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21v-1a8 8 0 0 1 16 0v1'/%3E%3C/svg%3E")center/contain no-repeat
+}
+
+html body .nav-profile-initial.has-photo {
+  color: transparent !important;
+  background-size: cover !important;
+  background-position: center !important
+}
+
+html body .nav-profile-initial.has-photo::before {
+  display: none !important
+}
+
+html body :is(#clubGrid .clubs-banner-media, .miu-featured-image, #clubDetail .detail-logo-frame, .booth-sheet-logo, .club-ref-mini-logo, .club-ref-event-thumb) {
+  overflow: hidden !important;
+  padding: 0 !important
+}
+
+/* Show featured club logos only once shared.js has fitted them, so the raw upload never flashes. */
+html body img.miu-featured-image:not([data-logo-ready]) {
+  opacity: 0
+}
+
+/* Keep club artwork centered inside the existing tile. */
+html body #clubDetail .detail-logo-frame .detail-logo, html body #clubGrid .clubs-banner-media .club-image, html body .booth-sheet-logo img, html body .club-ref-event-thumb img, html body .club-ref-mini-logo img, html body .miu-featured-image img, html body img.miu-featured-image {
+  box-sizing: border-box;
+  object-fit: contain !important;
+  object-position: center !important;
+  padding: 2px !important;
+  background-color: var(--logo-tile-color, transparent) !important;
+  transform: none
+}
+
+/* Keep the fitted club logo inside its square frame: a tall trimmed copy must not grow past it. */
+html body #clubDetail .detail-logo-frame .detail-logo {
+  height: 100% !important;
+  min-height: 0 !important;
+  max-height: 100%
+}
+
+html body #myFormsView .my-form-logo {
+  padding: 1px !important
+}
+
+/* Freeze the page behind any open popup: calendar, event details, every <dialog>
+   window, the mobile dashboard drawer, the mobile top menu, the bottom-bar menu and the account menu */
+html:has(body.modal-open),
+body.modal-open,
+html:has(dialog[open]:modal),
+html:has(body.dashboard-drawer-open),
+html:has(#navLinks.open),
