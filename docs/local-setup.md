@@ -33,6 +33,8 @@ Stop the server (Ctrl+C), then:
 
 ```
 git checkout -- data/club-views.json
+git fetch
+git checkout test-bugs-and-admin-bugs
 git pull
 npm start
 ```
@@ -40,6 +42,7 @@ npm start
 - `git pull` brings the new code and removes the files and folders that were deleted. The pages are already built.
 - `npm start` and `npm run dev` install the packages by themselves when `package-lock.json` changed.
 - The first line drops the view counters the server writes, which can otherwise block the pull.
+- The `checkout` line matters on a computer that is still on `react-spa`: a plain `git pull` there brings nothing new.
 - The database is **never** changed automatically. When `changed database script/sync-original-database.sql` changed, take
   a backup and run it yourself (see the README in that folder). It can be run again safely.
 
