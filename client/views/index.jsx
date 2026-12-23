@@ -1221,7 +1221,7 @@ export function Body() {
                           <div className="field-group">
                             <label htmlFor="committeeHeadEmail">Head MIU Google email</label>
                             {' '}
-                            <input id="committeeHeadEmail" name="email" type="email" placeholder="name@miuegypt.edu.eg" maxLength="254" pattern="[a-zA-Z0-9._%+-]+@miuegypt[.]edu[.]eg" autoComplete="off" autoCapitalize="none" spellCheck="false" required />
+                            <input id="committeeHeadEmail" name="email" type="email" placeholder="name@miuegypt.edu.eg" maxLength="254" pattern="[a-zA-Z0-9._%+\-]+@miuegypt[.]edu[.]eg" autoComplete="off" autoCapitalize="none" spellCheck="false" required />
                             {' '}
                             <small>Signs in with MIU Google.</small>
                           </div>
@@ -1248,7 +1248,7 @@ export function Body() {
                         <div className="field-group">
                           <label htmlFor="vicePresidentEmail">Vice president MIU Google email</label>
                           {' '}
-                          <input id="vicePresidentEmail" name="email" type="email" placeholder="name@miuegypt.edu.eg" maxLength="254" pattern="[a-zA-Z0-9._%+-]+@miuegypt[.]edu[.]eg" autoComplete="off" autoCapitalize="none" spellCheck="false" required />
+                          <input id="vicePresidentEmail" name="email" type="email" placeholder="name@miuegypt.edu.eg" maxLength="254" pattern="[a-zA-Z0-9._%+\-]+@miuegypt[.]edu[.]eg" autoComplete="off" autoCapitalize="none" spellCheck="false" required />
                           {' '}
                           <small>Signs in with MIU Google.</small>
                         </div>
