@@ -10,7 +10,8 @@ anything users see or do. Read all of this before changing code.
    Before dropping an id or class, grep `public/assets/css` for it.
 2. **Git:** work only on branch `test-bugs-and-admin-bugs` and push only that branch. Never commit to or push
    `main` (it deploys production on Vercel) or `react-spa`.
-3. **Database:** local writes go to a real database. Never run destructive SQL, migrations or
+3. **Database:** local writes go to a real database. `npm start` and `npm run dev` update and fix the database in `.env`
+   once per version (`scripts/sync-database.cjs`); `node server.js` does not. Never run destructive SQL, migrations or
    imports, and never touch Azure, without the owner's explicit OK.
 4. **Never commit** `.env*`, `database-backup/`, or `data/club-views.json` (running the server
    changes that file; restore it with `git checkout -- data/club-views.json`).

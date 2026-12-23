@@ -1,4 +1,11 @@
-# After taking the branch: one double-click
+# After taking the branch: just start the site
+
+`npm start` or `npm run dev` does it by itself. The first start after taking the branch updates the database in `.env` and
+fixes its data, then opens the site (`scripts/sync-database.cjs`). It does this once for each version and each database;
+if something could not be saved, the next start tries again. Check `.env` before you start.
+
+A site on Vercel does not run `npm start`. For its database, put that database in `.env` on a PC and start the site
+there once, or use the double-click file:
 
 1. Check that `.env` in the project folder points to the database you want to update, and stop the site.
 2. Double-click **fix-club-data.cmd** in this folder. It asks nothing and does everything:
@@ -8,7 +15,7 @@
 3. Read the lines with "PLEASE CHECK": only a person can decide those. Start the site again.
 
 **It saves at once, on the database in `.env`.** It makes no backup, so use a database you have a backup of. To only look first, use the command without `--apply` further down.
-It does not run when you pull the branch; double-click it once. It can be run again at any time, and when everything is
+It can be run again at any time, and when everything is
 right it changes nothing.
 
 # Updating only the structure, by hand in SSMS

@@ -22,6 +22,6 @@ test('packages are installed only when package-lock.json changed, and a failed i
 
 test('npm start and npm run dev both check the packages first', () => {
   const { scripts } = require('../package.json');
-  assert.equal(scripts.prestart, 'node scripts/sync-packages.cjs');
+  assert.match(scripts.prestart, /^node scripts\/sync-packages\.cjs/);
   assert.equal(scripts.predev, scripts.prestart);
 });
