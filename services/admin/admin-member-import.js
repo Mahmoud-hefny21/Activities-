@@ -6,7 +6,8 @@
 const crypto = require('node:crypto');
 const { resolveMiuId } = require('../../public/assets/js/student-fields');
 const { findClub } = require('../../public/assets/js/club-names');
-const { isViceBadge, isBoardBadge, isHeadBadge } = require('../clubs/member-badges');
+const { isViceBadge, isBoardBadge, isHeadBadge, isHeadTitle, headTitle } = require('../clubs/member-badges');
+const { sameCommittee } = require('../clubs/committee-match');
 const { headCan } = require('../clubs/head-permissions');
 
 const clean = (value, max) => String(value ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, max);
@@ -66,7 +67,7 @@ const applicationAsEntry = application => application && ({
 // One import for the admin (any club) and for a club's owners (their club only).
 // Compares every row with what the website has: new people are added, changed fields are updated (the sheet is the
 // newest copy), identical rows are skipped, and members missing from the sheet are listed and kept. Nothing is deleted.
-async function runMemberImport({ Club, Application, StudentAccount = null, body, onlyClubId = null, vicePresidents = null, canAddVice = true, membersOnly = false }) {
+async function runMemberImport({ Club, Application, StudentAccount = null, body, onlyClubId = null, vicePresidents = null, heads = null, canAddVice = true, membersOnly = false }) {
   let rows = body?.rows;
   const dryRun = body?.dryRun === true, grid = body?.grid;
   if (Array.isArray(grid) ? !grid.length || grid.length > 3100 : !Array.isArray(rows) || !rows.length || rows.length > 3000) return { status: 400, json: { message: 'Send between 1 and 3,000 member rows.' } };
@@ -105,7 +106,8 @@ async function runMemberImport({ Club, Application, StudentAccount = null, body,
     if (!plan.has(club.id)) plan.set(club.id, {
       club, roster: new Map((club.memberRoster || []).map(entry => [String(entry.email || '').toLowerCase(), entry])),
       applications: new Map(applications.filter(item => Number(item.clubId) === Number(club.id)).map(item => [String(item.email || '').toLowerCase(), item])),
-      updates: new Map(), inSheet: new Set(), vices: vicePresidents ? await vicePresidents.emails(club.id) : new Set()
+      updates: new Map(), inSheet: new Set(), vices: vicePresidents ? await vicePresidents.emails(club.id) : new Set(),
+      heads: heads ? await heads.committees(club.id) : new Map()
     });
     const target = plan.get(club.id);
     target.inSheet.add(member.email);
@@ -122,16 +124,25 @@ async function runMemberImport({ Club, Application, StudentAccount = null, body,
     if (keepsVice) Object.assign(next, { position: current.position, committee: current.committee });
     const viceBadge = vicePresidents && !isVice && isViceBadge(next.position) ? { position: next.position, committee: 'Board' } : null;
     if (viceBadge && !canAddVice) { report.push({ rowNumber, name: member.name, email: member.email, club: club.name, status: 'error', message: 'Only the club president can give the Vice President badge' }); continue; }
+    // A Head or Co-Head badge gives the committee's dashboard the same way, also when only the dashboard is missing.
+    const heldCommittee = target.heads.get(member.email);
+    const keepsHead = heldCommittee !== undefined && !keepsVice && !viceBadge && isHeadBadge(current?.position) && !isHeadBadge(next.position);
+    if (keepsHead) Object.assign(next, { position: current.position, committee: current.committee });
+    const headBadge = heads && !membersOnly && !keepsVice && isHeadTitle(next.position) && !/^(general|board)$/i.test(next.committee)
+      && (heldCommittee === undefined || !sameCommittee(heldCommittee, next.committee) || headTitle(current) !== headTitle(next)) ? { position: next.position, committee: next.committee } : null;
     const changes = memberChanges(current, next);
+    if (keepsHead) changes.push('Stays committee head: the president can change that in the members list');
+    if (headBadge) changes.push(`Gets the ${headBadge.committee} committee dashboard`);
     if (keepsVice) changes.push('Stays Vice President: the president can change that in the members list');
     if (viceBadge) changes.push('Gets the Vice President dashboard');
     if (current && !changes.length && rosterEntry) { report.push({ rowNumber, name: member.name, email: member.email, club: club.name, status: 'unchanged', message: 'Same as the website: skipped' }); continue; }
     // Saved with the old badge first; the new badge and the access then come together.
     if (viceBadge) Object.assign(next, { position: current?.position || 'Member', committee: current?.committee || 'General' });
+    if (headBadge) Object.assign(next, { position: current?.position || 'Member', committee: current?.committee || next.committee });
     const row = { rowNumber, name: member.name, email: member.email, club: club.name, status: current ? 'updated' : 'added',
       message: current ? (changes.length ? changes.join(' · ') : 'Added to the club roster (already accepted through an application)') : ['New member', ...changes].join(' · ') };
     report.push(row);
-    target.updates.set(member.email, { entry: next, application, isNew: !current, viceBadge, row });
+    target.updates.set(member.email, { entry: next, application, isNew: !current, viceBadge, headBadge, headMode: heldCommittee === undefined ? 'add' : 'update', row });
   }
   // Members the website has for these clubs but the sheet does not list: shown, never removed.
   for (const { club, roster, applications: clubApplications, inSheet } of plan.values()) {
@@ -165,12 +176,14 @@ async function runMemberImport({ Club, Application, StudentAccount = null, body,
           await syncStudentProfileFromMember(StudentAccount, entry, { overwrite: false });
         }
       }
-      for (const { entry, viceBadge, row } of updates.values()) {
-        if (!viceBadge) continue;
-        try { await vicePresidents.add(club.id, entry.email, viceBadge); }
-        catch (error) {
-          if (!error.status) console.error('Vice president import failed:', error.name);
-          Object.assign(row, { status: 'error', message: `Saved as a member, but not as vice president: ${error.status ? error.message : 'please set the badge in the members list'}` });
+      for (const { entry, viceBadge, headBadge, headMode, row } of updates.values()) {
+        if (!viceBadge && !headBadge) continue;
+        try {
+          if (viceBadge) await vicePresidents.add(club.id, entry.email, viceBadge);
+          else await heads.save(club.id, entry.email, headBadge, headMode);
+        } catch (error) {
+          if (!error.status) console.error('Badge access import failed:', error.name);
+          Object.assign(row, { status: 'error', message: `Saved as a member, but not as ${viceBadge ? 'vice president' : headBadge.position}: ${error.status ? error.message : 'please set the badge in the members list'}` });
         }
       }
       saved += 1;
@@ -186,13 +199,13 @@ async function runMemberImport({ Club, Application, StudentAccount = null, body,
   return { status: 200, json: { dryRun, fixes, cleanedRows: fixes ? rows : undefined, savedClubs: saved, added: count('added'), updated: count('updated'), unchanged: count('unchanged'), missing: count('missing'), otherClubs: count('other'), errors: count('error'), rows: report.filter(item => item.status !== 'other') } };
 }
 
-function registerAdminMemberImport(app, { Club, Application, StudentAccount = null, requireLiveDatabase, isSameOriginRequest, vicePresidents = null }) {
+function registerAdminMemberImport(app, { Club, Application, StudentAccount = null, requireLiveDatabase, isSameOriginRequest, vicePresidents = null, heads = null }) {
   app.post('/api/admin/members/import', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
     if (!requireLiveDatabase(res)) return;
     try {
-      const result = await runMemberImport({ Club, Application, StudentAccount, body: req.body, vicePresidents });
+      const result = await runMemberImport({ Club, Application, StudentAccount, body: req.body, vicePresidents, heads });
       res.status(result.status).json(result.json);
     } catch (error) {
       console.error('Member import failed:', error.name, error.message);
@@ -202,13 +215,13 @@ function registerAdminMemberImport(app, { Club, Application, StudentAccount = nu
 }
 
 // The club's owners (president and vice presidents) import their own club's members the same way.
-function registerClubMemberImport(app, { Club, Application, StudentAccount = null, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest, vicePresidents = null }) {
+function registerClubMemberImport(app, { Club, Application, StudentAccount = null, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest, vicePresidents = null, heads = null }) {
   app.post('/api/club/members/import', requireClubAuth, requireClubOwner, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
     if (!requireLiveDatabase(res)) return;
     try {
-      const result = await runMemberImport({ Club, Application, StudentAccount, body: req.body, onlyClubId: req.clubAccount.clubId, vicePresidents, canAddVice: req.clubAccount.role === 'president', membersOnly: headCan(req.clubAccount, 'members') });
+      const result = await runMemberImport({ Club, Application, StudentAccount, body: req.body, onlyClubId: req.clubAccount.clubId, vicePresidents, heads, canAddVice: req.clubAccount.role === 'president', membersOnly: headCan(req.clubAccount, 'members') });
       res.status(result.status).json(result.json);
     } catch (error) {
       console.error('Club member import failed:', error.name, error.message);

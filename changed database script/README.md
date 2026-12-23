@@ -32,9 +32,10 @@ node "changed database script/convert-stored-images-to-webp.cjs" --apply --datab
 It only replaces an image when the WebP is smaller, skips the audit log, never touches a row that changed while it ran,
 and a second run does nothing. Photos kept on Cloudinary are not affected (the database only holds their links).
 
-## Members with the Vice President badge but no dashboard
+## Members with a Vice President or Head badge but no dashboard
 
-The badge used to be a title only. This script gives the Vice President dashboard to members who already have that badge.
+The badge used to be a title only. This script gives the Vice President dashboard, or the committee's dashboard for a Head
+or Co-Head badge, to members who already have that badge.
 Run it from the project folder with the same `.env` settings the site uses:
 
 ```

@@ -57,7 +57,12 @@ async function countOtherSoftwareDevelopmentAccounts(ClubAccount, email) {
   ] });
 }
 
-function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, sameOrigin, refreshAccount, removeAccount = () => {}, isAdminEmail = () => false }) {
+function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, sameOrigin, refreshAccount, removeAccount = () => {}, isAdminEmail = () => false, syncBadges = async () => {} }) {
+  // The roles are already saved when the badges follow, so a failure here is told, not undone.
+  const badgeProblem = (email, before, after) => syncBadges(email, before, after).then(() => '', error => {
+    console.error('Member badge sync failed:', error.name);
+    return ' The badge in the club members list could not be updated: set it there.';
+  });
   const publicAccount = account => ({ email: account.email, role: account.role, clubId: account.clubId,
     committee: account.committee || '', assignedClubIds: account.role === 'supervisor' ? account.assignedClubIds || []
       : ['president', 'vice_president', 'head'].includes(account.role) ? [account.clubId] : [], assignments: staffRoleAssignments(account),
@@ -140,10 +145,11 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, same
         throw new Error('STAFF_ASSIGNMENTS_SAVE_UNCONFIRMED');
       }
       refreshAccount(verified);
+      const badgeNote = await badgeProblem(value.email, existing, verified);
       const message = req.body.password
           ? 'Account saved. Sign in with the new password or MIU Google.'
           : 'Dashboard role saved. Sign in with MIU Google or the existing password.';
-      res.json({ ...publicAccount(verified), savedToDatabase: true, passwordUpdated: Boolean(req.body.password), message });
+      res.json({ ...publicAccount(verified), savedToDatabase: true, passwordUpdated: Boolean(req.body.password), message: message + badgeNote });
     } catch (error) {
       res.status(error.code === 11000 ? 409 : 503).json({ message: writeAcknowledged
         ? 'The database acknowledged the write, but the final account state could not be verified. Reload the account before retrying.'
@@ -170,7 +176,8 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, databaseReady, same
       const remaining = await ClubAccount.findOne({ _id: account._id }).select('_id').lean();
       if (remaining) return res.status(503).json({ message: 'The database acknowledged deletion, but it could not be verified. Reload before retrying.' });
       removeAccount(account);
-      return res.json({ email, deletedFromDatabase: true, message: 'Staff dashboard roles were removed.' });
+      const badgeNote = await badgeProblem(email, account, null);
+      return res.json({ email, deletedFromDatabase: true, message: `Staff dashboard roles were removed.${badgeNote}` });
     } catch {
       return res.status(503).json({ message: 'The account deletion could not be confirmed. Reload before retrying.' });
     }

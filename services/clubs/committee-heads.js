@@ -4,7 +4,7 @@ const { staffRoleAssignments } = require('../staff/staff-google-auth');
 // A committee head is a { role: 'head', clubId, committee } role assignment, so one
 // MIU Google account can head committees in several clubs (one committee per club)
 // alongside any other staff roles it already holds. Several accounts can share one committee
-// (a head and co-heads); a club's president and vice presidents are not committee heads.
+// (a head and co-heads); a club's president or vice president can also head one.
 const fail = (status, message) => Object.assign(new Error(message), { status });
 const headFilter = clubId => ({ $or: [{ role: 'head', clubId }, { roleAssignments: { $elemMatch: { role: 'head', clubId } } }] });
 
@@ -52,9 +52,6 @@ async function addHead({ ClubAccount, session, email, clubId, committee, blocked
   if (assignments.some(item => item.role === 'head' && item.clubId === clubId)) {
     throw fail(409, 'This person already heads a committee in this club.');
   }
-  if (assignments.some(item => ['president', 'vice_president'].includes(item.role) && item.clubId === clubId)) {
-    throw fail(409, 'The president and vice presidents are on the Board and cannot head a committee.');
-  }
   return saveAssignments(ClubAccount, session, existing, email,
     [...assignments, { role: 'head', clubId, assignedClubIds: [], committee }]);
 }
@@ -88,7 +85,7 @@ async function addVicePresident({ ClubAccount, session, email, clubId, blockedEm
   if (assignments.some(item => item.role === 'supervisor' && item.assignedClubIds.includes(clubId))) {
     throw fail(409, 'The club\'s Faculty Advisor cannot also be its vice president.');
   }
-  // Vice presidents are not committee heads: a promoted head of this club gives up the committee role.
+  // A promoted head of this club gives up the committee role; they can be made its head again afterwards.
   const headAt = assignments.findIndex(item => item.role === 'head' && item.clubId === clubId);
   const roles = [...assignments];
   roles.splice(headAt < 0 ? roles.length : headAt, headAt < 0 ? 0 : 1, { role: 'vice_president', clubId, assignedClubIds: [], committee: '' });

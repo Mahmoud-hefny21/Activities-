@@ -44,13 +44,14 @@ test('an existing president can also become a head in another club, keeping the 
   assert.deepEqual(ClubAccount.byEmail(head).roleAssignments.map(item => [item.role, item.clubId]), [['president', 5], ['head', 2]]);
 });
 
-test('one person heads one committee per club; the president and vice presidents head none', async () => {
+test('one person heads one committee per club; the president and vice presidents can head one too', async () => {
   const ClubAccount = fakeModel();
   await heads.addHead({ ...base, ClubAccount, email: head, clubId: 1, committee: 'IT' });
   await assert.rejects(heads.addHead({ ...base, ClubAccount, email: head, clubId: 1, committee: 'PR' }), { status: 409 });
   for (const role of ['president', 'vice_president']) {
     ClubAccount.accounts.push({ _id: role, email: role + '@miuegypt.edu.eg', role, clubId: 1, sessionVersion: 0 });
-    await assert.rejects(heads.addHead({ ...base, ClubAccount, email: role + '@miuegypt.edu.eg', clubId: 1, committee: 'PR' }), { status: 409 }, role);
+    await heads.addHead({ ...base, ClubAccount, email: role + '@miuegypt.edu.eg', clubId: 1, committee: 'PR' });
+    assert.deepEqual(ClubAccount.byEmail(role + '@miuegypt.edu.eg').roleAssignments.map(item => [item.role, item.committee]), [[role, ''], ['head', 'PR']]);
   }
   await assert.rejects(heads.addHead({ ...base, ClubAccount, email: 'admin@miuegypt.edu.eg', clubId: 1, committee: 'HR' }), { status: 400 });
 });
@@ -98,7 +99,7 @@ test('the president gives vice and co-vice presidents the vice_president role, a
   await heads.addVicePresident({ ...base, ClubAccount, email: vice, clubId: 1 });
   await heads.addVicePresident({ ...base, ClubAccount, email: head, clubId: 1 });
   assert.deepEqual((await heads.listVicePresidents(ClubAccount, 1)).map(item => item.email).sort(), [head, vice]);
-  // Vice presidents are not committee heads: a promoted head gives up the committee.
+  // A promoted head gives up the committee.
   assert.equal(ClubAccount.byEmail(head).role, 'vice_president');
   assert.deepEqual(ClubAccount.byEmail(head).roleAssignments.map(item => item.role), ['vice_president']);
   assert.deepEqual(await heads.listHeads(ClubAccount, 1), []);

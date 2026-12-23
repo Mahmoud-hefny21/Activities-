@@ -14,6 +14,7 @@ const isBoardBadge = position => /^\s*(co[\s-]*)?(vice|vp)\s*$/i.test(String(pos
 // The whole badge must read Vice President, so "Assistant to the VP" never opens the club's dashboard.
 const isViceBadge = position => /^\s*(co[\s-]*|first\s+|second\s+)?(vice([\s-]*president)?|vp)\s*$/i.test(String(position || ''));
 // A badge that really makes someone a committee's head, unlike "Assistant Head" or "Vice Head of IT".
+const isOwnerBadge = position => isViceBadge(position) || /^\s*(co[\s-]*)?president\s*$/i.test(String(position || ''));
 const isHeadTitle = position => isHeadBadge(position) && !/\b(vice|deputy|assistant|former|ex|to|for)\b/i.test(position);
 
 // The badges of one club inside a transaction. Accepted applications are the live source of a member's badge,
@@ -57,7 +58,30 @@ async function giveHeadBadge(badges, email, title, committee) {
     return;
   }
   if (isHeadBadge(current.position) && headTitle(current) === title && norm(current.committee) === norm(committee)) return;
+  // The president or a vice president who also heads a committee keeps the Board badge.
+  if (title === 'Head' && isOwnerBadge(current.position)) return;
   await badges.set(email, `${title} of ${committee}`, committee);
 }
 
-module.exports = { isHeadBadge, isBoardBadge, isViceBadge, isHeadTitle, headTitle, openBadges, requireFreeHead, giveHeadBadge };
+// The badge of someone who stops being a head. roles: what they still are in this club.
+const badgeAfterHead = (roles, committee) => roles.some(item => item.role === 'president') ? { position: 'President', committee: 'Board' }
+  : roles.some(item => item.role === 'vice_president') ? { position: 'Vice President', committee: 'Board' } : { position: 'Member', committee };
+
+// The administrator changed someone's roles in this club: the Head and Vice President badges follow.
+async function followRoles(badges, email, before, after) {
+  const current = badges.get(email);
+  if (!current) return;
+  const headBefore = before.find(item => item.role === 'head'), head = after.find(item => item.role === 'head');
+  const wasVice = before.some(item => item.role === 'vice_president'), isVice = after.some(item => item.role === 'vice_president');
+  if (head) {
+    if (norm(headBefore?.committee) !== norm(head.committee)) await giveHeadBadge(badges, email, headTitle(current), head.committee);
+    return;
+  }
+  let next = null;
+  if (headBefore && isHeadBadge(current.position)) next = badgeAfterHead(after, current.committee);
+  else if (isVice && !wasVice && !isOwnerBadge(current.position) && !isHeadBadge(current.position)) next = { position: 'Vice President', committee: 'Board' };
+  else if (wasVice && !isVice && isViceBadge(current.position)) next = { position: 'Member', committee: 'General' };
+  if (next) await badges.set(email, next.position, next.committee);
+}
+
+module.exports = { isHeadBadge, isBoardBadge, isViceBadge, isHeadTitle, headTitle, openBadges, requireFreeHead, giveHeadBadge, badgeAfterHead, followRoles };

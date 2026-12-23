@@ -7,6 +7,7 @@ const { withoutHeadTitle, sameCommittee } = require('./committee-match');
 const { memberTypeFor } = require('./club-member-intake');
 const memberBadges = require('./member-badges');
 const committeeHeads = require('./committee-heads');
+const { staffRoleAssignments } = require('../staff/staff-google-auth');
 
 const GENERAL = 'General';
 const norm = value => withoutHeadTitle(value).trim().toLowerCase();
@@ -41,8 +42,11 @@ async function removeCommittee({ Club, ClubAccount, Application, session, clubId
   const inCommittee = value => norm(value) === norm(name);
   // The heads lose the committee's dashboard first, whatever other roles they have.
   const heads = (await committeeHeads.listHeads(ClubAccount, clubId, session)).filter(head => inCommittee(head.committee)).map(head => head.email);
+  const boardBadges = new Map(); // a president or vice president who headed it goes back to the Board
   for (const email of heads) {
     const previous = await ClubAccount.findOne({ email }).session(session).lean();
+    const badge = memberBadges.badgeAfterHead(staffRoleAssignments(previous).filter(item => item.clubId === clubId), GENERAL);
+    if (badge.position !== 'Member') boardBadges.set(email.trim().toLowerCase(), badge);
     await committeeHeads.removeHead({ ClubAccount, session, email, clubId });
     await onHeadRemoved(previous, session);
   }
@@ -50,17 +54,21 @@ async function removeCommittee({ Club, ClubAccount, Application, session, clubId
   if (!club) throw fail(404, 'Club not found.');
   // A Head badge goes with the committee; every other badge is the member's own and stays.
   const badgeOf = position => (memberBadges.isHeadBadge(position) ? 'Member' : position || 'Member');
+  const placeOf = (email, position) => {
+    const board = memberBadges.isHeadBadge(position) && boardBadges.get(String(email || '').trim().toLowerCase());
+    return board ? { ...board, unassignedFrom: '' } : { position: badgeOf(position), committee: GENERAL, unassignedFrom: name };
+  };
   const applications = (await Application.find({ clubId, status: { $in: ['accepted', 'pending'] } }).select('id email status committee memberPosition').session(session).lean())
     .filter(item => inCommittee(item.committee))
-    .map(item => ({ ...item, memberPosition: badgeOf(item.memberPosition), committee: GENERAL, unassignedFrom: name }));
+    .map(item => { const { position, ...place } = placeOf(item.email, item.memberPosition); return { ...item, ...place, memberPosition: position }; });
   for (const item of applications) {
-    await Application.updateOne({ id: item.id, clubId }, { $set: { committee: GENERAL, unassignedFrom: name, memberPosition: item.memberPosition, memberType: memberTypeFor(item.memberPosition) } }, { session, runValidators: true });
+    await Application.updateOne({ id: item.id, clubId }, { $set: { committee: item.committee, unassignedFrom: item.unassignedFrom, memberPosition: item.memberPosition, memberType: memberTypeFor(item.memberPosition) } }, { session, runValidators: true });
   }
   const people = new Set(applications.filter(item => item.status === 'accepted').map(item => String(item.email || '').trim().toLowerCase() || `application-${item.id}`));
   for (const member of club.memberRoster) {
     if (!inCommittee(member.committee)) continue;
-    const position = badgeOf(member.position);
-    Object.assign(member, { committee: GENERAL, unassignedFrom: name, position, memberType: memberTypeFor(position) });
+    const place = placeOf(member.email, member.position);
+    Object.assign(member, { ...place, unassignedFrom: place.unassignedFrom || undefined, memberType: memberTypeFor(place.position) });
     people.add(String(member.email || '').trim().toLowerCase() || member.id);
   }
   // Its questions leave the forms; the club's question history keeps them, as after every question change.

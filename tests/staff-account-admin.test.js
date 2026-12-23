@@ -51,7 +51,7 @@ test('MIU Events can be assigned without club scope and gets its standalone dash
 
 async function fixture(t) {
   let account = null; let fail = false; let raced = false; let saved; let failReadback = false; let writeOptions; let otherSoftwareDevelopmentAccounts = 0;
-  const writes = [];
+  const writes = []; const synced = []; let syncFails = false;
   const app = express(); app.use(express.json());
   app.use('/api/admin', (req, res, next) => req.headers['x-test-admin'] === 'yes' ? next() : res.status(403).json({ message: 'Admin required' }));
   registerStaffAccountAdmin(app, {
@@ -71,7 +71,8 @@ async function fixture(t) {
     },
     Club: { find: () => query([{ id: 1, name: 'Assigned club' }]), countDocuments: async filter => filter.id.$in.filter(id => id === 1).length },
     databaseReady: () => true, sameOrigin: req => req.headers['x-test-origin'] !== 'invalid',
-    isAdminEmail: email => email === 'admin@miuegypt.edu.eg', refreshAccount: () => {}
+    isAdminEmail: email => email === 'admin@miuegypt.edu.eg', refreshAccount: () => {},
+    syncBadges: async (email, before, after) => { if (syncFails) throw new Error('DB_DOWN'); synced.push([email, before?.role || null, after?.role || null]); }
   });
   const server = await new Promise(resolve => { const instance = app.listen(0, '127.0.0.1', () => resolve(instance)); });
   t.after(() => new Promise(resolve => server.close(resolve)));
@@ -81,7 +82,7 @@ async function fixture(t) {
     });
     return { status: response.status, body: await response.json() };
   };
-  return { request, writes, saved: () => saved, writeOptions: () => writeOptions, set: value => { account = value; }, otherAdmins: value => { otherSoftwareDevelopmentAccounts = value; }, fail: () => { fail = true; }, race: () => { raced = true; }, failReadback: () => { failReadback = true; } };
+  return { synced, failSync: () => { syncFails = true; }, request, writes, saved: () => saved, writeOptions: () => writeOptions, set: value => { account = value; }, otherAdmins: value => { otherSoftwareDevelopmentAccounts = value; }, fail: () => { fail = true; }, race: () => { raced = true; }, failReadback: () => { failReadback = true; } };
 }
 test('only admin can assign roles and all changes require same-origin requests', async t => {
   const state = await fixture(t);
@@ -90,6 +91,16 @@ test('only admin can assign roles and all changes require same-origin requests',
   const result = await state.request({ ...base, email: 'admin@miuegypt.edu.eg' });
   assert.equal(result.status, 200, 'the configured global-admin email is not forced to keep this staff role');
   assert.equal(state.saved().email, 'admin@miuegypt.edu.eg');
+});
+test('member badges follow the roles when an account is saved or deleted', async t => {
+  const state = await fixture(t);
+  await state.request({ ...base, role: 'head', committee: 'IT' });
+  await state.request({ email: base.email }, {}, 'DELETE');
+  assert.deepEqual(state.synced, [[base.email, null, 'head'], [base.email, 'head', null]]);
+  state.failSync();
+  const result = await state.request({ ...base, role: 'head', committee: 'IT' });
+  assert.equal(result.status, 200);
+  assert.match(result.body.message, /badge in the club members list could not be updated/);
 });
 test('the final Software Development administrator cannot lose the role', async t => {
   const state = await fixture(t);

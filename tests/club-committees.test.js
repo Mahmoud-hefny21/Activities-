@@ -59,6 +59,16 @@ test('removing a committee keeps everyone in the club as General members who wai
   assert.equal(committees.waitingFrom({ committee: 'PR', unassignedFrom: 'Podcast' }), '');
 });
 
+test('a vice president who headed a removed committee goes back to the Board', async () => {
+  const email = 'v@miuegypt.edu.eg';
+  const mine = club({ memberRoster: [{ id: 'v', email, committee: 'IT', position: 'Head of IT' }] });
+  const account = { _id: 1, email, role: 'vice_president', clubId: 1, sessionVersion: 0, roleAssignments: [{ role: 'vice_president', clubId: 1 }, { role: 'head', clubId: 1, committee: 'IT' }] };
+  const ClubAccount = { find: () => query([account]), findOne: () => query(account), findOneAndUpdate(filter, update) { Object.assign(account, structuredClone(update.$set)); return query(account); } };
+  await committees.removeCommittee({ Club: clubModel(mine), ClubAccount, Application: { find: () => query([]) }, session: null, clubId: 1, committee: 'IT', known: ['General', 'IT'], onHeadRemoved: async () => {} });
+  assert.deepEqual([mine.memberRoster[0].position, mine.memberRoster[0].committee, mine.memberRoster[0].unassignedFrom], ['Vice President', 'Board', undefined]);
+  assert.deepEqual(account.roleAssignments.map(item => item.role), ['vice_president']);
+});
+
 test('a committee that was added takes a new name with its members and its settings', async () => {
   const mine = club({ memberRoster: [{ id: 'a', committee: 'Podcast' }, { id: 'b', committee: 'PR' }], committeeAvailability: [{ committee: 'Podcast', status: 'full', created: true }] });
   await committees.renameCreated({ Club: clubModel(mine), session: null, clubId: 1, from: 'podcast', to: 'Audio' });

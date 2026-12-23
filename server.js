@@ -5614,7 +5614,8 @@ async function refreshCachedClubAccounts(emails) {
 // Shared by the president and admin head routes. Head roles are per-club role
 // assignments, so one MIU Google account can head committees in several clubs.
 // onlyPerson: one head moves to another committee; the old committee's applications stay where they are.
-async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerson = false }) {
+// badge: the exact badge to save ("Human Resource Head"), when it came from a member's badge or a members sheet.
+async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerson = false, badge: exactBadge = '' }) {
   const oldEmail = String(req.params.email || '').trim().toLowerCase();
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : oldEmail;
   const committee = require('./services/clubs/committee-match').withoutHeadTitle(cleanText(req.body?.committee, 100));
@@ -5639,7 +5640,9 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerso
       const previousAccount = await ClubAccount.findOne({ email: oldEmail }).session(session).lean();
       const dropHeadBadge = async (address) => {
         const badge = badges.get(address);
-        if (badge && memberBadges.isHeadBadge(badge.position)) await badges.set(address, 'Member', badge.committee);
+        if (!badge || !memberBadges.isHeadBadge(badge.position)) return;
+        const next = memberBadges.badgeAfterHead(await clubRolesOf(clubId, address, session), badge.committee);
+        await badges.set(address, next.position, next.committee);
       };
       if (mode === 'add') {
         const title = requestedTitle || 'Head';
@@ -5672,6 +5675,7 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerso
           }
         }
       }
+      if (exactBadge && mode !== 'remove') await badges.set(email, exactBadge, committee);
       await recordClosedStaffAccount(previousAccount, session);
       await session.commitTransaction();
     } catch (error) {
@@ -5801,7 +5805,8 @@ const vicePresidentOnlyByPresident = () => Object.assign(new Error('Only the clu
 // A head who may manage members still never changes the people who lead the club, nor makes someone a leader.
 const leadersOnlyByOwner = () => Object.assign(new Error('Only the club president or vice president can add, change or remove the Board and committee heads.'), { status: 403 });
 const isClubLeader = (roles, ...positions) => roles.length > 0 || positions.some(position => memberBadges.isBoardBadge(position) || memberBadges.isHeadBadge(position));
-const clubRolesOf = async (clubId, email) => require('./services/staff/staff-google-auth').staffRoleAssignments(email ? await ClubAccount.findOne({ email }).lean() : null)
+const clubRolesOf = async (clubId, email, session = null) => require('./services/staff/staff-google-auth')
+  .staffRoleAssignments(email ? await (session ? ClubAccount.findOne({ email }).session(session) : ClubAccount.findOne({ email })).lean() : null)
   .filter(item => item.clubId === clubId);
 
 // Before a member's badge is saved: a Vice President or Head badge gives its dashboard, and taking that badge away
@@ -5819,7 +5824,8 @@ async function applyBadgeAccess(account, memberId, position, committee) {
   const isVice = held.some(item => item.role === 'vice_president'), wantsVice = memberBadges.isViceBadge(position);
   const viceChanges = wantsVice ? !isVice : isVice && memberBadges.isViceBadge(member.position);
   let headMode = '', headCommittee = '';
-  if (!wantsVice && (viceChanges || !held.some(item => ['president', 'vice_president'].includes(item.role)))) {
+  // The president and vice presidents can head a committee too. A head who becomes vice president gives it up in saveVicePresident.
+  if (!(wantsVice && viceChanges)) {
     const head = held.find(item => item.role === 'head');
     if (memberBadges.isHeadTitle(position)) {
       headCommittee = committee || member.committee || '';
@@ -5836,8 +5842,26 @@ async function applyBadgeAccess(account, memberId, position, committee) {
 // The Committee Heads change, called for a badge: a refusal is thrown instead of answered.
 async function saveHeadBadge({ clubId, mode, email, committee, position }) {
   const res = { code: 200, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; }, end() { return this; } };
-  await changeCommitteeHead({ params: { email }, body: { email, committee, title: memberBadges.headTitle({ position }) === 'Co-Head' ? 'co_head' : 'head' } }, res, { clubId, mode, onlyPerson: true });
+  await changeCommitteeHead({ params: { email }, body: { email, committee, title: memberBadges.headTitle({ position }) === 'Co-Head' ? 'co_head' : 'head' } }, res, { clubId, mode, onlyPerson: true, badge: position });
   if (res.code >= 400) throw Object.assign(new Error(res.body.message), { status: res.code });
+}
+
+// The administrator saved or deleted an account: its Head and Vice President badges follow the roles it has now.
+async function syncBadgesWithRoles(email, before, after) {
+  const { staffRoleAssignments } = require('./services/staff/staff-google-auth');
+  const rolesIn = (account, clubId) => staffRoleAssignments(account).filter(item => item.clubId === clubId && ['president', 'vice_president', 'head'].includes(item.role));
+  const clubIds = new Set([before, after].flatMap(staffRoleAssignments).map(item => item.clubId).filter(Boolean));
+  for (const clubId of clubIds) {
+    const [old, now] = [rolesIn(before, clubId), rolesIn(after, clubId)];
+    const key = roles => roles.map(item => `${item.role}:${item.committee}`).sort().join('|');
+    if (key(old) === key(now)) continue;
+    let badges;
+    await inTransaction(async session => {
+      badges = await memberBadges.openBadges({ Club, Application, clubId, session });
+      await memberBadges.followRoles(badges, email, old, now);
+    });
+    refreshCachedBadges(clubId, badges, [email]);
+  }
 }
 
 async function revokeVicePresident({ session, clubId, email }) {
@@ -8059,8 +8083,13 @@ const importVicePresidents = {
   emails: async clubId => new Set((await committeeHeads.listVicePresidents(ClubAccount, clubId)).map(person => person.email.toLowerCase())),
   add: (clubId, email, badge) => saveVicePresident({ clubId, email, add: true, badge })
 };
-require('./services/admin/admin-member-import').registerAdminMemberImport(app, { Club, Application, StudentAccount, requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents });
-require('./services/admin/admin-member-import').registerClubMemberImport(app, { Club, Application, StudentAccount, requireClubAuth, requireClubOwner: requireClubPermission('members'), requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents });
+// So does a Head or Co-Head badge.
+const importHeads = {
+  committees: async clubId => new Map((await committeeHeads.listHeads(ClubAccount, clubId)).map(head => [head.email.toLowerCase(), head.committee])),
+  save: (clubId, email, badge, mode) => saveHeadBadge({ clubId, mode, email, ...badge })
+};
+require('./services/admin/admin-member-import').registerAdminMemberImport(app, { Club, Application, StudentAccount, requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents, heads: importHeads });
+require('./services/admin/admin-member-import').registerClubMemberImport(app, { Club, Application, StudentAccount, requireClubAuth, requireClubOwner: requireClubPermission('members'), requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents, heads: importHeads });
 require('./services/clubs/drive-logo').registerDriveLogoImport(app, { cloudinary, cloudinaryConfigured: () => cloudinaryConfigured, folder: cloudinaryFolders.club, isSameOriginRequest });
 app.get('/api/site/homepage', (req, res) => {
   res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
@@ -8075,7 +8104,7 @@ app.get('/api/admin/login-settings', (req, res) => {
     environmentManaged: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) });
 });
 require('./services/staff/staff-account-admin').registerStaffAccountAdmin(app, {
-  ClubAccount, Club, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest, isAdminEmail: emailMatches,
+  ClubAccount, Club, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest, isAdminEmail: emailMatches, syncBadges: syncBadgesWithRoles,
   refreshAccount(account) {
     const index = clubAccounts.findIndex(item => item.email === account.email);
     if (index < 0) clubAccounts.push(account); else clubAccounts[index] = account;

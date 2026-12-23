@@ -1,5 +1,5 @@
-// Gives the Vice President dashboard to members whose badge already says Vice President but who have no access.
-// Before 2026-12-21 the badge was only a title, so those members could not open the dashboard.
+// Gives members the dashboard their badge already names but which they do not have: Vice President, or Head and
+// Co-Head of a committee. Badges written before the site linked the two (and by older Excel imports) were only a title.
 // Dry run (changes nothing):  node "changed database script/give-badge-access.cjs"
 // Save:                       node "changed database script/give-badge-access.cjs" --apply --database <name>
 // Uses the site's own .env database settings. Running it again does nothing. Nobody loses access.
@@ -14,28 +14,32 @@ const apply = process.argv.includes('--apply'), named = process.argv[process.arg
   const persistence = require('../database');
   await persistence.connect();
   const { Club, ClubAccount, Application } = require('../models');
-  const { isViceBadge } = require('../services/clubs/member-badges');
-  const { addVicePresident, listVicePresidents } = require('../services/clubs/committee-heads');
+  const { isViceBadge, isHeadTitle } = require('../services/clubs/member-badges');
+  const { addVicePresident, listVicePresidents, addHead, listHeads } = require('../services/clubs/committee-heads');
   const adminEmail = String(process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   let found = 0, saved = 0;
   for (const club of await Club.find({ archivedAt: null }).select('id name memberRoster').lean()) {
-    const badges = new Map((club.memberRoster || []).map(member => [String(member.email || '').toLowerCase(), member.position]));
+    const badges = new Map((club.memberRoster || []).map(member => [String(member.email || '').toLowerCase(), { position: member.position, committee: member.committee }]));
     // An accepted application is the live source of its member's badge.
-    for (const item of await Application.find({ clubId: club.id, status: 'accepted' }).select('email memberPosition').lean()) badges.set(String(item.email || '').toLowerCase(), item.memberPosition);
+    for (const item of await Application.find({ clubId: club.id, status: 'accepted' }).select('email memberPosition committee').lean()) badges.set(String(item.email || '').toLowerCase(), { position: item.memberPosition, committee: item.committee });
     const current = new Set((await listVicePresidents(ClubAccount, club.id)).map(person => person.email.toLowerCase()));
-    for (const [email, position] of badges) {
-      if (!isViceBadge(position) || current.has(email)) continue;
+    const heads = new Set((await listHeads(ClubAccount, club.id)).map(person => person.email.toLowerCase()));
+    for (const [email, { position, committee }] of badges) {
+      const vice = isViceBadge(position), head = !vice && isHeadTitle(position) && !/^\s*(general|board)?\s*$/i.test(committee || '');
+      if (!(vice && !current.has(email)) && !(head && !heads.has(email))) continue;
+      const access = vice ? 'vice president access' : `the ${committee} committee dashboard (badge: ${position})`;
       found += 1;
       if (!/^[a-z0-9._%+-]+@miuegypt\.edu\.eg$/.test(email)) { console.log(`${club.name}: ${email} skipped, not an MIU email`); continue; }
-      if (!apply) { console.log(`${club.name}: ${email} would get vice president access`); continue; }
+      if (!apply) { console.log(`${club.name}: ${email} would get ${access}`); continue; }
       const session = await persistence.startSession();
       try {
         session.startTransaction();
         await session.pending;
-        await addVicePresident({ ClubAccount, session, email, clubId: club.id, blockedEmail: value => value === adminEmail });
+        const change = { ClubAccount, session, email, clubId: club.id, blockedEmail: value => value === adminEmail };
+        await (vice ? addVicePresident(change) : addHead({ ...change, committee }));
         await session.commitTransaction();
         saved += 1;
-        console.log(`${club.name}: ${email} now has vice president access`);
+        console.log(`${club.name}: ${email} now has ${access}`);
       } catch (error) {
         await session.abortTransaction().catch(() => {});
         console.log(`${club.name}: ${email} skipped, ${error.status ? error.message : error.name}`);

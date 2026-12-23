@@ -61,12 +61,12 @@ test('Vice President and Head badges give and take their dashboard, only from th
   for (const name of ['Vice Head of IT', 'Assistant Head', 'Head to be', 'Member', '']) assert.equal(badgesService.isHeadTitle(name), false, name);
   const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
   const source = server.slice(server.indexOf('const vicePresidentOnlyByPresident'), server.indexOf('// The Committee Heads change, called for a badge'));
-  const roles = { v: ['vice_president', ''], h: ['head', 'IT'], odd: ['vice_president', ''], p: ['president', ''] };
-  const w = world([member('a', 'Member', 'IT'), member('g', 'Member', 'General'), member('v', 'Vice President', 'Board'), member('h', 'Head of IT', 'IT'), member('odd', 'Human Resource Head', 'HR'), member('p', 'Head of IT', 'IT')]);
+  const roles = { v: ['vice_president', ''], h: ['head', 'IT'], odd: ['vice_president', ''], p: ['president', ''], both: ['vice_president', '', 'HR'] };
+  const w = world([member('a', 'Member', 'IT'), member('g', 'Member', 'General'), member('v', 'Vice President', 'Board'), member('h', 'Head of IT', 'IT'), member('odd', 'Human Resource Head', 'HR'), member('p', 'Head of IT', 'IT'), member('both', 'Head of HR', 'HR')]);
   const run = async (role, id, position, committee = '') => {
     const calls = [];
     const apply = vm.runInNewContext(source + '; applyBadgeAccess', { headPermissions: require('../services/clubs/head-permissions'), memberBadges: badgesService, Club: w.Club, Application: w.Application, isClubOwner: account => account.role !== 'head',
-      sameCommittee: (a, b) => a === b, require: () => ({ staffRoleAssignments: account => account ? [{ role: account.role[0], clubId: 1, committee: account.role[1] }] : [] }),
+      sameCommittee: (a, b) => a === b, require: () => ({ staffRoleAssignments: account => account ? [{ role: account.role[0], clubId: 1, committee: account.role[1] }, ...(account.role[2] ? [{ role: 'head', clubId: 1, committee: account.role[2] }] : [])] : [] }),
       ClubAccount: { findOne: ({ email }) => ({ lean: async () => { const held = roles[email.split('@')[0]]; return held ? { role: held } : null; } }) },
       saveVicePresident: async change => { calls.push(change.add ? 'vice+' : 'vice-'); }, saveHeadBadge: async change => { calls.push(`${change.mode}:${change.committee}`); } });
     await apply({ role, clubId: 1 }, id, position, committee);
@@ -83,8 +83,32 @@ test('Vice President and Head badges give and take their dashboard, only from th
   assert.deepEqual(await run('vice_president', 'a', 'Writer'), []);
   // A role whose badge never matched it is left alone.
   assert.deepEqual(await run('president', 'odd', 'Writer'), []);
+  // A vice president with a Head badge gets that committee too, and gives it up with the badge.
+  assert.deepEqual(await run('president', 'odd', 'Human Resource Head', 'HR'), ['add:HR']);
+  assert.deepEqual(await run('vice_president', 'both', 'Writer'), ['remove:']);
+  assert.deepEqual(await run('vice_president', 'both', 'Vice President'), ['remove:']);
   assert.deepEqual(await run('president', 'p', 'Writer'), []);
   await assert.rejects(run('president', 'g', 'Head of PR'), { status: 400 });
   for (const role of ['vice_president', 'head']) for (const [id, position] of [['a', 'Vice President'], ['v', 'Member']]) await assert.rejects(run(role, id, position), { status: 403 });
   for (const [id, position] of [['a', 'Head of IT'], ['h', 'Writer']]) await assert.rejects(run('head', id, position), { status: 403 });
+});
+
+test('the badge follows the roles the administrator gives, and a Board badge comes back', async () => {
+  const role = (name, committee = '') => ({ role: name, clubId: 1, committee });
+  const follow = async (position, committee, before, after) => {
+    const w = world([member('a', position, committee)]);
+    await badgesService.followRoles(await badgesService.openBadges({ ...w, clubId: 1, session: null }), 'a@miuegypt.edu.eg', before, after);
+    return [w.db.roster[0].position, w.db.roster[0].committee];
+  };
+  const vice = role('vice_president'), it = role('head', 'IT');
+  assert.deepEqual(await follow('Member', 'PR', [], [it]), ['Head of IT', 'IT']);
+  assert.deepEqual(await follow('Head of IT', 'IT', [it], []), ['Member', 'IT']);
+  assert.deepEqual(await follow('Head of IT', 'IT', [it, vice], [vice]), ['Vice President', 'Board']);
+  assert.deepEqual(await follow('Head of IT', 'IT', [it, role('president')], [role('president')]), ['President', 'Board']);
+  assert.deepEqual(await follow('Vice President', 'Board', [vice], [vice, it]), ['Vice President', 'Board']);
+  assert.deepEqual(await follow('Member', 'PR', [], [vice]), ['Vice President', 'Board']);
+  assert.deepEqual(await follow('Vice President', 'Board', [vice], []), ['Member', 'General']);
+  // Nothing about the badge changed: it keeps its own words.
+  assert.deepEqual(await follow('Human Resource Head', 'HR', [role('head', 'HR')], [role('head', 'HR'), vice]), ['Human Resource Head', 'HR']);
+  assert.deepEqual(await follow('Writer', 'PR', [vice], []), ['Writer', 'PR']);
 });

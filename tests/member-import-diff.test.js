@@ -76,3 +76,25 @@ test('a Vice President badge in the sheet gives the access; only the president m
   assert.match(refused.row.message, /not as vice president: Already/);
   assert.equal(refused.club.memberRoster.find(entry => entry.email === same.email).position, 'Member');
 });
+
+test('a Head badge in the sheet gives the committee dashboard, also when only the dashboard is missing', async () => {
+  const mail = name => `${name}2400009@miuegypt.edu.eg`;
+  const saved = (name, position, committee) => ({ ...same, id: name, name: 'Sara Ali', email: mail(name), universityId: '2024/00009', position, committee, memberType: 'senior' });
+  const roster = [saved('linked', 'Head of PR', 'PR'), saved('missing', 'Head of HR', 'HR'), saved('kept', 'Head of IT', 'IT')];
+  const run = async (body, save = async () => {}) => {
+    const { Club, Application, club } = models({ roster }), calls = [];
+    const heads = { committees: async () => new Map([[mail('linked'), 'PR'], [mail('kept'), 'IT']]), save: async (clubId, email, badge, mode) => { calls.push([mode, email, badge.position, badge.committee]); await save(); } };
+    const { json } = await runMemberImport({ Club, Application, heads, ...body });
+    return { calls, club, row: name => json.rows.find(item => item.email === mail(name)), entry: name => club.memberRoster.find(item => item.email === mail(name)) };
+  };
+  const grid = [header, row('Sara Ali', mail('linked'), 'PR', 'Head of PR'), row('Sara Ali', mail('missing'), 'HR', 'Head of HR'), row('Sara Ali', mail('new'), 'Media', 'Co-Head of Media'), row('Sara Ali', mail('kept'), 'IT')];
+  const done = await run({ body: { grid } });
+  assert.deepEqual(done.calls, [['add', mail('missing'), 'Head of HR', 'HR'], ['add', mail('new'), 'Co-Head of Media', 'Media']]);
+  assert.equal(done.row('linked').status, 'unchanged');
+  assert.match(done.row('missing').message, /Gets the HR committee dashboard/);
+  assert.deepEqual([done.entry('kept').position, done.entry('kept').committee], ['Head of IT', 'IT']);
+  assert.deepEqual((await run({ body: { grid, dryRun: true } })).calls, []);
+  const refused = await run({ body: { grid } }, async () => { throw Object.assign(new Error('Media already has a head.'), { status: 409 }); });
+  assert.match(refused.row('new').message, /not as Co-Head of Media: Media already has a head/);
+  assert.equal(refused.entry('new').position, 'Member');
+});
