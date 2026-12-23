@@ -12,6 +12,11 @@ anything users see or do. Read all of this before changing code.
    production on Vercel). Push only `react-spa`.
 3. **Database:** local writes go to a real database. Never run destructive SQL, migrations or
    imports, and never touch Azure, without the owner's explicit OK.
+   Every database change (table, column, rule or data fix) must reach the owner's original database:
+   add a numbered, rerunnable file in `database/migrations/`, add it to `steps` (and the file count) in
+   `scripts/build-original-sync.cjs`, update `tests/original-sync.test.js`, run
+   `node scripts/build-original-sync.cjs`, and commit it all. The original PC applies it on its next `git pull`
+   (see `changed database script/README.md`), so treat pushing a migration as running it on real data.
 4. **Never commit** `.env*`, `database-backup/`, or `data/club-views.json` (running the server
    changes that file; restore it with `git checkout -- data/club-views.json`).
 5. Do not re-add `.html` files. Pages are React files rendered by the server.

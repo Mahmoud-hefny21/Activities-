@@ -23,6 +23,7 @@
     "sql:dry-run": "node scripts/sqlserver-migrate.cjs --dry-run",
     "sql:import": "node scripts/sqlserver-migrate.cjs --import",
     "sql:validate": "node scripts/sqlserver-migrate.cjs --validate",
+    "sql:original:sync": "node \"changed database script/auto-sync-original-database.cjs\" --apply",
     "sql:cleanup": "node scripts/sqlserver-cleanup.cjs",
     "sql:backup": "node scripts/sqlserver-operations.cjs backup",
     "sql:operations:verify": "node scripts/verify-sql-operations.cjs",
