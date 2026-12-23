@@ -15,6 +15,7 @@
 .supervisor-record button { justify-self: start; }
 .supervisor-request-card { display: grid; gap: 14px; }
 .supervisor-request-heading { display: grid; gap: 7px; min-width: 0; }
+.supervisor-request-heading > .badge-status { justify-self: start; }
 .supervisor-request-heading h3, .supervisor-request-heading p { margin: 0; overflow-wrap: anywhere; }
 .supervisor-request-heading p { color: var(--text-muted); }
 .supervisor-request-heading .supervisor-status { justify-self: start; background: #fff1d6; color: #9a450c; font-weight: 800; text-transform: uppercase; }

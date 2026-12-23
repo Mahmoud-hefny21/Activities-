@@ -14,9 +14,10 @@
   const descriptor = element => {
     if (!element || element.matches('.dashboard-drawer-close')) return null;
     if (element.id && modalTriggers.has(element.id)) return null;
-    for (const attribute of attributes) if (element.hasAttribute(attribute)) return { attribute, value: element.getAttribute(attribute) };
-    if (element.matches('a[href*="/pages/report-downloads.html"]')) return { attribute: 'href', value: element.getAttribute('href') };
+    // The id first: "All requests" and "Entry permits" open the same panel, so the panel alone cannot tell them apart.
     if (element.tagName === 'BUTTON' && element.id) return { attribute: 'id', value: element.id };
+    for (const attribute of attributes) if (element.hasAttribute(attribute)) return { attribute, value: element.getAttribute(attribute) };
+    if (element.matches('a[href*="/pages/report-downloads.html"], a[href="/pages/post-event-reports.html"], a[href="/pages/workflow.html"]')) return { attribute: 'href', value: element.getAttribute('href') };
     return null;
   };
   const equal = (a, b) => a && b && a.attribute === b.attribute && a.value === b.value;

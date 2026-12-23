@@ -8319,14 +8319,14 @@ html body :is(#boothDetail .booth-sheet-logo img, #sponsorDetail .booth-sheet-lo
 
 /* One template for every section title: the rounded 4px burgundy-gradient bar used by
    .miu-section-heading h2 (home, MIU Hub), instead of a flat border, on every page. */
-html body :is(#headDashboardView .president-quick-title, #headDashboardView .president-overview-heading h3, #myFormsView .student-section-heading h3, .miu-hub-toolbar h2, #clubDetail .detail-section h3, #clubDetail .detail-requirements h3, .saved-heading h1, .staff-dashboard .staff-todo .president-quick-title) {
+html body :is(#headDashboardView .president-quick-title, #headDashboardView .president-overview-heading h3, #myFormsView .student-section-heading h3, .miu-hub-toolbar h2, #clubDetail .detail-section h3, #clubDetail .detail-requirements h3, .saved-heading h1, .staff-dashboard .staff-todo .president-quick-title, .approval-dashboard .committee-card > :not(.committee-top) h2) {
   position: relative;
   padding-inline-start: 12px !important;
   border-inline-start: 0 !important;
   border-left: 0 !important;
   box-shadow: none !important;
 }
-html body :is(#headDashboardView .president-quick-title, #headDashboardView .president-overview-heading h3, #myFormsView .student-section-heading h3, .miu-hub-toolbar h2, #clubDetail .detail-section h3, #clubDetail .detail-requirements h3, .saved-heading h1, .staff-dashboard .staff-todo .president-quick-title)::before {
+html body :is(#headDashboardView .president-quick-title, #headDashboardView .president-overview-heading h3, #myFormsView .student-section-heading h3, .miu-hub-toolbar h2, #clubDetail .detail-section h3, #clubDetail .detail-requirements h3, .saved-heading h1, .staff-dashboard .staff-todo .president-quick-title, .approval-dashboard .committee-card > :not(.committee-top) h2)::before {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;

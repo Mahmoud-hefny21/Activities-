@@ -209,15 +209,18 @@ export function CommitteeAttendance() {
     const onSearch = () => setQuery(search.value);
     const onRefreshAll = () => badge(true);
     const onVisible = () => { if (document.visibilityState === 'visible') badge(); };
-    const buttons = [document.getElementById('openCommitteeAttendanceBtn'), document.getElementById('overviewAttendanceBtn')].filter(Boolean);
-    buttons.forEach(button => button.addEventListener('click', open));
+    const nav = document.getElementById('openCommitteeAttendanceBtn'), overview = document.getElementById('overviewAttendanceBtn');
+    const onOverview = () => nav.click(); // the overview card opens the sidebar's own entry
+    nav?.addEventListener('click', open);
+    overview?.addEventListener('click', onOverview);
     refresh?.addEventListener('click', onRefresh);
     search?.addEventListener('input', onSearch);
     window.addEventListener('dashboard:refresh', onRefreshAll);
     document.addEventListener('visibilitychange', onVisible);
     whenReady(() => { if (window.siteStartup?.afterStartup) window.siteStartup.afterStartup(() => badge()); else badge(); });
     return () => {
-      buttons.forEach(button => button.removeEventListener('click', open));
+      nav?.removeEventListener('click', open);
+      overview?.removeEventListener('click', onOverview);
       refresh?.removeEventListener('click', onRefresh);
       search?.removeEventListener('input', onSearch);
       window.removeEventListener('dashboard:refresh', onRefreshAll);

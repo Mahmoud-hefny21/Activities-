@@ -57,7 +57,7 @@ const panel = async name => { await act(async () => { fireEvent.click($(`.commit
 
 test('loads the assigned club: title, profile, overview counts and the club in the address', async () => {
   await open();
-  expect($('#supervisorTitle').textContent).toBe('Robotics · Faculty Advisor Dashboard');
+  expect($('#supervisorTitle').textContent).toBe('Robotics');
   expect($('#facultyAdvisorProfile').textContent).toBe('Dr. Lee · lee@x.test');
   expect($('#facultyAdvisorProfile').hidden).toBe(false);
   expect($('#supervisorFeedback').textContent).toBe('');
@@ -66,7 +66,13 @@ test('loads the assigned club: title, profile, overview counts and the club in t
   expect([...content().querySelectorAll('.overview-stat-card strong')].map(node => node.textContent)).toEqual(['1', '1', '1', '2']);
   // The club description card was removed from the overview (only the counts stay).
   expect(content().textContent).not.toContain('Robots.');
-  expect(content().querySelector('h2')).toBeNull();
+  expect(content().querySelector('h2').textContent).toBe('Overview');
+  // What waits for the advisor is listed under the counts, each with a button that opens it.
+  const waiting = [...content().querySelectorAll('.staff-todo .president-todo-item')];
+  expect(waiting.map(item => item.querySelector('strong').textContent)).toEqual(['Pending club requests', 'Speaker requests', 'Attendance approvals', 'MIU event attendance']);
+  await act(async () => { fireEvent.click(waiting[1].querySelector('button')); });
+  await settle();
+  expect(content().querySelector('form[data-decision-type="speaker"]')).not.toBeNull();
 });
 
 test('a club request: "Request changes" carries the comment into the dialog, which needs a field', async () => {

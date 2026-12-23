@@ -22,7 +22,7 @@ export function StaffAttention() {
             value: card.querySelector('strong')?.textContent.trim() || '',
             note: card.querySelector('small')?.textContent.trim() || ''
           }))
-          .filter(tile => /pending|awaiting|to review|reviews|restart/i.test(tile.label));
+          .filter(tile => /pending|awaiting|to review|reviews|restart|post-event/i.test(tile.label));
         const loaded = tiles.every(tile => /^\d/.test(tile.value));
         const waiting = tiles.filter(tile => Number(tile.value.replace(/[^0-9]/g, '')) > 0);
         section.hidden = !tiles.length;
@@ -55,13 +55,18 @@ export function StaffAttention() {
 
   if (!overview) return null;
   const { section, loaded, waiting } = overview;
-  return createPortal(<>
+  return createPortal(<AttentionList loaded={loaded} waiting={waiting.map(({ card, ...item }) => ({ ...item, open: () => card.click() }))} />, section);
+}
+
+// waiting: [{ label, value, note, open }]
+export function AttentionList({ waiting, loaded }) {
+  return <>
     <h3 id="staffTodoTitle" className="president-quick-title">Needs your attention</h3>
     <ul className="president-todo-list" aria-live="polite">
-      {waiting.length ? waiting.map(({ card, label, value, note }, index) => (
+      {waiting.length ? waiting.map(({ label, value, note, open }, index) => (
         <li key={index} className="president-todo-item is-warning">
           <div><strong>{label}</strong><span>{value} waiting{note ? ' \u00b7 ' + note : ''}</span></div>
-          <button type="button" className="secondary-btn president-todo-action" onClick={() => card.click()}>Open</button>
+          <button type="button" className="secondary-btn president-todo-action" onClick={open}>Open</button>
         </li>
       )) : loaded && (
         <li className="president-todo-item is-done">
@@ -69,5 +74,5 @@ export function StaffAttention() {
         </li>
       )}
     </ul>
-  </>, section);
+  </>;
 }

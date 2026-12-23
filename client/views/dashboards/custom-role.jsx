@@ -13,7 +13,7 @@ export function Head() {
       <title>{"Staff dashboard · MIU Activities"}</title>
       <CoreScripts />
       <CoreStyles />
-      <link rel="stylesheet" href={asset('/assets/css/pages/pr-dashboard.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/approval-dashboard.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/workflow.css')} />
       <script src={asset('/assets/js/theme.js')} defer></script>
       <script src={asset('/assets/js/layout.js')} defer></script>

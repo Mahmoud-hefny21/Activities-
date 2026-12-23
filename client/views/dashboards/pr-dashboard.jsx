@@ -1,37 +1,16 @@
 // The page at /dashboards/pr-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
-import { Slot } from '../../lib/slot.js';
 import { AttendanceApprovals, AttendanceReviewDialog } from '../../components/attendance/attendance-approvals.jsx';
 import { CommitteeAttendance } from '../../components/attendance/committee-attendance.jsx';
-import { CommitteeReview, AttachmentPreviewDialog, CommitteeHero, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review.jsx';
+import { CommitteeReview, AttachmentPreviewDialog, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review.jsx';
 import { MemberDirectory } from '../../components/staff/member-directory.jsx';
 import { PrStudentAttendance } from '../../components/attendance/student-attendance.jsx';
 import { FeedbackReview } from '../../components/content/student-feedback.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
+import { approvalBodyProps, ApprovalBrand, ApprovalHead, ApprovalHero, ApprovalScripts } from '../../components/staff/approval-page.jsx';
 export const htmlProps = { "lang": "en" };
-export const bodyProps = { "className": "staff-dashboard" };
+export const bodyProps = approvalBodyProps;
 
 export function Head() {
-  return (
-    <>
-      <PageMeta />
-      <CoreScripts />
-      <title>{"PR Dashboard · MIU Activities"}</title>
-      <FontPreload />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript />
-      <CoreStyles />
-      <AppIcons />
-      <link rel="stylesheet" href={asset('/assets/css/pages/pr-dashboard.css')} />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/event-reports.css')} />
-      <script src={asset('/assets/js/feed-media.js')} defer></script>
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/club-dashboard-ref.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/sidebar-clean.css')} />
-    </>
-  );
+  return <ApprovalHead title="PR Dashboard" />;
 }
 
 export function Body() {
@@ -43,6 +22,7 @@ export function Body() {
         <h1 className="visually-hidden">PR dashboard</h1>
         {' '}
         <aside className="committee-sidebar" data-unread-scope="pr" aria-label="PR dashboard navigation">
+          <ApprovalBrand name="PR Department" />
           <h2>DASHBOARD</h2>
           <a className="committee-sidebar-link is-active" href="#committeeOverviewPanel" data-dashboard-panel="committeeOverviewPanel">
             Overview
@@ -94,14 +74,13 @@ export function Body() {
         </aside>
         {' '}
         <section id="committee-overview" className="committee-card">
-          <CommitteeHero />
+          <ApprovalHero title="PR Department — Approvals" note="Your pending club requests and attendance reviews." />
           {' '}
           <p id="sessionMessage"></p>
           {' '}
           <section id="committeeOverviewPanel" className="committee-overview-panel">
             <span className="committee-label">PR DEPARTMENT</span>
             <h2>Overview</h2>
-            <p>Your pending club requests and attendance reviews.</p>
             {' '}
             <div className="committee-overview-stats overview-grid-4">
               <button className="overview-stat-card" type="button" data-dashboard-panel="pendingRequestsSection">
@@ -232,11 +211,7 @@ export function Body() {
       <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>
-      <Slot name="BUNDLE:dashboard-sidebar" />
-      <script src={asset('/assets/js/layout.js')} defer></script>
-      <script src={asset('/assets/js/theme.js')} defer></script>
-      <Slot name="BUNDLE:report-dashboard-panels" />
-      <Slot name="BUNDLE:staff-overview-card" />
+      <ApprovalScripts />
     </>
   );
 }

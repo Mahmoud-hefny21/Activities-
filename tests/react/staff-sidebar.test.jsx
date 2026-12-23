@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { StaffSidebar } from '../../client/components/staff/staff-sidebar.jsx';
 import { Body } from '../../client/views/dashboards/english-dashboard.jsx';
+import { Body as EventsBody } from '../../client/views/dashboards/miu-events-dashboard.jsx';
 
 afterEach(cleanup);
 
@@ -15,7 +16,7 @@ test('staff sidebar groups existing controls and preserves their clicks and badg
   requests.addEventListener('click', click);
   render(<StaffSidebar />);
   expect(sidebar.classList.contains('is-arranged')).toBe(true);
-  expect(sidebar.querySelector('.staff-sidebar-group').textContent).toBe('Reviews');
+  expect(sidebar.querySelector('h3')).toBeNull();
   expect(requests.querySelector('.sidebar-label').textContent).toBe('Pending requests');
   expect(requests.querySelector('.sidebar-icon').getAttribute('aria-hidden')).toBe('true');
   expect(requests.querySelector('[data-unread-badge]')).toBe(badge);
@@ -27,8 +28,47 @@ test('staff sidebar groups existing controls and preserves their clicks and badg
   reports.className = 'committee-sidebar-link';
   reports.textContent = 'Event reports';
   await act(async () => { sidebar.append(reports); });
-  await waitFor(() => expect(reports.previousElementSibling?.textContent).toBe('Reports'));
-  expect(reports.querySelector('.sidebar-label').textContent).toBe('Event reports');
+  await waitFor(() => expect(reports.querySelector('.sidebar-label')?.textContent).toBe('Event reports'));
+});
+
+test('approval dashboards merge related tools into one entry with tabs and a summed badge', async () => {
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
+  const sidebar = container.querySelector('.committee-sidebar');
+  const pending = sidebar.querySelector('[data-dashboard-panel="pendingRequestsSection"]');
+  const all = sidebar.querySelector('#openStatusOverviewBtn');
+  render(<StaffSidebar />);
+  const section = [...sidebar.querySelectorAll('.staff-section-link')].find(item => !item.hidden);
+  expect(section.querySelector('.sidebar-label').textContent).toBe('Requests');
+  expect(pending.classList.contains('is-in-section') && all.classList.contains('is-in-section')).toBe(true);
+  expect(container.querySelector('.staff-tabs')).toBeNull();
+
+  // "All requests" repeats what Pending requests counts, so only the pending number is shown.
+  const setBadge = (item, count) => { const badge = item.querySelector('[data-unread-badge]'); badge.hidden = false; badge.textContent = count; };
+  await act(async () => { setBadge(pending, '2'); setBadge(all, '9'); });
+  await waitFor(() => expect(section.querySelector('[data-unread-badge]').textContent).toBe('2'));
+
+  // The section opens its first tool through that tool's own click, and never reaches the sidebar itself.
+  const click = vi.fn(event => { event.preventDefault(); pending.classList.add('is-active'); });
+  const onSidebar = vi.fn();
+  pending.addEventListener('click', click);
+  sidebar.addEventListener('click', event => { if (event.target.closest('.staff-section-link')) onSidebar(); });
+  await act(async () => { fireEvent.click(section); });
+  expect(click).toHaveBeenCalledOnce();
+  expect(onSidebar).not.toHaveBeenCalled();
+  await waitFor(() => expect(container.querySelector('.staff-tabs [aria-current]')?.textContent).toBe('Pending requests2'));
+  expect(section.getAttribute('aria-current')).toBe('page');
+
+  const allClick = vi.fn(event => event.preventDefault());
+  all.addEventListener('click', allClick);
+  fireEvent.click([...container.querySelectorAll('.staff-tabs button')].find(tab => tab.textContent.startsWith('All requests')));
+  expect(allClick).toHaveBeenCalledOnce();
+});
+
+test('the MIU Events sidebar keeps its separate entries under group headings', () => {
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<EventsBody />) }} />);
+  render(<StaffSidebar />);
+  expect(container.querySelector('.staff-sidebar-group')).not.toBeNull();
+  expect(container.querySelector('.staff-section-link, .is-in-section')).toBeNull();
 });
 
 test('marks overview cards waiting or empty when their counts update', async () => {

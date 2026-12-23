@@ -9,6 +9,6 @@ const root = createRoot(document.createDocumentFragment());
 const role = document.querySelector('.committee-sidebar')?.dataset.unreadScope;
 if (role) flushSync(() => root.render(<>
   <StaffSidebar />
-  {['pr', 'english', 'dean', 'supervisor'].includes(role) && <StaffOverviewCard />}
+  {role === 'dean' && <StaffOverviewCard />}
   <StaffAttention />
 </>));

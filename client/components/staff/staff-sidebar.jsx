@@ -1,4 +1,5 @@
-import { useLayoutEffect } from 'react';
+import { useLayoutEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 const ICONS = {
   overview: '<path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/>',
@@ -35,8 +36,23 @@ const RULES = [
   [/speaker/i, 'Speakers', 'speaker']
 ];
 const GROUP_ORDER = ['Overview', 'Reviews', 'Clubs', 'Attendance', 'Reports', 'Speakers', 'More'];
+// Approval dashboards: tools that belong together share one sidebar entry, and tabs above the page switch between them.
+const APPROVAL_SCOPES = ['pr', 'english', 'dean', 'supervisor', 'security', 'sso'];
+const SECTIONS = [
+  ['Requests', 'requests', /pending requests|club requests|entry permit|all requests|restart review|approval requests/i],
+  ['Attendance', 'attendance', /attendance/i],
+  ['Events', 'events', /^events$|registrations/i],
+  ['Reports', 'report', /report/i]
+];
+// The tool that opens first is the one with work to decide on.
+const FIRST_TOOL = /^(pending requests|club requests|attendance (approvals|lists))/i;
+// Tracking lists repeat items already counted by the tool above, so they do not add to the section's number.
+const TRACKING = /^(all requests|entry permits|event attendance|all attendance history)/i;
 const labelOf = (item) => (item.querySelector('.sidebar-label')?.textContent || item.childNodes[0]?.textContent || item.textContent).replace(/\s+/g, ' ').trim();
 const classify = (item) => RULES.find(([pattern]) => pattern.test(labelOf(item))) || [null, 'More', null];
+const toolsOf = (sidebar) => [...sidebar.children].filter((child) => child.matches('a, button') && !child.matches('.dashboard-drawer-close, .staff-section-link'));
+const badgeOf = (item) => { const badge = item.querySelector('[data-unread-badge]'); return badge && !badge.hidden ? badge.textContent.trim() : ''; };
+const iconSvg = (icon) => `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[icon]}</svg>`;
 
 function decorate(item) {
   if (item.querySelector('.sidebar-icon')) return;
@@ -49,46 +65,89 @@ function decorate(item) {
     label.textContent = textNode.textContent.trim();
     textNode.replaceWith(label);
   }
-  if (icon) item.insertAdjacentHTML('afterbegin', `<svg class="sidebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[icon]}</svg>`);
+  if (icon) item.insertAdjacentHTML('afterbegin', iconSvg(icon));
 }
 
 // Keep the original sidebar nodes because other dashboard controllers bind to them.
-function connectStaffSidebar(sidebar) {
+function connectStaffSidebar(sidebar, setSection) {
+  const approval = APPROVAL_SCOPES.includes(sidebar.dataset.unreadScope);
   let arranging = false, frame;
   function arrange() {
     frame = undefined;
     arranging = true;
-    const items = [...sidebar.children].filter((child) => child.matches('a, button') && !child.matches('.dashboard-drawer-close'));
+    const items = toolsOf(sidebar);
     const heading = sidebar.querySelector(':scope > h2');
-    const groups = new Map(GROUP_ORDER.map((name) => [name, []]));
-    for (const item of items) { decorate(item); groups.get(classify(item)[1]).push(item); }
+    items.forEach(decorate);
     // Old group headings are replaced by the grouped ones below.
-    sidebar.querySelectorAll(':scope > h3, :scope > .staff-sidebar-group').forEach((node) => node.remove());
+    sidebar.querySelectorAll(':scope > h3').forEach((node) => node.remove());
     const after = heading || sidebar.querySelector(':scope > .dashboard-drawer-heading');
     const fragment = document.createDocumentFragment();
-    // Controls that are not links (such as the supervisor's club picker) stay near the top.
-    const controls = [...sidebar.children].filter((child) => !child.matches('a, button, h2, h3, .dashboard-drawer-heading, .staff-sidebar-group'));
-    if (controls.length) {
-      const title = document.createElement('h3');
-      title.className = 'staff-sidebar-group';
-      title.textContent = 'Assigned clubs';
-      fragment.append(title, ...controls);
-    }
-    for (const [name, members] of groups) {
-      if (!members.length) continue;
-      if (name !== 'Overview') {
-        const title = document.createElement('h3');
-        title.className = 'staff-sidebar-group';
-        title.textContent = name;
-        fragment.append(title);
+    if (approval) {
+      const sectionOf = (item) => (item === items[0] ? -1 : SECTIONS.findIndex(([, , pattern]) => pattern.test(labelOf(item))));
+      const order = (item) => { const index = sectionOf(item); return (index < 0 ? (item === items[0] ? -1 : SECTIONS.length) : index) * 2 + (FIRST_TOOL.test(labelOf(item)) ? 0 : 1); };
+      items.sort((a, b) => order(a) - order(b));
+      for (const item of items) {
+        const section = sections[sectionOf(item)];
+        if (section && !fragment.contains(section.button)) { section.tools = []; fragment.append(section.button); }
+        section?.tools.push(item);
+        fragment.append(item);
       }
-      members.forEach((member) => fragment.append(member));
+    } else {
+      const groups = new Map(GROUP_ORDER.map((name) => [name, []]));
+      for (const item of items) groups.get(classify(item)[1]).push(item);
+      for (const [name, members] of groups) {
+        if (!members.length) continue;
+        if (name !== 'Overview') {
+          const title = document.createElement('h3');
+          title.className = 'staff-sidebar-group';
+          title.textContent = name;
+          fragment.append(title);
+        }
+        members.forEach((member) => fragment.append(member));
+      }
     }
     if (after) after.after(fragment); else sidebar.append(fragment);
     sidebar.classList.add('is-arranged');
+    syncSections();
     observer?.takeRecords();
     arranging = false;
   }
+
+  // Each section button follows the tools behind it: selected with them, and showing their waiting work.
+  const sections = !approval ? [] : SECTIONS.map(([name, icon]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'committee-sidebar-link staff-section-link';
+    button.innerHTML = `${iconSvg(icon)}<span class="sidebar-label">${name}</span><span class="sidebar-unread-badge" data-unread-badge="section" hidden></span>`;
+    const section = { name, button, tools: [] };
+    // The tool's own click does the work (panel, badges, history); this one must not reach the sidebar's handler.
+    button.addEventListener('click', (event) => { event.stopPropagation(); section.tools.find((tool) => !tool.hidden)?.click(); });
+    return section;
+  });
+  function syncSections() {
+    let open = null;
+    for (const { name, button, tools } of sections) {
+      const visible = tools.filter((tool) => !tool.hidden);
+      const merged = visible.length > 1;
+      if (button.hidden === merged) button.hidden = !merged;
+      tools.forEach((tool) => tool.classList.toggle('is-in-section', merged));
+      const active = merged ? visible.find((tool) => tool.matches('.is-active')) : null;
+      button.classList.toggle('is-active', Boolean(active));
+      if (active && !button.hasAttribute('aria-current')) button.setAttribute('aria-current', 'page');
+      if (!active) button.removeAttribute('aria-current');
+      const counts = visible.map((tool, index) => (index && TRACKING.test(labelOf(tool)) ? '' : badgeOf(tool)));
+      const total = counts.some((count) => count.includes('+')) ? '99+' : String(counts.reduce((sum, count) => sum + (Number(count) || 0), 0));
+      const badge = button.querySelector('.sidebar-unread-badge');
+      if (badge.textContent !== total) badge.textContent = total;
+      if (badge.hidden !== (total === '0')) badge.hidden = total === '0';
+      if (active) open = { name, tools: visible.map((tool) => ({ tool, label: labelOf(tool), count: badgeOf(tool), active: tool === active })) };
+    }
+    setSection?.(open);
+  }
+  let sectionFrame;
+  const sectionObserver = new MutationObserver(() => {
+    sectionFrame ??= requestAnimationFrame(() => { sectionFrame = undefined; syncSections(); });
+  });
   // Re-arrange only when a new, not-yet-decorated link appears; our own moves are ignored,
   // otherwise the sidebar would rebuild itself every frame and swallow clicks.
   const hasNewItem = () => [...sidebar.children].some((child) => child.matches('a, button') && !child.matches('.dashboard-drawer-close') && !child.querySelector('.sidebar-icon, .sidebar-label'));
@@ -99,6 +158,7 @@ function connectStaffSidebar(sidebar) {
   observer.observe(sidebar, { childList: true });
   arrange();
   observer.takeRecords();
+  if (approval) sectionObserver.observe(sidebar, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
 
   // Overview cards: mark the ones waiting for this reviewer so phones and tablets show them first.
   const markCards = () => document.querySelectorAll('.committee-overview-stats .overview-stat-card').forEach((card) => {
@@ -124,6 +184,8 @@ function connectStaffSidebar(sidebar) {
 
   return () => {
     observer.disconnect();
+    sectionObserver.disconnect();
+    cancelAnimationFrame(sectionFrame);
     overviewObserver.disconnect();
     cancelAnimationFrame(frame);
     cancelAnimationFrame(overviewFrame);
@@ -131,9 +193,33 @@ function connectStaffSidebar(sidebar) {
 }
 
 export function StaffSidebar() {
+  const [section, setSection] = useState(null); // the open section: { name, tools }, or null
+  const [host, setHost] = useState(null);
   useLayoutEffect(() => {
     const sidebar = document.querySelector('.committee-sidebar');
-    if (sidebar) return connectStaffSidebar(sidebar);
+    if (!sidebar) return undefined;
+    const strip = document.createElement('div');
+    strip.className = 'staff-tabs-host';
+    document.querySelector('.committee-dashboard-layout .committee-top')?.after(strip);
+    setHost(strip);
+    const disconnect = connectStaffSidebar(sidebar, setSection);
+    return () => { disconnect(); strip.remove(); };
   }, []);
-  return null;
+  const active = section?.tools.find((tool) => tool.active)?.label;
+  // On phones the strip scrolls sideways: keep the open tab in view without moving the page.
+  useLayoutEffect(() => {
+    const nav = host?.querySelector('.staff-tabs'), tab = nav?.querySelector('[aria-current]');
+    if (tab) nav.scrollLeft = tab.offsetLeft - nav.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+  }, [host, active]);
+  if (!host || !section) return null;
+  return createPortal(
+    <nav className="staff-tabs" aria-label={section.name}>
+      {section.tools.map(({ tool, label, count, active }) => (
+        <button key={label} type="button" aria-current={active ? 'page' : undefined} onClick={() => tool.click()}>
+          {label}{count && <span className="staff-tab-count">{count}</span>}
+        </button>
+      ))}
+    </nav>,
+    host
+  );
 }

@@ -11,7 +11,8 @@ export function connectReportDashboardPanels() {
   const sidebar = document.querySelector('.committee-sidebar') || president || adminTabs;
   if (!sidebar) return;
   const scope = sidebar.dataset.unreadScope;
-  const modes = scope === 'pr' || scope === 'sso' ? ['attendance', 'open_attendance'] : ['reports', 'attendance', 'open_attendance'];
+  // English and Security have no download lists; their Approval requests and Post-event reports still open inside the dashboard.
+  const modes = scope === 'english' || scope === 'security' ? [] : scope === 'pr' || scope === 'sso' ? ['attendance', 'open_attendance'] : ['reports', 'attendance', 'open_attendance'];
   let host = document.querySelector('.president-dashboard-main') || document.querySelector('#committee-overview, .sso-content, .supervisor-main');
   if (adminTabs) {
     const layout = document.createElement('div'); layout.className = 'report-admin-layout';

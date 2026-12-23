@@ -1,37 +1,22 @@
 // The page at /dashboards/supervisor-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
-import { Slot } from '../../lib/slot.js';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FeedMedia } from '../../components/content/public-content.jsx';
 import { CollaboratorStatuses } from '../../components/content/collaboration.jsx';
+import { AttentionList } from '../../components/staff/staff-attention.jsx';
 import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/speaker-invitations.jsx';
 import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles } from '../../components/shared/page-head.jsx';
+import { asset } from '../../components/shared/page-head.jsx';
+import { approvalBodyProps, ApprovalBrand, ApprovalHead, ApprovalHero, ApprovalScripts } from '../../components/staff/approval-page.jsx';
 export const htmlProps = { "lang": "en" };
-export const bodyProps = { "className": "staff-dashboard" };
+export const bodyProps = approvalBodyProps;
 
 export function Head() {
   return (
-    <>
-      <meta charSet="UTF-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-      <title>{"Faculty Advisor Dashboard · MIU Activities"}</title>
-      <CoreScripts />
-      <CoreStyles />
+    <ApprovalHead title="Faculty Advisor Dashboard">
       <link rel="stylesheet" href={asset('/assets/css/pages/supervisor-dashboard.css')} />
-      <AppIcons />
-      <script src={asset('/assets/js/theme.js')} defer></script>
-      <script src={asset('/assets/js/layout.js')} defer></script>
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/event-reports.css')} />
-      <script src={asset('/assets/js/feed-media.js')}></script>
       <link rel="stylesheet" href={asset('/assets/css/pages/speaker-requests.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/pages/club-dashboard-ref.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/sidebar-clean.css')} />
-    </>
+    </ApprovalHead>
   );
 }
 
@@ -41,7 +26,10 @@ export function Body() {
       <div id="site-header"></div>
       {' '}
       <main className="app-container committee-dashboard-layout">
+        <h1 className="visually-hidden">Faculty Advisor dashboard</h1>
+        {' '}
         <aside className="committee-sidebar" data-unread-scope="supervisor" aria-label="Faculty Advisor Dashboard navigation">
+          <ApprovalBrand name="Faculty Advisor" />
           <h2>DASHBOARD</h2>
           {' '}
           <button className="committee-sidebar-link is-active" data-panel="overview" aria-current="page">
@@ -76,7 +64,7 @@ export function Body() {
           {' '}
           <h3>REPORTS</h3>
           {' '}
-          <button className="committee-sidebar-link" data-panel="reports">Activity reports</button>
+          <button className="committee-sidebar-link" data-panel="reports">Attendance approvals</button>
           {' '}
           <a className="committee-sidebar-link" href="/pages/report-downloads.html?type=attendance">
             Download attendance
@@ -92,13 +80,9 @@ export function Body() {
         </aside>
         {' '}
         <section className="committee-card supervisor-main" aria-labelledby="supervisorTitle">
-          <div className="committee-top miu-ref-hero">
-            <div className="miu-ref-hero-copy">
-              <span className="committee-label admin-eyebrow">FACULTY ADVISING</span>
-              <h1 id="supervisorTitle" className="miu-ref-hero-title">Faculty Advisor Dashboard</h1>
-              <p id="facultyAdvisorProfile" className="miu-ref-hero-sub" hidden></p>
-            </div>
-          </div>
+          <ApprovalHero label="FACULTY ADVISOR DASHBOARD" titleId="supervisorTitle" title="Faculty Advisor" note="Review your clubs and approve their new requests.">
+            <p id="facultyAdvisorProfile" className="club-dashboard-subtitle" hidden></p>
+          </ApprovalHero>
           {' '}
           <p id="supervisorFeedback" role="status" aria-live="polite">Loading assigned clubs…</p>
           {' '}
@@ -114,9 +98,7 @@ export function Body() {
       <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>
-      <Slot name="BUNDLE:report-dashboard-panels" />
-      <Slot name="BUNDLE:dashboard-sidebar" />
-      <Slot name="BUNDLE:staff-overview-card" />
+      <ApprovalScripts />
     </>
   );
 }
@@ -226,7 +208,7 @@ function DecisionForm({ type, id, status: itemStatus, workflow, ctl }) {
   );
 }
 
-// Approve / reject one attendance sheet: a club's (Activity reports) or an MIU event's.
+// Approve / reject one attendance sheet: a club's (Attendance approvals) or an MIU event's.
 function AttendanceDecision({ path, miu = false, audience, dataProps, label, placeholder, ctl }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
@@ -367,17 +349,29 @@ function PanelContent({ panel, ctl }) {
   if (!data) return null;
   const { club, requests, speakers, attendance } = data;
   if (panel === 'overview') {
-    const stat = (id, label, count, note) => <button className="overview-stat-card" type="button" data-panel={id} onClick={() => { ctl.selectPanel(id); if (id === 'requests') void ctl.loadClub(true); }}><span>{label}</span><strong>{count}</strong><small>{note}</small></button>;
+    const open = id => { ctl.selectPanel(id); if (id === 'requests') void ctl.loadClub(true); };
+    const isWaiting = item => item.status === 'pending_supervisor';
+    const pendingRequests = requests.filter(isWaiting).length, pendingSpeakers = speakers.filter(isWaiting).length;
+    const waiting = [
+      ['requests', pendingRequests, 'Pending club requests', 'Review club submissions'],
+      ['speakers', pendingSpeakers, 'Speaker requests', 'Review speaker proposals'],
+      ['reports', attendance.filter(item => item._id.approvalStatus === 'pending_supervisor').length, 'Attendance approvals', 'Approve club attendance'],
+      ['miuAttendance', ctl.miuReviews().length, 'MIU event attendance', 'Approve check-ins']
+    ];
+    const stat = (id, label, count, note) => <button className="overview-stat-card" type="button" data-panel={id} onClick={() => open(id)}><span>{label}</span><strong>{count}</strong><small>{note}</small></button>;
     return (
       <>
+        <span className="committee-label">FACULTY ADVISING</span>
+        <h2>Overview</h2>
         <div className="supervisor-summary">
           {stat('events', 'Events', club.events.length, 'Open club events')}
-          {stat('requests', 'Pending club requests', requests.filter(item => item.status === 'pending_supervisor').length, 'Review club submissions')}
-          {stat('speakers', 'Speaker requests', speakers.filter(item => item.status === 'pending_supervisor').length, 'Review speaker proposals')}
-          {stat('reports', 'Check-ins', attendance.reduce((sum, item) => sum + item.count, 0), 'Open activity reports')}
+          {stat('requests', 'Pending club requests', pendingRequests, 'Review club submissions')}
+          {stat('speakers', 'Speaker requests', pendingSpeakers, 'Review speaker proposals')}
+          {stat('reports', 'Check-ins', attendance.reduce((sum, item) => sum + item.count, 0), 'Open club attendance')}
         </div>
-        {' '}
-        <p className="supervisor-muted">Review your clubs and approve their new requests.</p>
+        <section className="president-todo staff-todo" aria-labelledby="staffTodoTitle">
+          <AttentionList loaded waiting={waiting.filter(([, count]) => count > 0).map(([id, count, label, note]) => ({ label, value: String(count), note, open: () => open(id) }))} />
+        </section>
       </>
     );
   }
@@ -405,7 +399,7 @@ function PanelContent({ panel, ctl }) {
   if (panel === 'speakers') return <><h2>External speaker requests</h2>{speakers.length ? speakers.map(item => <Speaker key={item.id} item={item} ctl={ctl} />) : <Empty>No speaker requests have been submitted.</Empty>}</>;
   return (
     <>
-      <h2>Activity reports</h2><p className="supervisor-muted">Attendance for your clubs’ events.</p>
+      <h2>Attendance approvals</h2><p className="supervisor-muted">Attendance for your clubs’ events.</p>
       {attendance.length ? attendance.map((item, index) => {
         const { approvalStatus, itemType, attendanceAudience, eventRequestId } = item._id;
         const audience = attendanceAudience === 'all_students' ? 'all_students' : 'members';
@@ -584,14 +578,14 @@ export function App() {
 
   function render() {
     panelsVisible();
-    // MIU attendance has its own data (the old code drew Activity reports here when a club load finished).
+    // MIU attendance has its own data (the old code drew the club's attendance here when a club load finished).
     if (st.panel === 'miuAttendance') { show('miuAttendance'); return; }
     const data = st.data;
     if (!data) return;
     const waiting = list => list.filter(item => item.status === 'pending_supervisor').map(item => `${data.club.id}:${item.id}:${item.updatedAt || item.status}`);
     window.dashboardUnread?.update('requests', waiting(data.requests));
     window.dashboardUnread?.update('speakerRequests', waiting(data.speakers));
-    el('supervisorTitle').textContent = `${data.club.name} · Faculty Advisor Dashboard`;
+    el('supervisorTitle').textContent = data.club.name;
     show(st.panel);
   }
   async function loadMiuAttendance(force = false, quiet = false) {
@@ -606,6 +600,7 @@ export function App() {
       const result = await st.api('/api/supervisor/miu-attendance'); st.miuReviews = result.reviews || []; st.miuLoadedAt = Date.now();
       window.dashboardUnread?.update('miuAttendance', st.miuReviews.map(item => `${item.eventRequestId}:${item.attendanceAudience}:${item.eventDate}`));
       if (st.panel === 'miuAttendance') show('miuAttendance');
+      else if (st.panel === 'overview' && st.data) show('overview'); // its "Needs your attention" list counts these
       if (!quiet) feedback('');
     } catch (error) { if (!quiet) feedback(hadData ? `Showing the last loaded attendance. ${error.message}` : error.message); }
     finally { if (!quiet) busy(false); }

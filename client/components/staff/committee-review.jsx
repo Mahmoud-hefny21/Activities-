@@ -704,9 +704,9 @@ export function CommitteeReview() {
     });
     on(el('openRestartOverviewBtn'), 'click', () => openOverview('restartable', 'Restart Review', 'Loading requests…'));
     document.querySelectorAll('[data-entry-permit-overview]').forEach(button => on(button, 'click', () => {
-      window.dashboardUnread?.activate('entryPermits');
       const nav = document.querySelector('.committee-sidebar [data-entry-permit-overview]');
-      document.querySelectorAll('.committee-sidebar-link').forEach(link => link.classList.toggle('is-active', link === nav));
+      if (nav && nav !== button) { nav.click(); return undefined; } // the overview card opens the sidebar's own entry
+      window.dashboardUnread?.activate('entryPermits');
       return openOverview('entry_permits', 'Entry Permits', 'Loading Entry Permits…');
     }));
     on(el('overviewRestartsBtn'), 'click', () => el('openRestartOverviewBtn')?.click());
@@ -743,24 +743,6 @@ export function CommitteeReview() {
 }
 
 // The frames this file fills, rendered on the server by the dashboards that share them.
-export function CommitteeHero() {
-  return (
-    <div className="committee-top miu-ref-hero">
-      <div className="miu-ref-hero-copy">
-        <div className="committee-label admin-eyebrow">APPROVALS COMMITTEE</div>
-        {' '}
-        <h2 id="committeeTitle" className="miu-ref-hero-title">Committee dashboard</h2>
-      </div>
-      {' '}
-      <div className="top-actions">
-        <a className="secondary-btn" href="/?explore=clubs">Home</a>
-        {' '}
-        <a className="secondary-btn" href="/" data-history-back="">Back</a>
-      </div>
-    </div>
-  );
-}
-
 export function RequestDialog({ restart = 'Restart Review', children }) {
   return (
     <dialog id="requestDialog" className="request-dialog" aria-labelledby="detailTitle">

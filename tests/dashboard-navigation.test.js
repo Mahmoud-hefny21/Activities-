@@ -43,3 +43,24 @@ test('a new dashboard visit clears the old saved section instead of restoring it
   const fresh = fixture(false, oldState);
   assert.deepEqual(JSON.parse(fresh.stored()), { current: null, stack: [] });
 });
+test('two tools that open the same panel are restored by their own id', () => {
+  const clicked = [];
+  let listener, timer, value = null;
+  const nav = { querySelector: () => controls[0], querySelectorAll: () => controls };
+  // PR and Dean: "Entry permits" and "All requests" both open #statusOverviewDialog.
+  const controls = ['permits', 'all'].map(id => ({
+    tagName: 'BUTTON', id, matches: () => false, hasAttribute: key => key === 'data-dashboard-panel',
+    getAttribute: key => key === 'id' ? id : key === 'data-dashboard-panel' ? 'statusOverviewDialog' : null,
+    getClientRects: () => [1], closest: selector => selector === '.view' ? null : nav, click: () => clicked.push(id)
+  }));
+  const run = type => vm.runInNewContext(fs.readFileSync(require.resolve('../public/assets/js/dashboard-navigation.js'), 'utf8'), {
+    window: {}, location: { pathname: '/dashboard' }, performance: { getEntriesByType: () => [{ type }] },
+    sessionStorage: { getItem: () => value, setItem: (key, text) => value = text },
+    document: { querySelectorAll: () => [nav], documentElement: { classList: { contains: () => false } }, addEventListener: (name, callback) => listener = callback },
+    setInterval: callback => { timer = callback; return 1; }, clearInterval() {}, Date
+  });
+  run('navigate');
+  listener({ target: { closest: () => controls[1] }, isTrusted: true });
+  run('reload'); timer();
+  assert.deepEqual(clicked, ['all']);
+});

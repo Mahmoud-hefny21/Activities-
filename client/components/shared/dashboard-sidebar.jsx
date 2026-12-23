@@ -65,7 +65,7 @@ function connectDashboardSidebar() {
   function showPanel(panelId) {
     const layout = sidebar.closest('.committee-dashboard-layout');
     layout?.classList.toggle('is-overview-panel', /(?:committee|sso)OverviewPanel$/.test(panelId));
-    const panels = layout ? [...layout.querySelectorAll('.committee-overview-panel, .committee-requests-section, .sso-hero, .committee-inline-panel')] : [];
+    const panels = layout ? [...layout.querySelectorAll('.committee-overview-panel, .committee-requests-section, .committee-inline-panel')] : [];
     const target = panels.find((panel) => panel.id === panelId);
     if (!target) return;
     try {
@@ -157,9 +157,7 @@ function connectDashboardSidebar() {
     event.preventDefault();
     const panelId = card.dataset.dashboardPanel;
     const navLink = sidebar.querySelector(`[data-dashboard-panel="${panelId}"]`);
-    sidebar.querySelectorAll('.committee-sidebar-link').forEach((item) => item.classList.toggle('is-active', item === navLink));
-    window.dashboardUnread.activate('requests');
-    showPanel(panelId);
+    if (navLink) navLink.click(); else showPanel(panelId);
   }, listenerOptions);
 
   sidebar.addEventListener('click', (event) => {

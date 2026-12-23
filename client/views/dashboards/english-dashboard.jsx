@@ -1,32 +1,11 @@
 // The page at /dashboards/english-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
-import { Slot } from '../../lib/slot.js';
-import { CommitteeReview, AttachmentPreviewDialog, CommitteeHero, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review.jsx';
-import { asset, AppIcons, CoreScripts, CoreStyles, FontNoscript, FontPreload, PageMeta } from '../../components/shared/page-head.jsx';
+import { CommitteeReview, AttachmentPreviewDialog, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review.jsx';
+import { approvalBodyProps, ApprovalBrand, ApprovalHead, ApprovalHero, ApprovalScripts } from '../../components/staff/approval-page.jsx';
 export const htmlProps = { "lang": "en" };
-export const bodyProps = { "className": "staff-dashboard" };
+export const bodyProps = approvalBodyProps;
 
 export function Head() {
-  return (
-    <>
-      <PageMeta />
-      <CoreScripts />
-      <title>{"English Dashboard · MIU Activities"}</title>
-      <FontPreload />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript />
-      <CoreStyles />
-      <AppIcons />
-      <link rel="stylesheet" href={asset('/assets/css/pages/english-dashboard.css')} />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <script src={asset('/assets/js/feed-media.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/club-dashboard-ref.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/sidebar-clean.css')} />
-      <Slot name="BUNDLE:dashboard-sidebar" />
-    </>
-  );
+  return <ApprovalHead title="English Dashboard" />;
 }
 
 export function Body() {
@@ -38,6 +17,7 @@ export function Body() {
         <h1 className="visually-hidden">English department dashboard</h1>
         {' '}
         <aside className="committee-sidebar" data-unread-scope="english" aria-label="English Department dashboard navigation">
+          <ApprovalBrand name="English Dept." />
           <h2>DASHBOARD</h2>
           <a className="committee-sidebar-link is-active" href="#committeeOverviewPanel" data-dashboard-panel="committeeOverviewPanel">
             Overview
@@ -62,14 +42,13 @@ export function Body() {
         </aside>
         {' '}
         <section id="committee-overview" className="committee-card">
-          <CommitteeHero />
+          <ApprovalHero title="English Department — Preview & Approve" note="Requests ready for English Department review." />
           {' '}
           <p id="sessionMessage"></p>
           {' '}
           <section id="committeeOverviewPanel" className="committee-overview-panel">
             <span className="committee-label">ENGLISH DEPARTMENT</span>
             <h2>Overview</h2>
-            <p>Requests ready for English Department review.</p>
             <div className="committee-overview-stats overview-grid-2">
               <button className="overview-stat-card" type="button" data-dashboard-panel="pendingRequestsSection">
                 <span>Requests to review</span>
@@ -100,9 +79,7 @@ export function Body() {
       <div data-react-root hidden></div>
       {' '}
       <div id="site-footer"></div>
-      <script src={asset('/assets/js/layout.js')} defer></script>
-      <script src={asset('/assets/js/theme.js')} defer></script>
-      <Slot name="BUNDLE:staff-overview-card" />
+      <ApprovalScripts />
     </>
   );
 }

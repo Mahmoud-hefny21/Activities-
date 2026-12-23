@@ -114,13 +114,13 @@ export function initializeBottomBar() {
   const hiddenInside = (el, root) => { for (let node = el; node && node !== root; node = node.parentElement) if (node.hidden || node.classList.contains('hidden')) return true; return false; };
 
   function dashboardItems(sidebar) {
-    const links = [...sidebar.querySelectorAll(':scope > a, :scope > button, :scope > nav > a, :scope > nav > button')].filter((el) => !el.matches('.dashboard-drawer-close') && labelOf(el) && !/log ?out|sign ?out/i.test(labelOf(el)));
+    const links = [...sidebar.querySelectorAll(':scope > a, :scope > button, :scope > nav > a, :scope > nav > button')].filter((el) => !el.matches('.dashboard-drawer-close, .is-in-section') && labelOf(el) && !/log ?out|sign ?out/i.test(labelOf(el)));
     if (!links.length) return null;
     // Overview plus the next two sections, preferring ones with a count badge (work waiting).
     const overview = links[0];
     const rest = links.slice(1);
     // The two sections people use most on each dashboard, in order of importance.
-    const PRIORITY = [/^my clubs/i, /^pending requests/i, /^club requests/i, /^applicants/i, /^all requests/i, /^attendance approvals/i,
+    const PRIORITY = [/^my clubs/i, /^requests$/i, /^pending requests/i, /^club requests/i, /^applicants/i, /^all requests/i, /^attendance( approvals)?$/i,
       /^entry permits/i, /^miu events & posts/i, /^registrations/i, /^take miu event attendance/i, /^post-event reports/i];
     const rank = (el) => { const index = PRIORITY.findIndex((pattern) => pattern.test(labelOf(el))); return index < 0 ? 99 : index; };
     const picks = rest.filter((el) => !hiddenInside(el, sidebar)).sort((a, b) => rank(a) - rank(b)).slice(0, 2);
