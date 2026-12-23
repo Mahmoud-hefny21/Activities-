@@ -19383,8 +19383,8 @@ function StudentProfile() {
 	}, []);
 	return null;
 }
-// client/components/student/major-prompt.jsx
-var LATER = "miu:major-later";
+// client/components/student/details-prompt.jsx
+var LATER = "miu:details-later";
 var postponed = () => {
 	try {
 		return sessionStorage.getItem(LATER) === "1";
@@ -19392,40 +19392,73 @@ var postponed = () => {
 		return false;
 	}
 };
-function MajorPrompt() {
-	const [profile, setProfile] = (0, import_react.useState)(null), [busy, setBusy] = (0, import_react.useState)(false), [error, setError] = (0, import_react.useState)("");
+var FIELDS$3 = [
+	[
+		"name",
+		"Full name",
+		{
+			autoComplete: "name",
+			maxLength: 160
+		}
+	],
+	[
+		"universityId",
+		"MIU ID",
+		{
+			placeholder: "e.g. 2024/06700",
+			maxLength: 12
+		}
+	],
+	["major", "Faculty / Major"],
+	[
+		"phone",
+		"Phone number",
+		{
+			type: "tel",
+			autoComplete: "tel",
+			placeholder: "e.g. 01012345678",
+			maxLength: 40
+		}
+	]
+];
+function DetailsPrompt() {
+	const [missing, setMissing] = (0, import_react.useState)([]), [busy, setBusy] = (0, import_react.useState)(false), [error, setError] = (0, import_react.useState)("");
 	(0, import_react.useEffect)(() => {
 		if (postponed()) return void 0;
 		let live = true;
 		(async () => {
 			try {
-				const response = await fetch("/api/student-auth/profile?optional=1", { cache: "no-store" });
+				const response = await fetch("/api/my-details/missing", { cache: "no-store" });
 				if (response.status !== 200) return;
 				const found = await response.json();
-				if (live && found.email && !found.major) setProfile(found);
+				if (live && Array.isArray(found.missing)) setMissing(found.missing);
 			} catch {}
 		})();
 		return () => {
 			live = false;
 		};
 	}, []);
-	if (!profile) return null;
+	if (!missing.length) return null;
 	const close = () => {
 		try {
 			sessionStorage.setItem(LATER, "1");
 		} catch {}
-		setProfile(null);
+		setMissing([]);
 	};
 	async function save(event, closeDialog) {
 		event.preventDefault();
-		const major = new FormData(event.currentTarget).get("major");
+		const body = JSON.stringify(Object.fromEntries(new FormData(event.currentTarget)));
 		setBusy(true);
 		setError("");
 		try {
-			await saveStudentProfile({
-				...profile,
-				major
+			const response = await fetch("/api/my-details/missing", {
+				method: "PUT",
+				headers: { "Content-Type": "application/json" },
+				cache: "no-store",
+				body
 			});
+			const result = await response.json().catch(() => ({}));
+			if (!response.ok || !Array.isArray(result.missing)) throw new Error(result.message || "Your profile was not saved. Please try again.");
 			closeDialog();
 			window.loadStudentProfileView?.();
 		} catch (failure) {
@@ -19434,9 +19467,9 @@ function MajorPrompt() {
 		}
 	}
 	return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteDialog, {
-		queue: "student-major",
+		queue: "missing-details",
 		eyebrow: "YOUR PROFILE",
-		title: "Choose your major",
+		title: "Complete your profile",
 		onClose: close,
 		children: (closeDialog) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 			className: "site-dialog-form",
@@ -19446,15 +19479,15 @@ function MajorPrompt() {
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "site-dialog-intro",
-						children: "Your record has no major yet. Choose it once, and your clubs get it too."
+						children: "This is missing in your record. Fill it in once, and your clubs get it too."
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					FIELDS$3.filter(([key]) => missing.includes(key)).map(([key, label, props]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "field-group",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
-							htmlFor: "majorPromptSelect",
-							children: "Faculty / Major"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-							id: "majorPromptSelect",
+							htmlFor: `missing-${key}`,
+							children: label
+						}), key === "major" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+							id: "missing-major",
 							name: "major",
 							required: true,
 							defaultValue: "",
@@ -19465,8 +19498,13 @@ function MajorPrompt() {
 								value: faculty.name,
 								children: faculty.name
 							}, faculty.key))]
+						}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							id: `missing-${key}`,
+							name: key,
+							required: true,
+							...props
 						})]
-					}),
+					}, key)),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "admin-feedback is-error",
 						role: "alert",
@@ -25119,7 +25157,7 @@ function App$28() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MemberAssignments, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceManager, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentProfile, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MajorPrompt, {})
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DetailsPrompt, {})
 	] });
 }
 // client/views/offline.jsx
@@ -39633,7 +39671,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=95fefe7395",
+		"script": "/assets/react/index.js?v=97d1e7460d",
 		"preloads": [],
 		"spa": false
 	},
@@ -39995,7 +40033,7 @@ var bundles = {
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=2e2759aa1f",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=4814fe1ad6",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=b5f7b1fdf7",
-	"index": "/assets/react/index.js?v=95fefe7395",
+	"index": "/assets/react/index.js?v=97d1e7460d",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=2b7f64f051",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=5b1f58ead2",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=0fbda5b99f",

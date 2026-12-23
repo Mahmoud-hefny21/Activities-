@@ -176,6 +176,7 @@ async function saveApplicationProfile(StudentAccount, account, profile, session)
 
 module.exports = {
   normalizeProfileFields,
+  isPlaceholderName,
   syncStudentProfileFromMember,
   hydrateStudentProfileFromRosters,
   syncRostersFromStudent,

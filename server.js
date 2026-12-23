@@ -3455,6 +3455,10 @@ function syncStudentToClubs(before, saved) {
   return require('./services/accounts/student-profile-sync').syncRostersFromStudent({ Club, Application, persistence, clubs, applications }, before, { ...before, ...saved });
 }
 
+require('./services/accounts/missing-details').registerMissingDetails(app, { Club, Application, StudentAccount,
+  getStaff: getClubAccountFromRequest, getStudent: (req, res) => getStudentAccountFromRequest(req, res, false),
+  ready: () => dbReady, sameOrigin: isSameOriginRequest, afterSave: syncStudentToClubs });
+
 function hydrateStudentProfile(account) {
   return require('./services/accounts/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application);
 }
@@ -7440,6 +7444,7 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
       return res.status(409).json({ message: 'An account already exists for this email. Sign in with your existing password, then choose Link Google account to connect it securely.' });
     }
     let account = decision.account;
+    if (decision.action === 'claim') account = await require('./services/accounts/google-auth').claimGoogleAccount(StudentAccount, account, identity);
     if (decision.action === 'create') {
       try {
         account = await StudentAccount.create({ email: identity.email, name: personNameCase(cleanText(identity.name, 160)) || identity.email.split('@')[0], googleSub: identity.googleSub });

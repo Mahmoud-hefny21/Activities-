@@ -52,10 +52,14 @@ test('Google verification identifies safe failure categories for actionable sign
   }), error => error.message === 'GOOGLE_CREDENTIAL_INVALID' && error.reason === 'token_rejected');
 });
 
-test('existing Google subjects sign in while matching existing emails require an explicit link', () => {
+test('existing Google subjects sign in; an account with a password needs an explicit link, one nobody owns yet is claimed', () => {
   const linked = { email: 'student@miuegypt.edu.eg', googleSub: 'google-subject-123' };
   assert.deepEqual(decideGoogleAccount({ accountBySubject: linked, accountByEmail: null }), { action: 'sign_in', account: linked });
-  assert.deepEqual(decideGoogleAccount({ accountBySubject: null, accountByEmail: { email: linked.email } }), { action: 'explicit_link_required', account: { email: linked.email } });
+  for (const owned of [{ email: linked.email, passwordHash: 'hash' }, { email: linked.email, googleSub: 'someone-else' }]) {
+    assert.deepEqual(decideGoogleAccount({ accountBySubject: null, accountByEmail: owned }), { action: 'explicit_link_required', account: owned });
+  }
+  const listed = { email: linked.email, passwordHash: '' };
+  assert.deepEqual(decideGoogleAccount({ accountBySubject: null, accountByEmail: listed }), { action: 'claim', account: listed });
   assert.deepEqual(decideGoogleAccount({ accountBySubject: null, accountByEmail: null }), { action: 'create' });
 });
 

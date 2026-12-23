@@ -34,8 +34,17 @@ async function verifyGoogleStudentCredential({ credential, expectedNonce, client
 
 function decideGoogleAccount({ accountBySubject, accountByEmail }) {
   if (accountBySubject) return { action: 'sign_in', account: accountBySubject };
-  if (accountByEmail) return { action: 'explicit_link_required', account: accountByEmail };
+  // A member's account made from a club list has no password and no Google link, so nobody owns it yet: the person whose
+  // MIU email Google verified takes it. An account with a password still needs its owner to link it.
+  if (accountByEmail) return { action: accountByEmail.passwordHash || accountByEmail.googleSub ? 'explicit_link_required' : 'claim', account: accountByEmail };
   return { action: 'create' };
+}
+
+// The conditions are checked again in the write: null when someone else took the account in between.
+function claimGoogleAccount(StudentAccount, account, identity) {
+  return StudentAccount.findOneAndUpdate({ _id: account._id, email: identity.email, $and: [
+    { $or: [{ googleSub: { $exists: false } }, { googleSub: null }] }, { $or: [{ passwordHash: { $exists: false } }, { passwordHash: '' }] }] },
+  { $set: { googleSub: identity.googleSub } }, { new: true, runValidators: true }).lean();
 }
 
 function decideGoogleLink({ accountEmail, googleEmail, currentGoogleSub, requestedGoogleSub, subjectOwnerEmail }) {
@@ -66,4 +75,4 @@ function safeReturnPath(value) {
   }
 }
 
-module.exports = { verifyGoogleStudentCredential, decideGoogleAccount, decideGoogleLink, googleCsrfMatches, safeReturnPath };
+module.exports = { verifyGoogleStudentCredential, decideGoogleAccount, claimGoogleAccount, decideGoogleLink, googleCsrfMatches, safeReturnPath };
