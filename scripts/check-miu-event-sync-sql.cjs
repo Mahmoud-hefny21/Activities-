@@ -45,16 +45,17 @@ async function main() {
       const timeline = await read('events');
       console.log('Timeline page read.');
       assert.equal(timeline.pagination.totalItems, 14); assert.equal(timeline.pagination.totalPages, 2);
-      assert.equal(timeline.items.filter(row => row.item.id === first.record.id).length, 1);
-      assert.ok(timeline.items.some(row => !row.university));
-      const feed = await read('feed'); assert.equal(feed.pagination.totalItems, 16);
-      console.log('Combined timeline and feed include university and club records.');
-      assert.ok(feed.items.some(row => row.university));
-      assert.ok(feed.items.filter(row => row.university).every(row => row.item.createdAt instanceof Date));
+      assert.equal((await read('events', { post: first.record.id })).items.filter(row => row.item.id === first.record.id).length, 1);
+      assert.ok((await read('events', { page: 2 })).items.concat(timeline.items).some(row => !row.university));
+      // The feed is club-only: MIU content is in MIU Hub.
+      const feed = await read('feed'); assert.equal(feed.pagination.totalItems, 2);
+      console.log('Timeline has university and club records; the feed has club records only.');
+      assert.ok(feed.items.every(row => !row.university));
+      assert.ok(timeline.items.filter(row => row.university).every(row => row.item.createdAt instanceof Date));
       assert.equal((await read('updates')).pagination.totalItems, 2, 'Extended JSON announcement dates must not disappear from updates');
-      const last = await read('feed', { page: 2 }); assert.equal(last.items.length, 6);
-      assert.equal((await read('feed', { filter: 'events' })).pagination.totalItems, 14);
-      assert.equal((await read('feed', { filter: 'announcements' })).pagination.totalItems, 1);
+      const last = await read('events', { page: 2 }); assert.equal(last.items.length, 4);
+      assert.equal((await read('feed', { filter: 'events' })).pagination.totalItems, 1);
+      assert.equal((await read('feed', { filter: 'announcements' })).pagination.totalItems, 0);
       const edited = await publisher.update(first.record.id, { ...body, title: `${token} Edited University event`, description: 'Updated description',
         date: '2030-11-01', time: '16:15', location: 'Hall B', imageChoice: 'custom', imageUrl: '/qa-updated-image.png', imagePublicId: 'university/qa-rollback', updatedAt: first.record.updatedAt });
       assert.equal(edited.id, first.record.id); assert.equal(String(edited._id), String(first.record._id));
@@ -69,7 +70,7 @@ async function main() {
       const registration = await EventRegistration.findOne({ registrationKey: `${token}:student` }).lean();
       assert.equal(registration.eventRequestId, first.record.id); assert.equal(registration.eventTitle, first.record.title);
       await UniversityContent.deleteOne({ id: first.record.id });
-      assert.equal((await read('feed')).pagination.totalItems, 15); assert.equal((await read('events')).pagination.totalItems, 13);
+      assert.equal((await read('feed')).pagination.totalItems, 2); assert.equal((await read('events')).pagination.totalItems, 13);
       assert.equal(await UniversityContent.findOne({ id: first.record.id }).lean(), null);
       assert.equal(await UniversityContent.countDocuments({ publishedBy: actor }), 13);
       console.log('PASS: SQL publish, idempotent retry, MIU listing, combined feed/timeline counts, filters, multiple pages, stable identity, in-place edits, media, details, stale-edit rejection, preserved registrations and deletion.');

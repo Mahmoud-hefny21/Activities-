@@ -36,7 +36,7 @@ async function main() {
         console.log('Checking ' + section);
         const started = Date.now();
         let result = await read(section, { pageSize: 10 });
-        const count = section === 'feed' ? 51 : section === 'events' ? 26 : 25;
+        const count = section === 'feed' ? 50 : section === 'events' ? 26 : 25; // the feed is club-only: MIU content is in MIU Hub
         assert.equal(result.pagination.totalItems, count, section);
         assert.equal(result.items.length, 10);
         const firstKeys = new Set(result.items.map(row => `${row.university}:${row.collection}:${row.index}`));
@@ -49,7 +49,7 @@ async function main() {
         assert.ok(result.items.every(row => !JSON.stringify(row).includes('must-not-leak')));
         console.log(section + ' checks completed in ' + (Date.now() - started) + 'ms.');
       }
-      assert.equal((await read('feed', { filter: 'events' })).pagination.totalItems, 26);
+      assert.equal((await read('feed', { filter: 'events' })).pagination.totalItems, 25);
       assert.equal((await read('feed', { filter: 'activities' })).pagination.totalItems, 25);
       assert.equal((await read('feed', { filter: 'announcements' })).pagination.totalItems, 0);
       const target = await read('events', { pageSize: 10, post: id + 1 });
