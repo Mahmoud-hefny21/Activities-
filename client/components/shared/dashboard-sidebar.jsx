@@ -73,6 +73,8 @@ function connectDashboardSidebar() {
         localStorage.setItem(panelStorageKey, panelId);
       }
     } catch { /* The selected panel still works when storage is unavailable. */ }
+    // Release focus before its panel is hidden: a focused element must not be inside aria-hidden.
+    if (panels.some((panel) => panel !== target && panel.contains(document.activeElement))) document.activeElement.blur();
     panels.forEach((panel) => {
       const active = panel === target;
       panel.hidden = !active;

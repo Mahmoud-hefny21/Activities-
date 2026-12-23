@@ -56,6 +56,25 @@ test('the dashboard sidebar preserves navigation, inline panels and actionable u
   expect(badge.hidden).toBe(true);
 });
 
+test('a number card gives up focus before its panel is hidden', () => {
+  vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
+  render(<DashboardSidebar />);
+  const overview = container.querySelector('#committeeOverviewPanel');
+  const card = overview.querySelector('button.overview-stat-card[data-dashboard-panel]');
+  const focusWhenHidden = [];
+  const setAttribute = overview.setAttribute.bind(overview);
+  overview.setAttribute = (name, value) => {
+    if (name === 'aria-hidden') focusWhenHidden.push(overview.contains(document.activeElement));
+    setAttribute(name, value);
+  };
+  card.focus();
+  expect(document.activeElement).toBe(card);
+  fireEvent.click(card);
+  expect(overview.hidden).toBe(true);
+  expect(focusWhenHidden).toEqual([false]);
+});
+
 test('initial sync feedback shows loading and errors and keeps the last successful count', () => {
   vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
   vi.stubGlobal('formatSiteTime', () => '10:00');
