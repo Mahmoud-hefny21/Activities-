@@ -21,11 +21,27 @@ shared: it contains personal data of students and staff. Create your own test da
 ```
 git clone https://github.com/Mahmoud-hefny21/Activities-.git
 cd Activities-
-git checkout react-spa
+git checkout test-bugs-and-admin-bugs
 npm ci
 ```
 
-All work happens on the `react-spa` branch.
+The current work is on the `test-bugs-and-admin-bugs` branch.
+
+### Updating a computer that already has the project
+
+Stop the server (Ctrl+C), then:
+
+```
+git checkout -- data/club-views.json
+git pull
+npm start
+```
+
+- `git pull` brings the new code and removes the files and folders that were deleted. The pages are already built.
+- `npm start` and `npm run dev` install the packages by themselves when `package-lock.json` changed.
+- The first line drops the view counters the server writes, which can otherwise block the pull.
+- The database is **never** changed automatically. When `changed database script/sync-original-database.sql` changed, take
+  a backup and run it yourself (see the README in that folder). It can be run again safely.
 
 ## 3. Prepare SQL Server
 
@@ -68,7 +84,7 @@ The app connects over TCP with a SQL login (user name and password), not Windows
    UPDATE dbo.PlatformDatabaseState SET validatedAt = SYSUTCDATETIME() WHERE id = 1;
    ```
 
-`001-platform.sql` is the complete current schema. The files `002`–`017` in the same folder
+`001-platform.sql` is the complete current schema. The files `002`–`020` in the same folder
 are upgrades for older databases: you do not need them on a new one.
 
 ## 5. Create `.env`
@@ -144,9 +160,9 @@ node tests/entry-permit-workflow.js && node tests/speaker-request-workflow.js &&
 
 ## 8. Sending your work
 
-- Work on `react-spa`, or on your own branch made from it.
+- Work on `test-bugs-and-admin-bugs`, or on your own branch made from it.
 - **Never push to `main`.**
-- Push your branch to GitHub and open a pull request into `react-spa`. The owner reviews it and
+- Push your branch to GitHub and open a pull request into `test-bugs-and-admin-bugs`. The owner reviews it and
   moves it to the main repository.
 
 ## Troubleshooting
