@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { createStore, useStore } from '../../lib/store.js';
+import { countPortal } from '../../lib/count-portal.js';
 
 const store = createStore(null);
 let index = 0;
@@ -53,23 +54,12 @@ function EmptyUpcoming() {
   </div>;
 }
 
-const cleared = new WeakSet();
-function countPortal(host, count) {
-  if (!host) return null;
-  if (!cleared.has(host)) {
-    host.replaceChildren();
-    cleared.add(host);
-  }
-  return createPortal(String(count), host);
-}
-
 export function EventsSlideshow() {
   const view = useStore(store);
   const track = document.getElementById('eventsSlideshowTrack');
   const dots = document.getElementById('eventsSlideshowDots');
   const prev = document.getElementById('slidePrev');
   const next = document.getElementById('slideNext');
-  const stat = document.getElementById('upcomingEventsStat');
   const restoreFocus = useRef(false);
   const swipe = useRef(null);
   const suppressClicksUntil = useRef(0);
@@ -174,7 +164,7 @@ export function EventsSlideshow() {
   }
 
   return <>
-    {countPortal(stat, items.filter(item => item.contentType === 'event').length)}
+    {countPortal('upcomingEventsStat', items.filter(item => item.contentType === 'event').length)}
     {createPortal(total ? items.map((_, position) => items[(view.index + position) % total]).map((item, position) =>
       <UpcomingSlide key={`${item.contentType}-${item.clubId}-${item.index}`} item={item} active={position === 0} onClick={openSlide} />) : <EmptyUpcoming />, track)}
     {createPortal(total > 1 ? items.map((_, dot) => <button key={dot} type="button"

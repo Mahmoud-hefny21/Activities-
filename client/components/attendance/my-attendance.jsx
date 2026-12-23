@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { createStore, useStore } from '../../lib/store.js';
+import { countPortal } from '../../lib/count-portal.js';
 
 let pending = null;
 const store = createStore(null);
@@ -61,16 +62,6 @@ function AttendanceSignIn() {
 }
 
 const prepared = new WeakSet();
-function countPortal(id, value) {
-  const host = document.getElementById(id);
-  if (!host || value === undefined) return null;
-  if (!prepared.has(host)) {
-    host.replaceChildren();
-    prepared.add(host);
-  }
-  return createPortal(String(value), host, id);
-}
-
 export function MyAttendance() {
   const data = useStore(store);
   const list = document.getElementById('studentMyAttendanceList');

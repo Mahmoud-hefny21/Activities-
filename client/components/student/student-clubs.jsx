@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { createStore, useStore } from '../../lib/store.js';
+import { countPortal } from '../../lib/count-portal.js';
 import { updateStudentNextEvent } from './student-next-event.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
 
@@ -36,17 +37,6 @@ function StudentClubCard({ club }) {
     </span>
     <span className="student-club-open" aria-hidden="true">{'\u203a'}</span>
   </button>;
-}
-
-const prepared = new WeakSet();
-function countPortal(id, value) {
-  const host = document.getElementById(id);
-  if (!host) return null;
-  if (!prepared.has(host)) {
-    host.replaceChildren();
-    prepared.add(host);
-  }
-  return createPortal(String(value), host, id);
 }
 
 export function StudentClubs() {

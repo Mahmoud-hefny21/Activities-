@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { createStore, useStore } from '../../lib/store.js';
+import { countPortal } from '../../lib/count-portal.js';
 import { MIU_LOGO } from '../../lib/brand.js';
 import { confirmAction } from '../shared/site-dialog.jsx';
 
@@ -105,17 +106,6 @@ function MyFormCard({ record, state }) {
 }
 
 const countIds = ['studentDashboardApplicationCount', 'studentSidebarApplicationCount'];
-const preparedCounts = new WeakSet();
-function countPortal(id, count) {
-  const host = document.getElementById(id);
-  if (!host) return null;
-  if (!preparedCounts.has(host)) {
-    host.replaceChildren();
-    preparedCounts.add(host);
-  }
-  return createPortal(String(count), host, id);
-}
-
 export function MyForms() {
   const { forms, state, feedback } = useStore(store);
   const list = document.getElementById('myFormsList');

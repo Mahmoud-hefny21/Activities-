@@ -2,19 +2,11 @@
 // useFeedSummaries(keys) keeps each post's like / comment totals; <FeedComments> is the
 // comments dialog; <FeedShare> the share dialog (story, device, copy link, email).
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { api as requestJson } from '../../lib/helpers.js';
 
 const endpoint = '/api/feed-interactions';
 
-export async function request(url, options) {
-  const response = await fetch(url, { cache: 'no-store', credentials: 'same-origin', ...options });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(data.message || 'Feed interactions are temporarily unavailable.');
-    error.status = response.status;
-    throw error;
-  }
-  return data;
-}
+export const request = (url, options) => requestJson(url, options, 'Feed interactions are temporarily unavailable.');
 
 const here = () => location.pathname + location.search + location.hash;
 export const loginUrl = () => '/pages/applicant-login.html?redirect=' + encodeURIComponent(here());

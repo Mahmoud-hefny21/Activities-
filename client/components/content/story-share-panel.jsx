@@ -3,14 +3,10 @@
 // MIU Hub story, or share an MIU Hub post. Layouts come from story-layout-editor.js (in the page Head).
 // The list collapses after 5 items through shared.js ([data-collapse-after]).
 import { useEffect, useState } from 'react';
+import { api } from '../../lib/helpers.js';
 import { image } from './public-content.jsx';
 
-async function request(url, options = {}) {
-  const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, ...options });
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.message || 'Stories are temporarily unavailable.');
-  return body;
-}
+const request = (url, options) => api(url, { headers: { 'Content-Type': 'application/json' }, ...options }, 'Stories are temporarily unavailable.');
 const ago = value => { const hours = Math.floor((Date.now() - Date.parse(value)) / 3600000); return hours < 1 ? 'Less than an hour ago' : `${hours} h ago`; };
 const plural = count => `${count} photo${count === 1 ? '' : 's'} / video${count === 1 ? '' : 's'}`;
 

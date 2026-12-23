@@ -1,5 +1,6 @@
 // The page at /pages/event-reports.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
+import { api as requestJson } from '../../lib/helpers.js';
 import { FloatingBack } from '../../components/shared/floating-back.jsx';
 import { ToolHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
@@ -24,12 +25,7 @@ const FIELDS = { summary: 'Event summary', objectives: 'Objectives', activities:
 const count = value => value === null ? 'Unavailable' : String(value);
 const when = value => new Date(value).toLocaleString();
 
-async function api(path, options) {
-  const response = await fetch('/api/event-reports' + path, { credentials: 'same-origin', ...options });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.message || 'Reporting request failed.');
-  return data;
-}
+const api = (path, options) => requestJson('/api/event-reports' + path, options, 'Reporting request failed.');
 
 function EventReport({ event, role, onSave }) {
   const report = event.report;

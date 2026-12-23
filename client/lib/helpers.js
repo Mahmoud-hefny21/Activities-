@@ -7,10 +7,10 @@ export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'
 // Cloudinary pictures in the width asked for (shared.js).
 export const image = (value, width) => (window.miuImage || String)(value, width);
 
-// JSON from the site's own API; throws the server's message.
-export async function api(url, options = {}) {
+// JSON from the site's own API; throws the server's message (or `failed`) with the answer's status and code.
+export async function api(url, options = {}, failed = 'Request failed.') {
   const response = await fetch(url, { cache: 'no-store', ...options });
   const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.message || 'Request failed.');
+  if (!response.ok) throw Object.assign(new Error(data.message || failed), { status: response.status, code: data.code });
   return data;
 }

@@ -8,6 +8,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ClubAvatar } from './committee-attendance.jsx';
 import { whenReady } from '../../lib/when-ready.js';
+import { api } from '../../lib/helpers.js';
 import { checkoutLine } from '../../lib/checkout-label.js';
 import { confirmAction } from '../shared/site-dialog.jsx';
 
@@ -23,12 +24,7 @@ const reviewKeys = data => (Array.isArray(data.reviews) ? data.reviews : []).map
   const latest = review.records?.reduce((value, person) => Math.max(value, new Date(person.attendedAt || 0).getTime() || 0), 0) || 0;
   return `${data.stage}:${review.clubId}:${review.itemType}:${review.eventRequestId}:${review.attendanceAudience || 'members'}:${latest}`;
 });
-async function request(url, options = {}) {
-  const response = await fetch(url, { cache: 'no-store', ...options });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.message || 'Could not load attendance reviews.');
-  return data;
-}
+const request = (url, options) => api(url, options, 'Could not load attendance reviews.');
 
 // PR and SSO edit a list while it waits for them; the Dean sees and edits every list SSO has not approved
 // yet, but never approves (SSO approval is final).

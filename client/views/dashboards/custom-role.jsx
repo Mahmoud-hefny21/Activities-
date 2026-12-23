@@ -1,5 +1,6 @@
 // The page at /dashboards/custom-role.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
+import { api as requestJson } from '../../lib/helpers.js';
 import { Board, Notifications } from '../../components/staff/workflow.jsx';
 import { asset, CoreScripts, CoreStyles, SiteFont } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
@@ -45,12 +46,7 @@ export function Body() {
 const LABELS = { requests: 'Approval requests', notifications: 'Notifications' };
 const HELP = { requests: 'Review requests and requested corrections', notifications: 'Open your workflow updates' };
 
-async function api(url) {
-  const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
-  const data = await response.json();
-  if (!response.ok) throw Error(data.message || 'Dashboard access could not be confirmed.');
-  return data;
-}
+const api = url => requestJson(url, {}, 'Dashboard access could not be confirmed.');
 
 export function App() {
   const [role, setRole] = useState(null);

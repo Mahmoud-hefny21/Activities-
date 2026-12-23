@@ -1,6 +1,7 @@
 // The page at /pages/post-event-reports.html, served by Express (services/platform/react-pages.js) from this file.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { api as requestJson } from '../../lib/helpers.js';
 import { toWebp } from '../../lib/webp.js';
 import { asset, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
@@ -45,13 +46,8 @@ const formatDate = value => {
 };
 const formatTime = value => (value ? new Date(value).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
 
-async function api(path, options = {}) {
-  const response = await fetch(`/api/post-event-reports${path}`, { credentials: 'same-origin', cache: 'no-store', ...options,
-    headers: { 'Content-Type': 'application/json', ...(options.headers || {}) } });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw Object.assign(new Error(data.message || 'Something went wrong. Please try again.'), { status: response.status });
-  return data;
-}
+const api = (path, options = {}) => requestJson(`/api/post-event-reports${path}`, { ...options, headers: { 'Content-Type': 'application/json', ...options.headers } },
+  'Something went wrong. Please try again.');
 
 async function readFileAsDataUrl(file) {
   const upload = await toWebp(file);

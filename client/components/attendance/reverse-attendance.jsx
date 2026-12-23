@@ -2,6 +2,7 @@
 // scanner that attendance takers use (/pages/attendance-scanner.html and the admin Secure attendance tool).
 import { useEffect, useRef, useState } from 'react';
 import { decodeMiuCircleCode } from '../../../circle-code/circle-decoder.js';
+import { api as requestJson } from '../../lib/helpers.js';
 
 export function decodeFrame(pixels) {
   const { data, width, height } = pixels;
@@ -37,16 +38,8 @@ export function attendanceLabel(event) {
   return `${event.title} — ${organizer} · ${day} · ${time}`;
 }
 
-async function api(url, options = {}) {
-  const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options, headers: { 'Content-Type': 'application/json', ...options.headers } });
-  const value = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const error = new Error(value.message || 'The operation could not be confirmed. Check your connection and refresh.');
-    error.status = response.status; error.code = value.code;
-    throw error;
-  }
-  return value;
-}
+const api = (url, options = {}) => requestJson(url, { ...options, headers: { 'Content-Type': 'application/json', ...options.headers } },
+  'The operation could not be confirmed. Check your connection and refresh.');
 const write = (url, body, method = 'POST') => api(url, { method, body: JSON.stringify(body) });
 const attendanceError = error => error.code === 'SCHEDULE_REQUIRED'
   ? 'This event needs a valid date and start time. Ask the event organizer to update the event schedule. The QR opens 30 minutes before it starts and refreshes every 15 seconds.'

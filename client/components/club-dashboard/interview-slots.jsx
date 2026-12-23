@@ -4,22 +4,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
-import { el } from '../../lib/helpers.js';
+import { api, el } from '../../lib/helpers.js';
 
 const plain = slot => ({ id: slot.id, date: slot.date, start: slot.start, end: slot.end, capacity: Number(slot.capacity), location: slot.location || '' });
 const say = (text, error = false) => { const feedback = el('interviewSlotFeedback'); feedback.textContent = text; feedback.classList.toggle('is-error', error); };
 const toMinutes = hhmm => { const [h, m] = String(hhmm || '').split(':').map(Number); return Number.isInteger(h) && Number.isInteger(m) ? h * 60 + m : NaN; };
 const fromMinutes = total => `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 
-async function request(method, body) {
-  const response = await fetch('/api/club/interview-slots', {
-    method, credentials: 'same-origin', cache: 'no-store',
-    headers: body ? { 'Content-Type': 'application/json' } : {}, body: body ? JSON.stringify(body) : undefined
-  });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.message || 'Interview times are unavailable right now.');
-  return data;
-}
+const request = (method, body) => api('/api/club/interview-slots', { method, ...(body ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {}) },
+  'Interview times are unavailable right now.');
 
 function Slot({ slot, save, all }) {
   const least = Math.max(1, slot.booked);
