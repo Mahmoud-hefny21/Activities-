@@ -1,7 +1,7 @@
 .supervisor-main { min-width: 0; }
 .supervisor-main h1 { margin: 6px 0 18px; font-size: clamp(1.4rem, 3vw, 2rem); }
 .supervisor-main h2 { margin: 18px 0 14px; }
-#supervisorClub, .supervisor-main input, .supervisor-main select, .supervisor-main textarea {
+.supervisor-main input, .supervisor-main select, .supervisor-main textarea {
   box-sizing: border-box; width: 100%; padding: 11px 12px; border: 1px solid var(--border-color);
   border-radius: 10px; background: var(--bg-panel); color: var(--text-main); font: inherit;
 }
@@ -39,8 +39,6 @@
 .supervisor-summary > .overview-stat-card { box-sizing: border-box; width: 100%; font: inherit; }
 .supervisor-summary strong { display: block; font-size: 1.7rem; margin-top: 8px; }
 .supervisor-main [role="alert"] { color: var(--primary-700); }
-.supervisor-admin-form { display: grid; gap: 12px; max-width: 680px; }
-.supervisor-admin-form fieldset { border: 1px solid var(--border-color); border-radius: 12px; padding: 14px; }
 .supervisor-main :is(button, select, input, textarea):focus-visible { outline: 3px solid var(--primary-700); outline-offset: 3px; }
 
 /* Match the PR request card layout while retaining Supervisor-only decisions and notes. */
@@ -127,7 +125,6 @@
 .supervisor-main { overflow-wrap: anywhere; }
 .supervisor-main .committee-top { align-items: center; }
 .supervisor-main .committee-top > div { min-width: 0; }
-.supervisor-main .committee-top > button { flex: 0 0 auto; }
 .supervisor-record form > * { min-width: 0; }
 .supervisor-record button { max-width: 100%; }
 @media (max-width: 820px) {
@@ -136,28 +133,9 @@
 @media (max-width: 520px) {
   .committee-dashboard-layout .supervisor-main { padding: 14px 12px; }
   .supervisor-main .committee-top { align-items: stretch; }
-  .supervisor-main .committee-top > button { width: 100%; }
   .supervisor-decision-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .supervisor-decision-actions > * { width: 100%; min-width: 0; }
   .supervisor-record { padding: 13px; }
   .supervisor-request-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .supervisor-request-actions button { width: 100%; }
 }
-
-/* Refresh stays a compact button inside the banner's photo corner on every screen size
-   (on phones it stretched past the banner's edge and its text was cut off). */
-body.staff-dashboard .supervisor-main > .committee-top.miu-ref-hero { position: relative; }
-body.staff-dashboard .supervisor-main > .committee-top.miu-ref-hero > #supervisorRefresh {
-  position: absolute !important;
-  right: 16px;
-  bottom: 16px;
-  z-index: 2;
-  flex: none !important;
-  width: auto !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  background: #fff;
-  color: #8e1b2c;
-  box-shadow: 0 4px 14px rgba(20, 4, 10, .2);
-}
-

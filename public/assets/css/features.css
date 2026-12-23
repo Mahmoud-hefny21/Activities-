@@ -265,7 +265,7 @@
 .committee-attendance-dialog { width: min(1040px, calc(100% - 28px)); max-height: 88vh; padding: 0; border: 1px solid var(--border-color); border-radius: var(--radius-xl); background: var(--bg-panel); color: var(--text-main); box-shadow: var(--shadow-xl); }
 .committee-attendance-dialog::backdrop { background: rgba(15, 23, 42, .58); backdrop-filter: blur(4px); }
 .committee-inline-panel[open] { position: static; inset: auto; display: block; box-sizing: border-box; width: 100%; max-width: none; height: auto; max-height: none; margin: 16px 0 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: inherit; box-shadow: none; }
-.committee-inline-panel[hidden], .committee-overview-panel[hidden], .committee-requests-section[hidden], .sso-hero[hidden] { display: none !important; }
+.committee-inline-panel[hidden], .committee-overview-panel[hidden], .committee-requests-section[hidden] { display: none !important; }
 .committee-inline-panel[open] .committee-attendance-inner, .committee-inline-panel[open] .status-overview-inner { max-height: none; overflow: visible; }
 .committee-inline-panel[open] .status-overview-list { max-height: none; }
 .committee-inline-panel[open] .attendance-review-panel { max-height: none; overflow: visible; }
@@ -467,12 +467,7 @@
 .president-club-status-form select { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 9px; background: var(--bg-panel); color: var(--text-main); font: inherit; }
 .president-club-status-form button { min-height: 42px; padding: 8px 13px; white-space: nowrap; }
 .president-club-status-form > p { grid-column: 1 / -1; min-height: 1.2em; margin: 0; color: var(--text-muted); font-size: .78rem; }
-.sso-hero .committee-overview-stats { width: min(100%, 360px); }
-.sso-hero { padding: 18px; border-radius: 12px; }
-.sso-hero h1 { font-size: 1.55rem; }
-.sso-hero .top-actions { align-self: flex-start; }
 .committee-dashboard-layout #requestsList, .committee-dashboard-layout #committee-overview { scroll-margin-top: 20px; }
-.sso-page.committee-dashboard-layout { width: min(100%, 1500px); }
 .sso-content { min-width: 0; }
 .attendance-review-panel { margin-top: 28px; padding: 20px; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-panel); }
 .attendance-review-dialog { width: min(1040px, calc(100% - 28px)); max-height: 88vh; padding: 0; border: 1px solid var(--border-color); border-radius: var(--radius-xl); background: var(--bg-panel); color: var(--text-main); box-shadow: var(--shadow-xl); }

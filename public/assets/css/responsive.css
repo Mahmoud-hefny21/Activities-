@@ -118,8 +118,7 @@
 @media (max-width: 700px) {
 
   .form-row,
-  .stats-row,
-  .admin-grid {
+  .stats-row {
     grid-template-columns: 1fr;
   }
 
@@ -479,7 +478,7 @@
     touch-action: manipulation;
   }
 
-  :is(.committee-top .top-actions, .sso-hero .top-actions, .president-form-actions,
+  :is(.committee-top .top-actions, .president-form-actions,
       .committee-head-actions, .committee-head-edit-actions, .form-actions,
       .button-row, .button-group, .dialog-actions, .modal-actions, .card-actions,
       .review-actions, .dashboard-actions) {
@@ -492,7 +491,7 @@
     min-width: 0;
   }
 
-  :is(.committee-top .top-actions, .sso-hero .top-actions, .president-form-actions,
+  :is(.committee-top .top-actions, .president-form-actions,
       .committee-head-actions, .committee-head-edit-actions, .form-actions,
       .button-row, .button-group, .dialog-actions, .modal-actions, .card-actions,
       .review-actions, .dashboard-actions) > :is(a, button, input[type="button"], input[type="submit"]) {

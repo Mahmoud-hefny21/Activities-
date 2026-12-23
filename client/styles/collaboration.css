@@ -23,7 +23,6 @@
 .collab-answer.is-accepted { background: var(--success-bg, #dcfce7); color: #047857; }
 .collab-answer.is-declined { background: var(--primary-100); color: var(--primary-800); }
 .collab-answer.is-pending { background: var(--accent-100); color: var(--accent-700); }
-.collab-invites { margin-bottom: 16px; }
 .content-reschedule { grid-column: 1 / -1; display: grid; gap: 8px; }
 .collab-by { margin: 0; font-size: .8rem; color: var(--text-muted); }
 /* Instagram-style collaboration: logos overlap the publisher's avatar; names continue the publisher's name. */

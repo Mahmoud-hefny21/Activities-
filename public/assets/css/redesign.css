@@ -216,7 +216,7 @@ h1, h2 {
   }
 }
 
-.admin-header h2, .events-slideshow-head h2, .section-title, .student-dashboard-section>h2, .student-dashboard-section>header h2 {
+.admin-header h2, .events-slideshow-head h2, .student-dashboard-section>h2, .student-dashboard-section>header h2 {
   position: relative
 }
 
@@ -444,7 +444,7 @@ table {
   background: snow
 }
 
-.event-modal-panel, .member-dialog, .modal, dialog {
+.event-modal-panel, .modal, dialog {
   border-radius: 22px !important
 }
 
@@ -12013,45 +12013,6 @@ select.miu-select-native {
 }
 
 /* Collaboration invitations panel (Content Studio) */
-.collab-invites {
-  margin-bottom: 18px;
-  padding: clamp(16px, 2.6vw, 24px) !important;
-  border: 1px solid var(--miu-line, var(--border-color)) !important;
-  border-radius: 20px !important;
-  background: var(--bg-panel) !important;
-  box-shadow: var(--miu-card-shadow, var(--shadow-md));
-}
-.collab-invites-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-}
-.collab-invites-head h2 {
-  margin: 2px 0 4px;
-  font-size: 1.2rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-}
-.collab-invites-head .collab-help {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-.collab-invites-count {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 12px;
-  border-radius: 999px;
-  border: 1px solid var(--miu-line, var(--border-color));
-  background: var(--miu-blush, var(--bg-soft));
-  color: var(--primary-700, #8e1b2c);
-  font-size: 0.76rem;
-  font-weight: 800;
-  white-space: nowrap;
-}
 .collab-status-banner {
   margin: 0 0 12px;
   padding: 10px 14px;
@@ -12366,8 +12327,7 @@ dialog#attendanceQrDialog .attendance-qr-form .attendance-all-students-option {
   max-width: 100%;
   min-width: 0;
 }
-.supervisor-request-card .status-badge,
-.request-card .status-badge {
+.supervisor-request-card .status-badge {
   justify-self: start;
   align-self: flex-start;
   width: fit-content;

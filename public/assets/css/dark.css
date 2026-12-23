@@ -422,7 +422,6 @@ html[data-theme="dark"] body :is(
   .supervisor-main [role="alert"]
 ),
 html[data-theme="dark"] body .workflow-notifications-collapse > summary::after,
-html[data-theme="dark"] body .supervisor-management #supervisorAdminFeedback,
 html[data-theme="dark"] body #myFormsView .student-clubs-preview .miu-section-heading button,
 html[data-theme="dark"] body #homeView .miu-section-heading > :is(a, button),
 html[data-theme="dark"] body #clubView #clubDetail :is(.detail-read-more, .club-ref-event-meta svg, .collab-by a),

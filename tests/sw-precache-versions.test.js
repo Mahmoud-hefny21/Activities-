@@ -14,3 +14,13 @@ test('every versioned file the service worker precaches has the version page-hea
     if (versions.has(file)) assert.equal(version, versions.get(file), `${file} in sw.js`);
   }
 });
+
+// These stylesheets are added when a tool opens inside a dashboard, so they are not in the page's own <head>.
+test('panels opened inside a dashboard load the same stylesheet versions as the full pages', () => {
+  const head = fs.readFileSync('client/components/shared/page-head.jsx', 'utf8');
+  const panels = fs.readFileSync('client/lib/report-dashboard-panels.mjs', 'utf8');
+  const versions = new Map([...head.matchAll(/'(\/assets\/[^']+)': '([^']+)'/g)].map(match => [match[1], match[2]]));
+  const loaded = [...panels.matchAll(/'(\/assets\/css\/[^'?]+)\?v=([^']+)'/g)];
+  assert.ok(loaded.length > 0);
+  for (const [, file, version] of loaded) assert.equal(version, versions.get(file), file);
+});

@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { CollabAttribution, CollabLogos, CollaboratorStatuses, InvitationsPanel } from '../../client/components/content/collaboration.jsx';
+import { CollabAttribution, CollabLogos, CollaborationsDialog, CollaboratorStatuses } from '../../client/components/content/collaboration.jsx';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -30,8 +30,9 @@ test('accepting an invitation posts the answer and reloads the list', async () =
   const invitation = { requestId: 8, title: 'Expo', type: 'event', date: '2026-12-18', time: '14:00', response: 'pending', owner: { id: 11, name: 'IEEE MIU', image: '' } };
   const fetch = vi.fn(async (url, options = {}) => ({ ok: true, json: async () => (options.method === 'POST' ? { ok: true } : [invitation]) }));
   vi.stubGlobal('fetch', fetch);
-  const { container } = render(<InvitationsPanel />);
-  await act(async () => {});
+  HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
+  const { container } = render(<><button type="button" data-collab-dialog-open="">Collaborations</button><dialog id="collabInvitationsDialog"><div id="collabInvitationsDialogBody" /></dialog><CollaborationsDialog /></>);
+  await act(async () => { fireEvent.click(container.querySelector('[data-collab-dialog-open]')); });
   const accept = [...container.querySelectorAll('button')].find(button => button.textContent === 'Accept');
   await act(async () => { fireEvent.click(accept); });
   const post = fetch.mock.calls.find(([, options]) => options?.method === 'POST');

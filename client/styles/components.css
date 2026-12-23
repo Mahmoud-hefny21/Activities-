@@ -661,7 +661,7 @@
   .member-roster-actions .member-type-pill { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: normal; text-wrap: balance; }
   .member-roster-actions .member-role-edit-btn { flex: 0 0 auto; width: max-content; min-width: max-content; white-space: nowrap; overflow-wrap: normal; }
   .member-role-edit-form { grid-template-columns: 1fr; }
-  .member-manager-launch, .member-dialog-toolbar, .member-form-actions { align-items: stretch; flex-direction: column; }
+  .member-dialog-toolbar, .member-form-actions { align-items: stretch; flex-direction: column; }
   .member-directory-person, .member-directory-club > header { align-items: flex-start; flex-direction: column; }
   .approval-checkpoints { padding: 10px 12px; }
   .approval-request-heading { align-items: flex-start; flex-wrap: wrap; }

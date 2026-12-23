@@ -76,66 +76,7 @@ export function CollaboratorStatuses({ collaborators }) {
   );
 }
 
-// Invitations sent to this club: accept or decline. Hidden until the club has at least one.
-export function InvitationsPanel() {
-  const [list, setList] = useState(null);
-  const [message, setMessage] = useState('');
-  const [busy, setBusy] = useState(0);
-  async function load() {
-    try {
-      const response = await fetch('/api/club/collaboration/invitations', { credentials: 'same-origin', cache: 'no-store' });
-      if (response.ok) setList(await response.json());
-    } catch { /* The panel simply stays hidden. */ }
-  }
-  useEffect(() => { void load(); }, []);
-  async function answer(item, choice) {
-    setBusy(item.requestId); setMessage('');
-    try {
-      const response = await fetch('/api/club/collaboration/invitations/' + item.requestId, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ response: choice }) });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || 'Could not save your answer.');
-      setMessage(choice === 'accept' ? `You are now a collaborator on "${item.title}".` : `You declined "${item.title}".`);
-      await load();
-    } catch (failure) { setMessage(failure.message); } finally { setBusy(0); }
-  }
-  if (!Array.isArray(list) || !list.length) return null;
-  const pendingCount = list.filter(item => item.response === 'pending').length;
-  return (
-    <section id="collaborationInvitations" className="committee-card collab-invites" aria-label="Collaboration invitations">
-      <div className="collab-invites-head">
-        <div>
-          <span className="admin-eyebrow">MULTI-CLUB</span>
-          <h2>Collaboration invitations</h2>
-          <p className="collab-help">Accepting shows the item on your club page once approved.</p>
-        </div>
-        <span className="collab-invites-count">{pendingCount ? `${pendingCount} pending` : `${list.length} total`}</span>
-      </div>
-      {message && <p className="collab-status-banner" role="status">{message}</p>}
-      <div className="collab-invites-list">
-        {list.map(item => (
-          <article className="collab-invite-card" key={item.requestId}>
-            <div className="collab-invite-top">
-              <strong className="collab-invite-title">{item.title}</strong>
-              <span className={'collab-answer is-' + item.response}>{ANSWER[item.response]}</span>
-            </div>
-            <div className="collab-invite-meta">
-              <ClubMark club={item.owner} />
-              <span className="collab-meta-sep" aria-hidden="true">·</span>
-              <span className={'type-badge type-' + item.type}>{item.type === 'event' ? 'Event' : 'Feed'}</span>
-              <span className="collab-invite-date">{[item.date, item.time].filter(Boolean).join(' · ') || 'No date set'}</span>
-            </div>
-            {item.publishAt && <p className="meta content-publish-time">{'Requested publication: ' + publishTime(item.publishAt)}</p>}
-            <div className="collab-invite-actions">
-              <button type="button" className={'collab-btn is-accept' + (item.response === 'accepted' ? ' is-selected' : '')} disabled={busy === item.requestId || item.response === 'accepted'} onClick={() => answer(item, 'accept')}>{item.response === 'accepted' ? 'Accepted' : 'Accept'}</button>
-              <button type="button" className={'collab-btn is-decline' + (item.response === 'declined' ? ' is-selected' : '')} disabled={busy === item.requestId || item.response === 'declined'} onClick={() => answer(item, 'decline')}>{item.response === 'declined' ? 'Declined' : 'Decline'}</button>
-            </div>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
+// Invitations sent to this club: accept or decline (the Collaborations card of the club dashboard).
 export function CollaborationsDialog() {
   const [open, setOpen] = useState(false);
   const [list, setList] = useState(null);

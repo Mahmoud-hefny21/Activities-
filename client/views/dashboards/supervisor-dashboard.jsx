@@ -572,7 +572,6 @@ export function App() {
   const content = () => el('supervisorContent');
   const feedback = text => { el('supervisorFeedback').textContent = text; };
   const busy = value => content().setAttribute('aria-busy', String(value));
-  const refreshButton = disabled => { const btn = el('supervisorRefresh'); if (btn) btn.disabled = disabled; };
   const show = panel => setShown({ panel, key: ++st.key });
   const panelsVisible = () => { el('deanSpeakerInvitePanel').hidden = st.panel !== 'speakers'; content().hidden = false; };
 
@@ -612,16 +611,15 @@ export function App() {
     const hadData = Boolean(sameClub);
     if (!hadData) { st.data = null; st.clubLoadedAt = 0; setShown(null); }
     busy(true);
-    feedback(hadData ? 'Refreshing club information in the background...' : 'Loading club information...'); refreshButton(true);
+    feedback(hadData ? 'Refreshing club information in the background...' : 'Loading club information...');
     try {
       const result = await st.api(`/api/supervisor/clubs/${encodeURIComponent(st.clubId)}`);
       if (current !== st.revision) return;
       st.data = result; st.clubLoadedAt = Date.now(); render(); feedback('');
     } catch (error) { if (current === st.revision) feedback(hadData ? `Showing the last loaded club information. ${error.message}` : error.message); }
-    finally { if (current === st.revision) { busy(false); refreshButton(false); } }
+    finally { if (current === st.revision) busy(false); }
   }
   async function initialize() {
-    refreshButton(true);
     try {
       const requestedClub = st.url.searchParams.get('club');
       const result = await st.api('/api/supervisor/clubs' + (requestedClub === null ? '' : '?' + new URLSearchParams({ club: requestedClub })));
@@ -640,7 +638,6 @@ export function App() {
       }
       await loadClub(); void loadMiuAttendance(false, true);
     } catch (error) { feedback(error.message); busy(false); }
-    finally { refreshButton(false); }
   }
   function selectPanel(next) {
     st.panel = next;
@@ -667,13 +664,11 @@ export function App() {
     const buttons = [...document.querySelectorAll('.committee-sidebar [data-panel]')];
     const onClick = event => selectPanel(event.currentTarget.dataset.panel);
     buttons.forEach(button => button.addEventListener('click', onClick));
-    const refresh = el('supervisorRefresh');
     const onRefresh = () => {
       if (st.panel === 'miuAttendance') return loadMiuAttendance(true);
       if (st.panel === 'registrations' && st.data) { render(); return; }
       return st.clubId === null ? initialize() : loadClub(true);
     };
-    refresh?.addEventListener('click', onRefresh);
     window.addEventListener('dashboard:refresh', onRefresh);
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return;
@@ -696,7 +691,6 @@ export function App() {
     }); window.siteStartup?.track(startup);
     return () => {
       buttons.forEach(button => button.removeEventListener('click', onClick));
-      refresh?.removeEventListener('click', onRefresh);
       window.removeEventListener('dashboard:refresh', onRefresh);
       document.removeEventListener('visibilitychange', onVisible);
     };

@@ -127,7 +127,7 @@ dialog::backdrop {
 /* Keep action buttons aligned and easy to tap in cards on narrow screens. */
 @media (max-width: 600px) {
   :is(.committee-dashboard-layout, .admin-v2) :is(
-    .committee-top .top-actions, .sso-hero .top-actions, .president-form-actions,
+    .committee-top .top-actions, .president-form-actions,
     .committee-head-actions, .committee-head-edit-actions, .form-actions,
     .button-row, .button-group, .dialog-actions, .modal-actions, .card-actions,
     .review-actions, .dashboard-actions, .supervisor-decision-actions,
@@ -143,7 +143,7 @@ dialog::backdrop {
   }
 
   :is(.committee-dashboard-layout, .admin-v2) :is(
-    .committee-top .top-actions, .sso-hero .top-actions, .president-form-actions,
+    .committee-top .top-actions, .president-form-actions,
     .committee-head-actions, .committee-head-edit-actions, .form-actions,
     .button-row, .button-group, .dialog-actions, .modal-actions, .card-actions,
     .review-actions, .dashboard-actions, .supervisor-decision-actions,
@@ -157,7 +157,7 @@ dialog::backdrop {
   }
 
   :is(.committee-dashboard-layout, .admin-v2) :is(
-    .committee-top .top-actions, .sso-hero .top-actions, .president-form-actions,
+    .committee-top .top-actions, .president-form-actions,
     .committee-head-actions, .committee-head-edit-actions, .form-actions,
     .button-row, .button-group, .dialog-actions, .modal-actions, .card-actions,
     .review-actions, .dashboard-actions, .supervisor-decision-actions,
@@ -167,7 +167,7 @@ dialog::backdrop {
   }
 
   :is(.committee-dashboard-layout, .admin-v2) :is(
-    .committee-top .top-actions, .sso-hero .top-actions, .president-form-actions,
+    .committee-top .top-actions, .president-form-actions,
     .committee-head-actions, .committee-head-edit-actions, .form-actions,
     .button-row, .button-group, .dialog-actions, .modal-actions, .card-actions,
     .review-actions, .dashboard-actions, .supervisor-decision-actions,
