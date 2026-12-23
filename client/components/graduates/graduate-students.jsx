@@ -65,10 +65,10 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
   }
   async function undo() {
     const issued = person.certificates.length;
-    if (!await confirmAction({ title: `Undo the graduation of ${person.name}?`, danger: true, confirm: 'Undo graduation', list: person.roles.map(item => words(item.role, item.committee, item.club)),
-      message: `They become a student again and can join clubs. Club roles, memberships and applications that ended do not come back by themselves.${issued ? ` ${count(issued, 'certificate')} will no longer be listed.` : ''}${person.roles.length ? ' The club roles listed here have to be given again.' : ''}` })) return;
+    if (!await confirmAction({ title: `Undo the graduation of ${person.name}?`, confirm: 'Restore student', list: person.returns,
+      message: `They become an active student again${person.returns.length ? ' and get back what is listed here, as it was that day' : ''}.${issued ? ` ${count(issued, 'certificate')} stay${issued === 1 ? 's' : ''} saved and will be listed again if they graduate later.` : ''}${person.complete ? '' : ' This graduation is from before full copies were kept: check their contact details, notes and extra head permissions afterwards.'}` })) return;
     setBusy(true); setError('');
-    try { await api(`${API}/${id}`, { method: 'DELETE', headers: { 'X-Miu-Silent': '1' } }); toast(`${person.name} is no longer a graduate`); onUndone(); }
+    try { const { notes } = await api(`${API}/${id}`, { method: 'DELETE', headers: { 'X-Miu-Silent': '1' } }); toast(`${person.name} is an active student again`); onUndone(notes.length ? [`${person.name} is an active student again.`, ...notes].join(' ') : ''); }
     catch (failure) { setError(failure.message); setBusy(false); }
   }
   const problem = error && <p className="certificate-error" role="alert">{error}</p>;
@@ -101,12 +101,35 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
   </ui.Dialog>;
 }
 
+// Majors, then the years students of that major entered the university, then the graduates of both.
+const NO_MAJOR = 'No major recorded', NO_BATCH = 'No MIU ID';
+const majorOf = graduate => graduate.major || NO_MAJOR, batchOf = graduate => graduate.batch || NO_BATCH;
+const Choices = ({ label, items, onChoose }) => <div className="sa-stats graduate-choices" role="group" aria-label={label}>
+  {items.map(({ name, graduates }) => <button key={name} type="button" className="sa-stat" onClick={() => onChoose(name)}><strong>{name}</strong><span>{graduates ? count(graduates, 'graduate') : 'No graduates yet'}</span></button>)}
+</div>;
+function Browse({ ui, graduates, majors, onOpen }) {
+  const [major, setMajor] = useState(''), [batch, setBatch] = useState('');
+  const go = (nextMajor = '', nextBatch = '') => { ui.clearList?.(); setMajor(nextMajor); setBatch(nextBatch); };
+  const inMajor = graduates.filter(graduate => majorOf(graduate) === major), choices = (names, rows, read) => [...new Set([...names, ...rows.map(read)])].sort().map(name => ({ name, graduates: rows.filter(row => read(row) === name).length }));
+  return <>
+    {major && <nav className="graduate-path" aria-label="Major and batch">
+      <ui.Button small onClick={() => go()}>All majors</ui.Button>
+      {batch && <ui.Button small onClick={() => go(major)}>{`Batches of ${major}`}</ui.Button>}
+    </nav>}
+    <ui.Heading>{!major ? 'Choose a major' : !batch ? `${major}: choose a batch` : `${major}, ${batch === NO_BATCH ? batch : `batch ${batch}`}`}</ui.Heading>
+    {!major ? <Choices label="Majors" items={choices(majors.map(item => item.name), graduates, majorOf)} onChoose={name => go(name)} />
+      : !batch ? <><p className="sa-note">The batch is the year students entered the university, from their MIU ID.</p>
+        <Choices label="Batches" items={choices(majors.find(item => item.name === major)?.batches || [], inMajor, batchOf).sort((a, b) => (a.name === NO_BATCH) - (b.name === NO_BATCH) || b.name.localeCompare(a.name))} onChoose={name => go(major, name)} /></>
+      : <ui.GraduateList graduates={inMajor.filter(graduate => batchOf(graduate) === batch)} onOpen={onOpen} />}
+  </>;
+}
+
 export function GraduateStudents({ ui }) {
-  const [graduates, setGraduates] = useState(null), [error, setError] = useState(''), [section, setSection] = useState('students'), [adding, setAdding] = useState(false), [openId, setOpenId] = useState('');
+  const [data, setData] = useState(null), [notice, setNotice] = useState(''), [error, setError] = useState(''), [section, setSection] = useState('students'), [adding, setAdding] = useState(false), [openId, setOpenId] = useState('');
   const run = useRef(0);
   const load = useCallback(async () => {
     const current = ++run.current;
-    try { const data = await api(API); if (current === run.current) { setGraduates(data.graduates); setError(''); } }
+    try { const loaded = await api(API); if (current === run.current) { setData(loaded); setError(''); } }
     catch (failure) { if (current === run.current) setError(failure.message); }
   }, []);
   // The refresh buttons of both kinds of dashboard, and new data on the Admin dashboard.
@@ -114,7 +137,7 @@ export function GraduateStudents({ ui }) {
     const again = () => void load(), names = ['admin:reload', 'dashboard:refresh'];
     again();
     names.forEach(name => window.addEventListener(name, again));
-    const stop = window.adminDashboardData?.watch(({ keys }) => { if (keys.includes('graduates')) again(); });
+    const stop = window.adminDashboardData?.watch(({ keys, local }) => { if (!local && keys.includes('graduates')) again(); }); // local: this page's own saves, without keys
     return () => { run.current++; names.forEach(name => window.removeEventListener(name, again)); stop?.(); };
   }, [load]);
   const template = section === 'template';
@@ -125,14 +148,16 @@ export function GraduateStudents({ ui }) {
     </ui.Actions>
     {template ? <ui.Panel title="Manage Certificate Template"><CertificateTemplates ui={ui} /></ui.Panel> : <>
       {error && <p className="certificate-error" role="alert">{error}</p>}
-      {!graduates ? !error && <p className="sa-note" role="status">Loading graduates…</p> : <ui.GraduateList graduates={graduates} onOpen={graduate => setOpenId(graduate.id)} />}
+      {notice && <p className="certificate-notice" role="status">{notice}</p>}
+      {!data ? !error && <p className="sa-note" role="status">Loading graduates…</p> : <Browse ui={ui} {...data} onOpen={graduate => { setNotice(''); setOpenId(graduate.id); }} />}
     </>}
     {adding && <MarkGraduated ui={ui} onClose={() => setAdding(false)} onDone={id => { setAdding(false); setOpenId(id); void load(); }} />}
-    {openId && <Profile key={openId} ui={ui} id={openId} onClose={() => setOpenId('')} onIssued={load} onUndone={() => { setOpenId(''); void load(); }} />}
+    {openId && <Profile key={openId} ui={ui} id={openId} onClose={() => setOpenId('')} onIssued={load} onUndone={message => { setOpenId(''); setNotice(message); void load(); }} />}
   </div>;
 }
 
-export const EMPTY_TEXT = 'Students appear here after they are marked as graduated.';
-export const yearOf = graduate => String(new Date(graduate.graduatedAt).getFullYear());
-export const optionsOf = (graduates, read) => [...new Set(graduates.map(read).filter(Boolean))].sort();
-export const searchable = graduate => [graduate.name, graduate.email, graduate.universityId, graduate.major];
+export const EMPTY_TEXT = 'Students of this major and batch appear here after they are marked as graduated.';
+export const searchable = graduate => [graduate.name, graduate.universityId];
+// value: "name" for A to Z, "-name" for Z to A.
+export const NameOrder = ({ value, onChange }) => <select aria-label="Sort by name" value={value} onChange={event => onChange(event.target.value)}>
+  {!/^-?name$/.test(value) && <option value={value}>Sorted by a column</option>}<option value="name">Name: A to Z</option><option value="-name">Name: Z to A</option></select>;

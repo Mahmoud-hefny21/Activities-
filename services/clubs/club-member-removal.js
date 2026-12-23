@@ -1,5 +1,8 @@
 const normalizeEmail = value => String(value || '').trim().toLowerCase();
 
+// Someone in the roster and with an accepted application is one member.
+const peopleIn = (...lists) => new Set(lists.flat().map(member => normalizeEmail(member.email) || `id:${member.id}`)).size;
+
 // Ends the memberships `matches` picks, in one club and inside the caller's transaction. Nothing is deleted: accepted
 // applications become "removed" and `entry` joins the club's removedMembers. Answers the ids of those applications.
 async function endMembership({ Application, session, club, accepted, matches, entry }) {
@@ -10,12 +13,23 @@ async function endMembership({ Application, session, club, accepted, matches, en
     await Application.updateMany({ clubId: club.id, status: 'accepted', id: { $in: removedApplications } }, { $set: { status: 'removed' }, $unset: { studentClubKey: 1 } }, { session, runValidators: true });
   }
   const remainingRoster = Array.from(club.memberRoster || []).filter(member => !matches(member));
-  const identities = new Set([...remainingRoster, ...accepted.filter(member => !matches(member))].map(member => normalizeEmail(member.email) || `id:${member.id}`));
   club.memberRoster = remainingRoster;
   club.removedMembers = [...(club.removedMembers || []), { ...entry, applicationIds: removedApplications, status: 'removed', removedAt: new Date() }];
-  club.members = identities.size;
+  club.members = peopleIn(remainingRoster, accepted.filter(member => !matches(member)));
   await club.save({ session });
   return removedApplications;
+}
+
+// Takes that back: members return to the roster, and the entry `isEnded` finds stays in removedMembers with the day it was
+// undone. The caller has already accepted the applications again.
+async function restoreMembership({ Club, Application, session, clubId, members, isEnded }) {
+  const club = await Club.findOne({ id: clubId }).select('id members memberRoster removedMembers').session(session);
+  const accepted = await Application.find({ clubId, status: 'accepted' }).select('id email').session(session).lean();
+  club.memberRoster = [...Array.from(club.memberRoster || []), ...members];
+  club.removedMembers = (club.removedMembers || []).map(entry => isEnded(entry) ? { ...entry, restoredAt: new Date() } : entry);
+  club.members = peopleIn(club.memberRoster, accepted);
+  await club.save({ session });
+  return club;
 }
 
 // The same change in the lists the server keeps in memory.
@@ -79,4 +93,4 @@ function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident,
   });
 }
 
-module.exports = { registerClubMemberRemoval, endMembership, refreshCachedMembership };
+module.exports = { registerClubMemberRemoval, endMembership, restoreMembership, refreshCachedMembership };

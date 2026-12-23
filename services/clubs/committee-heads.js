@@ -21,6 +21,9 @@ async function listHeads(ClubAccount, clubId = null, session = null) {
   return headsOf(await query.lean(), clubId);
 }
 
+// The account's own role is the first of its roles.
+const roleFields = assignments => { const [{ role, clubId, assignedClubIds, committee }] = assignments; return { role, clubId, assignedClubIds, committee, roleAssignments: assignments }; };
+
 // Sessions stay valid when roles change: every request reads the roles again, so a removed role stops working at once.
 async function saveAssignments(ClubAccount, session, existing, email, assignments) {
   const versionFilter = existing?.sessionVersion == null
@@ -30,8 +33,7 @@ async function saveAssignments(ClubAccount, session, existing, email, assignment
     if (result.deletedCount !== 1) throw fail(409, 'This account changed. Refresh and try again.');
     return null;
   }
-  const primary = assignments[0];
-  const fields = { role: primary.role, clubId: primary.clubId, assignedClubIds: primary.assignedClubIds, committee: primary.committee, roleAssignments: assignments };
+  const fields = roleFields(assignments);
   if (!existing) {
     const salt = crypto.randomBytes(16).toString('hex');
     const passwordHash = crypto.scryptSync(crypto.randomBytes(48).toString('base64url'), salt, 64).toString('hex');
@@ -67,9 +69,25 @@ const removeHead = args => removeClubRole(args, 'head', 'Committee head not foun
 const removeVicePresident = args => removeClubRole(args, 'vice_president', 'Vice president not found.');
 
 // A graduate gives up every club role at once; other staff roles stay.
+const isClubRole = item => ['president', 'vice_president', 'head'].includes(item.role);
 async function removeClubRoles({ ClubAccount, session, email }) {
   const existing = await ClubAccount.findOne({ email }).session(session).lean();
-  return saveAssignments(ClubAccount, session, existing, email, staffRoleAssignments(existing).filter(item => !['president', 'vice_president', 'head'].includes(item.role)));
+  return saveAssignments(ClubAccount, session, existing, email, staffRoleAssignments(existing).filter(item => !isClubRole(item)));
+}
+// The graduation is undone. account: as it was before it. Club roles return to their old places among the roles; the
+// other staff roles stay as they are today.
+async function restoreClubRoles({ ClubAccount, session, account }) {
+  const existing = await ClubAccount.findOne({ email: account.email }).session(session).lean();
+  const today = staffRoleAssignments(existing), same = (a, b) => a.role === b.role && a.clubId === b.clubId;
+  const before = staffRoleAssignments(account).map(item => isClubRole(item) ? item : today.find(role => same(role, item))).filter(Boolean);
+  const others = today.filter(role => !before.some(item => same(item, role)));
+  // Without the full account (an old graduation) the old places are not known: today's first role stays the first.
+  const assignments = account.passwordHash ? [...before, ...others] : [...others, ...before];
+  if (existing || !account.passwordHash) return saveAssignments(ClubAccount, session, existing, account.email, assignments);
+  // The account was closed with its last role: the same one opens again, and sessions from before stay ended.
+  const { __v, updatedAt, ...closed } = account;
+  const [created] = await ClubAccount.create([{ ...closed, ...roleFields(assignments), sessionVersion: (Number(account.sessionVersion) || 0) + 1 }], { session });
+  return created.toObject();
 }
 
 async function listVicePresidents(ClubAccount, clubId) {
@@ -123,4 +141,4 @@ async function setHeadPermissions({ ClubAccount, session, email, clubId, permiss
     assignments.map(item => item === current ? { ...head, ...(permissions.length ? { permissions } : {}) } : item));
 }
 
-module.exports = { headsOf, listHeads, setHeadPermissions, addHead, updateHead, removeHead, removeClubRoles, listVicePresidents, addVicePresident, removeVicePresident };
+module.exports = { headsOf, listHeads, setHeadPermissions, addHead, updateHead, removeHead, removeClubRoles, restoreClubRoles, listVicePresidents, addVicePresident, removeVicePresident };

@@ -5,9 +5,9 @@ const norm = value => String(value || '').trim().toLowerCase();
 async function graduatedAmong(Graduate, emails, session) {
   const list = [...new Set(emails.map(norm).filter(Boolean))];
   if (!list.length) return new Set();
-  const query = Graduate.find({ email: { $in: list } }).select('email');
+  const query = Graduate.find({ email: { $in: list } }).select('email undoneAt');
   if (session) query.session(session);
-  return new Set((await query.lean()).map(graduate => graduate.email));
+  return new Set((await query.lean()).filter(graduate => !graduate.undoneAt).map(graduate => graduate.email));
 }
 
 const graduateMessage = email => `${email} is marked as graduated, so they cannot be in a club or have a club role. An admin can undo the graduation in Graduate Students.`;

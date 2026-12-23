@@ -4,13 +4,13 @@ const express = require('express');
 const models = require('./graduate-models');
 const { createGraduates } = require('./graduates');
 const { createCertificates } = require('./certificates');
-const { MAX_FILE_BYTES } = require('./certificate-pdf');
+const { MAX_FILE_BYTES, isPng } = require('./certificate-pdf');
 
 const STAFF = ['pr', 'dean'];
 const UPLOAD_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
 
 function registerGraduates(app, deps) {
-  const { getAccount, isAdmin, databaseReady, sameOrigin, inTransaction, recordClosedStaffAccount, afterGraduation = async () => {} } = deps;
+  const { getAccount, isAdmin, databaseReady, sameOrigin, inTransaction, recordClosedStaffAccount, afterGraduation = async () => {}, afterUndo = async () => {} } = deps;
   const graduates = createGraduates({ ...models, ...deps }), certificates = createCertificates({ ...models, ...deps });
   const router = express.Router();
   router.use(async (req, res, next) => {
@@ -42,7 +42,7 @@ function registerGraduates(app, deps) {
   };
   const pdf = (res, bytes, name) => res.type('application/pdf').set('Content-Disposition', `inline; filename="certificate.pdf"; filename*=UTF-8''${encodeURIComponent(name)}.pdf`).send(bytes);
 
-  router.get('/', answer(async () => ({ graduates: await graduates.list() })));
+  router.get('/', answer(async () => ({ graduates: await graduates.list(), majors: await graduates.majors() })));
   router.post('/', answer(async req => {
     const { ended, closed, ...graduate } = await inTransaction(session => graduates.graduate({ email: req.body?.email, by: req.graduatesActor, session, recordClosedStaffAccount }));
     await afterGraduation(String(req.body.email).trim().toLowerCase(), ended, closed);
@@ -62,6 +62,13 @@ function registerGraduates(app, deps) {
   router.put('/templates/:id', answer(async req => ({ template: await certificates.activate(req.params.id, req.body?.fields) })));
   router.get('/templates/:id/file', answer(async (req, res) => pdf(res, await certificates.designFile(req.params.id), 'Certificate design')));
 
+  router.post('/images', express.raw({ type: UPLOAD_TYPES, limit: MAX_FILE_BYTES }), answer(async req => {
+    const bytes = req.body;
+    req.body = {};
+    return certificates.uploadPicture(bytes);
+  }, 201));
+  router.get('/images/:id', answer(async (req, res) => { const bytes = await certificates.pictureFile(req.params.id); res.type(isPng(bytes) ? 'png' : 'jpeg').send(bytes); }));
+
   router.get('/certificates/:id/file', answer(async (req, res) => {
     const { name, bytes } = await certificates.certificateFile(req.params.id);
     pdf(res, bytes, `${name} - certificate`);
@@ -72,7 +79,9 @@ function registerGraduates(app, deps) {
   }));
   router.delete('/:id', answer(async (req, res) => {
     if (!await isAdmin(req, res)) throw Object.assign(new Error('Only an admin can undo a graduation.'), { status: 403 });
-    return graduates.undo(req.params.id);
+    const { email, clubs, applications, ...undone } = await inTransaction(session => graduates.undo({ id: req.params.id, by: req.graduatesActor || 'admin', session }));
+    await afterUndo(email, clubs, applications);
+    return undone;
   }));
   router.get('/:id/certificate-preview', answer(async (req, res) => pdf(res, await certificates.preview(await graduates.certificateFacts(await graduates.find(req.params.id))), 'Preview')));
   router.post('/:id/certificates', answer(async req => {

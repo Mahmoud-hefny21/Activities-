@@ -15,13 +15,17 @@ const graduateSchema = new documents.Schema({
   // [{ clubId, club, role, committee }]: removing a role from an account leaves no other trace of it.
   roles: { type: [Mixed], default: [] },
   // Ids of the applications that still waited for an answer that day: they closed without a membership.
-  closedApplications: { type: Mixed, default: () => [] }
+  closedApplications: { type: Mixed, default: () => [] },
+  // Everything that ended that day, as it was (graduation-undo.js). Never sent to the browser.
+  snapshot: { type: Mixed, default: undefined },
+  // Set when the graduation was undone. The row stays, so the certificates are listed again after a later graduation.
+  undoneAt: { type: Mixed, default: undefined }
 }, { timestamps: true });
 
-// The uploaded design, always kept as a one-page PDF. Rows are never changed or deleted, so a certificate that was
+// The uploaded design, always kept as a one-page PDF, and the pictures placed on it. Rows are never changed or deleted, so a certificate that was
 // issued with a design can be opened again after the design was replaced.
 const certificateFileSchema = new documents.Schema({
-  data: { type: Mixed, required: true } // base64. Mixed: kept in the JSON record only, not a second time in a column
+  data: { type: Mixed, required: true } // base64 of a design (PDF) or of a picture placed on one (PNG, JPG). Mixed: kept in the JSON record only, not a second time in a column
 }, { timestamps: true });
 
 const certificateTemplateSchema = new documents.Schema({
@@ -30,7 +34,7 @@ const certificateTemplateSchema = new documents.Schema({
   active: { type: Boolean, default: false },
   uploadedBy: { type: String, default: '', maxlength: 254 },
   page: { type: Mixed, default: {} }, // { width, height } in points
-  fields: { type: Mixed, default: {} } // { name, count }, see certificate-pdf.js
+  fields: { type: Mixed, default: {} } // { name, count, texts, images }, see client/lib/certificate-layout.mjs
 }, { timestamps: true });
 
 // Everything printed on one certificate, as it was on the day it was issued.

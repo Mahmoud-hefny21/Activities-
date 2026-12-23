@@ -98,9 +98,9 @@ const OWN = [
 ];
 const EVENTS = { event_capacity_updated: 'Edited event capacity', custom_staff_role_saved: 'Saved a dashboard role', custom_staff_role_deleted: 'Removed a dashboard role',
   workflow_submitted: 'Sent a request for approval', workflow_resubmitted: 'Sent a request again', workflow_approve: 'Approved a request', workflow_reject: 'Rejected a request',
-  reviewer_availability_updated: 'Found reviewers for a request' };
+  graduation_undone: 'Undid a graduation', reviewer_availability_updated: 'Found reviewers for a request' };
 const TOPICS = [
-  [/graduates\/templates/, 'the certificate template'], [/graduates\/[^/]+\/certificates/, 'a graduate certificate'], [/graduates/, 'a graduate student'],
+  [/graduates\/(?:templates|images)/, 'the certificate template'], [/graduates\/[^/]+\/certificates/, 'a graduate certificate'], [/graduates/, 'a graduate student'],
   [/\/clubs\/import/, 'clubs from Excel'], [/committee-availability/, 'committee registration'], [/published-content/, 'published club content'],
   [/custom-roles/, 'a dashboard role'], [/staff-accounts/, 'a staff account'], [/club-heads|club\/heads/, 'a committee head'], [/club\/committees/, 'a club committee'], [/supervisors/, 'a Faculty Advisor'],
   [/workflows\/messages/, 'a workflow message'], [/workflows/, 'an approval workflow'], [/application-form/, 'application questions'], [/interview-slots/, 'interview times'],

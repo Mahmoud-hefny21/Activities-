@@ -6,7 +6,7 @@ const { PDFDocument, degrees } = require('pdf-lib');
 const { PNG } = require('pngjs');
 const { registerGraduates } = require('../services/graduates/graduate-routes');
 const { designFromUpload, certificatePdf } = require('../services/graduates/certificate-pdf');
-const { defaultFields, readFields } = require('../client/lib/certificate-layout.mjs');
+const { defaultFields, placeLines, readFields, readingRuns } = require('../client/lib/certificate-layout.mjs');
 
 // The few queries the feature uses, on plain arrays.
 const read = (row, path) => path.split('.').reduce((values, key) => values.flatMap(value => value?.[key] ?? []), [row]);
@@ -27,22 +27,25 @@ function store(rows = []) {
     findOne: filter => query(() => { const row = rows.find(item => matches(item, filter)); return row ? plain(row) : null; }, () => { const row = rows.find(item => matches(item, filter)); return row ? save(row) : null; }),
     create: async data => Array.isArray(data) ? data.map(add) : add(data),
     updateMany: (filter, update) => change(filter, update, true), updateOne: (filter, update) => change(filter, update, false),
+    findOneAndUpdate: (filter, update) => ({ lean: async () => { await change(filter, update, false); const row = rows.find(item => matches(item, filter)); return row ? plain(row) : null; } }),
     deleteOne: async filter => { const at = rows.findIndex(row => matches(row, filter)); if (at >= 0) rows.splice(at, 1); return { deletedCount: at < 0 ? 0 : 1 }; } };
 }
 
 const email = 'nour2100001@miuegypt.edu.eg', studentId = 'a'.repeat(24);
 const checkIn = (id, extra = {}) => ({ _id: String(id), clubId: 1, itemType: 'event', eventRequestId: id, eventTitle: `Event ${id}`, eventDate: '2026-03-01', name: 'Nour', email, approvalStatus: 'approved', attendedAt: new Date('2026-03-01T10:00:00Z'), ...extra });
-async function site(t, role = 'pr') {
+async function site(t, role = 'pr', change = () => {}) {
   const models = {
     Graduate: store(), GraduateCertificate: store(), CertificateFile: store(), CertificateTemplate: store(), UniversityContent: store(),
     StudentAccount: store([{ _id: studentId, email, name: 'Nour Hassan', universityId: '2021/00001', major: 'Computer Science' }]),
     Club: store([{ id: 1, name: 'Robotics', members: 2, memberRoster: [{ id: 'm1', name: 'Nour', email, committee: 'PR', position: 'Head' }, { id: 'm2', name: 'Ali', email: 'ali@miuegypt.edu.eg' }], removedMembers: [], events: [] }]),
     Application: store([{ id: 9, clubId: 2, email, studentName: 'Nour', status: 'removed', committee: 'IT', createdAt: new Date('2025-01-01') },
       { id: 10, clubId: 3, email, studentName: 'Nour', status: 'pending', studentClubKey: 'key', committee: 'PR' }, { id: 11, clubId: 3, email: 'ali@miuegypt.edu.eg', studentName: 'Ali', status: 'pending', committee: 'PR' }]),
+    AuditLog: store(),
     ClubAccount: store([{ email, role: 'english', clubId: 0, committee: '', assignedClubIds: [], roleAssignments: [] }]),
     AttendanceAssignment: store([{ _id: 't1', memberEmail: email, eventDate: '2020-01-01' }, { _id: 't2', memberEmail: email, eventDate: '2999-01-01' }, { _id: 't3', memberEmail: 'ali@miuegypt.edu.eg', eventDate: '2999-01-01' }]),
     AttendanceRecord: store([checkIn(1), checkIn(2, { email: 'old@miuegypt.edu.eg', studentAccountId: studentId }), checkIn(3, { approvalStatus: 'rejected' }), checkIn(4, { email: 'ali@miuegypt.edu.eg' })])
   };
+  change(models);
   const who = { role }, app = express();
   app.use(express.json());
   registerGraduates(app, { ...models, isActivityEnded: date => date < '2026-01-01', databaseReady: () => true, sameOrigin: req => !req.headers.origin, inTransaction: work => work({}), recordClosedStaffAccount: async () => {},
@@ -63,7 +66,7 @@ async function pdfDesign(width = 842, height = 595, rotate = 0) {
 
 test('only Admin, PR and Dean reach any address of the page', async t => {
   const { who, call } = await site(t);
-  const addresses = [['GET', ''], ['POST', ''], ['GET', '/students?q=nour'], ['GET', '/templates'], ['POST', '/templates'], ['PUT', '/templates/x'], ['GET', '/templates/x/file'], ['GET', '/x'], ['GET', '/x/certificate-preview'], ['POST', '/x/certificates'], ['GET', '/certificates/x/file']];
+  const addresses = [['GET', ''], ['POST', ''], ['GET', '/students?q=nour'], ['GET', '/templates'], ['POST', '/templates'], ['PUT', '/templates/x'], ['GET', '/templates/x/file'], ['GET', '/x'], ['GET', '/x/certificate-preview'], ['POST', '/x/certificates'], ['GET', '/certificates/x/file'], ['POST', '/images'], ['GET', '/images/x'], ['DELETE', '/x']];
   for (const [role, status] of [['president', 403], ['vice_president', 403], ['head', 403], ['supervisor', 403], ['english', 403], ['security', 403], ['sso', 403], ['', 401]]) {
     who.role = role;
     for (const [method, path] of addresses) assert.equal((await call(method, path, method === 'GET' ? undefined : {})).status, status, `${role} ${method} ${path}`);
@@ -96,19 +99,93 @@ test('graduation ends the membership and keeps the account, the history and ever
   assert.deepEqual((await call('GET', '/students?q=nour')).body.students, []);
 });
 
-test('only an admin undoes a graduation, and only the mark goes', async t => {
-  const { models, who, call } = await site(t);
+// Nour leads the PR committee of Robotics with an extra permission, is vice president of Music, and is in Chess through an application.
+const role = (name, clubId, committee = '', extra = {}) => ({ role: name, clubId, assignedClubIds: [], committee, ...extra });
+const accountOf = (address, ...roles) => ({ _id: `account of ${address}`, createdAt: new Date(1), email: address, ...roles[0], roleAssignments: roles, salt: 's', passwordHash: `hash of ${address}`, sessionVersion: 4 });
+function withRoles(models) {
+  models.Club.rows.push({ id: 2, name: 'Music', members: 0, memberRoster: [], removedMembers: [] }, { id: 3, name: 'Chess', members: 1, memberRoster: [], removedMembers: [] });
+  models.Application.rows.push({ id: 12, clubId: 3, email, studentName: 'Nour', status: 'accepted', studentClubKey: 'chess', committee: 'Events', memberPosition: 'Member' });
+  models.Club.rows.push({ id: 9, name: 'Drama', memberRoster: [], removedMembers: [] });
+  models.Application.rows.find(item => item.id === 10).clubId = 9;
+  Object.assign(models.Club.rows[0].memberRoster[0], { position: 'Head of PR', phone: '010', memberType: 'senior', interviewNotes: 'Good' });
+  Object.assign(models.AttendanceAssignment.rows[1], { createdAt: new Date(1), clubId: 1, itemType: 'event', eventRequestId: 50, eventTitle: 'Future Day' });
+  models.ClubAccount.rows.splice(0, 1, accountOf(email, role('head', 1, 'PR', { permissions: ['members'] }), role('vice_president', 2)));
+}
+const plainRows = model => model.rows.map(({ save, toObject, ...row }) => row).sort((a, b) => String(a.id ?? a._id).localeCompare(String(b.id ?? b._id)));
+
+test('only an admin undoes a graduation, and everything it ended comes back as it was', async t => {
+  const { models, who, call } = await site(t, 'pr', withRoles);
+  const watched = [models.Application, models.AttendanceAssignment, models.AttendanceRecord, models.StudentAccount], rest = () => structuredClone(watched.map(plainRows));
+  const before = rest(), roster = structuredClone(models.Club.rows[0].memberRoster), account = structuredClone(plainRows(models.ClubAccount)[0]);
   const { body: { id } } = await call('POST', '', { email });
-  const rest = () => structuredClone([models.Club, models.Application, models.AttendanceRecord, models.StudentAccount, models.ClubAccount].map(model => model.rows.map(({ save, toObject, ...row }) => row)));
-  const before = rest();
-  for (const role of ['pr', 'dean']) { who.role = role; assert.equal((await call('DELETE', `/${id}`)).status, 403, role); }
-  assert.equal(models.Graduate.rows.length, 1);
+  assert.equal(models.ClubAccount.rows.length, 0, 'their club account closed');
+  const first = (await call('POST', '/templates?name=one.pdf', await pdfDesign(), 'application/pdf')).body.template;
+  await call('PUT', `/templates/${first.id}`, { fields: first.fields });
+  await call('POST', `/${id}/certificates`, {});
+  const seen = await call('GET', `/${id}`);
+  assert.deepEqual(seen.body.returns, ['Head · PR · Robotics', 'Vice President · Music', 'Member of Robotics · PR · Head of PR', 'Member of Chess · Events · Member', 'Application to Drama', 'Attendance task for Future Day']);
+  assert.equal(JSON.stringify([seen.body, (await call('GET', '')).body]).includes('hash of'), false, 'the snapshot stays on the server');
+
+  for (const other of ['pr', 'dean']) { who.role = other; assert.equal((await call('DELETE', `/${id}`)).status, 403, other); }
   who.role = 'admin';
-  assert.deepEqual([(await call('DELETE', `/${id}`)).status, models.Graduate.rows.length], [200, 0]);
+  const undone = await call('DELETE', `/${id}`);
+  assert.deepEqual([undone.status, undone.body], [200, { name: 'Nour Hassan', notes: [] }]);
   assert.deepEqual(rest(), before);
+  const [club, , chess] = models.Club.rows, byId = rows => [...rows].sort((a, b) => a.id.localeCompare(b.id));
+  assert.deepEqual([byId(club.memberRoster), club.members, chess.members], [byId(roster), 2, 1]);
+  assert.ok(club.removedMembers[0].restoredAt, 'the record of the removal stays');
+  const { sessionVersion, ...opened } = plainRows(models.ClubAccount)[0], { sessionVersion: old, ...closed } = account;
+  assert.deepEqual([opened, sessionVersion], [closed, old + 1], 'the same account with its permissions; old sessions stay closed');
+  assert.deepEqual(models.AuditLog.rows.map(entry => [entry.action, entry.targetId, entry.targetName]), [['graduation_undone', id, 'Nour Hassan']]);
+  assert.equal(models.Graduate.rows[0].snapshot, undefined);
+
+  assert.deepEqual((await call('GET', '')).body.graduates, []);
+  assert.equal((await call('GET', `/${id}`)).status, 404);
   assert.equal((await call('DELETE', `/${id}`)).status, 404);
   assert.equal((await call('GET', '/students?q=nour')).body.students.length, 1, 'they can be marked again');
-  assert.equal((await call('POST', '', { email })).status, 201);
+  const again = await call('POST', '', { email });
+  assert.equal(again.status, 201);
+  const person = (await call('GET', `/${again.body.id}`)).body;
+  assert.equal(person.certificates.length, 1, 'their certificates are listed again');
+  assert.deepEqual(person.memberships.map(row => row.club).sort(), ['Chess', 'Music', 'Robotics'], 'the undone removal is not told twice');
+});
+
+test('undo refuses and changes nothing when a role was given to someone else', async t => {
+  const { models, call } = await site(t, 'admin', withRoles);
+  const { body: { id } } = await call('POST', '', { email });
+  models.ClubAccount.rows.push(accountOf('ali@miuegypt.edu.eg', role('head', 1, 'PR')));
+  const state = () => structuredClone(Object.values(models).map(plainRows)), before = state();
+  const { status, body } = await call('DELETE', `/${id}`);
+  assert.equal(status, 409);
+  assert.match(body.message, /Nothing was changed.*PR in Robotics has a new head \(ali@/);
+  assert.deepEqual(state(), before);
+  models.ClubAccount.rows.length = 0;
+  models.ClubAccount.rows.push(accountOf(email, role('pr', 0)));
+  models.AttendanceAssignment.rows.push({ _id: 't9', memberEmail: 'ali@miuegypt.edu.eg', eventDate: '2999-01-01', clubId: 1, itemType: 'event', eventRequestId: 50 });
+  const undone = await call('DELETE', `/${id}`);
+  assert.equal(undone.status, 200);
+  assert.match(undone.body.notes.join(), /given to someone else/);
+  assert.deepEqual(models.ClubAccount.rows[0].roleAssignments.map(item => item.role), ['head', 'vice_president', 'pr'], 'a staff role they got meanwhile stays');
+});
+
+test('a graduation from before snapshots is undone from its own records', async t => {
+  const { models, call } = await site(t, 'admin', withRoles);
+  const { body: { id } } = await call('POST', '', { email });
+  delete models.Graduate.rows[0].snapshot;
+  assert.equal((await call('GET', `/${id}`)).body.complete, false);
+  assert.equal((await call('DELETE', `/${id}`)).status, 200);
+  assert.deepEqual(models.ClubAccount.rows[0].roleAssignments.map(item => [item.role, item.clubId, item.committee]), [['head', 1, 'PR'], ['vice_president', 2, '']]);
+  assert.deepEqual(models.Club.rows[0].memberRoster.map(member => [member.id, member.position]).sort(), [['m1', 'Head of PR'], ['m2', undefined]]);
+  assert.deepEqual(models.Application.rows.map(item => [item.id, item.status]), [[9, 'removed'], [10, 'pending'], [11, 'pending'], [12, 'accepted']]);
+});
+
+test('majors and batches come from the student records', async t => {
+  const { models, call } = await site(t);
+  models.StudentAccount.rows.push({ email: 'x2300002@miuegypt.edu.eg', name: 'X', major: 'pharmacy' }, { email: 'y@miuegypt.edu.eg', name: 'Y', major: 'Robotics Club' });
+  await call('POST', '', { email });
+  const { graduates, majors } = (await call('GET', '')).body;
+  assert.deepEqual(majors, [{ name: 'Faculty of Computer Science', batches: ['2021'] }, { name: 'Faculty of Pharmacy', batches: ['2023'] }]);
+  assert.deepEqual([graduates[0].major, graduates[0].batch], ['Faculty of Computer Science', '2021']);
 });
 
 test('a new design leaves earlier certificates byte for byte the same', async t => {
@@ -146,6 +223,42 @@ test('a certificate keeps the size, rotation and single page of the design', asy
   }
   const picture = await designFromUpload(PNG.sync.write(new PNG({ width: 960, height: 480 })));
   assert.deepEqual([picture.page.width, picture.page.height], [720, 360]);
+});
+
+test('custom texts and pictures are printed on every certificate, and an issued one keeps its own', async t => {
+  const { call } = await site(t);
+  const { body: { id } } = await call('POST', '', { email });
+  const { id: design, fields } = (await call('POST', '/templates?name=one.pdf', await pdfDesign(), 'application/pdf')).body.template;
+  const plain = await call('PUT', `/templates/${design}`, { fields });
+  assert.deepEqual([plain.body.template.fields.texts, plain.body.template.fields.images], [[], []]);
+  const without = (await call('GET', `/${id}/certificate-preview`)).bytes;
+  const png = PNG.sync.write(new PNG({ width: 40, height: 20 }));
+  const picture = await call('POST', '/images', png, 'image/png');
+  assert.deepEqual([picture.status, picture.body.ratio], [201, 0.5]);
+  assert.deepEqual((await call('GET', `/images/${picture.body.fileId}`)).bytes, png);
+  const text = { x: 0.5, y: 0.3, size: 20, color: '#AA0000', align: 'center', text: 'In recognition of\nشهادة MIU 2026', weight: 'bold', italic: true };
+  const layout = { ...fields, texts: [text, { ...text, weight: 'regular', italic: false }], images: [{ ...picture.body, x: 0.5, y: 0.8, width: 0.2 }] };
+  const saved = await call('PUT', `/templates/${design}`, { fields: layout });
+  assert.equal(saved.status, 200);
+  assert.deepEqual(saved.body.template.fields.name, fields.name, 'the automatic fields do not change');
+  const { certificate } = (await call('POST', `/${id}/certificates`, {})).body, issued = (await call('GET', `/certificates/${certificate.id}/file`)).bytes;
+  assert.ok(issued.length > without.length + 50000, 'two more fonts and the picture are in the file');
+  await call('PUT', `/templates/${design}`, { fields });
+  assert.deepEqual((await call('GET', `/certificates/${certificate.id}/file`)).bytes, issued);
+  assert.deepEqual((await call('GET', `/${id}/certificate-preview`)).bytes, without);
+
+  for (const [wrong, status] of [[{ texts: [{ ...text, text: ' ' }] }, 400], [{ texts: [{ ...text, weight: 'huge' }] }, 400], [{ texts: Array(21).fill(text) }, 400], [{ texts: [{ ...text, text: '漢' }] }, 422],
+    [{ images: [{ ...layout.images[0], width: 9 }] }, 400], [{ images: [{ ...layout.images[0], fileId: 'f'.repeat(24) }] }, 404]]) assert.equal((await call('PUT', `/templates/${design}`, { fields: { ...fields, ...wrong } })).status, status, JSON.stringify(wrong).slice(0, 80));
+  assert.equal((await call('POST', '/images', await pdfDesign(), 'application/pdf')).status, 422);
+});
+
+test('Arabic with English and numbers is cut into parts that read correctly', () => {
+  const read = line => readingRuns(line).map(run => run.text.trim());
+  assert.deepEqual(read('شهادة MIU 2026'), ['MIU 2026', 'شهادة']);
+  assert.deepEqual(read('بتاريخ 12/05/2026'), ['12/05/2026', 'بتاريخ']);
+  assert.deepEqual(read('Awarded to نور حسن 5 times'), ['Awarded to', '5', 'نور حسن', 'times']);
+  const lines = placeLines({ x: 0.5, y: 0.5, size: 10, align: 'center', text: 'a\nbbbb' }, { width: 100, height: 100 }, (line, size) => line.length * size);
+  assert.deepEqual([lines.map(line => line.left), lines[1].baseline - lines[0].baseline], [[45, 30], 14]);
 });
 
 test('uploads that are not one certificate page are refused, and so are wrong fields', async t => {

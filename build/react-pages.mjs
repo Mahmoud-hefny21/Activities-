@@ -1439,7 +1439,7 @@ var VERSIONS = {
 	"/assets/css/content-pagination.css": "20261202undo1",
 	"/assets/css/dark.css": "20261223share1",
 	"/assets/css/event-modal.css": "20261207clean1",
-	"/assets/css/features.css": "20261223grads1",
+	"/assets/css/features.css": "20261224grads2",
 	"/assets/css/mobile-sidebars.css": "20261223tidy1",
 	"/assets/css/modal-controls.css": "20261223share1",
 	"/assets/css/offline.css": "20261216webp1",
@@ -8626,6 +8626,22 @@ var SIZE$1 = {
 	min: 6,
 	max: 400
 };
+var WEIGHTS = {
+	regular: "Regular",
+	semibold: "Semi-bold",
+	bold: "Bold"
+};
+var fontFile = (weight) => `ibm-plex-sans-arabic-${weight}.ttf`;
+var LIMITS = {
+	texts: 20,
+	images: 20,
+	letters: 500
+};
+var IMAGE_WIDTH = {
+	min: .01,
+	max: 2
+};
+var LINE_HEIGHT = 1.4;
 var CAP_HEIGHT = .698;
 var EDGE = .05;
 function placeText(field, page, measure) {
@@ -8639,6 +8655,114 @@ function placeText(field, page, measure) {
 		left: left - (field.align === "left" ? 0 : field.align === "right" ? width : width / 2),
 		baseline: field.y * page.height + size * CAP_HEIGHT / 2
 	};
+}
+function placeLines(field, page, measure) {
+	const lines = field.text.split("\n");
+	const size = Math.min(...lines.map((line) => placeText(field, page, (value) => measure(line, value)).size));
+	return lines.map((line, index) => {
+		const placed = placeText({
+			...field,
+			size
+		}, page, (value) => measure(line, value));
+		return {
+			...placed,
+			text: line,
+			baseline: placed.baseline + (index - (lines.length - 1) / 2) * size * LINE_HEIGHT
+		};
+	});
+}
+function placeImage({ x, y, width, ratio }, page) {
+	const wide = width * page.width, high = wide * ratio;
+	return {
+		width: wide,
+		height: high,
+		left: x * page.width - wide / 2,
+		top: y * page.height - high / 2
+	};
+}
+var RIGHT = /[\p{Script=Arabic}\p{Script=Hebrew}،؛؟]/u;
+var LETTER = /\p{L}/u;
+function readingRuns(line) {
+	const parts = (line.match(/\p{Nd}+(?:[.,:/-]\p{Nd}+)*|[^]/gu) || []).map((text) => ({
+		text,
+		side: /^\p{Nd}/u.test(text) ? "number" : RIGHT.test(text) ? "right" : LETTER.test(text) ? "left" : ""
+	}));
+	const start = parts.find((item) => ["left", "right"].includes(item.side))?.side || "left";
+	let letters = start;
+	for (const item of parts) if (item.side === "number") {
+		if (letters === "left") item.side = "left";
+	} else if (item.side) letters = item.side;
+	const reads = (side) => side === "number" ? "right" : side || start;
+	parts.forEach((item, index) => {
+		if (item.side) return;
+		const before = parts.slice(0, index).findLast((other) => other.side && !other.neutral), after = parts.slice(index).find((other) => other.side);
+		Object.assign(item, {
+			neutral: true,
+			side: reads(before?.side) === reads(after?.side) ? reads(before?.side) : start
+		});
+	});
+	const runs = [];
+	for (const { text, side } of parts) if (runs.at(-1)?.side === side) runs.at(-1).text += text;
+	else runs.push({
+		text,
+		side
+	});
+	const ordered = [];
+	if (start === "right") ordered.push(...runs.reverse());
+	else for (let at = 0; at < runs.length;) {
+		let end = at;
+		while (end < runs.length && runs[end].side !== "left") end++;
+		ordered.push(...end > at ? runs.slice(at, end).reverse() : [runs[end++]]);
+		at = end;
+	}
+	return ordered.map(({ text, side }) => ({
+		text,
+		rtl: side === "right"
+	}));
+}
+var part = (value) => typeof value === "number" && value >= 0 && value <= 1;
+var between = (value, { min, max }) => typeof value === "number" && value >= min && value <= max;
+function readField(input) {
+	const { x, y, size, color, align } = input || {};
+	return part(x) && part(y) && between(size, SIZE$1) && /^#[0-9a-f]{6}$/i.test(String(color)) && ALIGNMENTS.includes(align) ? {
+		x,
+		y,
+		size,
+		color: color.toLowerCase(),
+		align
+	} : null;
+}
+function readText(input) {
+	const field = readField(input), text = typeof input?.text === "string" ? input.text.normalize("NFC").replace(/\r\n?/g, "\n").replace(/[^\S\n]/g, " ").trim() : "";
+	return field && text && text.length <= LIMITS.letters && Object.hasOwn(WEIGHTS, input.weight) ? {
+		...field,
+		text,
+		weight: input.weight,
+		italic: input.italic === true
+	} : null;
+}
+function readImage(input) {
+	const { fileId, x, y, width, ratio } = input || {};
+	return /^[a-f0-9]{24}$/.test(String(fileId)) && part(x) && part(y) && between(width, IMAGE_WIDTH) && between(ratio, {
+		min: .001,
+		max: 1e3
+	}) ? {
+		fileId: String(fileId),
+		x,
+		y,
+		width,
+		ratio
+	} : null;
+}
+function readFields$1(input) {
+	const { texts = [], images = [] } = input || {};
+	if (![texts, images].every(Array.isArray) || texts.length > LIMITS.texts || images.length > LIMITS.images) return null;
+	const fields = {
+		...Object.fromEntries(Object.keys(FIELD_LABELS).map((key) => [key, readField(input?.[key])])),
+		texts: texts.map(readText),
+		images: images.map(readImage)
+	};
+	return Object.values(fields).flat().includes(null) ? null : fields;
 }
 // client/components/graduates/pdf-page.jsx
 var library;
@@ -8721,6 +8845,7 @@ function PdfPage({ url, label, onReady, children }) {
 }
 // client/components/graduates/certificate-template.jsx
 var API$1 = "/api/graduates/templates";
+var IMAGES = "/api/graduates/images";
 var SILENT = { "X-Miu-Silent": "1" };
 var SAMPLE = {
 	name: "Student Full Name",
@@ -8734,22 +8859,22 @@ var STEPS = {
 };
 var within = (value) => Math.round(Math.min(1, Math.max(0, value)) * 1e4) / 1e4;
 var percent = (value) => Math.round(value * 1e3) / 10;
-var FAMILY = "MiuCertificate";
-var font;
-var loadFont = () => font ||= new FontFace(FAMILY, "url(/assets/fonts/ibm-plex-sans-arabic-semibold.ttf)").load().then((face) => document.fonts.add(face)).catch(() => {
-	font = null;
-});
+var familyOf = (weight) => `MiuCertificate-${weight}`;
+var fonts = /* @__PURE__ */ new Map();
+function loadFont(weight) {
+	if (!fonts.has(weight)) fonts.set(weight, new FontFace(familyOf(weight), `url(/assets/fonts/${fontFile(weight)})`).load().then((face) => document.fonts.add(face)).catch(() => fonts.delete(weight)));
+	return fonts.get(weight);
+}
 var pen;
-function textWidth(text, size) {
+function textWidth(text, size, weight) {
 	pen ||= document.createElement("canvas").getContext("2d");
 	if (!pen) return 0;
-	pen.font = `100px ${FAMILY}`;
+	pen.font = `100px ${familyOf(weight)}`;
 	pen.fontKerning = "none";
 	return pen.measureText(text).width * size / 100;
 }
-function MovableText({ id, field, page, chosen, onChoose, onMove }) {
-	const held = (0, import_react.useRef)(null), text = SAMPLE[id];
-	const { size, width, left, baseline } = placeText(field, page, (value) => textWidth(text, value));
+function Movable({ label, at: place, box, chosen, onChoose, onMove, children }) {
+	const held = (0, import_react.useRef)(null);
 	const point = (event) => {
 		const box = event.currentTarget.ownerSVGElement.getBoundingClientRect();
 		return {
@@ -8762,14 +8887,14 @@ function MovableText({ id, field, page, chosen, onChoose, onMove }) {
 		tabIndex: "0",
 		role: "button",
 		"aria-pressed": chosen,
-		"aria-label": `${FIELD_LABELS[id]}: drag it, or move it with the arrow keys`,
+		"aria-label": `${label}: drag it, or move it with the arrow keys`,
 		onFocus: onChoose,
 		onPointerDown: (event) => {
 			event.currentTarget.setPointerCapture(event.pointerId);
 			const at = point(event);
 			held.current = {
-				x: field.x - at.x,
-				y: field.y - at.y
+				x: place.x - at.x,
+				y: place.y - at.y
 			};
 			onChoose();
 		},
@@ -8792,37 +8917,211 @@ function MovableText({ id, field, page, chosen, onChoose, onMove }) {
 			if (!step) return;
 			event.preventDefault();
 			onMove({
-				x: within(field.x + step[0] * .005),
-				y: within(field.y + step[1] * .005)
+				x: within(place.x + step[0] * .005),
+				y: within(place.y + step[1] * .005)
 			});
 		},
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-			x: left - size * .2,
-			y: field.y * page.height - size * .7,
-			width: width + size * .4,
-			height: size * 1.4
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("text", {
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { ...box }), children]
+	});
+}
+var frame = (size, y, left, width, height) => ({
+	x: left - size * .2,
+	y: y - height / 2,
+	width: width + size * .4,
+	height
+});
+var inFont = (weight) => ({
+	fontFamily: familyOf(weight),
+	fontKerning: "none"
+});
+function AutomaticText({ id, field, page, ...movable }) {
+	const text = SAMPLE[id], { size, width, left, baseline } = placeText(field, page, (value) => textWidth(text, value, "semibold"));
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Movable, {
+		...movable,
+		label: FIELD_LABELS[id],
+		at: field,
+		box: frame(size, field.y * page.height, left, width, size * 1.4),
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("text", {
 			x: left,
 			y: baseline,
 			fontSize: size,
 			fill: field.color,
-			style: {
-				fontFamily: FAMILY,
-				fontKerning: "none"
-			},
+			style: inFont("semibold"),
 			children: text
+		})
+	});
+}
+function CustomText({ field, page, ...movable }) {
+	const wide = (text, size) => textWidth(text, size, field.weight);
+	const lines = placeLines(field, page, (line, size) => readingRuns(line).reduce((sum, run) => sum + wide(run.text, size), 0));
+	const [{ size }] = lines, left = Math.min(...lines.map((line) => line.left)), width = Math.max(...lines.map((line) => line.width));
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Movable, {
+		...movable,
+		at: field,
+		box: frame(size, field.y * page.height, left, width, size * 1.4 * lines.length),
+		children: lines.map((line, index) => {
+			let x = 0;
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("g", {
+				className: "certificate-line",
+				transform: `translate(${line.left} ${line.baseline})${field.italic ? ` skewX(-12)` : ""}`,
+				children: readingRuns(line.text).map((run, at) => {
+					const start = x;
+					x += wide(run.text, size);
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("text", {
+						x: run.rtl ? x : start,
+						fontSize: size,
+						fill: field.color,
+						xmlSpace: "preserve",
+						style: {
+							...inFont(field.weight),
+							direction: run.rtl ? "rtl" : "ltr",
+							unicodeBidi: "bidi-override"
+						},
+						children: run.text
+					}, at);
+				})
+			}, index);
+		})
+	});
+}
+function CustomImage({ field, page, onResize, ...movable }) {
+	const { left, top, width, height } = placeImage(field, page), grip = Math.max(page.width, page.height) * .018, held = (0, import_react.useRef)(false);
+	const resize = (event) => {
+		if (!held.current) return;
+		event.stopPropagation();
+		const box = event.currentTarget.ownerSVGElement.getBoundingClientRect();
+		onResize(sized(2 * Math.abs((event.clientX - box.left) / box.width - field.x)));
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Movable, {
+		...movable,
+		at: field,
+		box: {
+			x: left,
+			y: top,
+			width,
+			height
+		},
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("image", {
+			href: `${IMAGES}/${field.fileId}`,
+			x: left,
+			y: top,
+			width,
+			height,
+			preserveAspectRatio: "none"
+		}), movable.chosen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+			className: "certificate-grip",
+			cx: left + width,
+			cy: top + height,
+			r: grip / 2,
+			onPointerDown: (event) => {
+				event.stopPropagation();
+				event.currentTarget.setPointerCapture(event.pointerId);
+				held.current = true;
+			},
+			onPointerMove: resize,
+			onPointerUp: (event) => {
+				event.stopPropagation();
+				held.current = false;
+			},
+			onPointerCancel: () => {
+				held.current = false;
+			}
 		})]
 	});
 }
+var sized = (value) => Math.round(Math.min(IMAGE_WIDTH.max, Math.max(IMAGE_WIDTH.min, value)) * 1e4) / 1e4;
+var PICTURE_SIDE = 1600;
+async function uploadPicture(file) {
+	if (!["image/png", "image/jpeg"].includes(file.type)) throw new Error("Choose a PNG or JPG picture.");
+	const picture = await createImageBitmap(file).catch(() => {
+		throw new Error("This picture could not be read. Export it again and upload the new file.");
+	});
+	const scale = Math.min(1, PICTURE_SIDE / Math.max(picture.width, picture.height));
+	const canvas = Object.assign(document.createElement("canvas"), {
+		width: Math.max(1, Math.round(picture.width * scale)),
+		height: Math.max(1, Math.round(picture.height * scale))
+	});
+	canvas.getContext("2d").drawImage(picture, 0, 0, canvas.width, canvas.height);
+	const body = await new Promise((resolve) => canvas.toBlob(resolve, file.type, .92));
+	return api$4(IMAGES, {
+		method: "POST",
+		headers: {
+			"Content-Type": file.type,
+			...SILENT
+		},
+		body
+	});
+}
+var TextSettings = ({ ui, field, onChange }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+	/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+		label: "Font size",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+			type: "number",
+			required: true,
+			min: SIZE$1.min,
+			max: SIZE$1.max,
+			step: "any",
+			value: field.size || "",
+			onChange: (event) => onChange({ size: Number(event.target.value) })
+		})
+	}),
+	/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+		label: "Colour",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+			type: "color",
+			value: field.color,
+			onChange: (event) => onChange({ color: event.target.value })
+		})
+	}),
+	/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+		label: "Alignment",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+			value: field.align,
+			onChange: (event) => onChange({ align: event.target.value }),
+			children: ALIGNMENTS.map((value) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+				value,
+				children: value[0].toUpperCase() + value.slice(1)
+			}, value))
+		})
+	})
+] });
+var PlaceSettings = ({ ui, field, onChange }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+	label: "From the left (%)",
+	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+		type: "number",
+		required: true,
+		min: "0",
+		max: "100",
+		step: "any",
+		value: percent(field.x),
+		onChange: (event) => onChange({ x: within(event.target.value / 100) })
+	})
+}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+	label: "From the top (%)",
+	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+		type: "number",
+		required: true,
+		min: "0",
+		max: "100",
+		step: "any",
+		value: percent(field.y),
+		onChange: (event) => onChange({ y: within(event.target.value / 100) })
+	})
+})] });
 function Editor({ ui, template, onSaved }) {
-	const [fields, setFields] = (0, import_react.useState)(template.fields), [chosen, setChosen] = (0, import_react.useState)("name"), [, setFontReady] = (0, import_react.useState)(false);
+	const [fields, setFields] = (0, import_react.useState)({
+		texts: [],
+		images: [],
+		...template.fields
+	}), [chosen, setChosen] = (0, import_react.useState)("name"), [, setFontReady] = (0, import_react.useState)(false);
 	const [state, setState] = (0, import_react.useState)({
 		busy: false,
 		error: ""
 	});
+	const weights = ["semibold", ...new Set(fields.texts.map((text) => text.weight))].join();
 	(0, import_react.useEffect)(() => {
-		loadFont().then(() => setFontReady(true));
-	}, []);
+		Promise.all(weights.split(",").map(loadFont)).then(() => setFontReady({}));
+	}, [weights]);
 	const change = (key, part) => setFields((current) => ({
 		...current,
 		[key]: {
@@ -8830,7 +9129,53 @@ function Editor({ ui, template, onSaved }) {
 			...part
 		}
 	}));
-	const inRange = (value) => value >= SIZE$1.min && value <= SIZE$1.max;
+	const changeIn = (list, index, part) => setFields((current) => ({
+		...current,
+		[list]: current[list].map((item, at) => at === index ? {
+			...item,
+			...part
+		} : item)
+	}));
+	const remove = (list, index) => {
+		setFields((current) => ({
+			...current,
+			[list]: current[list].filter((_, at) => at !== index)
+		}));
+		setChosen("");
+	};
+	const add = (list, item) => {
+		setFields((current) => ({
+			...current,
+			[list]: [...current[list], item]
+		}));
+		setChosen(`${list}-${fields[list].length}`);
+	};
+	const layer = (key) => ({
+		page: template.page,
+		chosen: chosen === key,
+		onChoose: () => setChosen(key)
+	});
+	async function pickPicture(event, use) {
+		const input = event.target, [file] = input.files;
+		if (!file) return;
+		setState({
+			busy: true,
+			error: ""
+		});
+		try {
+			use(await uploadPicture(file));
+			setState({
+				busy: false,
+				error: ""
+			});
+		} catch (error) {
+			setState({
+				busy: false,
+				error: error.message
+			});
+		}
+		input.value = "";
+	}
 	async function save(event) {
 		event.preventDefault();
 		setState({
@@ -8866,22 +9211,35 @@ function Editor({ ui, template, onSaved }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PdfPage, {
 				url: `${API$1}/${template.id}/file`,
 				label: `Certificate design ${template.fileName}`,
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
 					viewBox: `0 0 ${template.page.width} ${template.page.height}`,
 					"aria-label": "Texts on the certificate",
-					children: Object.keys(FIELD_LABELS).map((key) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MovableText, {
-						id: key,
-						field: fields[key],
-						page: template.page,
-						chosen: chosen === key,
-						onChoose: () => setChosen(key),
-						onMove: (place) => change(key, place)
-					}, key))
+					children: [
+						fields.images.map((field, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CustomImage, {
+							...layer(`images-${index}`),
+							label: `Picture ${index + 1}`,
+							field,
+							onMove: (place) => changeIn("images", index, place),
+							onResize: (width) => changeIn("images", index, { width })
+						}, index)),
+						fields.texts.map((field, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CustomText, {
+							...layer(`texts-${index}`),
+							label: `Text ${index + 1}`,
+							field,
+							onMove: (place) => changeIn("texts", index, place)
+						}, index)),
+						Object.keys(FIELD_LABELS).map((key) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AutomaticText, {
+							...layer(key),
+							id: key,
+							field: fields[key],
+							onMove: (place) => change(key, place)
+						}, key))
+					]
 				})
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "sa-note",
-				children: "Drag each text to its place. A name that is too long for the page is printed smaller."
+				children: "Drag each text and picture to its place. A text that is too long for the page is printed smaller."
 			}),
 			Object.entries(FIELD_LABELS).map(([key, label]) => {
 				const field = fields[key];
@@ -8890,63 +9248,162 @@ function Editor({ ui, template, onSaved }) {
 					onFocus: () => setChosen(key),
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: label }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-							label: "Font size",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "number",
-								required: true,
-								min: SIZE$1.min,
-								max: SIZE$1.max,
-								step: "any",
-								value: field.size || "",
-								onChange: (event) => change(key, { size: Number(event.target.value) })
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TextSettings, {
+							ui,
+							field,
+							onChange: (part) => change(key, part)
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlaceSettings, {
+							ui,
+							field,
+							onChange: (part) => change(key, part)
+						})
+					]
+				}, key);
+			}),
+			fields.texts.map((field, index) => {
+				const edit = (part) => changeIn("texts", index, part);
+				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
+					className: "certificate-field",
+					onFocus: () => setChosen(`texts-${index}`),
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: `Text ${index + 1}` }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "certificate-words",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+								label: "Text",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+									required: true,
+									rows: "2",
+									maxLength: LIMITS.letters,
+									dir: "auto",
+									value: field.text,
+									onChange: (event) => edit({ text: event.target.value })
+								})
 							})
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-							label: "Colour",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "color",
-								value: field.color,
-								onChange: (event) => change(key, { color: event.target.value })
-							})
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TextSettings, {
+							ui,
+							field,
+							onChange: edit
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-							label: "Alignment",
+							label: "Font weight",
 							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-								value: field.align,
-								onChange: (event) => change(key, { align: event.target.value }),
-								children: ALIGNMENTS.map((value) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: field.weight,
+								onChange: (event) => edit({ weight: event.target.value }),
+								children: Object.entries(WEIGHTS).map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 									value,
-									children: value[0].toUpperCase() + value.slice(1)
+									children: label
 								}, value))
 							})
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-							label: "From the left (%)",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "number",
-								required: true,
-								min: "0",
-								max: "100",
-								step: "any",
-								value: percent(field.x),
-								onChange: (event) => change(key, { x: within(event.target.value / 100) })
+							label: "Font style",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+								value: field.italic ? "italic" : "normal",
+								onChange: (event) => edit({ italic: event.target.value === "italic" }),
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "normal",
+									children: "Normal"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+									value: "italic",
+									children: "Italic"
+								})]
 							})
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-							label: "From the top (%)",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "number",
-								required: true,
-								min: "0",
-								max: "100",
-								step: "any",
-								value: percent(field.y),
-								onChange: (event) => change(key, { y: within(event.target.value / 100) })
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlaceSettings, {
+							ui,
+							field,
+							onChange: edit
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "certificate-actions",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+								small: true,
+								onClick: () => remove("texts", index),
+								children: `Delete text ${index + 1}`
 							})
 						})
 					]
-				}, key);
+				}, `text-${index}`);
+			}),
+			fields.images.map((field, index) => {
+				const edit = (part) => changeIn("images", index, part);
+				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
+					className: "certificate-field",
+					onFocus: () => setChosen(`images-${index}`),
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: `Picture ${index + 1}` }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+							label: "Width (%)",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+								type: "number",
+								required: true,
+								min: percent(IMAGE_WIDTH.min),
+								max: percent(IMAGE_WIDTH.max),
+								step: "any",
+								value: percent(field.width) || "",
+								onChange: (event) => edit({ width: event.target.value / 100 })
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlaceSettings, {
+							ui,
+							field,
+							onChange: edit
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "certificate-words",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+								label: "Replace with (PNG or JPG)",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									type: "file",
+									accept: "image/png,image/jpeg",
+									disabled: state.busy,
+									onChange: (event) => pickPicture(event, edit)
+								})
+							})
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "certificate-actions",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+								small: true,
+								onClick: () => remove("images", index),
+								children: `Delete picture ${index + 1}`
+							})
+						})
+					]
+				}, `image-${index}`);
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "certificate-setup",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+					label: "Add a picture (signature, logo; PNG or JPG)",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						type: "file",
+						accept: "image/png,image/jpeg",
+						disabled: state.busy || fields.images.length >= LIMITS.images,
+						onChange: (event) => pickPicture(event, (picture) => add("images", {
+							...picture,
+							x: .5,
+							y: .75,
+							width: .2
+						}))
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+					disabled: fields.texts.length >= LIMITS.texts,
+					onClick: () => add("texts", {
+						text: "Your text",
+						x: .5,
+						y: .3,
+						size: Math.max(SIZE$1.min, Math.round(fields.name.size * .6)),
+						color: fields.name.color,
+						align: "center",
+						weight: "regular",
+						italic: false
+					}),
+					children: "Add a text"
+				}) })]
 			}),
 			state.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "certificate-error",
@@ -8959,7 +9416,7 @@ function Editor({ ui, template, onSaved }) {
 					kind: "primary",
 					type: "submit",
 					busy: state.busy,
-					disabled: !inRange(fields.name.size) || !inRange(fields.count.size),
+					disabled: !readFields$1(fields),
 					children: template.active ? "Save changes" : "Save and set as active"
 				})
 			})
@@ -9058,11 +9515,11 @@ function CertificateTemplates({ ui }) {
 			}),
 			templates && !open && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "sa-note",
-				children: "No design yet. Upload one, then place the student's name and the number of activities on it."
+				children: "No design yet. Upload one, then place the student's name, the number of activities, and your own texts and pictures on it."
 			}),
 			open && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "sa-note",
-				children: open.active ? `“${open.fileName}” is the active design. New certificates use it; certificates that were already issued do not change.` : `“${open.fileName}” is not in use yet. Place both texts, then save it as the active design.`
+				children: open.active ? `“${open.fileName}” is the active design. New certificates use it; certificates that were already issued do not change.` : `“${open.fileName}” is not in use yet. Place the texts and pictures, then save it as the active design.`
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Editor, {
 				ui,
 				template: open,
@@ -9230,20 +9687,19 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
 		const issued = person.certificates.length;
 		if (!await confirmAction({
 			title: `Undo the graduation of ${person.name}?`,
-			danger: true,
-			confirm: "Undo graduation",
-			list: person.roles.map((item) => words(item.role, item.committee, item.club)),
-			message: `They become a student again and can join clubs. Club roles, memberships and applications that ended do not come back by themselves.${issued ? ` ${count$1(issued, "certificate")} will no longer be listed.` : ""}${person.roles.length ? " The club roles listed here have to be given again." : ""}`
+			confirm: "Restore student",
+			list: person.returns,
+			message: `They become an active student again${person.returns.length ? " and get back what is listed here, as it was that day" : ""}.${issued ? ` ${count$1(issued, "certificate")} stay${issued === 1 ? "s" : ""} saved and will be listed again if they graduate later.` : ""}${person.complete ? "" : " This graduation is from before full copies were kept: check their contact details, notes and extra head permissions afterwards."}`
 		})) return;
 		setBusy(true);
 		setError("");
 		try {
-			await api$4(`${API}/${id}`, {
+			const { notes } = await api$4(`${API}/${id}`, {
 				method: "DELETE",
 				headers: { "X-Miu-Silent": "1" }
 			});
-			toast(`${person.name} is no longer a graduate`);
-			onUndone();
+			toast(`${person.name} is an active student again`);
+			onUndone(notes.length ? [`${person.name} is an active student again.`, ...notes].join(" ") : "");
 		} catch (failure) {
 			setError(failure.message);
 			setBusy(false);
@@ -9383,15 +9839,73 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
 		]
 	}, "profile");
 }
+var NO_MAJOR = "No major recorded";
+var NO_BATCH = "No MIU ID";
+var majorOf = (graduate) => graduate.major || NO_MAJOR;
+var batchOf = (graduate) => graduate.batch || NO_BATCH;
+var Choices = ({ label, items, onChoose }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+	className: "sa-stats graduate-choices",
+	role: "group",
+	"aria-label": label,
+	children: items.map(({ name, graduates }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+		type: "button",
+		className: "sa-stat",
+		onClick: () => onChoose(name),
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: graduates ? count$1(graduates, "graduate") : "No graduates yet" })]
+	}, name))
+});
+function Browse({ ui, graduates, majors, onOpen }) {
+	const [major, setMajor] = (0, import_react.useState)(""), [batch, setBatch] = (0, import_react.useState)("");
+	const go = (nextMajor = "", nextBatch = "") => {
+		ui.clearList?.();
+		setMajor(nextMajor);
+		setBatch(nextBatch);
+	};
+	const inMajor = graduates.filter((graduate) => majorOf(graduate) === major), choices = (names, rows, read) => [.../* @__PURE__ */ new Set([...names, ...rows.map(read)])].sort().map((name) => ({
+		name,
+		graduates: rows.filter((row) => read(row) === name).length
+	}));
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		major && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+			className: "graduate-path",
+			"aria-label": "Major and batch",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+				small: true,
+				onClick: () => go(),
+				children: "All majors"
+			}), batch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+				small: true,
+				onClick: () => go(major),
+				children: `Batches of ${major}`
+			})]
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Heading, { children: !major ? "Choose a major" : !batch ? `${major}: choose a batch` : `${major}, ${batch === NO_BATCH ? batch : `batch ${batch}`}` }),
+		!major ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Choices, {
+			label: "Majors",
+			items: choices(majors.map((item) => item.name), graduates, majorOf),
+			onChoose: (name) => go(name)
+		}) : !batch ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "sa-note",
+			children: "The batch is the year students entered the university, from their MIU ID."
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Choices, {
+			label: "Batches",
+			items: choices(majors.find((item) => item.name === major)?.batches || [], inMajor, batchOf).sort((a, b) => (a.name === NO_BATCH) - (b.name === NO_BATCH) || b.name.localeCompare(a.name)),
+			onChoose: (name) => go(major, name)
+		})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.GraduateList, {
+			graduates: inMajor.filter((graduate) => batchOf(graduate) === batch),
+			onOpen
+		})
+	] });
+}
 function GraduateStudents({ ui }) {
-	const [graduates, setGraduates] = (0, import_react.useState)(null), [error, setError] = (0, import_react.useState)(""), [section, setSection] = (0, import_react.useState)("students"), [adding, setAdding] = (0, import_react.useState)(false), [openId, setOpenId] = (0, import_react.useState)("");
+	const [data, setData] = (0, import_react.useState)(null), [notice, setNotice] = (0, import_react.useState)(""), [error, setError] = (0, import_react.useState)(""), [section, setSection] = (0, import_react.useState)("students"), [adding, setAdding] = (0, import_react.useState)(false), [openId, setOpenId] = (0, import_react.useState)("");
 	const run = (0, import_react.useRef)(0);
 	const load = (0, import_react.useCallback)(async () => {
 		const current = ++run.current;
 		try {
-			const data = await api$4(API);
+			const loaded = await api$4(API);
 			if (current === run.current) {
-				setGraduates(data.graduates);
+				setData(loaded);
 				setError("");
 			}
 		} catch (failure) {
@@ -9402,8 +9916,8 @@ function GraduateStudents({ ui }) {
 		const again = () => void load(), names = ["admin:reload", "dashboard:refresh"];
 		again();
 		names.forEach((name) => window.addEventListener(name, again));
-		const stop = window.adminDashboardData?.watch(({ keys }) => {
-			if (keys.includes("graduates")) again();
+		const stop = window.adminDashboardData?.watch(({ keys, local }) => {
+			if (!local && keys.includes("graduates")) again();
 		});
 		return () => {
 			run.current++;
@@ -9428,18 +9942,30 @@ function GraduateStudents({ ui }) {
 			template ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Panel, {
 				title: "Manage Certificate Template",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CertificateTemplates, { ui })
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "certificate-error",
-				role: "alert",
-				children: error
-			}), !graduates ? !error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "sa-note",
-				role: "status",
-				children: "Loading graduates…"
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.GraduateList, {
-				graduates,
-				onOpen: (graduate) => setOpenId(graduate.id)
-			})] }),
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+				error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "certificate-error",
+					role: "alert",
+					children: error
+				}),
+				notice && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "certificate-notice",
+					role: "status",
+					children: notice
+				}),
+				!data ? !error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "sa-note",
+					role: "status",
+					children: "Loading graduates…"
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Browse, {
+					ui,
+					...data,
+					onOpen: (graduate) => {
+						setNotice("");
+						setOpenId(graduate.id);
+					}
+				})
+			] }),
 			adding && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MarkGraduated, {
 				ui,
 				onClose: () => setAdding(false),
@@ -9454,23 +9980,36 @@ function GraduateStudents({ ui }) {
 				id: openId,
 				onClose: () => setOpenId(""),
 				onIssued: load,
-				onUndone: () => {
+				onUndone: (message) => {
 					setOpenId("");
+					setNotice(message);
 					load();
 				}
 			}, openId)
 		]
 	});
 }
-var EMPTY_TEXT = "Students appear here after they are marked as graduated.";
-var yearOf = (graduate) => String(new Date(graduate.graduatedAt).getFullYear());
-var optionsOf = (graduates, read) => [...new Set(graduates.map(read).filter(Boolean))].sort();
-var searchable = (graduate) => [
-	graduate.name,
-	graduate.email,
-	graduate.universityId,
-	graduate.major
-];
+var EMPTY_TEXT = "Students of this major and batch appear here after they are marked as graduated.";
+var searchable = (graduate) => [graduate.name, graduate.universityId];
+var NameOrder = ({ value, onChange }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+	"aria-label": "Sort by name",
+	value,
+	onChange: (event) => onChange(event.target.value),
+	children: [
+		!/^-?name$/.test(value) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value,
+			children: "Sorted by a column"
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: "name",
+			children: "Name: A to Z"
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: "-name",
+			children: "Name: Z to A"
+		})
+	]
+});
 // client/components/graduates/staff-ui.jsx
 var PAGE$2 = 40;
 var Button = ({ kind, icon, busy = false, small, disabled, children, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
@@ -9494,63 +10033,37 @@ var Lines = ({ items }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 	] }, key)) })
 });
 function GraduateList({ graduates, onOpen }) {
-	const [filter, setFilter] = (0, import_react.useState)({
-		q: "",
-		major: "",
-		year: ""
-	}), [shown, setShown] = (0, import_react.useState)(PAGE$2);
-	const rows = graduates.filter((graduate) => (!filter.major || graduate.major === filter.major) && (!filter.year || yearOf(graduate) === filter.year) && window.MiuSearch.matchesSearch(filter.q, ...searchable(graduate)));
-	const change = (event) => {
-		setShown(PAGE$2);
-		setFilter({
-			...filter,
-			[event.target.name]: event.target.value
-		});
-	};
+	const [query, setQuery] = (0, import_react.useState)(""), [order, setOrder] = (0, import_react.useState)("name"), [shown, setShown] = (0, import_react.useState)(PAGE$2);
+	const rows = graduates.filter((graduate) => window.MiuSearch.matchesSearch(query, ...searchable(graduate))).sort((a, b) => a.name.localeCompare(b.name, void 0, { sensitivity: "base" }) * (order === "name" ? 1 : -1));
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 			className: "sa-filters graduate-filters",
 			onSubmit: (event) => event.preventDefault(),
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Search", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-					type: "search",
-					name: "q",
-					placeholder: "Name, MIU ID, email or major",
-					autoComplete: "off",
-					value: filter.q,
-					onChange: change
-				})] }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Major", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-					name: "major",
-					value: filter.major,
-					onChange: change,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-						value: "",
-						children: "All majors"
-					}), optionsOf(graduates, (graduate) => graduate.major).map((value) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: value }, value))]
-				})] }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Graduated in", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-					name: "year",
-					value: filter.year,
-					onChange: change,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-						value: "",
-						children: "All years"
-					}), optionsOf(graduates, yearOf).reverse().map((value) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", { children: value }, value))]
-				})] })
-			]
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Search", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				type: "search",
+				name: "q",
+				placeholder: "Name or MIU ID",
+				autoComplete: "off",
+				value: query,
+				onChange: (event) => {
+					setShown(PAGE$2);
+					setQuery(event.target.value);
+				}
+			})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Sort", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NameOrder, {
+				value: order,
+				onChange: setOrder
+			})] })]
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 			className: "sa-note",
 			role: "status",
-			children: !graduates.length ? `No graduates yet. ${EMPTY_TEXT}` : rows.length ? plural$2(rows.length, "graduate") : "No graduates match these filters."
+			children: !graduates.length ? `No graduates yet. ${EMPTY_TEXT}` : rows.length ? plural$2(rows.length, "graduate") : "No graduates match this search."
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Lines, { items: rows.slice(0, shown).map((graduate) => ({
 			key: graduate.id,
 			title: graduate.name,
 			note: [
 				graduate.universityId,
-				graduate.major,
 				`Graduated ${shortDate$1(graduate.graduatedAt)}`,
 				`${graduate.activities} ${graduate.activities === 1 ? "activity" : "activities"}`
 			].filter(Boolean).join(" · "),
@@ -40517,7 +41030,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=c93cee4e45",
+		"script": "/assets/react/attendance.js?v=cd6e2ad4f7",
 		"preloads": [],
 		"spa": false
 	},
@@ -40541,14 +41054,14 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/custom-role-DgUmJkKP.js",
+			"/assets/react/chunks/custom-role-CBZtw9aq.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js",
@@ -40558,49 +41071,49 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=627192eece",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=f8e5c58242",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=b864f5e7a5",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=eb5199bf9d",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=d230c2f892",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=1156ff32b9",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=5a3f304c4b",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=63e4ef05a5",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=b864f5e7a5",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=eb5199bf9d",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=87bff1c777",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=2b9a08f47b",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=fc31a9934c",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=a6da5772dc",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=a9fbde435e",
+		"script": "/assets/react/index.js?v=3a0aeb1e57",
 		"preloads": [],
 		"spa": false
 	},
@@ -40612,46 +41125,46 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=fc021c98a5",
+		"script": "/assets/react/pages/admin-login.js?v=a4f46dea54",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=fa48c877cd",
+		"script": "/assets/react/pages/applicant-login.js?v=e1f98b46d3",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=f2210782f0",
+		"script": "/assets/react/pages/ask-ai.js?v=7648627ebf",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=115f1325cf",
+		"script": "/assets/react/pages/attendance-qr.js?v=64830db3a1",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=deb6599fc4",
+		"script": "/assets/react/pages/attendance-scanner.js?v=a00df9bf1d",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
-			"/assets/react/chunks/booth-form-BH7FsB09.js",
+			"/assets/react/chunks/booth-form-DS2AKsQ1.js",
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-B4utsZ-Y.js",
+			"/assets/react/chunks/content-studio-DpGNnBdM.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -40662,13 +41175,13 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
-			"/assets/react/chunks/booths-D7mJtYsa.js",
+			"/assets/react/chunks/booths-CH1zHGOW.js",
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
@@ -40676,16 +41189,16 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/club-content-BEs1GHNz.js",
+			"/assets/react/chunks/club-content-7xch9HOf.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-B4utsZ-Y.js",
+			"/assets/react/chunks/content-studio-DpGNnBdM.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -40696,16 +41209,16 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-B4utsZ-Y.js",
-			"/assets/react/chunks/entry-permit-form-CE7-pc0J.js",
+			"/assets/react/chunks/content-studio-DpGNnBdM.js",
+			"/assets/react/chunks/entry-permit-form-CoZ_45Vj.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -40716,16 +41229,16 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-B4utsZ-Y.js",
-			"/assets/react/chunks/event-form-Co05quBb.js",
+			"/assets/react/chunks/content-studio-DpGNnBdM.js",
+			"/assets/react/chunks/event-form-CTnGNRvr.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -40736,21 +41249,21 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/event-DnXKuDB-.js",
+			"/assets/react/chunks/event-gKbzsH4a.js",
 			"/assets/react/chunks/event-registration-CmU6lylc.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/saved-toast-CWwFfMYi.js",
@@ -40761,13 +41274,13 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/events-i9Zi8NqU.js",
+			"/assets/react/chunks/events-CBlFyeK3.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
@@ -40776,16 +41289,16 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-B4utsZ-Y.js",
-			"/assets/react/chunks/feed-form-BrmsrkiV.js",
+			"/assets/react/chunks/content-studio-DpGNnBdM.js",
+			"/assets/react/chunks/feed-form-zt3HG4bK.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -40797,13 +41310,13 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/feed-CXLzzQ2G.js",
+			"/assets/react/chunks/feed-DHI9HMTU.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
@@ -40812,7 +41325,7 @@ var info = [
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=7223f94fa2",
+		"script": "/assets/react/pages/forgot-password.js?v=dc851fe2cf",
 		"preloads": [],
 		"spa": false
 	},
@@ -40824,18 +41337,18 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-D6BJAseb.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js",
+			"/assets/react/chunks/miu-hub-pY1OxF2H.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
@@ -40843,17 +41356,17 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/my-attendance-task-U_5vwp8X.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js"
+			"/assets/react/chunks/my-attendance-task-Ca1-L2gk.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=a083488fd3",
+		"script": "/assets/react/pages/post-event-reports.js?v=b173c5bdbe",
 		"preloads": [],
 		"spa": false
 	},
@@ -40865,44 +41378,44 @@ var info = [
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=1f42ecd609",
+		"script": "/assets/react/pages/report-downloads.js?v=1d68b3b901",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=9f224d9aa2",
+		"script": "/assets/react/pages/reset-password.js?v=9244296043",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
-			"/assets/react/chunks/saved-BveNC7rk.js",
+			"/assets/react/chunks/saved-Bb1QgEnT.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-B4utsZ-Y.js",
+			"/assets/react/chunks/content-studio-DpGNnBdM.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
-			"/assets/react/chunks/sponsor-form-BypiS96D.js",
+			"/assets/react/chunks/sponsor-form-DzUgQbpW.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
@@ -40910,33 +41423,33 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=c9b0c3b494",
+		"script": "/assets/react/app.js?v=400e101150",
 		"preloads": [
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-CVwKh_Wo.js",
+			"/assets/react/chunks/page-head-DvpMA2zn.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
-			"/assets/react/chunks/sponsors-Dqo83Skt.js",
+			"/assets/react/chunks/sponsors-lB2MXK7_.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=a092d5d122",
+		"script": "/assets/react/pages/workflow.js?v=15ae92aac4",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=754d5b0ec4",
+		"script": "/assets/react/speaker-intake.js?v=8ed4aec778",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=75766f3d27",
+		"script": "/assets/react/speaker-request.js?v=62814a13ad",
 		"preloads": [],
 		"spa": false
 	},
@@ -40954,31 +41467,31 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=c93cee4e45",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=627192eece",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=b864f5e7a5",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=d230c2f892",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=5a3f304c4b",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=b864f5e7a5",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=87bff1c777",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=fc31a9934c",
-	"index": "/assets/react/index.js?v=a9fbde435e",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=fc021c98a5",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=fa48c877cd",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=f2210782f0",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=115f1325cf",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=deb6599fc4",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=353e562573",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=7223f94fa2",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=cc568e3cee",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=a083488fd3",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=1f42ecd609",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=9f224d9aa2",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=a092d5d122",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=754d5b0ec4",
-	"speaker-request": "/assets/react/speaker-request.js?v=75766f3d27",
+	"attendance": "/assets/react/attendance.js?v=cd6e2ad4f7",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=f8e5c58242",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=eb5199bf9d",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=1156ff32b9",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=63e4ef05a5",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=eb5199bf9d",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=2b9a08f47b",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=a6da5772dc",
+	"index": "/assets/react/index.js?v=3a0aeb1e57",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=a4f46dea54",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=e1f98b46d3",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=7648627ebf",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=64830db3a1",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=a00df9bf1d",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=6e0090240f",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=dc851fe2cf",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=b1c8e7766b",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=b173c5bdbe",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=1d68b3b901",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=9244296043",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=15ae92aac4",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=8ed4aec778",
+	"speaker-request": "/assets/react/speaker-request.js?v=62814a13ad",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=6d8a258461",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=41684d515e",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

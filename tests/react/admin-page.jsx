@@ -13,7 +13,7 @@ export const settle = () => act(async () => { for (let i = 0; i < 6; i++) await 
 export async function openAdmin(tool, answers, element) {
   const calls = [];
   vi.stubGlobal('fetch', vi.fn(async (address, options = {}) => {
-    const url = String(address), method = options.method || 'GET', body = options.body ? JSON.parse(options.body) : undefined;
+    const url = String(address), method = options.method || 'GET', body = typeof options.body === 'string' ? JSON.parse(options.body) : options.body;
     calls.push({ method, url, body });
     const name = method === 'GET' ? url : `${method} ${url}`;
     const key = Object.keys(answers).filter(item => name.startsWith(item)).sort((a, b) => b.length - a.length)[0];

@@ -1,20 +1,24 @@
 // Graduate Students on the Admin dashboard: the shared page with this dashboard's own parts.
 import { number, shortDate } from '../../lib/admin-api.mjs';
-import { EMPTY_TEXT, GraduateStudents, optionsOf, searchable, yearOf } from '../graduates/graduate-students.jsx';
+import { EMPTY_TEXT, GraduateStudents, NameOrder, searchable } from '../graduates/graduate-students.jsx';
 import { Button, DataList, Details, Dialog, Empty, Field, PageActions, Panel, RowTitle, Stats, Status } from './admin-ui.jsx';
 
-const choices = values => values.map(value => ({ value, label: value }));
-const GraduateList = ({ graduates, onOpen }) => <DataList rows={graduates} noun={['graduate']} searchLabel="Search graduates, IDs or majors" search={searchable} sort="-graduated" onOpen={onOpen}
+const GraduateList = ({ graduates, onOpen }) => <DataList rows={graduates} noun={['graduate']} searchLabel="Search by name or MIU ID" search={searchable} sort="name" tools={(view, change) => <NameOrder value={view.sort} onChange={sort => change({ sort })} />} onOpen={onOpen}
   columns={[{ key: 'name', label: 'Student', sort: graduate => graduate.name, cell: graduate => <RowTitle avatar title={graduate.name} note={graduate.universityId || graduate.email} onClick={() => onOpen(graduate)} /> },
-    { key: 'major', label: 'Major', sort: graduate => graduate.major, cell: graduate => graduate.major },
     { key: 'graduated', label: 'Graduated', sort: graduate => new Date(graduate.graduatedAt).getTime(), cell: graduate => shortDate(graduate.graduatedAt) },
     { key: 'activities', label: 'Activities', align: 'right', sort: graduate => graduate.activities, cell: graduate => number(graduate.activities) },
     { key: 'certificates', label: 'Certificates', align: 'right', sort: graduate => graduate.certificates, cell: graduate => number(graduate.certificates) }]}
-  filters={[{ key: 'major', label: 'Major', all: 'All majors', options: choices(optionsOf(graduates, graduate => graduate.major)), test: (graduate, value) => graduate.major === value },
-    { key: 'year', label: 'Graduated in', all: 'All years', options: choices(optionsOf(graduates, yearOf).reverse()), test: (graduate, value) => yearOf(graduate) === value }]}
   empty={<Empty icon="cap" title="No graduates yet">{EMPTY_TEXT}</Empty>} />;
 
+// The list keeps its search, order and page in the address; another batch starts without them.
+function clearList() {
+  const url = new URL(location.href);
+  for (const key of ['q', 'sort', 'page']) url.searchParams.delete(key);
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
+
 const ui = {
+  clearList,
   canUndo: true, // the server lets only the Admin undo a graduation
   Button, Details, Field, Panel, Stats, GraduateList, Actions: PageActions,
   Heading: ({ children }) => <div className="ad-section-head is-spaced"><h2>{children}</h2></div>,

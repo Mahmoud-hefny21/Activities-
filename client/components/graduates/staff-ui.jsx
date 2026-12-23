@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { shortDate } from '../../lib/admin-api.mjs';
 import { plural } from '../../lib/helpers.js';
 import { SiteDialog } from '../shared/site-dialog.jsx';
-import { EMPTY_TEXT, GraduateStudents, optionsOf, searchable, yearOf } from './graduate-students.jsx';
+import { EMPTY_TEXT, GraduateStudents, NameOrder, searchable } from './graduate-students.jsx';
 
 const PAGE = 40;
 const Button = ({ kind, icon, busy = false, small, disabled, children, ...props }) => <button type="button" {...props} className={kind === 'primary' ? 'primary-btn' : 'secondary-btn'} disabled={disabled || busy} aria-busy={busy || undefined}>{children}</button>;
@@ -12,17 +12,16 @@ const Lines = ({ items }) => <div className="sa-events graduate-lines"><ul>{item
   {status && <em className={`sa-status ${good ? 'ok' : 'wait'}`}>{status}</em>}{action}</li>)}</ul></div>;
 
 function GraduateList({ graduates, onOpen }) {
-  const [filter, setFilter] = useState({ q: '', major: '', year: '' }), [shown, setShown] = useState(PAGE);
-  const rows = graduates.filter(graduate => (!filter.major || graduate.major === filter.major) && (!filter.year || yearOf(graduate) === filter.year) && window.MiuSearch.matchesSearch(filter.q, ...searchable(graduate)));
-  const change = event => { setShown(PAGE); setFilter({ ...filter, [event.target.name]: event.target.value }); };
+  const [query, setQuery] = useState(''), [order, setOrder] = useState('name'), [shown, setShown] = useState(PAGE);
+  const rows = graduates.filter(graduate => window.MiuSearch.matchesSearch(query, ...searchable(graduate)))
+    .sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }) * (order === 'name' ? 1 : -1));
   return <>
     <form className="sa-filters graduate-filters" onSubmit={event => event.preventDefault()}>
-      <label>Search<input type="search" name="q" placeholder="Name, MIU ID, email or major" autoComplete="off" value={filter.q} onChange={change} /></label>
-      <label>Major<select name="major" value={filter.major} onChange={change}><option value="">All majors</option>{optionsOf(graduates, graduate => graduate.major).map(value => <option key={value}>{value}</option>)}</select></label>
-      <label>Graduated in<select name="year" value={filter.year} onChange={change}><option value="">All years</option>{optionsOf(graduates, yearOf).reverse().map(value => <option key={value}>{value}</option>)}</select></label>
+      <label>Search<input type="search" name="q" placeholder="Name or MIU ID" autoComplete="off" value={query} onChange={event => { setShown(PAGE); setQuery(event.target.value); }} /></label>
+      <label>Sort<NameOrder value={order} onChange={setOrder} /></label>
     </form>
-    <p className="sa-note" role="status">{!graduates.length ? `No graduates yet. ${EMPTY_TEXT}` : rows.length ? plural(rows.length, 'graduate') : 'No graduates match these filters.'}</p>
-    <Lines items={rows.slice(0, shown).map(graduate => ({ key: graduate.id, title: graduate.name, note: [graduate.universityId, graduate.major, `Graduated ${shortDate(graduate.graduatedAt)}`, `${graduate.activities} ${graduate.activities === 1 ? 'activity' : 'activities'}`].filter(Boolean).join(' · '),
+    <p className="sa-note" role="status">{!graduates.length ? `No graduates yet. ${EMPTY_TEXT}` : rows.length ? plural(rows.length, 'graduate') : 'No graduates match this search.'}</p>
+    <Lines items={rows.slice(0, shown).map(graduate => ({ key: graduate.id, title: graduate.name, note: [graduate.universityId, `Graduated ${shortDate(graduate.graduatedAt)}`, `${graduate.activities} ${graduate.activities === 1 ? 'activity' : 'activities'}`].filter(Boolean).join(' · '),
       action: <Button aria-label={`Open the profile of ${graduate.name}`} onClick={() => onOpen(graduate)}>Open profile</Button> }))} />
     {rows.length > shown && <button type="button" className="secondary-btn sa-more" onClick={() => setShown(shown + PAGE)}>Show more graduates</button>}
   </>;
