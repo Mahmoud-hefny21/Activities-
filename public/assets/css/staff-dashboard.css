@@ -86,7 +86,7 @@ html body.approval-dashboard:not(#_a) .committee-card > :is(.committee-overview-
   box-shadow: var(--cd-shadow) !important;
 }
 /* The card above is the frame: the tool inside needs no second one. */
-html body.approval-dashboard:not(#_a) .committee-card > .committee-inline-panel > :is(.status-overview-inner, .attendance-review-panel, .committee-attendance-inner, .member-directory-inner, .workflow-page, .per-page) { max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+html body.approval-dashboard:not(#_a) .committee-card > .committee-inline-panel > :is(.status-overview-inner, .attendance-review-panel, .committee-attendance-inner, .member-directory-inner, .workflow-page, .per-page, .speaker-panel) { max-width: none !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; }
 html body.approval-dashboard:not(#_a) #supervisorContent:empty,
 .approval-dashboard :is(#sessionMessage, #supervisorFeedback):empty { display: none; }
 
@@ -326,6 +326,179 @@ html[data-theme="dark"] body.approval-dashboard:not(#_a) .committee-inline-panel
   html body.approval-dashboard:not(#_a) .committee-inline-panel .workflow-tabs::-webkit-scrollbar { display: none; }
   html body.approval-dashboard:not(#_a) .committee-inline-panel .workflow-tab { flex: 0 0 auto; }
   html body.approval-dashboard:not(#_a) .committee-inline-panel .workflow-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; gap: 9px; border-radius: 14px; }
+}
+
+/* External speaker requests & Create speaker link (Dean, Faculty Advisor): no nested box, unified inset filter bar. */
+html body.approval-dashboard:not(#_a) .speaker-link-panel {
+  margin: 0 0 16px !important;
+  border: 1px solid rgba(142, 27, 44, .14) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 20px -16px rgba(80, 14, 28, .28) !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-link-panel > .speaker-panel {
+  padding: 14px 16px 16px !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--bg-soft, #fdf8f8) !important;
+  box-shadow: none !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-link-panel > .speaker-panel > :is(.committee-label, #deanSpeakerInviteTitle) {
+  display: none !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-link-panel > .speaker-panel > .speaker-help {
+  margin: 0 0 12px !important;
+  font-size: .84rem !important;
+  line-height: 1.45 !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-link-panel .speaker-invite-setup-actions {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: end !important;
+  gap: 10px !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-link-panel .speaker-invite-club-select,
+html body.approval-dashboard:not(#_a) .speaker-link-panel .speaker-invite-result label {
+  display: grid !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  color: var(--text-muted) !important;
+  font-size: .71rem !important;
+  font-weight: 750 !important;
+  letter-spacing: .04em !important;
+  text-transform: uppercase !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-link-panel :is(select, input) {
+  box-sizing: border-box !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 12px !important;
+  border: 1px solid rgba(142, 27, 44, .16) !important;
+  border-radius: 11px !important;
+  background-color: var(--bg-panel) !important;
+  color: var(--text-main) !important;
+  font-size: .84rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-link-panel select { padding-right: 28px !important; }
+html body.approval-dashboard:not(#_a) .speaker-link-panel #deanGenerateSpeakerInvite {
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 18px !important;
+  border-radius: 999px !important;
+  font-size: .84rem !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-dashboard-panel > .speaker-panel > .committee-label {
+  display: inline-block;
+  margin-bottom: 2px;
+  color: var(--cd-burgundy);
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+}
+html body.approval-dashboard:not(#_a) .speaker-dashboard-panel > .speaker-panel > h2 {
+  margin: 2px 0 6px !important;
+  font-size: 1.1rem !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-dashboard-panel #speakerReviewMessage {
+  margin: 0 0 12px !important;
+  min-height: 0 !important;
+  color: var(--text-muted) !important;
+  font-size: .84rem !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-dashboard-panel .speaker-review-tools:not([hidden]) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) auto !important;
+  align-items: end !important;
+  gap: 10px !important;
+  margin: 0 0 14px !important;
+  padding: 12px !important;
+  border: 1px solid var(--ap-line) !important;
+  border-radius: 16px !important;
+  background: var(--bg-soft, #fdf8f8) !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-dashboard-panel .speaker-review-tools > label {
+  display: grid !important;
+  gap: 5px !important;
+  margin: 0 !important;
+  color: var(--text-muted) !important;
+  font-size: .71rem !important;
+  font-weight: 750 !important;
+  letter-spacing: .04em !important;
+  text-transform: uppercase !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-dashboard-panel .speaker-review-tools :is(input, select) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  margin: 0 !important;
+  padding: 0 12px !important;
+  border: 1px solid rgba(142, 27, 44, .16) !important;
+  border-radius: 11px !important;
+  background-color: var(--bg-panel) !important;
+  color: var(--text-main) !important;
+  font-size: .84rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, .03) !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-dashboard-panel .speaker-review-tools select { padding-right: 28px !important; }
+html body.approval-dashboard:not(#_a) .speaker-dashboard-panel .speaker-review-tools :is(input, select):focus-visible {
+  outline: none !important;
+  border-color: var(--cd-burgundy) !important;
+  box-shadow: 0 0 0 3px rgba(142, 27, 44, .12) !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-dashboard-panel #speakerReviewExport {
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 16px !important;
+  border: 1px solid rgba(142, 27, 44, .22) !important;
+  border-radius: 999px !important;
+  background: var(--bg-panel) !important;
+  color: var(--cd-burgundy) !important;
+  font-size: .8rem !important;
+  font-weight: 750 !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+}
+html body.approval-dashboard:not(#_a) .speaker-dashboard-panel #speakerReviewExport:disabled {
+  opacity: .55 !important;
+  cursor: not-allowed !important;
+}
+html[data-theme="dark"] body.approval-dashboard:not(#_a) .speaker-link-panel > .speaker-panel,
+html[data-theme="dark"] body.approval-dashboard:not(#_a) .speaker-dashboard-panel .speaker-review-tools:not([hidden]) {
+  background: rgba(255, 255, 255, .03) !important;
+  border-color: var(--border-color) !important;
+}
+html[data-theme="dark"] body.approval-dashboard:not(#_a) .speaker-link-panel :is(select, input),
+html[data-theme="dark"] body.approval-dashboard:not(#_a) .speaker-dashboard-panel .speaker-review-tools :is(input, select),
+html[data-theme="dark"] body.approval-dashboard:not(#_a) .speaker-dashboard-panel #speakerReviewExport {
+  border-color: var(--border-color) !important;
+}
+html[data-theme="dark"] body.approval-dashboard:not(#_a) .speaker-dashboard-panel > .speaker-panel > .committee-label {
+  color: #f48a97 !important;
+}
+html[data-theme="dark"] body.approval-dashboard:not(#_a) .speaker-dashboard-panel #speakerReviewExport {
+  color: var(--text-main) !important;
+}
+@media (max-width: 640px) {
+  html body.approval-dashboard:not(#_a) .speaker-link-panel .speaker-invite-setup-actions {
+    grid-template-columns: 1fr !important;
+  }
+  html body.approval-dashboard:not(#_a) .speaker-dashboard-panel .speaker-review-tools:not([hidden]) {
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    padding: 10px !important;
+    gap: 9px !important;
+    border-radius: 14px !important;
+  }
+  html body.approval-dashboard:not(#_a) .speaker-dashboard-panel .speaker-review-tools > label:first-child {
+    grid-column: 1 / -1 !important;
+  }
 }
 
 /* Overview numbers: one card for every staff dashboard (PR, English, Dean, Advisor, Security, SSO, MIU Events, custom roles).

@@ -173,6 +173,7 @@
   grid-column: 1 / -1;
   min-width: 0;
   margin: 0;
+  overflow: hidden;
   border: 1px solid var(--border-color);
   border-radius: 16px;
   background: var(--bg-panel);
@@ -186,12 +187,13 @@
   gap: 12px;
   list-style: none;
   padding: 14px 16px;
-  border-radius: inherit;
+  border-radius: 15px;
   background: var(--bg-soft);
   color: var(--primary-700);
   font-size: .94rem;
   font-weight: 750;
   cursor: pointer;
+  transition: background-color .16s ease, color .16s ease;
 }
 .speaker-link-panel > summary::-webkit-details-marker { display: none; }
 .speaker-link-panel > summary::after {

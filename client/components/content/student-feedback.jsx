@@ -169,7 +169,8 @@ function ResultsView({ kinds, version }) {
       {state.sections.map(({ kind, rows }) => (kind === 'club'
         ? <ClubRatings key={kind + version} rows={rows} onDetails={picked => setDetail({ row: picked, opened: Date.now() })} />
         : <UniversityResults key={kind + version} rows={rows} />))}
-      <dialog ref={dialogRef} className="club-feedback-dialog" aria-label="Club rating details">
+      <dialog ref={dialogRef} className="club-feedback-dialog" aria-label="Club rating details"
+        onClick={event => { if (event.target === dialogRef.current) dialogRef.current.close(); }}>
         {row ? (
           <>
             <div className="club-feedback-dialog-heading"><h3>{row.title} details</h3><button type="button" className="club-feedback-dialog-close" aria-label="Close details" onClick={() => dialogRef.current?.close()}>×</button></div>
