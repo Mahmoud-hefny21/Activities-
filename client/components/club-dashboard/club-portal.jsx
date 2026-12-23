@@ -70,7 +70,7 @@ function showClubAccess(club) {
   document.querySelectorAll('[data-assigned-content-only]').forEach(item => item.classList.toggle('hidden', !(managesContent || club.hasAssignedContent === true)));
   const attendanceCommittee = String(club.committee || '').trim().toLowerCase();
   const isItCommitteeHead = club.role === 'head'
-    && (/(^|[^a-z])it([^a-z]|$)/.test(attendanceCommittee) || attendanceCommittee.includes('information technology'));
+    && (/(^|[^a-z])it([^a-z]|$)/.test(attendanceCommittee) || /(information|innovation)\s*(and|&)?\s*technology/.test(attendanceCommittee));
   const canManageAttendanceTools = clubCan(club, 'attendance') || isItCommitteeHead;
   const canViewAttendanceHistory = isPresident || club.role === 'head';
   presidentHeadManager.classList.toggle('hidden', !isPresident);

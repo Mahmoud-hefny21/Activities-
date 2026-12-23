@@ -32,19 +32,27 @@ node "changed database script/convert-stored-images-to-webp.cjs" --apply --datab
 It only replaces an image when the WebP is smaller, skips the audit log, never touches a row that changed while it ran,
 and a second run does nothing. Photos kept on Cloudinary are not affected (the database only holds their links).
 
-## Members with a Vice President or Head badge but no dashboard
+## Fixing badges, roles, committees and member numbers in one go
 
-The badge used to be a title only. This script gives the Vice President dashboard, or the committee's dashboard for a Head
-or Co-Head badge, to members who already have that badge.
-Run it from the project folder with the same `.env` settings the site uses:
+**fix-club-data.cjs** makes the saved data of every active club agree with itself. It replaces give-badge-access.cjs.
+Run it from the project folder with the `.env` settings of the database you want to fix:
 
 ```
-node "changed database script/give-badge-access.cjs"
-node "changed database script/give-badge-access.cjs" --apply --database <your database name>
+node "changed database script/fix-club-data.cjs"
+node "changed database script/fix-club-data.cjs" --apply --database <your database name>
 ```
 
-The first command changes nothing and lists who would get access. Check the names before running the second one.
-It never removes access, and running it again does nothing.
+The first command saves nothing: it lists what would be fixed, and what a person has to check. Read that list, take a
+database backup, then run the second one and restart the site. It does this:
+
+- a Vice President, Head or Co-Head badge without its dashboard gets the dashboard
+- someone who has one of those roles but a plain badge gets the badge (developer accounts are left alone)
+- one committee written two ways ("A.C" and "AC") gets one name; names that are only similar are listed for you
+- a member whose accepted application says something else than the member list follows the application
+- the saved number of members becomes the real number
+
+Nobody is removed and nobody loses a role. The old values are saved first in `database-backup/`. Each club is saved
+completely or not at all, and running it again finds nothing to do. No table or column changes.
 
 ## Removing the Rawi "[UI Test]" sample content
 

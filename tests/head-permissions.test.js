@@ -233,6 +233,7 @@ test('attendance: a head given Attendance works like the president in their own 
   assert.equal(seen.body.members.length, 1); assert.equal(clubFilter.id, 1);
   assert.equal((await api.call(head(KEYS.filter(key => key !== 'attendance')), 'GET', options)).status, 403);
   assert.equal((await api.call(it, 'GET', options)).body.members.length, 0); assert.equal(clubFilter.id, undefined);
+  for (const committee of ['Innovation & Technology', 'Information Technology']) assert.equal((await api.call(head(null, { committee }), 'GET', options)).status, 200, committee);
   const body = { clubId: 2, eventRequestId: 5, itemType: 'event', memberEmail: 'any@miuegypt.edu.eg' };
   assert.equal((await api.call(manager, 'POST', '/api/club/attendance-assignments', body)).status, 403, 'another club\'s event');
   assert.equal((await api.call(manager, 'DELETE', '/api/club/attendance-assignments/b')).status, 404, 'another club\'s task');
@@ -313,4 +314,12 @@ test('the heads list says what Media and IT heads already have from their commit
   const already = committee => ({ ...rules.committeeAlready(committee) });
   assert.deepEqual(already('Media & Press'), { content: true, attendance: false }); assert.deepEqual(already('IT'), { content: false, attendance: true });
   assert.deepEqual(already('HR'), { content: false, attendance: false });
+});
+
+test('a vice president and the MIU Events team are recorded with a role the database accepts', () => {
+  const recordedRole = vm.runInNewContext(slice('const recordedRole =', '// Innovation & Technology is an IT') + ';recordedRole');
+  const models = require('../models');
+  for (const [model, field, roles] of [['AttendanceActivityClosure', 'endedByRole', ['president', 'vice_president', 'head', 'pr', 'sso', 'dean', 'miu_events', 'admin', 'software_development']], ['SpeakerInvite', 'createdByRole', ['president', 'vice_president', 'head']]]) {
+    for (const role of roles) assert.ok(models[model].schema.path(field).enumValues.includes(recordedRole(role)), `${model}: ${role}`);
+  }
 });

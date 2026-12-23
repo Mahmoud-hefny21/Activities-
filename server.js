@@ -1783,7 +1783,7 @@ async function getOrCreateStableSpeakerInvite(club, actor, rotate = false) {
       clubName: club.name,
       createdByEmail,
       createdByName: actor.name || actor.committee || 'University organizer',
-      createdByRole: actor.role,
+      createdByRole: recordedRole(actor.role),
       tokenHash: speakerInviteTokenHash(token),
       stableToken: true,
       expiresAt: null
@@ -3559,7 +3559,7 @@ app.post('/api/club/attendance-events/:clubId/:itemType/:eventRequestId/end', re
     let alreadyEnded = false;
     try {
       const result = await AttendanceActivityClosure.updateOne(key, { $setOnInsert: {
-        ...key, eventTitle, eventDate, endedByEmail: account.email, endedByRole: account.role, endedAt
+        ...key, eventTitle, eventDate, endedByEmail: account.email, endedByRole: recordedRole(account.role), endedAt
       } }, { upsert: true });
       alreadyEnded = !result.upsertedCount;
     } catch (error) {
@@ -3590,7 +3590,7 @@ app.post('/api/miu/attendance-events/:eventRequestId/end', requireAttendanceSess
     const key = { clubId: 0, itemType: 'event', eventRequestId };
     const endedAt = new Date();
     await AttendanceActivityClosure.updateOne(key, { $setOnInsert: { ...key, eventTitle: event.title, eventDate: event.date,
-      endedByEmail: account.email, endedByRole: account.role, endedAt } }, { upsert: true });
+      endedByEmail: account.email, endedByRole: recordedRole(account.role), endedAt } }, { upsert: true });
     await AttendanceSession.updateMany({ ...key, sourceType: 'miu', active: true }, { $set: { active: false } });
     const closure = await AttendanceActivityClosure.findOne(key).lean();
     if (!closure) throw new Error('MIU attendance closure could not be confirmed.');
@@ -4735,10 +4735,15 @@ function clubBadgeNames(roster = [], applications = []) {
   return [...names.values()].sort((left, right) => left === 'Member' ? -1 : right === 'Member' ? 1 : left.localeCompare(right));
 }
 
+// Some saved records name only the main roles: a vice president acts as the president, the MIU Events team as the
+// administration. The person's own email is saved beside it.
+const recordedRole = role => ({ vice_president: 'president', miu_events: 'admin' })[role] || role;
+
+// Innovation & Technology is an IT committee too, as in committee-match.js.
 function isItCommitteeHead(account) {
   if (account?.role !== 'head') return false;
   const committee = String(account.committee || '').trim().toLowerCase();
-  return /(^|[^a-z])it([^a-z]|$)/.test(committee) || /information technology/.test(committee);
+  return /(^|[^a-z])it([^a-z]|$)/.test(committee) || /(information|innovation)\s*(and|&)?\s*technology/.test(committee);
 }
 
 // What a committee's name already gives its head, whatever permissions they hold (shown where permissions are given).
