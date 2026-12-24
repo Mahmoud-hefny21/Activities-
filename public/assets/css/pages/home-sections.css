@@ -675,11 +675,11 @@
    --------------------------------------------------------------------------- */
 :root[data-theme="dark"] #homeView > .miu-home-hero { background: var(--bg-main) !important; }
 :root[data-theme="dark"] #homeView > .miu-home-hero::after {
-  background: linear-gradient(90deg, #0b1220 30%, rgb(11 18 32 / .9) 42%, rgb(11 18 32 / .45) 62%, rgb(11 18 32 / .12)) !important;
+  background: linear-gradient(90deg, #0b1220 30%, rgb(11 18 32 / .86) 40%, rgb(11 18 32 / .3) 56%, rgb(11 18 32 / .06) 72%) !important;
 }
 @media (max-width: 740px) {
   :root[data-theme="dark"] #homeView > .miu-home-hero::after {
-    background: linear-gradient(90deg, #0b1220 22%, rgb(11 18 32 / .82) 48%, rgb(11 18 32 / .2)) !important;
+    background: linear-gradient(90deg, #0b1220 36%, rgb(11 18 32 / .78) 45%, rgb(11 18 32 / .3) 56%, rgb(11 18 32 / .06) 70%) !important;
   }
 }
 :root[data-theme="dark"] body #homeView .today-events-viewport .today-event-chip {
@@ -758,6 +758,7 @@
 #homeView .miu-campus-banner {
   --campus-wash: 251 233 232;
   --campus-dim: 0;
+  --campus-reach: 130%;
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -778,7 +779,7 @@
   border-radius: 20px;
   background:
     linear-gradient(90deg, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash)) 14%, rgb(var(--campus-wash) / 0) 34%),
-    radial-gradient(130% 120% at 0% 50%, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash) / .92) 30%, rgb(var(--campus-wash) / .55) 55%, rgb(var(--campus-wash) / .15) 80%, rgb(var(--campus-wash) / 0) 100%),
+    radial-gradient(var(--campus-reach) 120% at 0% 50%, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash) / .92) 30%, rgb(var(--campus-wash) / .55) 55%, rgb(var(--campus-wash) / .15) 80%, rgb(var(--campus-wash) / 0) 100%),
     linear-gradient(rgb(11 18 32 / var(--campus-dim)), rgb(11 18 32 / var(--campus-dim))),
     url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") right 42% / cover no-repeat,
     rgb(var(--campus-wash));
@@ -802,6 +803,7 @@
 
 @media (max-width: 740px) {
   #homeView .miu-campus-banner {
+    --campus-reach: 98%;
     justify-content: space-between;
     gap: 10px;
     aspect-ratio: 9 / 5;
@@ -816,7 +818,7 @@
 }
 
 /* Dark: same banner, navy fade and a lightly dimmed photo. */
-:root[data-theme="dark"] #homeView .miu-campus-banner { --campus-wash: 11 18 32; --campus-dim: .2; border-color: rgb(255 255 255 / .1); }
+:root[data-theme="dark"] #homeView .miu-campus-banner { --campus-wash: 11 18 32; --campus-dim: .06; border-color: rgb(255 255 255 / .1); }
 :root[data-theme="dark"] #homeView .miu-banner-heading { color: #ffdedf; }
 :root[data-theme="dark"] #homeView .miu-banner-heading span { color: #fff6f4; }
 :root[data-theme="dark"] #homeView .miu-banner-heading em { color: var(--miu-dark-accent); }

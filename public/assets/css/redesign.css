@@ -15644,3 +15644,13 @@ html.clubs-page #categoryChips:empty::before {
   content: "";
   height: 40px;
 }
+/* Home: the line under the title reads as part of it, and the numbers' icons are clear on the dark card. */
+#homeView .miu-hero-copy #homePageSubtitle {
+  font-size: clamp(.76rem, 1.5vw, 1.08rem);
+  font-weight: 600;
+}
+@media (max-width: 740px) {
+  #homeView .miu-hero-copy #homePageSubtitle { margin-block: 10px 13px; line-height: 1.25; }
+}
+:root[data-theme=dark] #homeView .miu-home-stat svg { background: rgb(168 32 47/.22); color: var(--miu-dark-accent); }
+:root[data-theme=dark] #homeView .miu-home-stat>span { color: #c3cbdb; }
