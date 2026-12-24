@@ -33,4 +33,5 @@ ENV NODE_ENV=production \
 
 USER node
 EXPOSE 8080
-CMD ["node", "server.js"]
+# Updates an older database first, when this login may (the pipeline has normally done it). The site opens in any case.
+CMD ["sh", "-c", "node 'changed database script/deploy-database.cjs' --start; exec node server.js"]

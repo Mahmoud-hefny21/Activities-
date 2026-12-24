@@ -6,7 +6,7 @@ const { deploy } = require('../changed database script/deploy-database.cjs');
 const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').replace(/\r/g, '');
 
 // A database that remembers the version it was updated to, like the real one does.
-function database({ fails = '' } = {}) {
+function database({ fails = '', owner = true } = {}) {
   const steps = []; let hash = null;
   const run = text => {
     const step = text.includes('BACKUP DATABASE') ? 'backup' : text.includes('sp_addextendedproperty') ? 'remember' : text.includes("AS [syncResult]") ? 'update' : '';
@@ -17,12 +17,12 @@ function database({ fails = '' } = {}) {
   const pool = { request() {
     const values = {};
     return { input(name, value) { values[name] = value; return this; },
-      async query(text) { if (run(text) === 'remember') hash = values.hash; return { recordset: text.includes('AS hash') && hash ? [{ hash }] : [{}] }; },
+      async query(text) { if (run(text) === 'remember') hash = values.hash; return { recordset: text.includes('AS alterTables') ? [{ alterTables: owner ? 1 : 0 }] : text.includes('AS hash') && hash ? [{ hash }] : [{}] }; },
       async batch(text) { run(text); return { recordsets: [[{ databaseName: 'miu', syncResult: 'OK' }]] }; } };
   } };
   return { steps, connect: async () => pool, disconnect: async () => { steps.push('closed'); } };
 }
-const start = (db, fixed = true) => deploy({ ...db, database: 'miu', log() {}, fix: () => { db.steps.push('fix'); return fixed; } });
+const start = (db, fixed = true, more = {}) => deploy({ ...db, ...more, database: 'miu', log() {}, fix: () => { db.steps.push('fix'); return fixed; } });
 
 test('a deployment backs up, updates the tables, then fixes the data; the next one only checks the data', async () => {
   const db = database();
@@ -41,6 +41,23 @@ test('without a backup nothing changes, and a failed update stops the deployment
   const noUpdate = database({ fails: 'update' });
   await assert.rejects(start(noUpdate), /update failed/);
   assert.deepEqual(noUpdate.steps, ['backup', 'update', 'closed']);
+});
+
+test('a login that may not change tables goes on only when nothing is missing', async () => {
+  const db = database({ owner: false });
+  await assert.rejects(start(db, true, { missing: async () => ['AttendanceRecord: 2 columns missing'] }), /may not change tables.*AttendanceRecord: 2 columns/);
+  assert.deepEqual(db.steps, ['closed']);
+  assert.equal(await start(db, true, { missing: async () => ['scheduled publishing is not allowed yet'] }), 'pending');
+  assert.deepEqual(db.steps, ['closed', 'closed', 'fix']);
+});
+
+test('a container updates an older database before it opens, and a restart does nothing', async () => {
+  const db = database();
+  assert.equal(await start(db, true, { starting: true }), 'updated');
+  db.steps.length = 0;
+  assert.equal(await start(db, true, { starting: true }), 'current');
+  assert.deepEqual(db.steps, ['closed']);
+  assert.match(read('Dockerfile'), /deploy-database\.cjs' --start; exec node server\.js/);
 });
 
 test('the pipeline updates the database before the new version starts, and the site never gets that login', () => {

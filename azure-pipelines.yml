@@ -6,8 +6,9 @@
 #   Required: ADMIN_SESSION_SECRET, GOOGLE_CLIENT_ID, and the database login for databaseProvider:
 #     sqlserver: SQLSERVER_HOST, SQLSERVER_DATABASE, SQLSERVER_USER, SQLSERVER_PASSWORD
 #     azuresql:  AZURE_SQL_HOST, AZURE_SQL_DATABASE, AZURE_SQL_USER, AZURE_SQL_PASSWORD
-#     sqlserver also: SQLSERVER_OPERATIONS_USER, SQLSERVER_OPERATIONS_PASSWORD (db_owner of that database). Only the
-#     "Update the database" step uses them, before the new version starts; the site never gets them.
+#   For automatic database updates: SQLSERVER_OPERATIONS_USER, SQLSERVER_OPERATIONS_PASSWORD (db_owner of that database).
+#     Only the "Update the database" step uses them; the site never gets them. Without them the step uses SQLSERVER_USER,
+#     which works when that login may change tables or the database is already up to date.
 #   Optional: see the "optional" list in "Write app settings" below (same names as on Vercel).
 # Plain pipeline variables (override per run): databaseProvider, sqlCutoverApproved,
 # sqlAcceptUnverifiedCertificate, appHost, tlsSecretName, publicHost, publicTlsSecretName,
@@ -181,18 +182,15 @@ stages:
                     APP_OPENAI_MODEL: $(OPENAI_MODEL)
                     APP_ASK_AI_DAILY_LIMIT: $(ASK_AI_DAILY_LIMIT)
 
-                # The new version needs its tables and data first. The site's own login may not change tables, so this
-                # step uses the operations login. It makes a backup, and an error stops the run here: the site that is
-                # running now stays up, on the database as it was.
+                # The new version needs its tables and data first. This step uses the operations login, or else the
+                # site's own. It makes a backup, and an error stops the run here: the site that is running now stays up,
+                # on the database as it was.
                 - powershell: |
                     $value = { param($name) $v = [Environment]::GetEnvironmentVariable("OPS_$name"); if (-not $v -or $v -like '$(*') { $null } else { $v } }
-                    $missing = @('HOST', 'DATABASE', 'USER', 'PASSWORD') | Where-Object { -not (& $value $_) }
-                    if ($missing) {
-                      Write-Host "##vso[task.logissue type=error]The database was not updated. Add the secret variables SQLSERVER_OPERATIONS_USER and SQLSERVER_OPERATIONS_PASSWORD (missing: $($missing -join ', '))"
-                      exit 1
-                    }
+                    $login = if ((& $value 'USER') -and (& $value 'PASSWORD')) { '' } else { 'APP_' }
                     $lines = @('DATABASE_PROVIDER=sqlserver', 'SQLSERVER_CUTOVER_APPROVED=$(sqlCutoverApproved)', 'SQLSERVER_ACCEPT_UNVERIFIED_CERTIFICATE=$(sqlAcceptUnverifiedCertificate)')
-                    foreach ($name in 'HOST', 'PORT', 'DATABASE', 'USER', 'PASSWORD') { $v = & $value $name; if ($v) { $lines += "SQLSERVER_$name=$v" } }
+                    foreach ($name in 'HOST', 'PORT', 'DATABASE') { $v = & $value $name; if ($v) { $lines += "SQLSERVER_$name=$v" } }
+                    foreach ($name in 'USER', 'PASSWORD') { $lines += "SQLSERVER_$name=$(& $value "$login$name")" }
                     $v = & $value 'ADMIN_EMAIL'; if ($v) { $lines += "ADMIN_EMAIL=$v" }
                     $file = Join-Path '$(Agent.TempDirectory)' 'miu-activities-ops.env'
                     [IO.File]::WriteAllLines($file, $lines, (New-Object Text.UTF8Encoding $false))
@@ -206,6 +204,8 @@ stages:
                     OPS_DATABASE: $(SQLSERVER_DATABASE)
                     OPS_USER: $(SQLSERVER_OPERATIONS_USER)
                     OPS_PASSWORD: $(SQLSERVER_OPERATIONS_PASSWORD)
+                    OPS_APP_USER: $(SQLSERVER_USER)
+                    OPS_APP_PASSWORD: $(SQLSERVER_PASSWORD)
                     OPS_ADMIN_EMAIL: $(ADMIN_EMAIL)
 
                 - powershell: |
