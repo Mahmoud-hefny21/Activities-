@@ -810,10 +810,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // "Find Your Club" quiz: the launcher icon is drawn here immediately; the quiz itself
   // (questions, matching, dialog) loads in the background and only runs when opened.
+  const greetedKey = 'miu:quiz:greeted';
+  // Signing in counts as a new visit: the message comes out once more on the home page.
+  if (/(?:applicant-login|admin-login|club-login|\/login)(?:\.html)?$/.test(location.pathname)) try { sessionStorage.removeItem(greetedKey); } catch (_) {}
   const quizSrc = '/assets/react/quiz.js?v=20261224clubs4';
   // Only on pages students and visitors use (home + student dashboard, hub, feed, events, ...),
   // never on staff dashboards, studios, scanners or sign-in/error screens.
-  const studentQuizPages = new Set(['/', '/index.html', '/pages/miu-hub.html', '/pages/feed.html', '/pages/events.html',
+  const studentQuizPages = new Set(['/', '/index.html', '/clubs', '/pages/saved.html', '/pages/miu-hub.html', '/pages/feed.html', '/pages/events.html',
     '/pages/event.html', '/pages/sponsors.html', '/pages/booths.html', '/pages/help.html', '/pages/privacy-policy.html',
     '/pages/ask-ai.html']);
   const singlePurposePage = () => !studentQuizPages.has(location.pathname)
@@ -834,17 +837,18 @@ document.addEventListener('DOMContentLoaded', () => {
       // Match the bottom bar's final layout now so the icon never slides when the bar arrives.
       document.body.classList.toggle('has-bottom-bar', window.matchMedia('(max-width: 1024px)').matches);
       const wrap = document.createElement('div'); wrap.className = 'quiz-launcher';
-      const isHome = location.pathname === '/' || location.pathname === '/index.html';
-      // The greeting shows on every home visit until it is dismissed for this session.
-      let dismissed = false;
-      try { dismissed = sessionStorage.getItem('miu:quiz:message-dismissed') === '1'; } catch (_) {}
-      if (!isHome || dismissed) wrap.classList.add('quiz-launcher-quiet');
+      const isHome = ['/', '/index.html'].includes(location.pathname) && !/[?&](?:club|view|explore)=/.test(location.search);
+      // The message comes out once: when the site is opened, not at every home visit or refresh.
+      let greeted = false;
+      try { greeted = sessionStorage.getItem(greetedKey) === '1'; } catch (_) {}
+      if (!isHome || greeted) wrap.classList.add('quiz-launcher-quiet');
       else {
         wrap.classList.add('quiz-launcher-waiting');
         let introStarted = false;
         const startIntro = () => {
           if (introStarted) return;
           introStarted = true;
+          try { sessionStorage.setItem(greetedKey, '1'); } catch (_) {}
           requestAnimationFrame(() => wrap.classList.remove('quiz-launcher-waiting'));
         };
         if (document.readyState === 'complete') startIntro(); else addEventListener('load', startIntro, { once: true });
@@ -853,15 +857,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const petals = ['#BE000B', '#AC010A', '#9C0108', '#060505', '#000000', '#7F1D1D', '#BE000B'].map((fill, i) =>
         `<g transform="rotate(${(i * 51.43).toFixed(2)} 12 12)"><ellipse cx="12" cy="4.8" rx="2.2" ry="3.4" fill="${fill}" transform="rotate(-20 12 4.8)"/></g>`).join('');
       wrap.innerHTML = `<button type="button" class="quiz-launcher-circle" aria-label="Find your club" title="Find your club"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${petals}</svg></button>`
-        + `<div class="quiz-launcher-bubble" role="region" aria-label="Can't Find your Club yet?"><span class="quiz-launcher-bubble-text">Can't Find your Club yet?</span><button class="quiz-launcher-dismiss" type="button" aria-label="Dismiss">&times;</button></div>`;
+        + `<div class="quiz-launcher-bubble" role="region" aria-label="Can't Find your Club yet?"><span class="quiz-launcher-bubble-text">Can't Find your Club yet?</span></div>`;
       wrap.querySelector('.quiz-launcher-circle').addEventListener('click', openQuiz);
-      wrap.querySelector('.quiz-launcher-bubble').addEventListener('click', event => {
-        if (!event.target.closest('.quiz-launcher-dismiss')) return void openQuiz();
-        wrap.classList.add('quiz-launcher-leaving');
-        setTimeout(() => wrap.classList.add('quiz-launcher-quiet'), 320);
-        try { sessionStorage.setItem('miu:quiz:message-dismissed', '1'); } catch (_) {}
-        event.stopPropagation();
-      });
+      wrap.querySelector('.quiz-launcher-bubble').addEventListener('click', openQuiz);
       // Sits in the page right before the footer; CSS sticky keeps it above the footer without scroll handlers.
       const footerSlot = document.querySelector('body > #site-footer');
       if (footerSlot) footerSlot.before(wrap); else document.body.append(wrap);

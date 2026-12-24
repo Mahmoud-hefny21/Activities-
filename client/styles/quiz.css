@@ -148,7 +148,7 @@ html.quiz-scroll-lock .quiz-launcher-circle,
   width: max-content;
   max-width: calc(100vw - var(--quiz-launcher-right) - var(--ball) - 16px);
   height: 38px;
-  padding: 0 15px 0 4px;
+  padding: 0 16px;
   border-radius: 19px;
   border: 1px solid rgb(122 23 40 / .14);
   background: var(--bg-panel);
@@ -161,11 +161,6 @@ html.quiz-scroll-lock .quiz-launcher-circle,
   transform-origin: calc(100% + 8px + var(--ball) / 2) center;
   animation: quiz-launcher-greeting 3s .1s both;
   transition: border-color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.quiz-launcher-leaving .quiz-launcher-bubble {
-  pointer-events: none;
-  animation: quiz-launcher-back .3s cubic-bezier(.5, 0, .75, 0) both;
 }
 
 :root[data-theme="dark"] .quiz-launcher-bubble {
@@ -200,10 +195,6 @@ html.quiz-scroll-lock .quiz-launcher-circle,
   }
 }
 
-@keyframes quiz-launcher-back {
-  to { opacity: 0; transform: scale(0.05); }
-}
-
 @keyframes quiz-launcher-greeting-reduced {
   from { opacity: 1; }
   to { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -218,30 +209,6 @@ html.quiz-scroll-lock .quiz-launcher-circle,
 
 .quiz-launcher-bubble:hover {
   border-color: rgb(168 32 47 / .45);
-}
-
-.quiz-launcher-dismiss {
-  position: static;
-  order: -1; /* away from the circle, so closing never opens the quiz */
-  flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  border: 0;
-  background-color: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-  font-size: 16px;
-  line-height: 1;
-  display: grid;
-  place-items: center;
-  margin-right: -4px;
-  padding: 0 0 4px; /* the × sits low in its line: this puts it at the middle of the words */
-}
-
-.quiz-launcher-dismiss:hover {
-  background-color: var(--slate-100);
-  color: var(--text-main);
 }
 
 @media (max-width: 900px) {
@@ -265,8 +232,7 @@ html.quiz-scroll-lock .quiz-launcher-circle,
 
 @media (prefers-reduced-motion: reduce) {
   .quiz-launcher-circle,
-  .quiz-launcher-bubble,
-  .quiz-launcher-dismiss {
+  .quiz-launcher-bubble {
     transition: none !important;
   }
   .quiz-launcher-circle:hover {

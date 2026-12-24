@@ -2,7 +2,7 @@
 // To ship a changed stylesheet or classic script, bump its version here once: every page follows.
 
 const VERSIONS = {
-  '/assets/css/base.css': '20261224quiz7',
+  '/assets/css/base.css': '20261224quiz8',
   '/assets/css/content-pagination.css': '20261202undo1',
   '/assets/css/dark.css': '20261224help1',
   '/assets/css/event-modal.css': '20261207clean1',
@@ -53,7 +53,7 @@ const VERSIONS = {
   '/assets/js/feed-media.js': '20261120done1',
   '/assets/js/google-signin-button.js': '20261201pill2',
   '/assets/js/inline-actions.js': '20261122csp1',
-  '/assets/js/layout.js': '20261224quiz6',
+  '/assets/js/layout.js': '20261224quiz8',
   '/assets/js/offline-theme.js': '20261217paint1',
   '/assets/js/public-live-data.js': '20261207local1',
   '/assets/js/pwa-register.js': '20261223tidy1',
