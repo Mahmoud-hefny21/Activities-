@@ -4,6 +4,8 @@ export const text = value => String(value ?? '');
 // "changes_requested" -> "changes requested" (shared.js has the full wording).
 export const plainWords = value => (window.MiuUI?.plainWords || (words => String(words || '').replaceAll('_', ' ')))(value);
 export const plural = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`;
+// A club's categories are saved in one text: "Software , AI," -> ['Software', 'AI'].
+export const splitCategories = value => String(value || '').split(',').map(part => part.trim()).filter(Boolean);
 // Cloudinary pictures in the width asked for (shared.js).
 export const image = (value, width) => (window.miuImage || String)(value, width);
 

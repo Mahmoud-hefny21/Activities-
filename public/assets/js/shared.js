@@ -863,7 +863,7 @@ document.addEventListener('load', (event) => {
 (() => {
   const tiles = [
     '#clubGrid .club-image', '.miu-featured-image img', 'img.miu-featured-image',
-    '#clubDetail .detail-logo', '.club-ref-mini-logo img', ':is(#boothDetail, #sponsorDetail) .booth-sheet-logo img',
+    '#clubDetail .detail-logo', '.club-profile-cover.is-logo', '.club-ref-mini-logo img', ':is(#boothDetail, #sponsorDetail) .booth-sheet-logo img',
     '.feed-story-logo img', 'img.feed-author-image', '.miu-hub-publisher img', '.portal-club-publisher img',
     'img.university-brand-image', '.event-photo-dialog img.is-logo',
     '#applicationClubLogo', '#clubDashboardLogo', '#presidentSidebarLogo'

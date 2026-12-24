@@ -3,7 +3,7 @@ import { CLUB_CONTENT_SECTIONS } from '../../lib/club-content.js';
 import { bindClubProfileControls } from './club-profile-controls.js';
 import { ClubContentSections } from './club-content-sections.jsx';
 import { StudentFeedbackForm } from '../content/student-feedback.jsx';
-import { text } from '../../lib/helpers.js';
+import { splitCategories, text } from '../../lib/helpers.js';
 
 const tabs = { event: 'Events', feed: 'Feed', sponsor: 'Sponsors', booth: 'Booths' };
 const fallbackCover = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp';
@@ -57,10 +57,10 @@ export function ClubProfile({ club, host, applyForClub }) {
   const name = text(club.name);
   const members = Number(club.members) || 0;
   const logo = text(club.image);
-  const meta = [club.category, club.committee && club.committee !== club.category ? club.committee : ''].filter(Boolean).join(' \u00b7 ');
+  const meta = [splitCategories(club.category).join(', '), club.committee && club.committee !== club.category ? club.committee : ''].filter(Boolean).join(' \u00b7 ');
   return <>
     <div className="club-profile-banner">
-      <img className="club-profile-cover" src={text((window.miuImage || String)(club.image || fallbackCover, 1080))} alt="" decoding="async" />
+      <img className={'club-profile-cover' + (club.image ? ' is-logo' : '')} src={text((window.miuImage || String)(club.image || fallbackCover, 1080))} alt="" decoding="async" />
       <span className="club-profile-flag" aria-hidden="true"></span>
       <a className="club-profile-back" href="/clubs" data-history-back=""><span aria-hidden="true">{'\u2190'}</span> Back to clubs</a>
       <div className="club-detail-hero">

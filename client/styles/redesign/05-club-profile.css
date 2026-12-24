@@ -101,29 +101,31 @@
 
 #clubDetail .detail-chip-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-wrap: nowrap;
+  align-items: flex-start;
   gap: 8px;
   font-size: .88rem
 }
 
 #clubDetail .detail-status-dot {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 6px;
   font-weight: 750
 }
 
 #clubDetail .detail-meta {
+  min-width: 0;
   margin: 0;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 40%, transparent);
   color: var(--text-muted);
   font-weight: 600
 }
 
 #clubDetail .detail-meta::before {
-  content: "|";
-  margin-inline-end: 8px;
-  opacity: .4
+  content: none
 }
 
 #clubDetail .detail-tagline {
@@ -892,8 +894,15 @@
     inset: 0 auto 0 50% !important;
     width: 50% !important;
     height: 100% !important;
+    padding: 0 !important;
     object-fit: cover !important;
     object-position: center !important
+  }
+
+  /* A logo is shown whole, on its own colour, clear of the curve on the left and the arc at the bottom. */
+  #clubDetail .club-profile-cover.is-logo {
+    padding: 18px 8% 30px 22% !important;
+    object-fit: contain !important
   }
 
   #clubDetail .club-profile-flag {

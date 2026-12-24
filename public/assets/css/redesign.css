@@ -3185,29 +3185,31 @@ body.home-page:has(#clubView.active) .app-container {
 
 #clubDetail .detail-chip-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
+  flex-wrap: nowrap;
+  align-items: flex-start;
   gap: 8px;
   font-size: .88rem
 }
 
 #clubDetail .detail-status-dot {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 6px;
   font-weight: 750
 }
 
 #clubDetail .detail-meta {
+  min-width: 0;
   margin: 0;
+  padding-inline-start: 10px;
+  border-inline-start: 1px solid color-mix(in srgb, currentColor 40%, transparent);
   color: var(--text-muted);
   font-weight: 600
 }
 
 #clubDetail .detail-meta::before {
-  content: "|";
-  margin-inline-end: 8px;
-  opacity: .4
+  content: none
 }
 
 #clubDetail .detail-tagline {
@@ -3976,8 +3978,15 @@ body.home-page:has(#clubView.active) .app-container {
     inset: 0 auto 0 50% !important;
     width: 50% !important;
     height: 100% !important;
+    padding: 0 !important;
     object-fit: cover !important;
     object-position: center !important
+  }
+
+  /* A logo is shown whole, on its own colour, clear of the curve on the left and the arc at the bottom. */
+  #clubDetail .club-profile-cover.is-logo {
+    padding: 18px 8% 30px 22% !important;
+    object-fit: contain !important
   }
 
   #clubDetail .club-profile-flag {
@@ -5333,18 +5342,22 @@ html.clubs-page .clubs-chips-scroller:has(.is-next:not([hidden]))::after {
 
   #clubDetail .club-profile-banner .club-profile-cover {
     position: absolute;
-    inset: 0;
-    z-index: -2;
+    inset: 0 !important;
+    z-index: -2 !important;
     display: block !important;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
+    border-radius: 0;
+    box-shadow: none;
+    object-fit: cover !important;
     filter: blur(10px) saturate(1.1);
     transform: scale(1.15);
     opacity: .55
   }
 
   #clubDetail .club-profile-banner::after {
+    display: block !important;
     content: "";
     position: absolute;
     inset: 0;
@@ -8849,7 +8862,7 @@ html body .miu-save-btn:focus-visible { outline: 2px solid currentColor; outline
   html body #clubDetail .club-profile-banner { margin: 0 0 20px !important; border: 1px solid var(--border-color) !important; border-radius: 22px !important; }
 }
 html body #clubDetail .club-detail-actions .club-rate-button { width: auto; min-width: 0; }
-html body #clubDetail .club-detail-actions .club-rate-button .detail-label-extra { margin-left: .28em; }
+html body #clubDetail .club-detail-actions .club-rate-button .detail-label-extra { margin-left: -3px; line-height: inherit; }
 :root[data-theme="dark"] body #clubView #clubDetail .club-ref-feed-footer .event-info-btn { background: rgb(168 32 47 / .22) !important; color: var(--miu-dark-accent) !important; }
 .story-share-thumb { display: block; }
 .story-share-upload .primary-btn { justify-self: start; min-width: 160px; }

@@ -1,10 +1,9 @@
 import { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { createStore, useStore } from '../../lib/store.js';
+import { splitCategories } from '../../lib/helpers.js';
 
 const store = createStore(null);
-
-const splitCategories = value => String(value || '').split(',').map(part => part.trim()).filter(Boolean);
 
 export function updateClubFilters(state, redraw) {
   store.set({
