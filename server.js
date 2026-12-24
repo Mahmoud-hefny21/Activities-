@@ -64,6 +64,7 @@ const {
   StudentEmailCode,
   AuditLog
 } = require('./models');
+const emailGreeting = require('./services/platform/email-greeting').createEmailGreeting({ StudentAccount, Club });
 const { CV_UPLOAD_TTL_MS, requesterKey, resolveSpeakerHosting, speakerInviteTokenHash, publicSpeakerDuplicateKey, validateSpeakerPayload, validatePublicSpeakerInvitePayload, canReviewSpeakerRequest, canClubReviewSpeakerRequest, validClubSpeakerDecision, validSpeakerDecision, speakerResubmissionStatus, validateSpeakerCvAsset, decodeSpeakerCvData } = require('./services/speakers/speaker-requests');
 require('dotenv').config();
 
@@ -1594,6 +1595,7 @@ const dynamicWorkflowEngine = require('./services/workflow/workflow-engine').cre
   database: persistence, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, adminEmail: getConfiguredAdminEmail,
   customRoles: require('./services/staff/custom-staff-role-model').CustomStaffRole,
   transport: getPasswordRecoveryTransport,
+  greetingFor: emailGreeting,
   afterCommit: announcePublishedContent,
   push: require('./services/workflow/content-request-notifications').createWorkflowPusher({ ClubAccount, NotificationDispatch, getAdminEmail: getConfiguredAdminEmail }),
   owesEventReport: async clubId => (await postEventReports.blockStatus(Number(clubId))).blocked,
@@ -7606,8 +7608,8 @@ async function limitPasswordResetRequests(req, res, next) {
   }
 }
 
-const passwordResetEmail = url => ({ subject: 'MIU Activities: Password Reset Request', ...emailContent({
-  title: 'Password Reset Request', message: 'We received a request to reset the password of your MIU Activities account. Please use the link below to choose a new password.', button: { label: 'Choose a new password', url },
+const passwordResetEmail = (url, greeting) => ({ subject: 'MIU Activities: Password Reset Request', ...emailContent({
+  title: 'Password Reset Request', greeting, message: 'We received a request to reset the password of your MIU Activities account. Please use the link below to choose a new password.', button: { label: 'Choose a new password', url },
   note: 'This link can be used once and expires in 20 minutes. If you did not make this request, please disregard this email.' }) });
 
 // Saves a new reset link for a club or dashboard account and emails it. `mail(url)` gives the subject, text and html.
@@ -7651,7 +7653,8 @@ async function requestClubPasswordReset(email) {
   const baseUrl = getPasswordResetBaseUrl();
   if (!transporter || !baseUrl) throw new Error('Password recovery email is not configured. Ask the site administrator to configure email delivery.');
 
-  await sendPasswordResetLink({ email, transporter, baseUrl, mail: passwordResetEmail });
+  const greeting = await emailGreeting(email);
+  await sendPasswordResetLink({ email, transporter, baseUrl, mail: url => passwordResetEmail(url, greeting) });
   return { status: 'sent', email };
 }
 
@@ -7681,7 +7684,8 @@ app.post('/api/password-reset/request', limitPasswordResetRequests, async (req, 
   try {
     if (!await ClubAccount.exists({ email })) { await padPasswordRecoveryResponse(recoveryStartedAt); return res.json({ message: PASSWORD_RECOVERY_MESSAGE }); }
 
-    await sendPasswordResetLink({ email, transporter, baseUrl, mail: passwordResetEmail });
+    const greeting = await emailGreeting(email);
+    await sendPasswordResetLink({ email, transporter, baseUrl, mail: url => passwordResetEmail(url, greeting) });
 
     await padPasswordRecoveryResponse(recoveryStartedAt);
     return res.json({ message: PASSWORD_RECOVERY_MESSAGE });

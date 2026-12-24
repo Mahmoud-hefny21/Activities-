@@ -4,6 +4,7 @@ const P = require('./workflow-policy');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
 const { WorkflowDefinition, WorkflowNotification } = require('./workflow-models');
 const { emailContent } = require('../platform/email-template');
+const { greetsAlready } = require('../platform/email-greeting');
 // An email nobody could send for three days is old news. Without this limit, a site that gets its mail server later
 // would send every notice since its first day at once. "Retry" sets nextAttemptAt again, so that still works.
 const EMAIL_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
@@ -22,7 +23,7 @@ function requestEmail(record, comment, selected) {
 }
 const pending = role => ({ supervisor: 'pending_supervisor', english: 'pending_english', security: 'pending_security', dean: 'pending_dean', president: 'pending_club', head: 'pending_club' }[role] || 'pending_pr');
 function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, publish, validatePatch, transport, afterCommit = async () => {}, unpublish = async () => {}, afterRemove = async () => {}, owesEventReport = async () => false, env = process.env,
-  definitions = WorkflowDefinition, notifications = WorkflowNotification, customRoles = null, push = async () => {}, adminEmail = () => env.ADMIN_EMAIL || '' }) {
+  definitions = WorkflowDefinition, notifications = WorkflowNotification, customRoles = null, push = async () => {}, greetingFor = async () => undefined, adminEmail = () => env.ADMIN_EMAIL || '' }) {
   // Approved content with a future publishAt waits as 'scheduled'. Content that was live before (publishedAt set) never
   // goes back to waiting, so approval does not hide live content.
   const waitsForSchedule = record => !['entry_permit', 'year_plan'].includes(record.type) && !record.publishedAt
@@ -455,8 +456,9 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
           continue;
         }
         try {
-          const content = job.delivery?.email || { title: job.title, message: job.message, ...(job.kind === 'message' ? { greeting: '' } : {}) };
-          const delivery = await sender.sendMail({ from: env.EMAIL_FROM, to: job.recipientEmail, subject: 'MIU Activities: ' + content.title, ...emailContent({ ...content,
+          const content = job.delivery?.email || { title: job.title, message: job.message };
+          const greeting = job.kind === 'message' && greetsAlready(job.message) ? '' : await greetingFor(job.recipientEmail);
+          const delivery = await sender.sendMail({ from: env.EMAIL_FROM, to: job.recipientEmail, subject: 'MIU Activities: ' + content.title, ...emailContent({ ...content, greeting,
             button: job.kind === 'message' && job.delivery?.channel === 'email' ? null : { label: ['message', 'configuration'].includes(job.kind) ? 'Open MIU Activities' : 'Open the request', url: new URL(job.link, origin).toString() } }), messageId: `<workflow-${job.eventKey}@miu-clubs.local>` });
           if (delivery.rejected?.length || Array.isArray(delivery.accepted) && !delivery.accepted.length) throw new Error('EMAIL_REJECTED');
           await transaction(async session => {

@@ -49,7 +49,7 @@ function fixture(options = {}) {
   }, async endSession() {} }; } };
   const engine = createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, definitions, notifications, customRoles,
     publish: async record => { published.push(record.id); }, unpublish: async record => { published.splice(published.indexOf(record.id), 1); }, validatePatch: async () => {}, transport: () => options.transport || null,
-    adminEmail: () => admin.email, owesEventReport: async () => options.owes === true, push: async notice => { options.pushes?.push(notice); }, env: options.env || {} });
+    adminEmail: () => admin.email, owesEventReport: async () => options.owes === true, push: async notice => { options.pushes?.push(notice); }, greetingFor: async email => options.names?.[email], env: options.env || {} });
   const create = (type = 'event', overrides = {}) => engine.createNew('content', { id: ContentRequest.rows.length + 1, type, title: 'Club event', clubId: 1, clubName: 'Club One', description: 'Original description', date: '2030-10-20', time: '10:00', location: 'Main hall', status: 'pending_supervisor', ...overrides }, owner);
   const decision = (row, role, action = 'approve', extra = {}) => engine.decide('content', row.id, actor(role), { revision: row.workflow.revision, action, comment: 'Review instructions', ...extra });
   return { engine, create, decision, ContentRequest, SpeakerRequest, definitions, notifications, AuditLog, ClubAccount, published, customRoles };
@@ -95,7 +95,7 @@ test('direct email worker sends external mail, excludes notification-only messag
   await f.engine.sendMessage(admin, payload);
   for (let i = 0; i < 30 && f.notifications.rows[0].emailStatus !== 'sent'; i++) await new Promise(resolve => setTimeout(resolve, 5));
   assert.equal(f.notifications.rows[0].emailStatus, 'sent');
-  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'external@example.test'); assert.equal(sent[0].text, 'Hello\n\nExternal message\n\nKind regards,\nMIU Activities Team\nMisr International University'); assert.doesNotMatch(sent[0].html, /<a /);
+  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'external@example.test'); assert.equal(sent[0].text, 'Hello\n\nDear Sir or Madam,\n\nExternal message\n\nKind regards,\nMIU Activities Team\nMisr International University'); assert.doesNotMatch(sent[0].html, /<a /);
   await f.engine.sendMessage(admin, { ...payload, requestId: crypto.randomUUID(), email: owner.email, channel: 'notification' });
   await f.engine.deliver(); assert.equal(sent.length, 1);
   assert.ok(f.AuditLog.rows.some(row => row.action === 'workflow_email_sent'));
@@ -108,7 +108,7 @@ test('direct email worker sends external mail, excludes notification-only messag
 
 const rejectOne = async f => { const row = (await f.create()).toObject(); await f.decision(row, 'supervisor', 'reject'); await new Promise(resolve => setImmediate(resolve)); };
 test('a request sends a push for every step, and an email only when it is rejected', async () => {
-  const sent = [], options = { pushes: [], env: { EMAIL_FROM: 'site@example.test', APP_BASE_URL: 'https://example.test' } }, f = fixture(options);
+  const sent = [], options = { pushes: [], names: { [owner.email]: 'Dear Sara Ali,' }, env: { EMAIL_FROM: 'site@example.test', APP_BASE_URL: 'https://example.test' } }, f = fixture(options);
   let row = (await f.create('event', { title: 'Walk <b>&</b> talk' })).toObject();
   assert.ok(f.notifications.rows.length && f.notifications.rows.every(item => item.delivery.channel === 'notification' && item.emailStatus === null));
   assert.match(options.pushes[0].message, /^Submitted\. Waiting for \S/);
@@ -132,7 +132,7 @@ test('a request sends a push for every step, and an email only when it is reject
   await f.engine.deliver();
   assert.equal(sent.length, 1);
   assert.equal(sent[0].subject, 'MIU Activities: Request Not Approved');
-  assert.match(sent[0].text, /^Request Not Approved\n\nDear Sir or Madam,\n\nWe regret to inform you that your request “Walk <b>&<\/b> talk” has not been approved\.\n\nReviewer’s comment:\nReview instructions\n/);
+  assert.match(sent[0].text, /^Request Not Approved\n\nDear Sara Ali,\n\nWe regret to inform you that your request “Walk <b>&<\/b> talk” has not been approved\.\n\nReviewer’s comment:\nReview instructions\n/);
   assert.match(sent[0].html, /Walk &lt;b&gt;&amp;&lt;\/b&gt; talk/);
   assert.match(sent[0].html, /href="https:\/\/example\.test\/pages\/workflow\.html\?kind=content&amp;id=1"[^>]*>Open the request</);
 });
