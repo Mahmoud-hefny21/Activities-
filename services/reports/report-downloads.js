@@ -197,16 +197,16 @@ function registerReportDownloads(app, deps) {
     const range = filtered ? boundaries(req.query) : null;
     if (filtered && !range) return res.status(400).json({ message: 'Choose a valid year or start and end dates.' });
     try {
-      const { buildStudentAttendance, studentAttendanceWorkbook } = require('../attendance/student-attendance');
-      const records = await AttendanceRecord.find(range ? { eventDate: { $gte: range.start, $lte: range.end } } : {})
-        .select('clubId itemType eventRequestId eventTitle eventDate name email universityId major attendedAt checkedOutAt approvalStatus eventParticipation').lean();
-      const emails = [...new Set(records.map(r => String(r.email || '').trim().toLowerCase()).filter(Boolean))];
+      const { buildStudentAttendance, studentAttendanceWorkbook, withScanners } = require('../attendance/student-attendance');
+      const saved = await AttendanceRecord.find(range ? { eventDate: { $gte: range.start, $lte: range.end } } : {})
+        .select('clubId itemType eventRequestId eventTitle eventDate name email universityId major attendedAt checkedOutAt approvalStatus eventParticipation reverseAttendance').lean();
+      const emails = [...new Set(saved.flatMap(r => [r.email, r.reverseAttendance?.scannedBy]).map(email => String(email || '').trim().toLowerCase()).filter(Boolean))];
       const [clubs, students] = await Promise.all([
         Club.find({}).select('id name').lean(),
         StudentAccount.find({ email: { $in: emails } }).select('email name universityId major phone').lean()
       ]);
       const phones = await phonesByEmail(emails, students);
-      const profiles = new Map(students.map(s => [String(s.email).toLowerCase(), s]));
+      const profiles = new Map(students.map(s => [String(s.email).toLowerCase(), s])), records = withScanners(saved, email => profiles.has(email));
       for (const [email, phone] of phones) profiles.set(email, { ...profiles.get(email), phone });
       const endOf = await require('../attendance/event-attendance-context').checkoutEndTimes(records, { Club, UniversityContent });
       const report = buildStudentAttendance(records, new Map(clubs.map(c => [c.id, c.name])), profiles, endOf);

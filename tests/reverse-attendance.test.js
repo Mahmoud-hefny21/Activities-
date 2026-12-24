@@ -179,3 +179,20 @@ test('"End attendance" stops new check-ins but people already inside can still c
   assert.equal((await f.service.checkout(ref,admin,{token:qr.token},{},{})).result,'checked_out');
   assert.equal((await f.service.overview(ref,admin,{},{})).checkoutState,'open');
 });
+test('the check-in keeps who ran the event: task, president, vice president and head of its own club, not of another',async()=>{
+  const roleOf=async change=>{const f=fixture();change(f.store.rows);const result=await f.scan((await f.issue()).token);assert.equal(result.color,'green');return[f.store.rows.AttendanceRecord[0].eventParticipation.role,result.participation]};
+  const account=(role,clubId=1)=>rows=>rows.ClubAccount.push({email:a.email,role,clubId,roleAssignments:[{role,clubId,committee:role==='head'?'Media':''}]});
+  assert.deepEqual(await roleOf(()=>{}),['attendee','Attendee']);
+  assert.deepEqual(await roleOf(account('president')),['president','President']);
+  assert.deepEqual(await roleOf(account('vice_president')),['vice_president','Vice President']);
+  assert.deepEqual(await roleOf(account('head')),['head','Head']);
+  assert.deepEqual(await roleOf(account('president',2)),['attendee','Attendee']);
+  const task=status=>rows=>rows.AttendanceAssignment.push({clubId:1,itemType:'event',eventRequestId:99,memberEmail:a.email,status});
+  assert.deepEqual(await roleOf(task('accepted')),['organizer','Organizer']);
+  assert.deepEqual(await roleOf(task('assigned')),['attendee','Attendee']);
+});
+test('a student with the attendance task is saved as the scanning student, not as the administrator',async()=>{
+  const f=fixture();f.store.rows.AttendanceAssignment.push({clubId:1,itemType:'event',eventRequestId:99,memberEmail:b.email,status:'accepted'});
+  await f.scan((await f.issue()).token,{email:b.email});assert.equal(f.store.rows.AttendanceRecord[0].reverseAttendance.scannedByRole,'student');
+  const g=fixture();await g.scan((await g.issue()).token);assert.equal(g.store.rows.AttendanceRecord[0].reverseAttendance.scannedByRole,'admin');
+});

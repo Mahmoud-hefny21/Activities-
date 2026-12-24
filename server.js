@@ -3459,7 +3459,7 @@ require('./services/content/student-event-registration').registerStudentEvents(a
   sameOrigin: isSameOriginRequest, databaseReady: () => dbReady, hydrateStudent: hydrateStudentProfile
 });
 const reverseAttendanceService = require('./services/attendance/reverse-attendance').createReverseAttendance({
-  database: persistence, Club, ContentRequest, UniversityContent, Application, EventRegistration, AttendanceRecord, AttendanceSession, AttendanceAssignment, AttendanceActivityClosure, StudentAccount, AuditLog,
+  database: persistence, Club, ContentRequest, UniversityContent, Application, EventRegistration, AttendanceRecord, AttendanceSession, AttendanceAssignment, AttendanceActivityClosure, StudentAccount, ClubAccount, AuditLog,
   DeviceBinding: require('./services/attendance/attendance-device-model').AttendanceDeviceBinding, secret: sessionSecret,
   deviceHash: (req, res) => attendanceDeviceHashes(req, res)[0], isItHead: account => isItCommitteeHead(account) || headPermissions.headCan(account, 'attendance'),
   bindAssignedDevice: (assignment, source, email, req, res) => source === 'miu' ? bindUsherDevice(assignment, email, req, res) : bindMemberAttendanceDevice(assignment, email, req, res)
@@ -3999,6 +3999,7 @@ app.post('/api/miu-attendance-task/accept', requireAttendanceTaskAuth, async (re
     if (!isActivityScheduledToday(session.eventDate)) return res.status(410).json({ message: 'This attendance task is only available on the event day.' });
     session.assignedMemberAccepted = true; session.assignedAcceptedAt = new Date();
     await session.save();
+    await require('./services/attendance/attendance-participation').acceptedTask(AttendanceRecord, session, req.attendanceTaskAccount.email, 'usher');
     res.json({ accepted: true, message: 'Task accepted. Open the QR panel on the device you will use at the event.' });
   } catch { res.status(503).json({ message: 'Your attendance task acceptance could not be saved.' }); }
 });
@@ -4563,7 +4564,7 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
       clearAttendanceScanProofCookie(req, res);
       return res.status(out.status).json(out.body);
     }
-    let eventParticipation = { role: 'attendee' };
+    let eventParticipation = { role: await require('./services/attendance/attendance-participation').participationRole(email, { clubId: session.clubId, itemType, eventRequestId: session.eventRequestId }, { ClubAccount, AttendanceAssignment, AttendanceSession }) };
     const ownTask = isMiuSession
       ? await AttendanceSession.findOne({ sourceType: 'miu', active: true, eventRequestId: session.eventRequestId, assignedMemberEmail: email, assignedMemberAccepted: true }).lean()
       : await AttendanceAssignment.findOne({ clubId: session.clubId, itemType, eventRequestId: session.eventRequestId, memberEmail: email, status: 'accepted' }).lean();
@@ -5061,6 +5062,7 @@ app.post('/api/member/attendance-assignments/:id/accept', requireStudentAuth, as
       { new: true }
     ).lean();
     if (!assignment) return res.status(409).json({ message: 'This task is no longer waiting for your response.' });
+    await require('./services/attendance/attendance-participation').acceptedTask(AttendanceRecord, assignment, assignment.memberEmail, 'organizer');
     res.setHeader('Cache-Control', 'no-store');
     res.json({ savedToDatabase: true, id: String(assignment._id), status: assignment.status });
   } catch (error) {
@@ -6123,7 +6125,7 @@ app.post('/api/committee/attendance-reviews/:clubId/:itemType/:eventRequestId/pe
       attendanceAudience: sample.attendanceAudience || 'members', supervisorEmail: sample.supervisorEmail || '',
       name: cleanText(student.name, 160) || target.email, email: target.email, studentAccountId: student._id, universityId: student.universityId || '', major: student.major || '',
       ...await require('./services/attendance/attendance-participation').membershipSnapshot(target.email, { Club, Application }),
-      eventParticipation: { role: 'attendee' }, approvalStatus: sample.approvalStatus || 'pending_pr', approvalHistory: [],
+      eventParticipation: { role: await require('./services/attendance/attendance-participation').participationRole(target.email, target.key, { ClubAccount, AttendanceAssignment, AttendanceSession }) }, approvalStatus: sample.approvalStatus || 'pending_pr', approvalHistory: [],
       // Shown in Excel "Check-in verification": nobody scanned this person, a reviewer added them.
       reverseAttendance: { addedBy: attendanceApprovalNames[target.role], addedByEmail: req.clubAccount.email },
       attendedAt: new Date()
@@ -6174,7 +6176,7 @@ app.get('/api/committee/club-members', requireClubAuth, async (req, res) => {
 });
 
 const committeeStage = { supervisor: 'pending_supervisor', pr: 'pending_pr', english: 'pending_english', security: 'pending_security', dean: 'pending_dean' };
-const committeeRoleLabels = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' };
+const committeeRoleLabels = { pr: 'Public Relations', english: 'English Department', security: 'Security Office', dean: 'Dean' };
 
 const { canCommitteeAccess: committeeCanAccessRequest, shapeCommitteeWorkflowRequest } = require('./services/workflow/committee-workflow');
 
@@ -6751,7 +6753,7 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
       record.supervisorNextStage = targetStage;
       record.status = 'pending_supervisor';
       record.resubmitTo = 'pending_pr';
-      const nextReviewer = { pending_pr: 'PR Department', pending_english: 'English Department', pending_security: 'Security Office' }[targetStage] || 'Dean';
+      const nextReviewer = { pending_pr: 'Public Relations', pending_english: 'English Department', pending_security: 'Security Office' }[targetStage] || 'Dean';
       record.clubNotice = `${isFirstSubmission ? 'Club submitted a new' : 'Club resubmitted the updated'} ${contentSingularLabel(type)}. Waiting for Faculty Advisor approval, then ${nextReviewer} review.`;
       appendWorkflowEvent(record, 'club', isFirstSubmission ? 'submitted' : 'resubmitted', fromStatus, 'pending_supervisor', '', req.clubAccount);
       record.editRequestedBy = '';
@@ -7082,8 +7084,8 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
     appendWorkflowEvent(record, req.clubAccount.role, action, fromStatus, nextStatus, comment, req.clubAccount);
     if (action === 'approve' && req.clubAccount.role === 'pr' && record.type === 'entry_permit') {
       record.clubNotice = nextStatus === 'pending_security'
-        ? 'PR Department approved the Entry Permit and sent it to the Security Office.'
-        : 'PR Department gave final approval to the Entry Permit. It is available to the Dean for viewing.';
+        ? 'Public Relations approved the Entry Permit and sent it to the Security Office.'
+        : 'Public Relations gave final approval to the Entry Permit. It is available to the Dean for viewing.';
     }
     if (action === 'approve' && req.clubAccount.role === 'pr' && record.type !== 'entry_permit') {
       record.clubNotice = skipEnglish
@@ -9093,9 +9095,9 @@ app.put('/api/admin/homepage', async (req, res) => {
 });
 
 app.post('/api/admin/clubs', createClub);
-// The Dean and the PR Department add clubs exactly like the administrator; everything else about clubs stays in /api/admin.
+// The Dean and Public Relations add clubs exactly like the administrator; everything else about clubs stays in /api/admin.
 app.post('/api/committee/clubs', requireClubAuth, (req, res, next) => {
-  if (!['dean', 'pr'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Only the Dean, the PR Department and the administrator can add clubs.' });
+  if (!['dean', 'pr'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Only the Dean, Public Relations and the administrator can add clubs.' });
   if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload and try again.' });
   next();
 }, createClub);

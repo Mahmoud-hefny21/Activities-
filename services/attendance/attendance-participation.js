@@ -1,6 +1,23 @@
 const { normalizeMiuId, miuIdFromEmail, MIU_ID_HINT } = require('../../public/assets/js/student-fields');
-const labels = { attendee: 'Attendee', organizer: 'Organizer', usher: 'Usher', president: 'President', head: 'Head' };
+const { staffRoleAssignments } = require('../staff/staff-google-auth');
+const labels = { attendee: 'Attendee', organizer: 'Organizer', usher: 'Usher', president: 'President', vice_president: 'Vice President', head: 'Head' };
 function eventRoleLabel(record) { const role = record?.eventParticipation?.role; return Object.hasOwn(labels, role) ? labels[role] : 'Attendee'; }
+// Everyone who runs the event: its attendance task (organizer, usher) and the president, vice president and heads of its club.
+const isOrganizer = record => eventRoleLabel(record) !== labels.attendee;
+// The part a person takes in an activity on the day they check in. It is saved with the check-in, so a later role never changes it.
+async function participationRole(email, { clubId, itemType = 'event', eventRequestId }, { ClubAccount, AttendanceAssignment, AttendanceSession }, session) {
+  const one = async (Model, filter, fields) => { const query = Model.findOne(filter).select(fields); if (session) query.session(session); return query.lean(); };
+  const activity = { clubId, itemType, eventRequestId };
+  if (!Number(clubId)) return await one(AttendanceSession, { ...activity, sourceType: 'miu', active: true, assignedMemberEmail: email, assignedMemberAccepted: true }, '_id') ? 'usher' : 'attendee';
+  if (await one(AttendanceAssignment, { ...activity, memberEmail: email, status: 'accepted' }, '_id')) return 'organizer';
+  const roles = staffRoleAssignments(await one(ClubAccount, { email }, 'role clubId committee assignedClubIds roleAssignments')).filter(item => item.clubId === Number(clubId)).map(item => item.role);
+  return ['president', 'vice_president', 'head'].find(role => roles.includes(role)) || 'attendee';
+}
+// Someone who accepts the attendance task after their own check-in is an organizer from then on.
+async function acceptedTask(AttendanceRecord, { clubId, itemType, eventRequestId }, email, role) {
+  try { await AttendanceRecord.updateOne({ clubId, itemType, eventRequestId, email, 'eventParticipation.role': { $in: ['attendee', null] } }, { $set: { eventParticipation: { role } } }); }
+  catch (error) { console.error('Organizer role not saved:', error.code || error.name); }
+}
 function attendanceCategory(record) {
   const role = record?.eventParticipation?.role;
   if (role === 'organizer' || role === 'usher') return labels[role];
@@ -108,4 +125,4 @@ function checkInVerification(record) {
   return 'Self check-in with the event QR';
 }
 const checkInScannedBy = record => record?.reverseAttendance?.scannedBy || '';
-module.exports = { eventRoleLabel, attendanceCategory, checkInVerification, checkInScannedBy, membershipSnapshot, registerUsherSelfCheckin, selfCheckOut };
+module.exports = { eventRoleLabel, isOrganizer, participationRole, acceptedTask, attendanceCategory, checkInVerification, checkInScannedBy, membershipSnapshot, registerUsherSelfCheckin, selfCheckOut };

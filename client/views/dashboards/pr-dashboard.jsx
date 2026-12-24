@@ -11,11 +11,11 @@ import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, Num
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
-export const Head = () => <ApprovalHead title="PR Dashboard" scripts={['cloudinary-upload']} />;
+export const Head = () => <ApprovalHead title="Public Relations Dashboard" scripts={['cloudinary-upload']} />;
 
 export function Body() {
   return (
-    <ApprovalPage heading="PR dashboard" scope="pr" label="PR dashboard" brand="PR Department"
+    <ApprovalPage heading="Public Relations dashboard" scope="pr" label="Public Relations dashboard" brand="Public Relations"
       menu={<>
         <MenuStart requests="Pending requests" />
         <h3>CLUB OPERATIONS</h3>
@@ -60,7 +60,7 @@ export function Body() {
         <AttendanceReviewDialog title="Attendance processing" note="Lists appear here after the club ends attendance." />
         <CommitteeAttendancePanel dialog note="Approvals open after the activity day ends." />
       </>}>
-      <ReviewCard title="PR Department" note="Club requests and event attendance.">
+      <ReviewCard title="Public Relations" note="Event requests, attendance and graduate students.">
         <OverviewPanel columns="4">
           <NumberCard label="Pending requests" note="Open review queue" count="requests" panel="pendingRequestsSection" />
           <NumberCard label="Entry permits" note="Track permit reviews" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />

@@ -14,7 +14,7 @@ import { el, plainWords as plain } from '../../lib/helpers.js';
 const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year Plan' };
 const ITEM_LABELS = { event: 'event', feed: 'feed post', sponsor: 'sponsor request', booth: 'booth request', entry_permit: 'Entry Permit', year_plan: 'year plan' };
 const CLOSED = new Set(['draft', 'approved', 'rejected', 'published', 'scheduled', 'deleted']);
-const COMMITTEES = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' };
+const COMMITTEES = { pr: 'Public Relations', english: 'English Department', security: 'Security Office', dean: 'Dean' };
 const STAGE_OF = { pr: 'pending_pr', english: 'pending_english', security: 'pending_security', dean: 'pending_dean' };
 const RESTART_NAME = { pr: 'PR ', english: 'English ', security: 'Security ' };
 const FRESH_MS = 25_000;
@@ -348,7 +348,7 @@ export function CommitteeReview() {
       restoreCache();
       const directory = el('prMemberDirectoryBtn');
       if (directory) directory.hidden = st.role !== 'pr';
-      el('committeeTitle').textContent = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' }[st.role];
+      el('committeeTitle').textContent = st.role === 'dean' ? 'Dean Dashboard' : COMMITTEES[st.role];
       el('hintText').textContent = st.role === 'pr' ? 'Pending requests from clubs. Approve, reject, or comment.'
         : st.role === 'english' ? 'Requests approved by PR. Preview, approve, reject, or request changes.'
           : st.role === 'security' ? 'Entry Permits approved by PR. Approve or return them with requested edits.'

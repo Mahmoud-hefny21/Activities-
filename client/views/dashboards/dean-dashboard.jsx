@@ -16,7 +16,7 @@ export const Head = () => <ApprovalHead title="Dean Dashboard" styles={['pages/s
 
 export function Body() {
   return (
-    <ApprovalPage heading="Dean dashboard" scope="dean" label="Dean dashboard" brand="Dean"
+    <ApprovalPage heading="Dean Dashboard" scope="dean" label="Dean Dashboard" brand="Dean Dashboard" brandNote="Final approval"
       menu={<>
         <MenuStart requests="Pending requests" />
         <h3>CLUB OPERATIONS</h3>
@@ -74,7 +74,7 @@ export function Body() {
         <AttendanceReviewDialog title="Attendance lists" note="Approval flow: PR → SSO (final)." />
         <CommitteeAttendancePanel />
       </>}>
-      <ReviewCard title="Dean" note="Final decision on club requests.">
+      <ReviewCard title="Dean Dashboard" note="Final decision on club requests.">
         <OverviewPanel columns="4">
           <NumberCard label="Requests awaiting decision" note="Open final review queue" count="requests" panel="pendingRequestsSection" />
           <NumberCard label="Entry permits" note="View permit status (Dean is view-only)" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />

@@ -255,6 +255,19 @@ test('the MIU design prints the faculty, the date, what was organized and a plac
   assert.deepEqual(await open(), issued);
 });
 
+test('a graduate who held the scanner is an organizer, without the clubs of the people they scanned', async t => {
+  const scanned = { email: 'ali@miuegypt.edu.eg', memberClubNames: ['Chess'], reverseAttendance: { scannedBy: email, scannedByRole: 'student' } };
+  const { call } = await site(t, 'dean', store => store.AttendanceRecord.rows.push(checkIn(7, scanned), checkIn(8, { eventParticipation: { role: 'vice_president' } })));
+  const { body: { id } } = await call('POST', '', { email });
+  const { body } = await call('GET', `/${id}`), roleOf = title => body.events.find(event => event.title === title)?.role;
+  assert.deepEqual([body.activities, roleOf('Event 7'), roleOf('Event 8')], [4, 'Organizer', 'Vice President']);
+  assert.equal(body.memberships.some(row => row.club === 'Chess'), false);
+  assert.equal((await call('GET', '')).body.graduates[0].activities, 4, 'the list says the same');
+  const { body: { template } } = await call('POST', '/templates/miu', {});
+  await call('PUT', `/templates/${template.id}`, { fields: template.fields });
+  assert.equal((await call('POST', `/${id}/certificates`, {})).body.certificate.activityCount, 4);
+});
+
 test('a signed copy of the template keeps the places of the student facts, and every student gets their own', async t => {
   const second = 'ali@miuegypt.edu.eg', { call, models } = await site(t, 'dean', store => store.StudentAccount.rows.push({ _id: 'c'.repeat(24), email: second, name: 'Ali Omar', universityId: '2022/00002', major: 'Pharmacy' }));
   const { template } = (await call('POST', '/templates/miu', {})).body, facts = template.fields.layers.filter(layer => ['name', 'faculty', 'highlights', 'date'].includes(layer.type));

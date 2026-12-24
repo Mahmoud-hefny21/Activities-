@@ -287,7 +287,7 @@ async function fixStudents({ StudentAccount, session, known }) {
 
 // SSO is the last step of attendance now. Migration 019 approves what waited for the Dean in the column only; the site
 // reads the record itself, where it would wait forever.
-async function fixAttendance({ AttendanceRecord, session }) {
+async function fixAttendance({ AttendanceRecord, AttendanceAssignment, ClubAccount, Graduate, session }) {
   const waiting = (await request(session).query("SELECT [_id] FROM dbo.AttendanceRecord WHERE JSON_VALUE([_payload], '$.approvalStatus') = N'pending_dean'")).recordset;
   for (const { _id } of waiting) await AttendanceRecord.updateOne({ _id }, { $set: { approvalStatus: 'approved' } }, { session, runValidators: true });
   const fixed = waiting.length ? [`${waiting.length} records that waited for the Dean are approved (SSO is the last step now)`] : [];
@@ -296,7 +296,27 @@ async function fixAttendance({ AttendanceRecord, session }) {
     WHERE a.[studentAccountId] IS NULL`)).recordset;
   for (const { _id, studentId } of unlinked) await AttendanceRecord.updateOne({ _id }, { $set: { studentAccountId: studentId } }, { session, runValidators: true });
   if (unlinked.length) fixed.push(`${unlinked.length} check-ins are linked to their student account`);
+  // Check-ins now save who ran the event. Earlier ones get it from the accepted attendance task and from the club role.
+  const roles = missedRoles(await AttendanceRecord.find({}).select('clubId itemType eventRequestId email attendedAt eventParticipation').session(session).lean(), await AttendanceAssignment.find({ status: 'accepted' }).session(session).lean(),
+    [...await ClubAccount.find({}).session(session).lean(), ...(await Graduate.find({}).session(session).lean()).map(graduate => graduate.snapshot?.account).filter(Boolean)]);
+  for (const { _id, role } of roles) await AttendanceRecord.updateOne({ _id }, { $set: { eventParticipation: { role } } }, { session, runValidators: true });
+  if (roles.length) fixed.push(`${roles.length} check-ins of organizers, presidents, vice presidents and heads are saved with that role`);
   return { fixed, ask: [] };
+}
+
+// Nobody wrote down when a role was given. An account with one role got it when it was made, so only check-ins after that count.
+function missedRoles(records, tasks, accounts) {
+  const keyOf = (item, email) => `${norm(email)} ${item.clubId}:${item.itemType || 'event'}:${item.eventRequestId}`, taken = new Set(tasks.map(task => keyOf(task, task.memberEmail)));
+  const held = new Map();
+  for (const account of accounts) {
+    const [only, ...more] = staffRoleAssignments(account);
+    if (only && !more.length && ['president', 'vice_president', 'head'].includes(only.role) && account.createdAt) held.set(`${norm(account.email)} ${only.clubId}`, { role: only.role, since: new Date(account.createdAt) });
+  }
+  return records.filter(record => record.clubId > 0 && ['attendee', undefined, null].includes(record.eventParticipation?.role)).flatMap(record => {
+    const club = held.get(`${norm(record.email)} ${record.clubId}`);
+    const role = taken.has(keyOf(record, record.email)) ? 'organizer' : club && club.since <= new Date(record.attendedAt) ? club.role : '';
+    return role ? [{ _id: record._id, role }] : [];
+  });
 }
 
 // Applications, check-ins and graduates keep the major that was saved with them: the same names there too.
@@ -353,7 +373,7 @@ async function main() {
   // A new connection: the SQL above leaves settings behind (NOCOUNT) that make every save look like a conflict.
   await persistence.disconnect();
   await persistence.connect();
-  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord } = require('../models'), { Graduate } = require('../services/graduates/graduate-models');
+  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceAssignment } = require('../models'), { Graduate } = require('../services/graduates/graduate-models');
   const adminEmail = norm(process.env.ADMIN_EMAIL);
   const allClubs = await Club.find({}).select('id name archivedAt members memberRoster').sort({ name: 1 }).lean(), clubs = allClubs.filter(club => !club.archivedAt);
   const accounts = await ClubAccount.find({}).select('email role clubId committee assignedClubIds roleAssignments').lean();
@@ -378,7 +398,7 @@ async function main() {
   let fixes = 0, questions = 0, failures = 0;
   const jobs = [...clubs.map(({ id, name }) => [name, session => fixClub({ Club, ClubAccount, Application, session, clubId: id, isAdmin: email => norm(email) === adminEmail, known })]),
     ['Student accounts', session => fixStudents({ StudentAccount, session, known })],
-    ['Attendance', session => fixAttendance({ AttendanceRecord, session })],
+    ['Attendance', session => fixAttendance({ AttendanceRecord, AttendanceAssignment, ClubAccount, Graduate, session })],
     ['Saved majors', session => fixSavedMajors({ models: { applications: Application, 'check-ins': AttendanceRecord, graduates: Graduate }, session })]];
   for (const [name, work] of jobs) {
     const session = await persistence.startSession();
@@ -403,5 +423,5 @@ async function main() {
   process.exit(failures ? 1 : 0);
 }
 
-module.exports = { decidedName, committeeOnBadge, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, checkStaff, fixClub, fixSavedMajors };
+module.exports = { decidedName, committeeOnBadge, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, checkStaff, fixClub, fixSavedMajors, missedRoles };
 if (require.main === module) main().catch(error => { console.error(error.message); process.exit(1); });

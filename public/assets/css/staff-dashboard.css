@@ -99,6 +99,7 @@ html body.approval-dashboard:not(#_a) #supervisorContent:empty,
   .approval-dashboard .committee-sidebar > h2 { display: none; }
 }
 .approval-dashboard .committee-sidebar .president-sidebar-brand img { object-fit: contain; padding: 3px; box-sizing: border-box; }
+.approval-dashboard .committee-sidebar .president-sidebar-brand strong { white-space: normal; }
 /* A tool shown as a tab keeps its place in the sidebar for the scripts that open it, but is neither seen nor focusable. */
 .committee-sidebar.committee-sidebar > .is-in-section { position: absolute !important; visibility: hidden !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; }
 

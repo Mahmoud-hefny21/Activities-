@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { fileToDataUrl } from './content-studio.jsx';
 import { confirmAction } from '../shared/site-dialog.jsx';
 
-const STAGES = { pending_supervisor: 'the Faculty Advisor', pending_pr: 'the PR Department', pending_english: 'the English Department', pending_dean: 'the Dean' };
+const STAGES = { pending_supervisor: 'the Faculty Advisor', pending_pr: 'Public Relations', pending_english: 'the English Department', pending_dean: 'the Dean' };
 const formatDate = value => new Date(value).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
 function describe(plan) {

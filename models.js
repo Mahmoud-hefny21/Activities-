@@ -469,7 +469,7 @@ const attendanceRecordSchema = new documents.Schema({
   accountEventKey: { type: String, unique: true, sparse: true },
   reverseAttendance: { type: documents.Schema.Types.Mixed },
   eventParticipation: {
-    role: { type: String, enum: ['attendee', 'organizer', 'usher', 'president', 'head'] }
+    role: { type: String, enum: ['attendee', 'organizer', 'usher', 'president', 'vice_president', 'head'] }
   },
   // The student's permanent account: their history stays complete whatever club, role or name they have later.
   studentAccountId: { type: documents.Schema.Types.ObjectId, default: null },

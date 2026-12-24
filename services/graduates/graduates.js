@@ -5,7 +5,7 @@ const crypto = require('node:crypto');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
 const { removeClubRoles } = require('../clubs/committee-heads');
 const { endMembership } = require('../clubs/club-member-removal');
-const { buildStudentAttendance } = require('../attendance/student-attendance');
+const { buildStudentAttendance, withScanners } = require('../attendance/student-attendance');
 const { checkoutEndTimes } = require('../attendance/event-attendance-context');
 const { displayMiuId, faculties, facultyName } = require('../../public/assets/js/student-fields');
 const { CLUB_ROLES, takeSnapshot, snapshotOf, describe, restoreGraduate } = require('./graduation-undo');
@@ -23,18 +23,20 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
   const clubRolesOf = (account, names) => staffRoleAssignments(account).filter(item => CLUB_ROLES[item.role])
     .map(item => ({ clubId: item.clubId, club: names.get(item.clubId) || `Club ${item.clubId}`, role: CLUB_ROLES[item.role], committee: item.committee }));
   const recordsOf = people => AttendanceRecord.find({ $or: [{ email: { $in: people.map(person => person.email) } },
-    { studentAccountId: { $in: people.map(person => person.studentAccountId).filter(Boolean).map(String) } }] }).lean();
+    { studentAccountId: { $in: people.map(person => person.studentAccountId).filter(Boolean).map(String) } },
+    { 'reverseAttendance.scannedBy': { $in: people.map(person => person.email) } }] }).lean();
 
-  // Every check-in of these graduates as one record each, by the email of the graduate it belongs to.
+  // Every check-in of these graduates, and every event where they scanned others, as one record each, by the email of the graduate it belongs to.
   async function attendanceOf(people, names, details = false) {
     if (!people.length) return new Map();
     const { students, records } = await reportOf(people, await recordsOf(people), names, details);
-    return new Map(students.map(student => [student.email, { ...student, records }]));
+    return new Map(students.map(student => [student.email, { ...student, records: records.filter(record => record.email === student.email) }]));
   }
   // A check-in belongs to the account it is linked to, also when it was saved under an older email.
   async function reportOf(people, found, names, details = false) {
     const byAccount = new Map(people.filter(person => person.studentAccountId).map(person => [String(person.studentAccountId), person.email]));
-    const records = found.map(record => ({ ...record, email: byAccount.get(String(record.studentAccountId)) || norm(record.email) }));
+    const emails = new Set(people.map(person => person.email));
+    const records = withScanners(found.map(record => ({ ...record, email: byAccount.get(String(record.studentAccountId)) || norm(record.email) })), email => emails.has(email));
     const endOf = details ? await checkoutEndTimes(records, { Club, UniversityContent }) : undefined;
     return { records, students: buildStudentAttendance(records, names, new Map(), endOf).students };
   }
@@ -169,7 +171,7 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
     const { students } = await reportOf([...accounts.map(item => ({ email: norm(item.email), studentAccountId: item._id })), graduate], await AttendanceRecord.find({}).lean());
     const own = students.find(student => student.email === graduate.email), count = own?.attended || 0;
     const reached = count && students.filter(student => student.attended >= count).length;
-    return { name: account?.name || graduate.name, count, faculty: major(account?.major || graduate.major), organized: own?.events.filter(event => event.role === 'Organizer').length || 0,
+    return { name: account?.name || graduate.name, count, faculty: major(account?.major || graduate.major), organized: own?.organized || 0,
       rank: reached && reached <= 3 ? students.filter(student => student.attended > count).length + 1 : 0 };
   }
 

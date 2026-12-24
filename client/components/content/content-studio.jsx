@@ -13,7 +13,7 @@ import { plainWords } from '../../lib/helpers.js';
 import { clubCan } from '../../lib/club-access.js';
 import { confirmAction } from '../shared/site-dialog.jsx';
 
-const REVIEWERS = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' };
+const REVIEWERS = { pr: 'Public Relations', english: 'English Department', security: 'Security Office', dean: 'Dean' };
 const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year Plan' };
 const EDITABLE = ['draft', 'changes_requested', 'rejected'];
 const MODULES = [['event', 'event-form', 'Events'], ['feed', 'feed-form', 'Feed'], ['sponsor', 'sponsor-form', 'Sponsors'], ['booth', 'booth-form', 'Booths'], [null, 'club-content', 'All content']];
@@ -347,7 +347,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
       if (!response.ok) throw new Error(result.message || 'Save failed');
       confirmContentSave(result, submit);
       const saved = type === 'event' ? eventSaveFeedback(submit) : !submit ? 'Saved as draft.'
-        : ({ pending_supervisor: 'Submitted to your Faculty Advisor for approval.', pending_english: 'Resubmitted to English Department.', pending_security: 'Resubmitted to Security Office.', pending_dean: 'Resubmitted to the Dean.', pending_pr: 'Submitted to PR Department.' })[result.status] || 'Submitted for review.';
+        : ({ pending_supervisor: 'Submitted to your Faculty Advisor for approval.', pending_english: 'Resubmitted to English Department.', pending_security: 'Resubmitted to Security Office.', pending_dean: 'Resubmitted to the Dean.', pending_pr: 'Submitted to Public Relations.' })[result.status] || 'Submitted for review.';
       resetForm();
       setFeedback(saved);
       if (state.current.role === 'head' && submit) { window.location.assign('/pages/club-content.html'); return; }
