@@ -46,7 +46,7 @@ anything users see or do. Read all of this before changing code.
   (`staff-ui.jsx`, `admin/admin-graduates.jsx`). An issued certificate keeps its own name, number and field positions and points to a design
   file that is never edited, so a new template cannot change it. Every check-in saves `studentAccountId`.
   A graduate cannot be in a club: every place that adds a member, accepts an application or gives a club role asks
-  `services/graduates/graduate-check.js`. Only the Admin can undo a graduation: `services/graduates/graduation-undo.js` puts back the
+  `services/graduates/graduate-check.js`. All three can undo a graduation: `services/graduates/graduation-undo.js` puts back the
   snapshot taken that day, or refuses and changes nothing. The Graduate row stays with `undoneAt`; skip those rows when reading Graduate.
   A template's own texts and pictures are saved in its `fields` (`client/lib/certificate-layout.mjs`: the editor and the PDF both place with it).
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"

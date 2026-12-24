@@ -113,7 +113,7 @@ function withRoles(models) {
 }
 const plainRows = model => model.rows.map(({ save, toObject, ...row }) => row).sort((a, b) => String(a.id ?? a._id).localeCompare(String(b.id ?? b._id)));
 
-test('only an admin undoes a graduation, and everything it ended comes back as it was', async t => {
+for (const staff of ['admin', 'pr', 'dean']) test(`undo by ${staff}: everything the graduation ended comes back as it was`, async t => {
   const { models, who, call } = await site(t, 'pr', withRoles);
   const watched = [models.Application, models.AttendanceAssignment, models.AttendanceRecord, models.StudentAccount], rest = () => structuredClone(watched.map(plainRows));
   const before = rest(), roster = structuredClone(models.Club.rows[0].memberRoster), account = structuredClone(plainRows(models.ClubAccount)[0]);
@@ -126,8 +126,8 @@ test('only an admin undoes a graduation, and everything it ended comes back as i
   assert.deepEqual(seen.body.returns, ['Head · PR · Robotics', 'Vice President · Music', 'Member of Robotics · PR · Head of PR', 'Member of Chess · Events · Member', 'Application to Drama', 'Attendance task for Future Day']);
   assert.equal(JSON.stringify([seen.body, (await call('GET', '')).body]).includes('hash of'), false, 'the snapshot stays on the server');
 
-  for (const other of ['pr', 'dean']) { who.role = other; assert.equal((await call('DELETE', `/${id}`)).status, 403, other); }
-  who.role = 'admin';
+  for (const other of ['president', 'head', 'english']) { who.role = other; assert.equal((await call('DELETE', `/${id}`)).status, 403, other); }
+  who.role = staff;
   const undone = await call('DELETE', `/${id}`);
   assert.deepEqual([undone.status, undone.body], [200, { name: 'Nour Hassan', notes: [] }]);
   assert.deepEqual(rest(), before);
@@ -136,7 +136,7 @@ test('only an admin undoes a graduation, and everything it ended comes back as i
   assert.ok(club.removedMembers[0].restoredAt, 'the record of the removal stays');
   const { sessionVersion, ...opened } = plainRows(models.ClubAccount)[0], { sessionVersion: old, ...closed } = account;
   assert.deepEqual([opened, sessionVersion], [closed, old + 1], 'the same account with its permissions; old sessions stay closed');
-  assert.deepEqual(models.AuditLog.rows.map(entry => [entry.action, entry.targetId, entry.targetName]), [['graduation_undone', id, 'Nour Hassan']]);
+  assert.deepEqual(models.AuditLog.rows.map(entry => [entry.action, entry.actorRole, entry.targetId, entry.targetName]), [['graduation_undone', staff, id, 'Nour Hassan']]);
   assert.equal(models.Graduate.rows[0].snapshot, undefined);
 
   assert.deepEqual((await call('GET', '')).body.graduates, []);

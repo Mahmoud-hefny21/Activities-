@@ -147,11 +147,11 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
     return graduate;
   }
   // For a student marked by mistake: they are a student again with everything the graduation ended. In the caller's transaction.
-  async function undo({ id, by, session }) {
+  async function undo({ id, by, role, session }) {
     const graduate = await find(id);
     const { notes, ...restored } = await restoreGraduate({ Club, ClubAccount, Application, AttendanceAssignment, session, graduate });
     await Graduate.updateOne({ _id: graduate._id }, { $set: { undoneAt: new Date() }, $unset: { snapshot: 1 } }, { session });
-    await AuditLog.create([{ id: Date.now() * 1000 + crypto.randomInt(1000), actorEmail: by, actorRole: 'admin', action: 'graduation_undone', targetType: 'graduates', targetId: String(graduate._id), targetName: graduate.name,
+    await AuditLog.create([{ id: Date.now() * 1000 + crypto.randomInt(1000), actorEmail: by, actorRole: role, action: 'graduation_undone', targetType: 'graduates', targetId: String(graduate._id), targetName: graduate.name,
       details: JSON.stringify({ student: graduate.email, graduatedAt: graduate.graduatedAt, roles: graduate.roles, notes }), timestamp: new Date() }], { session });
     return { name: graduate.name, email: graduate.email, notes, ...restored };
   }

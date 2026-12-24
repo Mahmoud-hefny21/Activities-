@@ -9753,7 +9753,7 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
 		title: person.name,
 		note: words("Graduate", `since ${shortDate$1(person.graduatedAt)}`),
 		onClose,
-		footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [ui.canUndo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+		footer: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
 			kind: "danger",
 			className: "is-start",
 			busy,
@@ -41071,7 +41071,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=f8e5c58242",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=84148df98b",
 		"preloads": [],
 		"spa": false
 	},
@@ -41089,7 +41089,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=63e4ef05a5",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=ff1f225305",
 		"preloads": [],
 		"spa": false
 	},
@@ -41468,10 +41468,10 @@ var info = [
 ];
 var bundles = {
 	"attendance": "/assets/react/attendance.js?v=cd6e2ad4f7",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=f8e5c58242",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=84148df98b",
 	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=eb5199bf9d",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=1156ff32b9",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=63e4ef05a5",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=ff1f225305",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=eb5199bf9d",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=2b9a08f47b",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=a6da5772dc",
@@ -41491,7 +41491,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=8ed4aec778",
 	"speaker-request": "/assets/react/speaker-request.js?v=62814a13ad",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=41684d515e",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=03245c0df6",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

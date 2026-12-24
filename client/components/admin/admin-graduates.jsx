@@ -19,7 +19,6 @@ function clearList() {
 
 const ui = {
   clearList,
-  canUndo: true, // the server lets only the Admin undo a graduation
   Button, Details, Field, Panel, Stats, GraduateList, Actions: PageActions,
   Heading: ({ children }) => <div className="ad-section-head is-spaced"><h2>{children}</h2></div>,
   Lines: ({ items }) => <ul className="ad-lines">{items.map(({ key, title, note, status, good, action }) => <li key={key}><div><strong>{title}</strong><span>{note}</span></div>{status && <Status tone={good ? 'good' : 'warn'}>{status}</Status>}{action}</li>)}</ul>,

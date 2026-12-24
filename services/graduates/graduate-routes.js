@@ -23,6 +23,7 @@ function registerGraduates(app, deps) {
       }
       if (req.method !== 'GET' && !sameOrigin(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
       req.graduatesActor = req.securityActor?.email || account?.email || '';
+      req.graduatesRole = req.securityActor?.role || account?.role || 'admin';
       next();
     } catch (error) {
       console.error('Graduate access check failed:', error.name);
@@ -77,9 +78,8 @@ function registerGraduates(app, deps) {
     const graduate = await graduates.find(req.params.id);
     return { ...await graduates.history(graduate), certificates: await certificates.issued(graduate) };
   }));
-  router.delete('/:id', answer(async (req, res) => {
-    if (!await isAdmin(req, res)) throw Object.assign(new Error('Only an admin can undo a graduation.'), { status: 403 });
-    const { email, clubs, applications, ...undone } = await inTransaction(session => graduates.undo({ id: req.params.id, by: req.graduatesActor || 'admin', session }));
+  router.delete('/:id', answer(async req => {
+    const { email, clubs, applications, ...undone } = await inTransaction(session => graduates.undo({ id: req.params.id, by: req.graduatesActor || 'admin', role: req.graduatesRole, session }));
     await afterUndo(email, clubs, applications);
     return undone;
   }));

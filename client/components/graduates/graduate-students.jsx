@@ -83,7 +83,7 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
   }
   const clubs = new Set(person.memberships.map(item => item.club));
   return <ui.Dialog key="profile" title={person.name} note={words('Graduate', `since ${shortDate(person.graduatedAt)}`)} onClose={onClose} footer={<>
-    {ui.canUndo && <ui.Button kind="danger" className="is-start" busy={busy} onClick={undo}>Undo graduation</ui.Button>}
+    <ui.Button kind="danger" className="is-start" busy={busy} onClick={undo}>Undo graduation</ui.Button>
     <ui.Button kind="primary" icon="badgeCheck" onClick={() => show('new')}>Generate Certificate</ui.Button></>}>
     {problem}
     <ui.Stats items={[{ icon: 'calendarCheck', label: 'Activities', value: number(person.activities) }, { icon: 'users', label: 'Clubs', value: number(clubs.size) }, { icon: 'badgeCheck', label: 'Certificates', value: number(person.certificates.length) }]} />
