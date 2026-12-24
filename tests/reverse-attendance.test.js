@@ -196,28 +196,34 @@ test('"End attendance" during the event is its real end: leaving before it is pa
   assert.equal(await autoCheckOut(f.deps,at('15:30').getTime()),0,'still two hours after the official end');assert.equal(await autoCheckOut(f.deps,at('16:00').getTime()),1);
   assert.equal(new Date(f.store.rows.AttendanceRecord[0].checkedOutAt).getTime(),at('13:00').getTime());
 });
-test('an account known on one phone needs the ID card when it shows up in a browser that is new today',async()=>{
+test('a new login never stops a check-in; it is written next to it, with "another phone before" when the account had one',async()=>{
   const phone=device=>({device,headers:{'user-agent':'Mozilla/5.0 (iPhone) Mobile/15E148'}}),laptop=device=>({device,headers:{'user-agent':'Mozilla/5.0 (Windows NT 10.0)'}});
-  const f=fixture(),card={verifiedIdentity:true,verificationNote:'Card verified in person'};
-  await f.service.bindDevice(b,phone('b-phone'),{});f.setNow(f.now()+1000);await f.service.bindDevice(a,laptop('a-laptop'),{});
-  assert.equal((await f.scan((await f.service.issue(ref,a,phone('a-phone'),{})).token)).result,'recorded','a laptop before the first phone is normal');
-  // Student A clears the cookies (a browser the site never saw) and signs in as student B.
-  const pending=await f.scan((await f.service.issue(ref,b,phone('cleared'),{})).token);
-  assert.equal(pending.result,'verification_required');assert.equal(pending.newPhone,true);assert.equal(f.store.rows.AttendanceRecord.length,1);
-  assert.equal((await f.scan('',admin,ref,{verificationToken:pending.verificationToken,...card})).result,'recorded');
-  const saved=f.store.rows.AttendanceRecord[1];assert.match(require('../services/attendance/attendance-participation').checkInVerification(saved),/^New phone or browser - ID card checked/);
-  // The usual phone, and a browser in use for more than a day, are not stopped.
-  const g=fixture();await g.service.bindDevice(b,phone('b-phone'),{});g.setNow(g.now()+1000);await g.service.bindDevice(b,phone('cleared'),{});// someone else opened the account later
-  assert.equal((await g.scan((await g.service.issue(ref,b,phone('b-phone'),{})).token)).result,'recorded');
-  const h=fixture(),open=h.now();h.setNow(open-25*3600000);await h.service.bindDevice(b,phone('b-phone'),{});await h.service.bindDevice(b,phone('b-new'),{});h.setNow(open);
-  assert.equal((await h.scan((await h.service.issue(ref,b,phone('b-new'),{})).token)).result,'recorded');
-  // A phone bound before this rule existed is noted the next time its owner opens the site.
+  const go=async(f,student,req)=>{const r=await f.scan((await f.service.issue(ref,student,req,{})).token);assert.equal(r.result,'recorded');return r.loginNote;},other='New login, this account was on another phone before';
+  const f=fixture();await f.service.bindDevice(b,phone('b-phone'),{});f.setNow(f.now()+1000);await f.service.bindDevice(a,laptop('a-laptop'),{});
+  assert.equal(await go(f,a,phone('a-phone')),'New login','a laptop before the first phone is not another phone');
+  assert.equal(await go(f,b,phone('cleared')),other,'cookies cleared or another browser');
+  assert.equal(require('../services/attendance/attendance-participation').checkInVerification(f.store.rows.AttendanceRecord[1]),`Own device - personal QR scanned by staff (${other})`);
+  const g=fixture();await g.service.bindDevice(b,phone('b-phone'),{});g.setNow(g.now()+1000);await g.service.bindDevice(b,phone('later'),{});
+  assert.equal(await go(g,b,phone('b-phone')),'New login','the older phone is the usual one');
+  const h=fixture(),open=h.now();h.setNow(open-25*3600000);await h.service.bindDevice(b,phone('b-new'),{});h.setNow(open);assert.equal(await go(h,b,phone('b-new')),'');
+  // A phone saved before this note existed is recognised the next time its owner opens the site.
   const old=fixture();await old.service.bindDevice(b,phone('b-phone'),{});const row=old.store.rows.DeviceBinding[0];delete row.state.since;delete row.state.phone;row.createdAt=new Date(old.now()-5*86400000);
-  const kept=(await old.service.issue(ref,b,phone('b-phone'),{})).token;assert.equal(old.store.rows.DeviceBinding[0].state.phone,true);assert.equal(old.store.rows.DeviceBinding[0].state.generation,1);
-  assert.equal((await old.scan((await old.service.issue(ref,b,phone('cleared'),{})).token)).result,'verification_required');assert.equal((await old.scan(kept)).result,'recorded');
-  // Known from an earlier check-in only.
+  await old.service.issue(ref,b,phone('b-phone'),{});assert.equal(old.store.rows.DeviceBinding[0].state.phone,true);assert.equal(old.store.rows.DeviceBinding[0].state.generation,1);
+  assert.equal(await go(old,b,phone('cleared')),other);
   const k=fixture();k.store.rows.AttendanceRecord=[{clubId:1,itemType:'event',eventRequestId:5,email:b.email,deviceHash:'b-old',attendedAt:new Date(k.now()-86400000)}];
-  assert.equal((await k.scan((await k.service.issue(ref,b,phone('cleared'),{})).token)).result,'verification_required');
+  assert.equal(await go(k,b,phone('cleared')),other,'known from an earlier check-in only');
+});
+test('the student page learns what the scanner answered, only for its own account, event and phone',async()=>{
+  const f=fixture(),here={...ref,eventRequestId:99},status=(s=a,r=here,device='browser')=>f.service.passStatus(r,s,{device},{});
+  const qr=await f.issue();assert.deepEqual(await status(),{attendedAt:null,checkedOutAt:null,lastScan:null});
+  await f.scan(qr.token);const done=await status();assert.ok(done.attendedAt);assert.equal(done.lastScan.result,'recorded');
+  assert.equal((await status(b)).lastScan,null);assert.equal((await status(a,{...ref,eventRequestId:100})).lastScan,null);assert.equal((await status(a,here,'other')).lastScan,null);
+  f.setNow(f.now()+31000);assert.equal((await status()).lastScan,null,'an old answer goes away');
+  await f.service.checkout(ref,admin,{token:(await f.issue()).token},{},{});assert.ok((await status()).checkedOutAt);
+  // A refusal is told too.
+  const g=fixture();const token=(await g.issue()).token;g.store.rows.EventRegistration=[];await assert.rejects(g.scan(token),code('NOT_REGISTERED'));
+  assert.match((await g.service.passStatus(here,a,{device:'browser'},{})).lastScan.message,/not registered/);
+  await assert.rejects(g.service.passStatus(ref,a,{device:'browser'},{}),code('INVALID_EVENT'));
 });
 test('two hours after the event end everyone still checked in is checked out once with full attendance',async()=>{
   const {autoCheckOut}=require('../services/attendance/event-attendance-context');
@@ -244,4 +250,9 @@ test('"End attendance" stops new check-ins but people already inside can still c
   const qr=await f.issue();assert.equal(qr.available,true);assert.equal(qr.checkout,'open');
   assert.equal((await f.service.checkout(ref,admin,{token:qr.token},{},{})).result,'checked_out');
   assert.equal((await f.service.overview(ref,admin,{},{})).checkoutState,'open');
+});
+test('the admin scanner loads the same stylesheet version as the scanner page',()=>{
+  const read=file=>require('node:fs').readFileSync(require('node:path').join(__dirname,'..',file),'utf8');
+  const page=/pages\/reverse-attendance\.css': '([^']+)'/.exec(read('client/components/shared/page-head.jsx'))[1];
+  assert.equal(/'reverse-attendance' \? '([^']+)'/.exec(read('services/admin/admin-dashboard-pages.js'))[1],page);
 });

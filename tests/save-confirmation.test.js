@@ -47,7 +47,7 @@ test('only a confirmed result clears an edited form and shows sitewide success',
   assert.equal(notices.at(-1).title, 'Settings saved');
 });
 
-test('registration, cancellation and scanning require their actual outcomes', async t => {
+test('registration and cancellation require their actual outcomes; the scanner shows its own result card', async t => {
   const { notices, request } = setup(t);
   await request('/api/events/1/0/registrations', 'POST', { registered: false });
   await request('/api/events/1/0/registrations', 'DELETE', { registered: false, cancelled: false });
@@ -57,7 +57,7 @@ test('registration, cancellation and scanning require their actual outcomes', as
   await request('/api/events/1/0/registrations', 'POST', { registered: true }, 201);
   await request('/api/events/1/0/registrations', 'DELETE', { registered: false, cancelled: true });
   await request('/api/reverse-attendance/club/1/0/scan', 'POST', { result: 'recorded', savedToDatabase: true });
-  assert.deepEqual(notices.map(notice => notice.title), ['Registered', 'Registration cancelled', 'Attendance recorded']);
+  assert.deepEqual(notices.map(notice => notice.title), ['Registered', 'Registration cancelled']);
 });
 
 test('drafts, submitted requests, review decisions and queued messages use distinct feedback', async t => {

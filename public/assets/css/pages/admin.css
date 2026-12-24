@@ -560,6 +560,9 @@
   #toolContent :is(.primary-btn, .v2-action:not(.secondary)) { border-color: transparent; background: var(--miu-grad); color: #fff; box-shadow: 0 3px 8px rgb(127 29 29 / .18); }
   #toolContent :is(.primary-btn, .v2-action:not(.secondary)):hover:not(:disabled) { filter: brightness(1.12); }
   #toolContent :is(.primary-btn, .secondary-btn, .v2-action):disabled { opacity: .5; cursor: not-allowed; }
+  /* The scanner's Confirm button and result text look as on the scanner page. */
+  #toolContent .ra-next-btn { width: 100%; min-height: 50px; margin-top: 14px; }
+  #toolContent .ra-result-id { margin-bottom: 6px; }
   #toolContent :is(.workflow-panel, .committee-card, .v2-excel-review, .university-publisher-form, .miu-post-records) :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [readonly]), select, textarea:not([readonly])) { box-sizing: border-box; width: 100%; min-height: 42px; margin: 0; padding: 8px 13px; border: 1px solid var(--ad-line-2); border-radius: 12px; background-color: var(--ad-surface); color: var(--ad-ink); font: 500 14px/1.45 var(--ad-font); }
   #toolContent :is(.workflow-panel, .committee-card, .v2-excel-review, .university-publisher-form) input[type="file"] { box-sizing: border-box; width: 100%; padding: 8px; border: 1px dashed var(--ad-line-2); border-radius: 12px; background: var(--ad-sunken); color: var(--ad-ink-2); font: inherit; font-size: 13px; }
   #toolContent :is(.workflow-panel, .committee-card, .v2-excel-review, .university-publisher-form) input:is([type="checkbox"], [type="radio"]) { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; accent-color: var(--miu-burgundy); }

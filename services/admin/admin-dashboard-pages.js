@@ -29,7 +29,7 @@ function renderDashboardPage(root, tool = '') {
     .replace(`data-nav-page="${open?.page || ''}"`, `data-nav-page="${open?.page || ''}" aria-current="page"`)
     .replace('<!-- TOOL_TABS -->', tabs.length < 2 ? '' : `<nav class="ad-tabs" aria-label="${text(open.pageTitle)}">${tabs.map(({ id, title }) => `<a href="/admin/${id}"${id === tool ? ' aria-current="true"' : ''}>${text(title)}</a>`).join('')}</nav>`)
     .replace('<!-- TOOL_CONTENT -->', content)
-    .replace('<!-- TOOL_STYLES -->', assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css?v=${name === 'miu-events-dashboard' ? '20261119hub4' : name === 'workflow' ? '20261223clean1' : name === 'reverse-attendance' ? '20261207circle1' : '20261207ref2'}">`).join('\n'))
+    .replace('<!-- TOOL_STYLES -->', assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css?v=${name === 'miu-events-dashboard' ? '20261119hub4' : name === 'workflow' ? '20261223clean1' : name === 'reverse-attendance' ? '20261224scan2' : '20261207ref2'}">`).join('\n'))
     .replace('<!-- TOOL_SCRIPTS -->', modules.map(src => `<script type="module" src="${src}"></script>
 `).join('') + scripts.map(name => `<script src="/assets/js/${name}.js?v=${name === 'pages/admin-excel-import' ? '20261223pages1' : name === 'import-templates' ? '20261203advisor1' : name === 'pages/admin-member-import' ? '20261223tidy1' : name === 'miu-events-dashboard' ? '20261123attn1' : '20261017clubimport2'}" defer></script>`).join('\n'));
   if (tool) {

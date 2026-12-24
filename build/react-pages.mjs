@@ -1443,7 +1443,7 @@ var VERSIONS = {
 	"/assets/css/mobile-sidebars.css": "20261223tidy1",
 	"/assets/css/modal-controls.css": "20261223photo1",
 	"/assets/css/offline.css": "20261216webp1",
-	"/assets/css/pages/admin.css": "20261223audit1",
+	"/assets/css/pages/admin.css": "20261224scan",
 	"/assets/css/pages/admin-login.css": "20261202undo1",
 	"/assets/css/pages/applicant-login.css": "20261207ui1",
 	"/assets/css/staff-dashboard.css": "20261223appr7",
@@ -1468,7 +1468,7 @@ var VERSIONS = {
 	"/assets/css/pages/post-event-reports.css": "20261221dean1",
 	"/assets/css/pages/privacy-policy.css": "20261202undo1",
 	"/assets/css/pages/public-listings.css": "20261223photo1",
-	"/assets/css/pages/reverse-attendance.css": "20261224pass1",
+	"/assets/css/pages/reverse-attendance.css": "20261224scan2",
 	"/assets/css/pages/saved.css": "20261223saved1",
 	"/assets/css/pages/speaker-requests.css": "20261223appr5",
 	"/assets/css/pages/supervisor-dashboard.css": "20261223cards1",
@@ -1492,7 +1492,7 @@ var VERSIONS = {
 	"/assets/js/pwa-register.js": "20261223tidy1",
 	"/assets/js/saved-content.js": "20261207confirm1",
 	"/assets/js/search-text.js": "20261202search1",
-	"/assets/js/shared.js": "20261223search2",
+	"/assets/js/shared.js": "20261224scan",
 	"/assets/js/site-loading.js": "20261223prompt3",
 	"/assets/js/story-layout-editor.js": "20261202sharemenu",
 	"/assets/js/story-share-card.js": "20261202sharemenu",
@@ -27049,11 +27049,81 @@ function useLifecycle(actions) {
 		};
 	}, []);
 }
+var clockTime = (value) => new Date(value).toLocaleTimeString("en-US", {
+	hour: "numeric",
+	minute: "2-digit"
+});
+var REFUSED = {
+	device_used: [
+		"red",
+		"✕",
+		"Not saved",
+		"This phone already checked in another student. Use your own phone."
+	],
+	verification_required: [
+		"orange",
+		"!",
+		"Show your university card",
+		"Another account was used on this phone. Staff save your attendance after checking the card."
+	],
+	checkout_qr: [
+		"orange",
+		"↺",
+		"You are already checked in",
+		"Nothing was counted twice. Show this QR again when you leave."
+	],
+	checkin_qr: [
+		"red",
+		"✕",
+		"Not saved",
+		"The scanner is on Check out. Ask staff to switch it to Check in."
+	]
+};
+function passNote({ showing, attendedAt, checkedOutAt, lastScan } = {}) {
+	if (checkedOutAt) return [
+		"green",
+		"✓",
+		"Check-out saved",
+		`${clockTime(checkedOutAt)} · You can leave now.`
+	];
+	if (lastScan && ![
+		"recorded",
+		"checked_out",
+		"duplicate",
+		"already_checked_out"
+	].includes(lastScan.result) && !(new Date(attendedAt || 0).getTime() > lastScan.at)) return REFUSED[lastScan.result] || [
+		"red",
+		"✕",
+		"Not saved",
+		lastScan.message
+	];
+	if (attendedAt) return [
+		"green",
+		"✓",
+		"Check-in saved",
+		`Saved at ${clockTime(attendedAt)}.`
+	];
+	return showing ? [
+		"wait",
+		"",
+		"Not scanned yet",
+		"Turns green once it is read."
+	] : null;
+}
 function StudentQr() {
 	const qrRef = (0, import_react.useRef)(null);
 	const selectRef = (0, import_react.useRef)(null);
 	const [clock, setClock] = (0, import_react.useState)("");
 	const [mode, setMode] = (0, import_react.useState)("");
+	const [pass, setPass] = (0, import_react.useState)({});
+	const passRef = (0, import_react.useRef)({});
+	const updatePass = (value) => {
+		passRef.current = {
+			...passRef.current,
+			...value
+		};
+		setPass(passRef.current);
+	};
 	const timers = (0, import_react.useRef)({
 		timer: 0,
 		countdown: 0,
@@ -27082,6 +27152,11 @@ function StudentQr() {
 			const serverOffset = data.serverNow - Date.now();
 			setStatus(data.message);
 			setMode(!data.attended ? "in" : data.available ? "out" : "");
+			updatePass({
+				showing: Boolean(data.available),
+				attendedAt: data.attendedAt || null,
+				checkedOutAt: data.checkedOutAt || null
+			});
 			if (!data.available && (data.attended || data.state === "closed")) {
 				setClock(data.checkedOutAt ? "Checked out: " + new Date(data.checkedOutAt).toLocaleString() : data.attendedAt ? "Recorded: " + new Date(data.attendedAt).toLocaleString() : "");
 				return;
@@ -27111,11 +27186,31 @@ function StudentQr() {
 			if (ticket !== live.current.generation || error.name === "AbortError") return;
 			clearQr();
 			setMode("");
+			setClock("");
+			updatePass({ showing: false });
 			setStatus(attendanceError(error));
 			if (error.status === 401) events.signIn();
 			else if (!error.status || error.status >= 500) timers.current.timer = setTimeout(loadQr, 5e3);
 		}
 	}
+	async function checkPass() {
+		if (document.hidden || !parseRef(live.current.selected)) return;
+		const ticket = live.current.generation, before = passRef.current;
+		try {
+			const value = await api$2(endpointFor(live.current.selected, "/qr/status"));
+			if (ticket !== live.current.generation) return;
+			updatePass(value);
+			if (value.lastScan?.at !== before.lastScan?.at && value.lastScan) try {
+				navigator.vibrate?.([80]);
+			} catch {}
+			if (value.attendedAt !== before.attendedAt || value.checkedOutAt !== before.checkedOutAt) loadQr();
+		} catch {}
+	}
+	(0, import_react.useEffect)(() => {
+		if (!pass.showing) return void 0;
+		const poll = setInterval(checkPass, 4e3);
+		return () => clearInterval(poll);
+	}, [pass.showing]);
 	const stop = () => {
 		live.current.generation++;
 		clearQr();
@@ -27127,6 +27222,8 @@ function StudentQr() {
 			live.current.generation++;
 			timers.current.controller?.abort();
 			clearQr();
+			passRef.current = {};
+			setPass({});
 			return loadQr();
 		}
 	};
@@ -27150,6 +27247,7 @@ function StudentQr() {
 			behavior: "instant"
 		});
 	}, [mode]);
+	const note = passNote(pass);
 	const refresh = () => parseRef(live.current.selected) ? onChange.current.change() : events.loadEvents();
 	(0, import_react.useEffect)(() => {
 		events.loadEvents();
@@ -27256,6 +27354,17 @@ function StudentQr() {
 					hidden: events.needsSignIn || !events.hasEvents
 				}),
 				" ",
+				note && events.hasEvents && !events.needsSignIn && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "ra-pass-note",
+					"data-tone": note[0],
+					role: "status",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "ra-pass-note-icon",
+						"aria-hidden": "true",
+						children: note[1]
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: note[2] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: note[3] })] })]
+				}),
+				" ",
 				events.statusLine,
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -27313,7 +27422,7 @@ var VERDICT = {
 		"green",
 		"✓",
 		"CHECKED OUT",
-		"Check-out saved. Time at the event is below."
+		"Check-out saved. The student can leave."
 	],
 	already_checked_out: [
 		"orange",
@@ -27340,28 +27449,53 @@ var VERDICT = {
 		"There is no check-in to close. Switch to Check in first."
 	]
 };
-var NEW_PHONE = [
-	"red",
-	"!",
-	"NEW PHONE FOR THIS ACCOUNT",
-	"Check the student’s university ID card before approving."
-];
-var verdictFor = (value) => (value.newPhone && value.result === "verification_required" ? NEW_PHONE : VERDICT[value.result]) || (value.color === "green" ? VERDICT.recorded : [
+var verdictFor = (value) => VERDICT[value.result] || (value.color === "green" ? VERDICT.recorded : [
 	"red",
 	"✕",
 	"NOT ACCEPTED",
 	"Read the reason below."
 ]);
 var toneFor = (value) => verdictFor(value)[0];
+function scanSteps(value) {
+	const read = ["ok", "QR read and still valid"];
+	if (value.result === "recorded") return [
+		read,
+		["ok", value.registrationStatus === "registered" ? "Registered for this event" : "Open entry, no registration needed"],
+		["ok", "Phone not used by another student"],
+		...value.cardChecked ? [["ok", "University card checked"]] : [],
+		...value.loginNote ? [["note", value.loginNote]] : [],
+		["ok", "Check-in saved once"]
+	];
+	if (value.result === "checked_out") return [
+		read,
+		["ok", "Checked in earlier"],
+		["ok", "Check-out saved"]
+	];
+	if (["duplicate", "already_checked_out"].includes(value.result)) return [
+		read,
+		["note", "Already saved earlier"],
+		["ok", "Not counted twice"]
+	];
+	if (value.result || value.refused) return [...VERDICT[value.result] ? [read] : [["no", "QR not accepted"]], ["no", "Nothing was saved"]];
+	return [];
+}
+var STEP_ICON = {
+	ok: "✓",
+	note: "!",
+	no: "✕"
+};
 var when$2 = (value) => value ? new Date(value).toLocaleString([], {
 	dateStyle: "medium",
 	timeStyle: "short"
 }) : "";
+function stayLines(stayed) {
+	const [, time, kind] = /^(.+?) \((full|partial)\b.*\)$/.exec(stayed || "") || [];
+	if (!time) return stayed ? [`Stayed ${stayed}`] : [];
+	return kind === "full" ? [`Stayed ${time} \u00b7 full attendance`] : ["Left before the event ended", `Stayed ${time} \u00b7 partial attendance`];
+}
 function ScanResult({ value }) {
 	const [, icon, title, hint] = verdictFor(value);
 	const facts = [
-		["University ID", value.universityId],
-		["Major", value.major],
 		["Role", value.participation],
 		["Clubs", value.membership],
 		["Registration", value.registrationStatus],
@@ -27377,18 +27511,53 @@ function ScanResult({ value }) {
 				className: "ra-verdict-icon",
 				"aria-hidden": "true",
 				children: icon
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: title }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: hint })] })]
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", { children: title })]
 		}),
 		value.name && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 			className: "ra-result-name",
 			children: value.name
 		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: value.message }),
-		facts.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dl", {
-			className: "ra-result-facts",
-			children: facts.map(([label, item]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: item })] }, label))
+		value.name && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "ra-result-id",
+			children: [value.universityId, value.major].filter(Boolean).join(" · ")
 		}),
-		value.result === "verification_required" && !value.canVerify && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Ask the authorized event Faculty Advisor to verify the student and scan their refreshed QR." })
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: VERDICT[value.result] ? hint : value.message }),
+		stayLines(value.stayed).map((line) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "ra-result-extra",
+			children: line
+		}, line)),
+		value.result === "duplicate" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+			className: "ra-result-extra",
+			children: ["First check-in: ", when$2(value.attendedAt)]
+		}),
+		value.loginNote && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "ra-result-extra",
+			children: value.loginNote
+		}),
+		value.result === "verification_required" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "ra-result-extra",
+			children: value.canVerify ? "Card is right? Save it in the form below." : "Ask the event Faculty Advisor to check the card and scan again."
+		}),
+		value.name && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
+			className: "ra-result-details",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "Details" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+					className: "ra-steps",
+					children: scanSteps(value).map(([tone, text]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+						"data-tone": tone,
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							"aria-hidden": "true",
+							children: STEP_ICON[tone]
+						}), text]
+					}, text))
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dl", {
+					className: "ra-result-facts",
+					children: facts.map(([label, item]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: item })] }, label))
+				})
+			]
+		})
 	] });
 }
 function signal(color) {
@@ -27437,6 +27606,7 @@ function Scanner() {
 	});
 	const videoRef = (0, import_react.useRef)(null);
 	const verifyRef = (0, import_react.useRef)(null);
+	const resultRef = (0, import_react.useRef)(null);
 	const onChange = (0, import_react.useRef)({});
 	const events = useAttendanceEvents({
 		student: false,
@@ -27456,7 +27626,6 @@ function Scanner() {
 		cameraGeneration: 0,
 		lastCode: "",
 		lastCodeAt: 0,
-		resumeTimer: 0,
 		canvas: null,
 		context: null,
 		cropStep: 0
@@ -27484,16 +27653,12 @@ function Scanner() {
 		setResultVersion((version) => version + 1);
 		setNextVisible(true);
 	}
-	function autoResume(value) {
-		clearTimeout(s.resumeTimer);
-		if (value.result === "verification_required" || !s.stream) return;
-		s.resumeTimer = setTimeout(() => {
-			if (!s.stream || s.scanning || s.verificationToken) return;
-			s.paused = false;
-			setNextVisible(false);
-			setStatus("Ready for the next student.");
-		}, value.color === "green" ? 1200 : 2200);
-	}
+	(0, import_react.useEffect)(() => {
+		if (resultVersion) resultRef.current?.scrollIntoView?.({
+			block: "center",
+			behavior: "instant"
+		});
+	}, [resultVersion]);
 	async function loadOverview() {
 		if (!parseRef(live.current.selected)) return;
 		const ticket = live.current.generation;
@@ -27535,7 +27700,7 @@ function Scanner() {
 	}
 	async function submitToken(value, verified = false, resolved = false) {
 		if (!verified && !resolved && value === s.lastCode && Date.now() - s.lastCodeAt < 4e3) return false;
-		if (!verified) {
+		if (!verified && !resolved) {
 			s.lastCode = value;
 			s.lastCodeAt = Date.now();
 		}
@@ -27568,17 +27733,17 @@ function Scanner() {
 			showResult(answer);
 			setStatus(answer.message);
 			if (["recorded", "checked_out"].includes(answer.result)) loadOverview();
-			autoResume(answer);
 			return true;
 		} catch (error) {
 			if (ticket === live.current.generation) {
 				showResult({
 					color: "red",
+					refused: error.status < 500,
 					message: error.message
 				});
 				setStatus(error.message);
 			}
-			if ([401, 403].includes(error.status)) stopCamera();
+			if (error.status === 401 || error.code === "UNAUTHORIZED_SUPERVISOR") stopCamera();
 			return Boolean(error.status);
 		} finally {
 			s.scanning = false;
@@ -27619,11 +27784,11 @@ function Scanner() {
 			if (ticket === live.current.generation) {
 				const failure = {
 					color: "red",
+					refused: error.status < 500,
 					message: error.message || "Could not verify this pass."
 				};
 				showResult(failure);
 				setStatus(failure.message);
-				autoResume(failure);
 			}
 			if ([401, 403].includes(error.status)) stopCamera();
 			return Boolean(error.status);
@@ -27711,6 +27876,10 @@ function Scanner() {
 			}));
 			s.paused = false;
 			setStatus("Align the circular MIU pass inside the ring.");
+			video.scrollIntoView?.({
+				block: "center",
+				behavior: "instant"
+			});
 			let last = 0;
 			const loop = async (time) => {
 				if (!s.stream || ticket !== s.cameraGeneration) return;
@@ -27813,6 +27982,7 @@ function Scanner() {
 	function next() {
 		s.paused = false;
 		s.verificationToken = null;
+		s.lastCodeAt = Date.now();
 		setResult(null);
 		setVerifyVisible(false);
 		setNextVisible(false);
@@ -27880,72 +28050,142 @@ function Scanner() {
 				}),
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "ra-scanner-viewport",
-					"data-scan-tone": result ? toneFor(result) : void 0,
+					className: "ra-scanner-stage",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
-							"data-ra-video": "",
-							playsInline: true,
-							muted: true,
-							"aria-label": "Attendance scanner camera",
-							hidden: camera.videoHidden,
-							ref: videoRef
-						}),
-						" ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "ra-circle-guide",
-							"aria-hidden": "true",
-							hidden: camera.videoHidden,
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ra-circle-reticle" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "ra-circle-hint",
-								children: mode === "out" ? "Check-out · Fit pass inside ring" : "Check-in · Fit pass inside ring"
-							})]
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "ra-scanner-idle",
-							hidden: !camera.videoHidden,
+							className: "ra-scanner-viewport",
+							"data-scan-tone": result ? toneFor(result) : void 0,
 							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "ra-idle-ring",
-									"aria-hidden": "true",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-										width: "46",
-										height: "46",
-										viewBox: "0 0 24 24",
-										fill: "none",
-										stroke: "currentColor",
-										strokeWidth: "1.6",
-										"aria-hidden": "true",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-												cx: "12",
-												cy: "12",
-												r: "9",
-												strokeDasharray: "3 2.5"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-												cx: "12",
-												cy: "12",
-												r: "5"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-												cx: "12",
-												cy: "12",
-												r: "1.4",
-												fill: "currentColor"
-											})
-										]
-									})
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("video", {
+									"data-ra-video": "",
+									playsInline: true,
+									muted: true,
+									"aria-label": "Attendance scanner camera",
+									hidden: camera.videoHidden,
+									ref: videoRef
 								}),
 								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Align the student’s circular QR pass inside the ring." })
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "ra-circle-guide",
+									"aria-hidden": "true",
+									hidden: camera.videoHidden,
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { className: "ra-circle-reticle" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "ra-circle-hint",
+										children: mode === "out" ? "Check-out · Fit pass inside ring" : "Check-in · Fit pass inside ring"
+									})]
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "ra-scanner-idle",
+									hidden: !camera.videoHidden,
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											className: "ra-idle-ring",
+											"aria-hidden": "true",
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+												width: "46",
+												height: "46",
+												viewBox: "0 0 24 24",
+												fill: "none",
+												stroke: "currentColor",
+												strokeWidth: "1.6",
+												"aria-hidden": "true",
+												children: [
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+														cx: "12",
+														cy: "12",
+														r: "9",
+														strokeDasharray: "3 2.5"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+														cx: "12",
+														cy: "12",
+														r: "5"
+													}),
+													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+														cx: "12",
+														cy: "12",
+														r: "1.4",
+														fill: "currentColor"
+													})
+												]
+											})
+										}),
+										" ",
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Align the student’s circular QR pass inside the ring." })
+									]
+								})
 							]
-						})
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+							"data-ra-result": "",
+							className: "reverse-attendance-result",
+							ref: resultRef,
+							role: "status",
+							"aria-live": "polite",
+							hidden: !result,
+							"data-color": result ? toneFor(result) : void 0,
+							children: result && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ScanResult, { value: result })
+						}),
+						" "
 					]
 				}),
 				" ",
-				events.statusLine,
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					className: "primary-btn ra-next-btn",
+					type: "button",
+					"data-ra-next": "",
+					hidden: !nextVisible,
+					disabled: nextDisabled,
+					onClick: next,
+					children: verifyVisible ? "Skip, scan next student" : "Confirm & scan next student"
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+					"data-ra-verify": "",
+					className: "ra-verify-card",
+					hidden: !verifyVisible,
+					ref: verifyRef,
+					onSubmit: (event) => {
+						event.preventDefault();
+						submitToken("", true);
+					},
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Verify the student’s name and MIU ID against their university card." }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+							className: "reverse-checkbox",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									name: "verified",
+									type: "checkbox",
+									required: true
+								}),
+								" ",
+								"I verified this student’s university card"
+							]
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Verification note", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+							name: "note",
+							required: true,
+							minLength: "5",
+							maxLength: "500"
+						})] }),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							className: "primary-btn",
+							type: "submit",
+							children: "Confirm verified attendance"
+						})
+					]
+				}, resultVersion),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					hidden: Boolean(result),
+					children: events.statusLine
+				}),
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "reverse-attendance-actions",
@@ -27971,66 +28211,6 @@ function Scanner() {
 					]
 				})
 			]
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-			"data-ra-result": "",
-			className: "reverse-attendance-result",
-			role: "status",
-			"aria-live": "polite",
-			hidden: !result,
-			"data-color": result ? toneFor(result) : void 0,
-			children: result && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ScanResult, { value: result })
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-			"data-ra-verify": "",
-			className: "ra-verify-card",
-			hidden: !verifyVisible,
-			ref: verifyRef,
-			onSubmit: (event) => {
-				event.preventDefault();
-				submitToken("", true);
-			},
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Verify the student’s name and MIU ID against their university card." }),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-					className: "reverse-checkbox",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							name: "verified",
-							type: "checkbox",
-							required: true
-						}),
-						" ",
-						"I verified this student’s university card"
-					]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Verification note", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-					name: "note",
-					required: true,
-					minLength: "5",
-					maxLength: "500"
-				})] }),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					className: "primary-btn",
-					type: "submit",
-					children: "Confirm verified attendance"
-				})
-			]
-		}, resultVersion),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-			className: "secondary-btn ra-next-btn",
-			type: "button",
-			"data-ra-next": "",
-			hidden: !nextVisible,
-			disabled: nextDisabled,
-			onClick: next,
-			children: "Scan next student"
 		}),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
@@ -39559,7 +39739,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=ebe1f93e97",
+		"script": "/assets/react/attendance.js?v=ba33c89141",
 		"preloads": [],
 		"spa": false
 	},
@@ -39583,14 +39763,14 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/custom-role-BEI2viYB.js",
+			"/assets/react/chunks/custom-role-C3Nc0low.js",
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js",
@@ -39600,49 +39780,49 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=77b3cf8318",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=305bd9a138",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=6f0262be7b",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=c5591815fe",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=c2d065c51c",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=47c7a8e606",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=1c4f938ccf",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=12268a7c17",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=6f0262be7b",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=c5591815fe",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=46a22a6b4c",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=0f189d671c",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=0cf25a90b9",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=04eed83d37",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=6d85b04a75",
+		"script": "/assets/react/index.js?v=c86742cc0b",
 		"preloads": [],
 		"spa": false
 	},
@@ -39654,46 +39834,46 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=647860b368",
+		"script": "/assets/react/pages/admin-login.js?v=1a96118367",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=066345f291",
+		"script": "/assets/react/pages/applicant-login.js?v=3207b87ecb",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=d3ab429267",
+		"script": "/assets/react/pages/ask-ai.js?v=b7a4490c26",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=2ba2270567",
+		"script": "/assets/react/pages/attendance-qr.js?v=a85ef27989",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=35115d692c",
+		"script": "/assets/react/pages/attendance-scanner.js?v=f44e83bad6",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
-			"/assets/react/chunks/booth-form-C0sgMaRX.js",
+			"/assets/react/chunks/booth-form-TehhkEsM.js",
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-DO1PpMjE.js",
+			"/assets/react/chunks/content-studio-Bes5-JJm.js",
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js",
 			"/assets/react/chunks/public-content-icayzTI6.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -39704,13 +39884,13 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
-			"/assets/react/chunks/booths-C2sdObdh.js",
+			"/assets/react/chunks/booths-ACvYSRUP.js",
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js",
 			"/assets/react/chunks/public-content-icayzTI6.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
@@ -39718,16 +39898,16 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/club-content-DcIZSCfC.js",
+			"/assets/react/chunks/club-content-CN2Zot9T.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-DO1PpMjE.js",
+			"/assets/react/chunks/content-studio-Bes5-JJm.js",
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js",
 			"/assets/react/chunks/public-content-icayzTI6.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -39738,16 +39918,16 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-DO1PpMjE.js",
-			"/assets/react/chunks/entry-permit-form-D2AsRn8K.js",
+			"/assets/react/chunks/content-studio-Bes5-JJm.js",
+			"/assets/react/chunks/entry-permit-form-BXmvTrPd.js",
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js",
 			"/assets/react/chunks/public-content-icayzTI6.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -39758,16 +39938,16 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-DO1PpMjE.js",
-			"/assets/react/chunks/event-form-Bs89OA35.js",
+			"/assets/react/chunks/content-studio-Bes5-JJm.js",
+			"/assets/react/chunks/event-form-MM-zoSmY.js",
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js",
 			"/assets/react/chunks/public-content-icayzTI6.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -39778,21 +39958,21 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/event-D-qy16bI.js",
+			"/assets/react/chunks/event-DDTUrMml.js",
 			"/assets/react/chunks/event-registration-D8gkl73Q.js",
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js",
 			"/assets/react/chunks/public-content-icayzTI6.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/saved-toast-CWwFfMYi.js",
@@ -39803,13 +39983,13 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/events-B4YWVDES.js",
+			"/assets/react/chunks/events-wHxPqb0J.js",
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js",
 			"/assets/react/chunks/public-content-icayzTI6.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
@@ -39818,16 +39998,16 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-DO1PpMjE.js",
-			"/assets/react/chunks/feed-form-qAcH_Ewu.js",
+			"/assets/react/chunks/content-studio-Bes5-JJm.js",
+			"/assets/react/chunks/feed-form-CZYiaJny.js",
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js",
 			"/assets/react/chunks/public-content-icayzTI6.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -39839,13 +40019,13 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/feed-BPceRIl_.js",
+			"/assets/react/chunks/feed-RWIYajAH.js",
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js",
 			"/assets/react/chunks/public-content-icayzTI6.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
@@ -39854,7 +40034,7 @@ var info = [
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=77390295e4",
+		"script": "/assets/react/pages/forgot-password.js?v=0968fbbc05",
 		"preloads": [],
 		"spa": false
 	},
@@ -39866,18 +40046,18 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-BSF52Bvb.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js",
+			"/assets/react/chunks/miu-hub-BvRYjQ49.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js",
 			"/assets/react/chunks/public-content-icayzTI6.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
@@ -39885,17 +40065,17 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/my-attendance-task-Bm_NPqpP.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js"
+			"/assets/react/chunks/my-attendance-task-CZXzdaTP.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=f13415ce5b",
+		"script": "/assets/react/pages/post-event-reports.js?v=7573c99ccf",
 		"preloads": [],
 		"spa": false
 	},
@@ -39907,44 +40087,44 @@ var info = [
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=75e7320fe8",
+		"script": "/assets/react/pages/report-downloads.js?v=4024168fa3",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=351a416e5c",
+		"script": "/assets/react/pages/reset-password.js?v=1df8ad04d4",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js",
 			"/assets/react/chunks/public-content-icayzTI6.js",
-			"/assets/react/chunks/saved-Dtd6T3no.js",
+			"/assets/react/chunks/saved-74u_OC_o.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-DO1PpMjE.js",
+			"/assets/react/chunks/content-studio-Bes5-JJm.js",
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js",
 			"/assets/react/chunks/public-content-icayzTI6.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/sponsor-form-DPafHrYH.js",
+			"/assets/react/chunks/sponsor-form-BMb-J-MM.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
@@ -39952,33 +40132,33 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=77d4b9d90e",
+		"script": "/assets/react/app.js?v=7abf634e7a",
 		"preloads": [
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-ByvCKPw9.js",
+			"/assets/react/chunks/page-head-DIQTVqBk.js",
 			"/assets/react/chunks/public-content-icayzTI6.js",
-			"/assets/react/chunks/sponsors-CBWJWtsU.js",
+			"/assets/react/chunks/sponsors-Bj8qJUh5.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=662f3f047a",
+		"script": "/assets/react/pages/workflow.js?v=eb3fe25db2",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=e63d6248a5",
+		"script": "/assets/react/speaker-intake.js?v=92a6d78207",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=666e70891e",
+		"script": "/assets/react/speaker-request.js?v=813f453495",
 		"preloads": [],
 		"spa": false
 	},
@@ -39996,31 +40176,31 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=ebe1f93e97",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=77b3cf8318",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=6f0262be7b",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=c2d065c51c",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=1c4f938ccf",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=6f0262be7b",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=46a22a6b4c",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=0cf25a90b9",
-	"index": "/assets/react/index.js?v=6d85b04a75",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=647860b368",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=066345f291",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=d3ab429267",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=2ba2270567",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=35115d692c",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=bcd5522758",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=77390295e4",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=2560e882f0",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=f13415ce5b",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=75e7320fe8",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=351a416e5c",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=662f3f047a",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=e63d6248a5",
-	"speaker-request": "/assets/react/speaker-request.js?v=666e70891e",
+	"attendance": "/assets/react/attendance.js?v=ba33c89141",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=305bd9a138",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=c5591815fe",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=47c7a8e606",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=12268a7c17",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=c5591815fe",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=0f189d671c",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=04eed83d37",
+	"index": "/assets/react/index.js?v=c86742cc0b",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=1a96118367",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=3207b87ecb",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=b7a4490c26",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=a85ef27989",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=f44e83bad6",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=562d501ad5",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=0968fbbc05",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=67fa0a13bf",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=7573c99ccf",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=4024168fa3",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=1df8ad04d4",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=eb3fe25db2",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=92a6d78207",
+	"speaker-request": "/assets/react/speaker-request.js?v=813f453495",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=ae86ec18aa",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=c28dee0a0c",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

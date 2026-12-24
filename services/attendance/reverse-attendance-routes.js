@@ -40,6 +40,7 @@ function registerReverseAttendance(app, deps) {
     }
     res.json(issued);
   }));
+  app.get(route + '/qr/status', requireStudentAuth, safe('student', async (req, res, student) => res.json(await service.passStatus(ref(req), student, req, res))));
   app.get(route + '/qr/image', requireStudentAuth, safe('student', async (req, res, student) => {
     if (!circleStore) fail(503, 'ATTENDANCE_UNAVAILABLE', 'Circular pass image is temporarily unavailable.');
     const code = parseCircleCode(req.query.code);

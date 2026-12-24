@@ -164,12 +164,32 @@ function useLifecycle(actions) {
   }, []);
 }
 
+// What the student reads under the pass: not scanned yet, saved, or why the scanner refused it.
+const clockTime = value => new Date(value).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+const REFUSED = {
+  device_used: ['red', '✕', 'Not saved', 'This phone already checked in another student. Use your own phone.'],
+  verification_required: ['orange', '!', 'Show your university card', 'Another account was used on this phone. Staff save your attendance after checking the card.'],
+  checkout_qr: ['orange', '↺', 'You are already checked in', 'Nothing was counted twice. Show this QR again when you leave.'],
+  checkin_qr: ['red', '✕', 'Not saved', 'The scanner is on Check out. Ask staff to switch it to Check in.']
+};
+export function passNote({ showing, attendedAt, checkedOutAt, lastScan } = {}) {
+  if (checkedOutAt) return ['green', '✓', 'Check-out saved', `${clockTime(checkedOutAt)} · You can leave now.`];
+  // A refusal from before the check-in is over once the check-in is saved.
+  const refused = lastScan && !['recorded', 'checked_out', 'duplicate', 'already_checked_out'].includes(lastScan.result) && !(new Date(attendedAt || 0).getTime() > lastScan.at);
+  if (refused) return REFUSED[lastScan.result] || ['red', '✕', 'Not saved', lastScan.message];
+  if (attendedAt) return ['green', '✓', 'Check-in saved', `Saved at ${clockTime(attendedAt)}.`];
+  return showing ? ['wait', '', 'Not scanned yet', 'Turns green once it is read.'] : null;
+}
+
 export function StudentQr() {
   const qrRef = useRef(null);
   const selectRef = useRef(null);
   const [clock, setClock] = useState('');
   // What the student needs now: 'in' until checked in, then 'out', and nothing after check-out. Never both.
   const [mode, setMode] = useState('');
+  const [pass, setPass] = useState({});
+  const passRef = useRef({}); // what the poll compares with, between renders
+  const updatePass = value => { passRef.current = { ...passRef.current, ...value }; setPass(passRef.current); };
   const timers = useRef({ timer: 0, countdown: 0, controller: null });
   const onChange = useRef({});
   const events = useAttendanceEvents({ student: true, onChange });
@@ -186,6 +206,7 @@ export function StudentQr() {
       const serverOffset = data.serverNow - Date.now();
       setStatus(data.message);
       setMode(!data.attended ? 'in' : data.available ? 'out' : '');
+      updatePass({ showing: Boolean(data.available), attendedAt: data.attendedAt || null, checkedOutAt: data.checkedOutAt || null });
       // Checked in and check-out open: the server sends the check-out QR (available) for staff to scan.
       if (!data.available && (data.attended || data.state === 'closed')) {
         setClock(data.checkedOutAt ? 'Checked out: ' + new Date(data.checkedOutAt).toLocaleString() : data.attendedAt ? 'Recorded: ' + new Date(data.attendedAt).toLocaleString() : '');
@@ -210,15 +231,32 @@ export function StudentQr() {
       timers.current.timer = setTimeout(loadQr, Math.min(15000, Math.max(100, deadline - Date.now() - serverOffset + 25)));
     } catch (error) {
       if (ticket !== live.current.generation || error.name === 'AbortError') return;
-      clearQr(); setMode(''); setStatus(attendanceError(error));
+      clearQr(); setMode(''); setClock(''); updatePass({ showing: false }); setStatus(attendanceError(error));
       if (error.status === 401) events.signIn();
       else if (!error.status || error.status >= 500) timers.current.timer = setTimeout(loadQr, 5000);
     }
   }
+  // While the QR is on screen, ask every 4 seconds whether it was read, so the student knows before walking in.
+  async function checkPass() {
+    if (document.hidden || !parseRef(live.current.selected)) return;
+    const ticket = live.current.generation, before = passRef.current;
+    try {
+      const value = await api(endpointFor(live.current.selected, '/qr/status'));
+      if (ticket !== live.current.generation) return;
+      updatePass(value);
+      if (value.lastScan?.at !== before.lastScan?.at && value.lastScan) try { navigator.vibrate?.([80]); } catch { /* vibration unsupported */ }
+      if (value.attendedAt !== before.attendedAt || value.checkedOutAt !== before.checkedOutAt) void loadQr();
+    } catch { /* the QR's own refresh reports connection problems */ }
+  }
+  useEffect(() => {
+    if (!pass.showing) return undefined;
+    const poll = setInterval(checkPass, 4000);
+    return () => clearInterval(poll);
+  }, [pass.showing]);
   const stop = () => { live.current.generation++; clearQr(); timers.current.controller?.abort(); };
   onChange.current = {
     reset: () => {},
-    change: () => { live.current.generation++; timers.current.controller?.abort(); clearQr(); return loadQr(); }
+    change: () => { live.current.generation++; timers.current.controller?.abort(); clearQr(); passRef.current = {}; setPass({}); return loadQr(); }
   };
   const lifecycle = useRef();
   lifecycle.current = {
@@ -229,6 +267,7 @@ export function StudentQr() {
   useLifecycle(lifecycle);
   // On small phones the pass starts under the bottom bar: bring it into view when it appears or turns to Check out.
   useEffect(() => { if (mode) qrRef.current?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); }, [mode]);
+  const note = passNote(pass);
   const refresh = () => parseRef(live.current.selected) ? onChange.current.change() : events.loadEvents();
   useEffect(() => {
     void events.loadEvents();
@@ -271,6 +310,11 @@ export function StudentQr() {
           </div>
         )}
         <div data-ra-qr="" className="reverse-qr" role="img" aria-label={mode === 'out' ? 'Personal check-out QR' : 'Personal check-in QR'} ref={qrRef} hidden={events.needsSignIn || !events.hasEvents}></div>{' '}
+        {note && events.hasEvents && !events.needsSignIn && (
+          <div className="ra-pass-note" data-tone={note[0]} role="status">
+            <span className="ra-pass-note-icon" aria-hidden="true">{note[1]}</span><div><b>{note[2]}</b><span>{note[3]}</span></div>
+          </div>
+        )}{' '}
         {events.statusLine}{' '}
         <p data-ra-clock="" className="ra-clock-pill" hidden={events.needsSignIn || !clock}>{clock}</p>
         <div className="ra-student-actions" hidden={events.needsSignIn}>
@@ -289,31 +333,59 @@ const VERDICT = {
   duplicate: ['orange', '↺', 'ALREADY CHECKED IN', 'Recorded earlier, so it was not counted again.'],
   device_used: ['red', '✕', 'PHONE ALREADY USED', 'This phone already checked in another student. The student must use their own phone.'],
   verification_required: ['red', '!', 'ACCOUNT SWITCHED ON THIS PHONE', 'Check the student’s university ID card before approving.'],
-  checked_out: ['green', '✓', 'CHECKED OUT', 'Check-out saved. Time at the event is below.'],
+  checked_out: ['green', '✓', 'CHECKED OUT', 'Check-out saved. The student can leave.'],
   already_checked_out: ['orange', '↺', 'ALREADY CHECKED OUT', 'Checked out earlier, so nothing was changed.'],
   checkout_qr: ['red', '✕', 'THIS IS A CHECK-OUT QR', 'Nothing was saved. This student already checked in.'],
   checkin_qr: ['red', '✕', 'THIS IS A CHECK-IN QR', 'Nothing was saved. The student must show the Check out QR.'],
   not_checked_in: ['red', '✕', 'NOT CHECKED IN', 'There is no check-in to close. Switch to Check in first.']
 };
-const NEW_PHONE = ['red', '!', 'NEW PHONE FOR THIS ACCOUNT', 'Check the student’s university ID card before approving.'];
-const verdictFor = value => (value.newPhone && value.result === 'verification_required' ? NEW_PHONE : VERDICT[value.result]) || (value.color === 'green' ? VERDICT.recorded : ['red', '✕', 'NOT ACCEPTED', 'Read the reason below.']);
+const verdictFor = value => VERDICT[value.result] || (value.color === 'green' ? VERDICT.recorded : ['red', '✕', 'NOT ACCEPTED', 'Read the reason below.']);
 export const toneFor = value => verdictFor(value)[0];
+// Everything the scanner checked and did, one line each, so the person scanning can confirm it.
+function scanSteps(value) {
+  const read = ['ok', 'QR read and still valid'];
+  if (value.result === 'recorded') return [read,
+    ['ok', value.registrationStatus === 'registered' ? 'Registered for this event' : 'Open entry, no registration needed'],
+    ['ok', 'Phone not used by another student'],
+    ...(value.cardChecked ? [['ok', 'University card checked']] : []),
+    ...(value.loginNote ? [['note', value.loginNote]] : []),
+    ['ok', 'Check-in saved once']];
+  if (value.result === 'checked_out') return [read, ['ok', 'Checked in earlier'], ['ok', 'Check-out saved']];
+  if (['duplicate', 'already_checked_out'].includes(value.result)) return [read, ['note', 'Already saved earlier'], ['ok', 'Not counted twice']];
+  if (value.result || value.refused) return [...(VERDICT[value.result] ? [read] : [['no', 'QR not accepted']]), ['no', 'Nothing was saved']];
+  return [];
+}
+const STEP_ICON = { ok: '✓', note: '!', no: '✕' };
 const when = value => value ? new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
+
+// "30 min (partial, 25% of 2 h)", the wording of the sheets, in plain words for the person scanning.
+export function stayLines(stayed) {
+  const [, time, kind] = /^(.+?) \((full|partial)\b.*\)$/.exec(stayed || '') || [];
+  if (!time) return stayed ? [`Stayed ${stayed}`] : [];
+  return kind === 'full' ? [`Stayed ${time} \u00b7 full attendance`] : ['Left before the event ended', `Stayed ${time} \u00b7 partial attendance`];
+}
 
 function ScanResult({ value }) {
   const [, icon, title, hint] = verdictFor(value);
-  const facts = [['University ID', value.universityId], ['Major', value.major], ['Role', value.participation], ['Clubs', value.membership],
+  const facts = [['Role', value.participation], ['Clubs', value.membership],
     ['Registration', value.registrationStatus], [value.result === 'duplicate' ? 'First check-in' : 'Check-in time', when(value.attendedAt)],
     ['Check-out time', when(value.checkedOutAt)], ['Time at event', value.stayed],
     ['Event', [value.eventTitle, value.eventType].filter(Boolean).join(' · ')]].filter(([, item]) => item);
   return (
     <>
-      {/* A big, clear verdict first so the scanning person knows at a glance what to do. */}
-      <div className="ra-verdict"><span className="ra-verdict-icon" aria-hidden="true">{icon}</span><div><b>{title}</b><span>{hint}</span></div></div>
+      {/* Only what is needed at a glance; everything the scanner checked is one tap away. */}
+      <div className="ra-verdict"><span className="ra-verdict-icon" aria-hidden="true">{icon}</span><b>{title}</b></div>
       {value.name && <p className="ra-result-name">{value.name}</p>}
-      <strong>{value.message}</strong>
-      {facts.length > 0 && <dl className="ra-result-facts">{facts.map(([label, item]) => <div key={label}><dt>{label}</dt><dd>{item}</dd></div>)}</dl>}
-      {value.result === 'verification_required' && !value.canVerify && <p>Ask the authorized event Faculty Advisor to verify the student and scan their refreshed QR.</p>}
+      {value.name && <p className="ra-result-id">{[value.universityId, value.major].filter(Boolean).join(' \u00b7 ')}</p>}
+      <strong>{VERDICT[value.result] ? hint : value.message}</strong>
+      {stayLines(value.stayed).map(line => <p className="ra-result-extra" key={line}>{line}</p>)}
+      {value.result === 'duplicate' && <p className="ra-result-extra">First check-in: {when(value.attendedAt)}</p>}
+      {value.loginNote && <p className="ra-result-extra">{value.loginNote}</p>}
+      {value.result === 'verification_required' && <p className="ra-result-extra">{value.canVerify ? 'Card is right? Save it in the form below.' : 'Ask the event Faculty Advisor to check the card and scan again.'}</p>}
+      {value.name && <details className="ra-result-details"><summary>Details</summary>
+        <ul className="ra-steps">{scanSteps(value).map(([tone, text]) => <li key={text} data-tone={tone}><span aria-hidden="true">{STEP_ICON[tone]}</span>{text}</li>)}</ul>
+        <dl className="ra-result-facts">{facts.map(([label, item]) => <div key={label}><dt>{label}</dt><dd>{item}</dd></div>)}</dl>
+      </details>}
     </>
   );
 }
@@ -348,12 +420,13 @@ export function Scanner() {
   const [camera, setCamera] = useState({ open: false, buttonDisabled: true, closeHidden: true, videoHidden: true });
   const videoRef = useRef(null);
   const verifyRef = useRef(null);
+  const resultRef = useRef(null);
   const onChange = useRef({});
   const events = useAttendanceEvents({ student: false, onChange });
   const { live, setStatus } = events;
   // Mutable scanner state the camera loop reads between renders.
   const scan = useRef({ mode: 'in', stream: null, frame: 0, detector: null, paused: true, scanning: false, window: null, serverOffset: 0,
-    verificationToken: null, cameraGeneration: 0, lastCode: '', lastCodeAt: 0, resumeTimer: 0, canvas: null, context: null, cropStep: 0 });
+    verificationToken: null, cameraGeneration: 0, lastCode: '', lastCodeAt: 0, canvas: null, context: null, cropStep: 0 });
   const s = scan.current;
   const endpoint = suffix => endpointFor(live.current.selected, suffix);
 
@@ -375,16 +448,8 @@ export function Scanner() {
     setNextVisible(true);
   }
 
-  // Fast queue: the camera keeps going by itself after a clear green or red verdict.
-  // Yellow (account switched) waits for the Faculty Advisor, and the same code is not sent twice within 4 seconds.
-  function autoResume(value) {
-    clearTimeout(s.resumeTimer);
-    if (value.result === 'verification_required' || !s.stream) return;
-    s.resumeTimer = setTimeout(() => {
-      if (!s.stream || s.scanning || s.verificationToken) return;
-      s.paused = false; setNextVisible(false); setStatus('Ready for the next student.');
-    }, value.color === 'green' ? 1200 : 2200);
-  }
+  // The camera waits until the person scanning has seen the result and pressed Confirm.
+  useEffect(() => { if (resultVersion) resultRef.current?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); }, [resultVersion]);
 
   async function loadOverview() {
     if (!parseRef(live.current.selected)) return;
@@ -417,7 +482,8 @@ export function Scanner() {
   async function submitToken(value, verified = false, resolved = false) {
     // The camera reads the same pass many times a second; submitCircleCode already de-duplicates resolved codes.
     if (!verified && !resolved && value === s.lastCode && Date.now() - s.lastCodeAt < 4000) return false;
-    if (!verified) { s.lastCode = value; s.lastCodeAt = Date.now(); }
+    // A camera scan keeps its own code there, so the same pass is not read again right after Confirm.
+    if (!verified && !resolved) { s.lastCode = value; s.lastCodeAt = Date.now(); }
     if (!parseRef(live.current.selected)) {
       showResult({ color: 'red', message: events.hasEvents ? 'Choose the assigned event first, then validate the code.' : 'No events are assigned to your account, so codes cannot be validated here.' });
       setStatus('Choose an assigned event first.');
@@ -436,11 +502,11 @@ export function Scanner() {
       // Show the verdict at once; the event totals refresh in the background.
       showResult(answer); setStatus(answer.message);
       if (['recorded', 'checked_out'].includes(answer.result)) void loadOverview();
-      autoResume(answer);
       return true;
     } catch (error) {
-      if (ticket === live.current.generation) { showResult({ color: 'red', message: error.message }); setStatus(error.message); }
-      if ([401, 403].includes(error.status)) stopCamera();
+      if (ticket === live.current.generation) { showResult({ color: 'red', refused: error.status < 500, message: error.message }); setStatus(error.message); }
+      // Other refusals are about one student (not registered, old QR): the camera stays open for the next one.
+      if (error.status === 401 || error.code === 'UNAUTHORIZED_SUPERVISOR') stopCamera();
       return Boolean(error.status);
     } finally { s.scanning = false; setNextDisabled(false); }
   }
@@ -465,9 +531,8 @@ export function Scanner() {
       return await submitToken(resolvedPayload, false, true);
     } catch (error) {
       if (ticket === live.current.generation) {
-        const failure = { color: 'red', message: error.message || 'Could not verify this pass.' };
+        const failure = { color: 'red', refused: error.status < 500, message: error.message || 'Could not verify this pass.' };
         showResult(failure); setStatus(failure.message);
-        autoResume(failure);
       }
       if ([401, 403].includes(error.status)) stopCamera();
       return Boolean(error.status);
@@ -539,6 +604,7 @@ export function Scanner() {
       setCamera(current => ({ ...current, open: true, videoHidden: false }));
       s.paused = false;
       setStatus('Align the circular MIU pass inside the ring.');
+      video.scrollIntoView?.({ block: 'center', behavior: 'instant' });
       let last = 0;
       const loop = async time => {
         if (!s.stream || ticket !== s.cameraGeneration) return;
@@ -600,7 +666,7 @@ export function Scanner() {
   }
 
   function next() {
-    s.paused = false; s.verificationToken = null;
+    s.paused = false; s.verificationToken = null; s.lastCodeAt = Date.now(); // the phone in front may still show the same pass
     setResult(null); setVerifyVisible(false); setNextVisible(false);
     setStatus(s.stream ? 'Ready for the next student.' : 'Open the scanner for the next student.');
   }
@@ -630,45 +696,48 @@ export function Scanner() {
             }}>{label}</button>
           ))}
         </div>{' '}
-        <div className="ra-scanner-viewport" data-scan-tone={result ? toneFor(result) : undefined}>
-          <video data-ra-video="" playsInline muted aria-label="Attendance scanner camera" hidden={camera.videoHidden} ref={videoRef}></video>{' '}
-          <div className="ra-circle-guide" aria-hidden="true" hidden={camera.videoHidden}>
-            <span className="ra-circle-reticle"></span>
-            <span className="ra-circle-hint">{mode === 'out' ? 'Check-out · Fit pass inside ring' : 'Check-in · Fit pass inside ring'}</span>
-          </div>{' '}
-          <div className="ra-scanner-idle" hidden={!camera.videoHidden}>
-            <div className="ra-idle-ring" aria-hidden="true">
-              <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" strokeDasharray="3 2.5"></circle>
-                <circle cx="12" cy="12" r="5"></circle>
-                <circle cx="12" cy="12" r="1.4" fill="currentColor"></circle>
-              </svg>
+        {/* The result takes the camera's place, with Confirm right under it: nobody has to scroll. */}
+        <div className="ra-scanner-stage">
+          <div className="ra-scanner-viewport" data-scan-tone={result ? toneFor(result) : undefined}>
+            <video data-ra-video="" playsInline muted aria-label="Attendance scanner camera" hidden={camera.videoHidden} ref={videoRef}></video>{' '}
+            <div className="ra-circle-guide" aria-hidden="true" hidden={camera.videoHidden}>
+              <span className="ra-circle-reticle"></span>
+              <span className="ra-circle-hint">{mode === 'out' ? 'Check-out · Fit pass inside ring' : 'Check-in · Fit pass inside ring'}</span>
             </div>{' '}
-            <p>Align the student’s circular QR pass inside the ring.</p>
-          </div>
+            <div className="ra-scanner-idle" hidden={!camera.videoHidden}>
+              <div className="ra-idle-ring" aria-hidden="true">
+                <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" strokeDasharray="3 2.5"></circle>
+                  <circle cx="12" cy="12" r="5"></circle>
+                  <circle cx="12" cy="12" r="1.4" fill="currentColor"></circle>
+                </svg>
+              </div>{' '}
+              <p>Align the student’s circular QR pass inside the ring.</p>
+            </div>
+          </div>{' '}
+          <section data-ra-result="" className="reverse-attendance-result" ref={resultRef} role="status" aria-live="polite" hidden={!result} data-color={result ? toneFor(result) : undefined}>
+            {result && <ScanResult value={result} />}
+          </section>{' '}
         </div>{' '}
-        {events.statusLine}{' '}
+        <button className="primary-btn ra-next-btn" type="button" data-ra-next="" hidden={!nextVisible} disabled={nextDisabled} onClick={next}>{verifyVisible ? 'Skip, scan next student' : 'Confirm & scan next student'}</button>{' '}
+        <form data-ra-verify="" className="ra-verify-card" hidden={!verifyVisible} key={resultVersion} ref={verifyRef} onSubmit={event => { event.preventDefault(); void submitToken('', true); }}>
+          <p>Verify the student’s name and MIU ID against their university card.</p>{' '}
+          <label className="reverse-checkbox">
+            <input name="verified" type="checkbox" required />{' '}
+            I verified this student’s university card
+          </label>{' '}
+          <label>
+            Verification note
+            <textarea name="note" required minLength="5" maxLength="500" />
+          </label>{' '}
+          <button className="primary-btn" type="submit">Confirm verified attendance</button>
+        </form>{' '}
+        <div hidden={Boolean(result)}>{events.statusLine}</div>{' '}
         <div className="reverse-attendance-actions">
           <button type="button" className="primary-btn" data-ra-camera="" hidden={camera.open} disabled={camera.buttonDisabled} onClick={openCamera}>Open scanner</button>{' '}
           <button type="button" className="secondary-btn" data-ra-close="" hidden={camera.closeHidden} onClick={stopCamera}>Close camera</button>
         </div>
       </section>{' '}
-      <section data-ra-result="" className="reverse-attendance-result" role="status" aria-live="polite" hidden={!result} data-color={result ? toneFor(result) : undefined}>
-        {result && <ScanResult value={result} />}
-      </section>{' '}
-      <form data-ra-verify="" className="ra-verify-card" hidden={!verifyVisible} key={resultVersion} ref={verifyRef} onSubmit={event => { event.preventDefault(); void submitToken('', true); }}>
-        <p>Verify the student’s name and MIU ID against their university card.</p>{' '}
-        <label className="reverse-checkbox">
-          <input name="verified" type="checkbox" required />{' '}
-          I verified this student’s university card
-        </label>{' '}
-        <label>
-          Verification note
-          <textarea name="note" required minLength="5" maxLength="500" />
-        </label>{' '}
-        <button className="primary-btn" type="submit">Confirm verified attendance</button>
-      </form>{' '}
-      <button className="secondary-btn ra-next-btn" type="button" data-ra-next="" hidden={!nextVisible} disabled={nextDisabled} onClick={next}>Scan next student</button>{' '}
       <form data-ra-settings="" className={`ra-settings-card${settingsCollapsed ? ' is-collapsed' : ''}`} hidden={!settings} key={settings?.key} onSubmit={saveSettings}>
         <div className="ra-settings-head">
           <div>

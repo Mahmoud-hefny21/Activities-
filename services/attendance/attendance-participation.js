@@ -104,8 +104,8 @@ function registerUsherSelfCheckin(app, deps) {
 function checkInVerification(record) {
   const scan = record?.reverseAttendance;
   if (scan?.addedBy) return `Added to the list by ${scan.addedBy} during review`;
-  if (scan?.verifiedSwitch) return (scan.newPhone ? 'New phone or browser' : 'Account switch on this device') + ' - ID card checked by staff' + (scan.verificationNote ? ` (${scan.verificationNote})` : '');
-  if (scan?.scannedBy) return 'Own device - personal QR scanned by staff';
+  if (scan?.verifiedSwitch) return 'Account switch on this device - ID card checked by staff' + (scan.verificationNote ? ` (${scan.verificationNote})` : '');
+  if (scan?.scannedBy) return 'Own device - personal QR scanned by staff' + (scan.loginNote ? ` (${scan.loginNote})` : '');
   return 'Self check-in with the event QR';
 }
 const checkInScannedBy = record => record?.reverseAttendance?.scannedBy || '';

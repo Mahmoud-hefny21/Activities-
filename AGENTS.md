@@ -44,8 +44,8 @@ anything users see or do. Read all of this before changing code.
   are in `head-permissions.json`, which the popup reads too). The browser asks through `client/lib/club-access.js`.
 - Attendance: two hours after an event's end time, `autoCheckOut` (`services/attendance/event-attendance-context.js`, run with the scheduled
   posts in `server.js`) checks out everyone still inside, with full attendance. `stayed()` there writes "(full)" or "(partial, …)" for every page and sheet.
-  "End attendance" pressed during the event is its real end for both. An account that shows up in a browser new today, when it was
-  already known on another phone, needs the ID card (`newPhone` in `reverse-attendance.js`).
+  "End attendance" pressed during the event is its real end for both. A login from the last day never stops a
+  check-in; it is written next to it (`loginNote` in `reverse-attendance.js`). The student's QR page asks `/qr/status` whether it was read.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
 - The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:

@@ -345,7 +345,9 @@ document.addEventListener('click', event => {
     /\/api\/admin\/setup$/, /\/student-auth\//, /switch-dashboard$/, /qr-challenge$/, /\/api\/qr\/resolve-circle$/,
     /\/api\/ask-ai/, /\/api\/quiz-analytics/, /\/notifications\/[^/]+\/(read|retry)$/, /^\/api\/saved(?:\/|$)/,
     /\/like$/, /cv-upload$/, /\/upload$/, /\/my-forms\/access$/, /\/password-reset\//,
-    /\/preview(?:\/|$)/, /\/lookup(?:\/|$)/
+    /\/preview(?:\/|$)/, /\/lookup(?:\/|$)/,
+    // The attendance scanner shows its own result card.
+    /^\/api\/reverse-attendance\/.+\/(?:scan|checkout)$/
   ];
   function mutationHasFailed(result) {
     return result && typeof result === 'object' && (
@@ -375,9 +377,6 @@ document.addEventListener('click', event => {
       if (result.action === 'note') return 'Attendance note saved';
       if (result.action === 'reject') return 'Attendance rejected';
       return result.action === 'approve' && ['sso', 'dean', 'complete'].includes(result.nextStage) ? 'Attendance approval recorded' : null;
-    }
-    if (/\/scan(?:\/|$)/.test(cleanPath)) {
-      return result?.result === 'recorded' && result.savedToDatabase === true ? 'Attendance recorded' : null;
     }
     if (/\/registrations(?:\/|$)/.test(cleanPath)) {
       if (verb === 'DELETE') return result?.cancelled === true && result.registered === false ? 'Registration cancelled' : null;

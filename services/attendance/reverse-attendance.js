@@ -2,7 +2,7 @@ const crypto = require('node:crypto');
 let lastAuditId = 0;
 const { createEventContext, attendanceWindow, checkoutWindow, stayed, fail } = require('./event-attendance-context');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
-const PERIOD = 15000, DEVICE_TTL = 30 * 86400000, NEW_PHONE = 86400000;
+const PERIOD = 15000, DEVICE_TTL = 30 * 86400000, NEW_LOGIN = 86400000, NOTE_TTL = 30000;
 function createAttendanceCipher(secret, clock = Date.now) {
   if (!secret || secret.length < 24) throw new Error('A strong existing session secret is required for attendance tokens.');
   const key = crypto.createHash('sha256').update('reverse-attendance-v1:' + secret).digest();
@@ -87,20 +87,21 @@ function createReverseAttendance(deps) {
     if (await closureOf(ctx, session)) fail(410, 'ATTENDANCE_CLOSED', 'Attendance was closed by the event manager.');
   }
   const isPhone = req => /Mobi|Android|iPhone/i.test(req?.headers?.['user-agent'] || '');
-  // Clearing the cookies or opening another browser makes a phone look new. So a browser this account started using in
-  // the last day needs the ID card when the account was already known on another phone before it.
-  async function newPhone(binding, student, session) {
-    if (!(clock() - binding.state.since < NEW_PHONE)) return false;
+  // A login from the last day never stops anyone; it is written next to the check-in. Clearing the cookies or opening
+  // another browser also looks like a new login, so the note says when the account was on another phone before it.
+  async function loginNote(binding, student, session) {
+    if (binding.state.switched || !(clock() - binding.state.since < NEW_LOGIN)) return '';
     const elsewhere = { $nin: [binding.deviceHash, null, ''] };
-    return Boolean(await AttendanceRecord.findOne({ email: student.email, deviceHash: elsewhere, attendedAt: { $lt: new Date(binding.state.since) } }).select('+deviceHash').session(session).lean()
+    const known = Boolean(await AttendanceRecord.findOne({ email: student.email, deviceHash: elsewhere, attendedAt: { $lt: new Date(binding.state.since) } }).select('+deviceHash').session(session).lean()
       || (await DeviceBinding.find({ 'state.current': String(student._id), deviceHash: elsewhere }).session(session).lean()).some(item => item.state.phone && !(item.state.since >= binding.state.since)));
+    return known ? 'New login, this account was on another phone before' : 'New login';
   }
   async function bindDevice(student, req, res, retry = true) {
     const hash = deviceHash(req, res), id = String(student._id), now = clock();
     const current = await DeviceBinding.findOne({ deviceHash: hash }).lean();
     if (current?.state.current === id && new Date(current.expiresAt).getTime() > now) {
       if (current.state.phone !== undefined) return current;
-      // Saved before newPhone existed: note what kind of device it is; the QR generation stays valid.
+      // Saved before loginNote existed: note what kind of device it is; the QR generation stays valid.
       const seen = { since: new Date(current.createdAt).getTime() || 0, phone: isPhone(req) };
       await DeviceBinding.updateOne({ _id: current._id, 'state.generation': current.state.generation }, { $set: { 'state.since': seen.since, 'state.phone': seen.phone } });
       return { ...current, state: { ...current.state, ...seen } };
@@ -151,12 +152,30 @@ function createReverseAttendance(deps) {
     return { participation: eventRoleLabel(record),
       membership: record.membershipStatus === 'member' ? (clubs.length ? 'Member · ' + clubs.join(', ') : 'Member') : record.membershipStatus === 'non_member' ? 'Not a club member' : '' };
   }
+  // What the scanner answered is kept with the phone, so the student's own screen can say it too.
+  async function answered(seen, work) {
+    const tell = value => seen.payload && DeviceBinding.updateOne({ deviceHash: seen.payload.device }, { $set: { 'state.lastScan': {
+      account: seen.payload.account, event: seen.payload.event, result: value.result || 'rejected', message: value.message, at: clock() } } }).catch(() => {});
+    try { const value = await work(); await tell(value); return value; }
+    catch (error) { if (error.status) await tell(error); throw error; }
+  }
+  // Asked every few seconds while a student shows the QR: was it read, and what did the scanner say?
+  async function passStatus(ref, student, req, res) {
+    const clubId = Number(ref.clubId), eventRequestId = Number(ref.eventRequestId);
+    if (!Number.isSafeInteger(clubId) || !Number.isSafeInteger(eventRequestId)) fail(400, 'INVALID_EVENT', 'Choose a valid event.');
+    const record = await AttendanceRecord.findOne({ clubId, itemType: 'event', eventRequestId, email: student.email }).select('attendedAt checkedOutAt').lean();
+    const last = (await DeviceBinding.findOne({ deviceHash: deviceHash(req, res) }).lean())?.state.lastScan;
+    const mine = last?.account === String(student._id) && last.event === `${ref.source}:${clubId}:${eventRequestId}` && clock() - last.at < NOTE_TTL;
+    return { attendedAt: record?.attendedAt || null, checkedOutAt: record?.checkedOutAt || null, lastScan: mine ? { result: last.result, message: last.message, at: last.at } : null };
+  }
   async function scan(ref, actor, body, req, res) {
-    const saved = await transaction(async session => {
+    const seen = {};
+    return answered(seen, () => transaction(async session => {
       const ctx = await context.resolve(ref, session, true), access = await permission(ctx, actor, req, res, session);
       const window = await openWindow(ctx, session);
       if (window.state !== 'open') fail(window.state === 'waiting' ? 409 : 410, window.state === 'waiting' ? 'ATTENDANCE_NOT_OPEN' : 'ATTENDANCE_CLOSED', window.state === 'waiting' ? 'Attendance opens 30 minutes before the event.' : 'The attendance window has closed.');
       const verifying = Boolean(body.verificationToken), payload = cipher.open(verifying ? body.verificationToken : body.token, verifying ? 'verify' : ['attendance', 'checkout'], ctx.key);
+      seen.payload = payload;
       if (verifying && (payload.reviewer !== actor.email || !access.canVerify || body.verifiedIdentity !== true || typeof body.verificationNote !== 'string' || body.verificationNote.trim().length < 5 || body.verificationNote.length > 500)) fail(403, 'VERIFICATION_REQUIRED', 'An authorized Faculty Advisor must check the university card and provide a verification note.');
       const student = await StudentAccount.findById(payload.account).session(session).lean();
       if (!student || Number(student.sessionVersion || 0) !== Number(payload.version)) fail(403, 'REVOKED_QR', 'The student session changed. Ask for a refreshed QR.');
@@ -174,38 +193,38 @@ function createReverseAttendance(deps) {
       // One device checks in one student per event: signing in with another account on the same phone cannot mark a second student.
       const deviceUsed = await AttendanceRecord.findOne({ ...filter, deviceHash: payload.device, email: { $ne: student.email } }).select('+deviceHash').session(session).lean();
       if (deviceUsed) return { ...identity, result: 'device_used', color: 'red', savedToDatabase: false, message: 'This device was already used to check in another student for this event. Each student must check in from their own device.' };
-      const unknownPhone = verifying ? Boolean(payload.newPhone) : !binding.state.switched && await newPhone(binding, student, session);
-      if ((binding.state.switched || unknownPhone) && !verifying) {
+      if (binding.state.switched && !verifying) {
         const now = clock();
-        await audit(actor, 'attendance_verification_required', ctx, { accountId: String(student._id), newPhone: unknownPhone }, session);
-        return { ...identity, result: 'verification_required', newPhone: unknownPhone, color: 'yellow', savedToDatabase: false, canVerify: access.canVerify, verificationToken: access.canVerify ? cipher.seal({ ...payload, newPhone: unknownPhone, purpose: 'verify', reviewer: actor.email, iat: now, exp: Math.min(now + 60000, window.endsAt) }) : undefined, message: unknownPhone ? 'This account normally uses another phone. Check that the ID card belongs to the person in front of you.' : 'Account switch detected. Additional verification is required.' };
+        await audit(actor, 'attendance_verification_required', ctx, { accountId: String(student._id) }, session);
+        return { ...identity, result: 'verification_required', color: 'yellow', savedToDatabase: false, canVerify: access.canVerify, verificationToken: access.canVerify ? cipher.seal({ ...payload, purpose: 'verify', reviewer: actor.email, iat: now, exp: Math.min(now + 60000, window.endsAt) }) : undefined, message: 'Account switch detected. Additional verification is required.' };
       }
       const sessionFilter = { ...filter, sourceType: ctx.source, active: true };
       let attendanceSession = await AttendanceSession.findOne({ ...sessionFilter, ...(access.scanSessionId ? { _id: access.scanSessionId } : ctx.source === 'miu' ? { assignedSupervisorEmail: { $ne: '' } } : {}) }).session(session).lean();
       if (ctx.source === 'miu' && !attendanceSession?.assignedSupervisorEmail) fail(409, 'REVIEW_TEAM_REQUIRED', 'Set up this university event’s attendance team before scanning, so records reach its assigned Faculty Advisor.');
       if (!attendanceSession) { const [created] = await AttendanceSession.create([{ ...sessionFilter, eventTitle: ctx.event.title, eventDate: ctx.event.date, eventTime: ctx.event.time, attendanceAudience: ctx.event.attendanceAudience === 'members' ? 'members' : 'all_students', tokenHash: crypto.randomBytes(32).toString('hex'), createdBy: actor.email }], { session }); attendanceSession = created; }
-      const attendedAt = new Date(clock());
+      const attendedAt = new Date(clock()), note = await loginNote(binding, student, session);
       const { membershipSnapshot } = require('./attendance-participation');
       const membership = await membershipSnapshot(student.email, { Club, Application: deps.Application }, session);
       const organizer = ctx.source === 'club' && await AttendanceAssignment.findOne({ ...filter, memberEmail: student.email, status: 'accepted' }).session(session).lean();
       const usher = ctx.source === 'miu' && await AttendanceSession.findOne({ ...filter, sourceType: 'miu', active: true, assignedMemberEmail: student.email, assignedMemberAccepted: true }).session(session).lean();
       await AttendanceRecord.create([{ ...filter, sessionId: attendanceSession._id, eventTitle: ctx.event.title, eventDate: ctx.event.date, eventTime: ctx.event.time, name: student.name, email: student.email, universityId: student.universityId, major: student.major || '', accountEventKey: key, deviceHash: payload.device,
         attendedAt, ...membership, supervisorEmail: ctx.source === 'miu' ? attendanceSession.assignedSupervisorEmail : '', approvalStatus: 'pending_supervisor', attendanceAudience: ctx.event.attendanceAudience === 'members' ? 'members' : 'all_students', eventParticipation: { role: organizer ? 'organizer' : usher ? 'usher' : 'attendee' },
-        reverseAttendance: { accountId: String(student._id), scannedBy: actor.email, scannedByRole: actor.role || 'admin', verifiedSwitch: verifying, ...(unknownPhone ? { newPhone: true } : {}), verificationNote: verifying ? body.verificationNote.trim() : '' } }], { session });
+        reverseAttendance: { accountId: String(student._id), scannedBy: actor.email, scannedByRole: actor.role || 'admin', verifiedSwitch: verifying, ...(note ? { loginNote: note } : {}), verificationNote: verifying ? body.verificationNote.trim() : '' } }], { session });
       await audit(actor, 'attendance_scanned', ctx, { accountId: String(student._id), verifiedSwitch: verifying }, session);
-      return { ...identity, ...facts({ ...membership, eventParticipation: { role: organizer ? 'organizer' : usher ? 'usher' : 'attendee' } }), result: 'recorded', color: 'green', savedToDatabase: true, attendedAt, message: 'Attendance recorded successfully.' };
-    });
-    return saved;
+      return { ...identity, ...facts({ ...membership, eventParticipation: { role: organizer ? 'organizer' : usher ? 'usher' : 'attendee' } }), result: 'recorded', color: 'green', savedToDatabase: true, attendedAt, loginNote: note, cardChecked: verifying, message: 'Attendance recorded successfully.' };
+    }));
   }
   // Staff scan the student's check-out QR when they leave; the check-in record gets its check-out time.
   async function checkout(ref, actor, body, req, res) {
-    return transaction(async session => {
+    const seen = {};
+    return answered(seen, () => transaction(async session => {
       const ctx = await context.resolve(ref, session, true);
       await permission(ctx, actor, req, res, session);
       await openWindow(ctx, session, true);
       const out = checkoutWindow(ctx.event, clock());
       if (out.state !== 'open') fail(out.state === 'waiting' ? 409 : 410, 'CHECKOUT_CLOSED', out.message);
       const payload = cipher.open(body.token, ['attendance', 'checkout'], ctx.key);
+      seen.payload = payload;
       const student = await StudentAccount.findById(payload.account).session(session).lean();
       if (!student || Number(student.sessionVersion || 0) !== Number(payload.version)) fail(403, 'REVOKED_QR', 'The student session changed. Ask for a refreshed QR.');
       if (String(actor.email || '').toLowerCase() === student.email.toLowerCase()) fail(403, 'SELF_SCAN_FORBIDDEN', 'Another authorized person must scan your personal attendance QR.');
@@ -223,7 +242,7 @@ function createReverseAttendance(deps) {
       if (updated.matchedCount !== 1) fail(409, 'CHECKOUT_CONFLICT', 'This check-out changed at the same time. Scan the QR again.');
       await audit(actor, 'attendance_checked_out', ctx, { accountId: String(student._id) }, session);
       return { ...identity, ...facts(existing), attendedAt: existing.attendedAt, checkedOutAt, stayed: stayed({ ...existing, checkedOutAt }, end), result: 'checked_out', color: 'green', savedToDatabase: true, message: 'Check-out recorded successfully.' };
-    });
+    }));
   }
   async function overview(ref, actor, req, res) {
     const ctx = await context.resolve(ref), access = await permission(ctx, actor, req, res);
@@ -255,6 +274,6 @@ function createReverseAttendance(deps) {
       return { savedToDatabase: true, capacity, registeredCount: count, full: capacity !== null && count >= capacity, message: capacity !== null && count > capacity ? 'Capacity saved below existing registrations. All existing registrations are preserved; new registration is closed.' : 'Event capacity and attendance schedule saved.' };
     });
   }
-  return { context, issue, scan, checkout, overview, configure, bindDevice, manager, permission, listManagedEvents, transaction, clock };
+  return { context, issue, passStatus, scan, checkout, overview, configure, bindDevice, manager, permission, listManagedEvents, transaction, clock };
 }
 module.exports = { createReverseAttendance, createAttendanceCipher, PERIOD };
