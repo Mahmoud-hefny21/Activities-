@@ -14,6 +14,7 @@ const { facultyName, miuIdFromEmail } = require('../public/assets/js/student-fie
 const { personNameCase } = require('../services/clubs/excel-autofix');
 const structure = require('./database-structure.cjs');
 const { removeTestEvents } = require('./remove-test-club-events.cjs');
+const { removeOldNotifications } = require('./remove-old-notifications.cjs');
 const { connect, request } = require('../database/runtime');
 
 const norm = value => String(value || '').trim().toLowerCase();
@@ -332,6 +333,7 @@ async function main() {
   await persistence.disconnect();
   await persistence.connect();
   const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceSession, EventRegistration, UniversityContent } = require('../models');
+  const { WorkflowNotification } = require('../services/workflow/workflow-models');
   const adminEmail = norm(process.env.ADMIN_EMAIL);
   const allClubs = await Club.find({}).select('id name archivedAt members memberRoster').sort({ name: 1 }).lean(), clubs = allClubs.filter(club => !club.archivedAt);
   const accounts = await ClubAccount.find({}).select('email role clubId committee assignedClubIds roleAssignments').lean();
@@ -357,7 +359,8 @@ async function main() {
   const jobs = [...clubs.map(({ id, name }) => [name, session => fixClub({ Club, ClubAccount, Application, session, clubId: id, isAdmin: email => norm(email) === adminEmail, known })]),
     ['Student accounts', session => fixStudents({ StudentAccount, session, known })],
     ['Attendance', session => fixAttendance({ AttendanceRecord, session })],
-    ['Test events', session => removeTestEvents({ Club, UniversityContent, EventRegistration, AttendanceRecord, AttendanceSession, session })]];
+    ['Test events', session => removeTestEvents({ Club, UniversityContent, EventRegistration, AttendanceRecord, AttendanceSession, session })],
+    ['Notifications', session => removeOldNotifications({ WorkflowNotification, session })]];
   for (const [name, work] of jobs) {
     const session = await persistence.startSession();
     try {

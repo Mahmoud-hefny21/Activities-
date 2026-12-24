@@ -1,6 +1,6 @@
 // Runs before `npm start` and `npm run dev`, after sync-packages.cjs. The first start after taking a branch with new
 // data scripts updates the database in .env and fixes its data ("changed database script/fix-club-data.cjs"), so
-// nobody has to run anything by hand. It deletes nothing but six named test events. The next starts only compare a hash.
+// nobody has to run anything by hand. It deletes nothing but six named test events and the notifications from before 2026-12-21. The next starts only compare a hash.
 const { createHash } = require('node:crypto');
 const { spawnSync } = require('node:child_process');
 const fs = require('node:fs');
