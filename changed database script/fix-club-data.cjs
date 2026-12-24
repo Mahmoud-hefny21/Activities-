@@ -9,6 +9,7 @@ const path = require('node:path');
 const { committeeKey, sameCommittee, withoutHeadTitle } = require('../services/clubs/committee-match');
 const badgeRules = require('../services/clubs/member-badges');
 const committeeHeads = require('../services/clubs/committee-heads');
+const { leadersByClub, countMembers } = require('../services/clubs/club-member-count');
 const { staffRoleAssignments } = require('../services/staff/staff-google-auth');
 const { facultyName, miuIdFromEmail } = require('../public/assets/js/student-fields');
 const { personNameCase } = require('../services/clubs/excel-autofix');
@@ -254,7 +255,10 @@ async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmi
     fixed.push(`${item.email}: the application has the same name now`);
   }
   fixed.push(...describe(changes, was));
-  const total = last.memberRoster.filter(member => !norm(member.email)).length + accepted.filter(item => item.status === 'accepted' && !norm(item.email)).length + people.size;
+  // The same count as the site shows: the list, accepted students, and the president, vice presidents and heads.
+  const joined = accepted.filter(item => item.status === 'accepted').map(item => norm(item.email));
+  const staffAccounts = await ClubAccount.find({}).select('email role clubId committee assignedClubIds roleAssignments').session(session).lean();
+  const total = countMembers({ roster: Array.from(last.memberRoster), acceptedEmails: joined, blankEmailCount: joined.filter(email => !email).length, leaders: leadersByClub(staffAccounts).get(clubId) });
   const countWrong = last.members !== total;
   if (countWrong) {
     fixed.push(`number of members: ${total} (was ${last.members})`);

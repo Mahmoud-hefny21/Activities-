@@ -6,6 +6,7 @@ test('a club counts its list, accepted students and people with a role, each onc
   const leaders = leadersByClub([
     { email: 'Pres@x.eg', role: 'president', clubId: 1 },
     { email: 'both@x.eg', roleAssignments: [{ role: 'vice_president', clubId: 1 }, { role: 'head', clubId: 1, committee: 'PR' }, { role: 'head', clubId: 2, committee: 'HR' }] },
+    { email: 'dev@x.eg', roleAssignments: [{ role: 'software_development', clubId: 0 }, { role: 'president', clubId: 1 }] },
     { email: 'advisor@x.eg', role: 'supervisor', clubId: 0, assignedClubIds: [1] }
   ]);
   const club = { roster: [{ email: 'pres@x.eg ' }, { name: 'No email' }], acceptedEmails: ['pres@x.eg', 'new@x.eg'], blankEmailCount: 1 };
