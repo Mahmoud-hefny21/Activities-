@@ -55,6 +55,8 @@ anything users see or do. Read all of this before changing code.
   times are the owner's: president, vice president, IT head (`isItCommittee` knows the committee's other names) or a head given Attendance.
 - There is one attendance scanner, `client/components/attendance/scanner.jsx`, for the scanner page and the admin tool. `reverse-attendance.jsx`
   next to it is the student's QR page and what both share.
+- Emails: every email uses the one design in `services/platform/email-template.js` (`emailContent`). Password and request emails go through SMTP
+  (`SMTP_*`, `EMAIL_FROM`, `APP_BASE_URL`), student emails through OneSignal. A request email older than three days is never sent by itself.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
 - The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:

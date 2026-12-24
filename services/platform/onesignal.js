@@ -1,5 +1,7 @@
 'use strict';
 
+const { emailContent } = require('./email-template');
+
 const ONESIGNAL_API_URL = 'https://api.onesignal.com/notifications';
 
 class OneSignalApiError extends Error {
@@ -60,11 +62,7 @@ async function sendOneSignalPush({ appId, apiKey, externalId, externalIds, allSu
   return { messageId: typeof result.id === 'string' ? result.id : '' };
 }
 
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
-}
-
-async function sendOneSignalEmail({ appId, apiKey, externalId, externalIds, subject, message, url, fetchImpl = fetch }) {
+async function sendOneSignalEmail({ appId, apiKey, externalId, externalIds, subject, message, button = 'Open MIU Activities', url, fetchImpl = fetch }) {
   if (!appId || !apiKey) throw new Error('ONESIGNAL_NOT_CONFIGURED');
   if (!subject || !message || !url) throw new Error('ONESIGNAL_INVALID_MESSAGE');
   const recipients = resolveExternalIds(externalId, externalIds);
@@ -80,7 +78,7 @@ async function sendOneSignalEmail({ appId, apiKey, externalId, externalIds, subj
       target_channel: 'email',
       include_aliases: { external_id: recipients },
       email_subject: subject,
-      email_body: `<p>${escapeHtml(message)}</p><p><a href="${escapeHtml(url)}">Open the club feed</a></p>`
+      email_body: emailContent({ title: subject.replace(/^MIU Activities: /, ''), message, button: { label: button, url } }).html
     }),
     signal: AbortSignal.timeout(8000)
   });

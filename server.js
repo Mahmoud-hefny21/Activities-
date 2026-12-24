@@ -33,6 +33,7 @@ const { describeVisitorDevice, createVisitorDeviceCode } = require('./services/s
 const { getVisitorIpAddress } = require('./services/security/visitor-network');
 const { allowAttempt } = require('./services/security/attempt-limit');
 const { parseInteraction, registerFeedbackRoutes } = require('./services/content/student-feedback');
+const { emailContent } = require('./services/platform/email-template');
 const { OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush, sendOneSignalEmail } = require('./services/platform/onesignal');
 const {
   Club,
@@ -2776,6 +2777,7 @@ async function dispatchAcceptedApplicationPush(application) {
       externalId,
       subject: 'MIU Activities: application update',
       message: 'Your club application status has been updated.',
+      button: 'View my application',
       url: notificationUrl
     }));
   }
@@ -2916,6 +2918,7 @@ async function dispatchPublishedContentNotifications({ source, contentId, revisi
     externalIds: emailStudentIds,
     subject: `New ${kind}: ${safeTitle}`,
     message,
+    button: 'Open the club feed',
     url: feedUrl
   }));
 }
@@ -7636,6 +7639,10 @@ async function limitPasswordResetRequests(req, res, next) {
   }
 }
 
+const passwordResetEmail = url => ({ subject: 'Reset your MIU Activities password', ...emailContent({
+  title: 'Reset your password', message: 'Choose a new password for your MIU Activities account.', button: { label: 'Choose a new password', url },
+  note: 'The link works once, for 20 minutes. If you did not ask for it, ignore this email.' }) });
+
 // Saves a new reset link for a club or dashboard account and emails it. `mail(url)` gives the subject, text and html.
 // The link is taken back when the email cannot be sent.
 async function sendPasswordResetLink({ email, transporter, baseUrl, mail }) {
@@ -7677,11 +7684,7 @@ async function requestClubPasswordReset(email) {
   const baseUrl = getPasswordResetBaseUrl();
   if (!transporter || !baseUrl) throw new Error('Password recovery email is not configured. Ask the site administrator to configure email delivery.');
 
-  await sendPasswordResetLink({ email, transporter, baseUrl, mail: url => ({
-    subject: 'Reset Your MIU Club Dashboard Password',
-    text: `Hello,\n\nA password reset was requested for your MIU club or dashboard account.\n\nUse this link to create and confirm a new password:\n${url}\n\nThis link expires in 20 minutes and can only be used once. If you did not request this, you can safely ignore this email.`,
-    html: `<p>Hello,</p><p>A password reset was requested for your MIU club or dashboard account.</p><p><a href="${url}">Create a new password</a></p><p>This link expires in 20 minutes and can only be used once. If you did not request this, you can safely ignore this email.</p>`
-  }) });
+  await sendPasswordResetLink({ email, transporter, baseUrl, mail: passwordResetEmail });
   return { status: 'sent', email };
 }
 
@@ -7711,11 +7714,7 @@ app.post('/api/password-reset/request', limitPasswordResetRequests, async (req, 
   try {
     if (!await ClubAccount.exists({ email })) { await padPasswordRecoveryResponse(recoveryStartedAt); return res.json({ message: PASSWORD_RECOVERY_MESSAGE }); }
 
-    await sendPasswordResetLink({ email, transporter, baseUrl, mail: url => ({
-      subject: 'Reset Your Password — Student Club Portal',
-      text: `Hello,\n\nWe received a request to reset the password for your Student Club Portal account.\n\nOpen this link to create a new password:\n${url}\n\nThis link expires in 20 minutes and can only be used once. If you did not request a password reset, you can safely ignore this email.`,
-      html: `<p>Hello,</p><p>We received a request to reset the password for your Student Club Portal account.</p><p><a href="${url}">Reset your password</a></p><p>This link expires in 20 minutes and can only be used once. If you did not request a password reset, you can safely ignore this email.</p>`
-    }) });
+    await sendPasswordResetLink({ email, transporter, baseUrl, mail: passwordResetEmail });
 
     await padPasswordRecoveryResponse(recoveryStartedAt);
     return res.json({ message: PASSWORD_RECOVERY_MESSAGE });

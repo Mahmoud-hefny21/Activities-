@@ -95,7 +95,7 @@ test('direct email worker sends external mail, excludes notification-only messag
   await f.engine.sendMessage(admin, payload);
   for (let i = 0; i < 30 && f.notifications.rows[0].emailStatus !== 'sent'; i++) await new Promise(resolve => setTimeout(resolve, 5));
   assert.equal(f.notifications.rows[0].emailStatus, 'sent');
-  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'external@example.test'); assert.equal(sent[0].text, 'External message');
+  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'external@example.test'); assert.equal(sent[0].text, 'Hello\n\nExternal message\n\nMIU Activities'); assert.doesNotMatch(sent[0].html, /<a /);
   await f.engine.sendMessage(admin, { ...payload, requestId: crypto.randomUUID(), email: owner.email, channel: 'notification' });
   await f.engine.deliver(); assert.equal(sent.length, 1);
   assert.ok(f.AuditLog.rows.some(row => row.action === 'workflow_email_sent'));
@@ -104,6 +104,26 @@ test('direct email worker sends external mail, excludes notification-only messag
   for (let i = 0; i < 30 && failed.notifications.rows[0].emailStatus !== 'failed'; i++) await new Promise(resolve => setTimeout(resolve, 5));
   assert.equal(failed.notifications.rows[0].emailStatus, 'failed');
   assert.ok(failed.AuditLog.rows.some(row => row.action === 'workflow_email_failed'));
+});
+
+test('request emails say what happened, open the request, and old unsent ones stay unsent', async () => {
+  const sent = [], options = { env: { EMAIL_FROM: 'site@example.test', APP_BASE_URL: 'https://example.test' } }, f = fixture(options);
+  const row = await f.engine.createNew('content', { id: 71, clubId: 1, clubName: 'Rawi', type: 'event', title: 'Walk <b>&</b> talk', status: 'pending_pr' }, owner);
+  assert.ok(row);
+  await new Promise(resolve => setImmediate(resolve));
+  // The mail server is only set up now.
+  options.transport = { async sendMail(message) { sent.push(message); return { accepted: [message.to], messageId: 'id' }; } };
+  const notices = f.notifications.rows;
+  assert.match(notices[0].message, /^Submitted\. Waiting for \S/);
+  for (const notice of notices) notice.nextAttemptAt = new Date(Date.now() - 4 * 86400000);
+  await f.engine.deliver();
+  assert.equal(sent.length, 0, 'four days old: never sent by itself');
+  for (const notice of notices) notice.nextAttemptAt = new Date();
+  await f.engine.deliver();
+  assert.equal(sent.length, notices.length);
+  assert.match(sent[0].html, /Walk &lt;b&gt;&amp;&lt;\/b&gt; talk/);
+  assert.match(sent[0].html, /href="https:\/\/example\.test\/pages\/workflow\.html\?kind=content&amp;id=71"[^>]*>Open the request</);
+  assert.match(sent[0].text, /https:\/\/example\.test\/pages\/workflow\.html\?kind=content&id=71/);
 });
 
 test('direct message endpoints restrict sending to same-origin admins and keep recipient inboxes private', async t => {

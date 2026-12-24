@@ -3,6 +3,12 @@ const { isDeepStrictEqual } = require('node:util');
 const P = require('./workflow-policy');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
 const { WorkflowDefinition, WorkflowNotification } = require('./workflow-models');
+const { emailContent } = require('../platform/email-template');
+// An email nobody could send for three days is old news. Without this limit, a site that gets its mail server later
+// would send every notice since its first day at once. "Retry" sets nextAttemptAt again, so that still works.
+const EMAIL_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
+const ACTION_WORDS = { approve: 'Approved', reject: 'Rejected', request_changes: 'Changes requested', comment: 'New comment', forward: 'Forwarded', assign: 'Reviewers assigned',
+  remove_media: 'Photo or video removed', resubmitted: 'Sent again with corrections', reviewer_availability_updated: 'Reviewers updated' };
 const pending = role => ({ supervisor: 'pending_supervisor', english: 'pending_english', security: 'pending_security', dean: 'pending_dean', president: 'pending_club', head: 'pending_club' }[role] || 'pending_pr');
 function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, publish, validatePatch, transport, afterCommit = async () => {}, unpublish = async () => {}, afterRemove = async () => {}, owesEventReport = async () => false, env = process.env,
   definitions = WorkflowDefinition, notifications = WorkflowNotification, customRoles = null, adminEmail = () => env.ADMIN_EMAIL || '' }) {
@@ -68,7 +74,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
         result = existing; return;
       }
       if (channel !== 'email' && !(await messageRecipients(session)).some(account => account.email === email && account.canNotify)) P.fail(422, 'In-app notifications require a registered staff account with notification access. Choose email for this address.');
-      const emailConfigured = transport() && env.EMAIL_FROM && (env.SITE_URL || env.ONESIGNAL_SITE_URL);
+      const emailConfigured = transport() && env.EMAIL_FROM && (env.SITE_URL || env.ONESIGNAL_SITE_URL || env.APP_BASE_URL);
       [result] = await notifications.create([{ eventKey, recipientEmail: email, kind: 'message', requestRef: requestId,
         title, message, link: '/pages/workflow.html', delivery: { channel, senderEmail: actor.email },
         emailStatus: channel === 'notification' ? null : emailConfigured ? 'pending' : 'unconfigured' }], { session });
@@ -116,9 +122,9 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
       const eventKey = crypto.createHash('sha256').update(`${kind}:${ref}:${created}:${record.workflow.revision}:${email}`).digest('hex');
       await notifications.create([{ eventKey, recipientEmail: email, kind, requestRef: ref,
         title: `${record.clubName || 'MIU'}: ${record.title || record.speakerName}`,
-        message: `${event.action}. Status: ${record.workflow.state}. Stage: ${stage?.name || 'Completed'}.${record.status === 'scheduled' && !record.publishAt ? ' It goes live on the website after the report of the previous event is approved.' : ''}${selected ? ' Requested fields: ' + selected + '.' : ''}${event.comment ? '\n' + event.comment : ''}`,
+        message: `${ACTION_WORDS[event.action] || event.action}.${record.workflow.state === 'review' && stage ? ` Waiting for ${stage.name}.` : record.status === 'published' ? ' It is live on the website.' : ''}${record.status === 'scheduled' && !record.publishAt ? ' It goes live on the website after the report of the previous event is approved.' : ''}${selected ? ' Please correct: ' + selected + '.' : ''}${event.comment ? '\n' + event.comment : ''}`,
         link: `/pages/workflow.html?kind=${kind}&id=${encodeURIComponent(ref)}`,
-        emailStatus: transport() && env.EMAIL_FROM && (env.SITE_URL || env.ONESIGNAL_SITE_URL) ? 'pending' : 'unconfigured' }], { session });
+        emailStatus: transport() && env.EMAIL_FROM && (env.SITE_URL || env.ONESIGNAL_SITE_URL || env.APP_BASE_URL) ? 'pending' : 'unconfigured' }], { session });
     }
   }
   async function advance(record, start, session, preserve = false) {
@@ -402,11 +408,11 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     if (delivering) return;
     delivering = true;
     try {
-      const sender = transport(), base = env.SITE_URL || env.ONESIGNAL_SITE_URL;
+      const sender = transport(), base = env.SITE_URL || env.ONESIGNAL_SITE_URL || env.APP_BASE_URL;
       if (!sender || !env.EMAIL_FROM || !base) return;
       const origin = new URL(base); if (!['http:', 'https:'].includes(origin.protocol)) return;
       const now = new Date();
-      const jobs = await notifications.find({ 'delivery.channel': { $ne: 'notification' }, emailStatus: { $in: ['pending', 'failed', 'unconfigured', 'sending'] }, attempts: { $lt: 5 }, nextAttemptAt: { $lte: now }, $or: [{ leaseUntil: null }, { leaseUntil: { $lt: now } }] }).sort({ createdAt: 1 }).limit(10).lean();
+      const jobs = await notifications.find({ 'delivery.channel': { $ne: 'notification' }, emailStatus: { $in: ['pending', 'failed', 'unconfigured', 'sending'] }, attempts: { $lt: 5 }, nextAttemptAt: { $lte: now, $gte: new Date(now - EMAIL_MAX_AGE_MS) }, $or: [{ leaseUntil: null }, { leaseUntil: { $lt: now } }] }).sort({ createdAt: 1 }).limit(10).lean();
       for (const job of jobs) {
         const leaseId = crypto.randomUUID();
         const claimed = await notifications.findOneAndUpdate({ _id: job._id, attempts: job.attempts, $or: [{ leaseUntil: null }, { leaseUntil: { $lt: now } }] }, { $set: { leaseId, leaseUntil: new Date(Date.now() + 120000), emailStatus: 'sending' }, $inc: { attempts: 1 } }, { new: true }).lean();
@@ -431,7 +437,8 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
           continue;
         }
         try {
-          const delivery = await sender.sendMail({ from: env.EMAIL_FROM, to: job.recipientEmail, subject: 'MIU Activities: ' + job.title, text: job.message + (job.kind === 'message' && job.delivery?.channel === 'email' ? '' : '\n\n' + new URL(job.link, origin).toString()), messageId: `<workflow-${job.eventKey}@miu-clubs.local>` });
+          const delivery = await sender.sendMail({ from: env.EMAIL_FROM, to: job.recipientEmail, subject: 'MIU Activities: ' + job.title, ...emailContent({ title: job.title, message: job.message,
+            button: job.kind === 'message' && job.delivery?.channel === 'email' ? null : { label: ['message', 'configuration'].includes(job.kind) ? 'Open MIU Activities' : 'Open the request', url: new URL(job.link, origin).toString() } }), messageId: `<workflow-${job.eventKey}@miu-clubs.local>` });
           if (delivery.rejected?.length || Array.isArray(delivery.accepted) && !delivery.accepted.length) throw new Error('EMAIL_REJECTED');
           await transaction(async session => {
             await notifications.updateOne({ _id: job._id, leaseId }, { $set: { emailStatus: 'sent', leaseUntil: null, errorCode: '', providerMessageId: delivery.messageId || '' } }).session(session);

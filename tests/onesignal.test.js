@@ -77,6 +77,7 @@ test('sends email through OneSignal to the authenticated external ID without exp
   assert.equal(request.url, ONESIGNAL_API_URL);
   assert.deepEqual(JSON.parse(request.options.body).include_aliases, { external_id: ['student-object-id'] });
   assert.equal(JSON.parse(request.options.body).target_channel, 'email');
+  assert.match(JSON.parse(request.options.body).email_body, /href="https:\/\/clubs\.example\/\?myForms=1"[^>]*>Open MIU Activities</);
   assert.equal(JSON.stringify(JSON.parse(request.options.body)).includes(baseMessage.apiKey), false);
   assert.deepEqual(result, { messageId: 'email-message-id' });
 });
