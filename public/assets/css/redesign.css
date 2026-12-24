@@ -15646,9 +15646,12 @@ html.clubs-page #categoryChips:empty::before {
 }
 /* Home: the line under the title reads as part of it, and the numbers' icons are clear on the dark card. */
 #homeView .miu-hero-copy #homePageSubtitle {
-  font-size: clamp(.76rem, 1.5vw, 1.08rem);
-  font-weight: 600;
+  color: var(--miu-navy) !important;
+  font-size: clamp(.8rem, 1.5vw, 1.12rem);
+  font-weight: 700;
+  letter-spacing: -.03em;
 }
+:root[data-theme=dark] #homeView .miu-hero-copy #homePageSubtitle { color: #fff6f4 !important; }
 @media (max-width: 740px) {
   #homeView .miu-hero-copy #homePageSubtitle { margin-block: 10px 13px; line-height: 1.25; }
 }
