@@ -9602,6 +9602,7 @@ function MarkGraduated({ ui, onClose, onDone }) {
 			children: "Loading students…"
 		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ByMajorAndBatch, {
 			ui,
+			goBack: true,
 			people: data.students,
 			majors: data.majors,
 			describe: (total) => total ? count$1(total, "student") : "No students",
@@ -9826,7 +9827,7 @@ var Choices = ({ label, items, describe, onChoose }) => /* @__PURE__ */ (0, impo
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: describe(total) })]
 	}, name))
 });
-function ByMajorAndBatch({ ui, people, majors, describe, empty, onMove, children }) {
+function ByMajorAndBatch({ ui, people, majors, describe, empty, goBack, onMove, children }) {
 	const [major, setMajor] = (0, import_react.useState)(""), [batch, setBatch] = (0, import_react.useState)("");
 	const go = (nextMajor = "", nextBatch = "") => {
 		onMove?.();
@@ -9842,15 +9843,24 @@ function ByMajorAndBatch({ ui, people, majors, describe, empty, onMove, children
 		major && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
 			className: "graduate-path",
 			"aria-label": "Major and batch",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-				small: true,
-				onClick: () => go(),
-				children: "All majors"
-			}), batch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-				small: true,
-				onClick: () => go(major),
-				children: `Batches of ${major}`
-			})]
+			children: [
+				goBack && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+					small: true,
+					icon: "back",
+					onClick: () => go(batch && major),
+					children: "Go back"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+					small: true,
+					onClick: () => go(),
+					children: "All majors"
+				}),
+				batch && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+					small: true,
+					onClick: () => go(major),
+					children: `Batches of ${major}`
+				})
+			]
 		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Heading, { children: !major ? "Choose a major" : !batch ? `${major}: choose a batch` : `${major}, ${batch === NO_BATCH ? batch : `batch ${batch}`}` }),
 		!major ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Choices, {
@@ -41052,7 +41062,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=216908b3a3",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=1270194610",
 		"preloads": [],
 		"spa": false
 	},
@@ -41070,7 +41080,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=916d3fd8ea",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=3b1dfbe40e",
 		"preloads": [],
 		"spa": false
 	},
@@ -41449,10 +41459,10 @@ var info = [
 ];
 var bundles = {
 	"attendance": "/assets/react/attendance.js?v=cd6e2ad4f7",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=216908b3a3",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=1270194610",
 	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=eb5199bf9d",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=1156ff32b9",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=916d3fd8ea",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=3b1dfbe40e",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=eb5199bf9d",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=2b9a08f47b",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=a6da5772dc",
@@ -41472,7 +41482,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=8ed4aec778",
 	"speaker-request": "/assets/react/speaker-request.js?v=62814a13ad",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=8aeca13468",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=be8f50f750",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

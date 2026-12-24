@@ -89,7 +89,12 @@ test.each([['PR', () => openStaff(PrBody)], ['Admin', () => openAdmin('graduates
   expect(boxes()).toEqual(['20231 student', '20221 student']);
   await choose(/^2022/);
   expect(within(dialog).getAllByRole('button', { name: /^Mark .* as graduated$/ }).map(button => button.getAttribute('aria-label'))).toEqual(['Mark Mona Adel as graduated']);
-  await choose('Batches of Pharmacy');
+  await choose('Go back');
+  expect(boxes(), 'one step: from the students to the batches').toEqual(['20231 student', '20221 student']);
+  await choose('Go back');
+  expect(boxes(), 'one step: from the batches to the majors').toHaveLength(3);
+  expect(within(dialog).queryByRole('button', { name: 'Go back' }), 'nothing before the majors').toBeNull();
+  await choose(/^Pharmacy/); await choose(/^2022/); await choose('Batches of Pharmacy');
   expect(boxes()).toHaveLength(2);
   await choose('All majors'); await choose(/^Dentistry/);
   expect(dialog.textContent).toContain('No students to mark as graduated in this major.');

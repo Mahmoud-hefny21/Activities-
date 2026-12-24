@@ -30,7 +30,7 @@ function MarkGraduated({ ui, onClose, onDone }) {
   }
   return <ui.Dialog title="Mark a student as graduated" note="Choose the major, the batch, then the student." onClose={onClose}>
     {state.error && <p className="certificate-error" role="alert">{state.error}</p>}
-    {!data ? !state.error && <p className="sa-note" role="status">Loading students…</p> : <ByMajorAndBatch ui={ui} people={data.students} majors={data.majors} describe={total => total ? count(total, 'student') : 'No students'} empty="No students to mark as graduated in this major.">{students => <ui.Lines items={students.map(student => ({ key: student.email, title: student.name, note: words(student.universityId, student.typedMajor, student.clubs.join(', ') || 'No club'),
+    {!data ? !state.error && <p className="sa-note" role="status">Loading students…</p> : <ByMajorAndBatch ui={ui} goBack people={data.students} majors={data.majors} describe={total => total ? count(total, 'student') : 'No students'} empty="No students to mark as graduated in this major.">{students => <ui.Lines items={students.map(student => ({ key: student.email, title: student.name, note: words(student.universityId, student.typedMajor, student.clubs.join(', ') || 'No club'),
       action: <ui.Button small busy={state.busy === student.email} disabled={Boolean(state.busy)} aria-label={`Mark ${student.name} as graduated`} onClick={() => mark(student)}>Mark as graduated</ui.Button> }))} />}</ByMajorAndBatch>}
   </ui.Dialog>;
 }
@@ -96,13 +96,15 @@ const majorOf = person => person.major || NO_MAJOR, batchOf = person => person.b
 const Choices = ({ label, items, describe, onChoose }) => <div className="sa-stats graduate-choices" role="group" aria-label={label}>
   {items.map(({ name, total }) => <button key={name} type="button" className="sa-stat" onClick={() => onChoose(name)}><strong>{name}</strong><span>{describe(total)}</span></button>)}
 </div>;
-function ByMajorAndBatch({ ui, people, majors, describe, empty, onMove, children }) {
+function ByMajorAndBatch({ ui, people, majors, describe, empty, goBack, onMove, children }) {
   const [major, setMajor] = useState(''), [batch, setBatch] = useState('');
   const go = (nextMajor = '', nextBatch = '') => { onMove?.(); setMajor(nextMajor); setBatch(nextBatch); };
   const inMajor = people.filter(person => majorOf(person) === major), choices = (names, rows, read) => [...new Set([...names, ...rows.map(read)])].sort().map(name => ({ name, total: rows.filter(row => read(row) === name).length }));
   const batches = choices(majors.find(item => item.name === major)?.batches || [], inMajor, batchOf).sort((a, b) => (a.name === NO_BATCH) - (b.name === NO_BATCH) || b.name.localeCompare(a.name));
   return <>
     {major && <nav className="graduate-path" aria-label="Major and batch">
+      {/* Not "Back": layout.js sends every button that starts with it to the previous page. */}
+      {goBack && <ui.Button small icon="back" onClick={() => go(batch && major)}>Go back</ui.Button>}
       <ui.Button small onClick={() => go()}>All majors</ui.Button>
       {batch && <ui.Button small onClick={() => go(major)}>{`Batches of ${major}`}</ui.Button>}
     </nav>}
