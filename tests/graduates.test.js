@@ -56,7 +56,7 @@ async function site(t, role = 'pr', change = () => {}, extra = {}) {
     const bytes = Buffer.from(await response.arrayBuffer());
     return { status: response.status, bytes, body: response.headers.get('content-type')?.includes('json') ? JSON.parse(bytes) : null };
   };
-  return { models, who, call };
+  return { models, who, call, url: `http://127.0.0.1:${server.address().port}` };
 }
 async function pdfDesign(width = 842, height = 595, rotate = 0) {
   const pdf = await PDFDocument.create(), page = pdf.addPage([width, height]);
@@ -79,6 +79,44 @@ test('students to graduate come once each, with their major and the batch of the
   const { majors, students } = (await call('GET', '/students')).body;
   assert.equal(majors.length, 11, 'every major of the university, also without students');
   assert.deepEqual(students.map(({ name, major, typedMajor, batch }) => [name, major, typedMajor, batch]), [['Ali', 'Other or no major recorded', '', ''], ['Lina', 'Other or no major recorded', 'Space Studies', ''], ['Nour Hassan', 'Faculty of Computer Science', '', '2021']]);
+});
+
+test('the university\'s system graduates students by itself, only with its key', async t => {
+  const key = 'k'.repeat(40), cache = [];
+  let set = key;
+  const { models, call, who, url } = await site(t, '', withRoles, { syncKey: () => set, afterGraduation: async address => { cache.push(address); },
+    // Like the real one: an error puts everything back.
+    inTransaction: async work => { const saved = Object.values(models).map(model => [model.rows, structuredClone(plainRows(model))]); try { return await work({}); } catch (error) { for (const [rows, before] of saved) rows.splice(0, rows.length, ...before); throw error; } } });
+  const send = async (body, bearer = key) => { const response = await fetch(`${url}/api/integrations/graduates`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...bearer && { Authorization: `Bearer ${bearer}` } }, body: JSON.stringify(body) }); return [response.status, await response.json()]; };
+  const results = async (body, bearer) => (await send(body, bearer))[1].results.map(item => item.result);
+  const students = [{ email: email.toUpperCase() }];
+  for (const wrong of ['', 'x'.repeat(40)]) assert.equal((await send({ students }, wrong))[0], 401);
+  for (const none of ['', 'short']) { set = none; assert.equal((await send({ students }, none))[0], 503, 'off without a proper key'); }
+  set = key;
+  for (const body of [{}, { students: [] }, { students: Array(501).fill({ email }) }]) assert.equal((await send(body))[0], 400);
+
+  assert.deepEqual(await results({ students, check: true }), ['would_graduate']);
+  assert.deepEqual([models.Graduate.rows.length, models.ClubAccount.rows.length, cache], [0, 1, []], 'a trial changes nothing');
+
+  assert.deepEqual(await results({ students: [...students, { email: 'nobody@miuegypt.edu.eg' }, { email: 'no address' }, null, ...students] }), ['graduated', 'not_found', 'invalid', 'invalid', 'already_graduated']);
+  assert.equal(models.ClubAccount.rows.length, 0, 'the club roles are gone');
+  assert.deepEqual(models.Club.rows[0].memberRoster.map(member => member.id), ['m2']);
+  assert.deepEqual(cache, [email]);
+  assert.deepEqual(models.AuditLog.rows.map(row => [row.actorEmail, row.action]), [['University system', 'graduated_by_university']]);
+
+  who.role = 'pr';
+  const [{ id }] = (await call('GET', '')).body.graduates;
+  assert.equal((await call('GET', `/${id}`)).body.graduatedBy, 'University system');
+  assert.equal((await call('DELETE', `/${id}`)).status, 200);
+  const on = days => new Date(Date.now() + days * 86400000).toISOString();
+  assert.deepEqual(await results({ students: [{ email }, { email, graduationDate: on(-1) }, { email, graduationDate: 'soon' }] }), Array(3).fill('undone_by_staff'));
+  assert.deepEqual(await results({ students: [{ email, graduationDate: on(1) }] }), ['graduated'], 'a later graduation counts');
+});
+
+test('someone with a club role and no other record can graduate too', async t => {
+  const boss = 'boss@miuegypt.edu.eg', { models, call } = await site(t, 'pr', models => models.ClubAccount.rows.push(accountOf(boss, role('president', 1))));
+  assert.equal((await call('POST', '', { email: boss })).status, 201);
+  assert.equal(models.ClubAccount.rows.some(account => account.email === boss), false);
 });
 
 test('graduation ends the membership and keeps the account, the history and every check-in', async t => {

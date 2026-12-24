@@ -6,6 +6,7 @@ const { createGraduates } = require('./graduates');
 const { createCertificates } = require('./certificates');
 const { MAX_FILE_BYTES, isPng } = require('./certificate-pdf');
 const { certificateEmail } = require('./certificate-email');
+const { registerGraduateSync } = require('./graduate-sync');
 
 const STAFF = ['pr', 'dean'];
 const UPLOAD_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
@@ -106,6 +107,7 @@ function registerGraduates(app, deps) {
   // A file over the limit or a broken upload answers like every other error.
   router.use((error, req, res, next) => res.headersSent ? next(error) : res.status(error.status || 400).json({ message: error.type === 'entity.too.large' ? 'The file is larger than 10 MB.' : 'The upload could not be read. Please try again.' }));
   app.use('/api/graduates', router);
+  registerGraduateSync(app, { ...models, ...deps, graduates, afterGraduation });
 }
 
 module.exports = { registerGraduates };

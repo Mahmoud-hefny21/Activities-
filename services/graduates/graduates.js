@@ -131,6 +131,7 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
       } });
       ended.push({ club, removed });
     }
+    if (!person && clubRolesOf(account, new Map()).length) person = { ...account, name: account.name || email.split('@')[0] }; // a club role and nothing else
     if (!person) throw fail(404, 'This student was not found.');
     const names = new Map((await Club.find({}).select('id name').session(session).lean()).map(club => [club.id, club.name]));
     const roles = clubRolesOf(account, names);

@@ -72,7 +72,8 @@ function stageIndexing(env = process.env) {
 }
 // Google's full-page sign-in posts here from accounts.google.com; that route checks Google's
 // g_csrf_token double-submit cookie and the sign-in nonce instead of the origin.
-const CROSS_SITE_POSTS = new Set(['/student-auth/google/redirect']);
+// The university's system has no origin and no cookie: its route asks for a secret key (services/graduates/graduate-sync.js).
+const CROSS_SITE_POSTS = new Set(['/student-auth/google/redirect', '/integrations/graduates']);
 function protectMutations(req, res, next) {
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return next();
   if (req.method === 'POST' && CROSS_SITE_POSTS.has(req.path)) return next();
