@@ -33,6 +33,7 @@ function fixture() {
       }
     },
     ClubAccount: {
+      find: () => chain(dbAccounts),
       findOne: filter => chain(dbAccounts.find(account => filter.email ? account.email === filter.email : filter.googleSub ? account.googleSub === filter.googleSub : String(account._id) === String(filter._id)) || null),
       findOneAndUpdate(filter, update, options) {
         const existing = dbAccounts.find(account => String(account._id) === String(filter._id) && (filter.sessionVersion === undefined || (account.sessionVersion || 0) === filter.sessionVersion));
@@ -49,7 +50,7 @@ function fixture() {
     },
     StudentAccount: { exists: async () => studentCollision },
     Application: { aggregate: () => chain([]) },
-    require: name => name === './services/clubs/new-club-accounts' ? require('../services/clubs/new-club-accounts') : ({ StudentFeedback: { aggregate: () => chain([]) } }),
+    require: name => ['./services/clubs/new-club-accounts', './services/clubs/club-member-count'].includes(name) ? require(`.${name}`) : ({ StudentFeedback: { aggregate: () => chain([]) } }),
     publicFields: '', publicClubProjection: () => ({}), sendRevalidatedPublicJson: (req, res, records) => res.json(records), sharedPublicRead: (key, load) => load(),
     toApiRecord: value => value, sanitizePublicClub: require('../services/clubs/public-club-media').sanitizePublicClub,
     cleanText: (value, limit) => String(value || '').trim().slice(0, limit), positiveNumber: value => Math.max(0, Number(value) || 0),
@@ -147,6 +148,7 @@ test('new club receives a president account and appears in both public API varia
     assert.equal(homepage.code, 200);
     assert.ok(homepage.body.some(club => club.id === 51 && club.name === state.payload.name));
     assert.equal(homepage.body.find(club => club.id === 50).members, 0, 'member totals come from roster and accepted applications, not the legacy manual count');
+    assert.equal(homepage.body.find(club => club.id === 51).members, 1, 'the president counts too');
   }
   const login = await require('../services/staff/staff-google-auth').resolveStaffGoogleAccount(state.context.ClubAccount,
     { email: state.payload.clubLoginEmail, googleSub: 'verified-google-subject' });

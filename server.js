@@ -2429,7 +2429,7 @@ app.get('/api/clubs', async (req, res) => {
 });
 
 async function readPublicClubList() {
-  const [clubsFromDatabase, acceptedMemberGroups] = await Promise.all([
+  const [clubsFromDatabase, acceptedMemberGroups, staffAccounts] = await Promise.all([
     Club.aggregate([{ $match: { archivedAt: null } }, { $sort: { sortOrder: 1, id: 1 } },
       { $project: publicClubProjection() }]),
     Application.aggregate([
@@ -2440,7 +2440,8 @@ async function readPublicClubList() {
         emails: { $addToSet: '$email' },
         blankEmailCount: { $sum: { $cond: [{ $eq: ['$email', ''] }, 1, 0] } }
       } }
-    ])
+    ]),
+    ClubAccount.find({}).select('email role clubId committee assignedClubIds roleAssignments').lean()
   ]);
   const applicationWindows = clubsFromDatabase.map((club) => ({
     clubId: club.id,
@@ -2460,18 +2461,14 @@ async function readPublicClubList() {
     ])
   ]);
   const acceptedMembersByClub = new Map(acceptedMemberGroups.map((group) => [Number(group._id), group]));
+  const { leadersByClub, countMembers } = require('./services/clubs/club-member-count');
+  const leaders = leadersByClub(staffAccounts);
   const membersByClub = new Map(clubsFromDatabase.map((club) => {
-    const roster = Array.isArray(club.memberRoster) ? club.memberRoster : [];
-    const rosterEmails = new Set(roster.map((member) => String(member.email || '').trim().toLowerCase()).filter(Boolean));
     const accepted = acceptedMembersByClub.get(Number(club.id));
-    let combinedCount = roster.length + (Number(accepted?.blankEmailCount) || 0);
-    for (const email of accepted?.emails || []) {
-      if (email && !rosterEmails.has(email)) {
-        rosterEmails.add(email);
-        combinedCount += 1;
-      }
-    }
-    return [club.id, combinedCount];
+    return [club.id, countMembers({
+      roster: Array.isArray(club.memberRoster) ? club.memberRoster : [], acceptedEmails: accepted?.emails,
+      blankEmailCount: Number(accepted?.blankEmailCount) || 0, leaders: leaders.get(Number(club.id))
+    })];
   }));
   const applicantsByClub = new Map(applicationTotals.map((club) => [Number(club._id), club.count]));
   const ratingByClub = new Map(ratings.map((row) => [row._id, row]));
