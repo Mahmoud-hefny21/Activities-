@@ -55,7 +55,7 @@ test('removing a committee keeps everyone in the club as General members who wai
 
   // They wait until someone gives them a committee.
   const overview = committees.committeeOverview({ known: ['General', 'PR'], availability: mine.committeeAvailability, heads: [{ email: mail('p'), title: 'Head', committee: 'PR' }], members: mine.memberRoster });
-  assert.deepEqual(overview, { committees: [{ committee: 'PR', status: 'full', heads: [{ email: mail('p'), title: 'Head' }], members: 1 }], needCommittee: 2 });
+  assert.deepEqual(overview, { committees: [{ committee: 'PR', status: 'full', heads: [{ email: mail('p'), title: 'Head' }], members: 1 }], general: 2, needCommittee: 2 });
   assert.equal(committees.waitingFrom({ committee: 'PR', unassignedFrom: 'Podcast' }), '');
 });
 

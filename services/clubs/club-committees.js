@@ -100,6 +100,7 @@ function committeeOverview({ known, availability, heads, members }) {
     committees: known.filter(name => !isFixed(name)).map(committee => ({ committee, status: status.get(norm(committee)) || '',
       heads: heads.filter(head => norm(head.committee) === norm(committee)).map(({ email, title }) => ({ email, title })),
       members: members.filter(member => norm(member.committee) === norm(committee)).length })),
+    general: members.filter(member => ['', 'general'].includes(norm(member.committee))).length,
     needCommittee: members.filter(waitingFrom).length
   };
 }

@@ -153,12 +153,13 @@ function leaderSummary(heads) {
   return [main ? `${main} ${main === 1 ? 'Head' : 'Heads'}` : '', co ? `${co} ${co === 1 ? 'Co-Head' : 'Co-Heads'}` : ''].filter(Boolean).join(' · ');
 }
 // Every committee of the club: compact header + member pill, collapsible leaders peek when 2+, and availability/remove actions.
-export function ClubCommittees({ committees, onOffer, onRemove }) {
+// In many clubs most members are General: they are counted in a card of their own, which cannot be edited.
+export function ClubCommittees({ committees, general = 0, onOffer, onRemove }) {
   const [query, setQuery] = useState('');
-  if (!committees.length) return <p className="committee-head-empty">No committees yet.</p>;
   const needle = query.trim().toLocaleLowerCase();
   // A row that does not match is only hidden, so a status chosen in it is still there to save.
   const matches = ({ committee, heads }) => `${committee} ${heads.map(item => item.email).join(' ')}`.toLocaleLowerCase().includes(needle);
+  const showGeneral = general > 0 && 'general'.includes(needle);
   return (
     <>
       {committees.length > 4 && (
@@ -198,7 +199,18 @@ export function ClubCommittees({ committees, onOffer, onRemove }) {
             </div>
           </div>
         ))}
-        {!committees.some(matches) && <p className="committee-head-empty">No committees match that search.</p>}
+        {showGeneral && (
+          <div className="committee-head-row committee-summary-row">
+            <div className="committee-head-details">
+              <div className="committee-title-line">
+                <strong>General</strong>
+                <span className="committee-head-perms">{general} {general === 1 ? 'member' : 'members'}</span>
+              </div>
+            </div>
+          </div>
+        )}
+        {!committees.length ? <p className="committee-head-empty">No committees yet.</p>
+          : !showGeneral && !committees.some(matches) && <p className="committee-head-empty">No committees match that search.</p>}
       </div>
     </>
   );

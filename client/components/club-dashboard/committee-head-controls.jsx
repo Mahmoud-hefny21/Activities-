@@ -71,7 +71,7 @@ async function loadCommitteeAvailability() {
     const response = await fetch('/api/club/committees', { cache: 'no-store' });
     const result = await response.json();
     if (!response.ok) throw new Error(result.message || 'Could not load the committees.');
-    mountInHost(list, <ClubCommittees committees={result.committees} onOffer={addCommittee} onRemove={removeCommittee} />);
+    mountInHost(list, <ClubCommittees committees={result.committees} general={result.general} onOffer={addCommittee} onRemove={removeCommittee} />);
     setTabCount('teamCommitteesTabCount', result.committees.length);
     document.getElementById('committeeHeadCount').textContent = `${result.committees.length} ${result.committees.length === 1 ? 'committee' : 'committees'}`;
     // The committees a new head can lead, kept on the one already chosen.

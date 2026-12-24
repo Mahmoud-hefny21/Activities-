@@ -66,4 +66,13 @@ test('ClubCommittees groups multiple leaders into a compact summary peek and kee
   expect(host.querySelectorAll('.committee-leaders-peek > ul > li')).toHaveLength(3);
   expect(host.querySelector('.committee-no-head')?.textContent).toBe('No head yet');
   expect(host.querySelector('select[data-committee="Event Planning"]')?.value).toBe('open');
+  expect(host.textContent).not.toContain('General');
+
+  // Members outside every committee are counted too, in a card without buttons.
+  act(() => { root.render(<ClubCommittees committees={committees} general={110} onOffer={vi.fn()} onRemove={vi.fn()} />); });
+  const card = [...host.querySelectorAll('.committee-summary-row')].at(-1);
+  expect(card.textContent).toBe('General110 members');
+  expect(card.querySelector('button, select')).toBeNull();
+  act(() => { root.render(<ClubCommittees committees={[]} general={1} onOffer={vi.fn()} onRemove={vi.fn()} />); });
+  expect(host.textContent).toBe('General1 memberNo committees yet.');
 });
