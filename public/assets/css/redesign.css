@@ -3985,7 +3985,7 @@ body.home-page:has(#clubView.active) .app-container {
 
   /* A logo is shown whole, on its own colour, clear of the curve on the left and the arc at the bottom. */
   #clubDetail .club-profile-cover.is-logo {
-    padding: 18px 6% 30px 9% !important;
+    padding: 6px 6% 16px 9% !important;
     object-fit: contain !important
   }
 
@@ -15657,3 +15657,8 @@ html.clubs-page #categoryChips:empty::before {
 }
 :root[data-theme=dark] #homeView .miu-home-stat svg { background: rgb(168 32 47/.22); color: var(--miu-dark-accent); }
 :root[data-theme=dark] #homeView .miu-home-stat>span { color: #c3cbdb; }
+/* The small club logos: whole, on their own colour, like the big ones (shared.js fits them all the same way). */
+html body :is(.collab-logos img, .collab-mark img, .feed-club-list img, .fq-result img, #myFormsView .my-form-logo, .student-club-card img, .supervisor-request-card > img, #supervisorRequestDetailImage, img.ad-avatar:not(.is-photo))[data-logo-ready] {
+  object-fit: contain !important;
+  background-color: var(--logo-tile-color, #fff) !important;
+}

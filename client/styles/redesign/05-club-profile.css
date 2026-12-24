@@ -901,7 +901,7 @@
 
   /* A logo is shown whole, on its own colour, clear of the curve on the left and the arc at the bottom. */
   #clubDetail .club-profile-cover.is-logo {
-    padding: 18px 6% 30px 9% !important;
+    padding: 6px 6% 16px 9% !important;
     object-fit: contain !important
   }
 

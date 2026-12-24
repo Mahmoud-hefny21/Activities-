@@ -859,15 +859,20 @@ document.addEventListener('load', (event) => {
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
 
-// Fit the artwork inside its existing tile and extend a uniform image background.
+// Every club logo on the site goes through here, so all of them, and any club added later, look the same:
+// the artwork is trimmed, gets the same margin on every side, and its own background colour fills the tile.
+// A new place that shows a club logo only needs its selector in `tiles` (and in the rule in 27-latest.css).
 (() => {
   const tiles = [
     '#clubGrid .club-image', '.miu-featured-image img', 'img.miu-featured-image',
     '#clubDetail .detail-logo', '.club-profile-cover.is-logo', '.club-ref-mini-logo img', ':is(#boothDetail, #sponsorDetail) .booth-sheet-logo img',
     '.feed-story-logo img', 'img.feed-author-image', '.miu-hub-publisher img', '.portal-club-publisher img',
     'img.university-brand-image', '.event-photo-dialog img.is-logo',
-    '#applicationClubLogo', '#clubDashboardLogo', '#presidentSidebarLogo'
+    '#applicationClubLogo', '#clubDashboardLogo', '#presidentSidebarLogo',
+    '.collab-logos img', '.collab-mark img', '.feed-club-list img', '.fq-result img', '.my-form-logo', '.student-club-card img',
+    '.supervisor-request-card > img', '#supervisorRequestDetailImage', 'img.ad-avatar:not(.is-photo)'
   ].join(', ');
+  const MARGIN = .1;
   const sources = new WeakMap();
   // shortcut: unbounded per-page cache of data URLs, fine for the few dozen club logos a page shows.
   const fittedCache = new Map();
@@ -930,6 +935,35 @@ document.addEventListener('load', (event) => {
           return count >= 8 ? [minX, minY, maxX, maxY] : null;
         };
 
+        // A soft smudge along an edge of the upload (a blurred frame) is not part of the logo: when clean rows or
+        // columns separate it from the artwork, it is left out.
+        const withoutFrame = (box, color) => {
+          const [left, top, right, bottom] = box;
+          const strongest = (x1, y1, x2, y2) => {
+            let most = 0;
+            for (let y = y1; y <= y2; y++) for (let x = x1; x <= x2; x++) most = Math.max(most, distance(at(x, y), color));
+            return most;
+          };
+          // It starts at the very edge, stays pale, and ends in a clean line; real artwork is stronger than that.
+          const skip = (size, line) => {
+            if (line(0) < 8) return 0;
+            for (let i = 0, seen = false; i < size * .15; i++) {
+              const strength = line(i);
+              if (strength > 130) return 0;
+              if (strength >= 36) seen = true;
+              else if (seen) return i;
+            }
+            return 0;
+          };
+          const t = top + skip(h, i => strongest(left, top + i, right, top + i));
+          const b = bottom - skip(h, i => strongest(left, bottom - i, right, bottom - i));
+          const inner = bounds([left, t, right, b], color);
+          if (!inner) return null;
+          const l = left + skip(w, i => strongest(left + i, inner[1], left + i, inner[3]));
+          const r = right - skip(w, i => strongest(right - i, inner[1], right - i, inner[3]));
+          return bounds([l, t, r, b], color);
+        };
+
         const full = [0, 0, w - 1, h - 1];
         const outer = uniform(full);
         if (!outer) return;
@@ -976,7 +1010,6 @@ document.addEventListener('load', (event) => {
           }
         }
 
-        const [left, top, right, bottom] = crop;
         if (fill[3] > 240) {
           img.style.setProperty('--logo-tile-color', `rgb(${fill.slice(0, 3).join(',')})`);
         } else if (outer[3] < 32) {
@@ -988,21 +1021,13 @@ document.addEventListener('load', (event) => {
           }
           if (visible && light / visible > .8) img.style.setProperty('--logo-tile-color', '#151d2d');
         }
-        if (fill[3] > 240 && !white(fill)) {
-          // Trim extra matte around small artwork, with a little room on every edge.
-          const artwork = bounds(crop, fill);
-          if (artwork && fill === outer) {
-            const [x1, y1, x2, y2] = artwork;
-            const width = x2 - x1 + 1, height = y2 - y1 + 1;
-            if (width < w * .82 && height < h * .82) {
-              const margin = Math.ceil(Math.max(width, height) * .12);
-              crop = [Math.max(left, x1 - margin), Math.max(top, y1 - margin),
-                Math.min(right, x2 + margin), Math.min(bottom, y2 + margin)];
-            }
-          }
+        let margin = 0;
+        if (fill === outer) {
+          const artwork = withoutFrame(full, fill);
+          if (!artwork) return;
+          crop = artwork;
+          margin = Math.ceil(Math.max(crop[2] - crop[0], crop[3] - crop[1]) * MARGIN);
         }
-
-        if (fill === outer && crop.every((edge, i) => edge === full[i])) return;
         const [x1, y1, x2, y2] = crop;
         const fitted = document.createElement('canvas');
         const sourceX = probe.naturalWidth / w;
@@ -1010,12 +1035,15 @@ document.addEventListener('load', (event) => {
         const cropWidth = (x2 - x1 + 1) * sourceX;
         const cropHeight = (y2 - y1 + 1) * sourceY;
         const outputScale = Math.min(1, 1600 / Math.max(cropWidth, cropHeight));
-        fitted.width = Math.max(1, Math.round(cropWidth * outputScale));
-        fitted.height = Math.max(1, Math.round(cropHeight * outputScale));
+        const drawnWidth = Math.max(1, Math.round(cropWidth * outputScale));
+        const drawnHeight = Math.max(1, Math.round(cropHeight * outputScale));
+        const room = Math.round(margin * sourceX * outputScale);
+        fitted.width = drawnWidth + room * 2;
+        fitted.height = drawnHeight + room * 2;
         const fittedContext = fitted.getContext('2d');
         fittedContext.imageSmoothingQuality = 'high';
         fittedContext.drawImage(probe, x1 * sourceX, y1 * sourceY, cropWidth, cropHeight,
-          0, 0, fitted.width, fitted.height);
+          room, room, drawnWidth, drawnHeight);
         if (white(outer) && fill !== outer) {
           const image = fittedContext.getImageData(0, 0, fitted.width, fitted.height);
           for (let y = 0; y < fitted.height; y++) {
