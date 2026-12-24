@@ -69,7 +69,7 @@ export function App() {
     <section className="events-page">
       <div className="miu-ref-hero">
         <div className="miu-ref-hero-copy">
-          <span className="admin-eyebrow">MIU Hub · Campus booths</span>
+          <span className="admin-eyebrow">Campus booths</span>
           {' '}
           <h1 className="miu-ref-hero-title is-burgundy">Booths</h1>
           {' '}

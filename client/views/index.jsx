@@ -219,7 +219,7 @@ export function Body() {
             <section id="browseClubs" aria-labelledby="clubsPageTitle">
               <div className="miu-ref-hero clubs-page-hero">
                 <div className="miu-ref-hero-copy">
-                  <span className="admin-eyebrow">MIU Hub · Club Directory</span>
+                  <span className="admin-eyebrow">Club directory</span>
                   {' '}
                   <h1 id="clubsPageTitle" className="miu-ref-hero-title">
                     Explore

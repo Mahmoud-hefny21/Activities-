@@ -347,7 +347,7 @@ export function App() {
     <>
       <section className="miu-ref-hero">
         <div className="miu-ref-hero-copy">
-          <span className="admin-eyebrow">MIU Hub · Community feed</span>
+          <span className="admin-eyebrow">Club news and posts</span>
           {' '}
           <h1 className="miu-ref-hero-title">Feed</h1>
           {' '}

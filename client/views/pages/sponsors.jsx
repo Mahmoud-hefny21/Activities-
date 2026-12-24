@@ -55,7 +55,7 @@ export function App() {
     <section className="events-page">
       <div className="miu-ref-hero">
         <div className="miu-ref-hero-copy">
-          <span className="admin-eyebrow">MIU Hub · Partners</span>
+          <span className="admin-eyebrow">Our partners</span>
           {' '}
           <h1 className="miu-ref-hero-title is-burgundy">Sponsors</h1>
           {' '}

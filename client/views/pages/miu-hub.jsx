@@ -223,7 +223,7 @@ export function App() {
     <>
       <section className="miu-ref-hero" aria-labelledby="miuHubTitle">
         <div className="miu-ref-hero-copy">
-          <span className="admin-eyebrow">MIU Hub · Official updates</span>
+          <span className="admin-eyebrow">Official updates</span>
           {' '}
           <h1 id="miuHubTitle" className="miu-ref-hero-title">
             MIU

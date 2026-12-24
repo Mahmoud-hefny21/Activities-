@@ -1036,7 +1036,7 @@
     ]
   },
   "client/views/pages/booths.jsx": {
-    "file": "chunks/booths-RQ0VEXS9.js",
+    "file": "chunks/booths-dsPk7Y7k.js",
     "name": "booths",
     "src": "client/views/pages/booths.jsx",
     "isDynamicEntry": true,
@@ -1097,7 +1097,7 @@
     ]
   },
   "client/views/pages/events.jsx": {
-    "file": "chunks/events-BjSw-aAr.js",
+    "file": "chunks/events-DSw4fHvo.js",
     "name": "events",
     "src": "client/views/pages/events.jsx",
     "isDynamicEntry": true,
@@ -1122,7 +1122,7 @@
     ]
   },
   "client/views/pages/feed.jsx": {
-    "file": "chunks/feed-DqhUOmet.js",
+    "file": "chunks/feed-BECKA3Fl.js",
     "name": "feed",
     "src": "client/views/pages/feed.jsx",
     "isDynamicEntry": true,
@@ -1136,7 +1136,7 @@
     ]
   },
   "client/views/pages/miu-hub.jsx": {
-    "file": "chunks/miu-hub-CXuRiSBM.js",
+    "file": "chunks/miu-hub-mW_RmYvx.js",
     "name": "miu-hub",
     "src": "client/views/pages/miu-hub.jsx",
     "isDynamicEntry": true,
@@ -1180,7 +1180,7 @@
     ]
   },
   "client/views/pages/sponsors.jsx": {
-    "file": "chunks/sponsors-BTuOP_fJ.js",
+    "file": "chunks/sponsors-BUks_JEb.js",
     "name": "sponsors",
     "src": "client/views/pages/sponsors.jsx",
     "isDynamicEntry": true,
