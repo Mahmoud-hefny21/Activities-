@@ -28,11 +28,15 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
   // Every check-in of these graduates as one record each, by the email of the graduate it belongs to.
   async function attendanceOf(people, names, details = false) {
     if (!people.length) return new Map();
+    const { students, records } = await reportOf(people, await recordsOf(people), names, details);
+    return new Map(students.map(student => [student.email, { ...student, records }]));
+  }
+  // A check-in belongs to the account it is linked to, also when it was saved under an older email.
+  async function reportOf(people, found, names, details = false) {
     const byAccount = new Map(people.filter(person => person.studentAccountId).map(person => [String(person.studentAccountId), person.email]));
-    const records = (await recordsOf(people)).map(record => ({ ...record, email: byAccount.get(String(record.studentAccountId)) || norm(record.email) }));
+    const records = found.map(record => ({ ...record, email: byAccount.get(String(record.studentAccountId)) || norm(record.email) }));
     const endOf = details ? await checkoutEndTimes(records, { Club, UniversityContent }) : undefined;
-    const report = buildStudentAttendance(records, names, new Map(), endOf);
-    return new Map(report.students.map(student => [student.email, { ...student, records }]));
+    return { records, students: buildStudentAttendance(records, names, new Map(), endOf).students };
   }
   const clubNames = async () => new Map((await Club.find({}).select('id name').lean()).map(club => [club.id, club.name]));
 
@@ -157,11 +161,16 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
       details: JSON.stringify({ student: graduate.email, graduatedAt: graduate.graduatedAt, roles: graduate.roles, notes }), timestamp: new Date() }], { session });
     return { name: graduate.name, email: graduate.email, notes, ...restored };
   }
-  // What a certificate prints: the name of the student's own account and the real number of activities.
+  // What a certificate prints: the name and faculty of the student's own account, the real number of activities, how many
+  // of them they organized, and their place among all students when it is one of the first three. Students with the same
+  // number share a place; a place that more than three students reach is not a top 3, so it is left out.
   async function certificateFacts(graduate) {
-    const account = await StudentAccount.findOne({ email: graduate.email }).select('name').lean();
-    const attendance = await attendanceOf([graduate], new Map());
-    return { name: account?.name || graduate.name, count: attendance.get(graduate.email)?.attended || 0 };
+    const accounts = await StudentAccount.find({}).select('email name major').lean(), account = accounts.find(item => norm(item.email) === graduate.email);
+    const { students } = await reportOf([...accounts.map(item => ({ email: norm(item.email), studentAccountId: item._id })), graduate], await AttendanceRecord.find({}).lean());
+    const own = students.find(student => student.email === graduate.email), count = own?.attended || 0;
+    const reached = count && students.filter(student => student.attended >= count).length;
+    return { name: account?.name || graduate.name, count, faculty: major(account?.major || graduate.major), organized: own?.events.filter(event => event.role === 'Organizer').length || 0,
+      rank: reached && reached <= 3 ? students.filter(student => student.attended > count).length + 1 : 0 };
   }
 
   // One record across all clubs. Dates are given where the site has them.

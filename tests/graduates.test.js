@@ -6,7 +6,7 @@ const { PDFDocument, degrees } = require('pdf-lib');
 const { PNG } = require('pngjs');
 const { registerGraduates } = require('../services/graduates/graduate-routes');
 const { designFromUpload, certificatePdf } = require('../services/graduates/certificate-pdf');
-const { defaultFields, placeLines, readFields, readingRuns } = require('../client/lib/certificate-layout.mjs');
+const { defaultFields, layersOf, placeHighlights, placeWords, readFields, readingRuns } = require('../client/lib/certificate-layout.mjs');
 
 // The few queries the feature uses, on plain arrays.
 const read = (row, path) => path.split('.').reduce((values, key) => values.flatMap(value => value?.[key] ?? []), [row]);
@@ -66,7 +66,7 @@ async function pdfDesign(width = 842, height = 595, rotate = 0) {
 
 test('only Admin, PR and Dean reach any address of the page', async t => {
   const { who, call } = await site(t);
-  const addresses = [['GET', ''], ['POST', ''], ['GET', '/students'], ['GET', '/templates'], ['POST', '/templates'], ['PUT', '/templates/x'], ['GET', '/templates/x/file'], ['GET', '/x'], ['GET', '/x/certificate-preview'], ['POST', '/x/certificates'], ['GET', '/certificates/x/file'], ['POST', '/images'], ['GET', '/images/x'], ['DELETE', '/x']];
+  const addresses = [['GET', ''], ['POST', ''], ['GET', '/students'], ['GET', '/templates'], ['POST', '/templates'], ['POST', '/templates/miu'], ['PUT', '/templates/x'], ['GET', '/templates/x/file'], ['GET', '/x'], ['GET', '/x/certificate-preview'], ['POST', '/x/certificates'], ['GET', '/certificates/x/file'], ['POST', '/images'], ['GET', '/images/x'], ['DELETE', '/x']];
   for (const [role, status] of [['president', 403], ['vice_president', 403], ['head', 403], ['supervisor', 403], ['english', 403], ['security', 403], ['sso', 403], ['', 401]]) {
     who.role = role;
     for (const [method, path] of addresses) assert.equal((await call(method, path, method === 'GET' ? undefined : {})).status, status, `${role} ${method} ${path}`);
@@ -202,14 +202,14 @@ test('a new design leaves earlier certificates byte for byte the same', async t 
   const design = await pdfDesign();
   const first = (await call('POST', '/templates?name=one.pdf', design, 'application/pdf')).body.template;
   assert.deepEqual((await call('GET', `/templates/${first.id}/file`)).bytes, design, 'the uploaded PDF is kept as it is');
-  assert.equal((await call('PUT', `/templates/${first.id}`, { fields: { name: first.fields.name } })).status, 400);
+  assert.equal((await call('PUT', `/templates/${first.id}`, { fields: { layers: first.fields.layers.slice(1) } })).status, 400, 'the name is always printed');
   assert.equal((await call('PUT', `/templates/${first.id}`, { fields: first.fields })).body.template.active, true);
   const issued = (await call('POST', `/${id}/certificates`, {})).body.certificate;
   assert.deepEqual([issued.studentName, issued.activityCount, issued.issuedBy], ['Nour Hassan', 2, 'dean@miuegypt.edu.eg']);
   const before = (await call('GET', `/certificates/${issued.id}/file`)).bytes;
   assert.deepEqual(before, (await call('GET', `/${id}/certificate-preview`)).bytes, 'the preview is the certificate');
 
-  await call('PUT', `/templates/${first.id}`, { fields: { ...first.fields, name: { ...first.fields.name, x: 0.2 } } });
+  await call('PUT', `/templates/${first.id}`, { fields: { layers: first.fields.layers.map(layer => ({ ...layer, x: 0.2 })) } });
   const second = (await call('POST', '/templates?name=two.pdf', await pdfDesign(595, 842), 'application/pdf')).body.template;
   await call('PUT', `/templates/${second.id}`, { fields: second.fields });
   models.StudentAccount.rows[0].name = 'Another Name'; models.AttendanceRecord.rows.push(checkIn(8));
@@ -217,6 +217,42 @@ test('a new design leaves earlier certificates byte for byte the same', async t 
   assert.equal((await call('GET', '/templates')).body.templates.filter(item => item.active).length, 1);
   await call('POST', `/${id}/certificates`, {});
   assert.deepEqual((await call('GET', `/${id}`)).body.certificates.map(item => item.activityCount).sort(), [2, 3]);
+});
+
+test('the MIU design prints the faculty, the date, what was organized and a place in the top 3, and an issued one keeps them', async t => {
+  const others = [1, 2, 3].map(at => ({ address: `s${at}@miuegypt.edu.eg` }));
+  const { call, models } = await site(t, 'dean', store => Object.assign(store.AttendanceRecord.rows[0], { eventParticipation: { role: 'organizer' } }));
+  const { body: { id } } = await call('POST', '', { email });
+  const { status, body: { template } } = await call('POST', '/templates/miu', {});
+  assert.deepEqual([status, template.active, template.page], [201, false, { width: 842, height: 595 }]);
+  assert.deepEqual(readFields(template.fields), template.fields, 'its own places can be saved');
+  assert.equal((await call('PUT', `/templates/${template.id}`, { fields: template.fields })).status, 200);
+  await call('POST', `/${id}/certificates`, {});
+  const saved = models.GraduateCertificate.rows[0], open = async () => (await call('GET', `/certificates/${saved._id}/file`)).bytes;
+  assert.deepEqual(saved.facts, { faculty: 'Faculty of Computer Science', organized: 1, rank: 1 });
+  const issued = await open();
+  assert.deepEqual(issued, (await call('GET', `/${id}/certificate-preview`)).bytes, 'the preview is the certificate');
+  const rankWith = async count => { for (const { address } of others) for (let at = 0; at < count; at++) models.AttendanceRecord.rows.push(checkIn(100 + at, { _id: address + at, email: address }));
+    await call('POST', `/${id}/certificates`, {}); return models.GraduateCertificate.rows.at(-1).facts.rank; };
+  assert.equal(await rankWith(2), 0, 'four students share the first place, so there is no top 3');
+  others.length = 1;
+  models.AttendanceRecord.rows.splice(4, Infinity, checkIn(100, { email: others[0].address }), checkIn(101, { email: others[0].address }), checkIn(102, { email: others[0].address }));
+  assert.equal(await rankWith(0), 2);
+  models.StudentAccount.rows[0].major = 'Pharmacy';
+  assert.deepEqual(await open(), issued);
+});
+
+test('the boxes show only what the student has, around their middle and inside the page', () => {
+  const old = { name: { x: 0.1, y: 0.2, size: 9, color: '#000000', align: 'left' }, count: { x: 0.5, y: 0.6, size: 9, color: '#000000', align: 'left' }, texts: [{ text: 'a' }], images: [{ fileId: 'b' }] };
+  assert.deepEqual(layersOf(old).map(layer => layer.type), ['image', 'text', 'name', 'count'], 'certificates from before layers open as they were');
+  const field = { x: 0.5, y: 0.5, size: 20, color: '#8e1b2c', align: 'center' }, page = { width: 842, height: 595 };
+  const boxes = (facts, size = 20) => placeHighlights({ ...field, size }, page, facts, (text, value) => text.length * value * 0.5);
+  const words = facts => boxes(facts).items.map(item => item.texts.map(text => text.text).join(' '));
+  assert.deepEqual(words({ count: 27, organized: 4, rank: 3 }), ['27 Events Attended', '4 Events Organized', '3rd Attendance Rank']);
+  assert.deepEqual(words({ count: 1, organized: 0, rank: 0 }), ['1 Event Attended']);
+  assert.deepEqual(words({ count: 9, organized: 1, rank: 4 }), ['9 Events Attended', '1 Event Organized']);
+  assert.deepEqual(words({ count: 0, organized: 0, rank: 0 }), []);
+  for (const facts of [{ count: 5 }, { count: 5, organized: 1, rank: 2 }]) for (const size of [20, 400]) { const { left, width } = boxes(facts, size).box; assert.ok(Math.abs(left + width / 2 - 421) < 0.01 && left > 42); }
 });
 
 test('a certificate keeps the size, rotation and single page of the design', async () => {
@@ -237,25 +273,27 @@ test('custom texts and pictures are printed on every certificate, and an issued 
   const { body: { id } } = await call('POST', '', { email });
   const { id: design, fields } = (await call('POST', '/templates?name=one.pdf', await pdfDesign(), 'application/pdf')).body.template;
   const plain = await call('PUT', `/templates/${design}`, { fields });
-  assert.deepEqual([plain.body.template.fields.texts, plain.body.template.fields.images], [[], []]);
+  assert.deepEqual(plain.body.template.fields, fields);
   const without = (await call('GET', `/${id}/certificate-preview`)).bytes;
   const png = PNG.sync.write(new PNG({ width: 40, height: 20 }));
   const picture = await call('POST', '/images', png, 'image/png');
   assert.deepEqual([picture.status, picture.body.ratio], [201, 0.5]);
   assert.deepEqual((await call('GET', `/images/${picture.body.fileId}`)).bytes, png);
-  const text = { x: 0.5, y: 0.3, size: 20, color: '#AA0000', align: 'center', text: 'In recognition of\nشهادة MIU 2026', weight: 'bold', italic: true };
-  const layout = { ...fields, texts: [text, { ...text, weight: 'regular', italic: false }], images: [{ ...picture.body, x: 0.5, y: 0.8, width: 0.2 }] };
+  const text = { type: 'text', x: 0.5, y: 0.3, size: 20, color: '#AA0000', align: 'center', text: 'In recognition of\nشهادة MIU 2026', weight: 'bold', italic: true };
+  const image = { type: 'image', ...picture.body, x: 0.5, y: 0.8, width: 0.2 }, box = { type: 'shape', kind: 'box', x: 0.5, y: 0.5, width: 0.5, height: 0.01, color: '#c8a04a', thickness: 0 };
+  const layout = { layers: [box, image, text, { ...text, weight: 'regular', italic: false }, { ...text, weight: 'display', spacing: 0.1 }, ...fields.layers] };
   const saved = await call('PUT', `/templates/${design}`, { fields: layout });
   assert.equal(saved.status, 200);
-  assert.deepEqual(saved.body.template.fields.name, fields.name, 'the automatic fields do not change');
+  assert.deepEqual(saved.body.template.fields.layers.slice(-2), fields.layers, 'the automatic layers do not change');
   const { certificate } = (await call('POST', `/${id}/certificates`, {})).body, issued = (await call('GET', `/certificates/${certificate.id}/file`)).bytes;
   assert.ok(issued.length > without.length + 50000, 'two more fonts and the picture are in the file');
   await call('PUT', `/templates/${design}`, { fields });
   assert.deepEqual((await call('GET', `/certificates/${certificate.id}/file`)).bytes, issued);
   assert.deepEqual((await call('GET', `/${id}/certificate-preview`)).bytes, without);
 
-  for (const [wrong, status] of [[{ texts: [{ ...text, text: ' ' }] }, 400], [{ texts: [{ ...text, weight: 'huge' }] }, 400], [{ texts: Array(21).fill(text) }, 400], [{ texts: [{ ...text, text: '漢' }] }, 422],
-    [{ images: [{ ...layout.images[0], width: 9 }] }, 400], [{ images: [{ ...layout.images[0], fileId: 'f'.repeat(24) }] }, 404]]) assert.equal((await call('PUT', `/templates/${design}`, { fields: { ...fields, ...wrong } })).status, status, JSON.stringify(wrong).slice(0, 80));
+  for (const [wrong, status] of [[{ ...text, text: ' ' }, 400], [{ ...text, weight: 'huge' }, 400], [{ ...text, spacing: 9 }, 400], [{ ...text, text: '漢' }, 422], [{ ...box, kind: 'star' }, 400], [{ ...box, height: 0 }, 400], [{ type: 'script' }, 400], [fields.layers[0], 400],
+    [{ ...image, width: 9 }, 400], [{ ...image, fileId: 'f'.repeat(24) }, 404]]) assert.equal((await call('PUT', `/templates/${design}`, { fields: { layers: [...fields.layers, wrong] } })).status, status, JSON.stringify(wrong).slice(0, 80));
+  assert.equal(readFields({ layers: Array(81).fill(box) }), null);
   assert.equal((await call('POST', '/images', await pdfDesign(), 'application/pdf')).status, 422);
 });
 
@@ -264,7 +302,7 @@ test('Arabic with English and numbers is cut into parts that read correctly', ()
   assert.deepEqual(read('شهادة MIU 2026'), ['MIU 2026', 'شهادة']);
   assert.deepEqual(read('بتاريخ 12/05/2026'), ['12/05/2026', 'بتاريخ']);
   assert.deepEqual(read('Awarded to نور حسن 5 times'), ['Awarded to', '5', 'نور حسن', 'times']);
-  const lines = placeLines({ x: 0.5, y: 0.5, size: 10, align: 'center', text: 'a\nbbbb' }, { width: 100, height: 100 }, (line, size) => line.length * size);
+  const { lines } = placeWords({ x: 0.5, y: 0.5, size: 10, align: 'center', weight: 'regular' }, 'a\nbbbb', { width: 100, height: 100 }, (line, size) => line.length * size);
   assert.deepEqual([lines.map(line => line.left), lines[1].baseline - lines[0].baseline], [[45, 30], 14]);
 });
 
@@ -276,5 +314,5 @@ test('uploads that are not one certificate page are refused, and so are wrong fi
   }
   const fields = defaultFields({ width: 842, height: 595 });
   assert.ok(readFields(fields));
-  for (const wrong of [{ x: 2 }, { size: 0 }, { color: 'red' }, { align: 'top' }]) assert.equal(readFields({ ...fields, name: { ...fields.name, ...wrong } }), null, JSON.stringify(wrong));
+  for (const wrong of [{ x: 2 }, { size: 0 }, { color: 'red' }, { align: 'top' }]) assert.equal(readFields({ layers: fields.layers.map(layer => ({ ...layer, ...wrong })) }), null, JSON.stringify(wrong));
 });

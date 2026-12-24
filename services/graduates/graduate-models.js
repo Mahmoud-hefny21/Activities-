@@ -34,7 +34,7 @@ const certificateTemplateSchema = new documents.Schema({
   active: { type: Boolean, default: false },
   uploadedBy: { type: String, default: '', maxlength: 254 },
   page: { type: Mixed, default: {} }, // { width, height } in points
-  fields: { type: Mixed, default: {} } // { name, count, texts, images }, see client/lib/certificate-layout.mjs
+  fields: { type: Mixed, default: {} } // { layers }, see client/lib/certificate-layout.mjs
 }, { timestamps: true });
 
 // Everything printed on one certificate, as it was on the day it was issued.
@@ -44,6 +44,7 @@ const graduateCertificateSchema = new documents.Schema({
   templateName: { type: String, default: '', maxlength: 200 },
   studentName: { type: String, required: true, maxlength: 160 },
   activityCount: { type: Number, required: true },
+  facts: { type: Mixed, default: () => ({}) }, // { faculty, organized, rank }
   issuedAt: { type: Date, required: true },
   issuedBy: { type: String, default: '', maxlength: 254 },
   fields: { type: Mixed, required: true }

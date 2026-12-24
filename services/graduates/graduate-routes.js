@@ -57,6 +57,7 @@ function registerGraduates(app, deps) {
     req.body = {}; // the activity log reads the fields of the body, not a file
     return { template: await certificates.upload(bytes, fileName, req.graduatesActor) };
   }, 201));
+  router.post('/templates/miu', answer(async req => ({ template: await certificates.addMiuDesign(req.graduatesActor) }), 201));
   router.put('/templates/:id', answer(async req => ({ template: await certificates.activate(req.params.id, req.body?.fields) })));
   router.get('/templates/:id/file', answer(async (req, res) => pdf(res, await certificates.designFile(req.params.id), 'Certificate design')));
 

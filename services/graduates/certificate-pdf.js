@@ -1,8 +1,7 @@
-// The certificate as a PDF: the uploaded design, untouched, with the template's pictures and texts and then the
-// student's name and number of activities on it.
+// The certificate as a PDF: the design, untouched, with the layers of the template on it.
 const fs = require('node:fs');
 const path = require('node:path');
-const { FIELD_LABELS, SLANT, fontFile, placeImage, placeLines, placeText, readingRuns } = require('../../client/lib/certificate-layout.mjs');
+const { HIGHLIGHT_LABELS, SLANT, fontFile, fontFor, layersOf, placeHighlights, placeImage, placeShape, placeWords, readingRuns, textOf } = require('../../client/lib/certificate-layout.mjs');
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const MAX_IMAGE_SIDE = 10000, MAX_IMAGE_PIXELS = 40e6;
@@ -83,7 +82,7 @@ function onPage({ box, angle }, x, y) {
   return { x: box.x + x, y: box.y + y };
 }
 
-const colorOf = ({ color }) => pdfTools().rgb(...[1, 3, 5].map(at => parseInt(color.slice(at, at + 2), 16) / 255));
+const colorOf = color => pdfTools().rgb(...[1, 3, 5].map(at => parseInt(color.slice(at, at + 2), 16) / 255));
 const MIRRORED = { '(': ')', ')': '(', '[': ']', ']': '[', '{': '}', '}': '{', '«': '»', '»': '«', '<': '>', '>': '<' };
 // The text of one run the way the font lays it out: it decides the direction by itself, so a run it would turn around is given turned.
 function runText({ text, rtl }, letters) {
@@ -92,44 +91,56 @@ function runText({ text, rtl }, letters) {
 }
 
 // Same design, layout and facts → the same bytes, so an issued certificate can be opened again at any time.
-// pictures: fileId → the bytes of each picture in fields.images.
-async function certificatePdf(design, fields, { name, count }, pictures = new Map()) {
-  const { concatTransformationMatrix, degrees, face, fontkit, popGraphicsState, pushGraphicsState } = pdfTools();
-  const texts = { name: String(name).normalize('NFC'), count: String(count) }, custom = fields.texts || [];
-  const unknown = (text, weight) => [...text].find(letter => letter !== '\n' && !face(weight).letters.hasGlyphForCodePoint(letter.codePointAt(0)));
-  const missing = unknown(texts.name, 'semibold');
-  if (missing) throw refuse(`The certificate font has no “${missing}”. Correct the student's name first.`);
-  for (const { text, weight } of custom) { const letter = unknown(text, weight); if (letter) throw refuse(`The certificate font has no “${letter}”. Take it out of the text “${text.slice(0, 40)}”.`); }
-  const pdf = await openPdf(design);
-  pdf.registerFontkit(fontkit);
-  const fonts = new Map(), page = pdf.getPage(0), view = visiblePage(page);
-  const fontOf = async weight => { if (!fonts.has(weight)) fonts.set(weight, await pdf.embedFont(face(weight).bytes)); return fonts.get(weight); };
-  const font = await fontOf('semibold');
-
-  const images = new Map();
-  for (const image of fields.images || []) {
-    if (!images.has(image.fileId)) images.set(image.fileId, await addPicture(pdf, pictures.get(image.fileId)));
-    const { left, top, width, height } = placeImage(image, view);
-    page.drawImage(images.get(image.fileId), { ...onPage(view, left, view.height - top - height), width, height, rotate: degrees(view.angle) });
-  }
-  for (const field of custom) {
-    const { letters } = face(field.weight), own = await fontOf(field.weight), color = colorOf(field);
-    const runsOf = line => readingRuns(line).map(run => runText(run, letters));
-    const widthOf = (text, size) => own.widthOfTextAtSize(text, size);
-    for (const { text, size, left, baseline } of placeLines(field, view, (line, value) => runsOf(line).reduce((sum, run) => sum + widthOf(run, value), 0))) {
-      // Turned with the page first and leaned after it, so italic leans the same way on a rotated page.
-      const turn = view.angle * Math.PI / 180, start = onPage(view, left, view.height - baseline);
-      page.pushOperators(pushGraphicsState(), concatTransformationMatrix(Math.cos(turn), Math.sin(turn), -Math.sin(turn), Math.cos(turn), start.x, start.y));
-      let x = 0;
-      for (const run of runsOf(text)) { page.drawText(run, { x, y: 0, size, font: own, color, ySkew: degrees(field.italic ? SLANT : 0) }); x += widthOf(run, size); }
-      page.pushOperators(popGraphicsState());
+// facts: { name, faculty, count, organized, rank, date }. pictures: fileId → the bytes of each picture on it.
+async function certificatePdf(design, fields, facts, pictures = new Map()) {
+  const { concatTransformationMatrix, degrees, face, fontkit, popGraphicsState, pushGraphicsState, setCharacterSpacing } = pdfTools();
+  const layers = layersOf(fields).filter(layer => !layer.hidden);
+  for (const layer of layers) {
+    if (['image', 'shape'].includes(layer.type)) continue;
+    for (const [text, weight] of layer.type === 'highlights' ? Object.keys(HIGHLIGHT_LABELS).map(key => [layer.labels?.[key] || '', 'semibold']) : [[textOf(layer, facts), layer.weight]]) {
+      const { letters } = face(fontFor(text, weight)), letter = [...text].find(item => item !== '\n' && !letters.hasGlyphForCodePoint(item.codePointAt(0)));
+      if (letter) throw refuse(`The certificate font has no “${letter}”. ${layer.type === 'name' ? "Correct the student's name first." : `Take it out of the text “${text.slice(0, 40)}”.`}`);
     }
   }
-  for (const key of Object.keys(FIELD_LABELS)) {
-    const { size, left, baseline } = placeText(fields[key], view, value => font.widthOfTextAtSize(texts[key], value));
-    page.drawText(texts[key], { ...onPage(view, left, view.height - baseline), size, font, color: colorOf(fields[key]), rotate: degrees(view.angle) });
+  const pdf = await openPdf(design);
+  pdf.registerFontkit(fontkit);
+  const fonts = new Map(), images = new Map(), page = pdf.getPage(0), view = visiblePage(page);
+  for (const weight of ['regular', 'semibold', 'bold', 'display']) if (layers.some(layer => layer.type === 'highlights' ? ['semibold', 'bold'].includes(weight) : layer.weight && fontFor(textOf(layer, facts), layer.weight) === weight)) fonts.set(weight, await pdf.embedFont(face(weight).bytes));
+  // Draws from the point (x, y) of the visible page, from its top left, turned with the page.
+  const drawAt = (x, y, draw) => {
+    const turn = view.angle * Math.PI / 180, start = onPage(view, x, view.height - y);
+    page.pushOperators(pushGraphicsState(), concatTransformationMatrix(Math.cos(turn), Math.sin(turn), -Math.sin(turn), Math.cos(turn), start.x, start.y));
+    draw();
+    page.pushOperators(popGraphicsState());
+  };
+  const runsOf = (line, weight) => readingRuns(line).map(run => runText(run, face(weight).letters));
+  const measure = (line, size, weight) => runsOf(line, weight).reduce((sum, run) => sum + fonts.get(weight).widthOfTextAtSize(run, size), 0);
+  const write = ({ text, left, baseline, size, weight, color, spacing = 0, italic }) => drawAt(left, baseline, () => {
+    let x = 0;
+    if (spacing) page.pushOperators(setCharacterSpacing(spacing));
+    for (const run of runsOf(text, weight)) { page.drawText(run, { x, y: 0, size, font: fonts.get(weight), color: colorOf(color), ySkew: degrees(italic ? SLANT : 0) }); x += fonts.get(weight).widthOfTextAtSize(run, size) + spacing * [...run].length; }
+  });
+  for (const layer of layers) {
+    if (layer.type === 'image') {
+      if (!images.has(layer.fileId)) images.set(layer.fileId, await addPicture(pdf, pictures.get(layer.fileId)));
+      const { left, top, width, height } = placeImage(layer, view);
+      drawAt(left, top + height, () => page.drawImage(images.get(layer.fileId), { x: 0, y: 0, width, height }));
+    } else if (layer.type === 'shape') {
+      const { left, top, path: shape } = placeShape(layer, view), color = colorOf(layer.color);
+      drawAt(left, top, () => page.drawSvgPath(shape, { x: 0, y: 0, ...layer.thickness ? { borderColor: color, borderWidth: layer.thickness } : { color } }));
+    } else if (layer.type === 'highlights') {
+      const { dividers, items } = placeHighlights(layer, view, facts, measure);
+      for (const { left, top, width, height, color } of dividers) drawAt(left, top, () => page.drawSvgPath(`M0 0V${height}`, { x: 0, y: 0, borderColor: colorOf(color), borderWidth: width }));
+      for (const { icon, texts } of items) {
+        drawAt(icon.left, icon.top, () => page.drawSvgPath(icon.path, { x: 0, y: 0, scale: icon.scale, borderColor: colorOf(layer.color), borderWidth: icon.lineWidth }));
+        texts.forEach(write);
+      }
+    } else {
+      const text = textOf(layer, facts), { lines, ...words } = text ? placeWords(layer, text, view, measure) : { lines: [] };
+      for (const line of lines) write({ ...words, ...line, color: layer.color, italic: layer.italic });
+    }
   }
   return Buffer.from(await pdf.save());
 }
 
-module.exports = { MAX_FILE_BYTES, isPng, isPicture, designFromUpload, pictureRatio, certificatePdf };
+module.exports = { pdfTools, MAX_FILE_BYTES, isPng, isPicture, designFromUpload, pictureRatio, certificatePdf };

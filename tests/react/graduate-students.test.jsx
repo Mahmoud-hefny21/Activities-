@@ -167,45 +167,75 @@ test('the profile shows the whole history, and a certificate is previewed before
   expect(document.querySelector('[data-pdf]').dataset.pdf).toBe('/api/graduates/certificates/c1/file');
 });
 
+const shownTexts = () => [...document.querySelectorAll('.certificate-line')].map(line => line.textContent);
+const layerNames = () => [...document.querySelectorAll('.certificate-layers button span')].map(node => node.textContent);
+const setting = (label, value) => fireEvent.change([...document.querySelectorAll('.certificate-side label')].find(node => node.textContent.startsWith(label)).querySelector('input, select, textarea'), { target: { value } });
+const savedLayers = writes => writes().at(-1).body.fields.layers;
+
 test('the template editor starts with the two automatic texts, and saves where they are placed', async () => {
   const { writes } = await openStaff(PrBody);
   await press('Manage Certificate Template');
-  expect([...document.querySelectorAll('.certificate-field legend')].map(node => node.textContent)).toEqual(['Student full name', 'Number of activities']);
-  const [name] = document.querySelectorAll('.certificate-editor svg g');
-  fireEvent.keyDown(name, { key: 'ArrowRight' });
-  fireEvent.change(document.querySelector('.certificate-field input[type="color"]'), { target: { value: '#ff0000' } });
+  expect(layerNames(), 'the top layer first').toEqual(['Number of activities', 'Student full name']);
+  await act(async () => screen.getByRole('button', { name: /^Student full name:/ }).focus());
+  fireEvent.keyDown(screen.getByRole('button', { name: /^Student full name:/ }), { key: 'ArrowRight' });
+  setting('Colour', '#ff0000');
+  expect(screen.queryByRole('button', { name: 'Delete' }), 'the name is always printed').toBeNull();
   await press('Save and set as active');
-  expect(writes()).toEqual([{ method: 'PUT', url: '/api/graduates/templates/t1', body: { fields: { ...template.fields, texts: [], images: [], name: { ...template.fields.name, x: template.fields.name.x + 0.005, color: '#ff0000' } } } }]);
+  const [name, number] = template.fields.layers;
+  expect(writes()).toEqual([{ method: 'PUT', url: '/api/graduates/templates/t1', body: { fields: { layers: [{ ...name, x: name.x + 0.005, color: '#ff0000' }, number] } } }]);
 });
 
-test('custom texts and pictures are added, edited, moved, replaced and deleted, and saved with the template', async () => {
+test('the MIU design is added with one button, and every part of it is a layer', async () => {
+  const words = { x: 0.5, y: 0.5, size: 20, color: '#8e1b2c', align: 'center' };
+  const layers = [{ type: 'shape', kind: 'box', title: 'Background', x: 0.5, y: 0.5, width: 1, height: 1, color: '#fffdf9', thickness: 0, locked: true }, { type: 'text', text: 'CERTIFICATE', ...words, weight: 'display' }, { type: 'name', ...words, weight: 'display' }, { type: 'highlights', ...words }];
+  const miu = { ...template, id: 't2', fileName: 'MIU certificate of appreciation', fields: { layers } };
+  Object.assign(answers, { 'POST /api/graduates/templates/miu': { template: miu }, 'PUT /api/graduates/templates/t2': { template: miu } });
+  const { writes } = await openStaff(PrBody);
+  await press('Manage Certificate Template');
+  await press('Add the MIU design');
+  expect(layerNames()).toEqual(['Events and rank', 'Student full name', 'CERTIFICATE', 'Background']);
+  expect(shownTexts()).toEqual(['CERTIFICATE', 'Student Full Name', '25', 'Events Attended', '4', 'Events Organized', '1st', 'Attendance Rank']);
+  await press('Events and rank');
+  setting('Words for “Events Attended”', 'Activities');
+  expect(shownTexts()).toContain('Activities');
+  await press('Hide');
+  expect(shownTexts()).not.toContain('Activities');
+  await press('Show');
+  await press('CERTIFICATE'); await press('Bring forward'); await press('Delete');
+  expect(layerNames()).not.toContain('CERTIFICATE');
+  await press('Undo');
+  expect(layerNames(), 'above the name, as before it was deleted').toEqual(['Events and rank', 'CERTIFICATE', 'Student full name', 'Background']);
+  await press('Redo'); await press('Undo');
+  await press(/^Background/); setting('Colour', '#ffffff');
+  await press('Issue date');
+  await press('Save and set as active');
+  expect(savedLayers(writes).map(layer => layer.type)).toEqual(['shape', 'name', 'text', 'highlights', 'date']);
+  expect(savedLayers(writes)[0]).toEqual({ ...layers[0], color: '#ffffff' });
+  expect(savedLayers(writes)[3].labels).toEqual({ attended: 'Activities' });
+});
+
+test('texts, lines and pictures are added, edited, moved, copied, replaced and deleted, and saved with the template', async () => {
   vi.stubGlobal('createImageBitmap', async () => ({ width: 3200, height: 1600 }));
   HTMLCanvasElement.prototype.getContext = () => ({ drawImage() {}, measureText: text => ({ width: text.length * 50 }) });
   const sizes = [];
   HTMLCanvasElement.prototype.toBlob = function (done, type) { sizes.push([this.width, this.height, type]); done(new Blob(['x'], { type })); };
   const { writes } = await openStaff(PrBody);
   await press('Manage Certificate Template');
-  await press('Add a text'); await press('Add a text');
-  const box = name => [...document.querySelectorAll('.certificate-field')].find(node => node.querySelector('legend').textContent === name);
-  const set = (name, label, value) => fireEvent.change([...box(name).querySelectorAll('label')].find(node => node.textContent.startsWith(label)).querySelector('input, select, textarea'), { target: { value } });
-  set('Text 1', 'Text', ''); expect(screen.getByRole('button', { name: 'Save and set as active' }).disabled).toBe(true);
-  set('Text 1', 'Text', 'With thanks\nشهادة MIU'); set('Text 1', 'Font weight', 'bold'); set('Text 1', 'Font style', 'italic'); set('Text 1', 'Font size', '30'); set('Text 1', 'Alignment', 'left');
-  expect([...document.querySelectorAll('.certificate-line')].slice(0, 2).map(line => line.textContent)).toEqual(['With thanks', 'MIUشهادة ']);
-  await press('Delete text 2');
-  const pick = async input => { await act(async () => fireEvent.change(input, { target: { files: [new File(['x'], 'sign.png', { type: 'image/png' })] } })); await settle(); };
-  await pick([...document.querySelectorAll('.certificate-setup input[type="file"]')].at(-1));
+  await press('Text');
+  setting('Text', ''); expect(screen.getByRole('button', { name: 'Save and set as active' }).disabled).toBe(true);
+  setting('Text', 'With thanks\nشهادة MIU'); setting('Font', '30'); setting('Alignment', 'left');
+  expect(shownTexts().slice(-2)).toEqual(['With thanks', 'MIUشهادة ']);
+  fireEvent.keyDown(document.querySelector('svg .is-chosen'), { key: 'ArrowDown' });
+  await press('Duplicate'); await press('Delete');
+  await press('Line'); setting('Width', '40');
+  const pick = async label => { const input = [...document.querySelectorAll('.certificate-side label')].find(node => node.textContent.startsWith(label)).querySelector('input'); await act(async () => fireEvent.change(input, { target: { files: [new File(['x'], 'sign.png', { type: 'image/png' })] } })); await settle(); };
+  await pick('Picture');
   expect(sizes).toEqual([[1600, 800, 'image/png']]);
-  set('Picture 1', 'Width', '40');
-  fireEvent.keyDown(screen.getByRole('button', { name: /^Picture 1:/ }), { key: 'ArrowUp' });
-  fireEvent.keyDown(screen.getByRole('button', { name: /^Text 1:/ }), { key: 'ArrowDown' });
-  await pick(box('Picture 1').querySelector('input[type="file"]'));
+  setting('Width', '40');
+  await pick('Replace with');
   await press('Save and set as active');
-  const { fields } = writes().at(-1).body;
-  expect(fields.texts).toEqual([{ x: 0.5, y: 0.305, size: 30, color: '#1f2937', align: 'left', text: 'With thanks\nشهادة MIU', weight: 'bold', italic: true }]);
-  expect(fields.images).toEqual([{ fileId: 'a'.repeat(24), ratio: 0.5, x: 0.5, y: 0.745, width: 0.4 }]);
-  expect([fields.name, fields.count]).toEqual([template.fields.name, template.fields.count]);
-  await press('Delete picture 1');
-  expect(document.querySelectorAll('.certificate-page image')).toHaveLength(0);
+  expect(savedLayers(writes)).toEqual([...template.fields.layers, { type: 'text', x: 0.5, y: 0.505, size: 30, color: '#1f2937', align: 'left', weight: 'regular', text: 'With thanks\nشهادة MIU' },
+    { type: 'shape', kind: 'box', x: 0.5, y: 0.5, width: 0.4, height: 0.002, color: '#c8a04a', thickness: 0 }, { type: 'image', fileId: 'a'.repeat(24), ratio: 0.5, x: 0.5, y: 0.5, width: 0.4 }]);
 });
 
 test('Admin: the same page in the look of the Admin dashboard', async () => {

@@ -11,7 +11,7 @@ const PRECACHE_URLS = [
   '/assets/css/base.css?v=20261223team1',
   '/assets/css/responsive.css?v=20261223share1',
   '/assets/css/dark.css?v=20261223share1',
-  '/assets/css/features.css?v=20261224grads4',
+  '/assets/css/features.css?v=20261224grads5',
   '/assets/js/site-loading.js',
   '/assets/js/theme.js?v=20261223jump1',
   '/assets/js/layout.js?v=20261223arrow1',

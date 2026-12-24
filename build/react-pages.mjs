@@ -1439,7 +1439,7 @@ var VERSIONS = {
 	"/assets/css/content-pagination.css": "20261202undo1",
 	"/assets/css/dark.css": "20261223share1",
 	"/assets/css/event-modal.css": "20261207clean1",
-	"/assets/css/features.css": "20261224grads4",
+	"/assets/css/features.css": "20261224grads5",
 	"/assets/css/mobile-sidebars.css": "20261223tidy1",
 	"/assets/css/modal-controls.css": "20261223share1",
 	"/assets/css/offline.css": "20261216webp1",
@@ -1807,14 +1807,14 @@ function attributes(type, props, context) {
 		out += value === true || BOOLEAN.has(name) && value === "" ? ` ${name}=""` : ` ${name}="${escapeAttr(value)}"`;
 	}
 	if (type === "option" && context.selectValue !== void 0) {
-		if ((props.value !== void 0 ? String(props.value) : textOf(props.children)) === String(context.selectValue)) out += " selected=\"\"";
+		if ((props.value !== void 0 ? String(props.value) : textOf$1(props.children)) === String(context.selectValue)) out += " selected=\"\"";
 	}
 	return out;
 }
-function textOf(children) {
+function textOf$1(children) {
 	if (children == null || typeof children === "boolean") return "";
-	if (Array.isArray(children)) return children.map(textOf).join("");
-	if (typeof children === "object") return textOf(children.props?.children);
+	if (Array.isArray(children)) return children.map(textOf$1).join("");
+	if (typeof children === "object") return textOf$1(children.props?.children);
 	return String(children);
 }
 function renderStatic(node, context = {}) {
@@ -8990,9 +8990,25 @@ function App$35({ kind, audience, card = false, onReady }) {
 	}) : content;
 }
 // client/lib/certificate-layout.mjs
-var FIELD_LABELS = {
+var AUTOMATIC = {
 	name: "Student full name",
-	count: "Number of activities"
+	faculty: "Faculty",
+	count: "Number of activities",
+	highlights: "Events and rank",
+	date: "Issue date"
+};
+var SHAPES = {
+	box: "Box or line",
+	ellipse: "Circle",
+	diamond: "Diamond"
+};
+var SAMPLE = {
+	name: "Student Full Name",
+	faculty: "Faculty of Computer Science",
+	count: 25,
+	organized: 4,
+	rank: 1,
+	date: "1 January 2026"
 };
 var ALIGNMENTS = [
 	"left",
@@ -9006,47 +9022,169 @@ var SIZE$1 = {
 var WEIGHTS = {
 	regular: "Regular",
 	semibold: "Semi-bold",
-	bold: "Bold"
+	bold: "Bold",
+	display: "Classic serif"
 };
-var fontFile = (weight) => `ibm-plex-sans-arabic-${weight}.ttf`;
+var fontFile = (weight) => weight === "display" ? "playfair-display-bold.ttf" : `ibm-plex-sans-arabic-${weight}.ttf`;
+var fontFor = (text, weight) => weight === "display" && /[^\n\x20-\x7e\xa0-\xff\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026]/.test(text) ? "semibold" : weight;
 var LIMITS = {
-	texts: 20,
-	images: 20,
-	letters: 500
+	layers: 80,
+	letters: 500,
+	label: 60
 };
 var IMAGE_WIDTH = {
 	min: .01,
 	max: 2
 };
+var SHAPE_SIDE = {
+	min: 5e-4,
+	max: 2
+};
+var THICKNESS = {
+	min: 0,
+	max: 50
+};
+var SPACING = {
+	min: 0,
+	max: 1
+};
 var LINE_HEIGHT = 1.4;
 var CAP_HEIGHT = .698;
 var EDGE = .05;
-function placeText(field, page, measure) {
-	const left = field.x * page.width, right = page.width - left, edge = page.width * EDGE;
-	const room = Math.max(1, (field.align === "left" ? right : field.align === "right" ? left : Math.min(left, right)) - edge) * (field.align === "center" ? 2 : 1);
-	const full = measure(field.size), size = full > room ? field.size * room / full : field.size;
-	const width = Math.min(full, room);
-	return {
-		size,
-		width,
-		left: left - (field.align === "left" ? 0 : field.align === "right" ? width : width / 2),
-		baseline: field.y * page.height + size * CAP_HEIGHT / 2
-	};
-}
-function placeLines(field, page, measure) {
-	const lines = field.text.split("\n");
-	const size = Math.min(...lines.map((line) => placeText(field, page, (value) => measure(line, value)).size));
-	return lines.map((line, index) => {
-		const placed = placeText({
-			...field,
-			size
-		}, page, (value) => measure(line, value));
+var layersOf = (fields) => fields?.layers || [
+	...(fields?.images || []).map((image) => ({
+		...image,
+		type: "image"
+	})),
+	...(fields?.texts || []).map((text) => ({
+		...text,
+		type: "text"
+	})),
+	...["name", "count"].filter((type) => fields?.[type]).map((type) => ({
+		weight: "semibold",
+		...fields[type],
+		type
+	}))
+];
+var textOf = (layer, facts) => layer.type === "text" ? layer.text : String(facts[layer.type] ?? "").normalize("NFC");
+function placeWords(layer, text, page, measure) {
+	const { x, y, align } = layer, weight = fontFor(text, layer.weight), lines = text.split("\n");
+	const spacing = /[\p{Script=Arabic}\p{Script=Hebrew}]/u.test(text) ? 0 : layer.spacing || 0;
+	const wide = (line) => measure(line, 1, weight) + spacing * Math.max(0, [...line].length - 1);
+	const left = x * page.width, right = page.width - left, edge = page.width * EDGE;
+	const space = Math.max(1, (align === "left" ? right : align === "right" ? left : Math.min(left, right)) - edge) * (align === "center" ? 2 : 1);
+	const size = Math.min(layer.size, Math.min(space, (layer.room || 1) * page.width) / Math.max(.001, ...lines.map(wide)));
+	const placed = lines.map((line, index) => {
+		const width = wide(line) * size;
 		return {
-			...placed,
 			text: line,
-			baseline: placed.baseline + (index - (lines.length - 1) / 2) * size * LINE_HEIGHT
+			width,
+			left: left - (align === "left" ? 0 : align === "right" ? width : width / 2),
+			baseline: y * page.height + size * CAP_HEIGHT / 2 + (index - (lines.length - 1) / 2) * size * LINE_HEIGHT
 		};
 	});
+	const start = Math.min(...placed.map((line) => line.left)), height = size * LINE_HEIGHT * lines.length;
+	return {
+		weight,
+		size,
+		spacing: spacing * size,
+		lines: placed,
+		box: {
+			left: start,
+			top: y * page.height - height / 2,
+			width: Math.max(...placed.map((line) => line.width)),
+			height
+		}
+	};
+}
+var ICONS = {
+	attended: "M4 6H20V20H4ZM4 10.5H20M8 3.5V7.5M16 3.5V7.5M8.5 15L11 17.3L15.5 13",
+	organized: "M12 4.5A3 3 0 1 1 12 10.5A3 3 0 1 1 12 4.5M6 19.5C6 11.5 18 11.5 18 19.5ZM4.8 8A2.2 2.2 0 1 0 6.5 11.8M2 17.5C2 15.5 2.8 14.4 4.2 13.9M19.2 8A2.2 2.2 0 1 1 17.5 11.8M22 17.5C22 15.5 21.2 14.4 19.8 13.9",
+	rank: "M12 3L14.7 8.8L21 9.6L16.4 13.9L17.6 20.2L12 17.1L6.4 20.2L7.6 13.9L3 9.6L9.3 8.8Z"
+};
+var PLACES = [
+	"",
+	"1st",
+	"2nd",
+	"3rd"
+];
+var HIGHLIGHT_LABELS = {
+	attended: "Events Attended",
+	organized: "Events Organized",
+	rank: "Attendance Rank"
+};
+var DIVIDER = "#c8a04a";
+var LABEL = "#4a4350";
+function placeHighlights(layer, page, { count, organized, rank }, measure) {
+	const labelOf = (key, value) => {
+		const label = layer.labels?.[key] || HIGHLIGHT_LABELS[key];
+		return value === 1 && label === HIGHLIGHT_LABELS[key] ? label.replace("Events", "Event") : label;
+	};
+	const parts = [
+		count > 0 && {
+			key: "attended",
+			value: String(count),
+			label: labelOf("attended", count)
+		},
+		organized > 0 && {
+			key: "organized",
+			value: String(organized),
+			label: labelOf("organized", organized)
+		},
+		PLACES[rank] && {
+			key: "rank",
+			value: PLACES[rank],
+			label: labelOf("rank")
+		}
+	].filter(Boolean).map((part) => ({
+		...part,
+		number: measure(part.value, 1, "bold"),
+		words: measure(part.label, .5, "semibold")
+	})), icon = 1.15, one = Math.max(0, ...parts.flatMap((part) => [1.5 + part.number, part.words])) + 2;
+	const size = Math.min(layer.size, page.width * (1 - 2 * EDGE) / Math.max(1, parts.length * one)), width = parts.length * one * size, height = 2.1 * size;
+	const left = layer.x * page.width - width * (layer.align === "left" ? 0 : layer.align === "right" ? 1 : .5), top = layer.y * page.height - height / 2;
+	return {
+		box: {
+			left,
+			top,
+			width,
+			height
+		},
+		dividers: parts.slice(1).map((_, index) => ({
+			left: left + (index + 1) * one * size,
+			top,
+			height,
+			width: size * .04,
+			color: DIVIDER
+		})),
+		items: parts.map((part, index) => {
+			const middle = left + (index + .5) * one * size, start = middle - (1.5 + part.number) * size / 2, baseline = top + 1 * size;
+			return {
+				icon: {
+					path: ICONS[part.key],
+					left: start,
+					top: baseline - 1.8479999999999999 * size / 2,
+					scale: icon * size / 24,
+					lineWidth: 1.6
+				},
+				texts: [{
+					text: part.value,
+					weight: "bold",
+					size,
+					color: layer.color,
+					left: start + 1.5 * size,
+					baseline
+				}, {
+					text: part.label,
+					weight: "semibold",
+					size: size * .5,
+					color: LABEL,
+					left: middle - part.words * size / 2,
+					baseline: top + 1.95 * size
+				}]
+			};
+		})
+	};
 }
 function placeImage({ x, y, width, ratio }, page) {
 	const wide = width * page.width, high = wide * ratio;
@@ -9055,6 +9193,17 @@ function placeImage({ x, y, width, ratio }, page) {
 		height: high,
 		left: x * page.width - wide / 2,
 		top: y * page.height - high / 2
+	};
+}
+function placeShape({ kind, x, y, width, height }, page) {
+	const w = width * page.width, h = height * page.height, rx = w / 2, ry = h / 2;
+	const path = kind === "ellipse" ? `M0 ${ry}A${rx} ${ry} 0 1 1 ${w} ${ry}A${rx} ${ry} 0 1 1 0 ${ry}Z` : kind === "diamond" ? `M${rx} 0L${w} ${ry}L${rx} ${h}L0 ${ry}Z` : `M0 0H${w}V${h}H0Z`;
+	return {
+		width: w,
+		height: h,
+		left: x * page.width - rx,
+		top: y * page.height - ry,
+		path
 	};
 }
 var RIGHT = /[\p{Script=Arabic}\p{Script=Hebrew}،؛؟]/u;
@@ -9099,47 +9248,75 @@ function readingRuns(line) {
 }
 var part = (value) => typeof value === "number" && value >= 0 && value <= 1;
 var between = (value, { min, max }) => typeof value === "number" && value >= min && value <= max;
-function readField(input) {
-	const { x, y, size, color, align } = input || {};
-	return part(x) && part(y) && between(size, SIZE$1) && /^#[0-9a-f]{6}$/i.test(String(color)) && ALIGNMENTS.includes(align) ? {
-		x,
-		y,
-		size,
-		color: color.toLowerCase(),
-		align
-	} : null;
-}
-function readText(input) {
-	const field = readField(input), text = typeof input?.text === "string" ? input.text.normalize("NFC").replace(/\r\n?/g, "\n").replace(/[^\S\n]/g, " ").trim() : "";
-	return field && text && text.length <= LIMITS.letters && Object.hasOwn(WEIGHTS, input.weight) ? {
-		...field,
-		text,
-		weight: input.weight,
-		italic: input.italic === true
-	} : null;
-}
-function readImage(input) {
-	const { fileId, x, y, width, ratio } = input || {};
-	return /^[a-f0-9]{24}$/.test(String(fileId)) && part(x) && part(y) && between(width, IMAGE_WIDTH) && between(ratio, {
+var isColor = (value) => /^#[0-9a-f]{6}$/i.test(String(value));
+var cleanText = (value) => typeof value === "string" ? value.normalize("NFC").replace(/\r\n?/g, "\n").replace(/[^\S\n]/g, " ").trim() : "";
+var READ = {
+	words({ size, color, align, weight, italic, spacing = 0, room }) {
+		return between(size, SIZE$1) && isColor(color) && ALIGNMENTS.includes(align) && Object.hasOwn(WEIGHTS, weight) && between(spacing, SPACING) && {
+			size,
+			color: color.toLowerCase(),
+			align,
+			weight,
+			...italic === true && { italic },
+			...spacing && { spacing },
+			...part(room) && room > 0 && { room }
+		};
+	},
+	text(input) {
+		const words = READ.words(input), text = cleanText(input.text);
+		return words && text && text.length <= LIMITS.letters && {
+			...words,
+			text
+		};
+	},
+	highlights({ size, color, align, labels }) {
+		const own = Object.fromEntries(Object.keys(HIGHLIGHT_LABELS).map((key) => [key, cleanText(labels?.[key]).replace(/\n/g, " ")]).filter(([, label]) => label));
+		return between(size, SIZE$1) && isColor(color) && ALIGNMENTS.includes(align) && Object.values(own).every((label) => label.length <= LIMITS.label) && {
+			size,
+			color: color.toLowerCase(),
+			align,
+			...Object.keys(own).length && { labels: own }
+		};
+	},
+	image: ({ fileId, width, ratio }) => /^[a-f0-9]{24}$/.test(String(fileId)) && between(width, IMAGE_WIDTH) && between(ratio, {
 		min: .001,
 		max: 1e3
-	}) ? {
+	}) && {
 		fileId: String(fileId),
-		x,
-		y,
 		width,
 		ratio
+	},
+	shape: ({ kind, width, height, color, thickness = 0 }) => Object.hasOwn(SHAPES, kind) && between(width, SHAPE_SIDE) && between(height, SHAPE_SIDE) && isColor(color) && between(thickness, THICKNESS) && {
+		kind,
+		width,
+		height,
+		color: color.toLowerCase(),
+		thickness
+	}
+};
+function readLayer(input) {
+	const { type, x, y, hidden, locked } = input || {}, automatic = Object.hasOwn(AUTOMATIC, type);
+	if (!part(x) || !part(y) || !automatic && ![
+		"text",
+		"image",
+		"shape"
+	].includes(type)) return null;
+	const own = READ[automatic && type !== "highlights" ? "words" : type](input), title = cleanText(input.title).slice(0, LIMITS.label);
+	return own ? {
+		type,
+		x,
+		y,
+		...own,
+		...hidden === true && { hidden },
+		...locked === true && { locked },
+		...title && { title }
 	} : null;
 }
 function readFields$1(input) {
-	const { texts = [], images = [] } = input || {};
-	if (![texts, images].every(Array.isArray) || texts.length > LIMITS.texts || images.length > LIMITS.images) return null;
-	const fields = {
-		...Object.fromEntries(Object.keys(FIELD_LABELS).map((key) => [key, readField(input?.[key])])),
-		texts: texts.map(readText),
-		images: images.map(readImage)
-	};
-	return Object.values(fields).flat().includes(null) ? null : fields;
+	const found = layersOf(input);
+	if (!Array.isArray(found) || found.length > LIMITS.layers) return null;
+	const layers = found.map(readLayer), automatic = layers.map((layer) => layer?.type).filter((type) => Object.hasOwn(AUTOMATIC, type));
+	return layers.includes(null) || new Set(automatic).size < automatic.length || !layers.some((layer) => layer.type === "name" && !layer.hidden) ? null : { layers };
 }
 // client/components/graduates/pdf-page.jsx
 var library;
@@ -9224,17 +9401,18 @@ function PdfPage({ url, label, onReady, children }) {
 var API$1 = "/api/graduates/templates";
 var IMAGES = "/api/graduates/images";
 var SILENT = { "X-Miu-Silent": "1" };
-var SAMPLE = {
-	name: "Student Full Name",
-	count: "25"
-};
 var STEPS = {
 	ArrowLeft: [-1, 0],
 	ArrowRight: [1, 0],
 	ArrowUp: [0, -1],
 	ArrowDown: [0, 1]
 };
-var within = (value) => Math.round(Math.min(1, Math.max(0, value)) * 1e4) / 1e4;
+var round = (value) => Math.round(value * 1e4) / 1e4;
+var within = (value, { min, max } = {
+	min: 0,
+	max: 1
+}) => round(Math.min(max, Math.max(min, value)));
+var centered = (value) => Math.abs(value - .5) < .006 ? .5 : value;
 var percent = (value) => Math.round(value * 1e3) / 10;
 var familyOf = (weight) => `MiuCertificate-${weight}`;
 var fonts = /* @__PURE__ */ new Map();
@@ -9246,167 +9424,206 @@ var pen;
 function textWidth(text, size, weight) {
 	pen ||= document.createElement("canvas").getContext("2d");
 	if (!pen) return 0;
+	if (!text) return 0;
 	pen.font = `100px ${familyOf(weight)}`;
 	pen.fontKerning = "none";
 	return pen.measureText(text).width * size / 100;
 }
-function Movable({ label, at: place, box, chosen, onChoose, onMove, children }) {
-	const held = (0, import_react.useRef)(null);
-	const point = (event) => {
-		const box = event.currentTarget.ownerSVGElement.getBoundingClientRect();
+var measure = (line, size, weight) => readingRuns(line).reduce((sum, run) => sum + textWidth(run.text, size, weight), 0);
+var inFont = (weight) => ({
+	fontFamily: familyOf(weight),
+	fontKerning: "none"
+});
+var isWords = (layer) => layer.type !== "highlights" && (layer.type === "text" || layer.type in AUTOMATIC);
+var nameOf = (layer) => AUTOMATIC[layer.type] || layer.title || (layer.type === "text" ? layer.text.replace(/\s+/g, " ").slice(0, 40) || "Empty text" : layer.type === "image" ? "Picture" : SHAPES[layer.kind]);
+function Line({ text, left, baseline, size, weight, color, spacing = 0, italic }) {
+	let x = 0;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("g", {
+		className: "certificate-line",
+		transform: `translate(${left} ${baseline})${italic ? ` skewX(-12)` : ""}`,
+		children: readingRuns(text).map((run, at) => {
+			const start = x;
+			x += textWidth(run.text, size, weight) + spacing * [...run.text].length;
+			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("text", {
+				x: run.rtl ? x : start,
+				fontSize: size,
+				fill: color,
+				xmlSpace: "preserve",
+				style: {
+					...inFont(weight),
+					letterSpacing: spacing || void 0,
+					direction: run.rtl ? "rtl" : "ltr",
+					unicodeBidi: "bidi-override"
+				},
+				children: run.text
+			}, at);
+		})
+	});
+}
+function draw(layer, page) {
+	if (layer.type === "image") {
+		const { left, top, width, height } = placeImage(layer, page);
 		return {
-			x: (event.clientX - box.left) / box.width,
-			y: (event.clientY - box.top) / box.height
+			box: {
+				left,
+				top,
+				width,
+				height
+			},
+			view: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("image", {
+				href: `${IMAGES}/${layer.fileId}`,
+				x: left,
+				y: top,
+				width,
+				height,
+				preserveAspectRatio: "none"
+			})
+		};
+	}
+	if (layer.type === "shape") {
+		const { path, ...box } = placeShape(layer, page), look = layer.thickness ? {
+			fill: "none",
+			stroke: layer.color,
+			strokeWidth: layer.thickness
+		} : { fill: layer.color };
+		return {
+			box,
+			view: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: path,
+				transform: `translate(${box.left} ${box.top})`,
+				...look
+			})
+		};
+	}
+	if (layer.type === "highlights") {
+		const { box, dividers, items } = placeHighlights(layer, page, SAMPLE, measure);
+		return {
+			box,
+			view: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [dividers.map((line) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: `M${line.left} ${line.top}v${line.height}`,
+				stroke: line.color,
+				strokeWidth: line.width
+			}, line.left)), items.map(({ icon, texts }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+				d: icon.path,
+				transform: `translate(${icon.left} ${icon.top}) scale(${icon.scale})`,
+				fill: "none",
+				stroke: layer.color,
+				strokeWidth: icon.lineWidth
+			}), texts.map((text) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Line, { ...text }, text.weight))] }, icon.path))] })
+		};
+	}
+	const { box, lines, ...words } = placeWords(layer, textOf(layer, SAMPLE), page, measure);
+	return {
+		box,
+		view: lines.map((line, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Line, {
+			...words,
+			...line,
+			color: layer.color,
+			italic: layer.italic
+		}, index))
+	};
+}
+function Layer({ layer, page, chosen, onChoose, onChange, onDelete }) {
+	const held = (0, import_react.useRef)(null), { box, view } = draw(layer, page), grip = Math.max(page.width, page.height) * .009, thin = Math.max(0, 8 - box.height) / 2;
+	const point = (event) => {
+		const area = event.currentTarget.ownerSVGElement.getBoundingClientRect();
+		return {
+			x: (event.clientX - area.left) / area.width,
+			y: (event.clientY - area.top) / area.height
 		};
 	};
+	const release = (event) => {
+		event.stopPropagation();
+		held.current = null;
+	};
+	function resize(event) {
+		event.stopPropagation();
+		if (!held.current) return;
+		const { from, middle, half } = held.current, at = point(event), wide = Math.abs(at.x - middle.x) / half.x, high = Math.abs(at.y - middle.y) / half.y;
+		onChange(layer.type === "image" ? { width: within(from.width * wide, IMAGE_WIDTH) } : layer.type === "shape" ? {
+			width: within(from.width * wide, SHAPE_SIDE),
+			height: within(from.height * high, SHAPE_SIDE)
+		} : { size: Math.round(within(from.size * wide, SIZE$1) * 10) / 10 }, "resize");
+	}
+	const frame = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+		x: box.left,
+		y: box.top - thin,
+		width: box.width,
+		height: box.height + thin * 2
+	});
+	if (layer.locked) return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
+		className: chosen ? "is-locked is-chosen" : "is-locked",
+		children: [view, chosen && frame]
+	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("g", {
 		className: chosen ? "is-chosen" : void 0,
 		tabIndex: "0",
 		role: "button",
 		"aria-pressed": chosen,
-		"aria-label": `${label}: drag it, or move it with the arrow keys`,
+		"aria-label": `${nameOf(layer)}: drag it, or move it with the arrow keys`,
 		onFocus: onChoose,
 		onPointerDown: (event) => {
 			event.currentTarget.setPointerCapture(event.pointerId);
 			const at = point(event);
 			held.current = {
-				x: place.x - at.x,
-				y: place.y - at.y
+				x: layer.x - at.x,
+				y: layer.y - at.y
 			};
 			onChoose();
 		},
 		onPointerMove: (event) => {
 			if (!held.current) return;
 			const at = point(event);
-			onMove({
-				x: within(at.x + held.current.x),
+			onChange({
+				x: centered(within(at.x + held.current.x)),
 				y: within(at.y + held.current.y)
-			});
+			}, "move");
 		},
-		onPointerUp: () => {
-			held.current = null;
-		},
-		onPointerCancel: () => {
-			held.current = null;
-		},
+		onPointerUp: release,
+		onPointerCancel: release,
 		onKeyDown: (event) => {
+			if (event.key === "Delete" && onDelete) {
+				event.preventDefault();
+				return onDelete();
+			}
 			const step = STEPS[event.key];
 			if (!step) return;
 			event.preventDefault();
-			onMove({
-				x: within(place.x + step[0] * .005),
-				y: within(place.y + step[1] * .005)
-			});
+			onChange({
+				x: within(layer.x + step[0] * .005),
+				y: within(layer.y + step[1] * .005)
+			}, "move");
 		},
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", { ...box }), children]
-	});
-}
-var frame = (size, y, left, width, height) => ({
-	x: left - size * .2,
-	y: y - height / 2,
-	width: width + size * .4,
-	height
-});
-var inFont = (weight) => ({
-	fontFamily: familyOf(weight),
-	fontKerning: "none"
-});
-function AutomaticText({ id, field, page, ...movable }) {
-	const text = SAMPLE[id], { size, width, left, baseline } = placeText(field, page, (value) => textWidth(text, value, "semibold"));
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Movable, {
-		...movable,
-		label: FIELD_LABELS[id],
-		at: field,
-		box: frame(size, field.y * page.height, left, width, size * 1.4),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("text", {
-			x: left,
-			y: baseline,
-			fontSize: size,
-			fill: field.color,
-			style: inFont("semibold"),
-			children: text
-		})
-	});
-}
-function CustomText({ field, page, ...movable }) {
-	const wide = (text, size) => textWidth(text, size, field.weight);
-	const lines = placeLines(field, page, (line, size) => readingRuns(line).reduce((sum, run) => sum + wide(run.text, size), 0));
-	const [{ size }] = lines, left = Math.min(...lines.map((line) => line.left)), width = Math.max(...lines.map((line) => line.width));
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Movable, {
-		...movable,
-		at: field,
-		box: frame(size, field.y * page.height, left, width, size * 1.4 * lines.length),
-		children: lines.map((line, index) => {
-			let x = 0;
-			return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("g", {
-				className: "certificate-line",
-				transform: `translate(${line.left} ${line.baseline})${field.italic ? ` skewX(-12)` : ""}`,
-				children: readingRuns(line.text).map((run, at) => {
-					const start = x;
-					x += wide(run.text, size);
-					return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("text", {
-						x: run.rtl ? x : start,
-						fontSize: size,
-						fill: field.color,
-						xmlSpace: "preserve",
-						style: {
-							...inFont(field.weight),
-							direction: run.rtl ? "rtl" : "ltr",
-							unicodeBidi: "bidi-override"
+		children: [
+			view,
+			frame,
+			chosen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+				className: "certificate-grip",
+				cx: box.left + box.width,
+				cy: box.top + box.height + thin,
+				r: grip,
+				onPointerDown: (event) => {
+					event.stopPropagation();
+					event.currentTarget.setPointerCapture(event.pointerId);
+					held.current = {
+						from: layer,
+						middle: {
+							x: (box.left + box.width / 2) / page.width,
+							y: (box.top + box.height / 2) / page.height
 						},
-						children: run.text
-					}, at);
-				})
-			}, index);
-		})
+						half: {
+							x: box.width / 2 / page.width,
+							y: box.height / 2 / page.height
+						}
+					};
+				},
+				onPointerMove: resize,
+				onPointerUp: release,
+				onPointerCancel: release
+			})
+		]
 	});
 }
-function CustomImage({ field, page, onResize, ...movable }) {
-	const { left, top, width, height } = placeImage(field, page), grip = Math.max(page.width, page.height) * .018, held = (0, import_react.useRef)(false);
-	const resize = (event) => {
-		if (!held.current) return;
-		event.stopPropagation();
-		const box = event.currentTarget.ownerSVGElement.getBoundingClientRect();
-		onResize(sized(2 * Math.abs((event.clientX - box.left) / box.width - field.x)));
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Movable, {
-		...movable,
-		at: field,
-		box: {
-			x: left,
-			y: top,
-			width,
-			height
-		},
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("image", {
-			href: `${IMAGES}/${field.fileId}`,
-			x: left,
-			y: top,
-			width,
-			height,
-			preserveAspectRatio: "none"
-		}), movable.chosen && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
-			className: "certificate-grip",
-			cx: left + width,
-			cy: top + height,
-			r: grip / 2,
-			onPointerDown: (event) => {
-				event.stopPropagation();
-				event.currentTarget.setPointerCapture(event.pointerId);
-				held.current = true;
-			},
-			onPointerMove: resize,
-			onPointerUp: (event) => {
-				event.stopPropagation();
-				held.current = false;
-			},
-			onPointerCancel: () => {
-				held.current = false;
-			}
-		})]
-	});
-}
-var sized = (value) => Math.round(Math.min(IMAGE_WIDTH.max, Math.max(IMAGE_WIDTH.min, value)) * 1e4) / 1e4;
 var PICTURE_SIDE = 1600;
 async function uploadPicture(file) {
 	if (!["image/png", "image/jpeg"].includes(file.type)) throw new Error("Choose a PNG or JPG picture.");
@@ -9429,109 +9646,185 @@ async function uploadPicture(file) {
 		body
 	});
 }
-var TextSettings = ({ ui, field, onChange }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-	/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-		label: "Font size",
+function Settings({ ui, layer, busy, onChange, onPicture }) {
+	const number = (label, key, limits, { shown = (value) => value, saved = (value) => value } = {}) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+		label,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 			type: "number",
 			required: true,
-			min: SIZE$1.min,
-			max: SIZE$1.max,
+			min: shown(limits.min),
+			max: shown(limits.max),
 			step: "any",
-			value: field.size || "",
-			onChange: (event) => onChange({ size: Number(event.target.value) })
+			value: shown(layer[key] ?? 0),
+			onChange: (event) => onChange({ [key]: saved(Number(event.target.value)) }, key)
 		})
-	}),
-	/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-		label: "Colour",
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-			type: "color",
-			value: field.color,
-			onChange: (event) => onChange({ color: event.target.value })
-		})
-	}),
-	/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-		label: "Alignment",
+	});
+	const parts = {
+		shown: percent,
+		saved: (value) => round(value / 100)
+	}, page = {
+		min: 0,
+		max: 1
+	};
+	const select = (label, key, options) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+		label,
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-			value: field.align,
-			onChange: (event) => onChange({ align: event.target.value }),
-			children: ALIGNMENTS.map((value) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+			value: layer[key],
+			onChange: (event) => onChange({ [key]: event.target.value }),
+			children: options.map(([value, name]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 				value,
-				children: value[0].toUpperCase() + value.slice(1)
+				children: name
 			}, value))
 		})
-	})
-] });
-var PlaceSettings = ({ ui, field, onChange }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-	label: "From the left (%)",
-	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-		type: "number",
-		required: true,
-		min: "0",
-		max: "100",
-		step: "any",
-		value: percent(field.x),
-		onChange: (event) => onChange({ x: within(event.target.value / 100) })
-	})
-}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-	label: "From the top (%)",
-	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-		type: "number",
-		required: true,
-		min: "0",
-		max: "100",
-		step: "any",
-		value: percent(field.y),
-		onChange: (event) => onChange({ y: within(event.target.value / 100) })
-	})
-})] });
+	});
+	const words = isWords(layer);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		layer.type === "text" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "certificate-words",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+				label: "Text",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+					required: true,
+					rows: "3",
+					maxLength: LIMITS.letters,
+					dir: "auto",
+					value: layer.text,
+					onChange: (event) => onChange({ text: event.target.value }, "text")
+				})
+			})
+		}),
+		layer.type === "highlights" && Object.entries(HIGHLIGHT_LABELS).map(([key, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "certificate-words",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+				label: `Words for “${label}”`,
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					type: "text",
+					dir: "auto",
+					maxLength: LIMITS.label,
+					placeholder: label,
+					value: layer.labels?.[key] || "",
+					onChange: (event) => onChange({ labels: {
+						...layer.labels,
+						[key]: event.target.value
+					} }, key)
+				})
+			})
+		}, key)),
+		"size" in layer && number("Font size", "size", SIZE$1),
+		"color" in layer && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+			label: "Colour",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				type: "color",
+				value: layer.color,
+				onChange: (event) => onChange({ color: event.target.value }, "color")
+			})
+		}),
+		"align" in layer && select("Alignment", "align", ALIGNMENTS.map((value) => [value, value[0].toUpperCase() + value.slice(1)])),
+		words && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+			select("Font", "weight", Object.entries(WEIGHTS)),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+				label: "Font style",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+					value: layer.italic ? "italic" : "normal",
+					onChange: (event) => onChange({ italic: event.target.value === "italic" }),
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: "normal",
+						children: "Normal"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: "italic",
+						children: "Italic"
+					})]
+				})
+			}),
+			number("Letter spacing (%)", "spacing", SPACING, parts)
+		] }),
+		layer.type === "shape" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+			select("Shape", "kind", Object.entries(SHAPES)),
+			number("Width (%)", "width", SHAPE_SIDE, parts),
+			number("Height (%)", "height", SHAPE_SIDE, parts),
+			number("Outline (0 is filled)", "thickness", THICKNESS)
+		] }),
+		layer.type === "image" && number("Width (%)", "width", IMAGE_WIDTH, parts),
+		number("From the left (%)", "x", page, parts),
+		number("From the top (%)", "y", page, parts),
+		layer.type === "image" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "certificate-words",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+				label: "Replace with (PNG or JPG)",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					type: "file",
+					accept: "image/png,image/jpeg",
+					disabled: busy,
+					onChange: (event) => onPicture(event, onChange)
+				})
+			})
+		})
+	] });
+}
 function Editor({ ui, template, onSaved }) {
-	const [fields, setFields] = (0, import_react.useState)({
-		texts: [],
-		images: [],
-		...template.fields
-	}), [chosen, setChosen] = (0, import_react.useState)("name"), [, setFontReady] = (0, import_react.useState)(false);
+	const [{ layers, past, future }, setDoc] = (0, import_react.useState)(() => ({
+		layers: layersOf(template.fields),
+		past: [],
+		future: []
+	})), [picked, setPicked] = (0, import_react.useState)(-1), [, setFontReady] = (0, import_react.useState)(false);
 	const [state, setState] = (0, import_react.useState)({
 		busy: false,
 		error: ""
 	});
-	const weights = ["semibold", ...new Set(fields.texts.map((text) => text.weight))].join();
+	const weights = [...new Set(layers.flatMap((layer) => layer.type === "highlights" ? ["bold", "semibold"] : isWords(layer) ? [fontFor(textOf(layer, SAMPLE), layer.weight)] : []))].join();
 	(0, import_react.useEffect)(() => {
-		Promise.all(weights.split(",").map(loadFont)).then(() => setFontReady({}));
+		Promise.all(weights.split(",").filter(Boolean).map(loadFont)).then(() => setFontReady({}));
 	}, [weights]);
-	const change = (key, part) => setFields((current) => ({
-		...current,
-		[key]: {
-			...current[key],
-			...part
-		}
-	}));
-	const changeIn = (list, index, part) => setFields((current) => ({
-		...current,
-		[list]: current[list].map((item, at) => at === index ? {
-			...item,
-			...part
-		} : item)
-	}));
-	const remove = (list, index) => {
-		setFields((current) => ({
-			...current,
-			[list]: current[list].filter((_, at) => at !== index)
+	function edit(work, kind = "") {
+		const now = Date.now();
+		setDoc((doc) => ({
+			layers: work(doc.layers),
+			past: kind && kind === doc.kind && now - doc.at < 800 ? doc.past : [...doc.past.slice(-59), doc.layers],
+			future: [],
+			kind,
+			at: now
 		}));
-		setChosen("");
-	};
-	const add = (list, item) => {
-		setFields((current) => ({
-			...current,
-			[list]: [...current[list], item]
+	}
+	const undo = () => {
+		setPicked(-1);
+		setDoc((doc) => ({
+			layers: doc.past.at(-1),
+			past: doc.past.slice(0, -1),
+			future: [doc.layers, ...doc.future]
 		}));
-		setChosen(`${list}-${fields[list].length}`);
 	};
-	const layer = (key) => ({
-		page: template.page,
-		chosen: chosen === key,
-		onChoose: () => setChosen(key)
-	});
+	const redo = () => {
+		setPicked(-1);
+		setDoc((doc) => ({
+			layers: doc.future[0],
+			past: [...doc.past, doc.layers],
+			future: doc.future.slice(1)
+		}));
+	};
+	const change = (index) => (part, kind) => edit((current) => current.map((layer, at) => at === index ? {
+		...layer,
+		...part
+	} : layer), kind && `${index} ${kind}`);
+	const add = (layer, at = layers.length) => {
+		edit((current) => current.toSpliced(at, 0, layer));
+		setPicked(at);
+	};
+	const remove = (index) => {
+		edit((current) => current.toSpliced(index, 1));
+		setPicked(-1);
+	};
+	const move = (from, to) => {
+		edit((current) => current.toSpliced(from, 1).toSpliced(to, 0, current[from]));
+		setPicked(to);
+	};
+	const canDelete = (layer) => layer.type !== "name";
+	const layer = layers[picked], full = layers.length >= LIMITS.layers, words = {
+		x: .5,
+		y: .5,
+		size: Math.max(SIZE$1.min, Math.round(template.page.height * .03)),
+		color: "#1f2937",
+		align: "center"
+	};
 	async function pickPicture(event, use) {
 		const input = event.target, [file] = input.files;
 		if (!file) return;
@@ -9566,7 +9859,7 @@ function Editor({ ui, template, onSaved }) {
 					"Content-Type": "application/json",
 					...SILENT
 				},
-				body: JSON.stringify({ fields })
+				body: JSON.stringify({ fields: { layers } })
 			});
 			setState({
 				busy: false,
@@ -9585,202 +9878,193 @@ function Editor({ ui, template, onSaved }) {
 		className: "certificate-editor",
 		onSubmit: save,
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PdfPage, {
-				url: `${API$1}/${template.id}/file`,
-				label: `Certificate design ${template.fileName}`,
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-					viewBox: `0 0 ${template.page.width} ${template.page.height}`,
-					"aria-label": "Texts on the certificate",
-					children: [
-						fields.images.map((field, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CustomImage, {
-							...layer(`images-${index}`),
-							label: `Picture ${index + 1}`,
-							field,
-							onMove: (place) => changeIn("images", index, place),
-							onResize: (width) => changeIn("images", index, { width })
-						}, index)),
-						fields.texts.map((field, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CustomText, {
-							...layer(`texts-${index}`),
-							label: `Text ${index + 1}`,
-							field,
-							onMove: (place) => changeIn("texts", index, place)
-						}, index)),
-						Object.keys(FIELD_LABELS).map((key) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AutomaticText, {
-							...layer(key),
-							id: key,
-							field: fields[key],
-							onMove: (place) => change(key, place)
-						}, key))
-					]
-				})
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "sa-note",
-				children: "Drag each text and picture to its place. A text that is too long for the page is printed smaller."
-			}),
-			Object.entries(FIELD_LABELS).map(([key, label]) => {
-				const field = fields[key];
-				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
-					className: "certificate-field",
-					onFocus: () => setChosen(key),
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: label }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TextSettings, {
-							ui,
-							field,
-							onChange: (part) => change(key, part)
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlaceSettings, {
-							ui,
-							field,
-							onChange: (part) => change(key, part)
-						})
-					]
-				}, key);
-			}),
-			fields.texts.map((field, index) => {
-				const edit = (part) => changeIn("texts", index, part);
-				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
-					className: "certificate-field",
-					onFocus: () => setChosen(`texts-${index}`),
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: `Text ${index + 1}` }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "certificate-words",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-								label: "Text",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
-									required: true,
-									rows: "2",
-									maxLength: LIMITS.letters,
-									dir: "auto",
-									value: field.text,
-									onChange: (event) => edit({ text: event.target.value })
-								})
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(TextSettings, {
-							ui,
-							field,
-							onChange: edit
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-							label: "Font weight",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-								value: field.weight,
-								onChange: (event) => edit({ weight: event.target.value }),
-								children: Object.entries(WEIGHTS).map(([value, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value,
-									children: label
-								}, value))
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-							label: "Font style",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-								value: field.italic ? "italic" : "normal",
-								onChange: (event) => edit({ italic: event.target.value === "italic" }),
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "normal",
-									children: "Normal"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-									value: "italic",
-									children: "Italic"
-								})]
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlaceSettings, {
-							ui,
-							field,
-							onChange: edit
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "certificate-actions",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-								small: true,
-								onClick: () => remove("texts", index),
-								children: `Delete text ${index + 1}`
-							})
-						})
-					]
-				}, `text-${index}`);
-			}),
-			fields.images.map((field, index) => {
-				const edit = (part) => changeIn("images", index, part);
-				return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
-					className: "certificate-field",
-					onFocus: () => setChosen(`images-${index}`),
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: `Picture ${index + 1}` }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-							label: "Width (%)",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-								type: "number",
-								required: true,
-								min: percent(IMAGE_WIDTH.min),
-								max: percent(IMAGE_WIDTH.max),
-								step: "any",
-								value: percent(field.width) || "",
-								onChange: (event) => edit({ width: event.target.value / 100 })
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PlaceSettings, {
-							ui,
-							field,
-							onChange: edit
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "certificate-words",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-								label: "Replace with (PNG or JPG)",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-									type: "file",
-									accept: "image/png,image/jpeg",
-									disabled: state.busy,
-									onChange: (event) => pickPicture(event, edit)
-								})
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "certificate-actions",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-								small: true,
-								onClick: () => remove("images", index),
-								children: `Delete picture ${index + 1}`
-							})
-						})
-					]
-				}, `image-${index}`);
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "certificate-stage",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PdfPage, {
+					url: `${API$1}/${template.id}/file`,
+					label: `Certificate design ${template.fileName}`,
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+						viewBox: `0 0 ${template.page.width} ${template.page.height}`,
+						"aria-label": "Layers on the certificate",
+						children: layers.map((item, index) => !item.hidden && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Layer, {
+							layer: item,
+							page: template.page,
+							chosen: picked === index,
+							onChoose: () => setPicked(index),
+							onChange: change(index),
+							onDelete: canDelete(item) ? () => remove(index) : void 0
+						}, index))
+					})
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "sa-note",
+					children: "Click a part to change it. Drag it to move it, drag its corner dot to change its size, or use the arrow keys. The student's facts here are an example; each certificate prints the real ones."
+				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "certificate-setup",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-					label: "Add a picture (signature, logo; PNG or JPG)",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "file",
-						accept: "image/png,image/jpeg",
-						disabled: state.busy || fields.images.length >= LIMITS.images,
-						onChange: (event) => pickPicture(event, (picture) => add("images", {
-							...picture,
-							x: .5,
-							y: .75,
-							width: .2
-						}))
-					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-					disabled: fields.texts.length >= LIMITS.texts,
-					onClick: () => add("texts", {
-						text: "Your text",
-						x: .5,
-						y: .3,
-						size: Math.max(SIZE$1.min, Math.round(fields.name.size * .6)),
-						color: fields.name.color,
-						align: "center",
-						weight: "regular",
-						italic: false
+				className: "certificate-side",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "certificate-tools",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+							small: true,
+							disabled: !past.length,
+							onClick: undo,
+							children: "Undo"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+							small: true,
+							disabled: !future.length,
+							onClick: redo,
+							children: "Redo"
+						})]
 					}),
-					children: "Add a text"
-				}) })]
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
+						className: "certificate-field",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Add" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "certificate-tools certificate-words",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+										small: true,
+										disabled: full,
+										onClick: () => add({
+											type: "text",
+											text: "Your text",
+											...words,
+											weight: "regular"
+										}),
+										children: "Text"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+										small: true,
+										disabled: full,
+										onClick: () => add({
+											type: "shape",
+											kind: "box",
+											x: .5,
+											y: .5,
+											width: .3,
+											height: .002,
+											color: "#c8a04a",
+											thickness: 0
+										}),
+										children: "Line"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+										small: true,
+										disabled: full,
+										onClick: () => add({
+											type: "shape",
+											kind: "box",
+											x: .5,
+											y: .5,
+											width: .2,
+											height: .1,
+											color: "#c8a04a",
+											thickness: 1
+										}),
+										children: "Box"
+									}),
+									Object.entries(AUTOMATIC).filter(([type]) => !layers.some((item) => item.type === type)).map(([type, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+										small: true,
+										disabled: full,
+										onClick: () => add({
+											type,
+											...words,
+											...type !== "highlights" && { weight: "semibold" }
+										}),
+										children: label
+									}, type))
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "certificate-words",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+									label: "Picture (signature, logo; PNG or JPG)",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+										type: "file",
+										accept: "image/png,image/jpeg",
+										disabled: state.busy || full,
+										onChange: (event) => pickPicture(event, (picture) => add({
+											type: "image",
+											...picture,
+											x: .5,
+											y: .5,
+											width: .2
+										}))
+									})
+								})
+							})
+						]
+					}),
+					layer && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
+						className: "certificate-field",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: nameOf(layer) }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "certificate-tools certificate-words",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+										small: true,
+										disabled: picked === layers.length - 1,
+										onClick: () => move(picked, picked + 1),
+										children: "Bring forward"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+										small: true,
+										disabled: !picked,
+										onClick: () => move(picked, picked - 1),
+										children: "Send backward"
+									}),
+									!(layer.type in AUTOMATIC) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+										small: true,
+										disabled: full,
+										onClick: () => add({
+											...layer,
+											locked: void 0,
+											x: within(layer.x + .02),
+											y: within(layer.y + .02)
+										}, picked + 1),
+										children: "Duplicate"
+									}),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+										small: true,
+										onClick: () => change(picked)({ locked: !layer.locked }),
+										children: layer.locked ? "Unlock" : "Lock"
+									}),
+									canDelete(layer) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+										small: true,
+										onClick: () => change(picked)({ hidden: !layer.hidden }),
+										children: layer.hidden ? "Show" : "Hide"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+										small: true,
+										onClick: () => remove(picked),
+										children: "Delete"
+									})] })
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, {
+								ui,
+								layer,
+								busy: state.busy,
+								onChange: change(picked),
+								onPicture: pickPicture
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
+						className: "certificate-field",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Layers" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
+							className: "certificate-layers",
+							children: layers.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								"aria-pressed": picked === index,
+								onClick: () => setPicked(index),
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: nameOf(item) }), (item.hidden || item.locked) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: [item.hidden && "Hidden", item.locked && "Locked"].filter(Boolean).join(", ") })]
+							}) }, index)).reverse()
+						})]
+					})
+				]
 			}),
 			state.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "certificate-error",
@@ -9793,7 +10077,7 @@ function Editor({ ui, template, onSaved }) {
 					kind: "primary",
 					type: "submit",
 					busy: state.busy,
-					disabled: !readFields$1(fields),
+					disabled: !readFields$1({ layers }),
 					children: template.active ? "Save changes" : "Save and set as active"
 				})
 			})
@@ -9849,36 +10133,67 @@ function CertificateTemplates({ ui }) {
 		}
 		input.value = "";
 	}
+	async function addMiuDesign() {
+		setState({
+			busy: true,
+			error: ""
+		});
+		try {
+			const { template } = await api$4(`${API$1}/miu`, {
+				method: "POST",
+				headers: SILENT
+			});
+			setTemplates((current) => [template, ...current]);
+			setOpenId(template.id);
+			setState({
+				busy: false,
+				error: ""
+			});
+		} catch (error) {
+			setState({
+				busy: false,
+				error: error.message
+			});
+		}
+	}
 	const open = templates?.find((item) => item.id === openId) || templates?.find((item) => item.active) || templates?.[0];
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "sa-panel",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "certificate-setup",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-					label: "Upload a design (PDF, PNG or JPG, up to 10 MB)",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						type: "file",
-						accept: "application/pdf,image/png,image/jpeg",
-						disabled: state.busy || !templates,
-						onChange: upload
-					})
-				}), templates?.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-					label: "Saved designs",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-						value: open.id,
-						onChange: (event) => setOpenId(event.target.value),
-						children: templates.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: item.id,
-							children: `${item.fileName}, ${shortDate$1(item.createdAt)}${item.active ? " (active)" : ""}`
-						}, item.id))
-					})
-				})]
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+						label: "Upload a design (PDF, PNG or JPG, up to 10 MB)",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+							type: "file",
+							accept: "application/pdf,image/png,image/jpeg",
+							disabled: state.busy || !templates,
+							onChange: upload
+						})
+					}),
+					templates?.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+						label: "Saved designs",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+							value: open.id,
+							onChange: (event) => setOpenId(event.target.value),
+							children: templates.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+								value: item.id,
+								children: `${item.fileName}, ${shortDate$1(item.createdAt)}${item.active ? " (active)" : ""}`
+							}, item.id))
+						})
+					}),
+					templates && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+						disabled: state.busy,
+						onClick: addMiuDesign,
+						children: "Add the MIU design"
+					}) })
+				]
 			}),
 			state.busy && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "sa-note",
 				role: "status",
-				children: "Uploading the design…"
+				children: "Adding the design…"
 			}),
 			state.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "certificate-error",
@@ -9892,11 +10207,11 @@ function CertificateTemplates({ ui }) {
 			}),
 			templates && !open && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "sa-note",
-				children: "No design yet. Upload one, then place the student's name, the number of activities, and your own texts and pictures on it."
+				children: "No design yet. Add the MIU design or upload your own, then move and change everything on it."
 			}),
 			open && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "sa-note",
-				children: open.active ? `“${open.fileName}” is the active design. New certificates use it; certificates that were already issued do not change.` : `“${open.fileName}” is not in use yet. Place the texts and pictures, then save it as the active design.`
+				children: open.active ? `“${open.fileName}” is the active design. New certificates use it; certificates that were already issued do not change.` : `“${open.fileName}” is not in use yet. Change what you want, then save it as the active design.`
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Editor, {
 				ui,
 				template: open,
@@ -41177,7 +41492,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=db42b442a2",
+		"script": "/assets/react/attendance.js?v=8c841717d9",
 		"preloads": [],
 		"spa": false
 	},
@@ -41201,14 +41516,14 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/custom-role-DtQK0sxC.js",
+			"/assets/react/chunks/custom-role-BJkip1Bh.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js",
@@ -41218,49 +41533,49 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=b305bedcf6",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=fd53106113",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=d6d1cc317d",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=88b24883ab",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=5ae36cb5a3",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=29628f7235",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=1475aae1a8",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=e01421362e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=d6d1cc317d",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=88b24883ab",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=bce03832a2",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=705cd6c30e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=1256cee294",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=2654d7804f",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=950d553f81",
+		"script": "/assets/react/index.js?v=0ccd4d6cba",
 		"preloads": [],
 		"spa": false
 	},
@@ -41272,46 +41587,46 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=017dd3b11f",
+		"script": "/assets/react/pages/admin-login.js?v=296d1c65b6",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=dc63e35f42",
+		"script": "/assets/react/pages/applicant-login.js?v=8bb3df4f07",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=928d2a2065",
+		"script": "/assets/react/pages/ask-ai.js?v=91eca4dad5",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=597cc2b609",
+		"script": "/assets/react/pages/attendance-qr.js?v=db6eba23bd",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=d304e1956e",
+		"script": "/assets/react/pages/attendance-scanner.js?v=09073830c7",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
-			"/assets/react/chunks/booth-form-B5uxLVcA.js",
+			"/assets/react/chunks/booth-form-C6zL3u1Y.js",
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-CpPdIEAd.js",
+			"/assets/react/chunks/content-studio-Y7ZarCQL.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -41322,13 +41637,13 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
-			"/assets/react/chunks/booths-CvvGexPR.js",
+			"/assets/react/chunks/booths-DY0gR9FI.js",
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
@@ -41336,16 +41651,16 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/club-content-C2hy2jIx.js",
+			"/assets/react/chunks/club-content-DLOi8-gy.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-CpPdIEAd.js",
+			"/assets/react/chunks/content-studio-Y7ZarCQL.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -41356,16 +41671,16 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-CpPdIEAd.js",
-			"/assets/react/chunks/entry-permit-form-DL82zi1t.js",
+			"/assets/react/chunks/content-studio-Y7ZarCQL.js",
+			"/assets/react/chunks/entry-permit-form-CyoTz7No.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -41376,16 +41691,16 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-CpPdIEAd.js",
-			"/assets/react/chunks/event-form-BE3N0SFm.js",
+			"/assets/react/chunks/content-studio-Y7ZarCQL.js",
+			"/assets/react/chunks/event-form-A4ZsR_BW.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -41396,21 +41711,21 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/event-BX7O2xJb.js",
+			"/assets/react/chunks/event-Ct883Y-9.js",
 			"/assets/react/chunks/event-registration-CmU6lylc.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/saved-toast-CWwFfMYi.js",
@@ -41421,13 +41736,13 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/events-B-yAlR79.js",
+			"/assets/react/chunks/events-DTeEZFYo.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
@@ -41436,16 +41751,16 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-CpPdIEAd.js",
-			"/assets/react/chunks/feed-form-aJPT0GFd.js",
+			"/assets/react/chunks/content-studio-Y7ZarCQL.js",
+			"/assets/react/chunks/feed-form-D6BHq2ZM.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -41457,13 +41772,13 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/feed-Cn6kAKk-.js",
+			"/assets/react/chunks/feed-CYc3jSlu.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
@@ -41472,7 +41787,7 @@ var info = [
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=5c15aa81aa",
+		"script": "/assets/react/pages/forgot-password.js?v=d3051dadc6",
 		"preloads": [],
 		"spa": false
 	},
@@ -41484,18 +41799,18 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-BGfm6bj2.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js",
+			"/assets/react/chunks/miu-hub-DOoWi_sD.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
@@ -41503,17 +41818,17 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/my-attendance-task-kyXi1i7N.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js"
+			"/assets/react/chunks/my-attendance-task-BmpDAzwP.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=09314565a3",
+		"script": "/assets/react/pages/post-event-reports.js?v=b7224b0e00",
 		"preloads": [],
 		"spa": false
 	},
@@ -41525,44 +41840,44 @@ var info = [
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=89ada4c669",
+		"script": "/assets/react/pages/report-downloads.js?v=773f91ec91",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=2448f20167",
+		"script": "/assets/react/pages/reset-password.js?v=3947f4a100",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
-			"/assets/react/chunks/saved-DErQVRcO.js",
+			"/assets/react/chunks/saved-C9IQxMRN.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-CpPdIEAd.js",
+			"/assets/react/chunks/content-studio-Y7ZarCQL.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
-			"/assets/react/chunks/sponsor-form-DP9bpZ10.js",
+			"/assets/react/chunks/sponsor-form-Cu_PZjfc.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
@@ -41570,33 +41885,33 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=4902c09be9",
+		"script": "/assets/react/app.js?v=423f723360",
 		"preloads": [
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DgRMbSFz.js",
+			"/assets/react/chunks/page-head-BAFHbtvm.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
-			"/assets/react/chunks/sponsors-DNF3HA1X.js",
+			"/assets/react/chunks/sponsors-Bk_auixv.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=0d299386bb",
+		"script": "/assets/react/pages/workflow.js?v=9760f18960",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=02c91fe900",
+		"script": "/assets/react/speaker-intake.js?v=0e98f97113",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=cae0cbd967",
+		"script": "/assets/react/speaker-request.js?v=83d4bf2e79",
 		"preloads": [],
 		"spa": false
 	},
@@ -41614,31 +41929,31 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=db42b442a2",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=b305bedcf6",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=d6d1cc317d",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=5ae36cb5a3",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=1475aae1a8",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=d6d1cc317d",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=bce03832a2",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=1256cee294",
-	"index": "/assets/react/index.js?v=950d553f81",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=017dd3b11f",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=dc63e35f42",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=928d2a2065",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=597cc2b609",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=d304e1956e",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=196670a86c",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=5c15aa81aa",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=39d558397e",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=09314565a3",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=89ada4c669",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=2448f20167",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=0d299386bb",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=02c91fe900",
-	"speaker-request": "/assets/react/speaker-request.js?v=cae0cbd967",
+	"attendance": "/assets/react/attendance.js?v=8c841717d9",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=fd53106113",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=88b24883ab",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=29628f7235",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=e01421362e",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=88b24883ab",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=705cd6c30e",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=2654d7804f",
+	"index": "/assets/react/index.js?v=0ccd4d6cba",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=296d1c65b6",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=8bb3df4f07",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=91eca4dad5",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=db6eba23bd",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=09073830c7",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=97189947a4",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=d3051dadc6",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=b7bb7fc9d0",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=b7224b0e00",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=773f91ec91",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=3947f4a100",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=9760f18960",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=0e98f97113",
+	"speaker-request": "/assets/react/speaker-request.js?v=83d4bf2e79",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=90c4ae3748",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=2c83623f1b",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

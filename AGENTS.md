@@ -48,7 +48,8 @@ anything users see or do. Read all of this before changing code.
   A graduate cannot be in a club: every place that adds a member, accepts an application or gives a club role asks
   `services/graduates/graduate-check.js`. All three can undo a graduation: `services/graduates/graduation-undo.js` puts back the
   snapshot taken that day, or refuses and changes nothing. The Graduate row stays with `undoneAt`; skip those rows when reading Graduate.
-  A template's own texts and pictures are saved in its `fields` (`client/lib/certificate-layout.mjs`: the editor and the PDF both place with it).
+  Everything on a template is a layer in its `fields.layers` (`client/lib/certificate-layout.mjs`: the editor and the PDF both place with it; `layersOf` reads older layouts).
+  `services/graduates/miu-certificate-design.js` is the site's own design; adding it copies it into the database.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
 - The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:
