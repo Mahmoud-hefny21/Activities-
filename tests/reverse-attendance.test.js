@@ -211,6 +211,10 @@ test('an account known on one phone needs the ID card when it shows up in a brow
   assert.equal((await g.scan((await g.service.issue(ref,b,phone('b-phone'),{})).token)).result,'recorded');
   const h=fixture(),open=h.now();h.setNow(open-25*3600000);await h.service.bindDevice(b,phone('b-phone'),{});await h.service.bindDevice(b,phone('b-new'),{});h.setNow(open);
   assert.equal((await h.scan((await h.service.issue(ref,b,phone('b-new'),{})).token)).result,'recorded');
+  // A phone bound before this rule existed is noted the next time its owner opens the site.
+  const old=fixture();await old.service.bindDevice(b,phone('b-phone'),{});const row=old.store.rows.DeviceBinding[0];delete row.state.since;delete row.state.phone;row.createdAt=new Date(old.now()-5*86400000);
+  const kept=(await old.service.issue(ref,b,phone('b-phone'),{})).token;assert.equal(old.store.rows.DeviceBinding[0].state.phone,true);assert.equal(old.store.rows.DeviceBinding[0].state.generation,1);
+  assert.equal((await old.scan((await old.service.issue(ref,b,phone('cleared'),{})).token)).result,'verification_required');assert.equal((await old.scan(kept)).result,'recorded');
   // Known from an earlier check-in only.
   const k=fixture();k.store.rows.AttendanceRecord=[{clubId:1,itemType:'event',eventRequestId:5,email:b.email,deviceHash:'b-old',attendedAt:new Date(k.now()-86400000)}];
   assert.equal((await k.scan((await k.service.issue(ref,b,phone('cleared'),{})).token)).result,'verification_required');

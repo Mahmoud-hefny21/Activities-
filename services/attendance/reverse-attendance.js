@@ -98,7 +98,13 @@ function createReverseAttendance(deps) {
   async function bindDevice(student, req, res, retry = true) {
     const hash = deviceHash(req, res), id = String(student._id), now = clock();
     const current = await DeviceBinding.findOne({ deviceHash: hash }).lean();
-    if (current?.state.current === id && new Date(current.expiresAt).getTime() > now) return current;
+    if (current?.state.current === id && new Date(current.expiresAt).getTime() > now) {
+      if (current.state.phone !== undefined) return current;
+      // Saved before newPhone existed: note what kind of device it is; the QR generation stays valid.
+      const seen = { since: new Date(current.createdAt).getTime() || 0, phone: isPhone(req) };
+      await DeviceBinding.updateOne({ _id: current._id, 'state.generation': current.state.generation }, { $set: { 'state.since': seen.since, 'state.phone': seen.phone } });
+      return { ...current, state: { ...current.state, ...seen } };
+    }
     try { return await transaction(async session => {
       let binding = await DeviceBinding.findOne({ deviceHash: hash }).session(session).lean();
       if (!binding) {
