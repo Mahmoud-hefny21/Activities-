@@ -15743,7 +15743,8 @@ html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .club
   letter-spacing: -.052em;
   font-weight: 850;
 }
-html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .miu-ref-hero-title em { display: block; }
+/* On phones "Explore Clubs" would run over the building: two lines, like the home title. "MIU Hub" stays on one. */
+@media (max-width: 740px) { html body .miu-ref-hero.clubs-page-hero .miu-ref-hero-title em { display: block; } }
 html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .admin-eyebrow {
   position: relative;
   order: 1;
@@ -15786,7 +15787,6 @@ html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .club
     background: linear-gradient(90deg, rgb(var(--hero-wash)) 38%, rgb(var(--hero-wash)/.6) 48%, rgb(var(--hero-wash)/0) 62%) !important;
   }
   html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .miu-ref-hero-title { font-size: clamp(35px, 3.5vw, 84px) !important; }
-  html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .miu-ref-hero-title em { display: inline; }
   html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .admin-eyebrow {
     margin-top: clamp(12px, 1vw, 24px) !important;
     padding-left: .8em !important;
