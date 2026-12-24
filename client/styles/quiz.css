@@ -235,7 +235,8 @@ html.quiz-scroll-lock .quiz-launcher-circle,
   line-height: 1;
   display: grid;
   place-items: center;
-  padding: 0;
+  margin-right: -4px;
+  padding: 0 0 4px; /* the × sits low in its line: this puts it at the middle of the words */
 }
 
 .quiz-launcher-dismiss:hover {

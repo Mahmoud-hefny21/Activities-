@@ -2,7 +2,7 @@
 // To ship a changed stylesheet or classic script, bump its version here once: every page follows.
 
 const VERSIONS = {
-  '/assets/css/base.css': '20261224quiz6',
+  '/assets/css/base.css': '20261224quiz7',
   '/assets/css/content-pagination.css': '20261202undo1',
   '/assets/css/dark.css': '20261224help1',
   '/assets/css/event-modal.css': '20261207clean1',
@@ -40,7 +40,7 @@ const VERSIONS = {
   '/assets/css/pages/speaker-requests.css': '20261223appr5',
   '/assets/css/pages/supervisor-dashboard.css': '20261223cards1',
   '/assets/css/pages/workflow.css': '20261223delete1',
-  '/assets/css/redesign.css': '20261224quiz3',
+  '/assets/css/redesign.css': '20261224quiz8',
   '/assets/css/responsive.css': '20261223photo1',
   '/assets/css/sidebar-clean.css': '20261223tidy1',
   '/assets/css/site-polish.css': '20261222clean1',

@@ -38,6 +38,8 @@
   color: #ffffff;
 }
 
+.fq-dialog .fq-head button.fq-close { padding: 0 0 4px !important; } /* the × sits low in its line */
+
 .fq-step {
   color: inherit;
   font-size: .95rem;
