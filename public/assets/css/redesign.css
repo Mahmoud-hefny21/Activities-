@@ -15644,16 +15644,28 @@ html.clubs-page #categoryChips:empty::before {
   content: "";
   height: 40px;
 }
-/* Home: the line under the title reads as part of it, and the numbers' icons are clear on the dark card. */
+/* Home: the line under the title is in the title's red, softer, with the bar of the section titles;
+   the numbers' icons are clear on the dark card. */
 #homeView .miu-hero-copy #homePageSubtitle {
-  color: var(--miu-navy) !important;
+  position: relative;
+  padding-left: .8em;
+  color: #7d3340 !important;
   font-size: clamp(.8rem, 1.5vw, 1.12rem);
-  font-weight: 700;
-  letter-spacing: -.03em;
+  font-weight: 500;
+  letter-spacing: -.01em;
 }
-:root[data-theme=dark] #homeView .miu-hero-copy #homePageSubtitle { color: #fff6f4 !important; }
+#homeView .miu-hero-copy #homePageSubtitle::before {
+  content: "";
+  position: absolute;
+  inset: .12em auto .12em 0;
+  width: .2em;
+  border-radius: 1em;
+  background: #a8202f;
+}
+:root[data-theme=dark] #homeView .miu-hero-copy #homePageSubtitle { color: #f6cfd2 !important; }
+:root[data-theme=dark] #homeView .miu-hero-copy #homePageSubtitle::before { background: var(--miu-dark-accent); }
 @media (max-width: 740px) {
-  #homeView .miu-hero-copy #homePageSubtitle { margin-block: 10px 13px; line-height: 1.25; }
+  #homeView .miu-hero-copy #homePageSubtitle { margin-block: 10px 13px; padding-left: .65em; font-size: .75rem; line-height: 1.25; letter-spacing: -.02em; }
 }
 :root[data-theme=dark] #homeView .miu-home-stat svg { background: rgb(168 32 47/.22); color: var(--miu-dark-accent); }
 :root[data-theme=dark] #homeView .miu-home-stat>span { color: #c3cbdb; }
@@ -15670,14 +15682,18 @@ html body :is(.collab-logos img, .collab-mark img, .feed-club-list img, .fq-resu
     justify-content: center;
     align-items: flex-start;
   }
-  html body #homeView #homePageTitle { font-size: clamp(35px, 4.3vw, 100px) !important; }
+  html body #homeView #homePageTitle {
+    /* The F has a little space of its own: without it the title starts right of the line and the button. */
+    margin-left: -.05em !important;
+    font-size: clamp(35px, 3.5vw, 84px) !important;
+  }
   html body #homeView .miu-hero-copy #homePageSubtitle {
-    margin-block: clamp(12px, 1.2vw, 28px) clamp(16px, 1.5vw, 34px);
-    font-size: clamp(15px, 1.4vw, 32px);
+    margin-block: clamp(12px, 1vw, 24px) clamp(16px, 1.25vw, 30px);
+    font-size: clamp(14.5px, 1.1vw, 26px);
   }
   html body #homeView .miu-explore {
-    min-height: clamp(42px, 3vw, 66px);
-    padding-inline: clamp(19px, 1.6vw, 36px);
-    font-size: clamp(13.5px, 1.02vw, 22px);
+    min-height: clamp(42px, 2.6vw, 60px);
+    padding-inline: clamp(19px, 1.35vw, 32px);
+    font-size: clamp(13.5px, .88vw, 20px);
   }
 }
