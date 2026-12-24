@@ -68,6 +68,7 @@ function DownloadEvents({ ui, onClose, onDone }) {
   </ui.Dialog>;
 }
 
+export const RECEIVED = 'Certificate received';
 const period = ({ from, to, current }) => current ? words(from && `Since ${shortDate(from)}`, 'Member now') : from && to ? `${shortDate(from)} to ${shortDate(to)}` : to ? `Until ${shortDate(to)}` : from ? `Since ${shortDate(from)}` : 'Dates not recorded';
 
 function Profile({ ui, id, onClose, onIssued, onUndone }) {
@@ -75,10 +76,15 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
   const load = useCallback(async () => { try { setPerson(await api(`${API}/${id}`)); } catch (failure) { setError(failure.message); } }, [id]);
   useEffect(() => { void load(); }, [load]);
   const show = next => { setError(''); setReady(false); setView(next); };
+  const latest = person?.certificates[0]; // newest first
+  async function issueAgain() {
+    if (await confirmAction({ title: `Issue a new certificate for ${person.name}?`, confirm: 'Continue to preview',
+      message: `They already received a certificate on ${shortDate(latest.issuedAt)}. The new one uses their information and the active design as they are now. The earlier one stays in the history.` })) show('new');
+  }
   async function issue() {
     setBusy(true); setError('');
     try {
-      const { certificate } = await post(`${API}/${id}/certificates`);
+      const { certificate } = await post(`${API}/${id}/certificates`, { again: Boolean(latest) });
       download(`${API}/certificates/${certificate.id}/file`);
       toast('Certificate generated and saved in the history');
       await load(); show(null); onIssued();
@@ -104,9 +110,10 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
     </>}>{problem}<PdfPage url={url} label={`Certificate of ${person.name}`} onReady={() => setReady(true)} /></ui.Dialog>;
   }
   const clubs = new Set(person.memberships.map(item => item.club));
-  return <ui.Dialog key="profile" title={person.name} note={words('Graduate', `since ${shortDate(person.graduatedAt)}`)} onClose={onClose} footer={<>
+  return <ui.Dialog key="profile" title={person.name} note={latest ? words('Alumni', RECEIVED, shortDate(latest.issuedAt)) : words('Graduate', `since ${shortDate(person.graduatedAt)}`)} onClose={onClose} footer={<>
     <ui.Button kind="danger" className="is-start" busy={busy} onClick={undo}>Undo graduation</ui.Button>
-    <ui.Button kind="primary" icon="badgeCheck" onClick={() => show('new')}>Generate Certificate</ui.Button></>}>
+    {latest ? <><ui.Button busy={busy} onClick={issueAgain}>Issue a new certificate</ui.Button><ui.Button kind="primary" icon="badgeCheck" onClick={() => show(latest)}>Open certificate</ui.Button></>
+      : <ui.Button kind="primary" icon="badgeCheck" onClick={() => show('new')}>Generate Certificate</ui.Button>}</>}>
     {problem}
     <ui.Stats items={[{ icon: 'calendarCheck', label: 'Activities', value: number(person.activities) }, { icon: 'users', label: 'Clubs', value: number(clubs.size) }, { icon: 'badgeCheck', label: 'Certificates', value: number(person.certificates.length) }]} />
     <ui.Details items={[['MIU ID', person.universityId], ['Email', person.email], ['Major', person.major], ['Phone', person.phone], ['Marked as graduated by', person.graduatedBy]]} />

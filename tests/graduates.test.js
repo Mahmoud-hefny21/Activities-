@@ -215,7 +215,9 @@ test('a new design leaves earlier certificates byte for byte the same', async t 
   models.StudentAccount.rows[0].name = 'Another Name'; models.AttendanceRecord.rows.push(checkIn(8));
   assert.deepEqual((await call('GET', `/certificates/${issued.id}/file`)).bytes, before);
   assert.equal((await call('GET', '/templates')).body.templates.filter(item => item.active).length, 1);
-  await call('POST', `/${id}/certificates`, {});
+  const repeated = await call('POST', `/${id}/certificates`, {});
+  assert.deepEqual([repeated.status, /already received a certificate/.test(repeated.body.message), (await call('GET', '')).body.graduates[0].certificates], [409, true, 1], 'not twice by mistake');
+  assert.equal((await call('POST', `/${id}/certificates`, { again: true })).status, 201);
   assert.deepEqual((await call('GET', `/${id}`)).body.certificates.map(item => item.activityCount).sort(), [2, 3]);
 
   const again = (await call('POST', '/templates?name=ONE.pdf', design, 'application/pdf')).body.template, rename = (id, name) => call('PATCH', `/templates/${id}`, { name });
@@ -246,7 +248,7 @@ test('the MIU design prints the faculty, the date, what was organized and a plac
   const issued = await open();
   assert.deepEqual(issued, (await call('GET', `/${id}/certificate-preview`)).bytes, 'the preview is the certificate');
   const rankWith = async count => { for (const { address } of others) for (let at = 0; at < count; at++) models.AttendanceRecord.rows.push(checkIn(100 + at, { _id: address + at, email: address }));
-    await call('POST', `/${id}/certificates`, {}); return models.GraduateCertificate.rows.at(-1).facts.rank; };
+    await call('POST', `/${id}/certificates`, { again: true }); return models.GraduateCertificate.rows.at(-1).facts.rank; };
   assert.equal(await rankWith(2), 0, 'four students share the first place, so there is no top 3');
   others.length = 1;
   models.AttendanceRecord.rows.splice(4, Infinity, checkIn(100, { email: others[0].address }), checkIn(101, { email: others[0].address }), checkIn(102, { email: others[0].address }));

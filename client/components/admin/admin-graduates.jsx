@@ -1,13 +1,13 @@
 // Graduate Students on the Admin dashboard: the shared page with this dashboard's own parts.
 import { number, shortDate } from '../../lib/admin-api.mjs';
-import { EMPTY_TEXT, GraduateStudents, NameOrder, searchable } from '../graduates/graduate-students.jsx';
+import { EMPTY_TEXT, GraduateStudents, NameOrder, RECEIVED, searchable } from '../graduates/graduate-students.jsx';
 import { Button, DataList, Details, Dialog, Empty, Field, PageActions, Panel, RowTitle, Stats, Status } from './admin-ui.jsx';
 
 const GraduateList = ({ graduates, onOpen }) => <DataList rows={graduates} noun={['graduate']} searchLabel="Search by name or MIU ID" search={searchable} sort="name" tools={(view, change) => <NameOrder value={view.sort} onChange={sort => change({ sort })} />} onOpen={onOpen}
   columns={[{ key: 'name', label: 'Student', sort: graduate => graduate.name, cell: graduate => <RowTitle avatar title={graduate.name} note={graduate.universityId || graduate.email} onClick={() => onOpen(graduate)} /> },
     { key: 'graduated', label: 'Graduated', sort: graduate => new Date(graduate.graduatedAt).getTime(), cell: graduate => shortDate(graduate.graduatedAt) },
     { key: 'activities', label: 'Activities', align: 'right', sort: graduate => graduate.activities, cell: graduate => number(graduate.activities) },
-    { key: 'certificates', label: 'Certificates', align: 'right', sort: graduate => graduate.certificates, cell: graduate => number(graduate.certificates) }]}
+    { key: 'certificates', label: 'Certificate', sort: graduate => graduate.certificates, cell: graduate => graduate.certificates > 0 ? <Status tone="good">{RECEIVED}</Status> : 'Not yet' }]}
   empty={<Empty icon="cap" title="No graduates yet">{EMPTY_TEXT}</Empty>} />;
 
 // The list keeps its search, order and page in the address; another batch starts without them.

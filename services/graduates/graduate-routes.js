@@ -87,7 +87,7 @@ function registerGraduates(app, deps) {
   router.get('/:id/certificate-preview', answer(async (req, res) => pdf(res, await certificates.preview(await graduates.certificateFacts(await graduates.find(req.params.id))), 'Preview')));
   router.post('/:id/certificates', answer(async req => {
     const graduate = await graduates.find(req.params.id);
-    return { certificate: await certificates.issue(graduate, await graduates.certificateFacts(graduate), req.graduatesActor) };
+    return { certificate: await certificates.issue(graduate, await graduates.certificateFacts(graduate), req.graduatesActor, req.body?.again === true) };
   }, 201));
   // A file over the limit or a broken upload answers like every other error.
   router.use((error, req, res, next) => res.headersSent ? next(error) : res.status(error.status || 400).json({ message: error.type === 'entity.too.large' ? 'The file is larger than 10 MB.' : 'The upload could not be read. Please try again.' }));

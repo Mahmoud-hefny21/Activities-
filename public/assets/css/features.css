@@ -1924,6 +1924,11 @@ html[data-theme="dark"] .student-attendance-status.is-verified { background: rgb
 .graduate-lines li { align-items: center; padding: 10px 12px; }
 .graduate-lines strong { overflow-wrap: anywhere; }
 .graduate-lines button { grid-column: -2; grid-row: 1 / span 2; }
+.graduate-lines li:has(> .sa-status ~ button) { grid-template-columns: 1fr auto auto; }
+@media (max-width: 640px) {
+  .graduate-lines li:has(> .sa-status ~ button) { grid-template-columns: 1fr auto; }
+  .graduate-lines li:has(> button) > .sa-status { grid-column: 1; grid-row: 3; justify-self: start; }
+}
 .graduate-lines li:has(> .graduate-check) { grid-template-columns: auto 1fr auto; }
 .graduate-lines .graduate-check { grid-row: 1 / span 2; }
 .graduate-lines .graduate-check ~ :is(strong, span) { grid-column: 2; }

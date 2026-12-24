@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { shortDate } from '../../lib/admin-api.mjs';
 import { plural } from '../../lib/helpers.js';
 import { SiteDialog } from '../shared/site-dialog.jsx';
-import { EMPTY_TEXT, GraduateStudents, NameOrder, searchable } from './graduate-students.jsx';
+import { EMPTY_TEXT, GraduateStudents, NameOrder, RECEIVED, searchable } from './graduate-students.jsx';
 
 const PAGE = 40;
 const Button = ({ kind, icon, busy = false, small, disabled, children, ...props }) => <button type="button" {...props} className={kind === 'primary' ? 'primary-btn' : 'secondary-btn'} disabled={disabled || busy} aria-busy={busy || undefined}>{children}</button>;
@@ -22,7 +22,7 @@ function GraduateList({ graduates, onOpen }) {
     </form>
     <p className="sa-note" role="status">{!graduates.length ? `No graduates yet. ${EMPTY_TEXT}` : rows.length ? plural(rows.length, 'graduate') : 'No graduates match this search.'}</p>
     <Lines items={rows.slice(0, shown).map(graduate => ({ key: graduate.id, title: graduate.name, note: [graduate.universityId, `Graduated ${shortDate(graduate.graduatedAt)}`, `${graduate.activities} ${graduate.activities === 1 ? 'activity' : 'activities'}`].filter(Boolean).join(' · '),
-      action: <Button aria-label={`Open the profile of ${graduate.name}`} onClick={() => onOpen(graduate)}>Open profile</Button> }))} />
+      status: graduate.certificates > 0 && RECEIVED, good: true, action: <Button aria-label={`Open the profile of ${graduate.name}`} onClick={() => onOpen(graduate)}>Open profile</Button> }))} />
     {rows.length > shown && <button type="button" className="secondary-btn sa-more" onClick={() => setShown(shown + PAGE)}>Show more graduates</button>}
   </>;
 }

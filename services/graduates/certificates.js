@@ -107,7 +107,9 @@ function createCertificates({ CertificateFile, CertificateTemplate, GraduateCert
       if (!active) throw fail(409, 'Upload a certificate design and set it as active first.');
       return print(active.fileId, active.fields, { ...facts, date: dayOf(new Date()) });
     },
-    async issue(graduate, facts, by) {
+    // A graduate gets one certificate. again: someone chose to give this graduate another one.
+    async issue(graduate, facts, by, again) {
+      if (!again && await GraduateCertificate.findOne({ graduateId: String(graduate._id) }).select('_id').lean()) throw fail(409, `${facts.name} already received a certificate. Open the profile again to see it or to issue a new one.`);
       const active = await CertificateTemplate.findOne({ active: true }).lean();
       if (!active) throw fail(409, 'Upload a certificate design and set it as active first.');
       const { name, count, ...more } = facts, issuedAt = new Date();
