@@ -1,42 +1,62 @@
-/* The banner is the shared .miu-ref-hero (redesign/27-latest.css), the numbers are the home page's .miu-home-stats. */
+/* The banner is the shared .miu-ref-hero (redesign/27-latest.css), the numbers are the home page's .miu-home-stats.
+   Sizes are in em, so the whole page grows with the screen like the banner does. */
 html body main.privacy-page { box-sizing: border-box; width: 100%; max-width: none; padding: 0 16px 48px; }
+.privacy-page :is([data-react-root], .privacy-content) { font-size: clamp(16px, .95vw, 34px); }
 .privacy-page :is(h2, h3, p, ul) { margin: 0; }
 .privacy-page ul { padding: 0; list-style: none; }
-.privacy-page h2 { color: var(--text-main); font-size: 1.4rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.25; }
-.privacy-page h3 { color: var(--text-main); font-size: 1.08rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; }
-.privacy-page :is(.about-clubs, .privacy-content) p { max-width: 80ch; margin-top: 6px; color: var(--text-muted); font-size: .98rem; line-height: 1.65; }
+.privacy-page h2 { color: var(--text-main); font-size: 1.5em; font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
+.privacy-page h3 { color: var(--text-main); font-size: 1.06em; font-weight: 800; letter-spacing: -.02em; line-height: 1.3; }
+.privacy-page :is(.about-clubs, .privacy-content) p { max-width: 68ch; margin-top: .4em; color: var(--text-muted); font-size: .97em; line-height: 1.6; }
 :root[data-theme="dark"] .privacy-page { --primary-700: var(--miu-dark-accent); }
 
-.about-clubs { padding: 8px 2px 0; }
-.about-why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; margin-top: 16px !important; }
-.about-why li { position: relative; padding-left: 26px; color: var(--text-main); font-size: .92rem; font-weight: 600; line-height: 1.4; }
-.about-why li::before { content: "✓"; position: absolute; top: .1em; left: 0; display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; background: #a8202f; color: #fff; font-size: .66rem; font-weight: 800; }
-.about-goals { display: grid; gap: 12px; margin-top: 20px; }
-.about-goals > div { padding: 18px; border: 1px solid var(--border-color); border-top: 3px solid var(--primary-700); border-radius: 18px; background: var(--bg-panel); }
+.about-clubs { display: grid; gap: 1.25em; padding-top: .5em; }
+.about-why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7em 1em; margin-top: 1.1em !important; }
+.about-why li { position: relative; padding-left: 1.75em; color: var(--text-main); font-size: .92em; font-weight: 600; line-height: 1.4; }
+.about-why li::before { content: "✓"; position: absolute; top: .1em; left: 0; display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; background: #a8202f; color: #fff; font-size: .66em; font-weight: 800; }
 
-html body .privacy-page .about-numbers .miu-home-stats { width: auto; max-width: none; margin-inline: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.about-numbers .miu-home-stat strong { font-size: 1.5rem; }
-.about-logos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.about-logos a { display: grid; gap: 6px; color: var(--text-main); font-size: .8rem; font-weight: 700; line-height: 1.25; text-align: center; text-decoration: none; }
-:root body .privacy-page .about-logos a { color: var(--text-main); }
-.about-logos img { box-sizing: border-box; width: 100%; aspect-ratio: 3 / 2; padding: 8px; border: 1px solid var(--border-color); border-radius: 14px; background: #fff; object-fit: contain; }
-.about-logos a:is(:hover, :focus-visible) img { border-color: var(--primary-700); }
+.about-goals { display: grid; gap: .8em; }
+.about-goals > div { padding: 1.1em 1.25em; border: 1px solid var(--border-color); border-left: 4px solid var(--primary-700); border-radius: 18px; background: var(--bg-panel); }
+.about-photos { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .7em; margin-top: 1.4em; }
+.about-photos img { width: 100%; aspect-ratio: 3 / 2; max-height: 20em; border-radius: 18px; object-fit: cover; }
 
-.privacy-content { margin-top: 26px; padding: 22px 18px; border: 1px solid var(--border-color); border-radius: 18px; background: var(--bg-panel); }
-.privacy-content section { margin-top: 22px; }
-.privacy-page .privacy-content .privacy-date { margin-bottom: 14px; font-size: .84rem; }
-.privacy-content a { color: var(--primary-700); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+html body .privacy-page .about-numbers .miu-home-stats { display: grid; grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; width: auto; max-width: none; height: auto; min-height: 0; margin: 1.4em 0; padding: 0; }
+html body .privacy-page .about-numbers .miu-home-stat { display: flex; flex-direction: column; justify-content: flex-start; gap: .2em; padding: 1em .4em; }
+html body .privacy-page .about-numbers .miu-home-stat strong { font-size: 1.6em; font-variant-numeric: tabular-nums; }
+html body .privacy-page .about-numbers .miu-home-stat > span { max-width: none; font-size: .8em; }
+/* A last row that is not full stands in the middle. */
+.about-logos { --in-row: 3; --gap: .7em; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--gap); }
+.about-logos li { width: calc((100% - (var(--in-row) - 1) * var(--gap)) / var(--in-row) - .1px); }
+:root body .privacy-page .about-logos a { display: grid; justify-items: center; gap: .15em; height: 100%; box-sizing: border-box; align-content: start; padding: .6em .6em .8em; border: 1px solid var(--border-color); border-radius: 18px; background: var(--bg-panel); color: var(--text-main); text-align: center; text-decoration: none; }
+:root body .privacy-page .about-logos a:is(:hover, :focus-visible) { border-color: var(--primary-700); }
+.about-logos img { box-sizing: border-box; width: 100%; aspect-ratio: 1; margin-bottom: .4em; border-radius: 12px; background: #fff; object-fit: contain; }
+.about-logos strong { font-size: .92em; line-height: 1.25; }
+.about-logos span { color: var(--text-muted); font-size: .8em; }
 
+.privacy-content { margin-top: 1.6em; padding: 1.4em 1.15em; border: 1px solid var(--border-color); border-radius: 22px; background: var(--bg-panel); }
+.privacy-content header { display: grid; justify-items: start; gap: 1em; }
+.privacy-page .privacy-content .privacy-date { font-size: .86em; }
+.privacy-content .primary-btn { flex: none; font-size: .95em; white-space: nowrap; text-decoration: none; }
+.privacy-sections { display: grid; gap: .8em; margin-top: 1.4em; }
+.privacy-sections section { padding: 1em 1.1em; border-radius: 16px; background: var(--bg-soft); }
+:root[data-theme="dark"] .privacy-content .primary-btn { color: #fff; }
+
+@media (min-width: 600px) {
+  .privacy-content header { display: flex; align-items: center; justify-content: space-between; gap: 2em; }
+  .privacy-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-logos { --in-row: 5; --gap: .9em; }
+}
 @media (min-width: 741px) {
   html body main.privacy-page { padding: 0 clamp(32px, 6vw, 112px) 60px; }
-  .about-clubs { padding-top: 18px; }
-  .about-why { grid-template-columns: repeat(3, max-content); gap: 12px 40px; }
-  .about-goals { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .about-goals > div { padding: 22px 24px; }
-  .about-numbers .miu-home-stat { padding-block: 20px; }
-  .about-numbers .miu-home-stat strong { font-size: 2.1rem; }
-  .about-numbers .miu-home-stat > span { max-width: none; font-size: .95rem; }
-  .about-logos { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 16px; }
-  .privacy-content { margin-top: 36px; padding: 32px 36px; }
+  .about-clubs { padding-top: 1.1em; }
+  .about-why { grid-template-columns: repeat(3, max-content); gap: .7em 2em; }
+  html body .privacy-page .about-numbers .miu-home-stat { flex-direction: row; align-items: center; justify-content: center; gap: .7em; }
+  html body .privacy-page .about-numbers .miu-home-stat strong { font-size: 2em; }
+  html body .privacy-page .about-numbers .miu-home-stat > span { font-size: .92em; }
+}
+@media (min-width: 1025px) {
+  .privacy-content { padding: 2em; }
+  .privacy-sections { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1em; }
+  .about-clubs { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 3em; }
+  .about-logos { --in-row: 8; }
 }
 @media print { .privacy-page .page-back-inline { display: none; } }

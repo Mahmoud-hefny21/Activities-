@@ -7,18 +7,37 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 test('has the mission, the vision and the policy without any script', () => {
   const { container } = render(<Body />);
   const titles = [...container.querySelectorAll('h2, h3')].map(node => node.textContent);
-  expect(titles).toEqual(expect.arrayContaining(['Our Mission', 'Our Vision', 'Privacy Policy', 'Your Rights', 'Contact']));
+  expect(titles).toEqual(expect.arrayContaining(['Our Mission', 'Our Vision', 'Privacy Policy', 'Your Rights']));
+  expect(container.querySelector('a[href^="tel:"]').textContent).toBe('Call 19648');
+  expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
 });
 
-test('shows the clubs’ live numbers and logos, and nothing when they cannot be read', async () => {
+test('shows the clubs’ live numbers, pictures and logos, and only the text when they cannot be read', async () => {
+  let refresh;
+  vi.stubGlobal('siteStartup', { watch: task => { refresh = task; return () => {}; } });
   vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => [
-    { id: 1, name: 'IEEE', members: 1200, status: 'open', image: '/a.png' }, { id: 2, name: 'MSP', members: 5, status: 'full', image: '/b.png' }] })));
+    { id: 1, name: 'IEEE', members: 1200, status: 'open', image: '/a.png',
+      events: [{ title: 'Old', date: '2020-01-01', image: '/old.png' }, { title: 'Next', date: '2999-01-01', image: '/next.png' }, { title: 'No picture', date: '2999-01-02' }] }, { id: 2, name: 'MSP', members: 5, status: 'full', image: 'https://res.cloudinary.com/x/image/upload/v1/b.png' }] })));
   const { container, unmount } = render(<App />);
-  await waitFor(() => expect([...container.querySelectorAll('strong')].map(node => node.textContent)).toEqual(['2', '1,205', '1']));
+  await waitFor(() => expect([...container.querySelectorAll('.miu-home-stat strong')].map(node => node.textContent)).toEqual(['2', '1,200+', '1', '2']));
   expect(container.querySelector('.about-logos a').getAttribute('href')).toBe('/?club=1');
+  expect([...container.querySelectorAll('.about-photos img')].map(node => node.getAttribute('src'))).toEqual(['/next.png', '/old.png']);
+  // Cloudinary logos get one square size; any other address stays as it is.
+  expect([...container.querySelectorAll('.about-logos img')].map(node => node.getAttribute('src'))).toEqual(['/a.png', expect.stringMatching(/\/upload\/e_trim.*\/v1\/b\.png$/)]);
+  // A club added while the page is open appears by itself; a refresh that fails keeps what is shown.
+  fetch.mockResolvedValueOnce({ ok: true, json: async () => [{ id: 1, name: 'IEEE', image: '/a.png' }, { id: 2, name: 'MSP', image: '/b.png' }, { id: 3, name: 'New Club', image: '/c.png' }] });
+  await refresh();
+  await waitFor(() => expect(container.querySelectorAll('.about-logos li')).toHaveLength(3));
+  await waitFor(() => expect(container.querySelector('.miu-home-stat strong').textContent).toBe('3'));
+  expect(container.querySelector('.about-logos').textContent).toContain('New Club');
+  fetch.mockResolvedValueOnce({ ok: false });
+  await refresh();
+  expect(container.querySelectorAll('.about-logos li')).toHaveLength(3);
   unmount();
   vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
   const offline = render(<App />);
   await waitFor(() => expect(fetch).toHaveBeenCalled());
-  expect(offline.container.textContent).toBe('');
+  expect(offline.container.querySelector('.about-numbers')).toBeNull();
+  expect(offline.container.querySelector('.about-photos')).toBeNull();
+  expect(offline.container.textContent).toContain('Our Mission');
 });

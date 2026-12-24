@@ -33,7 +33,7 @@ const VERSIONS = {
   '/assets/css/pages/password-recovery.css': '20261202undo1',
   '/assets/css/pages/portal-details.css': '20261223photo1',
   '/assets/css/pages/post-event-reports.css': '20261221dean1',
-  '/assets/css/pages/privacy-policy.css': '20261224policy7',
+  '/assets/css/pages/privacy-policy.css': '20261224policy15',
   '/assets/css/pages/public-listings.css': '20261223photo1',
   '/assets/css/pages/reverse-attendance.css': '20261224scan2',
   '/assets/css/pages/saved.css': '20261223saved1',
