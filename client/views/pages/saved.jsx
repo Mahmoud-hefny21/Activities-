@@ -107,7 +107,6 @@ export function App() {
         <div className="miu-ref-hero-copy">
           <span className="admin-eyebrow">Your bookmarks</span>
           <h1 className="miu-ref-hero-title is-burgundy">Saved</h1>
-          <p className="miu-ref-hero-sub">Find the posts and events you bookmarked.</p>
         </div>
       </header>
       <p id="savedFeedback" role="status" aria-live="polite">{feedback}</p>
@@ -115,8 +114,8 @@ export function App() {
         Copy device bookmarks to my account
       </button>
       <div className="saved-groups" hidden={!groups}>
-        <SavedGroup id="saved-feed-title" title="Feed posts" rows={groups?.feed || []} emptyText="No saved posts yet. Tap the bookmark on a post to keep it here." browseText="Browse Feed" browseHref="/pages/feed.html" onError={setFeedback} />
-        <SavedGroup id="saved-events-title" title="Events" rows={groups?.event || []} emptyText="No saved events yet. Tap the bookmark on an event to keep it here." browseText="Browse Events" browseHref="/pages/events.html" onError={setFeedback} />
+        <SavedGroup id="saved-feed-title" title="Feed posts" rows={groups?.feed || []} emptyText="No saved posts yet." browseText="Browse Feed" browseHref="/pages/feed.html" onError={setFeedback} />
+        <SavedGroup id="saved-events-title" title="Events" rows={groups?.event || []} emptyText="No saved events yet." browseText="Browse Events" browseHref="/pages/events.html" onError={setFeedback} />
       </div>
     </section>
   );

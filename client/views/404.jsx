@@ -9,9 +9,9 @@ export function Body() {
   return (
     <>
       <ErrorCard status="404" title="We couldn’t find that page"
-        detail="The address may be incorrect, or the page may have moved."
-        help="Your account and saved work are safe. Check the link, or return to the portal home page."
-        reference="If you followed a link on MIU Activities, contact support and mention error 404.">
+        detail="The link may be wrong or old."
+        help="Your saved work is safe."
+        reference="Error 404">
         <a className="home-action" href="/">Go to home</a>
         <button className="back-action" type="button" data-action="history-back">Go back</button>
       </ErrorCard>

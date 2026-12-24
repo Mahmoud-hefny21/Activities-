@@ -27,7 +27,7 @@ function Club({ club }) {
   return (
     <section className="member-directory-club">
       <header><h3>{club.name}</h3><span>{`${members.length} named · ${total} total`}</span></header>
-      {!members.length ? <Empty text="No named profiles have been added for this club yet." /> : (
+      {!members.length ? <Empty text="No members yet." /> : (
         <div className="member-directory-people">
           {members.map((member, index) => (
             <article className="member-directory-person" key={index}>
@@ -81,7 +81,7 @@ export function MemberDirectory() {
 
   async function open() {
     const dialog = el('memberDirectoryDialog'), select = el('memberDirectoryClubSelect');
-    el('memberDirectoryDescription').textContent = 'Choose a club to view its member roster.';
+    el('memberDirectoryDescription').textContent = '';
     const filter = select.closest('.member-directory-filter');
     if (filter) { filter.hidden = false; filter.classList.remove('hidden'); }
     if (dialog.classList.contains('committee-inline-panel') && window.dashboardPanels) window.dashboardPanels.show('memberDirectoryDialog');

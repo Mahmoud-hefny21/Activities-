@@ -52,7 +52,7 @@ test('committee head editing and availability preserve requests, feedback and em
   expect(calls.at(-1)).toEqual(['PATCH', '/api/club/heads/head%40example.test', { committee: 'Studio', email: 'head@example.test', title: 'co_head' }]);
   expect(get('committeeHeadFeedback').textContent).toContain('existing applications moved');
   expect(list.textContent).toBe('No committee heads have been added yet.');
-  expect(get('presidentCommitteeAvailability').textContent).toBe('No committees yet. Add the first one above.');
+  expect(get('presidentCommitteeAvailability').textContent).toBe('No committees yet.');
 });
 
 test('a committee is added, chosen for its new head, and removed after a clear question', async () => {
@@ -122,7 +122,7 @@ test('permissions open in the site popup under the names of the tools, and a ref
   expect(dialog().querySelector('.modal-close-rail .site-dialog-close')).not.toBeNull();
   expect([...dialog().querySelectorAll('section')].map(group => [group.getAttribute('aria-label'), ...[...group.querySelectorAll('strong')].map(item => item.textContent)])).toEqual([
     ['Content Studio', 'Events', 'Feed', 'Sponsors', 'Booths', 'Entry permits'], ['Club team', 'Attendance', 'Members', 'Recruitment', 'Speakers']]);
-  expect([...dialog().querySelectorAll('.site-dialog-point')].map(item => item.textContent).join()).toContain('IT head already manages');
+  expect([...dialog().querySelectorAll('.site-dialog-point')].map(item => item.textContent).join()).toContain('Already manages attendance');
   expect(chosen()).toEqual(['events', 'media']);
 
   // Everything of one group at once, and closing without saving changes nothing.

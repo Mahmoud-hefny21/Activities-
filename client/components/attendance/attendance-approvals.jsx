@@ -85,14 +85,14 @@ function ReviewCard({ review, stage, decide, edit }) {
       </div>
       <button type="button" className="attendance-review-sheet" aria-haspopup="dialog" onClick={() => window.MiuUI.openListDialog('Attendance sheet', title, people(review.records, editable ? (person, row, button) => edit.remove(review, person, row, button) : null))}>{`View attendance sheet · ${attendees(review.records.length)}`}</button>
       {stage !== DEAN_VIEW && <div className="attendance-review-card-actions">
-        <textarea ref={noteRef} className="attendance-review-note-field" maxLength={500} rows={2} placeholder="Add a note, or explain why you are rejecting this list" aria-label={`Note for ${review.eventTitle || 'this activity'}`}></textarea>
+        <textarea ref={noteRef} className="attendance-review-note-field" maxLength={500} rows={2} placeholder="Note or rejection reason" aria-label={`Note for ${review.eventTitle || 'this activity'}`}></textarea>
         <button type="button" className="attendance-review-approve" disabled={busy} onClick={() => act('approve')}>{stage === 'pending_sso' ? 'Approve all (final)' : 'Approve all and forward'}</button>
         <button type="button" className="attendance-review-reject" disabled={busy} onClick={() => act('reject')}>Reject</button>
         <button type="button" className="attendance-review-note" disabled={busy} onClick={() => act('note')}>Save note</button>
       </div>}
       {editable && (
         <form className="attendance-review-card-actions attendance-review-add" onSubmit={event => { event.preventDefault(); edit.add(review, emailRef.current, setBusy); }}>
-          <input ref={emailRef} className="attendance-review-note-field" type="email" required maxLength={254} placeholder="Student MIU email to add to this list" aria-label={`Student email to add to ${title}`} />
+          <input ref={emailRef} className="attendance-review-note-field" type="email" required maxLength={254} placeholder="Student MIU email" aria-label={`Student email to add to ${title}`} />
           <button type="submit" className="attendance-review-note" disabled={busy}>Add person</button>
         </form>
       )}
@@ -233,7 +233,7 @@ export function AttendanceApprovals() {
   return createPortal(
     shown.reviews.length
       ? <Fragment key={shown.key}>{shown.reviews.map((review, index) => <ReviewCard key={index} review={review} stage={shown.stage} decide={decide} edit={edit} />)}</Fragment>
-      : <p className="attendance-review-message">{shown.stage === DEAN_VIEW ? 'There are no attendance lists waiting for approval.' : 'There are no attendance activities waiting for your approval.'}</p>,
+      : <p className="attendance-review-message">{shown.stage === DEAN_VIEW ? 'No attendance lists waiting.' : 'Nothing waiting for you.'}</p>,
     list
   );
 }

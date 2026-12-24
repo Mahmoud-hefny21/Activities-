@@ -223,7 +223,7 @@ function renderApprovalCheckpoints(items, attendanceRecords = []) {
   moreButton.classList.toggle('hidden', allRequests.length === 0);
   moreButton.textContent = `All requests · ${allRequests.length}`;
   mountInHost(track, requests.length ? <Checkpoint request={requests[0]} />
-    : allRequests.length ? <p className="approval-checkpoint-empty">No active requests. Open All requests to view the full history.</p> : null);
+    : allRequests.length ? <p className="approval-checkpoint-empty">No active requests.</p> : null);
   releaseCheckpointSpace();
   const historyRequests = allRequests.filter(request => request.kind === 'attendance'
     ? request.data.status === 'approved' && workflowDateHasPassed(request.data.eventDate)

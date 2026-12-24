@@ -32,12 +32,12 @@ test('application time choices keep full, current and unavailable slots consiste
   expect(select.required).toBe(true);
   expect(select.options[1].text).toBe('9 AM \u00b7 Room A \u2014 full');
   expect(select.options[1].disabled).toBe(true);
-  expect(hint.textContent).toBe('All interview times are full right now. Check back later or contact the club.');
+  expect(hint.textContent).toBe('All interview times are full.');
 
   await act(() => loadApplicationSlots(9, 'removed', '10 AM'));
   expect(select.value).toBe('removed');
   expect(select.options[1].text).toBe('10 AM (your current time)');
-  expect(hint.textContent).toBe('Times set by the club president. Full times cannot be chosen.');
+  expect(hint.textContent).toBe('Choose a time');
   await act(() => loadApplicationSlots(9, 'full', '9 AM'));
   expect(select.value).toBe('full');
   expect(select.options[1].disabled).toBe(false);

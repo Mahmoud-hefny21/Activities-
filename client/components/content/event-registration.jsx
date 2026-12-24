@@ -40,7 +40,7 @@ export function EventRegistration({ mode, endpoint, hidden, idPrefix = 'reg', fo
     // Signed-out visitors get 200 { signedIn: false } (no console error); the old 401 is still handled.
     if (response.status === 401 || data.signedIn === false) {
       const identity = data.code === 'STUDENT_SESSION_REQUIRED';
-      setFeedback({ text: identity ? 'Signed in as staff — verify your MIU student email with Google to register.' : 'Sign in with your MIU student account to register.',
+      setFeedback({ text: identity ? 'Use your student Google account to register.' : 'Sign in with your MIU student account to register.',
         link: null, error: false });
       // Registering needs a signed-in student: the button goes to sign-in, then back here.
       setStudent(value => ({ ...value, needsSignIn: true }));
@@ -106,7 +106,7 @@ export function EventRegistration({ mode, endpoint, hidden, idPrefix = 'reg', fo
       const data = await response.json().catch(() => ({}));
       if (!response.ok || data.registered !== (method === 'POST')) throw new Error(data.message || 'Could not confirm registration.');
       await status();
-      if (method === 'POST' && data.registered) setFeedback({ text: data.alreadyRegistered ? 'You are registered for this event. Registration is not proof of physical attendance.' : data.message, link: null, error: false });
+      if (method === 'POST' && data.registered) setFeedback({ text: data.alreadyRegistered ? 'You are registered.' : data.message, link: null, error: false });
       if (method === 'DELETE' && data.cancelled === true) {
         showSavedToast({
           title: 'Registration cancelled',
@@ -127,7 +127,7 @@ export function EventRegistration({ mode, endpoint, hidden, idPrefix = 'reg', fo
       let after;
       try { after = await status(); } catch { setSubmit(value => ({ ...value, disabled: false })); }
       if (after === null) return; // needs sign-in: status() already said so
-      setFeedback({ text: after?.registered && method === 'POST' ? 'You are registered for this event.' : message, link: null, error: false });
+      setFeedback({ text: after?.registered && method === 'POST' ? 'You are registered.' : message, link: null, error: false });
     } finally { busy.current = false; }
   }
 
@@ -137,7 +137,7 @@ export function EventRegistration({ mode, endpoint, hidden, idPrefix = 'reg', fo
       const response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: name.trim(), email: email.trim() }) });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.registered !== true) throw new Error(result.message || 'This form was not saved. Please try again.');
-      setFeedback({ text: result.message || 'You are registered for this event.', link: { href: '/pages/attendance-qr.html?source=miu&clubId=0&eventIndex=' + encodeURIComponent(qrEventId), text: ' Show my attendance QR' }, error: false });
+      setFeedback({ text: result.message || 'You are registered.', link: { href: '/pages/attendance-qr.html?source=miu&clubId=0&eventIndex=' + encodeURIComponent(qrEventId), text: ' Show my attendance QR' }, error: false });
       setName(''); setEmail('');
     } catch (error) {
       setFeedback({ text: error.message || 'This form was not saved. Please try again.', link: null, error: true });

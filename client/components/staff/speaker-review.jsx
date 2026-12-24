@@ -80,7 +80,7 @@ export function SpeakerReview() {
       s.items = items;
       el('speakerReviewTools').hidden = false;
       el('speakerReviewExport').disabled = !items.length;
-      feedback(items.length ? `${items.filter(record => record.status === 'pending_dean').length} waiting for Dean review · ${items.length} total` : 'No speaker requests are waiting for Dean review.');
+      feedback(items.length ? `${items.filter(record => record.status === 'pending_dean').length} waiting for Dean review · ${items.length} total` : 'No speaker requests waiting.');
       if (items.length) setRecords({ items, key: ++s.keys });
     } catch (error) { s.loaded = false; feedback(error.message, true); }
   }

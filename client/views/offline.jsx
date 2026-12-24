@@ -30,7 +30,7 @@ export function Body() {
         <h1>{"You're offline"}</h1>
         {' '}
         <p>
-          This page needs an internet connection. Reconnect and try again. Forms and other changes cannot be saved while offline.
+          Reconnect and try again. Nothing is saved while offline.
         </p>
         {' '}
         <button type="button" data-action="reload">Try again</button>

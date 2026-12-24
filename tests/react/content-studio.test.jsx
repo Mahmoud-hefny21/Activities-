@@ -78,7 +78,7 @@ test('a president sees only this module\'s content, edits it and saves a draft w
   await act(async () => { fireEvent.submit($('#contentForm')); });
   await settle();
   expect(sent[0]).toMatchObject({ path: '/api/club/content/1', method: 'PUT', body: { title: 'Expo', location: 'Hall', submit: false, assignedHeadEmail: 'm@x.test', attendanceAudience: 'members' } });
-  expect($('#formFeedback').textContent).toBe('Saved as draft. Submit for review to publish it.');
+  expect($('#formFeedback').textContent).toBe('Draft saved.');
   expect($('#formTitle').textContent).toBe('New event');
 });
 
@@ -225,7 +225,7 @@ test('a head without permissions or tasks still gets no studio', async () => {
   render(<EventForm />);
   await settle();
   expect($('#contentLayout').hidden).toBe(true);
-  expect($('#sessionMessage').textContent).toBe('There are no content tasks assigned to you.');
+  expect($('#sessionMessage').textContent).toBe('No tasks for you.');
 });
 
 test('a request waiting for its first approval has a Delete button, also for the Head of Media; an approved one does not', async () => {

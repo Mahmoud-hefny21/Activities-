@@ -3,7 +3,7 @@ import { text } from '../../lib/helpers.js';
 export const detailOr = value => text(value || 'Not provided');
 
 export function RecentApplicants({ applications, committee, formatDate, onReview }) {
-  if (!applications.length) return <p className="president-recent-empty">No applicants yet. New submissions will appear here.</p>;
+  if (!applications.length) return <p className="president-recent-empty">No applicants yet.</p>;
   return applications.map((app, index) => {
     const processing = app.interviewed && app.status === 'pending';
     const id = Number(app.id);
@@ -16,7 +16,7 @@ export function RecentApplicants({ applications, committee, formatDate, onReview
 }
 
 export function InterviewRows({ upcoming, committee, onSelect }) {
-  if (!upcoming.length) return <p className="head-empty">No interviews scheduled yet. Applicants choose an interview time when they apply.</p>;
+  if (!upcoming.length) return <p className="head-empty">No interviews yet.</p>;
   const today = new Date().toDateString();
   return upcoming.map(({ app, slot }, index) => {
     const id = Number(app.id);

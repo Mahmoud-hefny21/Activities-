@@ -120,7 +120,7 @@ test('interview times: load when the section opens, empty line, seats and remove
   expect($('#interviewSlotList').children.length).toBe(0);
   await act(async () => { section.classList.remove('hidden'); });
   await settle();
-  expect($('#interviewSlotList').textContent).toBe('No interview times yet. Applicants will not see a time choice until you add one.');
+  expect($('#interviewSlotList').textContent).toBe('No interview times yet.');
   const form = $('#interviewSlotForm');
   form.elements.date.value = '2026-12-20'; form.elements.start.value = '10:00'; form.elements.end.value = '09:00';
   await act(async () => { form.requestSubmit(); });
@@ -134,7 +134,7 @@ test('interview times: load when the section opens, empty line, seats and remove
   confirmWrite = true;
   await act(async () => { form.requestSubmit(); });
   await settle();
-  expect($('#interviewSlotFeedback').textContent).toBe('Interview time added. Applicants can book it now.');
+  expect($('#interviewSlotFeedback').textContent).toBe('Interview time added.');
   expect(form.elements.start.value).toBe('11:00');
   const item = $('#interviewSlotList .interview-slot-item');
   expect(item.textContent).toContain('2026-12-20 10:00');
@@ -284,7 +284,7 @@ test('an event run with another club: listed without End attendance, and it clos
   await act(async () => { $('#openAttendanceManagerBtn').click(); });
   await settle();
   const card = () => $('#attendanceActivityList').textContent;
-  expect(card()).toContain('Attendance open'); expect(card()).toContain('Main ends attendance for every club in this event.');
+  expect(card()).toContain('Attendance open'); expect(card()).toContain('Main ends attendance.');
   expect($('.attendance-activity-end')).toBeNull();
   expect($('#attendanceEventSelect').options.length).toBe(2); expect($('#attendanceSelfCheckinEvent').options.length).toBe(2);
   ended = true;

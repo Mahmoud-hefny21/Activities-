@@ -10,10 +10,10 @@ export const Body = () => pageFrame('app-container', false);
 
 // React logic: renders into <main data-react-root>. The studio hub lists every content type.
 const MODULE_CARDS = [
-  ['event-form', 'Upcoming Event', 'Submit a club event for the Events page.', <><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M8 2v4M16 2v4M3 10h18"></path></>],
-  ['feed-form', 'Latest Feed', 'Post an update to your club and home feed.', <><rect x="3" y="3" width="18" height="18" rx="2"></rect><rect x="7" y="7" width="5" height="5" rx="1"></rect><path d="M15 8h2M15 11h2M7 16h10"></path></>],
-  ['sponsor-form', 'Upcoming Sponsor', 'Add a club sponsor for approval.', <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"></polygon>],
-  ['booth-form', 'Booth Opening Soon', 'Reserve a campus booth for your club.', <><path d="M3 10h18l-2-6H5l-2 6Z"></path><path d="M4 10v10h16V10M9 20v-6h6v6"></path></>]
+  ['event-form', 'Upcoming Event', <><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M8 2v4M16 2v4M3 10h18"></path></>],
+  ['feed-form', 'Latest Feed', <><rect x="3" y="3" width="18" height="18" rx="2"></rect><rect x="7" y="7" width="5" height="5" rx="1"></rect><path d="M15 8h2M15 11h2M7 16h10"></path></>],
+  ['sponsor-form', 'Upcoming Sponsor', <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"></polygon>],
+  ['booth-form', 'Booth Opening Soon', <><path d="M3 10h18l-2-6H5l-2 6Z"></path><path d="M4 10v10h16V10M9 20v-6h6v6"></path></>]
 ];
 const LINKS = [['event-form', 'Events'], ['feed-form', 'Feed'], ['sponsor-form', 'Sponsors'], ['booth-form', 'Booths']];
 
@@ -26,18 +26,13 @@ export function App() {
       <div className={'panel' + (role === 'head' ? ' hidden' : '')}>
         <h2>Create content</h2>
         {' '}
-        <p className="meta u-gap-below">
-          Choose a module to submit new club content.
-        </p>
         {' '}
         <div className="module-cards">
-          {MODULE_CARDS.filter(([file]) => allowed(types, file)).map(([file, title, text, icon]) => (
+          {MODULE_CARDS.filter(([file]) => allowed(types, file)).map(([file, title, icon]) => (
             <a key={file} className="module-card" href={`/pages/${file}.html`}>
               <svg className="module-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
               {' '}
               <strong>{title}</strong>
-              {' '}
-              <span>{text}</span>
             </a>
           ))}
         </div>

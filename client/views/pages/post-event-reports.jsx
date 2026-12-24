@@ -100,11 +100,11 @@ function FeedShare({ feed, onChange, photos, onVideos }) {
       {feed.choice === 'post' && <>
         <label htmlFor="perFeedTitle"><span>Post title</span>
           <input id="perFeedTitle" type="text" maxLength="160" value={feed.title} onChange={event => onChange({ title: event.target.value })} /></label>
-        <label htmlFor="perFeedText"><span>Post text</span><small>What students will read on the Feed.</small>
+        <label htmlFor="perFeedText"><span>Post text</span>
           <textarea id="perFeedText" rows="4" maxLength="2000" value={feed.text} onChange={event => onChange({ text: event.target.value })} /></label>
         <div className="per-photo-field">
           <span className="per-label">{`Photos and videos in the post (${media.length} of ${MAX_FEED_MEDIA})`}</span>
-          <small>Your event photos are included. Untick any you do not want. MP4/WebM videos up to 50 MB.</small>
+          <small>Untick photos you do not want. Videos up to 50 MB.</small>
           {photos.length + feed.videos.length > 0 && (
             <ul className="per-photos">
               {photos.map((photo, index) => (
@@ -141,12 +141,12 @@ function initialFeed(data) {
 // The Feed post as reviewers see it before approving the report.
 function FeedPostPreview({ post, onOpenPhoto }) {
   if (!post) return null;
-  if (post.choice !== 'post') return <><h3>Feed post</h3><p className="per-muted">The club chose not to share this event on the Feed.</p></>;
+  if (post.choice !== 'post') return <><h3>Feed post</h3><p className="per-muted">Not shared on the Feed.</p></>;
   const videos = post.media.filter(item => isVideo(item.url));
   return (
     <>
       <h3>Feed post</h3>
-      <p className="per-muted per-small">{post.contentId ? 'Published on the Feed.' : 'Goes live on the Feed with the final approval.'}</p>
+      <p className="per-muted per-small">{post.contentId ? 'Published on the Feed.' : 'Goes live after final approval.'}</p>
       <div className="per-post"><strong>{post.title}</strong><p>{post.text}</p></div>
       {post.media.length > videos.length && <PhotoGrid photos={post.media.filter(item => !isVideo(item.url))} onOpen={onOpenPhoto} />}
       {videos.length > 0 && <ul className="per-photos">{videos.map((video, index) => <li key={video.url}><div className="per-pick"><video src={video.url} aria-label={`Post video ${index + 1}`} controls playsInline preload="metadata" /></div></li>)}</ul>}
@@ -190,13 +190,13 @@ function Overview({ overview, onOpen }) {
     return (
       <div id="perOverview">
         {block.blocked
-          ? <div className="per-banner is-blocked" role="alert"><strong>Your new events are waiting for a report</strong><p>{`${block.message} Submit the reports marked “Report Required” or fix those with “Changes Requested”.`}</p></div>
-          : <div className="per-banner is-clear"><strong>Your new events can go live</strong><p>All required post-event reports are fully approved.</p></div>}
+          ? <div className="per-banner is-blocked" role="alert"><strong>Your new events are waiting for a report</strong><p>{`${block.message}`}</p></div>
+          : <div className="per-banner is-clear"><strong>Your new events can go live</strong></div>}
         <h2 className="per-section-title">Completed events</h2>
         {overview.events.length
           ? <ul className="per-list">{overview.events.map(event => <EventCard key={event.key} event={event} overview={overview} onOpen={onOpen} />)}</ul>
-          : <p className="per-empty">No completed events yet. After an approved event ends, you can report on it here.</p>}
-        <p className="per-muted per-small">{`Reports are required for events ending on or after ${formatDate(overview.requiredFrom)}. Earlier events can still be reported but do not hold new events back.`}</p>
+          : <p className="per-empty">No completed events yet.</p>}
+        <p className="per-muted per-small">{`Required for events since ${formatDate(overview.requiredFrom)}.`}</p>
       </div>
     );
   }
@@ -293,7 +293,7 @@ function Evaluation({ evaluation }) {
           </div>
         ))}
         {evaluation.comments.length > 0 && <><h3>Student feedback</h3><Quotes items={evaluation.comments} /></>}
-        <p className="per-muted per-small">Responses are anonymous. Results update as students submit or edit their evaluations.</p>
+        <p className="per-muted per-small">Anonymous</p>
       </>}
     </section>
   );
@@ -464,7 +464,7 @@ function Detail({ data, version, onBack, onOpenPhoto, onSaved }) {
             <FeedPostPreview post={report.feedPost} onOpenPhoto={onOpenPhoto} />
           </section>
         )}
-      {!data.canEdit && !report && <p className="per-empty">The club president has not submitted this report yet.</p>}
+      {!data.canEdit && !report && <p className="per-empty">Not submitted yet.</p>}
       {data.canDecide && <DecisionForm key={version} data={data} onSaved={onSaved} />}
       <Evaluation evaluation={data.evaluation} />
       <History report={report} />

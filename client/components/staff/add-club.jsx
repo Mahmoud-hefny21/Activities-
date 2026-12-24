@@ -10,7 +10,7 @@ export function AddClubPanel() {
         <div>
           <span className="committee-label">CLUBS</span>
           <h2 id="addClubTitle">Add a club</h2>
-          <p>It appears on the website as soon as you add it, with its own members, committees and events.</p>
+          <p>Goes live right away.</p>
         </div>
       </header>
       <div id="addClubHost"></div>
@@ -57,7 +57,7 @@ function AddClubForm() {
     <form key={added} id="addClubForm" className="committee-head-form" style={{ alignItems: 'start' }} onSubmit={submit}>
       <Field label="Club name"><input name="name" required maxLength={80} autoComplete="off" /></Field>
       <Field label="Category"><input name="category" required maxLength={80} placeholder="Technology, Cultural, Media…" /></Field>
-      <Field label="Tagline"><input name="tagline" required maxLength={140} placeholder="One short sentence under the club name" /></Field>
+      <Field label="Tagline"><input name="tagline" required maxLength={140} placeholder="One short sentence" /></Field>
       <Field label="About the club" style={WIDE}><textarea name="description" required maxLength={1200} rows={4} placeholder="What the club does, its activities and its mission" /></Field>
       <Field label="Logo (PNG, JPG or WebP)"><input name="photo" type="file" accept="image/png,image/jpeg,image/webp" required /></Field>
       <Field label="Registration">
@@ -65,7 +65,7 @@ function AddClubForm() {
       </Field>
       <Field label="President’s MIU email (optional)"><input name="clubLoginEmail" {...MIU_EMAIL} /></Field>
       <Field label="Faculty Advisor’s MIU email (optional)"><input name="supervisorEmail" {...MIU_EMAIL} /></Field>
-      <p className="admin-form-hint" style={WIDE}>Open registration notifies every student and staff member. If you leave the two emails empty, only the administrator can add them later.</p>
+      <p className="admin-form-hint" style={WIDE}>Open registration notifies everyone. Only an admin can add the emails later.</p>
       <button type="submit" className="primary-btn" disabled={busy}>{busy ? 'Adding…' : 'Add club'}</button>
     </form>
     <p id="addClubFeedback" className={'admin-feedback' + (message.error ? ' is-error' : '')} style={message.text ? undefined : { minHeight: 0, margin: 0 }} role="status" aria-live="polite">{message.text}</p>

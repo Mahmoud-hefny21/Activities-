@@ -290,7 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeader();
     if (!document.querySelector('script[data-miu-push-client]')) {
       const pushClient = document.createElement('script');
-      pushClient.src = '/assets/js/onesignal-notifications.js?v=20261223photo1';
+      pushClient.src = '/assets/js/onesignal-notifications.js?v=20261224short1';
       pushClient.async = true;
       pushClient.dataset.miuPushClient = 'true';
       document.head.appendChild(pushClient);
@@ -454,7 +454,7 @@ document.addEventListener('DOMContentLoaded', () => {
       accountPhotoStatus.textContent = 'Saving photo...';
       try {
         await window.saveAccountPhoto(file);
-        accountPhotoStatus.textContent = 'Photo saved. It will be used in personal photo fields.';
+        accountPhotoStatus.textContent = 'Photo saved.';
       } catch (error) {
         accountPhotoStatus.textContent = error.message;
       } finally {

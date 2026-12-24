@@ -68,7 +68,7 @@ function registerStudentEvents(app, deps) {
           if (!cancellationAllowed) fail(409, 'Cancellation is not permitted by this event’s rules.');
           const removal = await EventRegistration.deleteOne({ _id: existing._id, email }, { session });
           if (removal.deletedCount !== 1) fail(409, 'Could not confirm the cancellation. Refresh your registration status.');
-          return { registered: false, cancelled: true, message: 'Your registration was cancelled. Verified attendance records are unchanged.' };
+          return { registered: false, cancelled: true, message: 'Registration cancelled.' };
         }
         if (existing) return { registered: true, alreadyRegistered: true, message: 'You are already registered for this event.' };
         if (reason) fail(409, reason);

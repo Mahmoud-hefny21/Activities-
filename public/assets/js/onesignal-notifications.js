@@ -62,8 +62,7 @@
     notificationOptions = document.createElement('section');
     notificationOptions.className = 'startup-notification-options';
     notificationOptions.setAttribute('aria-label', 'Notifications');
-    notificationOptions.innerHTML = `<p>Get alerts for club events and announcements.</p>
-      <div class="account-photo-prompt-actions">
+    notificationOptions.innerHTML = `      <div class="account-photo-prompt-actions">
         <button type="button" data-notification-enable>Enable notifications</button>
         <button type="button" data-notification-later>Not now</button>
       </div>`;
@@ -141,8 +140,8 @@
     emailToggle.disabled = !emailSupported;
     emailToggle.textContent = emailEnabled ? 'Turn off email updates' : 'Turn on email updates';
     emailStatus.textContent = emailEnabled
-      ? 'You will receive relevant club updates at your student account email.'
-      : 'Email updates are off. Turn them on when you are ready.';
+      ? 'Email updates are on.'
+      : 'Email updates are off.';
     emailStatus.hidden = !emailSupported;
     const supported = oneSignalInstance.Notifications.isPushSupported();
     const permissionDenied = typeof Notification !== 'undefined' && Notification.permission === 'denied';
@@ -157,7 +156,7 @@
     toggle.textContent = optedIn ? 'Turn off notifications' : permissionDenied ? 'Notifications blocked' : 'Turn on notifications';
     announce(permissionDenied
       ? 'Notifications are blocked in browser settings. Change this site’s permission there to enable them.'
-      : optedIn ? 'You are subscribed to relevant club updates.' : 'Push notifications are off. You can turn them on when you are ready.',
+      : optedIn ? 'Notifications are on.' : 'Notifications are off.',
     permissionDenied);
   }
 

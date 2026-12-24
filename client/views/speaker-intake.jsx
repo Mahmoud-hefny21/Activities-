@@ -147,7 +147,7 @@ export function App() {
       if (result.saved !== true) throw new Error('Could not confirm your response was submitted.');
       form.reset();
       setSent(true);
-      setFormMessage({ text: result.message || 'Thank you for your interest! Your response has been submitted successfully.', error: false });
+      setFormMessage({ text: result.message || 'Thank you! Your response was sent.', error: false });
     } catch (error) {
       setFormMessage({ text: error.message, error: true });
     } finally {
@@ -165,7 +165,6 @@ export function App() {
           <div className="miu-ref-hero-copy">
             <span className="admin-eyebrow">MIU ACTIVITIES · SPEAKER INVITATION</span>
             <h1 className="miu-ref-hero-title">Speaker Proposal</h1>
-            <p className="miu-ref-hero-sub">Share your talk details and availability to coordinate your session.</p>
             <p id="speakerInviteClubName" className="speaker-request-meta">{hostLabel}</p>
           </div>
         </header>
@@ -190,7 +189,7 @@ export function App() {
             <label>Availability<input name="availability" minLength="3" maxLength="500" required placeholder="Dates, days, or time ranges that work for you" /></label>
             <label className="speaker-field-wide"><Optional>Special Requirements</Optional><textarea name="specialRequirements" maxLength="1500" rows="3" placeholder="Accessibility, equipment, or other requirements" /></label>
             <label className="speaker-field-wide speaker-attachment-field">
-              <Optional note="(optional; PDF, DOC, DOCX, PPT, or PPTX up to 5 MB)">CV or other material to share</Optional>
+              <Optional note="(optional; PDF, Word or PowerPoint, 5 MB)">CV or other material to share</Optional>
               <input id="publicSpeakerCv" ref={fileRef} type="file" disabled={sent} accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" />
             </label>
             <p id="publicSpeakerFormMessage" className={messageClass(formMessage)} role="status" aria-live="polite">{formMessage.text}</p>

@@ -14,7 +14,7 @@ function useNames() {
 }
 const person = (email, names, onClick) => <RowTitle avatar title={names.name(email)} note={email} onClick={onClick} />;
 const Problem = ({ error }) => error && <p className="ad-error" role="alert">{error}</p>;
-const SIGN_IN = 'They sign in with their MIU Google account.';
+const SIGN_IN = 'MIU Google sign-in.';
 // The first few; the rest are in the open row and in the title.
 const Tags = ({ items }) => <span className="ad-tags">{items.slice(0, 3).map((item, index) => <span key={index} className="ad-tag">{item}</span>)}{items.length > 3 && <span className="ad-tag is-more" title={items.slice(3).join('\n')}>+{items.length - 3}</span>}</span>;
 const dirty = form => { if (form) form.dataset.miuDirty = 'true'; };
@@ -51,7 +51,7 @@ export function Heads() {
           { label: `Open the ${head.committee} dashboard`, icon: 'switch', onClick: () => void openDashboard({ role: 'head', clubId: head.clubId, committee: head.committee }).catch(toastError) },
           { label: 'All roles of this person', icon: 'shield', href: `/admin/staff?email=${encodeURIComponent(head.email)}` }, { label: 'Remove', icon: 'trash', danger: true, onClick: () => void remove([head]) }]} />}
         bulk={(chosen, clear) => <Button small icon="trash" onClick={() => void remove(chosen, clear)}>Remove</Button>}
-        empty={<Empty icon="crown" title="No committee heads yet" action={<Button kind="primary" icon="plus" onClick={() => setAddress({ email: 'new' })}>Add head</Button>}>A committee opens for applications once it has a head.</Empty>} />
+        empty={<Empty icon="crown" title="No committee heads yet" action={<Button kind="primary" icon="plus" onClick={() => setAddress({ email: 'new' })}>Add head</Button>}>Add the first one.</Empty>} />
       {address.email && <HeadEditor key={address.email} head={rows.find(head => head.id === address.email)} adding={address.email === 'new'} clubs={list} names={names} prefill={address} onRemove={remove} onClose={close} onSaved={heads.reload} />}
     </>}</Loaded>
   </>;
@@ -73,12 +73,12 @@ function HeadEditor({ head, adding, clubs, names, prefill, onRemove, onClose, on
   return <Dialog side title={head ? names.name(head.email) : 'Add a committee head'} note={head ? `${head.committee}, ${head.clubName}` : SIGN_IN} onClose={onClose} footer={<><Problem error={error} />
     {head && <Button kind="danger" icon="trash" className="is-start" onClick={() => void onRemove([head]).then(done => done && onClose())}>Remove</Button>}<Button data-close>Cancel</Button><Button kind="primary" type="submit" form="headForm" busy={busy}>{head ? 'Save changes' : 'Add head'}</Button></>}>
     <form id="headForm" ref={form} className="ad-form is-single" autoComplete="off" onSubmit={submit}>
-      <Field label="Club" hint={head && 'For another club, add this person there and remove this role.'}><ClubSelect clubs={clubs} value={clubId} disabled={Boolean(head)} onChange={event => setClubId(event.target.value)} /></Field>
-      <Field label="MIU email" hint={head ? 'A different email gives this role to that person.' : 'Type a name to pick a member of the club.'}><MiuEmail name="email" defaultValue={head?.email || prefill.person} list={members} autoFocus={adding && Boolean(clubId)} /></Field>
-      <Field label="Committee" hint="Pick one of the club’s committees, or type a new one."><input name="committee" list="headCommittees" defaultValue={head?.committee || prefill.committee} required maxLength="100" /></Field>
+      <Field label="Club" hint={head && 'To change club, add them there.'}><ClubSelect clubs={clubs} value={clubId} disabled={Boolean(head)} onChange={event => setClubId(event.target.value)} /></Field>
+      <Field label="MIU email" hint={head ? 'A new email moves the role.' : 'Type a name'}><MiuEmail name="email" defaultValue={head?.email || prefill.person} list={members} autoFocus={adding && Boolean(clubId)} /></Field>
+      <Field label="Committee" hint="Pick one or type a new one"><input name="committee" list="headCommittees" defaultValue={head?.committee || prefill.committee} required maxLength="100" /></Field>
       <datalist id="headCommittees">{(committees.data || []).map(item => <option key={item.committee} value={item.committee} />)}</datalist>
       <div className="ad-field"><span className="ad-label">Role</span><Segmented label="Role" value={title} options={[{ value: 'head', label: 'Head' }, { value: 'co_head', label: 'Co-Head' }]} onChange={value => { setPicked(value); dirty(form.current); }} />
-        <small>A committee has one Head. Co-Heads use the same dashboard and must already be members of the club.</small></div>
+        <small>One Head per committee. Co-Heads must be members.</small></div>
     </form>
   </Dialog>;
 }
@@ -104,7 +104,7 @@ export function Members() {
         { key: 'type', label: 'New or senior', all: 'New and senior', options: [{ value: 'new', label: 'New members' }, { value: 'senior', label: 'Senior members' }], test: (member, value) => (member.memberType || 'new') === value }]}
       actions={member => <Menu label={`More for ${member.name}`} items={[{ label: 'Show details', icon: 'eye', onClick: () => setOpen(member) }, member.email && groupOf(member) === 'member' && { label: 'Make committee head', icon: 'crown', href: headLink(member) },
         member.email && { label: 'Give dashboard access', icon: 'shield', href: `/admin/staff?email=new&person=${encodeURIComponent(member.email)}&club=${member.club.id}` }, member.email && { label: 'Send an email', icon: 'mail', href: `mailto:${member.email}` }]} />}
-      empty={<Empty icon="addressBook" title="No members yet" action={<Button kind="primary" icon="upload" href="/admin/member-import">Import from Excel</Button>}>Upload the members sheet of a club to fill its roster.</Empty>} />}</Loaded>
+      empty={<Empty icon="addressBook" title="No members yet" action={<Button kind="primary" icon="upload" href="/admin/member-import">Import from Excel</Button>}>Upload a members sheet.</Empty>} />}</Loaded>
     {open && <Dialog side title={open.name} note={open.club.name} onClose={() => setOpen(null)} footer={open.email && <><Button icon="mail" href={`mailto:${open.email}`}>Send an email</Button>{groupOf(open) === 'member' && <Button icon="crown" href={headLink(open)}>Make committee head</Button>}</>}>
       <Details items={[['Email', open.email], ['MIU ID', window.MiuStudentFields?.displayMiuId(open.universityId, open.email) ?? open.universityId], ['Major', open.major], ['Phone', open.phone], ['Committee', open.committee], ['Position', open.position], ['New or senior', open.memberType === 'senior' ? 'Senior member' : 'New member'],
         ['Motivation', open.motivation], ['Interview rating', open.interviewRating ? `${open.interviewRating} of 5` : ''], ['Interview notes', open.interviewNotes], ...(Array.isArray(open.interviewAnswers) ? open.interviewAnswers.map(answer => [answer.label || 'Interview answer', valueText(answer.value ?? answer.answer)]) : [])]} />
@@ -182,8 +182,8 @@ function StaffEditor({ account, adding, prefill, accounts, clubs, roles, names, 
     <Button data-close>Cancel</Button><Button kind="primary" type="submit" form="staffForm" busy={busy}>{adding && !known ? 'Add staff' : 'Save roles'}</Button></>}>
     {!adding && <nav className="ad-jump" aria-label="More about this account"><Button small icon="key" href={`/admin/account-passwords?email=${encodeURIComponent(account.email)}`}>Reset password</Button></nav>}
     <form id="staffForm" ref={form} className="ad-form" autoComplete="off" onSubmit={submit}>
-      {adding && <Field wide label="MIU email" hint="Type a name to pick a club member."><MiuEmail value={email} list={names.list} autoFocus={!email} onChange={event => type(event.target.value)} /></Field>}
-      {adding && known && <Notice>{names.name(known.email)} already has a staff account. Their roles are below, and what you add joins them.</Notice>}
+      {adding && <Field wide label="MIU email" hint="Type a name"><MiuEmail value={email} list={names.list} autoFocus={!email} onChange={event => type(event.target.value)} /></Field>}
+      {adding && known && <Notice>{names.name(known.email)} already has these roles:</Notice>}
       <ol className="ad-questions is-wide">{rows.map((row, index) => <RoleRow key={row.id} row={row} index={index} rows={rows} clubs={clubs} roles={roles} onChange={patch => edit(row.id, patch)} onRemove={rows.length > 1 && (() => change(rows.filter(item => item !== row)))} />)}</ol>
       <div className="ad-form-actions"><Button icon="plus" onClick={() => change([...rows, roleRow()])}>Add another role</Button></div>
       {customRoles.length > 0 && <Notice action={<Button small href="/admin/custom-roles">Roles</Button>}>Also has {customRoles.map(describe).join(', ')}. It stays as it is; change it in Roles.</Notice>}
@@ -199,10 +199,10 @@ function RoleRow({ row, index, rows, clubs, roles, onChange, onRemove }) {
     <Field label="Role"><select value={row.role} onChange={event => onChange({ role: event.target.value, clubIds: ONE_CLUB.includes(event.target.value) ? row.clubIds.slice(0, 1) : event.target.value === 'supervisor' ? row.clubIds : [] })}>
       <option value="">Choose a role</option>{Object.entries(roles).filter(([role]) => !taken.has(role)).map(([role, label]) => <option key={role} value={role}>{label}</option>)}</select></Field>
     {oneClub && <Field label="Club"><ClubSelect clubs={clubs} value={row.clubIds[0] ? String(row.clubIds[0]) : ''} onChange={event => onChange({ clubIds: event.target.value ? [Number(event.target.value)] : [] })} /></Field>}
-    {row.role === 'head' && <Field wide label="Committee" hint="Pick one of the club’s committees, or type a new one."><input list={`committees-${row.id}`} value={row.committee} required maxLength="100" onChange={event => onChange({ committee: event.target.value })} />
+    {row.role === 'head' && <Field wide label="Committee" hint="Pick one or type a new one"><input list={`committees-${row.id}`} value={row.committee} required maxLength="100" onChange={event => onChange({ committee: event.target.value })} />
       <datalist id={`committees-${row.id}`}>{(committees.data || []).map(item => <option key={item.committee} value={item.committee} />)}</datalist></Field>}
     {row.role === 'supervisor' && <ClubChecks clubs={clubs} value={row.clubIds} onChange={clubIds => onChange({ clubIds })} />}
-    {row.role === 'software_development' && <Notice tone="warn">This role opens everything in this admin dashboard.</Notice>}
+    {row.role === 'software_development' && <Notice tone="warn">Full admin access.</Notice>}
   </li>;
 }
 // Any number of clubs. Clubs that are already chosen but archived stay in the list, so saving keeps them.
@@ -235,7 +235,7 @@ export function Advisors() {
   return <>
     <PageActions><Button kind="primary" icon="plus" onClick={() => setAddress({ email: 'new' })}>Add advisor</Button></PageActions>
     <Loaded sources={[advisors, clubs]}>{({ accounts }, list) => { const covered = new Set(accounts.flatMap(account => account.assignedClubIds.map(Number))), without = list.filter(club => !covered.has(Number(club.id))).sort(byName); return <>
-      {without.length > 0 && <Panel title={`${count(without.length, 'club')} without a Faculty Advisor`} note="Their requests wait until someone can review them.">
+      {without.length > 0 && <Panel title={`${count(without.length, 'club')} without a Faculty Advisor`} note="Requests wait for a reviewer.">
         <ul className="ad-lines">{without.map(club => <li key={club.id}><div><strong>{club.name}</strong><span>{club.category}</span></div>
           <span className="ad-inline"><select aria-label={`Faculty Advisor of ${club.name}`} value="" onChange={event => { const account = accounts.find(item => item.email === event.target.value); if (account) void assign(club, account); }}>
             <option value="">Choose an advisor</option>{[...accounts].sort((a, b) => names.name(a.email).localeCompare(names.name(b.email))).map(account => <option key={account.email} value={account.email}>{names.name(account.email)}</option>)}</select>
@@ -245,7 +245,7 @@ export function Advisors() {
           { key: 'clubs', label: 'Clubs', sort: account => account.assignedClubIds.length, cell: account => <Tags items={account.assignedClubIds.map(clubName)} /> }]}
         actions={account => <Menu label={`More for ${names.name(account.email)}`} items={[{ label: 'Change clubs', icon: 'edit', onClick: () => open(account) }, { label: 'All roles of this person', icon: 'shield', href: `/admin/staff?email=${encodeURIComponent(account.email)}` },
           { label: 'Remove', icon: 'trash', danger: true, onClick: () => void remove(account) }]} />}
-        empty={<Empty icon="userCheck" title="No Faculty Advisors yet" action={<Button kind="primary" icon="plus" onClick={() => setAddress({ email: 'new' })}>Add advisor</Button>}>An advisor reviews the requests of the clubs you give them.</Empty>} />
+        empty={<Empty icon="userCheck" title="No Faculty Advisors yet" action={<Button kind="primary" icon="plus" onClick={() => setAddress({ email: 'new' })}>Add advisor</Button>}>Choose their clubs.</Empty>} />
       {address.email && <AdvisorEditor key={address.email} account={accounts.find(account => account.email === address.email)} adding={address.email === 'new'} prefill={address.club} accounts={accounts} clubs={list} names={names} onRemove={remove} onClose={close} onSaved={advisors.reload} />}
     </>; }}</Loaded>
   </>;

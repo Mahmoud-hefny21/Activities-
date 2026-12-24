@@ -326,6 +326,11 @@ html:has(.nav-profile-backdrop:not([hidden])) {
     grid-template-rows: auto minmax(0, 1fr) !important;
   }
 
+  /* Every part but My Profile has the welcome banner above it: Back, banner, content. */
+  html body #myFormsView.active:not(:has(.portal-profile:not([hidden]))) {
+    grid-template-rows: auto auto minmax(0, 1fr) !important;
+  }
+
   html body #myFormsView.active .student-dashboard-layout > .student-dashboard-sidebar,
   html body #myFormsView.active .student-dashboard-main {
     align-self: stretch !important;

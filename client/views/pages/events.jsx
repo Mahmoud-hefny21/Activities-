@@ -134,7 +134,6 @@ export function App() {
           {' '}
           <h1 className="miu-ref-hero-title">Events</h1>
           {' '}
-          <p className="miu-ref-hero-sub">{"Discover and reserve upcoming university and club events."}</p>
         </div>
       </div>
       {' '}

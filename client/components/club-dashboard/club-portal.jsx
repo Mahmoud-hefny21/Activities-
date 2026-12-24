@@ -25,7 +25,7 @@ function showClubAccess(club) {
   if (canManageSpeakers && !window.speakerDashboardScriptLoaded) {
     window.speakerDashboardScriptLoaded = true;
     const speakerScript = document.createElement('script');
-    speakerScript.src = '/assets/js/speaker-request.js?v=20261207confirm1';
+    speakerScript.src = '/assets/js/speaker-request.js?v=20261224short1';
     speakerScript.defer = true;
     speakerScript.onerror = () => { window.speakerDashboardScriptLoaded = false; };
     document.body.append(speakerScript);
@@ -101,10 +101,6 @@ function showClubAccess(club) {
     // A head who runs attendance records their own at events too; everyone else shows their QR to be scanned.
     attendanceDialog.dataset.selfEvents = String(club.role === 'head' && canManageAttendanceTools);
     attendanceDialog.dataset.clubId = String(club.id);
-    const attendanceDescription = document.getElementById('attendanceDialogDescription');
-    if (attendanceDescription) attendanceDescription.textContent = canManageAttendanceTools
-      ? 'Scan students at events, or show a QR at booths. You can also check yourself in.'
-      : 'Record your own attendance and browse your club’s attendance history.';
   }
   document.getElementById('attendanceDelegationPanel')?.classList.toggle('hidden', !canManageAttendanceTools);
   // Entry permits are owned by the club president; a committee head creates them only when given that permission.
@@ -112,9 +108,6 @@ function showClubAccess(club) {
   document.getElementById('interviewFormHeading').textContent = !ownCommitteeOnly(club, 'recruitment')
     ? 'Club interview questions'
     : `${club.committee} interview questions`;
-  document.getElementById('interviewFormDescription').textContent = !ownCommitteeOnly(club, 'recruitment')
-    ? 'Questions used when reviewing club applicants.'
-    : 'Questions used when reviewing your committee’s applicants.';
 }
 
 function allowedSections(club) {

@@ -1,7 +1,6 @@
 // The page at /pages/event-reports.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
 import { api as requestJson } from '../../lib/helpers.js';
-import { FloatingBack } from '../../components/shared/floating-back.jsx';
 import { ToolHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
@@ -48,7 +47,7 @@ function EventReport({ event, role, onSave }) {
       <h2>{event.title}</h2>
       <p>{event.date} · {report?.status || 'No report'}</p>
       <p>Registered attendees: {count(event.statistics.registered)} · Verified attendance: {count(event.statistics.verified)}</p>
-      <p>Auto-calculated from recorded check-ins (not final approval).</p>
+      <p>From check-ins</p>
       {report && <p>Submitted: {report.submittedAt ? when(report.submittedAt) : 'Not submitted'} · Updated: {when(report.updatedAt)}</p>}
       {!editable && Object.entries(FIELDS).map(([key, title]) => (
         <dl key={key}><dt>{title}</dt><dd>{report?.[key] || 'No report supplied'}</dd></dl>
@@ -89,7 +88,7 @@ export function App({ standalone, onReady }) {
       setRole(result.role);
       setClubs(result.clubs);
       if (result.clubs.length) setFilters(current => ({ ...current, clubId: String(result.clubs[0].id) }));
-      setFeedback(result.clubs.length ? 'Select the official semester dates to begin.' : 'No authorized clubs are available.');
+      setFeedback(result.clubs.length ? '' : 'No authorized clubs are available.');
     }).catch(error => setFeedback(error.message)).finally(onReady);
   }, []);
 
@@ -145,5 +144,5 @@ export function App({ standalone, onReady }) {
       </div>
     </>
   );
-  return standalone ? <><FloatingBack /><section className="committee-card">{content}</section></> : content;
+  return standalone ? <section className="committee-card">{content}</section> : content;
 }

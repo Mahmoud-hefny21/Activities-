@@ -50,7 +50,7 @@ export function App({ standalone, onReady }) {
       const eligible = data.events.filter(event => event.attendanceEnabled === true && event.date === todayCairo());
       setEvents(eligible);
       setEventId('');
-      setFeedback(eligible.length ? 'Choose the event and add one or more attendance teams.' : data.message || 'No MIU events are configured for attendance today.');
+      setFeedback(eligible.length ? 'Choose an event and add teams.' : data.message || 'No MIU events today.');
     } catch (error) { setFeedback(error.message); }
   }
 
@@ -83,7 +83,7 @@ export function App({ standalone, onReady }) {
       const response = await api('/api/club/attendance-sessions', { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ clubId: 0, itemType: 'event', eventRequestId: Number(eventId), assignments }) });
       setResult({ eventId: Number(eventId), title: titleOf(selectedEvent), ...response });
-      setFeedback('Attendance teams are assigned. Each usher can now accept the task from their account.');
+      setFeedback('Teams assigned.');
     } catch (error) { setFeedback(error.message); }
     finally { setStarting(false); }
   }
@@ -106,7 +106,7 @@ export function App({ standalone, onReady }) {
       {standalone && <a className="secondary-btn" href="/admin" data-history-back>← Back</a>}
       <h1>MIU event attendance</h1>
       <a className="secondary-btn" href="/pages/attendance-scanner.html">Open attendance scanner &amp; capacity</a>
-      <p className="miu-attendance-lead">Assign Faculty Advisors (approve) and Ushers (scan) per entrance.</p>
+      <p className="miu-attendance-lead">Advisors approve, ushers scan.</p>
       <form id="miuAttendanceForm" className="miu-attendance-form" onSubmit={assign}>
         <label>MIU event
           <select id="miuAttendanceEvent" required value={eventId} onChange={e => setEventId(e.target.value)}>
@@ -120,7 +120,7 @@ export function App({ standalone, onReady }) {
             {selectedEvent && `${selectedEvent.attendanceAudience === 'members' ? 'MIU club members' : 'All university students'} · ${selectedEvent.location || 'MIU'}`}
           </small>
         </label>
-        <div className="miu-assignment-heading"><h2>Attendance teams</h2><p>Up to 20 teams (one per entrance).</p></div>
+        <div className="miu-assignment-heading"><h2>Attendance teams</h2><p>One per entrance, up to 20.</p></div>
         <div id="miuAttendanceAssignments" className="miu-assignment-list" ref={listRef}>
           {teams.map((team, index) => (
             <fieldset className="miu-assignment-row" key={team.id}>
@@ -145,10 +145,10 @@ export function App({ standalone, onReady }) {
       <p className="miu-attendance-note">Ushers open <b>Attendance usher task</b> in their menu. All teams share one list.</p>
       <section id="miuAttendanceQr" className={'attendance-qr-result' + (result ? '' : ' hidden')} aria-live="polite">
         <h2 id="miuAttendanceTitle">{result?.title}</h2>
-        <p id="miuAttendanceAssignmentsResult">{result && `${count} attendance team${count === 1 ? '' : 's'} assigned. Each usher scans student QR codes in their assigned lane; duplicate attendance is prevented.`}</p>
+        <p id="miuAttendanceAssignmentsResult">{result && `${count} attendance team${count === 1 ? '' : 's'} assigned.`}</p>
         <ul id="miuAttendanceAssignedList">
           {result?.sessions.map((session, index) => (
-            <li key={index}>Team {index + 1} · Usher {session.assignedMemberEmail} · Faculty Advisor {session.assignedSupervisorEmail} · The usher accepts the task, takes their own attendance, then opens the scanner.</li>
+            <li key={index}>Team {index + 1} · Usher {session.assignedMemberEmail} · Faculty Advisor {session.assignedSupervisorEmail}</li>
           ))}
         </ul>
         <button id="miuAttendanceEnd" className="secondary-btn" type="button" disabled={ending} onClick={end}>End attendance</button>

@@ -20,7 +20,7 @@ const EVALUATION_WINDOW_DAYS = 30;
 const MAX_PHOTOS = 12;
 const MAX_FEED_MEDIA = 10; // the same limit as any feed post
 const MAX_COUNT = 1000000;
-const BLOCKED_MESSAGE = 'You can still request new events and get them approved. They go live on the website after the reports of your completed events are approved by the Dean.';
+const BLOCKED_MESSAGE = 'New events go live after the Dean approves these reports.';
 const SURVEY = [
   { id: 'satisfaction', text: 'How satisfied were you with the event?', kind: 'scale' },
   { id: 'organization', text: 'How well was the event organized?', kind: 'scale' },
@@ -522,7 +522,7 @@ function createPostEventReports(deps) {
           if (error.code !== 11000) throw error;
           await Evaluation.updateOne(key, { $set: values }, { runValidators: true });
         }
-        res.json({ saved: true, message: 'Thank you. Your evaluation was saved; you can edit it until the survey closes.' });
+        res.json({ saved: true, message: 'Thank you! Evaluation saved.' });
       } catch (error) {
         console.error('Event evaluation save failed:', error.name);
         res.status(503).json({ message: 'Your evaluation could not be saved. Please try again.' });

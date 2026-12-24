@@ -25,7 +25,7 @@ export function Questions() {
 function QuestionEditor({ club, clubs, onClose, onSaved }) {
   const load = useMemo(() => async () => { const [details, committees] = await Promise.all([request(`/api/admin/dashboard-clubs/${club.id}`), request(committeesUrl(club.id))]); return { details, committees: committees.map(item => item.committee) }; }, [club.id]);
   const source = useData(load), { busy, error, save } = useSave();
-  return <Dialog side wide title={`Questions of ${club.name}`} note="Students answer these after the standard fields (name, major, committee, motivation)." onClose={onClose}
+  return <Dialog side wide title={`Questions of ${club.name}`} note="Asked after the standard fields." onClose={onClose}
     footer={<>{error && <p className="ad-error" role="alert">{error}</p>}<Button href={`/?club=${club.id}`} icon="external" className="is-start">View the club page</Button>
       <Button kind="primary" type="submit" form="questionsForm" busy={busy} disabled={!source.data}>Save questions</Button></>}>
     <Loaded sources={[source]}>{({ details, committees }) => <QuestionForm club={club} clubs={clubs} details={details} committees={committees} save={save} onDone={() => { onClose(); void onSaved(); }} />}</Loaded>
@@ -61,7 +61,7 @@ function QuestionForm({ club, clubs, details, committees, save, onDone }) {
   }, event);
   return <form id="questionsForm" ref={form} className="ad-form" onSubmit={submit}>
     <Field wide optional label="Introduction" hint="Shown above the form"><textarea name="applicationIntro" defaultValue={details.applicationIntro} maxLength="240" rows="2" /></Field>
-    {rows.length === 0 && <div className="is-wide"><Empty icon="form" title="Only the standard form">Applicants give their name, university ID, major, phone, committee and motivation. Add a question when the club needs to know more.</Empty></div>}
+    {rows.length === 0 && <div className="is-wide"><Empty icon="form" title="Only the standard form">Standard fields are already asked.</Empty></div>}
     <ol className="ad-questions is-wide">{rows.map((row, index) => <li key={row.id}>
       <header><strong>Question {index + 1}</strong>
         <Button kind="quiet" small icon="up" aria-label={`Move question ${index + 1} up`} title="Move up" disabled={index === 0} onClick={() => shift(index, -1)} />

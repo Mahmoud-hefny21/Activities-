@@ -57,7 +57,7 @@ export async function openApplicationForm(clubId, allowClosedClub = false) {
     state.defaultApplicantPhoto = accountPhoto;
     applicantPhotoInput.required = false;
     showApplicantPhoto(accountPhoto.url);
-    applicationForm.querySelector('.applicant-photo-field small').textContent = 'Your account photo is selected. Choose a file to use a different photo.';
+    applicationForm.querySelector('.applicant-photo-field small').textContent = 'Using your account photo';
   }
   state.studentProfile = profile;
   if (profile) {
@@ -158,7 +158,7 @@ export async function loadPublicApplicationQuestions(clubId) {
     if (!response.ok) throw new Error(result.message || 'Could not load application questions.');
     if (request !== publicQuestionRequest || version !== submission.version || state.selectedClub?.id !== clubId) return;
     Object.assign(state.selectedClub, result);
-    applicationFormIntro.textContent = result.applicationIntro || 'Complete your details and answer the questions below.';
+    applicationFormIntro.textContent = result.applicationIntro || 'Complete the form.';
     renderApplicationFields(state.selectedClub);
     for (const [name, value] of values) {
       const input = applicationForm.elements.namedItem(name);
@@ -230,7 +230,7 @@ export async function startEditingMyForm(item) {
   if (app.photo) {
     showApplicantPhoto(app.photo);
   }
-  applicationForm.querySelector('.applicant-photo-field small').textContent = 'Current photo is kept. Upload a new photo only if you want to replace it.';
+  applicationForm.querySelector('.applicant-photo-field small').textContent = 'Current photo kept';
   applicationForm.querySelector('[type="submit"]').textContent = 'Save changes';
 }
 

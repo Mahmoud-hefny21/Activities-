@@ -42,10 +42,10 @@ export function App() {
     try {
       const { task: next } = await api('/api/miu-attendance-task');
       setTask(next || null);
-      if (!next) { setMessage('No MIU attendance task is currently assigned to your account.'); return; }
+      if (!next) { setMessage('No task assigned.'); return; }
       // Keep anything already typed; fill the rest from the profile.
       setProfile(current => Object.fromEntries(PROFILE_FIELDS.map(([, key]) => [key, current[key] || next.profile?.[key] || ''])));
-      setMessage(next.accepted ? 'Task accepted. Take your attendance, then open the scanner to check in students.' : 'A university event team assigned this attendance task to your account.');
+      setMessage(next.accepted ? 'Accepted. Take your attendance, then scan.' : 'You have a new task.');
     } catch (error) { setMessage(error.message); }
   }
 
@@ -90,7 +90,7 @@ export function App() {
         <p id="usherTaskDate">{task?.eventDate}</p>
         <p id="usherAttendanceStatus" role="status">
           {recorded ? 'Your attendance is recorded as an Usher.'
-            : task?.accepted ? 'Tap "Take my attendance" to record your own attendance. It works only for you, on this device, on the event day.' : ''}
+            : task?.accepted ? 'Take your own attendance first.' : ''}
         </p>
         <form id="usherSelfCheckinForm" hidden={!task?.accepted} data-needs-details={String(!profileComplete)} onSubmit={checkIn}>
           {PROFILE_FIELDS.map(([id, key, label, attributes]) => [

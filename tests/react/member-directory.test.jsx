@@ -35,7 +35,7 @@ test('preloads after startup, opens, lists a club and keeps the unread badge in 
   await settle();
   expect(calls.length).toBe(2); // still fresh: no second load
   expect($('#memberDirectoryDialog').open).toBe(true);
-  expect($('#memberDirectoryDescription').textContent).toBe('Choose a club to view its member roster.');
+  expect($('#memberDirectoryDescription').textContent).toBe('');
   expect([...$('#memberDirectoryClubSelect').options].map(option => option.textContent)).toEqual(['Choose a club', 'Chess', 'Art']);
   expect($('#memberDirectoryList').textContent).toBe('Choose a club to see its members.');
   const select = $('#memberDirectoryClubSelect');
@@ -45,7 +45,7 @@ test('preloads after startup, opens, lists a club and keeps the unread badge in 
   expect([...club.querySelectorAll('.member-directory-person')].map(row => row.textContent)).toEqual(['AdaHeadHR committee', 'Unnamed memberMemberNo committee']);
   expect(club.querySelector('.member-directory-note').textContent).toBe('1 members are included in the club total but do not have named profiles yet.');
   select.value = '2'; await act(async () => { fireEvent.change(select); });
-  expect($('#memberDirectoryList .member-directory-club').textContent).toBe('Art0 named · 4 totalNo named profiles have been added for this club yet.4 members are included in the club total but do not have named profiles yet.');
+  expect($('#memberDirectoryList .member-directory-club').textContent).toBe('Art0 named · 4 totalNo members yet.4 members are included in the club total but do not have named profiles yet.');
   fireEvent.click($('[data-close-member-directory]'));
   expect($('#memberDirectoryDialog').open).toBe(false);
 });

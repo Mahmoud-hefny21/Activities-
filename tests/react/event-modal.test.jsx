@@ -77,7 +77,7 @@ test('an MIU event open to everyone: signed-in student registration uses profile
 test('signed-out visitor: status answers 200 { signedIn: false } and shows the sign-in state; the old 401 does too', async () => {
   for (const [status, body, text, button] of [
     [200, { signedIn: false, message: 'Sign in with your verified MIU account to check in.' }, 'Sign in with your MIU student account to register.', 'Sign in to register'],
-    [200, { signedIn: false, code: 'STUDENT_SESSION_REQUIRED', message: 'x' }, 'Signed in as staff — verify your MIU student email with Google to register.', 'Verify MIU account'],
+    [200, { signedIn: false, code: 'STUDENT_SESSION_REQUIRED', message: 'x' }, 'Use your student Google account to register.', 'Verify MIU account'],
     [401, { message: 'x' }, 'Sign in with your MIU student account to register.', 'Sign in to register']
   ]) {
     render(<Body />); render(<EventModal />);

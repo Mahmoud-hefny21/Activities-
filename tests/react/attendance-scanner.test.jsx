@@ -26,7 +26,7 @@ test('the upload-image / paste-code fallback is gone; the camera scanner and rin
   expect(document.body.textContent).not.toMatch(/Upload QR image|Paste scanned code|Validate scanned code/);
   expect($('[data-ra-camera]')).not.toBeNull();
   expect($('.ra-circle-reticle')).not.toBeNull();
-  expect($('.ra-scanner-idle').textContent).toMatch(/Align the student’s circular QR pass inside the ring/);
+  expect($('.ra-scanner-idle').textContent).toMatch(/Fit the pass inside the ring/);
 });
 
 test('with no assigned event nothing is sent to the scan endpoint', async () => {

@@ -45,7 +45,7 @@ export function App() {
     <section className="recovery-wrap" aria-labelledby="forgotTitle">
       <span className="admin-eyebrow">CLUB ACCOUNT RECOVERY</span>{' '}
       <h1 id="forgotTitle">Forgot Password?</h1>{' '}
-      <p>Enter your club or dashboard email to receive a reset link.</p>{' '}
+      <p>We’ll email you a reset link.</p>{' '}
       <p className="recovery-note">Students sign in with MIU Google.</p>{' '}
       <form id="forgotPasswordForm" noValidate ref={formRef} onSubmit={submit}>
         <div className="field-group">

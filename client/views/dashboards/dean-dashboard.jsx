@@ -59,7 +59,7 @@ export function Body() {
             <section id="historyReturnPanel" className="history-return-panel" hidden>
               <h3 id="historyReturnTitle">Return event to committee</h3>
               <p id="historyReturnHelp">
-                Add a comment explaining why the event is being returned. The club will be notified.
+                Why is it returned? The club is notified.
               </p>
               <textarea id="historyReturnComment" maxLength="2000" placeholder="Explain what needs to be reviewed" />
               <div className="dialog-actions">
@@ -75,7 +75,7 @@ export function Body() {
       <ReviewCard title="Dean" note="Final decision on club requests.">
         <OverviewPanel columns="4">
           <NumberCard label="Requests awaiting decision" note="Open final review queue" count="requests" panel="pendingRequestsSection" />
-          <NumberCard label="Entry permits" note="View permit status (Dean is view-only)" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />
+          <NumberCard label="Entry permits" note="View only" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />
           <NumberCard label="Event attendance" note="View check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
           <NumberCard label="Attendance lists" note="Lists before SSO approval" count="attendanceApprovals" id="overviewReviewsBtn" />
         </OverviewPanel>

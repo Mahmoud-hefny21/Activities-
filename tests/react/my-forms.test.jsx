@@ -33,7 +33,7 @@ test('My Forms merges device and student forms, opens edits and reports removal 
   vi.stubGlobal('miuConfirmAction', vi.fn().mockReturnValueOnce(false).mockReturnValue(true));
 
   await act(() => loadMyForms(state));
-  expect(list.textContent).toBe('Your applications will appear here after you submit them.');
+  expect(list.textContent).toBe('No applications yet.');
   expect(container.querySelector('#studentDashboardApplicationCount').textContent).toBe('0');
   rememberMyForm(1, 'local-token');
   await act(() => loadMyForms(state));

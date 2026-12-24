@@ -70,7 +70,7 @@ export function AttentionList({ waiting, loaded }) {
         </li>
       )) : loaded && (
         <li className="president-todo-item is-done">
-          <div><strong>All caught up</strong><span>Nothing is waiting for your review right now.</span></div>
+          <div><strong>All caught up</strong><span>Nothing waiting.</span></div>
         </li>
       )}
     </ul>

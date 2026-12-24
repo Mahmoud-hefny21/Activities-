@@ -116,7 +116,7 @@ export function App({ kind, audience, card = false, onReady }) {
       setClubs({ options, enabled });
       if (options.length) update({ clubId: String(options[0].id) }, false);
       setButtonDisabled(!enabled);
-      setFeedback(enabled ? 'Choose the period and download.' : 'No authorized clubs are available.');
+      setFeedback(enabled ? '' : 'No authorized clubs are available.');
       if (enabled && attendance) await loadSelected();
     } catch (error) { setFeedback(error.message || 'Could not load download permissions.'); }
   }
@@ -167,8 +167,8 @@ export function App({ kind, audience, card = false, onReady }) {
     <>
       <h1 id="downloadTitle">{title}</h1>{' '}
       <p id="downloadIntro">{attendance
-        ? openAudience ? 'Choose a published MIU or club event with open student attendance.' : 'Choose a published club event to download member attendance.'
-        : 'Download a formatted Excel workbook with a period summary, event statistics, detailed reports and review history.'}</p>{' '}
+        ? openAudience ? 'Choose an event.' : 'Choose an event.'
+        : 'Summary, statistics and reports in Excel.'}</p>{' '}
       <form id="downloadForm" className="report-filters" onSubmit={loadSelected}>
         <label>
           Club
@@ -213,9 +213,7 @@ export function App({ kind, audience, card = false, onReady }) {
         <button id="downloadButton" className="primary-btn" type="submit" disabled={buttonDisabled}>{attendance ? 'Show events' : 'Download Excel report'}</button>
       </form>{' '}
       <p id="downloadFeedback" role="status" aria-live="polite">{feedback}</p>{' '}
-      <p id="downloadHelp">{attendance
-        ? openAudience ? 'This is a separate verified check-in workbook. Each attendee is labeled Member with their club names, or Non-member. Registration is never counted as attendance.' : 'This workbook contains verified club member check-ins. Open-event attendance is available in its separate download.'
-        : 'Download event reports for the selected period, including events without reports. Registration and verified attendance statistics remain separate.'}</p>{' '}
+      {attendance && <p id="downloadHelp">{openAudience ? 'Check-ins only, members and non-members.' : 'Member check-ins only.'}</p>}{' '}
       <div id="downloadEvents">
         {events.map(item => (
           <EventCard key={`${item.clubId}:${item.key}`} item={item} hidden={`${item.clubId}:${item.key}` !== eventValue}

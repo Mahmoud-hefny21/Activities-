@@ -46,7 +46,7 @@ test('the student club loader shows the next eligible event and opens its existi
   expect(preview.hidden).toBe(true);
   expect(button.innerHTML).toBe('');
   await act(() => window.loadStudentClubs());
-  expect(list.textContent).toContain('You are not on any club member list yet.');
+  expect(list.textContent).toContain('You are not in a club yet.');
   expect(count.textContent).toBe('0');
   expect(preview.hidden).toBe(true);
   expect(button.innerHTML).toBe('');

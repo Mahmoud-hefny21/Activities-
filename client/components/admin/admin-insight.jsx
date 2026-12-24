@@ -23,7 +23,7 @@ function Feedback({ kind }) {
           { key: 'count', label: 'Responses', align: 'right', sort: row => row.count, cell: row => number(row.count) },
           { key: 'result', label: 'Result', sort: row => row.average || 0, cell: row => !row.count ? <span className="ad-quiet">No responses yet</span> : row.interaction === 'poll' ? `${top(row).option} leads with ${percent(top(row).count, row.count)}%` : <Meter value={row.average} max={5} label={outOfFive(row.average)} /> }]}
         filters={[{ key: 'rated', label: 'Responses', tabs: true, options: [{ value: 'yes', label: 'With responses' }, { value: 'no', label: 'No responses yet' }], test: (row, value) => (row.count > 0) === (value === 'yes') }]}
-        empty={<Empty icon={club ? 'messageStar' : 'vote'} title={club ? 'No clubs to rate yet' : 'No polls or evaluations yet'} action={!club && <Button kind="primary" icon="megaphone" href="/admin/publishing">Publish one</Button>}>{club ? 'Students rate the clubs from their pages.' : 'A poll or evaluation you publish shows its answers here.'}</Empty>} />
+        empty={<Empty icon={club ? 'messageStar' : 'vote'} title={club ? 'No clubs to rate yet' : 'No polls or evaluations yet'} action={!club && <Button kind="primary" icon="megaphone" href="/admin/publishing">Publish one</Button>}>{club ? 'Ratings appear here.' : 'Answers appear here.'}</Empty>} />
       {chosen && <Responses row={chosen} onClose={() => setAddress({ target: '' })} />}
     </>; }}</Loaded>;
 }
@@ -67,14 +67,14 @@ export function EventPerformance() {
       columns={[{ key: 'title', label: 'Event', sort: event => event.title, cell: event => <RowTitle title={event.title} note={event.clubName} /> }, { key: 'date', label: 'Date', sort: event => event.day?.getTime() || 0, cell: event => shortDate(event.day) || event.date },
         column('views', 'Views'), column('studentInterest', 'Interested'), column('registrations', 'Registrations'), column('studentRegistrations', 'Student registrations'), column('checkIns', 'Checked in')]}
       filters={[{ key: 'when', label: 'When', tabs: true, options: [{ value: 'next', label: 'Upcoming' }, { value: 'past', label: 'Past' }], test: (event, value) => Boolean(event.day && event.day >= today) === (value === 'next') }]}
-      empty={<Empty icon="calendarChart" title="No events yet" action={<Button kind="primary" icon="megaphone" href="/admin/publishing">Publish an event</Button>}>Views, registrations and check-ins of every event appear here.</Empty>} />
+      empty={<Empty icon="calendarChart" title="No events yet" action={<Button kind="primary" icon="megaphone" href="/admin/publishing">Publish an event</Button>}>Event numbers appear here.</Empty>} />
   </>}</Loaded>;
 }
 export function QuizPoints() {
   const source = useData('/api/admin/quiz-points', 'quiz-points');
   return <Loaded sources={[source]}>{({ totalSubmissions, clubs }) => { const most = Math.max(1, ...clubs.map(club => club.points)), ranked = [...clubs].sort((a, b) => b.points - a.points).map((club, index) => ({ ...club, id: club.clubId, rank: index + 1 })); return <>
     <Stats items={[{ icon: 'users', label: 'Accounts counted', value: number(totalSubmissions), note: 'Each account counts once' }, { icon: 'star', label: 'Points given', value: number(clubs.reduce((sum, club) => sum + club.points, 0)) }, { icon: 'crown', label: 'Leading club', value: ranked[0]?.points ? ranked[0].name : '–' }]} />
-    {!totalSubmissions && <Notice>No signed-in student finished the quiz yet. Points appear here as they do.</Notice>}
+    {!totalSubmissions && <Notice>No quiz results yet.</Notice>}
     <DataList rows={ranked} noun={['club']} searchLabel="Search clubs" search={club => [club.name]}
       columns={[{ key: 'rank', label: 'Place', sort: club => club.rank, cell: club => club.rank }, { key: 'name', label: 'Club', sort: club => club.name, cell: club => <RowTitle title={club.name} /> }, { key: 'points', label: 'Points', sort: club => club.points, cell: club => <Meter value={club.points} max={most} label={number(club.points)} /> }]} />
   </>; }}</Loaded>;
@@ -121,12 +121,12 @@ function Log({ developer }) {
       filters={[{ key: 'show', label: 'Show', tabs: true, initial: 'changes', options: [{ value: 'changes', label: 'Changes' }, { value: 'visits', label: 'Sign-ins' }], test: (entry, value) => entry.change === (value === 'changes') },
         { key: 'result', label: 'Result', all: 'Any result', options: [{ value: 'saved', label: 'Saved' }, { value: 'failed', label: 'Not saved' }], test: (entry, value) => Boolean(entry.failed) === (value === 'failed') },
         ...(developer ? [] : [{ key: 'role', label: 'Role', all: 'All roles', options: [...new Set(rows.map(entry => entry.role))].sort((a, b) => a.localeCompare(b)).map(value => ({ value, label: value })), test: (entry, value) => entry.role === value }])]}
-      empty={<Empty icon="history" title="Nothing recorded yet">Every change made on the website is listed here.</Empty>} />
+      empty={<Empty icon="history" title="Nothing recorded yet">Every change appears here.</Empty>} />
     {open && <Dialog side title={open.title} note={dateTime(open.timestamp)} onClose={() => setOpen(null)}>
       <Details items={[['Who', open.actorEmail || 'Unknown account'], ['Role', open.role], ['Result', open.result], ['Record', open.targetId]]} />
       <div className="ad-section-head is-spaced"><h2>What was sent</h2></div>
       {open.changes?.length ? <Details items={open.changes.map(change => [plain(change.field), Object.hasOwn(change, 'value') ? valueText(change.value) : 'Changed'])} /> : <p className="ad-quiet">{open.changes ? 'Nothing was typed in for this action.' : 'This older record has no details.'}</p>}
-      <p className="ad-quiet is-spaced">Passwords and other private fields are never recorded.</p>
+      <p className="ad-quiet is-spaced">Private fields are not recorded.</p>
     </Dialog>}
   </>}</Loaded>;
 }

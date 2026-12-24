@@ -55,10 +55,10 @@ export function Applications() {
           { label: 'Delete', icon: 'trash', danger: true, onClick: () => void remove([item]) }]} />}
         bulk={(items, clear) => <><Button small icon="check" onClick={() => void decide(items, 'accepted').then(done => done && clear())}>Accept</Button><Button small icon="close" onClick={() => void decide(items, 'rejected').then(done => done && clear())}>Reject</Button>
           <Button small icon="trash" onClick={() => void remove(items).then(done => done && clear())}>Delete</Button></>}
-        empty={<Empty icon="clipboard" title="No applications yet" action={<Button href="/admin/clubs">See which clubs are open</Button>}>They appear here as soon as a student applies to an open club.</Empty>} />
+        empty={<Empty icon="clipboard" title="No applications yet" action={<Button href="/admin/clubs">See which clubs are open</Button>}>New applications appear here.</Empty>} />
       {address.application && (chosen ? <Review key={chosen.id} item={chosen} place={place(chosen)} queue={list.filter(item => item.status === chosen.status)} onOpen={open} onClose={() => setAddress({ application: '' })}
         onDecide={decide} onRemove={remove} onSaved={review => show([chosen], { ...review, interviewed: true })} />
-        : <Dialog title="Application not found" onClose={() => setAddress({ application: '' })}><p>It may have been deleted, or the link is not complete.</p></Dialog>)}
+        : <Dialog title="Application not found" onClose={() => setAddress({ application: '' })}><p>It may have been deleted.</p></Dialog>)}
     </>;
   }}</Loaded>;
 }
@@ -96,7 +96,7 @@ function Review({ item, place, queue, onOpen, onClose, onDecide, onRemove, onSav
       {answers.length > 0 && <section><h3>Answers</h3><Details items={answers} /></section>}
       {(item.interviewEvaluations || []).filter(evaluation => evaluation?.answers?.length).map((evaluation, index) => <section key={index}><h3>Interview by {evaluation.scope === '__president__' || !evaluation.scope ? 'the club’s board' : `the ${evaluation.scope} head`}</h3><Details items={answerItems(evaluation.answers)} /></section>)}
       <section><h3>Your notes</h3><Rating value={rating} onChange={value => { setRating(value); form.current.dataset.miuDirty = 'true'; }} />
-        <Field label="Interview notes" hint="Only staff see them. Accept and Reject save them too."><textarea name="notes" defaultValue={item.notes} maxLength="2000" rows="3" placeholder="What stood out in the interview?" /></Field>
+        <Field label="Interview notes" hint="Staff only"><textarea name="notes" defaultValue={item.notes} maxLength="2000" rows="3" placeholder="What stood out in the interview?" /></Field>
         <Button type="submit" busy={busy}>Save notes</Button></section>
     </form>
   </Dialog>;

@@ -370,7 +370,7 @@ function Decision({ data, flow, stage, base, reload }) {
       {adminRoles.length > 0 && <>
         <label>Review on behalf of role<select name="reviewRole" value={reviewRole} onChange={event => setReviewRole(event.target.value)}>
           <Options items={adminRoles.map(role => ({ id: role.id, name: roleName(role.id) }))} /></select></label>
-        <p className="workflow-note">Your decision is recorded as Administrator, on behalf of the selected role.</p>
+        <p className="workflow-note">Recorded as Administrator.</p>
       </>}
       <label>Comment and instructions<textarea name="comment" maxLength="2000" value={comment} onChange={event => setComment(event.target.value)} /></label>
       {data.actions.includes('request_changes') && <>
@@ -468,10 +468,10 @@ function RequestView({ data, kind, id, reload, onDeleted }) {
   }
 
   // Tell the club plainly whether anything can be changed.
-  const lock = data.canResubmit ? ['is-open', 'The approval team asked for corrections. Only the highlighted fields can be changed; then press Resubmit corrections.']
-    : ['approved', 'published'].includes(flow.state) ? ['is-done', 'Approved — this request can no longer be changed.']
-      : flow.state === 'rejected' ? ['', 'Rejected — this request is closed and cannot be changed.']
-        : ['', 'Locked while under review. You can edit it only if the approval team requests corrections.'];
+  const lock = data.canResubmit ? ['is-open', 'Fix the highlighted fields, then resubmit.']
+    : ['approved', 'published'].includes(flow.state) ? ['is-done', 'Approved']
+      : flow.state === 'rejected' ? ['', 'Rejected']
+        : ['', 'Locked during review'];
   const reviewing = data.actions.some(action => ['approve', 'reject', 'request_changes', 'comment', 'forward', 'assign'].includes(action));
 
   return (
@@ -480,7 +480,7 @@ function RequestView({ data, kind, id, reload, onDeleted }) {
         <h2>{data.title}</h2>
         <p className="workflow-detail-meta">{data.clubName + ' · '}<StateBadge state={flow.state} />{' · ' + (stage ? 'Now with: ' + stage.name : 'Completed')}</p>
         <StageTracker flow={flow} />
-        {data.status === 'scheduled' && !data.publishAt && <p className="workflow-note workflow-publish-time">Approved · goes live after the report of the club’s previous event is approved.</p>}
+        {data.status === 'scheduled' && !data.publishAt && <p className="workflow-note workflow-publish-time">Approved · waiting for the last event’s report</p>}
         {data.publishAt && <p className="workflow-note workflow-publish-time">{`${data.status === 'scheduled' ? 'Approved & Scheduled · goes live' : data.status === 'published' ? 'Requested publication time' : 'Requested publication'}: ${new Date(data.publishAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`}</p>}
         <CollaboratorStatuses collaborators={data.collaborators} />
         <p className="workflow-note">{`Workflow version ${flow.definitionVersion} · Request revision ${flow.revision}`}</p>

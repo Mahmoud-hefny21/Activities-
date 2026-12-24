@@ -187,7 +187,7 @@ export function App() {
       <div className="login-wrap admin-signin">
         <img className="club-login-miu-logo" src={MIU_LOGO} width="1940" height="800" alt="MIU logo" />{' '}
         <h1 id="adminLoginTitle">{mode === null ? 'Admin access' : setup ? 'Create your admin account' : 'Admin access'}</h1>{' '}
-        <p id="adminLoginMessage" className="sub">{mode === null ? 'Sign in with your admin account to manage the website.' : setup ? 'Create the first administrator account on this computer.' : 'Sign in to the MIU administration workspace.'}</p>{' '}
+        <p id="adminLoginMessage" className="sub">{setup ? 'Create the first administrator account.' : 'Sign in to continue.'}</p>{' '}
         <form id="adminLoginForm" ref={formRef} onSubmit={submit} data-setup={mode === null ? undefined : String(setup)}>
           <div className="field-group">
             <label htmlFor="adminEmailInput">Email</label>{' '}

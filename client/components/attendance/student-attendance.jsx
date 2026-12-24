@@ -129,7 +129,7 @@ export function StudentAttendance() {
         {list?.rows.map(student => <Row key={`${list.draw}:${student.email}`} student={student} rank={list.rank.get(student.email)} max={list.max} />)}
       </ol>
       <button type="button" className="secondary-btn sa-more" data-sa-more="" hidden={!more} onClick={() => { s.shown += PAGE; draw(); }}>Show more students</button>
-      <p className="sa-note">Counts recorded check-ins only (excludes unverified registrations and rejected check-ins).</p>
+      <p className="sa-note">Check-ins only</p>
     </div>
   );
 }

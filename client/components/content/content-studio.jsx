@@ -136,7 +136,7 @@ function ContentCard({ item, role, heads, hidden, actions }) {
         <div><span className={`status-badge status-${item.status}`} title="Request status">{waitsForReport(item) ? 'Approved · waiting for your event report' : item.status === 'scheduled' ? 'Approved & Scheduled' : needsNewTime(item) ? 'Approved · needs a new time' : plainWords(item.status)}</span></div>
         <CollaboratorStatuses collaborators={item.collaborators} />
         {needsNewTime(item) && <RescheduleForm item={item} actions={actions} />}
-        {waitsForReport(item) && <p className="meta content-report-wait">It goes live on its own once the Dean approves the report of your previous event. <a href="/pages/post-event-reports.html">Open reports</a></p>}
+        {waitsForReport(item) && <p className="meta content-report-wait">Waiting for your last event’s report. <a href="/pages/post-event-reports.html">Open reports</a></p>}
         {item.publishAt && !waitsForReport(item) && !['published', 'approved', 'deleted'].includes(item.status) && <p className="meta content-publish-time">{`${item.status === 'scheduled' ? 'Goes live' : 'Requested publication'}: ${publishTime(item.publishAt)}`}</p>}
         {item.clubNotice && <details className="content-review-update"><summary title="Open the full review update">Review update</summary><p>{window.MiuUI.facultyAdvisorText(item.clubNotice)}</p></details>}
         {comment && <section className="review-comments u-gap-above"><strong>Active comment</strong><p className="meta"><strong>{`${REVIEWERS[comment.role]}:`}</strong>{` ${comment.text}`}</p></section>}
@@ -282,8 +282,8 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
   }
 
   function eventSaveFeedback(submit) {
-    return submit ? 'Submitted for review. The event will appear after approval.'
-      : 'Saved as draft. Submit for review to publish it.';
+    return submit ? 'Submitted for review.'
+      : 'Draft saved.';
   }
 
   async function submitExisting(id) {
@@ -372,7 +372,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
         const refusal = !data.authenticated || !club ? 'Please log in as a club president or head to manage content.'
           : !['president', 'head'].includes(club.role) && !club.canManageContent ? 'This account is for a committee dashboard. Open the right dashboard instead.'
             : type === 'entry_permit' && !clubCan(club, 'entry_permits') ? 'Only the club president or vice president can create or manage Entry Permits.'
-              : club.role === 'head' && !club.canManageContent && !manages && club.hasAssignedContent !== true ? 'There are no content tasks assigned to you.' : '';
+              : club.role === 'head' && !club.canManageContent && !manages && club.hasAssignedContent !== true ? 'No tasks for you.' : '';
         // The vice president has every president tool here (assigning heads, year plan, entry permits). The Head of
         // Media works like them on content ("manager"); other heads see only the tasks assigned to them.
         if (club?.role === 'vice_president') club = { ...club, role: 'president' };
@@ -415,7 +415,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
   const cards = hidden => {
     if (typeof items === 'string') return <div className="content-list" id="contentList">{items}</div>;
     if (!Array.isArray(items)) return <div className="content-list" id="contentList" />;
-    if (!items.length) return <div className="content-list" id="contentList"><p>{role === 'head' ? 'No content tasks have been assigned to you.' : 'No content yet.'}</p></div>;
+    if (!items.length) return <div className="content-list" id="contentList"><p>{role === 'head' ? 'No tasks for you.' : 'No content yet.'}</p></div>;
     if (summary) {
       return (
         <div className="content-list" id="contentList">
@@ -500,7 +500,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
                       <label className="publish-timing-time" htmlFor="publishAtInput">
                         Publication date and time
                         <input id="publishAtInput" type="datetime-local" required value={publishAt} min={localInputValue(new Date())} onChange={event => setPublishAt(event.target.value)} />
-                        <small>Visible to reviewers only until live.</small>
+                        <small>Hidden until then.</small>
                       </label>
                     )}
                   </fieldset>

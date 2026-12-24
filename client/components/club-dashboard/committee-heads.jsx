@@ -3,7 +3,7 @@ import { SiteDialog } from '../shared/site-dialog.jsx';
 import PERMISSIONS from '../../../services/clubs/head-permissions.json';
 
 // What the server says a committee's head can do without any permission.
-const ALREADY = [['content', 'A Media head already works in Content Studio: events, feed, sponsors and booths.'], ['attendance', 'The IT head already manages event attendance for their committee.']];
+const ALREADY = [['content', 'Already has Content Studio.'], ['attendance', 'Already manages attendance.']];
 
 // The same names as in Content Studio, then the club's other tools.
 const GROUPS = [...new Set(PERMISSIONS.map(item => item.group))].map(name => ({ name, items: PERMISSIONS.filter(item => item.group === name) }));
@@ -45,9 +45,9 @@ function HeadPermissionsDialog({ head, onSave, onClose }) {
     <SiteDialog eyebrow="COMMITTEE PERMISSIONS" title={`Permissions · ${head.committee} ${head.title || 'Head'}`} note={head.email} label={`Permissions of ${head.email}`} onClose={onClose}>{close => (
       <form className="site-dialog-form" aria-label={`Permissions of ${head.email}`} onSubmit={save}>
         <div className="site-dialog-body">
-          <p className="site-dialog-intro">Keeps their committee and can also manage what you turn on here, until you turn it off.</p>
+          <p className="site-dialog-intro">Extra tools for this head.</p>
           {ALREADY.filter(([key]) => head.already?.[key]).map(([key, text]) => (
-            <p key={key} className="site-dialog-point">{text} That comes with the committee and cannot be turned off here.</p>
+            <p key={key} className="site-dialog-point">{text} Comes with the committee.</p>
           ))}
           {GROUPS.map(({ name, items }) => <PermissionGroup key={name} name={name} items={items} chosen={chosen} onChange={change} />)}
           <p className="admin-feedback is-error" role="alert" hidden={!state.error}>{state.error}</p>
@@ -155,7 +155,7 @@ function leaderSummary(heads) {
 // Every committee of the club: compact header + member pill, collapsible leaders peek when 2+, and availability/remove actions.
 export function ClubCommittees({ committees, onOffer, onRemove }) {
   const [query, setQuery] = useState('');
-  if (!committees.length) return <p className="committee-head-empty">No committees yet. Add the first one above.</p>;
+  if (!committees.length) return <p className="committee-head-empty">No committees yet.</p>;
   const needle = query.trim().toLocaleLowerCase();
   // A row that does not match is only hidden, so a status chosen in it is still there to save.
   const matches = ({ committee, heads }) => `${committee} ${heads.map(item => item.email).join(' ')}`.toLocaleLowerCase().includes(needle);
@@ -193,7 +193,7 @@ export function ClubCommittees({ committees, onOffer, onRemove }) {
             <div className="committee-head-actions">
               {status ? <select data-committee={committee} aria-label={`Applications to ${committee}`} defaultValue={status}>
                 {statuses.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-              </select> : <button type="button" className="secondary-btn" title="Students can choose this committee when they apply" onClick={() => onOffer(committee)}>Add to form</button>}
+              </select> : <button type="button" className="secondary-btn" title="Students can choose it" onClick={() => onOffer(committee)}>Add to form</button>}
               <button type="button" className="delete-btn" aria-label={`Remove the ${committee} committee`} onClick={() => onRemove({ committee, heads, members })}>Remove</button>
             </div>
           </div>

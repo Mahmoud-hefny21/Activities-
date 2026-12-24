@@ -231,9 +231,6 @@ export function App() {
             <em>Hub</em>
           </h1>
           {' '}
-          <p className="miu-ref-hero-sub">
-            Official university and faculty events and announcements.
-          </p>
         </div>
       </section>
       {' '}

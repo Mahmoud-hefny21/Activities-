@@ -28,9 +28,9 @@ test('says everything is in order only after every check has finished', async ()
   let finish; const slow = new Promise(resolve => { finish = resolve; });
   const page = await openAdmin('', { ...answers, '/api/admin/staff-accounts': () => slow }, <Overview />);
   expect(text(page.host)).toContain('Checking the clubs…');
-  expect(text(page.host)).not.toContain('Everything is in order');
+  expect(text(page.host)).not.toContain('All clear');
   finish(complete); await settle();
-  expect(text(page.host)).toContain('Everything is in order');
+  expect(text(page.host)).toContain('All clear');
 });
 
 test('a check that failed is reported instead of hidden', async () => {

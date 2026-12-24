@@ -21,7 +21,7 @@ export function Body() {
         <AttachmentPreviewDialog />
         <StatusOverviewDialog label="REQUEST TRACKING" title="All Requests" />
       </>}>
-      <ReviewCard title="English Department" note="Language review of club requests.">
+      <ReviewCard title="English Department" note="Language review">
         <OverviewPanel columns="2">
           <NumberCard label="Requests to review" note="Open English review queue" count="requests" panel="pendingRequestsSection" />
           <NumberCard label="Restart review" note="Requests returned for review" count="allRequests" id="overviewRestartsBtn" />

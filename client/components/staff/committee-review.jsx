@@ -227,7 +227,7 @@ function RequestDetails({ open, r }) {
         <h3>{deanReturn ? 'Note for the committee receiving this request' : 'Add your comment'}</h3>
         <label htmlFor="dialogComment" style={{ display: 'block', marginTop: '12px', fontWeight: 700 }}>{deanReturn ? 'Required note' : 'Comment'}</label>
         <textarea id="dialogComment" rows={3} maxLength={2000} style={{ width: '100%', marginTop: '6px', padding: '10px 12px', border: '1px solid #ddd', borderRadius: '12px', resize: 'vertical' }}
-          placeholder={role === 'dean' ? 'Explain what the review team needs to check. This note goes to that committee; the club only sees a return notification.' : 'Write a comment for the club'}
+          placeholder={role === 'dean' ? 'What should they check? The club does not see this note.' : 'Write a comment for the club'}
           onInput={event => { if (canReturn) ['returnToPrBtn', 'returnToEnglishBtn', 'returnToSecurityBtn'].forEach(id => { if (el(id)) el(id).disabled = !event.currentTarget.value.trim(); }); }}></textarea>
         <button id="sendCommentBtn" type="button" className="secondary-btn" style={{ marginTop: '8px' }} hidden={statusContext && role !== 'dean'} onClick={() => r.act(item, 'comment', { fromDialog: true })}>Send Comment</button>
       </section>
@@ -242,7 +242,7 @@ function RequestDetails({ open, r }) {
           </div>
           <h3 className="committee-timeline-heading">Timeline</h3>
           <div className="committee-workflow-timeline">
-            {!timeline.length && <p className="committee-timeline-empty">No workflow history recorded yet.</p>}
+            {!timeline.length && <p className="committee-timeline-empty">No history yet.</p>}
             {timeline.map((event, index) => {
               const actor = ({ club: 'Club', ...COMMITTEES })[event.role] || event.role;
               const stamp = event.createdAt ? new Date(event.createdAt) : null;
@@ -272,7 +272,7 @@ function ReviewHistory({ item, focus, r }) {
     events.push({ role: 'system', action: `Current status: ${timelineStatus(item.status)}`, createdAt: item.updatedAt || item.submittedAt });
   }
   events.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-  if (!events.length) return <p>No review history is recorded for this request yet.</p>;
+  if (!events.length) return <p>No history yet.</p>;
   const returnable = ['pending_dean', 'published', 'approved'].includes(item.status);
   return events.map((event, index) => {
     const key = ['request_edit', 'returned_to_pr', 'returned_to_english', 'returned_to_security'].includes(event.action) ? 'request_edit'
@@ -349,10 +349,6 @@ export function CommitteeReview() {
       const directory = el('prMemberDirectoryBtn');
       if (directory) directory.hidden = st.role !== 'pr';
       el('committeeTitle').textContent = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' }[st.role];
-      el('hintText').textContent = st.role === 'pr' ? 'Pending requests from clubs. Approve, reject, or comment.'
-        : st.role === 'english' ? 'Requests approved by PR. Preview, approve, reject, or request changes.'
-          : st.role === 'security' ? 'Entry Permits approved by PR. Approve or return them with requested edits.'
-            : 'Requests approved by the previous review stage. Final approve or reject.';
       el('requestChangesBtn').hidden = !['pr', 'english', 'security'].includes(st.role);
       return true;
     } catch { return fail('Could not check your session.', 'Could not check session'); }
@@ -470,7 +466,7 @@ export function CommitteeReview() {
       if (mode === 'all') window.dashboardUnread?.update('allRequests', keysOf(['pr', 'security'].includes(role) ? items.filter(isActive) : items));
       if (mode === 'entry_permits' || (role === 'security' && mode === 'all')) window.dashboardUnread?.update('entryPermits', keysOf(items.filter(item => item.type === 'entry_permit' && isPending(item))));
       showStatus(items.length ? { items, key: ++st.keys }
-        : { text: mode === 'restartable' ? 'No requests are available to restart right now.' : mode === 'entry_permits' && ['pr', 'security'].includes(role) ? 'No new or pending entry permits right now.' : 'No requests yet.' });
+        : { text: mode === 'restartable' ? 'No requests to restart.' : mode === 'entry_permits' && ['pr', 'security'].includes(role) ? 'No entry permits waiting.' : 'No requests yet.' });
     } catch (error) { showStatus({ text: error.message }); }
   }
 

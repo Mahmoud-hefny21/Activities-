@@ -227,9 +227,6 @@ export function Body() {
                     <em>Clubs</em>
                   </h1>
                   {' '}
-                  <p className="miu-ref-hero-sub">
-                    {"Discover student clubs, check recruitment status, and apply."}
-                  </p>
                 </div>
               </div>
               {' '}
@@ -297,7 +294,7 @@ export function Body() {
                 {' '}
                 <h3>No matching clubs found</h3>
                 {' '}
-                <p>Try adjusting your search terms or category filters.</p>
+                <p>Try another search.</p>
                 {' '}
                 <button id="clearFiltersBtn" className="secondary-btn" type="button">Clear filters</button>
               </div>
@@ -350,7 +347,6 @@ export function Body() {
                 <div className="miu-ref-hero-copy">
                   <span className="admin-eyebrow">STUDENT PORTAL</span>
                   <h2 id="studentDashboardWelcome" className="miu-ref-hero-title">Welcome back</h2>
-                  <p className="miu-ref-hero-sub">Your clubs, applications, and attendance in one place.</p>
                 </div>
               </div>
               {' '}
@@ -436,7 +432,6 @@ export function Body() {
                         <span className="student-shortcut-label">MY CLUBS</span>
                         {' '}
                         <strong id="studentDashboardClubCount">—</strong>
-                        <p>Clubs you are a member of.</p>
                         {' '}
                         <button type="button" data-student-section="clubs">
                           View my clubs
@@ -470,7 +465,6 @@ export function Body() {
                         <span className="student-shortcut-label">ATTENDANCE REQUESTS</span>
                         {' '}
                         <strong id="studentDashboardAttendanceCount">—</strong>
-                        <p>Tasks assigned by your club.</p>
                         {' '}
                         <button type="button" data-student-section="attendance">
                           View requests
@@ -513,7 +507,6 @@ export function Body() {
                     <header className="portal-heading">
                       <div>
                         <h2 id="studentProfileTitle">My Profile</h2>
-                        <p>Manage your information and activity.</p>
                       </div>
                     </header>
                     {' '}
@@ -639,7 +632,6 @@ export function Body() {
                       <div>
                         <span className="admin-eyebrow">YOUR MEMBERSHIPS</span>
                         <h3 id="studentClubsTitle">My clubs</h3>
-                        <p>Clubs where you are a listed member.</p>
                       </div>
                     </div>
                     {' '}
@@ -653,7 +645,6 @@ export function Body() {
                       <div>
                         <span className="admin-eyebrow">YOUR CLUB FORMS</span>
                         <h3 id="studentApplicationsTitle">Applications</h3>
-                        <p>Track status or edit open applications.</p>
                       </div>
                     </div>
                     {' '}
@@ -667,7 +658,6 @@ export function Body() {
                       <div>
                         <span className="admin-eyebrow">YOUR EVENTS</span>
                         <h3 id="studentMyAttendanceTitle">My Attendance QR</h3>
-                        <p>Registered events, QR check-in, and attendance history.</p>
                       </div>
                     </div>
                     {' '}
@@ -692,7 +682,6 @@ export function Body() {
                         <div>
                           <span className="admin-eyebrow">CLUB MEMBERS</span>
                           <h3 id="memberAssignmentsTitle">Event attendance assignments</h3>
-                          <p>Attendance tasks assigned to your MIU email.</p>
                         </div>
                         <button id="refreshMemberAssignmentsBtn" className="secondary-btn" type="button">
                           Refresh
@@ -848,7 +837,6 @@ export function Body() {
                     {' '}
                     <h2 id="clubDashboardName">Club dashboard</h2>
                     {' '}
-                    <p className="club-dashboard-subtitle">Manage your club, members, events, and requests.</p>
                   </div>
                 </div>
                 {' '}
@@ -893,9 +881,6 @@ export function Body() {
                     <div>
                       <span className="admin-eyebrow">WORKFLOW TRACKING</span>
                       <h2 id="approvalCheckpointMoreTitle">All requests</h2>
-                      <p className="approval-checkpoint-more-intro">
-                        Requests in progress stay active. Approved requests move to history after their scheduled day.
-                      </p>
                     </div>
                     {' '}
                     <button id="closeApprovalCheckpointMoreBtn" className="calendar-close-btn" type="button" aria-label="Close requests">
@@ -1091,7 +1076,6 @@ export function Body() {
                       <div className="president-club-status-copy">
                         <span className="admin-eyebrow">INTERVIEWS</span>
                         <h3>Interview times</h3>
-                        <p>Applicants pick a slot when applying.</p>
                       </div>
                       {' '}
                       <form id="interviewSlotForm" className="interview-slot-form">
@@ -1154,7 +1138,6 @@ export function Body() {
                       <span id="committeeHeadCount" className="admin-club-count">0 committees</span>
                     </div>
                     {' '}
-                    <p>Manage committee heads, permissions, and club committees from one compact workspace.</p>
                     {' '}
                     <nav className="team-tabs" aria-label="Team management sections">
                       <button type="button" data-team-tab-btn="heads" aria-current="page">
@@ -1173,9 +1156,6 @@ export function Body() {
                         <div>
                           <h4 id="committeeAvailabilityHeading">Committees</h4>
                           {' '}
-                          <p>
-                            Add or remove a committee, and set each one as open, full, or closed for applications.
-                          </p>
                         </div>
                       </div>
                       {' '}
@@ -1241,7 +1221,7 @@ export function Body() {
                         <div>
                           <h4 id="vicePresidentHeading">Vice Presidents</h4>
                           {' '}
-                          <p>Vice and co-vice presidents get the full club dashboard, like you.</p>
+                          <p>Full club dashboard access.</p>
                         </div>
                       </div>
                       {' '}
@@ -1349,9 +1329,6 @@ export function Body() {
                       </div>
                     </div>
                     {' '}
-                    <p id="interviewFormDescription">
-                      Organize interview sections and questions.
-                    </p>
                     {' '}
                     <div className="field-group">
                       <label htmlFor="interviewQuestionScope">Questions for</label>
@@ -1393,9 +1370,6 @@ export function Body() {
                       </div>
                     </div>
                     {' '}
-                    <p>
-                      Submit a speaker proposal for your club. The club reviews it first, then accepted requests go to the Dean.
-                    </p>
                     {' '}
                     <p id="speakerPageMessage" className="speaker-message" role="status" aria-live="polite">
                       Loading your account…
@@ -1406,7 +1380,7 @@ export function Body() {
                         <div className="speaker-panel">
                           <div id="speakerInvitePanel" hidden>
                             <p className="speaker-help">
-                              Share the link or QR code with the speaker. They can submit their details and supporting material securely.
+                              Share it with the speaker.
                             </p>
                             {' '}
                             <button id="generateSpeakerInvite" className="primary-btn" type="button">
@@ -1491,7 +1465,7 @@ export function Body() {
                             CV or supporting documents
                             {' '}
                             <span className="speaker-optional">
-                              (optional; PDF, DOC, DOCX, PPT, or PPTX; up to 5 files, 5 MB each)
+                              (optional; PDF, Word or PowerPoint; 5 files, 5 MB each)
                             </span>
                             <input id="speakerFiles" name="speakerFiles" type="file" accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" multiple />
                           </label>
@@ -1509,9 +1483,6 @@ export function Body() {
                       {' '}
                       <section className="speaker-panel">
                         <h2 id="speakerRequestsHeading">Your requests</h2>
-                        <p id="speakerRequestsHelp" className="speaker-help">
-                          Track each speaker request and its review status.
-                        </p>
                         <div id="speakerRequestsList" className="speaker-request-list" aria-live="polite"></div>
                       </section>
                     </div>
@@ -1554,7 +1525,7 @@ export function Body() {
                           </LineIcon>
                           <span className="president-quick-text">
                             <strong>Content Studio</strong>
-                            <span>Posts, sponsors, booths and the year plan</span>
+                            <span>Posts, sponsors, booths</span>
                           </span>
                         </a>
                         {' '}
@@ -1591,7 +1562,7 @@ export function Body() {
                           </LineIcon>
                           <span className="president-quick-text">
                             <strong>Club QR code</strong>
-                            <span>Download a QR with your logo; students scan it to apply</span>
+                            <span>QR for applying</span>
                           </span>
                         </button>
                         {' '}
@@ -1796,7 +1767,6 @@ export function Body() {
                       <button id="refreshClubRegistrationsBtn" className="secondary-btn" type="button">Refresh</button>
                     </div>
                     {' '}
-                    <p>See everyone registered for your club events.</p>
                     {' '}
                     <p id="clubRegistrationsMessage" className="admin-feedback" role="status" aria-live="polite">
                       Loading registrations…
@@ -1823,7 +1793,6 @@ export function Body() {
                 {' '}
                 <h2 id="memberManagerTitle">Club members</h2>
                 {' '}
-                <p>Manage club members, committees, and badges.</p>
               </div>
             </header>
             {' '}
@@ -1902,7 +1871,6 @@ export function Body() {
               <section id="directMemberInterview" className="direct-member-interview" aria-labelledby="directMemberInterviewTitle">
                 <h3 id="directMemberInterviewTitle">Interview questions</h3>
                 {' '}
-                <p>Record the same answers and review notes used in the interview.</p>
                 {' '}
                 <div id="directMemberInterviewQuestions" className="modal-interview-questions"></div>
                 {' '}
@@ -1983,9 +1951,6 @@ export function Body() {
               <div>
                 <span className="admin-eyebrow">CLUB OPERATIONS</span>
                 <h2 id="attendanceDialogTitle">Event attendance</h2>
-                <p id="attendanceDialogDescription">
-                  Scan students at events, or show a QR at booths.
-                </p>
               </div>
             </header>
             {' '}
@@ -1993,7 +1958,7 @@ export function Body() {
               <label className="attendance-all-students-option">
                 <input id="attendanceAllStudents" type="checkbox" />
                 {' '}
-                Allow all authenticated MIU students, including non-members, to check in
+                Open to all MIU students
               </label>
               {' '}
               <label>
@@ -2009,7 +1974,6 @@ export function Body() {
             <section className="attendance-activity-manager" aria-labelledby="attendanceActivityManagerTitle">
               <div className="attendance-activity-manager-heading">
                 <h3 id="attendanceActivityManagerTitle">Today’s events and booths</h3>
-                <p>End attendance to send the list to PR.</p>
               </div>
               {' '}
               <div id="attendanceActivityList" className="attendance-activity-list"></div>
@@ -2018,7 +1982,6 @@ export function Body() {
             <form id="attendanceSelfCheckinForm" className="attendance-self-checkin-form hidden">
               <div className="attendance-self-checkin-heading">
                 <strong>Check in for yourself</strong>
-                <span>One check-in per account and device.</span>
               </div>
               {' '}
               <p id="attendanceSelfCheckinWho" className="attendance-self-checkin-who" hidden></p>
@@ -2038,7 +2001,6 @@ export function Body() {
                 <input id="attendanceSelfCheckinMajor" name="major" type="text" maxLength="120" required placeholder="Enter your major" />
               </label>
               {' '}
-              <p>Recorded with your signed-in MIU email.</p>
               {' '}
               <label>
                 Today’s event or booth
@@ -2056,7 +2018,6 @@ export function Body() {
               <summary aria-labelledby="attendanceDelegationTitle">
                 <span className="attendance-delegation-summary-copy">
                   <strong id="attendanceDelegationTitle">Assign attendance</strong>
-                  <small>Delegate today’s check-in to a club member.</small>
                 </span>
                 {' '}
                 <span className="attendance-delegation-tag">Club members</span>
@@ -2092,7 +2053,7 @@ export function Body() {
               <div id="attendanceQrCanvas" className="attendance-qr-canvas"></div>
               {' '}
               <p id="attendanceQrRefreshStatus" role="status">
-                This code changes every 15 seconds. Attendees must sign in with a verified MIU account.
+                Scan with your phone.
               </p>
             </section>
             {' '}
@@ -2128,7 +2089,6 @@ export function Body() {
               <div>
                 <span className="admin-eyebrow">CLUB OPERATIONS</span>
                 <h2 id="entryPermitDialogTitle">New campus entry permit</h2>
-                <p>Reviewed by PR and Security.</p>
               </div>
             </header>
             {' '}
@@ -2175,7 +2135,7 @@ export function Body() {
                 <div className="entry-permit-items-heading">
                   <div>
                     <h3 id="entryPermitItemsTitle">People and items to bring in</h3>
-                    <p>Add a row for each person, item, or equipment type.</p>
+                    <p>One row each.</p>
                   </div>
                   <button id="addPermitItemRowBtn" className="secondary-btn" type="button">Add row</button>
                 </div>
@@ -2344,7 +2304,7 @@ export function Body() {
           <button className="modal-close-btn" type="button" data-club-qr-close="" aria-label="Close">×</button>
         </div>
         {' '}
-        <p className="club-qr-help">Print or share it. It opens your club page.</p>
+        <p className="club-qr-help">Opens your club page.</p>
         {' '}
         <div className="club-qr-preview" data-club-qr-preview=""></div>
         {' '}
@@ -2362,7 +2322,6 @@ export function Body() {
             <div>
               <span className="collab-dialog-eyebrow">MULTI-CLUB</span>
               <h2 id="collabInvitationsTitle">Collaboration invitations</h2>
-              <p>Accepting shows the item on your club page once approved.</p>
             </div>
             <div className="modal-close-rail">
               <button type="button" className="modal-close-button" data-collab-dialog-close="" aria-label="Close collaboration invitations">×</button>

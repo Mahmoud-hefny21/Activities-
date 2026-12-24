@@ -65,7 +65,7 @@ function InstallDialog({ dialog, installed, ios, promptEvent }) {
     <dialog ref={dialog} className="notification-welcome-dialog" aria-labelledby="installWelcomeTitle">
       <div className="notification-welcome-icon" aria-hidden="true">{'\u21e9'}</div>
       <h2 id="installWelcomeTitle">Install MIU Activities</h2>
-      <p>Keep MIU Activities on your home screen or desktop for quick access.</p>
+      <p>Quick access from your home screen.</p>
       <p className="notification-welcome-feedback" role="status" aria-live="polite">{feedback}</p>
       <div className="notification-welcome-actions">
         <button className="notification-welcome-enable" type="button" onClick={install} disabled={disabled} hidden={hidden}>{label}</button>

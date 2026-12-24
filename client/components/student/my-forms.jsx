@@ -139,7 +139,7 @@ export function MyForms() {
     {forms && countIds.map(id => countPortal(id, forms.length))}
     {forms && list && createPortal(forms.length
       ? forms.map(record => <MyFormCard key={record.item.id} record={record} state={state} />)
-      : <div className="empty my-forms-empty">Your applications will appear here after you submit them.</div>, list)}
+      : <div className="empty my-forms-empty">No applications yet.</div>, list)}
     {feedback && message && createPortal(String(feedback.message), message)}
   </>;
 }

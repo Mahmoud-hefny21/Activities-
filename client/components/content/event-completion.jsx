@@ -127,10 +127,8 @@ export function EventCompletion({ clubId, eventIndex }) {
     rate = <p>{'Sign in with your MIU account to rate this event. '}<a href={`/pages/applicant-login.html?redirect=${encodeURIComponent(back)}`}>Sign in</a></p>;
   } else if (!evaluation.eligible) {
     // The server only accepts evaluations from students with a verified check-in.
-    rate = <p className="event-completion-empty">{status === 'did_not_attend'
-      ? 'You registered for this event, but no verified attendance was recorded, so the evaluation is not available to you.'
-      : 'Only students whose attendance was verified at this event (QR check-in) can evaluate it.'}</p>;
-  } else if (!evaluation.open) rate = <p className="event-completion-empty">The evaluation for this event has closed. Thank you to everyone who took part.</p>;
+    rate = <p className="event-completion-empty">Only checked-in students can rate.</p>;
+  } else if (!evaluation.open) rate = <p className="event-completion-empty">Rating is closed.</p>;
   else rate = <EvaluationForm evaluation={evaluation} endpoint={endpoint} onSubmitted={() => setSubmitted(true)} />;
 
   return (
@@ -144,7 +142,7 @@ export function EventCompletion({ clubId, eventIndex }) {
             <li key={item.url + index}><button type="button" aria-label={`Open photo ${index + 1}`} onClick={() => setPhoto(item.url)}>
               <img src={item.url} alt={`Event photo ${index + 1}`} loading="lazy" />
             </button></li>))}</ul>
-          : <p className="event-completion-empty">Photos from this event will appear here once the club’s report is approved.</p>}
+          : <p className="event-completion-empty">Photos appear after approval.</p>}
       </div>
       <div>
         <h3>Rate this event</h3>

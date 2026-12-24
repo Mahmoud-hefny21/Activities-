@@ -65,7 +65,6 @@ export function App() {
         <option value="true">Yes, let students register</option>
       </select>
       {' '}
-      <small className="meta">Shows a registration form on the event page.</small>
       {' '}
       <label htmlFor="eventAudienceInput">Who can attend this event?</label>
       {' '}
@@ -77,7 +76,6 @@ export function App() {
         <option value="members">Club members only</option>
       </select>
       {' '}
-      <small className="meta">Controls who can register and scan QR.</small>
       {' '}
       <div id="attendanceEnabledField">
         <label htmlFor="attendanceEnabledInput">Will attendance be recorded?</label>
@@ -88,7 +86,6 @@ export function App() {
           <option value="true">Yes, attendance will be recorded</option>
         </select>
         {' '}
-        <small className="meta">Requires QR check-in for eligible students.</small>
       </div>
       {' '}
       <label htmlFor="budgetInput">Budget</label>

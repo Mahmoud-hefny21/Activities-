@@ -20,9 +20,6 @@ export function Body() {
             {' '}
             <h1>How can we help?</h1>
             {' '}
-            <p>
-              Quick answers on club applications, events, and your account.
-            </p>
             {' '}
             <a className="primary-btn help-hero-button" href="/#clubGrid">
               Explore clubs
@@ -43,7 +40,6 @@ export function Body() {
                 <span className="help-link-icon" aria-hidden="true">01</span>
                 <span>
                   <strong>Find a club</strong>
-                  <small>Browse clubs and application details.</small>
                 </span>
                 <span className="help-arrow" aria-hidden="true">↗</span>
               </a>
@@ -52,7 +48,6 @@ export function Body() {
                 <span className="help-link-icon" aria-hidden="true">02</span>
                 <span>
                   <strong>My Forms</strong>
-                  <small>Access or update an application.</small>
                 </span>
                 <span className="help-arrow" aria-hidden="true">↗</span>
               </a>
@@ -61,7 +56,6 @@ export function Body() {
                 <span className="help-link-icon" aria-hidden="true">03</span>
                 <span>
                   <strong>Events</strong>
-                  <small>See club events and registration details.</small>
                 </span>
                 <span className="help-arrow" aria-hidden="true">↗</span>
               </a>
@@ -70,7 +64,6 @@ export function Body() {
                 <span className="help-link-icon" aria-hidden="true">04</span>
                 <span>
                   <strong>Reset a password</strong>
-                  <small>Request a password recovery email.</small>
                 </span>
                 <span className="help-arrow" aria-hidden="true">↗</span>
               </a>
@@ -142,7 +135,7 @@ export function Body() {
               <div className="help-contact-note">
                 <strong>Website support contact</strong>
                 <span>
-                  A dedicated support email, phone number, and contact form are not configured on this website.
+                  Ask your club.
                 </span>
               </div>
               {' '}

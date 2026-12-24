@@ -149,7 +149,7 @@ function Timeline({ data, strip }) {
   return <>
     <div className="today-events-head">
       <span className="today-events-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v5m8-5v5M3 10h18m-12 5h2m4 0h2m-8 3h2" /></svg></span>
-      <span className="today-events-heading"><span className="today-events-label" id="todayEventsLabel">Happening Today</span><span className="today-events-sub">{'Don\u2019t miss today\u2019s events and activities at MIU.'}</span></span>
+      <span className="today-events-heading"><span className="today-events-label" id="todayEventsLabel">Happening Today</span></span>
       <a className="today-events-all" href="/pages/events.html">View All <span aria-hidden="true">{'\u2192'}</span></a>
     </div>
     <div ref={viewportRef} className="today-events-viewport" id="todayEventsTrack" tabIndex={0} role="region" aria-labelledby="todayEventsLabel" aria-roledescription="carousel">

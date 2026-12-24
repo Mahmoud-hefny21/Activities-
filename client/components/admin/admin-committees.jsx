@@ -33,9 +33,9 @@ function CommitteeCards({ clubs, rows, source }) {
   const shown = found.filter(row => !view.status || row.status === view.status);
   const changeAll = async status => { if (await confirmAction({ title: `Set ${count(shown.length, 'committee')} to ${STATUS_LABELS[status].toLowerCase()}?`, message: 'Every committee on this page changes.', confirm: 'Change all', danger: status !== 'open' })) await change(shown, status); };
   const menu = onPick => options.map(({ value, label }) => ({ label: `Set all to ${label.toLowerCase()}`, onClick: () => void onPick(value) }));
-  if (!rows.length) return <Empty icon="door" title="No committees yet" action={<Button href="/admin/heads?email=new">Add a committee head</Button>}>A committee appears here once it has a head.</Empty>;
+  if (!rows.length) return <Empty icon="door" title="No committees yet" action={<Button href="/admin/heads?email=new">Add a committee head</Button>}>Add a head first.</Empty>;
   return <>
-    {empty.length > 0 && <Notice tone="warn" action={<Button small href={`/admin/heads?email=new&club=${empty[0].id}`}>Add a head</Button>}>{empty.map(club => club.name).join(', ')} {empty.length === 1 ? 'has' : 'have'} no committees yet. A committee needs a head first.</Notice>}
+    {empty.length > 0 && <Notice tone="warn" action={<Button small href={`/admin/heads?email=new&club=${empty[0].id}`}>Add a head</Button>}>{empty.map(club => club.name).join(', ')} {empty.length === 1 ? 'has' : 'have'} no committees yet.</Notice>}
     <div className="ad-toolbar">
       <div className="ad-search"><Icon name="search" /><input type="search" aria-label="Search committees or clubs" placeholder="Search committees or clubs" value={view.q} onChange={event => setView({ q: event.target.value })} /></div>
       <Segmented label="Registration" value={view.status} onChange={status => setView({ status })} options={[{ value: '', label: 'All', count: found.length }, ...options.map(option => ({ ...option, count: found.filter(row => row.status === option.value).length }))]} />

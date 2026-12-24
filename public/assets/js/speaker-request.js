@@ -63,10 +63,10 @@
         addText(inviteQr, 'p', 'QR preview is unavailable in this browser. Copy and share the link above.', 'speaker-help');
       }
       document.getElementById('speakerInviteExpiry').textContent = invite.permanent
-        ? 'This link does not expire. Generating it again reuses the same link. Revoke it only if you need to replace it.'
+        ? 'This link does not expire.'
         : `This link expires ${new Date(invite.expiresAt).toLocaleDateString()}.`;
       inviteResult.hidden = false;
-      showMessage(inviteMessage, invite.reused ? 'Your existing permanent speaker link is ready.' : 'Permanent link created. Share it with the intended speaker.', 'success');
+      showMessage(inviteMessage, invite.reused ? 'Your link is ready.' : 'Link created.', 'success');
     } catch (error) { showMessage(inviteMessage, error.message, 'error'); }
     finally { inviteButton.disabled = false; }
   }
@@ -101,7 +101,7 @@
 
   function renderRequests() {
     list.replaceChildren();
-    if (!requests.length) return addText(list, 'p', identity?.type === 'club' ? 'There are no speaker requests for your club yet.' : 'You have not submitted a speaker request yet.', 'speaker-help');
+    if (!requests.length) return addText(list, 'p', identity?.type === 'club' ? 'No speaker requests yet.' : 'No speaker requests yet.', 'speaker-help');
     for (const item of requests) {
       const card = document.createElement('article');
       card.className = 'speaker-request-card';
@@ -283,10 +283,8 @@
         if (['president', 'head'].includes(identity.role)) invitePanel.hidden = false;
         if (identity.role === 'president') {
           document.getElementById('speakerRequestsHeading').textContent = 'Club speaker requests';
-          document.getElementById('speakerRequestsHelp').textContent = 'Requests submitted by your club representatives and their speaker invite links.';
         } else {
           document.getElementById('speakerRequestsHeading').textContent = 'Requests linked to your account';
-          document.getElementById('speakerRequestsHelp').textContent = 'You can see requests you submitted or that were sent through your speaker link.';
         }
       } else {
         for (const club of context.clubs) clubSelect.add(new Option(club.name, club.id));

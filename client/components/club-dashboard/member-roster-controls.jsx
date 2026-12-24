@@ -282,12 +282,8 @@ export function initializeMemberRoster() {
     const dialog = document.getElementById('memberManagerDialog');
     const heading = document.getElementById('memberManagerTitle');
     const eyebrow = dialog?.querySelector('.admin-eyebrow');
-    const description = dialog?.querySelector('.member-dialog-header p');
     if (heading) heading.textContent = isHead ? `${state.clubAccount.committee} members` : 'Club members';
     if (eyebrow) eyebrow.textContent = state.clubAccount?.role === 'head' ? 'COMMITTEE DASHBOARD' : 'PRESIDENT DASHBOARD';
-    if (description) description.textContent = isHead
-      ? 'Add and remove members of your committee, and edit their badges.'
-      : 'Manage club members, committees, and badges.';
     document.getElementById('clubMemberForm')?.classList.add('hidden');
     document.querySelector('.member-dialog-toolbar')?.classList.toggle('head-member-toolbar', isHead);
     dialog?.showModal();

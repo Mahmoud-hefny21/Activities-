@@ -203,6 +203,6 @@ export async function loadApplicationSlots(clubId, currentId = '', currentLabel 
     select.classList.add('has-slot-picker');
   }
   if (hint) hint.textContent = slots.every(slot => slot.seatsLeft <= 0) && !currentId
-    ? 'All interview times are full right now. Check back later or contact the club.'
-    : 'Times set by the club president. Full times cannot be chosen.';
+    ? 'All interview times are full.'
+    : 'Choose a time';
 }

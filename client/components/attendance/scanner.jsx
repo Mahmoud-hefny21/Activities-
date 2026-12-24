@@ -306,7 +306,7 @@ export function Scanner() {
       if (ticket !== s.cameraGeneration) return;
       setCamera(current => ({ ...current, open: true, videoHidden: false }));
       s.paused = false;
-      setStatus('Align the circular MIU pass inside the ring.');
+      setStatus('Fit the pass inside the ring.');
       video.scrollIntoView?.({ block: 'center', behavior: 'instant' });
       let last = 0;
       const loop = async time => {
@@ -315,7 +315,7 @@ export function Scanner() {
         if (!s.paused && !s.scanning && time - last > 100 && video.readyState >= 2) {
           last = time;
           try { const code = decode(video, video.videoWidth, video.videoHeight); if (code && ticket === s.cameraGeneration) await submitCircleCode(code); }
-          catch { setStatus('Could not read this frame. Hold the circular pass steady inside the ring.'); }
+          catch { setStatus('Hold the pass steady inside the ring.'); }
         }
         if (s.stream && ticket === s.cameraGeneration) s.frame = requestAnimationFrame(loop);
       };
@@ -380,7 +380,6 @@ export function Scanner() {
         <div>
           <span className="ra-hero-eyebrow">EVENT ATTENDANCE</span>
           <h1>Attendance Scanner</h1>
-          <p>Scan student QR passes for check-in and check-out.</p>
         </div>
         <button type="button" className="secondary-btn" data-ra-refresh="" disabled={events.refreshing}
           onClick={() => void events.loadEvents()}>Refresh events</button>
@@ -395,7 +394,7 @@ export function Scanner() {
           {[['in', 'Check in'], ['out', 'Check out']].map(([value, label]) => (
             <button key={value} type="button" aria-pressed={mode === value} onClick={() => {
               s.mode = value; s.lastCode = ''; setMode(value);
-              setStatus(value === 'out' ? 'Check-out mode: scan the pass of each student who is leaving.' : 'Check-in mode: scan the pass of each arriving student.');
+              setStatus(value === 'out' ? 'Scan students leaving' : 'Scan students arriving');
             }}>{label}</button>
           ))}
         </div>{' '}
@@ -415,7 +414,7 @@ export function Scanner() {
                   <circle cx="12" cy="12" r="1.4" fill="currentColor"></circle>
                 </svg>
               </div>{' '}
-              <p>Align the student’s circular QR pass inside the ring.</p>
+              <p>Fit the pass inside the ring.</p>
             </div>
           </div>{' '}
           <section data-ra-result="" className="reverse-attendance-result" ref={resultRef} role="status" aria-live="polite" hidden={!result} data-color={result ? toneFor(result) : undefined}>
@@ -424,7 +423,7 @@ export function Scanner() {
         </div>{' '}
         <button className="primary-btn ra-next-btn" type="button" data-ra-next="" hidden={!nextVisible} disabled={nextDisabled} onClick={next}>{verifyVisible ? 'Skip, scan next student' : 'Confirm & scan next student'}</button>{' '}
         <form data-ra-verify="" className="ra-verify-card" hidden={!verifyVisible} key={resultVersion} ref={verifyRef} onSubmit={event => { event.preventDefault(); void submitToken('', true); }}>
-          <p>Verify the student’s name and MIU ID against their university card.</p>{' '}
+          <p>Check the name and ID on the card.</p>{' '}
           <label className="reverse-checkbox">
             <input name="verified" type="checkbox" required />{' '}
             I verified this student’s university card
@@ -447,7 +446,7 @@ export function Scanner() {
             <h2>{"Capacity & attendance schedule"}</h2>{' '}
             <p>{settingsCollapsed
               ? [settings?.capacity === '' || settings?.capacity == null ? 'Unlimited' : `${settings.capacity} max`, settings?.timeZone || 'Africa/Cairo', settings?.endTime ? `Ends ${window.formatSiteTime?.(settings.endTime) || settings.endTime}` : ''].filter(Boolean).join(' · ')
-              : 'Lowering capacity keeps existing registrations. Check-out stays open 2 hours after the event end time, then everyone left is checked out automatically.'}</p>
+              : 'Check-out closes 2 hours after the event ends.'}</p>
           </div>
           <button type="button" className="secondary-btn ra-settings-toggle" aria-expanded={!settingsCollapsed} onClick={() => setSettingsCollapsed(value => !value)}>
             {settingsCollapsed ? 'Edit' : 'Minimize'}

@@ -287,7 +287,7 @@ function PanelContent({ panel, ctl }) {
                 path={() => `/api/supervisor/miu-attendance/${encodeURIComponent(review.eventRequestId)}/decision`} />
             </article>
           );
-        }) : <Empty>No MIU event attendance is waiting for your review.</Empty>}
+        }) : <Empty>Nothing waiting.</Empty>}
       </>
     );
   }
@@ -339,12 +339,12 @@ function PanelContent({ panel, ctl }) {
   if (panel === 'registrations') return <Registrations club={club} ctl={ctl} />;
   if (panel === 'requests') {
     const pending = requests.filter(item => item.status === 'pending_supervisor');
-    return <><h2>{`Club requests awaiting review (${pending.length})`}</h2>{pending.length ? pending.map(item => <ClubRequest key={item.id} item={item} ctl={ctl} />) : <Empty>No requests are currently awaiting your review.</Empty>}</>;
+    return <><h2>{`Club requests awaiting review (${pending.length})`}</h2>{pending.length ? pending.map(item => <ClubRequest key={item.id} item={item} ctl={ctl} />) : <Empty>Nothing waiting.</Empty>}</>;
   }
-  if (panel === 'speakers') return <><h2>External speaker requests</h2>{speakers.length ? speakers.map(item => <Speaker key={item.id} item={item} ctl={ctl} />) : <Empty>No speaker requests have been submitted.</Empty>}</>;
+  if (panel === 'speakers') return <><h2>External speaker requests</h2>{speakers.length ? speakers.map(item => <Speaker key={item.id} item={item} ctl={ctl} />) : <Empty>No speaker requests.</Empty>}</>;
   return (
     <>
-      <h2>Attendance approvals</h2><p className="supervisor-muted">Attendance for your clubs’ events.</p>
+      <h2>Attendance approvals</h2>
       {attendance.length ? attendance.map((item, index) => {
         const { approvalStatus, itemType, attendanceAudience, eventRequestId } = item._id;
         const audience = attendanceAudience === 'all_students' ? 'all_students' : 'members';
@@ -359,7 +359,7 @@ function PanelContent({ panel, ctl }) {
             )}
           </article>
         );
-      }) : <Empty>No attendance reports are available.</Empty>}
+      }) : <Empty>No attendance reports.</Empty>}
     </>
   );
 }
@@ -403,7 +403,7 @@ function RequestHistory({ item }) {
     if (item.updatedAt && item.updatedAt !== item.submittedAt) events.push({ role: 'system', action: `Current status: ${item.status}`, toStatus: item.status, createdAt: item.updatedAt });
   }
   events.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-  if (!events.length) return <p className="supervisor-history-empty">No review history is recorded for this request yet.</p>;
+  if (!events.length) return <p className="supervisor-history-empty">No history yet.</p>;
   return (
     <div className="supervisor-history-timeline">
       {events.map((entry, index) => {
@@ -463,7 +463,7 @@ function DialogActions({ item, comment, ctl }) {
       </section>
       {item.status === 'pending_supervisor' && (
         <form ref={formRef} className="supervisor-dialog-review" data-modal-decision-id={str(item.id)} data-workflow-revision={workflow ? str(workflow.revision) : undefined} onSubmit={submit}>
-          <section className="detail-item detail-wide"><h3>Review comment</h3><textarea name="comment" maxLength="2000" placeholder="Optional for approval; required for requesting changes or rejection"></textarea></section>
+          <section className="detail-item detail-wide"><h3>Review comment</h3><textarea name="comment" maxLength="2000" placeholder="Required for changes or rejection"></textarea></section>
           <WorkflowFields workflow={workflow} />
           <div className="dialog-actions"><DecisionButtons workflow={workflow} disabled={busy} /></div>
           <span role="status" aria-live="polite">{status}</span>

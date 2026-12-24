@@ -203,11 +203,11 @@ function createReverseAttendance(deps) {
       const binding = await DeviceBinding.findOne({ deviceHash: payload.device }).session(session).lean();
       if (!binding || new Date(binding.expiresAt).getTime() <= clock() || binding.state.generation !== payload.generation || binding.state.current !== String(student._id)) fail(403, 'REVOKED_QR', 'The browser account association changed. Ask for a refreshed QR.');
       const existing = await AttendanceRecord.findOne({ ...filter, $or: [{ accountEventKey: key }, { email: student.email }] }).session(session).lean();
-      if (payload.purpose === 'checkout') return { ...identity, result: 'checkout_qr', color: 'red', savedToDatabase: false, message: 'This is a check-out QR, so it cannot check anyone in. Switch the scanner to Check out.' };
+      if (payload.purpose === 'checkout') return { ...identity, result: 'checkout_qr', color: 'red', savedToDatabase: false, message: 'This is a check-out QR. Switch to Check out.' };
       if (existing) return { ...identity, ...facts(existing), result: 'duplicate', color: 'red', savedToDatabase: false, attendedAt: existing.attendedAt, message: 'Already checked in. Attendance has already been recorded for this event.' };
       // One device checks in one student per event: signing in with another account on the same phone cannot mark a second student.
       const deviceUsed = await AttendanceRecord.findOne({ ...filter, deviceHash: payload.device, email: { $ne: student.email } }).select('+deviceHash').session(session).lean();
-      if (deviceUsed) return { ...identity, result: 'device_used', color: 'red', savedToDatabase: false, message: 'This device was already used to check in another student for this event. Each student must check in from their own device.' };
+      if (deviceUsed) return { ...identity, result: 'device_used', color: 'red', savedToDatabase: false, message: 'This phone already checked in another student. Use your own phone.' };
       if (binding.state.switched && !verifying) {
         const now = clock();
         await audit(actor, 'attendance_verification_required', ctx, { accountId: String(student._id) }, session);
@@ -250,8 +250,8 @@ function createReverseAttendance(deps) {
       const identity = { name: student.name, universityId: require('../../public/assets/js/student-fields').displayMiuId(student.universityId, student.email), major: student.major || '', eventTitle: ctx.event.title, eventType: ctx.source === 'miu' ? 'University event' : 'Club event' };
       const filter = { clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId };
       const existing = await AttendanceRecord.findOne({ ...filter, $or: [{ accountEventKey: `${ctx.key}:${student._id}` }, { email: student.email }] }).session(session).lean();
-      if (!existing) return { ...identity, result: 'not_checked_in', color: 'red', savedToDatabase: false, message: 'This student has no check-in for this event, so there is nothing to check out.' };
-      if (payload.purpose !== 'checkout') return { ...identity, result: 'checkin_qr', color: 'red', savedToDatabase: false, message: 'This is a check-in QR, so it cannot check anyone out. Ask the student to refresh and show the Check out QR.' };
+      if (!existing) return { ...identity, result: 'not_checked_in', color: 'red', savedToDatabase: false, message: 'This student has not checked in.' };
+      if (payload.purpose !== 'checkout') return { ...identity, result: 'checkin_qr', color: 'red', savedToDatabase: false, message: 'This is a check-in QR. Ask for the Check out QR.' };
       const end = await endOf(ctx, session), times = { attendedAt: existing.attendedAt, stayed: stayed(existing, end) };
       if (existing.checkedOutAt) return { ...identity, ...facts(existing), ...times, checkedOutAt: existing.checkedOutAt, result: 'already_checked_out', color: 'orange', savedToDatabase: false, message: 'Already checked out earlier. Nothing was changed.' };
       const checkedOutAt = new Date(clock());

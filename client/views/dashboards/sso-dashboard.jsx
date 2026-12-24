@@ -17,11 +17,11 @@ export function Body() {
         <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">All attendance history</MenuItem>
       </>}
       dialogs={<>
-        <AttendanceReviewDialog label="PR APPROVED" title="Pending SSO review" note="PR-approved lists · SSO approval is final." />
+        <AttendanceReviewDialog label="PR APPROVED" title="Pending SSO review" note="Final approval" />
         <CommitteeAttendancePanel />
       </>}>
       <section className="committee-card sso-content">
-        <StaffBanner title="Student Support Office" note="Final check of event attendance." />
+        <StaffBanner title="Student Support Office" note="Final attendance check" />
         <OverviewPanel id="ssoOverviewPanel">
           <NumberCard label="Pending SSO reviews" note="Open attendance approval queue" count="attendanceApprovals" id="overviewReviewsBtn" />
           <NumberCard label="Attendance history" note="View check-in records" count="eventAttendance" id="overviewAttendanceBtn" />

@@ -16,7 +16,7 @@ export const api = (url, options = {}) => requestJson(url, { ...options, headers
   'The operation could not be confirmed. Check your connection and refresh.');
 export const write = (url, body, method = 'POST') => api(url, { method, body: JSON.stringify(body) });
 export const attendanceError = error => error.code === 'SCHEDULE_REQUIRED'
-  ? 'This event needs a valid date and start time. Ask the event organizer to update the event schedule. The QR opens 30 minutes before it starts and refreshes every 15 seconds.'
+  ? 'This event has no valid date or time. Ask the organizer.'
   : error.message;
 export const parseRef = value => { try { return JSON.parse(value); } catch { return null; } };
 export function endpointFor(value, suffix = '') {
@@ -86,7 +86,7 @@ export function useAttendanceEvents({ student, onChange }) {
       select(matching ? matching.value : options[0]?.value || '');
       if (!options.length) {
         await onChange.current.change();
-        setStatus(student ? 'No registered events yet. Register from an event page first.' : 'No events are assigned to your account.');
+        setStatus(student ? 'No registered events yet.' : 'No events are assigned to your account.');
         return;
       }
       setSelectDisabled(false);
@@ -256,7 +256,7 @@ export function StudentQr() {
         <div>
           <span className="ra-hero-eyebrow">STUDENT ATTENDANCE</span>
           <h1>My Attendance</h1>
-          <p>Show your pass to staff. It refreshes every 15 seconds.</p>
+          <p>Show your pass to staff.</p>
         </div>
       </header>{' '}
       <nav className="miu-listing-nav ra-student-tabs" aria-label="Attendance pages">

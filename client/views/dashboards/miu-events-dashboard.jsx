@@ -189,7 +189,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
       const wasEditing = Boolean(editing);
       form.reset();
       setMessage({ text: saved.publishAt ? `Scheduled. It goes live on the public website on ${publishTime(saved.publishAt)}.`
-        : wasEditing ? 'Changes saved across the public website.' : 'Published. The update is now visible on the public website.' });
+        : wasEditing ? 'Changes saved.' : 'Published.' });
       await reload();
     } catch (error) { setMessage({ text: error.message, error: true }); }
     finally { setBusy(false); }
@@ -201,14 +201,11 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
         <div>
           <span className="committee-label">MIU POSTS</span>
           <h2>Manage MIU events and posts</h2>
-          <p>
-            Published updates appear in MIU Hub. Upcoming events also appear on Home and in the Calendar.
-          </p>
         </div>
       </header>
       {' '}
       <p id="miuReadOnlyNotice" className="miu-read-only-notice" hidden={!readOnly}>
-        You can view official MIU content here. Only MIU Events accounts can publish, edit or remove it.
+        View only
       </p>
       {' '}
       <div className="miu-events-management-grid">
@@ -263,7 +260,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
             <textarea id="universityOptions" required={fields.interaction === 'poll'} />
           </label>
           {' '}
-          <p className="publisher-help">Results are visible to admin and PR only.</p>
+          <p className="publisher-help">Admin and PR only</p>
           {' '}
           <div className="form-row" id="universityEventFields" hidden={!isEvent}>
             <label htmlFor="universityPostDate">
@@ -296,7 +293,6 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
                 <option value="all_students">All university students</option>
                 <option value="members">Club members only</option>
               </select>
-              <small>Member-only requires active membership in any club.</small>
             </label>
             {' '}
             {/* Attendance can be taken with or without registration. */}
@@ -343,7 +339,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
                 <label htmlFor="universityPublishAt">
                   Publication date and time
                   <input id="universityPublishAt" type="datetime-local" required value={publishAt} min={localInputValue(new Date())} onChange={event => setPublishAt(event.target.value)} />
-                  <small>Hidden from students until this time.</small>
+                  <small>Hidden until then.</small>
                 </label>
               )}
             </fieldset>
@@ -360,7 +356,6 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
             <img id="universityPublisherLogo" src={publisher.image || MIU.image} alt="" />
             <strong id="universityPublisherName">{publisher.name}</strong>
           </div>
-          <p>Appears in MIU Hub, Home, and Calendar.</p>
         </aside>
       </div>
       {' '}
@@ -426,7 +421,7 @@ function RegistrationsPanel({ openRef }) {
         <div>
           <span className="committee-label">MIU EVENT REGISTRATIONS</span>
           <h2>Registrations</h2>
-          <p>Select an event to view registered students or download sheets.</p>
+          <p>Choose an event.</p>
         </div>
         <div className="miu-events-section-actions">
           <button id="refreshMiuRegistrationsBtn" className="secondary-btn" type="button" onClick={load}>

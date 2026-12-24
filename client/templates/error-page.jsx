@@ -23,8 +23,8 @@ export function Body() {
   return (
     <>
       <ErrorCard spaced status="{{STATUS}}" title="{{TITLE}}" detail="{{DETAIL}}"
-        help="Your work and account are safe. You can go back and try again, or return to the portal home page."
-        reference="If this keeps happening, contact MIU support and mention error {{STATUS}}.">
+        help="Your work is safe. Go back and try again."
+        reference="Error {{STATUS}}">
         <a className="home-action" href="/">Go to home</a>
         {' '}
         <button className="back-action" type="button" data-action="history-back">Go back</button>

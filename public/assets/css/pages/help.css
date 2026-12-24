@@ -6,8 +6,7 @@
 .help-eyebrow { display: flex; align-items: center; gap: 9px; margin: 0 0 14px; }
 .help-eyebrow::before { width: 24px; height: 2px; background: currentColor; content: ""; }
 .help-hero h1 { position: relative; z-index: 1; max-width: 720px; margin: 0; font-size: clamp(2.3rem, 6vw, 3.8rem); letter-spacing: -.055em; line-height: 1.05; }
-.help-hero > p:not(.help-eyebrow) { position: relative; z-index: 1; max-width: 650px; margin: 18px 0 22px; color: var(--text-muted); font-size: 1.06rem; line-height: 1.75; }
-.help-hero-button { display: inline-flex; align-items: center; gap: 12px; text-decoration: none; }
+.help-hero-button { display: inline-flex; margin-top: 20px; align-items: center; gap: 12px; text-decoration: none; }
 .help-section { margin-top: 42px; }
 .help-section-heading { margin-bottom: 18px; }
 .help-section-heading h2, .help-contact h2 { margin: 7px 0 0; color: var(--text-main); font-size: clamp(1.35rem, 3vw, 1.8rem); letter-spacing: -.035em; }

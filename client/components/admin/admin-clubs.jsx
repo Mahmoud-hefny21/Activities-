@@ -102,7 +102,7 @@ function ClubEditor({ id, clubs, leaders, onClose, onSaved }) {
     return true;
   }, event);
   const categories = [...new Set(clubs.map(item => String(item.category || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
-  return <Dialog side wide title={adding ? 'Add a club' : row.name} note={adding ? 'It appears on the website as soon as you add it.' : row.category} onClose={onClose}
+  return <Dialog side wide title={adding ? 'Add a club' : row.name} note={adding ? 'Goes live right away.' : row.category} onClose={onClose}
     footer={<>{error && <p className="ad-error" role="alert">{error}</p>}<Button data-close>Cancel</Button>
       <Button kind="primary" type="submit" form="clubEditorForm" busy={busy} disabled={!adding && !details.data}>{adding ? 'Add club' : 'Save changes'}</Button></>}>
     {!adding && <nav className="ad-jump" aria-label={`More about ${row.name}`}>
@@ -114,17 +114,17 @@ function ClubEditor({ id, clubs, leaders, onClose, onSaved }) {
       <Field label="Club name"><input name="name" defaultValue={club.name} required maxLength="80" autoFocus={adding} /></Field>
       <Field label="Category"><input name="category" defaultValue={club.category} required maxLength="80" list="clubCategories" placeholder="Technology, Cultural, Media…" /></Field>
       <datalist id="clubCategories">{categories.map(category => <option key={category} value={category} />)}</datalist>
-      <Field wide label="Tagline" hint="One short sentence under the club name"><input name="tagline" defaultValue={club.tagline} required maxLength="140" /></Field>
+      <Field wide label="Tagline" hint="One short sentence"><input name="tagline" defaultValue={club.tagline} required maxLength="140" /></Field>
       <Field wide label="About the club"><textarea name="description" defaultValue={club.description} required maxLength="1200" rows="5" placeholder="What the club does, its activities and its mission" /></Field>
       <div className="ad-picture is-wide"><Avatar key={picture || club.image} name={club.name || 'Club'} src={picture || clubImage(club)} />
-        <Field label="Logo" optional={!adding} hint={adding ? 'A square image works best. PNG, JPG or WebP.' : 'Leave empty to keep the current logo. PNG, JPG or WebP.'}><input name="photo" type="file" accept="image/png,image/jpeg,image/webp" required={adding} onChange={event => setPicture(event.target.files[0] ? URL.createObjectURL(event.target.files[0]) : '')} /></Field></div>
+        <Field label="Logo" optional={!adding} hint={adding ? 'Square PNG, JPG or WebP' : 'Empty keeps the current logo'}><input name="photo" type="file" accept="image/png,image/jpeg,image/webp" required={adding} onChange={event => setPicture(event.target.files[0] ? URL.createObjectURL(event.target.files[0]) : '')} /></Field></div>
       <h3>Registration and links</h3>
-      <Field label="Registration" hint="Opening registration notifies every student and staff member"><select name="status" defaultValue={club.status}>{statusOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select></Field>
-      <Field label="Main committee" optional hint="The category is used when this is empty"><input name="committee" defaultValue={club.committee !== club.category ? club.committee : ''} maxLength="100" /></Field>
-      <label className="ad-switch"><input type="checkbox" name="pinned" defaultChecked={club.pinned} /><span><strong>Pin on the home page</strong><small>The club stays on top while its registration is open.</small></span></label>
-      <Field wide optional label="Introduction to the application" hint="Students read it before the questions"><textarea name="applicationIntro" defaultValue={club.applicationIntro} maxLength="240" rows="2" /></Field>
-      <Field wide optional label="Social media links" hint="One link per line, up to 8. Each must start with https://"><textarea name="socialLinks" defaultValue={(club.socialLinks || []).join('\n')} rows="3" placeholder="https://www.instagram.com/…" /></Field>
-      {adding ? <><h3>Who runs it</h3><p>You can also do this later in Staff accounts.</p>
+      <Field label="Registration" hint="Opening notifies everyone"><select name="status" defaultValue={club.status}>{statusOptions.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select></Field>
+      <Field label="Main committee" optional hint="Empty uses the category"><input name="committee" defaultValue={club.committee !== club.category ? club.committee : ''} maxLength="100" /></Field>
+      <label className="ad-switch"><input type="checkbox" name="pinned" defaultChecked={club.pinned} /><span><strong>Pin on the home page</strong><small>On top while registration is open.</small></span></label>
+      <Field wide optional label="Introduction to the application" hint="Shown before the questions"><textarea name="applicationIntro" defaultValue={club.applicationIntro} maxLength="240" rows="2" /></Field>
+      <Field wide optional label="Social media links" hint="One https:// link per line, up to 8"><textarea name="socialLinks" defaultValue={(club.socialLinks || []).join('\n')} rows="3" placeholder="https://www.instagram.com/…" /></Field>
+      {adding ? <><h3>Who runs it</h3><p>Can be added later.</p>
         <Field optional label="President’s MIU email"><MiuEmail name="clubLoginEmail" required={false} /></Field>
         <Field optional label="Faculty Advisor’s MIU email"><MiuEmail name="supervisorEmail" required={false} /></Field></>
         : <><h3>Who runs it</h3><ul className="ad-lines is-wide">{[['president', 'President'], ['vice_president', 'Vice President'], ['supervisor', 'Faculty Advisor']].map(([role, label]) => <li key={role}><div><strong>{(people[role] || []).join(', ') || 'Nobody yet'}</strong><span>{label}</span></div>
@@ -141,7 +141,7 @@ export function ArchivedClubs() {
       { key: 'date', label: 'Archived', sort: club => Date.parse(club.archivedAt) || 0, cell: club => shortDate(club.archivedAt) },
       { key: 'members', label: 'Members', align: 'right', sort: club => Number(club.members || 0), cell: club => number(club.members) }]}
     actions={club => <Button small icon="refresh" onClick={() => void restore([club])}>Restore</Button>} bulk={(chosen, clear) => <Button small icon="refresh" onClick={() => void restore(chosen).then(clear)}>Restore</Button>}
-    empty={<Empty icon="archive" title="No archived clubs" action={<Button href="/admin/clubs">Open the club list</Button>}>A club you archive leaves the website and waits here, with everything it had.</Empty>} />}</Loaded>;
+    empty={<Empty icon="archive" title="No archived clubs" action={<Button href="/admin/clubs">Open the club list</Button>}>Archived clubs wait here.</Empty>} />}</Loaded>;
 }
 
 const GROUPS = ['Open, pinned on top', 'Open', 'Opening soon', '', 'Full', '', 'Closed', ''], groupName = group => GROUPS[group] || GROUPS[group - 1];
@@ -158,7 +158,7 @@ function OrderList({ list, setData, reload }) {
     setData(ordered.map((club, index) => ({ ...club, sortOrder: index + 1 })));
     setState('Saving…');
     saving.current = saving.current.then(() => turn === latest.current ? send('PUT', '/api/admin/clubs/order', { ids: ordered.map(club => club.id) }) : null)
-      .then(() => { if (turn === latest.current) setState('Order saved. The home page shows it now.'); }).catch(error => { setState(''); toastError(error); void reload(); });
+      .then(() => { if (turn === latest.current) setState('Order saved.'); }).catch(error => { setState(''); toastError(error); void reload(); });
   };
   const shift = (club, target) => {
     const from = list.indexOf(club), to = list.indexOf(target);
@@ -167,7 +167,7 @@ function OrderList({ list, setData, reload }) {
   };
   const groups = [...new Set(list.map(orderGroup))];
   return <>
-    <div className="ad-section-head"><div><h2>Order of the club cards</h2><p role="status">{state || 'Drag a club or use the arrows. Pinned and open clubs always come first.'}</p></div></div>
+    <div className="ad-section-head"><div><h2>Order of the club cards</h2><p role="status">{state || 'Drag or use the arrows. Pinned and open clubs come first.'}</p></div></div>
     {groups.map(group => { const members = list.filter(club => orderGroup(club) === group); return <Panel key={group} title={groupName(group)} note={`${members.length} ${members.length === 1 ? 'club' : 'clubs'}`}>
       <ol className="ad-order">{members.map((club, index) => <li key={club.id} draggable={members.length > 1} data-dragged={dragged === club || undefined} onDragStart={event => { event.dataTransfer.effectAllowed = 'move'; setDragged(club); }} onDragEnd={() => setDragged(null)}
         onDragOver={event => { if (dragged && orderGroup(dragged) === group) event.preventDefault(); }} onDrop={event => { event.preventDefault(); if (dragged) shift(dragged, club); setDragged(null); }}>

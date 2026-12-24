@@ -43,7 +43,7 @@ function ActivityCard({ activity, canEnd, onEnd }) {
         <h3>{activity.title}</h3>
         <p className="attendance-activity-meta">{[activity.clubName, kindOf(activity), activity.date, window.formatSiteTime(activity.time)].filter(Boolean).join(' · ')}</p>
         <span className={`attendance-activity-status${activity.attendanceEnded ? ' is-processing' : ' is-pending'}`}>{activity.attendanceEnded ? 'Attendance closed · Review in progress' : 'Attendance open'}</span>
-        {activity.shared && !activity.attendanceEnded && <p className="attendance-activity-meta">{`${activity.clubName} ends attendance for every club in this event.`}</p>}
+        {activity.shared && !activity.attendanceEnded && <p className="attendance-activity-meta">{`${activity.clubName} ends attendance.`}</p>}
       </div>
       {!activity.attendanceEnded && !activity.shared && canEnd && <button type="button" className="attendance-activity-end" disabled={busy} onClick={() => onEnd(activity, setBusy)}>End attendance</button>}
     </article>
@@ -400,7 +400,7 @@ export function AttendanceManager() {
       ))
     ], host('attendanceEventSelect'), 'events'));
     if (el('attendanceSelfCheckinEvent')) portals.push(createPortal(s.eventsLoading ? loadingOption : [
-      <option key={`${draw}:`} value="">{own.length ? 'Choose your club’s event or booth' : 'No open events or booths for your club today'}</option>,
+      <option key={`${draw}:`} value="">{own.length ? 'Choose your club’s event or booth' : 'No open events or booths today'}</option>,
       ...own.map(activity => (
         <option key={`${draw}:${optionValue(activity)}`} value={optionValue(activity)} data-club-id={String(activity.clubId)} data-item-type={activity.itemType} data-event-request-id={String(activity.eventRequestId)} data-title={activity.title}>
           {`${kindOf(activity)} · ${activity.title} · ${activity.date} · ${window.formatSiteTime(activity.time)}`}
@@ -412,7 +412,7 @@ export function AttendanceManager() {
     const managed = s.events.filter(activity => isOurs(activity, dialog().dataset.clubId));
     portals.push(createPortal(managed.length
       ? managed.map(activity => <ActivityCard key={`${s.eventsDraw}:${activityKey(activity)}`} activity={activity} canEnd={dialog().dataset.historyOnly !== 'true'} onEnd={endActivity} />)
-      : <p className="committee-head-empty">No events or booths are scheduled for today.</p>, host('attendanceActivityList'), 'activities'));
+      : <p className="committee-head-empty">No events or booths today.</p>, host('attendanceActivityList'), 'activities'));
   }
   if (s.recordsReady || s.events) {
     const activities = new Map();
@@ -431,7 +431,7 @@ export function AttendanceManager() {
   if (s.recordsReady) {
     const records = s.records.filter(record => s.filter === 'all' || activityKey(record) === s.filter);
     portals.push(createPortal(records.length ? <RecordsTable records={records} />
-      : <p className="committee-head-empty">{s.filter === 'all' ? 'No one has checked in yet.' : 'No attendance has been recorded for this activity yet.'}</p>, host('attendanceRecordsList'), 'records'));
+      : <p className="committee-head-empty">{s.filter === 'all' ? 'No one has checked in yet.' : 'No attendance yet.'}</p>, host('attendanceRecordsList'), 'records'));
   }
   if (s.delegation) {
     const { loading, error, members = [], events = [], collaboratorMembers = [], assignments = [], draw } = s.delegation;

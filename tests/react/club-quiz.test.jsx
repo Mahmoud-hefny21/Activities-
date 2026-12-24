@@ -74,7 +74,7 @@ test('preserves the empty recommendation when the club request fails', async () 
   const fetch = vi.fn().mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce({ ok: false });
   const dialog = mountQuiz(fetch);
   for (let index = 0; index < QUESTIONS.length; index++) await select(dialog);
-  expect(dialog.querySelector('.fq-empty').textContent).toBe('No open clubs match yet. Browse all clubs on the home page.');
+  expect(dialog.querySelector('.fq-empty').textContent).toBe('No open clubs match yet.');
   expect(dialog.querySelector('.fq-results')).toBeNull();
   expect(fetch).toHaveBeenCalledTimes(2);
 });

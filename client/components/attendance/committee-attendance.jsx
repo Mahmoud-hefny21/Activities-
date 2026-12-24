@@ -234,7 +234,7 @@ export function CommitteeAttendance() {
   return createPortal(
     groups.length
       ? <div className="attendance-activity-list" key={loads}>{groups.map(group => <ActivityCard key={group.key} group={group} role={role} decide={decide} />)}</div>
-      : <p className="committee-attendance-empty">{records.length ? 'No event or booth matches your search.' : 'No attendance has been recorded for an event or booth yet.'}</p>,
+      : <p className="committee-attendance-empty">{records.length ? 'No event or booth matches your search.' : 'No attendance yet.'}</p>,
     list
   );
 }

@@ -71,15 +71,7 @@ export function YearPlanPanel({ enabled }) {
       <h2>Year plan calendar</h2>
       {' '}
       <p className="meta">
-        Download the template, fill it in as an Excel sheet with one event per row (
-        <strong>Event Name</strong>
-        ,
-        {' '}
-        <strong>Date</strong>
-        ,
-        {' '}
-        <strong>Description</strong>
-        ), then upload it here.
+        One event per row in the Excel template.
       </p>
       {' '}
       <div className="year-plan-actions">

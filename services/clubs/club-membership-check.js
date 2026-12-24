@@ -46,7 +46,7 @@ async function findApplicationConflict({ Club, ClubAccount, Application, clubId,
   const same = [{ email }, ...(student ? [{ studentAccountId: student._id }, { email: norm(student.email) }] : [])];
   const existing = await Application.findOne({ clubId, status: { $ne: 'removed' }, ...(excludeId === null ? {} : { id: { $ne: excludeId } }), $or: same })
     .select('id').lean();
-  return existing ? 'You have already submitted an application to this club. Check My Forms for its status.' : null;
+  return existing ? 'You already applied to this club. See My Forms.' : null;
 }
 
 module.exports = { clubMembershipReason, findClubMembership, findApplicationConflict, MESSAGES };

@@ -19,7 +19,7 @@ export function Body() {
         <AttachmentPreviewDialog alt="Entry Permit attachment" />
         <StatusOverviewDialog label="ENTRY PERMIT TRACKING" title="All Entry Permits" />
       </>}>
-      <ReviewCard title="Security Office" note="Entry permits for club events.">
+      <ReviewCard title="Security Office" note="Entry permits">
         <OverviewPanel columns="1">
           <NumberCard label="Entry permits awaiting review" note="Open the security review queue" count="requests" panel="pendingRequestsSection" />
         </OverviewPanel>

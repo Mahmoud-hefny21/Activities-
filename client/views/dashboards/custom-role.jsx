@@ -103,9 +103,9 @@ export function App() {
         {' '}
         <section id="customOverviewPanel" hidden={panel !== 'overview'}>
           <h2>Overview</h2>
-          <p id="customRoleScope" className="workflow-note">{role && (role.scope === 'global' ? 'Review tools for all clubs, within this role’s permissions.' : 'Review tools for your assigned clubs.')}</p>
+          <p id="customRoleScope" className="workflow-note">{role && (role.scope === 'global' ? 'All clubs' : 'Your clubs')}</p>
           <div id="customRoleStats" className="committee-overview-stats overview-grid-4">
-            {total !== null && <article className="overview-stat-card"><span>Accessible requests</span><strong>{total}</strong><small>Open Approval requests to filter and review.</small></article>}
+            {total !== null && <article className="overview-stat-card"><span>Accessible requests</span><strong>{total}</strong></article>}
             {total !== null || !modules.includes('requests') ? modules.map(name => <button key={name} type="button" className={'overview-stat-card' + (panel === name ? ' is-active' : '')} {...link(name)}><span>{LABELS[name]}</span><small>{HELP[name]}</small></button>) : null}
           </div>
         </section>

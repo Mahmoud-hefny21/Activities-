@@ -161,6 +161,6 @@ test('speaker invitations: a club is required, then the permanent link is shown'
   expect(sent[0]).toEqual({ path: '/api/supervisor/speaker-invites', method: 'POST', body: { clubId: 0, rotate: false } });
   expect($('#deanSpeakerInviteResult').hidden).toBe(false);
   expect($('#deanSpeakerInviteUrl').value).toBe(location.origin + '/pages/speaker-intake.html?invite=abc');
-  expect($('#deanSpeakerInviteMessage').textContent).toBe('Permanent link created. It stays the same unless you revoke it.');
+  expect($('#deanSpeakerInviteMessage').textContent).toBe('Link created.');
   expect($('#deanSpeakerInviteQr').textContent).toBe('QR generation is unavailable in this browser. Copy and share the link above.');
 });

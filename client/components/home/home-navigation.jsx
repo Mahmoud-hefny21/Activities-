@@ -35,7 +35,7 @@ export async function loadApplicationCommittees(clubId) {
     applicationCommitteeInput.disabled = committees.length === 0;
     applicationForm.querySelector('[type="submit"]').disabled = !hasOpenCommittees;
     if (!committees.length) {
-      applicationFeedback.textContent = 'This club has not added committee heads yet, so applications are not open.';
+      applicationFeedback.textContent = 'Applications are not open yet.';
       applicationFeedback.classList.add('is-error');
     } else if (!hasOpenCommittees) {
       applicationFeedback.textContent = 'All committees are currently full or closed.';

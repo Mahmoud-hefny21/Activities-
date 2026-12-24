@@ -75,17 +75,17 @@ export function PresidentOverview() {
   if (!drawn || !list) return null;
   const { account, needsReview, remote } = drawn;
   const items = [];
-  if (needsReview > 0) items.push(<Item key="review" tone="warning" title={`${needsReview} applicant${needsReview === 1 ? '' : 's'} waiting for review`} detail="Interview, accept or reject new applications." action="Review" onClick={() => openSection('presidentApplicantsPanel')} />);
+  if (needsReview > 0) items.push(<Item key="review" tone="warning" title={`${needsReview} applicant${needsReview === 1 ? '' : 's'} waiting for review`} detail="Review new applications." action="Review" onClick={() => openSection('presidentApplicantsPanel')} />);
   if (clubCan(account, 'events') && remote.block?.blocked) {
     const count = remote.block.pendingReports.length;
-    items.push(<Item key="reports" tone="danger" title={`${count} post-event report${count === 1 ? '' : 's'} needed`} detail="Your new events go live on the website after the Dean approves these reports." action="Open reports" href={remote.block.pendingReports[0]?.link || '/pages/post-event-reports.html'} />);
+    items.push(<Item key="reports" tone="danger" title={`${count} post-event report${count === 1 ? '' : 's'} needed`} detail="New events wait for these reports." action="Open reports" href={remote.block.pendingReports[0]?.link || '/pages/post-event-reports.html'} />);
   }
-  if (clubCan(account, 'recruitment') && ['closed', 'full'].includes(account.status)) items.push(<Item key="status" tone="info" title={`Applications are ${account.status}`} detail="Students cannot apply to your club right now." action="Change status" onClick={() => openSection('presidentClubStatusPanel')} />);
+  if (clubCan(account, 'recruitment') && ['closed', 'full'].includes(account.status)) items.push(<Item key="status" tone="info" title={`Applications are ${account.status}`} detail="Students cannot apply." action="Change status" onClick={() => openSection('presidentClubStatusPanel')} />);
   if (isClubOwner(account) && remote.club?.needCommittee) {
     const count = remote.club.needCommittee;
-    items.push(<Item key="committee" tone="warning" title={`${count} member${count === 1 ? ' needs' : 's need'} a committee`} detail="Their committee was removed. Choose a new one for each of them." action="Assign" onClick={() => document.getElementById('openMemberManagerBtn')?.click()} />);
+    items.push(<Item key="committee" tone="warning" title={`${count} member${count === 1 ? ' needs' : 's need'} a committee`} detail="Choose a new committee." action="Assign" onClick={() => document.getElementById('openMemberManagerBtn')?.click()} />);
   }
-  if (isClubOwner(account) && remote.club?.committees && !remote.club.committees.some(item => item.heads.length)) items.push(<Item key="heads" tone="info" title="No committee heads yet" detail="Add a head for each committee so applicants reach the right person." action="Add heads" onClick={() => openSection('presidentHeadManager')} />);
+  if (isClubOwner(account) && remote.club?.committees && !remote.club.committees.some(item => item.heads.length)) items.push(<Item key="heads" tone="info" title="No committee heads yet" detail="Add the missing heads." action="Add heads" onClick={() => openSection('presidentHeadManager')} />);
   if (!items.length) items.push(<li key="done" className="president-todo-item is-done"><div><strong>You’re all caught up</strong><span>Nothing needs your attention right now.</span></div></li>);
   return createPortal(items, list);
 }

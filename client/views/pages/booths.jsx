@@ -73,9 +73,6 @@ export function App() {
           {' '}
           <h1 className="miu-ref-hero-title is-burgundy">Booths</h1>
           {' '}
-          <p className="miu-ref-hero-sub">
-            Campus booths sorted by date.
-          </p>
         </div>
       </div>
       {' '}

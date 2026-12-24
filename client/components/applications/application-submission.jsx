@@ -96,7 +96,7 @@ export async function submitApplication(event) {
       if (applicantPhoto) {
         clearApplicantPhotoPreview();
         showApplicantPhoto(result.photo);
-        applicationForm.querySelector('.applicant-photo-field small').textContent = 'Current photo is kept. Upload a new photo only if you want to replace it.';
+        applicationForm.querySelector('.applicant-photo-field small').textContent = 'Current photo kept';
       }
       await loadMyForms();
     } else {

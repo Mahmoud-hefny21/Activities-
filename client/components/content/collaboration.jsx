@@ -41,7 +41,7 @@ export function CollaboratorPicker({ value, onChange }) {
   return (
     <fieldset className="collab-picker" ref={box}>
       <legend>Add Collaborators <span className="collab-optional">(optional)</span></legend>
-      <p className="collab-help">Invite other clubs to share this. Your club stays the Primary Organizer and keeps full control.</p>
+      <p className="collab-help">Your club stays the organizer.</p>
       <ul className="collab-chosen" aria-label="Selected collaborating clubs">
         {value.map(club => (
           <li key={club.id}>
@@ -71,7 +71,7 @@ export function CollaboratorStatuses({ collaborators }) {
     <div className="collab-statuses">
       <strong>Invited clubs</strong>
       <ul>{collaborators.map(item => <li key={item.clubId}><span>{item.clubName}</span><span className={'collab-answer is-' + item.status}>{ANSWER[item.status] || item.status}</span></li>)}</ul>
-      <small>Only clubs that accept are shown to the public.</small>
+      <small>Shown after they accept.</small>
     </div>
   );
 }

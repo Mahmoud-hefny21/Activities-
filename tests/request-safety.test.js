@@ -61,7 +61,7 @@ test('an edited form cannot take the email of a member or of someone who already
   });
   const check = (options, extra) => findApplicationConflict({ ...models(options), clubId: 1, email: 'a@miuegypt.edu.eg', ...extra });
   assert.equal(await check({ roster: [{ email: 'A@miuegypt.edu.eg' }] }), MESSAGES.member);
-  assert.match(await check({ existing: { id: 9 } }), /already submitted/);
+  assert.match(await check({ existing: { id: 9 } }), /already applied/);
   assert.equal(await check({}, { excludeId: 5 }), null);
   assert.deepEqual(filter.id, { $ne: 5 }, 'the form being edited is not its own duplicate');
   await check({}, { student: { _id: 's', email: 'B@miuegypt.edu.eg' } });

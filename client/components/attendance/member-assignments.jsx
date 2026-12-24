@@ -127,7 +127,7 @@ function AssignmentCard({ assignment, qrApi, reload }) {
                 ? <button type="button" className={assignment.attendanceRecorded ? 'primary-btn' : 'secondary-btn'} disabled={busy} onClick={toScanner}>Open attendance scanner</button>
                 : <button type="button" className="secondary-btn" disabled={busy} onClick={() => qrApi.open(assignment, qr.current)}>Open attendance QR</button>}
             </>
-          ) : !isPast ? <span className="member-assignment-meta">The QR button becomes available on the event date.</span> : null}
+          ) : !isPast ? <span className="member-assignment-meta">QR opens on the event date.</span> : null}
         <Message message={message} />
       </div>
       <div className="member-assignment-qr hidden" aria-live="polite" ref={qr}></div>
@@ -269,7 +269,7 @@ export function MemberAssignments() {
       <>
         {view.usherTask && <UsherCard key={`${view.draw}:usher`} task={view.usherTask} reload={load} />}
         {!view.assignments.length
-          ? (view.usherTask ? null : <p className="member-assignment-empty">No attendance task is assigned to your account for today.</p>)
+          ? (view.usherTask ? null : <p className="member-assignment-empty">No tasks today.</p>)
           : view.assignments.map(assignment => <AssignmentCard key={`${view.draw}:${assignment.id}`} assignment={assignment} qrApi={qrApi} reload={load} />)}
       </>
     );

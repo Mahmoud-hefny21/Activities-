@@ -22,7 +22,7 @@ export function Roles() {
           { key: 'reviews', label: 'Reviews', cell: role => role.modules.includes('requests') ? words(role.requestTypes) : 'Nothing' },
           { key: 'staff', label: 'Staff', align: 'right', sort: role => role.members.length, cell: role => role.members.length },
           { key: 'state', label: 'Status', sort: role => String(role.enabled), cell: role => <Status tone={role.enabled ? 'good' : 'off'}>{role.enabled ? 'Active' : 'Off'}</Status> }]}
-        empty={<Empty icon="sliders" title="No custom roles yet" action={add}>A role gives staff their own dashboard to review requests.</Empty>} />
+        empty={<Empty icon="sliders" title="No custom roles yet" action={add}>Each role has its own dashboard.</Empty>} />
       {address.role && (role || address.role === 'new' ? <RoleEditor key={address.role} role={role || NEW} data={data} people={people} onClose={() => open('')} onSaved={source.reload} />
         : <Dialog title="Role not found" onClose={() => open('')}><p>It may have been deleted.</p></Dialog>)}
     </>; }}</Loaded>

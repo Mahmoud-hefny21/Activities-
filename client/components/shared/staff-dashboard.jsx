@@ -111,7 +111,6 @@ export function RequestsPanel({ title = 'Pending requests' }) {
   return (
     <section id="pendingRequestsSection" className="committee-requests-section" hidden>
       <h2>{title}</h2>
-      <p id="hintText"></p>
       <div id="requestsList"></div>
     </section>
   );
@@ -125,7 +124,6 @@ export function StudentFeedbackPanel() {
         <div>
           <span className="committee-label">STUDENT FEEDBACK</span>
           <h2 id="studentFeedbackTitle">{"Club ratings & MIU results"}</h2>
-          <p>Review student ratings, polls, and evaluations.</p>
         </div>
         <button id="refreshStudentFeedbackBtn" className="secondary-btn" type="button">Refresh results</button>
       </header>

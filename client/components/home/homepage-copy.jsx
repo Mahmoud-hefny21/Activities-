@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 
 export const defaultTitle = 'University Clubs';
 export const legacySubtitle = 'Explore all clubs and apply to the ones that match your interests.';
-export const defaultSubtitle = 'More than a university. Explore clubs, discover opportunities, and make your MIU journey unforgettable.';
+export const defaultSubtitle = 'More than a university.';
 
 export function DefaultHomepageTitle() {
   return <>

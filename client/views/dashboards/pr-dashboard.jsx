@@ -39,7 +39,7 @@ export function Body() {
               <div>
                 <span className="admin-eyebrow">PR DASHBOARD</span>
                 <h2 id="memberDirectoryTitle">Club member directory</h2>
-                <p id="memberDirectoryDescription">Choose a club to view its named member profiles.</p>
+                <p id="memberDirectoryDescription"></p>
               </div>
               <button className="request-dialog-close" type="button" data-close-member-directory="" aria-label="Close member directory">
                 ×
@@ -55,10 +55,10 @@ export function Body() {
             <div id="memberDirectoryList" className="member-directory-list" aria-live="polite"></div>
           </div>
         </dialog>
-        <AttendanceReviewDialog title="Attendance processing" note="Lists appear here after the club ends attendance." />
-        <CommitteeAttendancePanel dialog note="Approvals open after the activity day ends." />
+        <AttendanceReviewDialog title="Attendance processing" note="After attendance ends" />
+        <CommitteeAttendancePanel dialog note="After the event day" />
       </>}>
-      <ReviewCard title="PR Department" note="Club requests and event attendance.">
+      <ReviewCard title="PR Department" note="Requests and attendance">
         <OverviewPanel columns="4">
           <NumberCard label="Pending requests" note="Open review queue" count="requests" panel="pendingRequestsSection" />
           <NumberCard label="Entry permits" note="Track permit reviews" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />
@@ -73,7 +73,7 @@ export function Body() {
             <div>
               <span className="committee-label">STUDENT ATTENDANCE</span>
               <h2 id="studentAttendanceTitle">Events each student attended</h2>
-              <p>Confirmed check-ins only · Excel export available.</p>
+              <p>Check-ins only</p>
             </div>
           </header>
           <div id="studentAttendanceHost"></div>

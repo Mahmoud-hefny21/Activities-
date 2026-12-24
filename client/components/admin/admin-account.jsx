@@ -7,7 +7,7 @@ import { PasswordInput } from '../shared/password-input.jsx';
 // The staff list and the person menu link here with ?email=. Staff accounts are offered while typing.
 function AccountEmail() {
   const staff = useData('/api/admin/staff-accounts', 'staff'), roster = useData('/api/admin/club-members', 'members'), names = peopleNames(roster.data);
-  return <Field label="Account email" hint="Type a name to pick a staff account."><MiuEmail name="email" pattern={undefined} title={undefined} defaultValue={new URLSearchParams(location.search).get('email') || ''}
+  return <Field label="Account email" hint="Type a name"><MiuEmail name="email" pattern={undefined} title={undefined} defaultValue={new URLSearchParams(location.search).get('email') || ''}
     list={(staff.data?.accounts || []).map(({ email }) => [email, names.get(email.toLowerCase()) || mailName(email)])} /></Field>;
 }
 const WAYS = [{ value: 'link', label: 'Send a reset link' }, { value: 'set', label: 'Set a password' }];
@@ -26,9 +26,9 @@ export function Passwords() {
   return <div className="ad-narrow"><Panel><form className="ad-form is-single" onSubmit={submit}>
     <Segmented label="How" value={address.way} options={WAYS} onChange={way => { setDone(''); setAddress({ way }); }} />
     <AccountEmail />
-    {setting ? <><Field label="New password" hint="At least 12 characters. The account is signed out everywhere."><PasswordInput name="password" {...rules} /></Field>
+    {setting ? <><Field label="New password" hint="At least 12 characters. Signs out everywhere."><PasswordInput name="password" {...rules} /></Field>
       <Field label="Repeat the password"><PasswordInput name="confirmPassword" {...rules} /></Field></>
-      : <p className="ad-quiet">The owner gets an email and chooses a new password. Students sign in with Google and have none.</p>}
+      : <p className="ad-quiet">Sends a reset email. Students use Google.</p>}
     {error && <p className="ad-error" role="alert">{error}</p>}{done && <Notice tone="good">{done}</Notice>}
     <div className="ad-form-actions"><Button kind="primary" type="submit" busy={busy}>{setting ? 'Save password' : 'Send link'}</Button></div>
   </form></Panel></div>;
@@ -52,7 +52,7 @@ function AccountPhoto() {
     form.reset(); await changed('Account photo saved');
   }, event);
   const remove = async () => {
-    if (!await confirmAction({ title: 'Delete your account photo?', message: 'Your initial is shown instead.', confirm: 'Delete', danger: true })) return;
+    if (!await confirmAction({ title: 'Delete your account photo?', message: 'Your initial shows instead.', confirm: 'Delete', danger: true })) return;
     await save(async () => { await send('DELETE', '/api/site/account-photo'); await changed('Account photo deleted'); });
   };
   return <Loaded sources={[account, photo]}>{(person, picture) => { const url = safeUrl(picture?.url), name = person.name || person.email || 'Administrator'; return <Panel title={name} note={person.name && person.email}>

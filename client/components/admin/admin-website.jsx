@@ -75,7 +75,7 @@ export function WebsiteContent() {
         actions={row => <Menu label={`More for ${titleOf(row)}`} items={[row.kind === 'university' ? { label: 'Edit in Publish', icon: 'edit', href: '/admin/publishing' } : { label: 'Edit', icon: 'edit', onClick: () => open(row) },
           publicPage(row) && { label: 'View on the website', icon: 'external', href: publicPage(row) }, { label: 'Delete', icon: 'trash', danger: true, onClick: () => void remove([row]) }]} />}
         bulk={(chosenRows, clear) => <Button small icon="trash" onClick={() => void remove(chosenRows).then(done => done && clear())}>Delete</Button>}
-        empty={<Empty icon="globe" title="Nothing published yet" action={<Button kind="primary" icon="megaphone" href="/admin/publishing">Publish something</Button>}>Events, posts, booths and sponsors appear here once they are on the website.</Empty>} />
+        empty={<Empty icon="globe" title="Nothing published yet" action={<Button kind="primary" icon="megaphone" href="/admin/publishing">Publish something</Button>}>Published content appears here.</Empty>} />
       {chosen && <ContentEditor key={chosen.id} row={chosen} onRemove={remove} onClose={close} onSaved={content.reload} />}
     </>; }}</Loaded>
   </>;

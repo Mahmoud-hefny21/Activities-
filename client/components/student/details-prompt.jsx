@@ -91,7 +91,7 @@ export function DetailsPrompt({ onSaved }) {
     <SiteDialog queue="missing-details" eyebrow="YOUR PROFILE" title="Complete your profile" onClose={close}>{closeDialog => (
       <form className="site-dialog-form" onSubmit={event => save(event, closeDialog)}>
         <div className="site-dialog-body">
-          <p className="site-dialog-intro">{onlyPhoto ? 'Everything else is complete. Add your photo so your clubs can recognise you.' : 'A few details are missing. Add them once and your clubs are updated too.'}</p>
+          <p className="site-dialog-intro">{onlyPhoto ? 'Add your photo.' : 'Add your missing details.'}</p>
           {FIELDS.filter(([key]) => missing.includes(key)).map(([key, label, props]) => (
             <div className="field-group" key={key}>
               <label htmlFor={`missing-${key}`}>{label}</label>

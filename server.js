@@ -1283,7 +1283,7 @@ async function requireStudentAuth(req, res, next) {
       // A staff session signed in with a password has no verified student identity; say so instead of
       // a generic "sign in", which reads as a login loop to someone who is already signed in.
       if (await getClubAccountFromRequest(req, res)) return res.status(401).json({ code: 'STUDENT_SESSION_REQUIRED',
-        message: 'You are signed in to a staff account. To check in as a student, sign in with Google using your MIU email.' });
+        message: 'This is a staff account. Sign in with your student Google account.' });
       return res.status(401).json({ message: 'Sign in with your verified MIU account to check in.' });
     }
     await reverseAttendanceService.bindDevice(account, req, res);
@@ -1775,7 +1775,7 @@ app.get('/api/public/speaker-invites/:token', async (req, res) => {
   if (!requireLiveDatabase(res)) return;
   try {
     const invite = await findSpeakerInvite(req.params.token);
-    if (!invite) return res.status(404).json({ message: 'This speaker invitation link is invalid, expired, or revoked. Ask the club for a new link.' });
+    if (!invite) return res.status(404).json({ message: 'This link no longer works. Ask the club for a new one.' });
     res.json({ clubName: invite.clubName, expiresAt: invite.expiresAt });
   } catch (error) {
     console.error('Public speaker invitation lookup failed:', error.name);
@@ -1789,7 +1789,7 @@ app.post('/api/public/speaker-invites/:token/submit', async (req, res) => {
   let uploadedPublicId = '';
   try {
     const invite = await findSpeakerInvite(req.params.token);
-    if (!invite) return res.status(404).json({ message: 'This speaker invitation link is invalid, expired, or revoked. Ask the club for a new link.' });
+    if (!invite) return res.status(404).json({ message: 'This link no longer works. Ask the club for a new one.' });
     if (!allowAttempt(speakerUploadAttempts, `public:${getVisitorIpAddress(req) || 'unknown'}`, 5, 10 * 60 * 1000)) return res.status(429).json({ message: 'Too many submissions from this connection. Try again later.' });
     const validated = validatePublicSpeakerInvitePayload(req.body);
     if (validated.error) return res.status(400).json({ message: validated.error });
@@ -1831,7 +1831,7 @@ app.post('/api/public/speaker-invites/:token/submit', async (req, res) => {
       decisionHistory: [{ action: 'submitted', role: 'speaker', email: validated.value.speakerEmail }]
     };
     await dynamicWorkflowEngine.createNew('speaker', speakerValues, { email: validated.value.speakerEmail, role: 'speaker' });
-    res.status(201).json({ saved: true, message: 'Thank you for your interest! Your response has been submitted successfully. Our team will contact you soon.' });
+    res.status(201).json({ saved: true, message: 'Thank you! Your response was sent.' });
   } catch (error) {
     if (uploadedPublicId) await cloudinary.uploader.destroy(uploadedPublicId, { resource_type: 'raw', type: 'authenticated' }).catch(() => {});
     if (error?.code === 11000) return res.status(409).json({ message: 'You already have an active speaker request with this club.' });
@@ -1934,7 +1934,7 @@ app.post('/api/speaker-requests', requireSpeakerManager, async (req, res) => {
     if (!club) return res.status(404).json({ message: 'The selected club was not found.' });
     const activeRequesterKey = requesterKey(identity, clubId);
     if (await SpeakerRequest.exists({ activeRequesterKey })) {
-      return res.status(409).json({ message: 'You already have an active speaker request for this hosting organization. Update that request instead.' });
+      return res.status(409).json({ message: 'You already have a request here. Update it instead.' });
     }
     const upload = await verifySpeakerRequestAttachments(req.body, identity);
     if (upload.error) return res.status(400).json({ message: upload.error });
@@ -1953,7 +1953,7 @@ app.post('/api/speaker-requests', requireSpeakerManager, async (req, res) => {
       : await SpeakerRequest.create(speakerValues);
     res.status(201).json(publicSpeakerRequest(record.toObject()));
   } catch (error) {
-    if (error?.code === 11000) return res.status(409).json({ message: 'You already have an active speaker request for this hosting organization. Update that request instead.' });
+    if (error?.code === 11000) return res.status(409).json({ message: 'You already have a request here. Update it instead.' });
     console.error('Speaker request submission failed:', error.name);
     res.status(error.status || 503).json({ message: error.status ? error.message : 'The speaker request was not saved. Please try again.' });
   }
@@ -2596,7 +2596,7 @@ require('./services/accounts/account-photo').registerAccountPhotoRoutes(app, {
     try {
       const result = await sendOneSignalPush({ appId: process.env.ONESIGNAL_APP_ID, apiKey: process.env.ONESIGNAL_REST_API_KEY,
         externalIds: [externalId], title: 'Add your profile photo',
-        message: 'You can add your photo anytime: open the account menu and choose Add / change photo.', url });
+        message: 'Add it from the account menu.', url });
       await NotificationDispatch.updateOne({ eventKey }, { $set: { status: result.messageId ? 'sent' : 'no_recipient', providerMessageId: result.messageId } });
     } catch (error) {
       await NotificationDispatch.updateOne({ eventKey }, { $set: { status: 'failed', errorCode: 'PUSH_FAILED' } });
@@ -3446,7 +3446,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
       await AttendanceRecord.updateOne({ _id: existing._id, email }, { $set: { eventParticipation: { role: account.role } } });
       return res.json({ savedToDatabase: true, alreadyRecorded: true, message: 'Your attendance is already recorded for this event or booth.' });
     }
-    if (existing) return res.status(409).json({ message: 'Attendance has already been recorded from this device for this event or booth.' });
+    if (existing) return res.status(409).json({ message: 'This device already checked in here.' });
     if (await isAttendanceActivityManuallyEnded(clubId, itemType, eventRequestId)) return res.status(409).json({ message: 'Attendance has ended for this event or booth.' });
 
     // Keep a database session reference for the record without opening or
@@ -3477,7 +3477,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
         if (error.keyPattern?.email || accountRecord) {
           return res.json({ savedToDatabase: true, alreadyRecorded: true, message: 'Your attendance is already recorded for this event or booth.' });
         }
-        return res.status(409).json({ message: 'Attendance has already been recorded from this device for this event or booth.' });
+        return res.status(409).json({ message: 'This device already checked in here.' });
       }
       throw error;
     }
@@ -4035,7 +4035,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
       await AttendanceRecord.updateOne({ _id: existing._id, email }, { $set: { eventParticipation: { role: 'organizer' } } });
       return res.json({ savedToDatabase: true, alreadyRecorded: true, message: 'Your attendance is already recorded for this event or booth.' });
     }
-    if (existing) return res.status(409).json({ message: 'Attendance has already been recorded from this device for this event or booth.' });
+    if (existing) return res.status(409).json({ message: 'This device already checked in here.' });
     if (await isAttendanceActivityManuallyEnded(assignment.clubId, assignment.itemType, assignment.eventRequestId)) {
       return res.status(410).json({ message: 'Attendance has ended for this event or booth.' });
     }
@@ -4065,7 +4065,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
     } catch (error) {
       await AttendanceSession.deleteOne({ _id: session._id }).catch(() => {});
       if (error.code === 11000) return res.status(409).json({ message: error.keyPattern?.deviceHash
-        ? 'Attendance has already been recorded from this device for this event or booth.'
+        ? 'This device already checked in here.'
         : 'Your attendance is already recorded for this event or booth.' });
       throw error;
     }
@@ -4373,7 +4373,7 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
       .select('clubId itemType eventRequestId email').lean();
     if (!savedRecord || savedRecord.clubId !== session.clubId || savedRecord.itemType !== itemType
       || savedRecord.eventRequestId !== session.eventRequestId || savedRecord.email !== email) {
-      return res.status(503).json({ message: 'Attendance could not be confirmed. Please check your status before retrying.' });
+      return res.status(503).json({ message: 'Not confirmed. Check your status before retrying.' });
     }
     clearAttendanceScanProofCookie(req, res);
     res.status(201).json({ savedToDatabase: true, message: 'Your attendance was recorded.' });
@@ -5003,7 +5003,7 @@ app.put('/api/club/year-plan', requireClubAuth, requireClubPermission('events'),
   try {
     const clubId = req.clubAccount.clubId;
     const inReview = await ContentRequest.findOne({ clubId, type: 'year_plan', status: { $in: YEAR_PLAN_IN_REVIEW } }).select('id').lean();
-    if (inReview) return res.status(409).json({ message: 'A year plan is already waiting for approval. Wait for the review to finish before uploading a new one.' });
+    if (inReview) return res.status(409).json({ message: 'A year plan is already waiting for approval.' });
     const club = clubs.find((item) => item.id === clubId);
     const first = parsed.entries[0].date, finish = parsed.entries[parsed.entries.length - 1];
     const values = {
@@ -7147,7 +7147,7 @@ app.post('/api/student-auth/google/redirect', async (req, res) => {
 async function completeGoogleSignIn(req, res, verifyIdentity) {
   if (await checkLoginSourceLock(req, res)) return;
   if (!dbReady) await ensureReady();
-  if (!dbReady) return res.status(503).json({ message: 'Sign-in is temporarily unavailable because the database could not be reached. Please try again shortly.' });
+  if (!dbReady) return res.status(503).json({ message: 'Sign-in is unavailable right now. Try again shortly.' });
   try {
     const identity = await verifyIdentity();
     if (identity.email === getConfiguredAdminEmail()) {
@@ -7190,7 +7190,7 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
     const decision = decideGoogleAccount({ accountBySubject, accountByEmail });
     if (decision.action === 'explicit_link_required') {
       if (await countLoginSourceFailure(req, res)) return;
-      return res.status(409).json({ message: 'An account already exists for this email. Sign in with your existing password, then choose Link Google account to connect it securely.' });
+      return res.status(409).json({ message: 'This email has an account. Sign in with your password, then choose Link Google account.' });
     }
     let account = decision.account;
     if (decision.action === 'claim') account = await require('./services/accounts/google-auth').claimGoogleAccount(StudentAccount, account, identity);
@@ -7205,7 +7205,7 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
           const emailAccount = await StudentAccount.findOne({ email: identity.email }).lean();
           if (emailAccount) {
             if (await countLoginSourceFailure(req, res)) return;
-            return res.status(409).json({ message: 'An account already exists for this email. Sign in with your existing password, then choose Link Google account to connect it securely.' });
+            return res.status(409).json({ message: 'This email has an account. Sign in with your password, then choose Link Google account.' });
           }
           throw error;
         }
@@ -7789,7 +7789,7 @@ app.post('/api/password-reset/confirm', limitPasswordResetRequests, async (req, 
         console.error('Club credential cache update failed:', error.name);
       }
     }
-    res.json({ message: 'Password updated successfully. Your previous password is no longer valid. Sign in to the Club Dashboard with your new password.' });
+    res.json({ message: 'Password updated. Sign in with it.' });
   } catch (error) {
     if (error.code === 'RESET_TOKEN_UNAVAILABLE') {
       return res.status(400).json({ message: 'This password reset link is no longer valid. Please request a new one.' });
@@ -8779,7 +8779,7 @@ app.post('/api/applications', async (req, res) => {
     res.status(201).json({ application: toApiRecord(newApplication), managementToken, ...(slotNotice ? { slotNotice } : {}) });
   } catch (error) {
     if (error.code === 11000 && (error.keyPattern?.studentClubKey || error.keyValue?.studentClubKey)) {
-      return res.status(409).json({ message: 'You have already submitted an application to this club. Check My Forms for its status.' });
+      return res.status(409).json({ message: 'You already applied to this club. See My Forms.' });
     }
     console.error('Database operation failed:', error.name);
     res.status(503).json({ message: 'The data store is temporarily unavailable.' });
@@ -8883,7 +8883,7 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
   }
   if (!application) return res.status(404).json({ message: 'This form could not be found.' });
   if (application.interviewed || application.status !== 'pending') {
-    return res.status(409).json({ message: 'This form can no longer be edited because its interview process has started.' });
+    return res.status(409).json({ message: 'Interviews started, so this form cannot be edited.' });
   }
 
   let selectedClub;
@@ -9012,7 +9012,7 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
     } else {
       updated = await saveUpdates(null);
     }
-    if (!updated) return res.status(409).json({ message: 'This form can no longer be edited because its interview process has started.' });
+    if (!updated) return res.status(409).json({ message: 'Interviews started, so this form cannot be edited.' });
     if (updates.photoPublicId && updates.photoPublicId !== application.photoPublicId) {
       await removeApplicantPhoto(application.photoPublicId);
     }
@@ -9049,7 +9049,7 @@ app.delete('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
   }
   if (!application) return res.status(404).json({ message: 'This form could not be found.' });
   if (application.interviewed || application.status !== 'pending') {
-    return res.status(409).json({ message: 'This form can no longer be removed because its interview process has started.' });
+    return res.status(409).json({ message: 'Interviews started, so this form cannot be removed.' });
   }
   try {
     if (!requireLiveDatabase(res)) return;
@@ -9062,7 +9062,7 @@ app.delete('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
       interviewed: { $ne: true },
       status: 'pending'
     });
-    if (!result.deletedCount) return res.status(409).json({ message: 'This form can no longer be removed because its interview process has started.' });
+    if (!result.deletedCount) return res.status(409).json({ message: 'Interviews started, so this form cannot be removed.' });
     await removeApplicantPhoto(application.photoPublicId);
     const applicationIndex = applications.findIndex((item) => item.id === application.id);
     if (applicationIndex >= 0) applications.splice(applicationIndex, 1);
@@ -9229,7 +9229,7 @@ app.use((req, res) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ status: 404, code: 'API_NOT_FOUND', message: 'The requested action is currently unavailable.' });
   }
-  return sendHttpErrorPage(res, 404, 'We couldn’t find that page', 'The address may be incorrect, or the page may have moved.');
+  return sendHttpErrorPage(res, 404, 'We couldn’t find that page', 'The link may be wrong or old.');
 });
 
 app.use((error, req, res, next) => {

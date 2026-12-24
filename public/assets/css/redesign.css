@@ -8064,6 +8064,11 @@ html:has(.nav-profile-backdrop:not([hidden])) {
     grid-template-rows: auto minmax(0, 1fr) !important;
   }
 
+  /* Every part but My Profile has the welcome banner above it: Back, banner, content. */
+  html body #myFormsView.active:not(:has(.portal-profile:not([hidden]))) {
+    grid-template-rows: auto auto minmax(0, 1fr) !important;
+  }
+
   html body #myFormsView.active .student-dashboard-layout > .student-dashboard-sidebar,
   html body #myFormsView.active .student-dashboard-main {
     align-self: stretch !important;
@@ -14096,7 +14101,7 @@ html body .club-feedback-filters label {
   text-transform: uppercase !important;
 }
 html body .club-feedback-filters input,
-html body .club-feedback-filters select {
+html body .club-feedback-filters select:not(.miu-select-native) {
   box-sizing: border-box !important;
   width: 100% !important;
   height: 38px !important;
@@ -14113,7 +14118,7 @@ html body .club-feedback-filters select {
   text-transform: none !important;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03) !important;
 }
-html body .club-feedback-filters select {
+html body .club-feedback-filters select:not(.miu-select-native) {
   padding-right: 28px !important;
 }
 html body .club-feedback-filters :is(input, select):focus-visible {

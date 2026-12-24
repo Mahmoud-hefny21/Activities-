@@ -98,7 +98,7 @@ it('adds a role to someone who already has an account instead of replacing the o
   history.replaceState(null, '', '/admin/staff?email=new&club=2&role=president');
   const { writes } = await openAdmin('staff', answers, <Staff />);
   await act(async () => type('MIU email', mail('hana')));
-  expect(text(dialog())).toContain('Hana Ali already has a staff account');
+  expect(text(dialog())).toContain('Hana Ali already has these roles');
   await submit();
   expect(writes()[0].body.assignments.map(item => [item.role, item.assignedClubIds])).toEqual([['head', [1]], ['supervisor', [1, 9]], ['president', [2]]]);
 });

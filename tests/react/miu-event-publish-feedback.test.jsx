@@ -30,7 +30,7 @@ test('does not show success until the public API returns the same saved event, a
   expect(get('universityPostMessage').textContent).toContain('public visibility could not be confirmed');
   expect(get('universityPostTitle').value).toBe('Campus event');
   await act(async () => { submit(); });
-  await waitFor(() => expect(get('universityPostMessage').textContent).toBe('Published. The update is now visible on the public website.'));
+  await waitFor(() => expect(get('universityPostMessage').textContent).toBe('Published.'));
   expect(fetch.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(1);
   expect(fetch.mock.calls.find(([, options]) => options?.method === 'POST')[1].headers['X-Miu-Silent']).toBe('1');
   expect(loadPublic).toHaveBeenCalledTimes(2);

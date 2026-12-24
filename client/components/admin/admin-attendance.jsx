@@ -24,7 +24,7 @@ export function EventTeams() {
   if (result) return <Panel title={result.title} note={`${count(result.sessions.length, 'team')} assigned. Ushers start from “Attendance usher task” in their menu.`} actions={<Button kind="danger" busy={busy} onClick={end}>End attendance</Button>}>
     {problem}<ul className="ad-lines">{result.sessions.map((session, index) => <li key={index}><div><strong>{session.assignedMemberEmail}</strong><span>Faculty Advisor: {session.assignedSupervisorEmail}</span></div><span className="ad-tag">Team {index + 1}</span></li>)}</ul></Panel>;
   return <Loaded sources={[events]}>{list => {
-    if (!list.length) return <Empty icon="calendarCheck" title="No MIU event takes attendance today" action={<Button kind="primary" icon="megaphone" href="/admin/publishing">Publish an event</Button>}>Teams are assigned on the day of the event.</Empty>;
+    if (!list.length) return <Empty icon="calendarCheck" title="No MIU event takes attendance today" action={<Button kind="primary" icon="megaphone" href="/admin/publishing">Publish an event</Button>}>Assigned on the event day.</Empty>;
     const eventId = chosen || (list.length === 1 ? String(list[0].attendanceId) : ''), event = list.find(item => String(item.attendanceId) === eventId);
     const submit = submitted => save(async () => {
       if (!event) throw new Error('Choose an event.');
@@ -61,7 +61,7 @@ export function Students() {
           { key: 'last', label: 'Last event', sort: student => student.lastDate, cell: student => shortDate(eventDay(student.lastDate)) || student.lastDate }]}
         filters={[{ key: 'year', label: 'Enrolled', all: 'Any enrollment year', options: [...new Set(students.map(student => student.enrollmentYear).filter(Boolean))].sort().reverse().map(value => ({ value: String(value), label: `Enrolled ${value}` })), test: (student, value) => String(student.enrollmentYear) === value }]}
         tools={<select aria-label="Events in" value={address.period} onChange={event => setAddress({ period: event.target.value })}><option value="">Events of all years</option><option value={year}>Events in {year}</option><option value={year - 1}>Events in {year - 1}</option></select>}
-        empty={<Empty icon="cap" title="Nobody checked in yet">Students appear here after their first check-in.</Empty>} />
+        empty={<Empty icon="cap" title="Nobody checked in yet">No check-ins yet.</Empty>} />
       {chosen && <Dialog side title={chosen.name} note={chosen.account} onClose={() => setAddress({ student: '' })}>
         <Details items={[['MIU ID', chosen.universityId], ['Major', chosen.major], ['Enrolled', chosen.enrollmentYear], ['Clubs', chosen.clubs.join(', ')], ['Approved', chosen.approved], ['Waiting for review', chosen.waiting]]} />
         <div className="ad-section-head is-spaced"><h2>{count(chosen.attended, 'event')}</h2></div>

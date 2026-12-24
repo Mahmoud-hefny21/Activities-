@@ -7,6 +7,7 @@ import { MIU_SEAL } from '../../lib/brand.js';
 
 const countIds = ['studentSidebarClubCount', 'studentDashboardClubCount', 'studentProfileClubCount'];
 let loaded = false;
+const cleared = new WeakSet();
 const store = createStore({ clubs: null, error: null });
 const publish = change => store.set({ ...store.get(), ...change });
 
@@ -44,6 +45,8 @@ export function StudentClubs() {
   const list = document.getElementById('studentClubsList');
   const preview = document.getElementById('studentClubsPreview');
   const previewList = document.getElementById('studentClubsPreviewList');
+  // The server's "Loading" line goes before React's first draw.
+  if (list && (clubs || error) && !cleared.has(list)) { cleared.add(list); list.replaceChildren(); }
 
   useLayoutEffect(() => {
     if (clubs && preview && previewList) preview.hidden = !clubs.length;
@@ -51,7 +54,7 @@ export function StudentClubs() {
 
   const content = error ? <p className="member-assignment-empty">{String(error)}</p>
     : clubs?.length ? clubs.map((club, index) => <StudentClubCard key={index} club={club} />)
-    : <p className="member-assignment-empty">You are not on any club member list yet. When a club accepts you, it will appear here. <a href="/?explore=clubs#clubGrid">Explore clubs {'\u2192'}</a></p>;
+    : <p className="member-assignment-empty">You are not in a club yet. <a href="/?explore=clubs#clubGrid">Explore clubs {'\u2192'}</a></p>;
 
   return <>
     {list && (clubs || error) && createPortal(content, list, 'list')}

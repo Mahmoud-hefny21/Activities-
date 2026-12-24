@@ -57,7 +57,7 @@ export function SpeakerInvitations({ base, setupClassName = 'speaker-form-action
         note.textContent = 'QR generation is unavailable in this browser. Copy and share the link above.'; qr.append(note);
       }
       setReady(true);
-      say(invite.reused ? 'The existing permanent link is ready.' : 'Permanent link created. It stays the same unless you revoke it.', false);
+      say(invite.reused ? 'The existing permanent link is ready.' : 'Link created.', false);
     } catch (error) { say(error.message, true); }
     finally { setBusy(''); }
   }
@@ -77,7 +77,7 @@ export function SpeakerInvitations({ base, setupClassName = 'speaker-form-action
       <h2 id="deanSpeakerInviteTitle">Create a speaker form link</h2>
       {' '}
       <p className="speaker-help">
-        Choose MIU or the hosting club, then share its permanent link or QR code with the speaker.
+        Choose a host, then share the link.
       </p>
       {' '}
       <div className={setupClassName}>

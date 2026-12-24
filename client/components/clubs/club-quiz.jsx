@@ -124,7 +124,7 @@ export function ClubQuiz() {
                 <a className="primary-btn fq-view" href={`/?club=${encodeURIComponent(club.id)}`}>{club.status === 'open' ? 'View & apply' : 'View club'}</a>
               </li>;
             })}
-          </ol> : <p className="fq-empty">No open clubs match yet. Browse all clubs on the home page.</p>}
+          </ol> : <p className="fq-empty">No open clubs match yet.</p>}
           <footer className="fq-foot">
             <button type="button" className="fq-link" data-fq-retake="" onClick={reset}>{'\u21ba Retake quiz'}</button>
             <a className="fq-link" href="/?explore=clubs">See all clubs</a>

@@ -63,7 +63,7 @@ export function StorySharePanel({ mode = 'club', as: Tag = 'div', className = 'p
   if (!data) return <Tag className={className} data-story-share={mode} hidden></Tag>;
   return (
     <Tag className={className} data-story-share={mode}>
-      <header className="story-share-heading"><h2>Stories</h2><p>Stories are visible on the Feed for 24 hours.</p></header>
+      <header className="story-share-heading"><h2>Stories</h2><p>Visible for 24 hours</p></header>
       <section className="story-share-section">
         <h3>On your story now</h3>
         <ul className="story-share-list">

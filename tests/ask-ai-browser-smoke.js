@@ -165,7 +165,7 @@ async function main() {
     assert.ok(/website data answer/i.test(chat.answer), JSON.stringify(chat));
     assert.match(chat.answer, /Chess Club/);
     assert.ok(chat.sources > 0, JSON.stringify(chat));
-    assert.ok(chat.mode.includes('Website data mode'));
+    assert.ok(chat.mode.includes('Website answers'));
     assert.equal(requestCount, 1, 'Only Enter without Shift should reach the request limiter');
     await client.evaluate("document.getElementById('clearChatButton').click()");
     assert.equal(await client.evaluate("document.querySelectorAll('.user-message').length"), 0, 'New chat must clear messages');

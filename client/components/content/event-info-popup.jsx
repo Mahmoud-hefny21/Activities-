@@ -28,7 +28,7 @@ function EventReport({ report: data, clubId, eventIndex }) {
       {data.reportStatus !== 'approved' ? (
         <p className="event-modal-meta">{data.reportStatus === 'in_review'
           ? 'Event ended. Report is under review.'
-          : 'Event ended. Photos and results will appear once approved.'}</p>
+          : 'Event ended. Photos coming soon.'}</p>
       ) : (
         <>
           <dl className="event-report-stats">

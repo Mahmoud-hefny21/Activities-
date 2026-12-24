@@ -85,7 +85,7 @@ export function InterviewSlots() {
         if (!toAdd.length) { say('All interview times in this range are already added.', true); return; }
       }
       const message = toAdd.length === 1
-        ? 'Interview time added. Applicants can book it now.'
+        ? 'Interview time added.'
         : `${toAdd.length} interview times added (${interval} min each). Applicants can book them now.`;
       const saved = await save([...s.slots.map(plain), ...toAdd], message);
       if (saved) {
@@ -134,5 +134,5 @@ export function InterviewSlots() {
   if (!view || !list) return null;
   return createPortal(view.slots.length
     ? view.slots.map(slot => <Slot key={`${view.draw}:${slot.id}`} slot={slot} save={save} all={view.slots} />)
-    : <li className="interview-slot-empty">No interview times yet. Applicants will not see a time choice until you add one.</li>, list);
+    : <li className="interview-slot-empty">No interview times yet.</li>, list);
 }

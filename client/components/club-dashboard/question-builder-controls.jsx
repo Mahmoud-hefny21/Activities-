@@ -356,7 +356,7 @@ export function initializeQuestionBuilders() {
     state.interviewSections.push(...INTERVIEW_TEMPLATE.map(section => ({ key: newKey('s'), title: section.title, questions: section.questions.map(newQuestion) })));
     markQuestionFormDirty('interview');
     renderInterviewSections({ s: first, title: true, scroll: true });
-    setInterviewFeedback('Standard template added. Review and save when ready.');
+    setInterviewFeedback('Template added. Save when ready.');
   });
 
   document.getElementById('saveInterviewFormBtn').addEventListener('click', async () => {

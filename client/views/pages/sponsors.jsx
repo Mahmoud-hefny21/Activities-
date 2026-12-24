@@ -59,9 +59,6 @@ export function App() {
           {' '}
           <h1 className="miu-ref-hero-title is-burgundy">Sponsors</h1>
           {' '}
-          <p className="miu-ref-hero-sub">
-            Partners and sponsors supporting student life at MIU.
-          </p>
         </div>
       </div>
       {' '}

@@ -30,7 +30,7 @@ export function Head() {
 export const Body = () => pageFrame('app-container ask-ai-page');
 
 // React logic: renders into <main data-react-root>.
-const GREETING = 'Hi! I can help you explore the clubs website. Ask me about joining a club, upcoming events, recent announcements, or finding an application.';
+const GREETING = 'Hi! Ask me about clubs, events or applications.';
 const SUGGESTIONS = [
   ['Which clubs are open to join?', 'Which clubs can I join?'],
   ['What events are happening this week?', 'Events this week'],
@@ -86,8 +86,8 @@ export function App() {
   useEffect(() => {
     fetch('/api/ask-ai/status', { cache: 'no-store' })
       .then(response => response.ok ? response.json() : null)
-      .then(status => setMode(status?.aiConfigured ? 'AI assisted · published site data' : 'Website data mode · no API key needed'))
-      .catch(() => setMode('Website data mode'));
+      .then(status => setMode(status?.aiConfigured ? 'AI assisted' : 'Website answers'))
+      .catch(() => setMode('Website answers'));
   }, []);
   useEffect(() => { if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight; }, [messages]);
   useEffect(() => { if (focusAfter.current && !pending) { focusAfter.current = false; inputRef.current?.focus(); } });
@@ -118,7 +118,7 @@ export function App() {
       if (!response.ok) {
         add({ role: 'assistant', text: result.message || 'I could not send that question right now. Please try again.', retry: true });
       } else {
-        setMode(result.mode === 'ai' ? 'AI assisted · published site data' : 'Website data mode');
+        setMode(result.mode === 'ai' ? 'AI assisted' : 'Website answers');
         add({ role: 'assistant', text: result.answer || 'I could not find a verified answer in the published website information.',
           meta: result.mode === 'ai' ? 'AI answer' : 'Website data answer', notice: result.notice, sources: result.sources });
       }
@@ -156,7 +156,6 @@ export function App() {
         <div>
           <p className="ask-ai-eyebrow">YOUR CLUBS, MADE EASIER</p>{' '}
           <h1>Ask AI</h1>{' '}
-          <p>Ask about clubs, events, announcements, and how to use the website.</p>
         </div>
       </header>{' '}
       <section className="ask-ai-card" aria-label="Ask AI chat">
@@ -175,7 +174,7 @@ export function App() {
         </div>{' '}
         <form id="askAiForm" className="ask-ai-form" ref={formRef} onSubmit={submit}>
           <label className="visually-hidden" htmlFor="askAiInput">Your question</label>{' '}
-          <textarea id="askAiInput" name="message" rows="1" maxLength="1000" placeholder="Ask a question about clubs, events, or applications…" required
+          <textarea id="askAiInput" name="message" rows="1" maxLength="1000" placeholder="Ask a question…" required
             ref={inputRef} value={question} disabled={pending}
             onChange={event => {
               setQuestion(event.target.value);
@@ -197,7 +196,7 @@ export function App() {
           </button>
         </form>{' '}
         <p className="ask-ai-disclaimer">
-          Answers use published club information. When AI mode is enabled, your question and selected public snippets are sent to OpenAI. Chat history is not saved by this site. Don’t share passwords or private application details.{' '}
+          Questions may be sent to OpenAI. Don’t share private details.{' '}
           <a href="/pages/privacy-policy.html">Privacy Policy</a>
         </p>
       </section>
