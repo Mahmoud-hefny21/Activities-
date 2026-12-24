@@ -87,9 +87,10 @@ input, textarea, [contenteditable="true"], [contenteditable=""], [contenteditabl
   --transition-base: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Reserve desktop scrollbar space so loading content cannot shift the page sideways. */
+/* A page that scrolls keeps the scrollbar's space while a popup locks it, so it does not move sideways. A short page
+   has no such space: it would be an empty strip beside the header and footer (data-scrolls: shared.js). */
+html[data-scrolls] { scrollbar-gutter: stable; }
 html {
-  scrollbar-gutter: stable;
   min-height: 100%;
   background-color: var(--bg-main);
   overscroll-behavior-y: none;

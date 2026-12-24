@@ -1488,3 +1488,15 @@ document.addEventListener('load', (event) => {
   };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
+
+// Marks a page that is taller than the window (theme.css keeps the scrollbar's space only there).
+(() => {
+  const start = () => {
+    const root = document.documentElement;
+    const mark = () => root.toggleAttribute('data-scrolls', root.scrollHeight > root.clientHeight);
+    if (typeof ResizeObserver === 'function') new ResizeObserver(mark).observe(document.body);
+    window.addEventListener('resize', mark);
+    mark();
+  };
+  if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
+})();

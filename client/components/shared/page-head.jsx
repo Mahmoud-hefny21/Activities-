@@ -2,7 +2,7 @@
 // To ship a changed stylesheet or classic script, bump its version here once: every page follows.
 
 const VERSIONS = {
-  '/assets/css/base.css': '20261223team1',
+  '/assets/css/base.css': '20261224scroll1',
   '/assets/css/content-pagination.css': '20261202undo1',
   '/assets/css/dark.css': '20261223photo1',
   '/assets/css/event-modal.css': '20261207clean1',
@@ -59,7 +59,7 @@ const VERSIONS = {
   '/assets/js/pwa-register.js': '20261223tidy1',
   '/assets/js/saved-content.js': '20261207confirm1',
   '/assets/js/search-text.js': '20261202search1',
-  '/assets/js/shared.js': '20261224logo2',
+  '/assets/js/shared.js': '20261224scroll1',
   '/assets/js/site-loading.js': '20261223prompt3',
   '/assets/js/story-layout-editor.js': '20261202sharemenu',
   '/assets/js/story-share-card.js': '20261202sharemenu',
