@@ -436,9 +436,12 @@
    the icon. With the floating bar showing, both sit just above the bar. */
 @media (max-width: 1024px) { :is(.quiz-launcher-circle, .quiz-launcher-bubble) { transition: bottom .45s cubic-bezier(.22, .8, .25, 1); } }
 
-/* Swipe back: a dimmed backdrop shows behind the page while it slides. */
-html.swipe-back-active { background: rgb(15 23 42 / var(--swipe-back-shade, .3)); overflow-x: hidden; }
-html.swipe-back-active body { overflow-x: hidden; box-shadow: -12px 0 28px rgba(15, 23, 42, .18); }
+/* Swipe back: an arrow comes out of the left edge beside the finger, and fills once letting go will go back. */
+.swipe-back-arrow { position: fixed; left: -46px; z-index: 10003; display: grid; place-items: center; width: 42px; height: 42px; margin-top: -21px; border-radius: 50%; background: var(--bg-panel, #fff); box-shadow: 0 4px 14px rgb(15 23 42/.22); color: var(--primary-700, #a8202f); opacity: 0; pointer-events: none; transition: transform .2s ease, opacity .2s ease; }
+:root[data-theme="dark"] .swipe-back-arrow:not(.is-ready) { background: #2a364b; color: #fff; }
+.swipe-back-arrow svg { width: 20px; height: 20px; }
+.swipe-back-arrow.is-active { opacity: 1; transition: background-color .15s ease, color .15s ease; }
+.swipe-back-arrow.is-ready { background: #a8202f; color: #fff; }
 
 /* ===== Bottom bar: one sizing system for every page (overrides the earlier layered sizes) ===== */
 @media (max-width: 1024px) {

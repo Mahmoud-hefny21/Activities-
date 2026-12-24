@@ -8,12 +8,10 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
-  document.documentElement.removeAttribute('style');
 });
 
 function mountGesture() {
   vi.stubGlobal('matchMedia', vi.fn(query => ({ matches: !query.includes('display-mode') })));
-  vi.stubGlobal('innerWidth', 400);
   vi.stubGlobal('miuCanGoBack', () => true);
   const back = vi.fn();
   vi.stubGlobal('miuGoBack', back);
@@ -35,12 +33,21 @@ test('tracks an edge gesture and calls the shared Back handler past the threshol
   const target = container.querySelector('#homeView');
   touch(target, 'touchstart', 10, 80);
   expect(touch(target, 'touchmove', 180, 85).defaultPrevented).toBe(true);
-  expect(document.documentElement.classList.contains('swipe-back-active')).toBe(true);
+  // Only the arrow moves: the page stays in its place, with nothing dark behind it.
+  const arrow = document.querySelector('.swipe-back-arrow');
+  expect(arrow.className).toBe('swipe-back-arrow is-active is-ready');
+  expect(document.body.style.transform).toBe('');
   touch(target, 'touchend', 180, 85);
   expect(back).toHaveBeenCalledExactlyOnceWith(location.pathname);
-  window.dispatchEvent(new Event('pageshow'));
-  expect(document.documentElement.classList.contains('swipe-back-active')).toBe(false);
+  expect(arrow.className).toBe('swipe-back-arrow');
+  // Moving the finger back to the edge cancels it.
+  touch(target, 'touchstart', 10, 80);
+  touch(target, 'touchmove', 180, 85);
+  touch(target, 'touchmove', 14, 85);
+  touch(target, 'touchend', 14, 85);
+  expect(back).toHaveBeenCalledOnce();
   gesture.unmount();
+  expect(document.querySelector('.swipe-back-arrow')).toBeNull();
   touch(target, 'touchstart', 10, 80);
   touch(target, 'touchmove', 180, 85);
   touch(target, 'touchend', 180, 85);
