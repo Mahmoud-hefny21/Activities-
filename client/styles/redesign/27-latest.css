@@ -116,14 +116,20 @@ html[data-theme="dark"] body #attendanceQrDialog .attendance-self-checkin-who::b
   background: linear-gradient(135deg, #2563eb, #1e3a8a) !important;
   color: #fff !important;
 }
-/* The Clubs page keeps the room of its Back button and category row until the scripts draw them, so nothing moves down. */
+/* The added Back button sits inside the page's banner, in line with its title, like "Back to clubs" on a club's page. */
 @media (min-width: 1025px) {
-  html.clubs-page main:has(> #homeView.active):not(:has(> .page-back-inline))::before {
-    content: "";
-    display: block;
-    height: 40px;
+  html body main:is(:has(> .miu-ref-hero), :has(> .events-page > .miu-ref-hero), .help-page, .privacy-page) > .page-back-inline,
+  html.clubs-page body main:has(> #homeView.active) > .page-back-inline {
+    position: absolute;
+    z-index: 2;
+    margin: 14px 0 0 clamp(40px, 2.5vw, 46px);
   }
+  html body main.app-container:is(.help-page, .privacy-page) > .page-back-inline { margin-left: 65px; }
+  html body main.ask-ai-page > .page-back-inline { margin: 0 0 12px max(0px, (100% - 850px) / 2); }
 }
+/* These views have their own way back: the added one would be a second. */
+html body main:has(> :is(#clubView, #myFormsView, #applicationView).active) > .page-back-inline { display: none !important; }
+/* The category row keeps its height until the scripts fill it, so the clubs do not move down. */
 html.clubs-page #categoryChips:empty::before {
   content: "";
   height: 40px;
