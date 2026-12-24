@@ -88,8 +88,8 @@ test('earlier check-ins get the role of who ran the event, only where it is cert
   const record = (_id, email, extra = {}) => ({ _id, email, clubId: 1, itemType: 'event', eventRequestId: 5, attendedAt: '2026-05-01', eventParticipation: { role: 'attendee' }, ...extra });
   const account = (email, createdAt, ...roles) => ({ email, createdAt, role: roles[0].role, clubId: roles[0].clubId, roleAssignments: roles });
   const found = missedRoles([record('task', 'a@m.test'), record('old', 'b@m.test', { eventParticipation: undefined }), record('later', 'c@m.test'), record('two', 'd@m.test'), record('other', 'b@m.test', { clubId: 2 }),
-    record('saved', 'b@m.test', { eventParticipation: { role: 'usher' } }), record('miu', 'a@m.test', { clubId: 0 })],
+    record('saved', 'b@m.test', { eventParticipation: { role: 'usher' } }), record('miu', 'a@m.test', { clubId: 0 }), record('together', 'b@m.test', { clubId: 3 })],
   [{ memberEmail: 'a@m.test', clubId: 1, itemType: 'event', eventRequestId: 5 }],
-  [account('b@m.test', '2026-01-01', { role: 'vice_president', clubId: 1 }), account('c@m.test', '2026-06-01', { role: 'head', clubId: 1 }), account('d@m.test', '2026-01-01', { role: 'head', clubId: 1 }, { role: 'head', clubId: 2 })]);
-  assert.deepEqual(found, [{ _id: 'task', role: 'organizer' }, { _id: 'old', role: 'vice_president' }]);
+  [account('b@m.test', '2026-01-01', { role: 'vice_president', clubId: 1 }), account('c@m.test', '2026-06-01', { role: 'head', clubId: 1 }), account('d@m.test', '2026-01-01', { role: 'head', clubId: 1 }, { role: 'head', clubId: 2 })], [{ id: 2, events: [{ requestId: 5 }] }, { id: 3, events: [{ requestId: 5, collaboratorIds: [1] }] }]);
+  assert.deepEqual(found, [{ _id: 'task', role: 'organizer' }, { _id: 'old', role: 'vice_president' }, { _id: 'together', role: 'vice_president' }]);
 });

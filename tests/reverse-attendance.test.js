@@ -179,7 +179,7 @@ test('"End attendance" stops new check-ins but people already inside can still c
   assert.equal((await f.service.checkout(ref,admin,{token:qr.token},{},{})).result,'checked_out');
   assert.equal((await f.service.overview(ref,admin,{},{})).checkoutState,'open');
 });
-test('the check-in keeps who ran the event: task, president, vice president and head of its own club, not of another',async()=>{
+test('the check-in keeps who ran the event: task, president, vice president and head of its own or a collaborating club, not of another',async()=>{
   const roleOf=async change=>{const f=fixture();change(f.store.rows);const result=await f.scan((await f.issue()).token);assert.equal(result.color,'green');return[f.store.rows.AttendanceRecord[0].eventParticipation.role,result.participation]};
   const account=(role,clubId=1)=>rows=>rows.ClubAccount.push({email:a.email,role,clubId,roleAssignments:[{role,clubId,committee:role==='head'?'Media':''}]});
   assert.deepEqual(await roleOf(()=>{}),['attendee','Attendee']);
@@ -187,6 +187,8 @@ test('the check-in keeps who ran the event: task, president, vice president and 
   assert.deepEqual(await roleOf(account('vice_president')),['vice_president','Vice President']);
   assert.deepEqual(await roleOf(account('head')),['head','Head']);
   assert.deepEqual(await roleOf(account('president',2)),['attendee','Attendee']);
+  for(const [role,label] of [['president','President'],['vice_president','Vice President'],['head','Head']])assert.deepEqual(await roleOf(rows=>{account(role,2)(rows);rows.Club[0].events[0].collaboratorIds=[2]}),[role,label]);
+  assert.deepEqual(await roleOf(rows=>{account('president',2)(rows);rows.Club[0].events[1].collaboratorIds=[2]}),['attendee','Attendee'],'another event of the club');
   const task=status=>rows=>rows.AttendanceAssignment.push({clubId:1,itemType:'event',eventRequestId:99,memberEmail:a.email,status});
   assert.deepEqual(await roleOf(task('accepted')),['organizer','Organizer']);
   assert.deepEqual(await roleOf(task('assigned')),['attendee','Attendee']);

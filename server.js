@@ -4564,7 +4564,7 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
       clearAttendanceScanProofCookie(req, res);
       return res.status(out.status).json(out.body);
     }
-    let eventParticipation = { role: await require('./services/attendance/attendance-participation').participationRole(email, { clubId: session.clubId, itemType, eventRequestId: session.eventRequestId }, { ClubAccount, AttendanceAssignment, AttendanceSession }) };
+    let eventParticipation = { role: await require('./services/attendance/attendance-participation').participationRole(email, { clubId: session.clubId, itemType, eventRequestId: session.eventRequestId }, { Club, ClubAccount, AttendanceAssignment, AttendanceSession }) };
     const ownTask = isMiuSession
       ? await AttendanceSession.findOne({ sourceType: 'miu', active: true, eventRequestId: session.eventRequestId, assignedMemberEmail: email, assignedMemberAccepted: true }).lean()
       : await AttendanceAssignment.findOne({ clubId: session.clubId, itemType, eventRequestId: session.eventRequestId, memberEmail: email, status: 'accepted' }).lean();
@@ -6125,7 +6125,7 @@ app.post('/api/committee/attendance-reviews/:clubId/:itemType/:eventRequestId/pe
       attendanceAudience: sample.attendanceAudience || 'members', supervisorEmail: sample.supervisorEmail || '',
       name: cleanText(student.name, 160) || target.email, email: target.email, studentAccountId: student._id, universityId: student.universityId || '', major: student.major || '',
       ...await require('./services/attendance/attendance-participation').membershipSnapshot(target.email, { Club, Application }),
-      eventParticipation: { role: await require('./services/attendance/attendance-participation').participationRole(target.email, target.key, { ClubAccount, AttendanceAssignment, AttendanceSession }) }, approvalStatus: sample.approvalStatus || 'pending_pr', approvalHistory: [],
+      eventParticipation: { role: await require('./services/attendance/attendance-participation').participationRole(target.email, target.key, { Club, ClubAccount, AttendanceAssignment, AttendanceSession }) }, approvalStatus: sample.approvalStatus || 'pending_pr', approvalHistory: [],
       // Shown in Excel "Check-in verification": nobody scanned this person, a reviewer added them.
       reverseAttendance: { addedBy: attendanceApprovalNames[target.role], addedByEmail: req.clubAccount.email },
       attendedAt: new Date()
