@@ -23,6 +23,26 @@ there once, or use the double-click file:
 It can be run again at any time, and when everything is
 right it changes nothing.
 
+# Without the pipeline: the original database follows the branch by itself
+
+One computer or server inside the university, that reaches the database and GitHub, looks at the branch every five minutes.
+When something new was pushed it takes it, makes a backup if the tables change, and updates the tables and the data
+(`auto-update.cjs`). Set it up once, with Node.js and Git installed:
+
+1. Make a copy only for this, not the folder the site runs from:
+   `git clone -b test-bugs-and-admin-bugs https://github.com/Mahmoud-hefny21/Activities-.git miu-database-update`
+2. Put a `.env` in it with the original database: `DATABASE_PROVIDER=sqlserver`, `SQLSERVER_HOST`, `SQLSERVER_DATABASE`,
+   `SQLSERVER_USER` and `SQLSERVER_PASSWORD` of a login that may change tables and back up (db_owner). With a self-signed
+   certificate also `SQLSERVER_ACCEPT_UNVERIFIED_CERTIFICATE=true`.
+3. Make a backup yourself and test on a restored copy first. Then double-click **auto-update.cmd** and keep the window open. To start it
+   with Windows instead, as administrator:
+   `schtasks /Create /TN "MIU database update" /SC MINUTE /MO 5 /RU SYSTEM /TR "cmd /c cd /d C:\miu-database-update && node \"changed database script\auto-update.cjs\" >> update.log 2>&1"`
+
+- It updates the database only. The site itself is updated the usual way.
+- **Whoever can push to the branch can change the original database.** Keep push access to people the university trusts.
+- An update that fails changes no tables and is tried again five minutes later. The reason is printed.
+- Do not edit files in that copy, or it stops and says so.
+
 # Updating only the structure, by hand in SSMS
 
 ## Optional: update the structure after every `git pull`, with a backup first
