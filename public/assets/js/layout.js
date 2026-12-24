@@ -845,7 +845,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const startIntro = () => {
           if (introStarted) return;
           introStarted = true;
-          setTimeout(() => requestAnimationFrame(() => wrap.classList.remove('quiz-launcher-waiting')), 300);
+          requestAnimationFrame(() => wrap.classList.remove('quiz-launcher-waiting'));
         };
         if (document.readyState === 'complete') startIntro(); else addEventListener('load', startIntro, { once: true });
         setTimeout(startIntro, 4000);

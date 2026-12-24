@@ -2447,7 +2447,7 @@ html.quiz-scroll-lock {
   display: grid;
   place-items: center;
   font-size: 20px;
-  animation: quiz-launcher-ball 5.4s ease-in-out both;
+  animation: quiz-launcher-ball 3s .1s ease-in-out both;
   transition: background-color var(--transition-fast), transform var(--transition-fast),
     box-shadow var(--transition-fast), scale var(--transition-base);
 }
@@ -2455,11 +2455,16 @@ html.quiz-scroll-lock {
 /* The ball gives a little when the message leaves it and when it takes it back. */
 @keyframes quiz-launcher-ball {
   0% { scale: 0.86; }
-  5% { scale: 1.12; }
-  12%, 87% { scale: 1; }
-  94% { scale: 1.1; }
+  10% { scale: 1.16; }
+  24%, 74% { scale: 1; }
+  90% { scale: 1.16; }
   100% { scale: 0.86; }
 }
+
+/* Nothing moves before the page can be seen; the message then comes out in front of the student. */
+:is(.quiz-launcher-waiting, html.site-startup-pending .quiz-launcher) .quiz-launcher-bubble { display: none; }
+:is(.quiz-launcher-waiting, html.site-startup-pending .quiz-launcher) :is(.quiz-launcher-circle, .quiz-launcher-circle svg) { animation: none; }
+:is(.quiz-launcher-waiting, html.site-startup-pending .quiz-launcher) .quiz-launcher-circle { scale: 0.86; }
 
 .quiz-launcher-quiet .quiz-launcher-bubble { display: none; }
 .quiz-launcher-quiet .quiz-launcher-circle {
@@ -2499,7 +2504,7 @@ html.quiz-scroll-lock .quiz-launcher-circle,
   fill: none;
   stroke: none;
   transform-origin: center;
-  animation: quiz-launcher-reel 5.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: quiz-launcher-reel 3s .1s ease-in-out both;
 }
 
 :root[data-theme="dark"] .quiz-launcher-circle {
@@ -2532,9 +2537,9 @@ html.quiz-scroll-lock .quiz-launcher-circle,
 }
 
 @keyframes quiz-launcher-reel {
-  0% { transform: rotate(-360deg); }
-  14%, 78% { transform: rotate(0deg); }
-  96%, 100% { transform: rotate(-360deg); }
+  0% { transform: rotate(0deg); }
+  24%, 74% { transform: rotate(-360deg); }
+  96%, 100% { transform: rotate(0deg); }
 }
 
 /* The message stands beside the ball. It comes out of the ball's centre and goes back into it. Solid, so the page never shows through. */
@@ -2563,7 +2568,7 @@ html.quiz-scroll-lock .quiz-launcher-circle,
   cursor: pointer;
   user-select: none;
   transform-origin: calc(100% + 8px + var(--ball) / 2) center;
-  animation: quiz-launcher-greeting 5.4s both;
+  animation: quiz-launcher-greeting 3s .1s both;
   transition: border-color var(--transition-fast), background-color var(--transition-fast);
 }
 
@@ -2581,15 +2586,15 @@ html.quiz-scroll-lock .quiz-launcher-circle,
   0%, 2% {
     opacity: 0;
     transform: scale(0.05);
-    animation-timing-function: cubic-bezier(.3, 1.45, .5, 1);
+    animation-timing-function: cubic-bezier(.45, 0, .3, 1.12);
   }
   6% { opacity: 1; }
-  14%, 86% {
+  24%, 74% {
     opacity: 1;
     transform: scale(1);
     visibility: visible;
     pointer-events: auto;
-    animation-timing-function: cubic-bezier(.5, 0, .75, 0);
+    animation-timing-function: cubic-bezier(.45, -.08, .6, 1);
   }
   93% {
     opacity: 1;
@@ -2676,7 +2681,7 @@ html.quiz-scroll-lock .quiz-launcher-circle,
     transform: none;
   }
   .quiz-launcher-bubble {
-    animation: quiz-launcher-greeting-reduced 0.15s 4s linear both;
+    animation: quiz-launcher-greeting-reduced 0.15s 2s linear both;
   }
   .quiz-launcher-circle svg {
     animation: none;
