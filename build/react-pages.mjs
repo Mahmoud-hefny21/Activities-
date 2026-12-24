@@ -9550,36 +9550,16 @@ function download(url) {
 	link.remove();
 }
 function MarkGraduated({ ui, onClose, onDone }) {
-	const [query, setQuery] = (0, import_react.useState)(""), [found, setFound] = (0, import_react.useState)(null), [state, setState] = (0, import_react.useState)({
+	const [data, setData] = (0, import_react.useState)(null), [state, setState] = (0, import_react.useState)({
 		busy: "",
 		error: ""
 	});
 	(0, import_react.useEffect)(() => {
-		setFound(null);
-		if (query.trim().length < 2) return void 0;
-		let stopped = false;
-		const timer = setTimeout(async () => {
-			try {
-				const { students } = await api$4(`${API}/students?q=${encodeURIComponent(query.trim())}`);
-				if (!stopped) {
-					setFound(students);
-					setState({
-						busy: "",
-						error: ""
-					});
-				}
-			} catch (error) {
-				if (!stopped) setState({
-					busy: "",
-					error: error.message
-				});
-			}
-		}, 300);
-		return () => {
-			stopped = true;
-			clearTimeout(timer);
-		};
-	}, [query]);
+		api$4(`${API}/students`).then(setData, (error) => setState({
+			busy: "",
+			error: error.message
+		}));
+	}, []);
 	async function mark(student) {
 		const ends = [
 			...student.roles,
@@ -9610,34 +9590,26 @@ function MarkGraduated({ ui, onClose, onDone }) {
 	}
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ui.Dialog, {
 		title: "Mark a student as graduated",
-		note: "Find the student by name, MIU ID or email.",
+		note: "Choose the major, the batch, then the student.",
 		onClose,
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-				label: "Student",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-					type: "search",
-					autoFocus: true,
-					autoComplete: "off",
-					placeholder: "Name, MIU ID or email",
-					value: query,
-					onChange: (event) => setQuery(event.target.value)
-				})
-			}),
-			state.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "certificate-error",
-				role: "alert",
-				children: state.error
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "sa-note",
-				role: "status",
-				children: query.trim().length < 2 ? "Type at least two letters." : !found ? "Searching…" : found.length ? "" : "No student matches. Graduates are not listed here."
-			}),
-			found?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Lines, { items: found.map((student) => ({
+		children: [state.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "certificate-error",
+			role: "alert",
+			children: state.error
+		}), !data ? !state.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "sa-note",
+			role: "status",
+			children: "Loading students…"
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ByMajorAndBatch, {
+			ui,
+			people: data.students,
+			majors: data.majors,
+			describe: (total) => total ? count$1(total, "student") : "No students",
+			empty: "No students to mark as graduated in this major.",
+			children: (students) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Lines, { items: students.map((student) => ({
 				key: student.email,
 				title: student.name,
-				note: words(student.universityId, student.major, student.clubs.join(", ") || "No club"),
+				note: words(student.universityId, student.typedMajor, student.clubs.join(", ") || "No club"),
 				action: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
 					small: true,
 					busy: state.busy === student.email,
@@ -9647,7 +9619,7 @@ function MarkGraduated({ ui, onClose, onDone }) {
 					children: "Mark as graduated"
 				})
 			})) })
-		]
+		})]
 	});
 }
 var period = ({ from, to, current }) => current ? words(from && `Since ${shortDate$1(from)}`, "Member now") : from && to ? `${shortDate$1(from)} to ${shortDate$1(to)}` : to ? `Until ${shortDate$1(to)}` : from ? `Since ${shortDate$1(from)}` : "Dates not recorded";
@@ -9841,30 +9813,31 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
 }
 var NO_MAJOR = "No major recorded";
 var NO_BATCH = "No MIU ID";
-var majorOf = (graduate) => graduate.major || NO_MAJOR;
-var batchOf = (graduate) => graduate.batch || NO_BATCH;
-var Choices = ({ label, items, onChoose }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+var majorOf = (person) => person.major || NO_MAJOR;
+var batchOf = (person) => person.batch || NO_BATCH;
+var Choices = ({ label, items, describe, onChoose }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 	className: "sa-stats graduate-choices",
 	role: "group",
 	"aria-label": label,
-	children: items.map(({ name, graduates }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+	children: items.map(({ name, total }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 		type: "button",
 		className: "sa-stat",
 		onClick: () => onChoose(name),
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: graduates ? count$1(graduates, "graduate") : "No graduates yet" })]
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: describe(total) })]
 	}, name))
 });
-function Browse({ ui, graduates, majors, onOpen }) {
+function ByMajorAndBatch({ ui, people, majors, describe, empty, onMove, children }) {
 	const [major, setMajor] = (0, import_react.useState)(""), [batch, setBatch] = (0, import_react.useState)("");
 	const go = (nextMajor = "", nextBatch = "") => {
-		ui.clearList?.();
+		onMove?.();
 		setMajor(nextMajor);
 		setBatch(nextBatch);
 	};
-	const inMajor = graduates.filter((graduate) => majorOf(graduate) === major), choices = (names, rows, read) => [.../* @__PURE__ */ new Set([...names, ...rows.map(read)])].sort().map((name) => ({
+	const inMajor = people.filter((person) => majorOf(person) === major), choices = (names, rows, read) => [.../* @__PURE__ */ new Set([...names, ...rows.map(read)])].sort().map((name) => ({
 		name,
-		graduates: rows.filter((row) => read(row) === name).length
+		total: rows.filter((row) => read(row) === name).length
 	}));
+	const batches = choices(majors.find((item) => item.name === major)?.batches || [], inMajor, batchOf).sort((a, b) => (a.name === NO_BATCH) - (b.name === NO_BATCH) || b.name.localeCompare(a.name));
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		major && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
 			className: "graduate-path",
@@ -9882,19 +9855,21 @@ function Browse({ ui, graduates, majors, onOpen }) {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Heading, { children: !major ? "Choose a major" : !batch ? `${major}: choose a batch` : `${major}, ${batch === NO_BATCH ? batch : `batch ${batch}`}` }),
 		!major ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Choices, {
 			label: "Majors",
-			items: choices(majors.map((item) => item.name), graduates, majorOf),
+			items: choices(majors.map((item) => item.name), people, majorOf),
+			describe,
 			onChoose: (name) => go(name)
-		}) : !batch ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+		}) : !batch ? !batches.length && empty ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "sa-note",
+			children: empty
+		}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 			className: "sa-note",
 			children: "The batch is the year students entered the university, from their MIU ID."
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Choices, {
 			label: "Batches",
-			items: choices(majors.find((item) => item.name === major)?.batches || [], inMajor, batchOf).sort((a, b) => (a.name === NO_BATCH) - (b.name === NO_BATCH) || b.name.localeCompare(a.name)),
+			items: batches,
+			describe,
 			onChoose: (name) => go(major, name)
-		})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.GraduateList, {
-			graduates: inMajor.filter((graduate) => batchOf(graduate) === batch),
-			onOpen
-		})
+		})] }) : children(inMajor.filter((person) => batchOf(person) === batch))
 	] });
 }
 function GraduateStudents({ ui }) {
@@ -9957,13 +9932,19 @@ function GraduateStudents({ ui }) {
 					className: "sa-note",
 					role: "status",
 					children: "Loading graduates…"
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Browse, {
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ByMajorAndBatch, {
 					ui,
-					...data,
-					onOpen: (graduate) => {
-						setNotice("");
-						setOpenId(graduate.id);
-					}
+					people: data.graduates,
+					majors: data.majors,
+					describe: (total) => total ? count$1(total, "graduate") : "No graduates yet",
+					onMove: ui.clearList,
+					children: (graduates) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.GraduateList, {
+						graduates,
+						onOpen: (graduate) => {
+							setNotice("");
+							setOpenId(graduate.id);
+						}
+					})
 				})
 			] }),
 			adding && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MarkGraduated, {
@@ -41071,7 +41052,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=84148df98b",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=216908b3a3",
 		"preloads": [],
 		"spa": false
 	},
@@ -41089,7 +41070,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=ff1f225305",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=916d3fd8ea",
 		"preloads": [],
 		"spa": false
 	},
@@ -41468,10 +41449,10 @@ var info = [
 ];
 var bundles = {
 	"attendance": "/assets/react/attendance.js?v=cd6e2ad4f7",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=84148df98b",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=216908b3a3",
 	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=eb5199bf9d",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=1156ff32b9",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=ff1f225305",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=916d3fd8ea",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=eb5199bf9d",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=2b9a08f47b",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=a6da5772dc",
@@ -41491,7 +41472,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=8ed4aec778",
 	"speaker-request": "/assets/react/speaker-request.js?v=62814a13ad",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=03245c0df6",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=8aeca13468",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

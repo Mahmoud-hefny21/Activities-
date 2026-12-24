@@ -66,12 +66,19 @@ async function pdfDesign(width = 842, height = 595, rotate = 0) {
 
 test('only Admin, PR and Dean reach any address of the page', async t => {
   const { who, call } = await site(t);
-  const addresses = [['GET', ''], ['POST', ''], ['GET', '/students?q=nour'], ['GET', '/templates'], ['POST', '/templates'], ['PUT', '/templates/x'], ['GET', '/templates/x/file'], ['GET', '/x'], ['GET', '/x/certificate-preview'], ['POST', '/x/certificates'], ['GET', '/certificates/x/file'], ['POST', '/images'], ['GET', '/images/x'], ['DELETE', '/x']];
+  const addresses = [['GET', ''], ['POST', ''], ['GET', '/students'], ['GET', '/templates'], ['POST', '/templates'], ['PUT', '/templates/x'], ['GET', '/templates/x/file'], ['GET', '/x'], ['GET', '/x/certificate-preview'], ['POST', '/x/certificates'], ['GET', '/certificates/x/file'], ['POST', '/images'], ['GET', '/images/x'], ['DELETE', '/x']];
   for (const [role, status] of [['president', 403], ['vice_president', 403], ['head', 403], ['supervisor', 403], ['english', 403], ['security', 403], ['sso', 403], ['', 401]]) {
     who.role = role;
     for (const [method, path] of addresses) assert.equal((await call(method, path, method === 'GET' ? undefined : {})).status, status, `${role} ${method} ${path}`);
   }
   for (const role of ['admin', 'pr', 'dean']) { who.role = role; assert.equal((await call('GET', '')).status, 200, role); }
+});
+
+test('students to graduate come once each, with their major and the batch of their MIU ID', async t => {
+  const { call } = await site(t, 'pr', models => models.StudentAccount.rows.push({ _id: 'b'.repeat(24), email: 'lina@x.test', name: 'Lina', universityId: '', major: 'Architecture' }));
+  const { majors, students } = (await call('GET', '/students')).body;
+  assert.equal(majors.length, 11, 'every major of the university, also without students');
+  assert.deepEqual(students.map(({ name, major, typedMajor, batch }) => [name, major, typedMajor, batch]), [['Ali', 'Other or no major recorded', '', ''], ['Lina', 'Other or no major recorded', 'Architecture', ''], ['Nour Hassan', 'Faculty of Computer Science', '', '2021']]);
 });
 
 test('graduation ends the membership and keeps the account, the history and every check-in', async t => {
@@ -96,7 +103,7 @@ test('graduation ends the membership and keeps the account, the history and ever
   assert.deepEqual(person.memberships.map(row => [row.club, row.committee, row.current]).sort(), [['Club 2', 'IT', false], ['Robotics', 'PR', false]]);
   assert.equal((await call('POST', '', { email })).status, 409);
   assert.equal((await call('POST', '', { email: 'nobody@miuegypt.edu.eg' })).status, 404);
-  assert.deepEqual((await call('GET', '/students?q=nour')).body.students, []);
+  assert.deepEqual((await call('GET', '/students')).body.students.map(person => person.name), ['Ali'], 'a graduate is not offered again');
 });
 
 // Nour leads the PR committee of Robotics with an extra permission, is vice president of Music, and is in Chess through an application.
@@ -142,7 +149,7 @@ for (const staff of ['admin', 'pr', 'dean']) test(`undo by ${staff}: everything 
   assert.deepEqual((await call('GET', '')).body.graduates, []);
   assert.equal((await call('GET', `/${id}`)).status, 404);
   assert.equal((await call('DELETE', `/${id}`)).status, 404);
-  assert.equal((await call('GET', '/students?q=nour')).body.students.length, 1, 'they can be marked again');
+  assert.equal((await call('GET', '/students')).body.students.filter(person => person.email === email).length, 1, 'they can be marked again');
   const again = await call('POST', '', { email });
   assert.equal(again.status, 201);
   const person = (await call('GET', `/${again.body.id}`)).body;

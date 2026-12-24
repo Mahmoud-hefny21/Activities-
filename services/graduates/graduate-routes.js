@@ -49,10 +49,7 @@ function registerGraduates(app, deps) {
     await afterGraduation(String(req.body.email).trim().toLowerCase(), ended, closed);
     return graduate;
   }, 201));
-  router.get('/students', answer(async req => {
-    const query = String(req.query.q || '').trim().slice(0, 100);
-    return { students: query.length < 2 ? [] : await graduates.searchStudents(query) };
-  }));
+  router.get('/students', answer(() => graduates.eligibleStudents()));
 
   router.get('/templates', answer(async () => ({ templates: await certificates.templates() })));
   router.post('/templates', express.raw({ type: UPLOAD_TYPES, limit: MAX_FILE_BYTES }), answer(async req => {

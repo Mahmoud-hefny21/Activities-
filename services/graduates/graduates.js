@@ -7,11 +7,10 @@ const { removeClubRoles } = require('../clubs/committee-heads');
 const { endMembership } = require('../clubs/club-member-removal');
 const { buildStudentAttendance } = require('../attendance/student-attendance');
 const { checkoutEndTimes } = require('../attendance/event-attendance-context');
-const { displayMiuId, facultyName } = require('../../public/assets/js/student-fields');
-const { matchesSearch } = require('../../public/assets/js/search-text');
+const { displayMiuId, faculties, facultyName } = require('../../public/assets/js/student-fields');
 const { CLUB_ROLES, takeSnapshot, snapshotOf, describe, restoreGraduate } = require('./graduation-undo');
 
-const RESULTS = 20;
+const OTHER_MAJOR = 'Other or no major recorded';
 const fail = (status, message) => Object.assign(new Error(message), { status });
 const norm = value => String(value || '').trim().toLowerCase();
 const active = graduates => graduates.filter(graduate => !graduate.undoneAt);
@@ -60,7 +59,8 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
   }
 
   // Students who can be marked as graduated: student accounts, and club members who never signed in.
-  async function searchStudents(query) {
+  // They come with every major of the university. Students whose typed major names none of them share one group.
+  async function eligibleStudents() {
     const [clubs, applications, students, graduates, accounts] = await Promise.all([
       Club.find({}).select('id name memberRoster').lean(), Application.find({ status: { $in: ['accepted', 'pending'] } }).select('email studentName universityId major clubId status').lean(),
       StudentAccount.find({}).select('email name universityId major').lean(), Graduate.find({}).select('email undoneAt').lean(),
@@ -70,8 +70,10 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
     const add = (person, clubId) => {
       const email = norm(person.email);
       if (!email || graduated.has(email)) return;
-      const known = people.get(email) || { email, name: person.name, universityId: displayMiuId(person.universityId, email), major: '', clubs: new Set(), roles: [], applications: [] };
-      known.major ||= major(person.major);
+      const known = people.get(email) || { email, name: person.name, universityId: displayMiuId(person.universityId, email), major: '', typedMajor: '', clubs: new Set(), roles: [], applications: [] };
+      known.major ||= facultyName(person.major);
+      known.typedMajor ||= String(person.major || '').trim();
+      known.universityId ||= displayMiuId(person.universityId, email);
       if (clubId !== undefined) known.clubs.add(names.get(clubId) || `Club ${clubId}`);
       people.set(email, known);
     };
@@ -86,8 +88,8 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
       const person = people.get(norm(account.email));
       if (person) for (const { club, role, committee } of clubRolesOf(account, names)) { person.clubs.add(club); person.roles.push([role, committee, club].filter(Boolean).join(', ')); }
     }
-    return [...people.values()].filter(person => matchesSearch(query, person.name, person.email, person.universityId))
-      .sort((a, b) => a.name.localeCompare(b.name)).slice(0, RESULTS).map(person => ({ ...person, clubs: [...person.clubs].sort() }));
+    return { majors: faculties.map(({ name }) => ({ name, batches: [] })),
+      students: [...people.values()].sort((a, b) => a.name.localeCompare(b.name)).map(person => ({ ...person, major: person.major || OTHER_MAJOR, typedMajor: person.major ? '' : person.typedMajor, batch: batchOf(person), clubs: [...person.clubs].sort() })) };
   }
 
   // Runs in the caller's transaction, one query after another: it uses a single database connection.
@@ -192,7 +194,7 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
       activities: attended?.attended || 0, approved: attended?.approved || 0, waiting: attended?.waiting || 0, events: attended?.events || [] };
   }
 
-  return { list, majors, searchStudents, graduate, undo, find, certificateFacts, history };
+  return { list, majors, eligibleStudents, graduate, undo, find, certificateFacts, history };
 }
 
 module.exports = { createGraduates };

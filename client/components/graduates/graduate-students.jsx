@@ -18,17 +18,8 @@ function download(url) {
 }
 
 function MarkGraduated({ ui, onClose, onDone }) {
-  const [query, setQuery] = useState(''), [found, setFound] = useState(null), [state, setState] = useState({ busy: '', error: '' });
-  useEffect(() => {
-    setFound(null);
-    if (query.trim().length < 2) return undefined;
-    let stopped = false;
-    const timer = setTimeout(async () => {
-      try { const { students } = await api(`${API}/students?q=${encodeURIComponent(query.trim())}`); if (!stopped) { setFound(students); setState({ busy: '', error: '' }); } }
-      catch (error) { if (!stopped) setState({ busy: '', error: error.message }); }
-    }, 300);
-    return () => { stopped = true; clearTimeout(timer); };
-  }, [query]);
+  const [data, setData] = useState(null), [state, setState] = useState({ busy: '', error: '' });
+  useEffect(() => { api(`${API}/students`).then(setData, error => setState({ busy: '', error: error.message })); }, []);
   async function mark(student) {
     const ends = [...student.roles, ...student.clubs.map(club => `Member of ${club}`), ...student.applications.map(club => `Application to ${club}`)];
     if (!await confirmAction({ title: `Mark ${student.name} as graduated?`, danger: true, confirm: 'Mark as graduated', list: ends,
@@ -37,12 +28,10 @@ function MarkGraduated({ ui, onClose, onDone }) {
     try { const graduate = await post(API, { email: student.email }); toast(`${graduate.name} is now a graduate`); onDone(graduate.id); }
     catch (error) { setState({ busy: '', error: error.message }); }
   }
-  return <ui.Dialog title="Mark a student as graduated" note="Find the student by name, MIU ID or email." onClose={onClose}>
-    <ui.Field label="Student"><input type="search" autoFocus autoComplete="off" placeholder="Name, MIU ID or email" value={query} onChange={event => setQuery(event.target.value)} /></ui.Field>
+  return <ui.Dialog title="Mark a student as graduated" note="Choose the major, the batch, then the student." onClose={onClose}>
     {state.error && <p className="certificate-error" role="alert">{state.error}</p>}
-    <p className="sa-note" role="status">{query.trim().length < 2 ? 'Type at least two letters.' : !found ? 'Searching…' : found.length ? '' : 'No student matches. Graduates are not listed here.'}</p>
-    {found?.length > 0 && <ui.Lines items={found.map(student => ({ key: student.email, title: student.name, note: words(student.universityId, student.major, student.clubs.join(', ') || 'No club'),
-      action: <ui.Button small busy={state.busy === student.email} disabled={Boolean(state.busy)} aria-label={`Mark ${student.name} as graduated`} onClick={() => mark(student)}>Mark as graduated</ui.Button> }))} />}
+    {!data ? !state.error && <p className="sa-note" role="status">Loading students…</p> : <ByMajorAndBatch ui={ui} people={data.students} majors={data.majors} describe={total => total ? count(total, 'student') : 'No students'} empty="No students to mark as graduated in this major.">{students => <ui.Lines items={students.map(student => ({ key: student.email, title: student.name, note: words(student.universityId, student.typedMajor, student.clubs.join(', ') || 'No club'),
+      action: <ui.Button small busy={state.busy === student.email} disabled={Boolean(state.busy)} aria-label={`Mark ${student.name} as graduated`} onClick={() => mark(student)}>Mark as graduated</ui.Button> }))} />}</ByMajorAndBatch>}
   </ui.Dialog>;
 }
 
@@ -101,26 +90,27 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
   </ui.Dialog>;
 }
 
-// Majors, then the years students of that major entered the university, then the graduates of both.
+// Majors, then the years students of that major entered the university, then `children` with the people of both.
 const NO_MAJOR = 'No major recorded', NO_BATCH = 'No MIU ID';
-const majorOf = graduate => graduate.major || NO_MAJOR, batchOf = graduate => graduate.batch || NO_BATCH;
-const Choices = ({ label, items, onChoose }) => <div className="sa-stats graduate-choices" role="group" aria-label={label}>
-  {items.map(({ name, graduates }) => <button key={name} type="button" className="sa-stat" onClick={() => onChoose(name)}><strong>{name}</strong><span>{graduates ? count(graduates, 'graduate') : 'No graduates yet'}</span></button>)}
+const majorOf = person => person.major || NO_MAJOR, batchOf = person => person.batch || NO_BATCH;
+const Choices = ({ label, items, describe, onChoose }) => <div className="sa-stats graduate-choices" role="group" aria-label={label}>
+  {items.map(({ name, total }) => <button key={name} type="button" className="sa-stat" onClick={() => onChoose(name)}><strong>{name}</strong><span>{describe(total)}</span></button>)}
 </div>;
-function Browse({ ui, graduates, majors, onOpen }) {
+function ByMajorAndBatch({ ui, people, majors, describe, empty, onMove, children }) {
   const [major, setMajor] = useState(''), [batch, setBatch] = useState('');
-  const go = (nextMajor = '', nextBatch = '') => { ui.clearList?.(); setMajor(nextMajor); setBatch(nextBatch); };
-  const inMajor = graduates.filter(graduate => majorOf(graduate) === major), choices = (names, rows, read) => [...new Set([...names, ...rows.map(read)])].sort().map(name => ({ name, graduates: rows.filter(row => read(row) === name).length }));
+  const go = (nextMajor = '', nextBatch = '') => { onMove?.(); setMajor(nextMajor); setBatch(nextBatch); };
+  const inMajor = people.filter(person => majorOf(person) === major), choices = (names, rows, read) => [...new Set([...names, ...rows.map(read)])].sort().map(name => ({ name, total: rows.filter(row => read(row) === name).length }));
+  const batches = choices(majors.find(item => item.name === major)?.batches || [], inMajor, batchOf).sort((a, b) => (a.name === NO_BATCH) - (b.name === NO_BATCH) || b.name.localeCompare(a.name));
   return <>
     {major && <nav className="graduate-path" aria-label="Major and batch">
       <ui.Button small onClick={() => go()}>All majors</ui.Button>
       {batch && <ui.Button small onClick={() => go(major)}>{`Batches of ${major}`}</ui.Button>}
     </nav>}
     <ui.Heading>{!major ? 'Choose a major' : !batch ? `${major}: choose a batch` : `${major}, ${batch === NO_BATCH ? batch : `batch ${batch}`}`}</ui.Heading>
-    {!major ? <Choices label="Majors" items={choices(majors.map(item => item.name), graduates, majorOf)} onChoose={name => go(name)} />
-      : !batch ? <><p className="sa-note">The batch is the year students entered the university, from their MIU ID.</p>
-        <Choices label="Batches" items={choices(majors.find(item => item.name === major)?.batches || [], inMajor, batchOf).sort((a, b) => (a.name === NO_BATCH) - (b.name === NO_BATCH) || b.name.localeCompare(a.name))} onChoose={name => go(major, name)} /></>
-      : <ui.GraduateList graduates={inMajor.filter(graduate => batchOf(graduate) === batch)} onOpen={onOpen} />}
+    {!major ? <Choices label="Majors" items={choices(majors.map(item => item.name), people, majorOf)} describe={describe} onChoose={name => go(name)} />
+      : !batch ? !batches.length && empty ? <p className="sa-note">{empty}</p> : <><p className="sa-note">The batch is the year students entered the university, from their MIU ID.</p>
+        <Choices label="Batches" items={batches} describe={describe} onChoose={name => go(major, name)} /></>
+      : children(inMajor.filter(person => batchOf(person) === batch))}
   </>;
 }
 
@@ -149,7 +139,9 @@ export function GraduateStudents({ ui }) {
     {template ? <ui.Panel title="Manage Certificate Template"><CertificateTemplates ui={ui} /></ui.Panel> : <>
       {error && <p className="certificate-error" role="alert">{error}</p>}
       {notice && <p className="certificate-notice" role="status">{notice}</p>}
-      {!data ? !error && <p className="sa-note" role="status">Loading graduates…</p> : <Browse ui={ui} {...data} onOpen={graduate => { setNotice(''); setOpenId(graduate.id); }} />}
+      {!data ? !error && <p className="sa-note" role="status">Loading graduates…</p> : <ByMajorAndBatch ui={ui} people={data.graduates} majors={data.majors} describe={total => total ? count(total, 'graduate') : 'No graduates yet'} onMove={ui.clearList}>
+        {graduates => <ui.GraduateList graduates={graduates} onOpen={graduate => { setNotice(''); setOpenId(graduate.id); }} />}
+      </ByMajorAndBatch>}
     </>}
     {adding && <MarkGraduated ui={ui} onClose={() => setAdding(false)} onDone={id => { setAdding(false); setOpenId(id); void load(); }} />}
     {openId && <Profile key={openId} ui={ui} id={openId} onClose={() => setOpenId('')} onIssued={load} onUndone={message => { setOpenId(''); setNotice(message); void load(); }} />}

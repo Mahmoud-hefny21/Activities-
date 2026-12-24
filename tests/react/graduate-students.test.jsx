@@ -1,5 +1,5 @@
 // Graduate Students on the PR, Dean and Admin dashboards (client/components/graduates).
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { closeAdmin, openAdmin, settle } from './admin-page.jsx';
@@ -26,7 +26,10 @@ const profile = { ...graduates[0], phone: '', graduatedBy: 'pr@x.test', roles: [
   events: [{ title: 'Open Day', club: 'Robotics', type: 'Event', date: '2026-03-01', role: 'Attendee', status: 'Approved', stayed: '2 h' }],
   certificates: [{ id: 'c1', studentName: 'Nour Hassan', activityCount: 2, issuedAt: '2026-06-02', issuedBy: 'dean@x.test' }] };
 const template = { id: 't1', fileName: 'design.pdf', page: { width: 842, height: 595 }, fields: defaultFields({ width: 842, height: 595 }), active: false, createdAt: '2026-06-01' };
-const answers = { '/api/graduates': { graduates, majors }, '/api/graduates/g1': profile, '/api/graduates/students?q=': { students: [{ email: 'new@x.test', name: 'Mona Adel', universityId: '', major: '', clubs: ['Chess'], roles: ['President, Chess'], applications: ['Drama'] }] },
+const answers = { '/api/graduates': { graduates, majors }, '/api/graduates/g1': profile, '/api/graduates/students': { majors: [{ name: 'Pharmacy', batches: [] }, { name: 'Dentistry', batches: [] }], students: [
+    { email: 'new@x.test', name: 'Mona Adel', universityId: '2022/00009', major: 'Pharmacy', typedMajor: '', batch: '2022', clubs: ['Chess'], roles: ['President, Chess'], applications: ['Drama'] },
+    { email: 'omar@x.test', name: 'Omar Aly', universityId: '2023/00010', major: 'Pharmacy', typedMajor: '', batch: '2023', clubs: [], roles: [], applications: [] },
+    { email: 'lina@x.test', name: 'Lina Fady', universityId: '', major: 'Other or no major recorded', typedMajor: 'Architecture', batch: '', clubs: [], roles: [], applications: [] }] },
   'POST /api/graduates': { id: 'g1', name: 'Mona Adel' }, 'DELETE /api/graduates/g1': { name: 'Nour Hassan', notes: ['The attendance task for Open Day was given to someone else.'] }, 'POST /api/graduates/images': { fileId: 'a'.repeat(24), ratio: 0.5 }, 'POST /api/graduates/g1/certificates': { certificate: { id: 'c2' } }, '/api/graduates/templates': { templates: [template] }, 'PUT /api/graduates/templates/t1': { template } };
 const press = async name => { await act(async () => fireEvent.click(screen.getByRole('button', { name }))); await settle(); };
 beforeEach(() => { vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {}); vi.stubGlobal('FontFace', class { load() { return Promise.reject(new Error('no font')); } }); HTMLCanvasElement.prototype.getContext = () => null; });
@@ -74,11 +77,32 @@ test.each([['PR', PrBody], ['Dean', DeanBody]])('%s: a major, its batch, then it
   expect(cards()[0]).toContain('Dentistry');
 });
 
+test.each([['PR', () => openStaff(PrBody)], ['Admin', () => openAdmin('graduates', answers, <Graduates />)]])('%s: marking a student goes from major to batch to student, and the page behind stays as it was', async (_, open) => {
+  await open();
+  const before = cards();
+  await press('Mark a student as graduated');
+  const dialog = document.querySelector('dialog:is(.site-dialog, .ad-dialog)'), boxes = () => [...dialog.querySelectorAll('.graduate-choices button')].map(button => button.textContent);
+  const choose = async name => { await act(async () => fireEvent.click(within(dialog).getByRole('button', { name }))); await settle(); };
+  expect(dialog.querySelector('input'), 'no general search').toBeNull();
+  expect(boxes()).toEqual(['DentistryNo students', 'Other or no major recorded1 student', 'Pharmacy2 students']);
+  await choose(/^Pharmacy/);
+  expect(boxes()).toEqual(['20231 student', '20221 student']);
+  await choose(/^2022/);
+  expect(within(dialog).getAllByRole('button', { name: /^Mark .* as graduated$/ }).map(button => button.getAttribute('aria-label'))).toEqual(['Mark Mona Adel as graduated']);
+  await choose('Batches of Pharmacy');
+  expect(boxes()).toHaveLength(2);
+  await choose('All majors'); await choose(/^Dentistry/);
+  expect(dialog.textContent).toContain('No students to mark as graduated in this major.');
+  await choose('All majors'); await choose(/^Other/); await choose(/^No MIU ID/);
+  expect(dialog.textContent).toContain('Lina FadyArchitecture · No club');
+  expect(cards().filter(card => !boxes().includes(card))).toEqual(before);
+});
+
 test('marking a student asks first, names what ends, then opens the profile', async () => {
   const { writes } = await openStaff(PrBody);
   await press('Mark a student as graduated');
-  fireEvent.change(screen.getByPlaceholderText('Name, MIU ID or email'), { target: { value: 'mona' } });
-  await act(async () => { await new Promise(resolve => setTimeout(resolve, 350)); });
+  await act(async () => fireEvent.click(within(document.querySelector('dialog.site-dialog')).getByRole('button', { name: /^Pharmacy/ })));
+  await press(/^2022/);
   window.miuConfirmAction.mockResolvedValueOnce(false);
   await press('Mark Mona Adel as graduated');
   expect(window.miuConfirmAction.mock.calls[0][0].list).toEqual(['President, Chess', 'Member of Chess', 'Application to Drama']);
