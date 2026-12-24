@@ -119,3 +119,24 @@ test('earlier check-ins get the role of who ran the event, only where it is cert
   [account('b@m.test', '2026-01-01', { role: 'vice_president', clubId: 1 }), account('c@m.test', '2026-06-01', { role: 'head', clubId: 1 }), account('d@m.test', '2026-01-01', { role: 'head', clubId: 1 }, { role: 'head', clubId: 2 })], [{ id: 2, events: [{ requestId: 5 }] }, { id: 3, events: [{ requestId: 5, collaboratorIds: [1] }] }]);
   assert.deepEqual(found, [{ _id: 'task', role: 'organizer' }, { _id: 'old', role: 'vice_president' }, { _id: 'together', role: 'vice_president' }]);
 });
+
+test('a deployment only fills in what is empty: what the university typed stays', async () => {
+  const { fillPerson, fillClub } = require('../changed database script/fix-club-data.cjs');
+  const known = { name: 'Mona Adel Samir', major: 'Pharmacy', phone: '0100' };
+  assert.deepEqual(fillPerson({ email: 'mona2401234@miuegypt.edu.eg', name: 'Mona Adel', universityId: '1999/1', major: 'BI', phone: '' }, known), { phone: '0100' });
+  const typed = { email: 'a@miuegypt.edu.eg', name: 'Mona Adel', universityId: '1', major: 'BI', phone: '1', committee: 'DI', position: 'Board' };
+  const chain = value => { const query = { select: () => query, session: () => query, lean: async () => value, then: (...done) => Promise.resolve(value).then(...done) }; return query; };
+  let saved = 0; const club = { members: 5, memberRoster: [{ ...typed }], save: async () => { saved += 1; } };
+  const models = { Club: { findOne: () => chain(club) }, ClubAccount: { find: () => chain([]) }, Application: { find: () => chain([]) } };
+  const result = await fillClub({ ...models, session: {}, clubId: 1, known: new Map([[typed.email, known]]) });
+  assert.deepEqual([club.memberRoster, club.members, saved, result.fixed], [[typed], 1, 1, ['number of members: 1 (was 5)']]);
+  await fillClub({ ...models, session: {}, clubId: 1 });
+  assert.equal(saved, 1, 'nothing to save the second time');
+});
+
+test('with --auto only the filling jobs are saved', () => {
+  const source = require('node:fs').readFileSync(require.resolve('../changed database script/fix-club-data.cjs'), 'utf8');
+  const jobs = source.slice(source.indexOf('const jobs = ['), source.indexOf('let left = 0'));
+  assert.deepEqual([...jobs.matchAll(/session => (\w+)\([^\n]*(?:\n(?! *(?:\[|\.\.\.))[^\n]*)*/g)].filter(([text]) => /\), true\]/.test(text)).map(match => match[1]), ['fillClub', 'fixStudents', 'fixAttendance', 'addSignedCertificate']);
+  assert.match(source, /const saves = apply && \(safe \|\| !auto\)/);
+});

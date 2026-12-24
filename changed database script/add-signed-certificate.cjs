@@ -17,12 +17,13 @@ function stacked(fields) {
   return old ? { ...fields, layers: fields.layers.map(layer => layer === old ? { ...old, stacked: true } : layer) } : null;
 }
 
-async function addSignedCertificate({ CertificateFile, CertificateTemplate, session }) {
+// keep: a design that is there already stays exactly as staff left it.
+async function addSignedCertificate({ CertificateFile, CertificateTemplate, session, keep = false }) {
   const none = { fixed: [], ask: [] };
   const designs = await CertificateTemplate.find({}).session(session).lean();
   const there = designs.find(item => item.fileName.trim().toLowerCase() === NAME.toLowerCase());
   if (there) {
-    const fields = stacked(there.fields);
+    const fields = !keep && stacked(there.fields);
     if (!fields) return none;
     await CertificateTemplate.updateOne({ _id: there._id }, { $set: { fields, original: stacked(there.original) || there.original || fields } }, { session });
     return { fixed: [`"${there.fileName}": the icon, number and label of the events and rank are under each other`], ask: [] };

@@ -16,7 +16,7 @@ there once, or use the double-click file:
 2. Double-click **fix-club-data.cmd** in this folder. It asks nothing and does everything:
    - installs new packages if the branch needs them
    - adds the tables and columns this version needs, only when some are missing (sync-original-database.sql, below)
-   - fixes the data of all members, students, staff and clubs (the list is further down)
+   - fills in missing details, and lists what differs without changing it (further down)
 3. Read the lines with "PLEASE CHECK": only a person can decide those. Start the site again.
 
 **It saves at once, on the database in `.env`.** It makes no backup, so use a database you have a backup of. To only look first, use the command without `--apply` further down.
@@ -106,16 +106,22 @@ and a second run does nothing. Photos kept on Cloudinary are not affected (the d
 
 ## Checking and fixing all members, staff and clubs in one go
 
+**On a deployment, at `npm start` and with the double-click file it never replaces or deletes what is saved** (decided by the owner on
+2026-12-25, because the university works in its own database). There it only fills in missing names, IDs, majors and phone
+numbers, corrects the saved number of members, links check-ins to their student and role, approves attendance that waited for the
+Dean, and adds the signed certificate when it was never there. Everything else in the list below is printed as "LEFT AS IT IS" and
+saved only by the full command, `--apply --database <name>`. Nothing copies records from one database to another.
+
 **fix-club-data.cjs** checks every member, student account, staff account and active club, and makes the saved data agree
-with itself. The easy way is the double-click file above. The same by hand, from the project folder:
+with itself. The full command, from the project folder:
 
 ```
 node "changed database script/fix-club-data.cjs"
 node "changed database script/fix-club-data.cjs" --apply --database <your database name>
 ```
 
-The first command saves nothing: it lists what would be fixed, and what a person has to check. The second one saves,
-like the double-click file. It does this:
+The first command saves nothing: it lists what would be fixed, and what a person has to check. The second one saves.
+It does this:
 
 - a Vice President, Head or Co-Head badge without its dashboard gets the dashboard
 - someone who has one of those roles but a plain badge gets the badge (developer accounts are left alone)

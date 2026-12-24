@@ -3,7 +3,8 @@
 // missing tables and columns (database-structure.cjs).
 // Trial run (saves nothing):  node "changed database script/fix-club-data.cjs"
 // Save:                       node "changed database script/fix-club-data.cjs" --apply --database <name>
-// Or double-click fix-club-data.cmd: it does everything at once (--auto) on the database in .env. Uses the site's own .env database settings. Nobody is removed and nobody loses a role. A second run finds nothing to do.
+// Every deployment, "npm start" and fix-club-data.cmd run it with --auto, on the database in .env. Decided by the owner on 2026-12-25: --auto never
+// replaces or deletes what is saved there. It fills in what is empty; the rest is only printed ("LEFT AS IT IS") for a person to decide. Uses the site's own .env database settings. Nobody is removed and nobody loses a role. A second run finds nothing to do.
 // The trial run makes the same changes in a transaction and rolls them back, so what it prints is what --apply saves.
 const path = require('node:path');
 const { committeeKey, sameCommittee, withoutHeadTitle } = require('../services/clubs/committee-match');
@@ -89,6 +90,8 @@ function tidyPerson(person, known = {}) {
   const right = { name: known.name || person.name || '', universityId: miuIdFromEmail(norm(person.email)) || person.universityId || '', major: standardMajor(person.major) || known.major || '', phone: person.phone || known.phone || '' };
   return Object.fromEntries(Object.entries(right).filter(([key, value]) => value && value !== person[key]));
 }
+// Only what is empty: what someone typed stays.
+const fillPerson = (person, known) => Object.fromEntries(Object.entries(tidyPerson(person, known)).filter(([key]) => !String(person[key] || '').trim()));
 function describe(changes, was) {
   const filled = key => changes.filter((change, i) => change[key] && !was[i][key]).length, all = key => changes.filter(change => change[key]).length;
   return [[all('major') - filled('major'), 'majors written the standard way'], [filled('major'), 'missing majors filled in'], [filled('phone'), 'missing phone numbers filled in'], [all('name'), 'names written like in the person\'s other records'],
@@ -116,6 +119,29 @@ function extraHeads(committee, heads) {
   const main = heads.filter(item => badgeRules.isHeadTitle(item.position) && badgeRules.headTitle(item) === 'Head');
   const keep = main.find(item => sameCommittee(withoutHeadTitle(item.position), committee)) || main[0];
   return main.filter(item => item !== keep);
+}
+
+// The same count as the site shows: the list, accepted students, and the president, vice presidents and heads.
+async function memberTotal({ ClubAccount, session, clubId, roster, accepted }) {
+  const joined = accepted.filter(item => item.status === 'accepted').map(item => norm(item.email));
+  const staffAccounts = await ClubAccount.find({}).select('email role clubId committee assignedClubIds roleAssignments').session(session).lean();
+  return countMembers({ roster: Array.from(roster), acceptedEmails: joined, blankEmailCount: joined.filter(email => !email).length, leaders: leadersByClub(staffAccounts).get(clubId) });
+}
+
+// The part of fixClub that is safe on a database others work in: missing details, and the number of members (nobody types it).
+async function fillClub({ Club, ClubAccount, Application, session, clubId, known = new Map() }) {
+  const club = await Club.findOne({ id: clubId }).select('members memberRoster').session(session), changes = [], was = [];
+  for (const member of club.memberRoster) {
+    const change = fillPerson(member, known.get(norm(member.email)));
+    if (!Object.keys(change).length) continue;
+    was.push({ name: member.name, universityId: member.universityId, major: member.major, phone: member.phone }); changes.push(change);
+    Object.assign(member, change);
+  }
+  const fixed = describe(changes, was), accepted = await Application.find({ clubId, status: 'accepted' }).select('email status').session(session).lean();
+  const total = await memberTotal({ ClubAccount, session, clubId, roster: club.memberRoster, accepted });
+  if (club.members !== total) { fixed.push(`number of members: ${total} (was ${club.members})`); club.members = total; }
+  if (fixed.length) await club.save({ session });
+  return { fixed, ask: [] };
 }
 
 async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmin, known = new Map() }) {
@@ -255,10 +281,7 @@ async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmi
     fixed.push(`${item.email}: the application has the same name now`);
   }
   fixed.push(...describe(changes, was));
-  // The same count as the site shows: the list, accepted students, and the president, vice presidents and heads.
-  const joined = accepted.filter(item => item.status === 'accepted').map(item => norm(item.email));
-  const staffAccounts = await ClubAccount.find({}).select('email role clubId committee assignedClubIds roleAssignments').session(session).lean();
-  const total = countMembers({ roster: Array.from(last.memberRoster), acceptedEmails: joined, blankEmailCount: joined.filter(email => !email).length, leaders: leadersByClub(staffAccounts).get(clubId) });
+  const total = await memberTotal({ ClubAccount, session, clubId, roster: last.memberRoster, accepted });
   const countWrong = last.members !== total;
   if (countWrong) {
     fixed.push(`number of members: ${total} (was ${last.members})`);
@@ -283,10 +306,10 @@ async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmi
 }
 
 // Student accounts: the same rules. The student's own major and phone are never replaced by a club's.
-async function fixStudents({ StudentAccount, session, known }) {
+async function fixStudents({ StudentAccount, session, known, tidy = tidyPerson }) {
   const changes = [], was = [], names = [];
   for (const student of await StudentAccount.find({}).select('email name universityId major phone').session(session).lean()) {
-    const change = tidyPerson(student, known.get(norm(student.email)));
+    const change = tidy(student, known.get(norm(student.email)));
     if (!Object.keys(change).length) continue;
     await StudentAccount.updateOne({ _id: student._id }, { $set: change }, { session, runValidators: true });
     was.push(student); changes.push(change);
@@ -412,37 +435,43 @@ async function main() {
     if (other) joinedNames.push(`${email}: "${other}" is now "${name}", one name for one email`);
   }
   let fixes = 0, questions = 0, failures = 0;
-  const jobs = [...clubs.map(({ id, name }) => [name, session => fixClub({ Club, ClubAccount, Application, session, clubId: id, isAdmin: email => norm(email) === adminEmail, known })]),
+  // [name, work, saves]. With --auto the full fixes run after the safe ones, and are rolled back: they are only printed.
+  const jobs = [...(auto ? [...clubs.map(({ id, name }) => [name, session => fillClub({ Club, ClubAccount, Application, session, clubId: id, known }), true]),
+    ['Student accounts', session => fixStudents({ StudentAccount, session, known, tidy: fillPerson }), true]] : []),
+    ...clubs.map(({ id, name }) => [name, session => fixClub({ Club, ClubAccount, Application, session, clubId: id, isAdmin: email => norm(email) === adminEmail, known })]),
     ['Student accounts', session => fixStudents({ StudentAccount, session, known })],
-    ['Attendance', session => fixAttendance({ AttendanceRecord, AttendanceAssignment, Club, ClubAccount, Graduate, session })],
+    ['Attendance', session => fixAttendance({ AttendanceRecord, AttendanceAssignment, Club, ClubAccount, Graduate, session }), true],
     ['Saved majors', session => fixSavedMajors({ models: { applications: Application, 'check-ins': AttendanceRecord, graduates: Graduate }, session })],
-    ['Certificate', session => addSignedCertificate({ CertificateFile, CertificateTemplate, session })],
+    ['Certificate', session => addSignedCertificate({ CertificateFile, CertificateTemplate, session, keep: auto }), true],
     ['Test events', session => removeTestEvents({ Club, UniversityContent, EventRegistration, AttendanceRecord, AttendanceSession, session })],
     ['Notifications', session => removeOldNotifications({ WorkflowNotification, NotificationDispatch, session })],
     ['Test leftovers', session => removeTestLeftovers({ StudentFeedback, CirclePass, UniversityContent, AccountPhoto, StudentAccount, ClubAccount,
       ContentRequest, SpeakerInvite, EventRegistration, AttendanceRecord, session })]];
-  for (const [name, work] of jobs) {
+  let left = 0;
+  for (const [name, work, safe] of jobs) {
+    const saves = apply && (safe || !auto);
     const session = await persistence.startSession();
     try {
       session.startTransaction();
       await session.pending;
       const { fixed, ask } = await work(session);
-      await (apply ? session.commitTransaction() : session.abortTransaction());
-      for (const line of fixed) console.log(`${name}: ${line}`);
+      await (saves ? session.commitTransaction() : session.abortTransaction());
+      for (const line of fixed) console.log(`${name}: ${auto && !saves ? 'LEFT AS IT IS, the full command would do this: ' : ''}${line}`);
       for (const line of ask) console.log(`${name}: PLEASE CHECK: ${line}`);
-      fixes += fixed.length; questions += ask.length;
+      if (auto && !saves) left += fixed.length; else fixes += fixed.length;
+      questions += ask.length;
     } catch (error) {
       await session.abortTransaction().catch(() => {});
       failures += 1;
       console.log(`${name}: NOT CHANGED: ${error.message}`);
     } finally { await session.endSession(); }
   }
-  for (const line of joinedNames) console.log(`Names: ${line}`);
+  if (!auto) for (const line of joinedNames) console.log(`Names: ${line}`);
   for (const line of checkStaff(accounts, allClubs)) { console.log(`Staff: PLEASE CHECK: ${line}`); questions += 1; }
   console.log(`\nChecked ${clubs.length} clubs, ${clubs.reduce((sum, club) => sum + (club.memberRoster || []).length, 0)} memberships, ${students.length} student accounts, ${accounts.length} staff accounts.`);
-  console.log(`${database}: ${fixes} ${apply ? 'fixed' : 'to fix (trial run, nothing saved)'}, ${questions} for you to check, ${failures} failed`);
+  console.log(`${database}: ${fixes} ${apply ? 'fixed' : 'to fix (trial run, nothing saved)'}, ${left} left as they are, ${questions} for you to check, ${failures} failed`);
   process.exit(failures ? 1 : 0);
 }
 
-module.exports = { decidedName, committeeOnBadge, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, checkStaff, fixClub, fixSavedMajors, missedRoles };
+module.exports = { decidedName, committeeOnBadge, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, fillPerson, checkStaff, fixClub, fillClub, fixSavedMajors, missedRoles };
 if (require.main === module) main().catch(error => { console.error(error.message); process.exit(1); });
