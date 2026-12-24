@@ -18,8 +18,9 @@ async function removeTestLeftovers({ StudentFeedback, CirclePass, UniversityCont
   done(await remove(CirclePass, { eventKey: { $in: ids.filter(id => !kept.includes(id)).map(id => `miu:0:${id}`) } }), 'passes of test events');
   const emails = (await AccountPhoto.find({}).select('email').session(session).lean()).map(item => item.email).filter(isTestEmail);
   if (emails.length) {
-    const owners = await Promise.all([StudentAccount, ClubAccount].map(Model => Model.find({ email: { $in: emails } }).select('email').session(session).lean()));
-    const used = new Set(owners.flat().map(item => item.email));
+    const used = new Set();
+    // One after the other: a transaction has one connection.
+    for (const Model of [StudentAccount, ClubAccount]) for (const item of await Model.find({ email: { $in: emails } }).select('email').session(session).lean()) used.add(item.email);
     done(await remove(AccountPhoto, { email: { $in: emails.filter(email => !used.has(email)) } }), 'photos of test accounts');
   }
   return { fixed, ask: [] };
