@@ -36,7 +36,7 @@ test('BUG-11: links opened from another site reload once so SameSite=Strict sess
 });
 
 test('SEC-01: the club-event cleanup matches exact events and refuses to shift legacy registrations', () => {
-  const { plan, TARGETS } = require('../scripts/cleanup/remove-test-club-events.cjs');
+  const { plan, TARGETS } = require('../changed database script/remove-test-club-events.cjs');
   assert.deepEqual(TARGETS.map(t => t.title), ['E2E Tech Talk', 'testing', 'test']);
   const clubs = [
     { id: 1, name: 'Utopia', events: [{ requestId: 1, title: 'Real' }, { requestId: 2, title: 'E2E Tech Talk' }] },

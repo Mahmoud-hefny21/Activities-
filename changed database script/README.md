@@ -125,7 +125,10 @@ like the double-click file. It does this:
 
 It only lists: clubs without a president, vice president or Faculty Advisor, and accounts with a role that leads nowhere.
 
-It only edits and deletes nothing: events, posts, booths, sponsors, requests, members and attendance all stay.
+It deletes only three test events, with their registrations and attendance, as the owner asked on 2026-12-24: "E2E Tech Talk" of
+Utopia, "testing" and "test" of MIU-MUNAL (`remove-test-club-events.cjs`, matched by club, number and exact title).
+
+Everything else it only edits: events, posts, booths, sponsors, requests, members and attendance all stay.
 Nobody is removed and nobody loses a role. Each club is saved
 completely or not at all, and running it again finds nothing to do.
 
