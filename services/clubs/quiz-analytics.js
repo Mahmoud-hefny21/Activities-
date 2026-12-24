@@ -13,7 +13,7 @@ const engine = require('../../client/lib/quiz-engine.mjs');
 // Top 3 clubs for these answers get 3, 2 and 1 points.
 function scoreSubmission(body, clubs = []) {
   const answers = body?.answers;
-  if (!answers || typeof answers !== 'object' || Array.isArray(answers) || !engine.validAnswers(answers)) return null;
+  if (!answers || typeof answers !== 'object' || Array.isArray(answers) || !engine.validAnswers(answers, clubs)) return null;
   const top = engine.recommend(clubs, answers);
   return { scores: top.map((row, index) => ({ clubId: Number(row.club.id), points: 3 - index })) };
 }
@@ -36,7 +36,7 @@ function registerQuizAnalytics(app, { requireAdmin, requireLiveDatabase, getClub
     }
   };
   app.post('/api/quiz/submissions', safe(async (req, res) => {
-    const submission = scoreSubmission(req.body, getClubs());
+    const submission = scoreSubmission(req.body, (await getClubs()).filter(club => !club.archivedAt));
     if (!submission) return res.status(400).json({ message: 'Complete all quiz questions with valid answers.' });
     const email = String(await getAccountEmail(req, res) || '').trim().toLowerCase();
     if (!email) return res.status(401).json({ message: 'Sign in to have your quiz points counted.' });
@@ -57,7 +57,7 @@ function registerQuizAnalytics(app, { requireAdmin, requireLiveDatabase, getClub
     const byId = new Map();
     for (const record of records) for (const row of record.scores) byId.set(Number(row.clubId), (byId.get(Number(row.clubId)) || 0) + Number(row.points));
     const clubs = new Map();
-    for (const club of getClubs()) clubs.set(Number(club.id), { clubId: Number(club.id), name: club.name });
+    for (const club of await getClubs()) clubs.set(Number(club.id), { clubId: Number(club.id), name: club.name });
     res.json({ totalSubmissions, clubs: [...clubs.values()].map(club => ({ ...club, points: byId.get(club.clubId) || 0 }))
       .sort((a, b) => b.points - a.points || a.name.localeCompare(b.name)) });
   }));

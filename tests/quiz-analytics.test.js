@@ -3,8 +3,14 @@ const assert = require('node:assert/strict');
 const { scoreSubmission, registerQuizAnalytics } = require('../services/clubs/quiz-analytics');
 const { aggregateStream } = require('../database/aggregate-stream');
 const engine = require('../client/lib/quiz-engine.mjs');
-const answers = Object.fromEntries(engine.QUESTIONS.map(question => [question.id, question.options[0].id]));
 const CLUBS = [{ id: 1, name: 'Current club name', category: 'Coding and programming', status: 'open' }, { id: 999, name: '<New club>', category: 'Model United Nations debate', status: 'open' }, { id: 5, name: 'Theatre', category: 'Drama and music', status: 'closed' }];
+// The answers a student gives when each question is answered by `choose`.
+const answer = (clubs, choose) => {
+  const answers = {};
+  for (let step = 0; step < engine.COUNT; step++) { const question = engine.quizQuestions(clubs, answers)[step]; answers[question.id] = (choose(question) || question.options[0]).id; }
+  return answers;
+};
+const answers = answer(CLUBS, question => question.options[0]);
 const first = '00000000-0000-4000-8000-000000000001';
 const second = '00000000-0000-4000-8000-000000000002';
 
@@ -19,7 +25,7 @@ function fixture() {
   const app = { post: (url, ...handlers) => routes.set('POST ' + url, handlers), get: (url, ...handlers) => routes.set('GET ' + url, handlers) };
   let ready = true;
   registerQuizAnalytics(app, {
-    model, getClubs: () => CLUBS,
+    model, getClubs: async () => CLUBS,
     getAccountEmail: async req => req.email,
     requireAdmin: (req, res, next) => req.admin ? next() : res.status(401).json({ message: 'Sign in.' }),
     requireLiveDatabase: res => ready || (res.status(503).json({ message: 'Unavailable' }), false)
@@ -48,9 +54,9 @@ test('scores on the server (top clubs get 3, 2, 1) and ignores submitted point v
   assert.deepEqual(scoreSubmission({ answers, scores: [{ clubId: 1, points: 999999 }] }, CLUBS), baseline);
 });
 test('quiz has 10 short questions and recommends the 3 best open clubs', () => {
-  assert.equal(engine.QUESTIONS.length, 10);
-  assert.ok(engine.QUESTIONS.every(q => q.text.length <= 40 && q.options.every(o => o.label.length <= 24)));
-  const tech = Object.fromEntries(engine.QUESTIONS.map(q => [q.id, (q.options.find(o => o.tags.tech) || q.options[0]).id]));
+  assert.equal(engine.quizQuestions(CLUBS).length, 10);
+  assert.ok(engine.quizQuestions([]).every(q => q.text.length <= 40 && q.options.every(o => o.label.length <= 24)));
+  const tech = { ...answer(CLUBS, q => q.options.find(o => o.tags.tech)), q10: '' };
   const top = engine.recommend([...CLUBS, { id: 7, name: 'Rawi', tagline: 'Storytelling', status: 'open' }], tech);
   assert.equal(top[0].club.id, 1, 'the coding club wins for tech answers');
   assert.ok(top.every(row => row.club.status !== 'closed'));
@@ -71,7 +77,7 @@ test('retakes and new browser attempt IDs cannot add a second contribution for t
   assert.equal((await send(first)).statusCode, 200);
   await send(first);
   assert.equal(f.saved.size, 1);
-  const changed = { ...answers, q1: 'q1b', q3: 'q3b' };
+  const changed = { ...answers, q1: 'q1-debate', q3: 'q3b', q10: 'q10-999' };
   await send(first, changed);
   await send(second, changed);
   assert.equal(f.saved.size, 1);
@@ -125,4 +131,20 @@ test('BL-06: records from older scoring (points added up across retakes) are lef
   const valid = [...f.saved.values()].find(record => !['account:legacy', 'account:forged'].includes(record.attemptId));
   assert.equal(totals.clubs.reduce((sum, club) => sum + club.points, 0), valid.scores.reduce((sum, row) => sum + row.points, 0), 'only the valid record counts');
   assert.ok(totals.clubs.every(club => club.points <= 3));
+});
+
+test('a new club is in the quiz at once: its interest in the first question, itself in the last, and it can win', () => {
+  const labels = (clubs, step, given) => engine.quizQuestions(clubs, given)[step].options.map(option => option.label);
+  for (const club of [{ id: 50, name: 'Falcons', category: 'Sports', status: 'open' }, { id: 51, name: 'Bees', category: 'Beekeeping', status: 'open' }, { id: 52, name: 'Blank', category: 'Other', status: 'open' }]) {
+    const clubs = [...CLUBS, club], interest = { 50: 'Sports & fitness', 51: 'Beekeeping', 52: 'Blank' }[club.id];
+    assert.ok(!labels(CLUBS, 0).includes(interest));
+    assert.ok(labels(clubs, 0).includes(interest));
+    const given = answer(clubs, q => q.id === 'q10' ? q.options.find(o => o.id === 'q10-' + club.id) : q.options.find(o => o.label === interest || o.tags.sports));
+    assert.ok(labels(clubs, 9, given).includes(club.name));
+    assert.equal(scoreSubmission({ answers: given }, clubs).scores[0].clubId, club.id);
+    assert.ok(!labels([...CLUBS, { ...club, status: 'closed' }], 0).includes(interest), 'a closed club is not offered');
+  }
+});
+test('interests come from whole words, not from letters inside other words', () => {
+  assert.deepEqual(engine.clubProfile({ name: 'PACE', category: 'Sports activity club', description: 'United, dedicated students at Misr International University' }), { sports: 3 });
 });

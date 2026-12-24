@@ -7780,7 +7780,9 @@ app.post('/api/password-reset/confirm', limitPasswordResetRequests, async (req, 
 
 registerFeedbackRoutes(app, { Club, UniversityContent, requireStudentAuth, isAdminSessionValid, getClubAccountFromRequest, requireLiveDatabase });
 require('./services/clubs/quiz-analytics').registerQuizAnalytics(app, {
-  requireAdmin, requireLiveDatabase, getClubs: () => clubs,
+  requireAdmin, requireLiveDatabase,
+  // From the database: this process's own list misses a club added through another server.
+  getClubs: () => Club.find({}).select('id name category tagline description status archivedAt').lean(),
   getAccountEmail: async (req, res) => {
     const student = await getStudentAccountFromRequest(req, res, false);
     if (student) return student.email;

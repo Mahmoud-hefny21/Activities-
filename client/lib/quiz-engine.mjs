@@ -1,47 +1,74 @@
-// Interest tags and the words that reveal them in a club's details.
+// The questions follow the clubs on the site: the first one offers every interest an open club has, answers no club can
+// match are left out, and the last one shows the clubs themselves. A club added by the administrator is in the quiz at once.
+
+// Interests, and the words that reveal them in a club's details. A word matches from its beginning ("art " only as a whole word).
 const TAGS = {
-  tech: { label: 'technology', words: ['tech', 'code', 'coding', 'program', 'software', 'engineer', 'ieee', 'computer', 'developer', 'microsoft', 'msp', 'acpc', 'hackathon', 'robot', ' ai ', 'artificial', 'web', 'app', 'activex', 'data', 'cyber', 'electronic'] },
-  debate: { label: 'debate & public speaking', words: ['debate', 'united nations', 'mun', 'diplomac', 'public speaking', 'politic', 'negotiat', 'model ', 'parliament', 'speech'] },
-  art: { label: 'art & design', words: ['art', 'design', 'draw', 'paint', 'photo', 'jewel', 'craft', 'creative', 'visual', 'fashion', 'handmade'] },
-  performance: { label: 'stage & music', words: ['theat', 'drama', 'acting', 'music', 'sing', 'band', 'perform', 'stage', 'dance', 'tuner', 'tunner', 'choir'] },
-  business: { label: 'business & careers', words: ['business', 'entrepreneur', 'startup', 'marketing', 'finance', 'career', 'aiesec', 'pace', 'cdc', 'workshop', 'warsha', 'econom', 'professional', 'employ', 'internship'] },
-  community: { label: 'helping the community', words: ['volunteer', 'charity', 'community', 'social', 'impact', 'sustainab', 'environment', 'donat', 'help', 'awareness', 'entity'] },
-  health: { label: 'health', words: ['health', 'medical', 'medicine', 'pharma', 'dental', 'first aid', 'ihepc', 'hospital', 'blood', 'wellbeing', 'nutrition'] },
-  media: { label: 'media & storytelling', words: ['media', 'ted', 'talk', 'film', 'video', 'content', 'writ', 'rawi', 'story', 'journal', 'podcast', 'idea'] },
-  games: { label: 'gaming', words: ['game', 'gaming', 'esport', 'gamer', 'tournament', 'play'] },
-  leadership: { label: 'leadership', words: ['leader', 'lead', 'manag', 'innovation', 'utopia', 'initiative', 'organiz', 'team'] },
-  international: { label: 'international culture', words: ['international', 'exchange', 'global', 'travel', 'cultur', 'world', 'language', 'abroad'] }
+  tech: { icon: '💻', option: 'Tech & coding', label: 'technology', words: ['technolog', 'technical', 'tech ', 'code ', 'coding', 'programming', 'programmer', 'software', 'engineer', 'computer', 'developer', 'hackathon', 'robot', 'ai ', 'artificial', 'cyber', 'web ', 'app ', 'apps ', 'data ', 'electronic'] },
+  art: { icon: '🎨', option: 'Art & design', label: 'art & design', words: ['art ', 'arts ', 'artist', 'design', 'draw', 'paint', 'sketch', 'photo', 'jewel', 'craft', 'fashion', 'handmade'] },
+  performance: { icon: '🎭', option: 'Stage & music', label: 'stage & music', words: ['theat', 'drama', 'acting', 'actor', 'music', 'singing', 'singer', 'band ', 'perform', 'stage ', 'danc', 'choir', 'tuner'] },
+  sports: { icon: '⚽', option: 'Sports & fitness', label: 'sports', words: ['sport', 'athlet', 'fitness', 'football', 'basketball', 'volleyball', 'tennis', 'gym ', 'swim', 'running'] },
+  community: { icon: '🤝', option: 'Helping people', label: 'helping people', words: ['volunt', 'charit', 'community service', 'donat', 'awareness', 'humanit', 'homeless', 'people in need', 'sustainab', 'environment'] },
+  health: { icon: '🩺', option: 'Health & wellbeing', label: 'health', words: ['health', 'medic', 'pharma', 'dental', 'hepatitis', 'drug', 'hospital', 'blood', 'first aid', 'wellbeing', 'well being', 'mindful', 'relax', 'psycholog', 'nutrition'] },
+  business: { icon: '💼', option: 'Business', label: 'business & careers', words: ['business', 'entrepreneur', 'startup', 'start up', 'marketing', 'finance', 'career', 'econom', 'employ', 'internship'] },
+  debate: { icon: '🗣️', option: 'Debate & speaking', label: 'debate & public speaking', words: ['debat', 'united nations', 'mun ', 'diplomac', 'diplomat', 'public speaking', 'politic', 'negotiat', 'parliament'] },
+  media: { icon: '🎙️', option: 'Media & stories', label: 'media & storytelling', words: ['media ', 'ted ', 'tedx', 'film', 'video', 'podcast', 'journal', 'storytell', 'content', 'writing', 'writer'] },
+  games: { icon: '🎮', option: 'Gaming', label: 'gaming', words: ['gaming', 'gamer', 'game ', 'games ', 'esport', 'anime', 'chess'] },
+  trips: { icon: '🧳', option: 'Trips', label: 'trips', words: ['trip', 'travel', 'hiking', 'camping', 'adventure', 'tourism'] },
+  events: { icon: '🎪', option: 'Running events', label: 'running events', words: ['usher', 'crowd', 'organizer', 'organiser', 'organizing', 'organising', 'event planning', 'event management'] },
+  leadership: { icon: '🧭', option: 'Leading a team', label: 'leadership', words: ['leader', 'innovation', 'initiative', 'management'] },
+  international: { icon: '🌍', option: 'Other cultures', label: 'international culture', words: ['international', 'exchange', 'global', 'cultur', 'cross cultur', 'language', 'abroad'] }
 };
 
 const QUESTIONS = [
-  { id: 'q1', text: 'What do you enjoy most?', options: [['💻', 'Tech & coding', { tech: 3 }], ['🎨', 'Art & design', { art: 3 }], ['🎭', 'Stage & music', { performance: 3 }], ['🤝', 'Helping people', { community: 2, health: 1 }], ['💼', 'Business', { business: 3 }], ['🎮', 'Gaming', { games: 3 }]] },
-  { id: 'q2', text: 'Pick a weekend plan', options: [['🧩', 'A hackathon', { tech: 2 }], ['🎤', 'A talk or workshop', { media: 1, business: 1 }], ['🌱', 'Volunteering', { community: 2 }], ['🎬', 'A show or rehearsal', { performance: 2 }], ['🕹️', 'A game tournament', { games: 2 }]] },
-  { id: 'q3', text: 'Which skill do you want?', options: [['⌨️', 'Coding', { tech: 2 }], ['🗣️', 'Public speaking', { debate: 2, leadership: 1 }], ['✏️', 'Design', { art: 2 }], ['🧭', 'Leading a team', { leadership: 2, business: 1 }], ['📖', 'Storytelling', { media: 2 }]] },
-  { id: 'q4', text: 'In a team, you are…', options: [['📋', 'The planner', { leadership: 2 }], ['💡', 'The creative', { art: 1, media: 1 }], ['🔧', 'The problem-solver', { tech: 2 }], ['📣', 'The speaker', { debate: 2 }], ['💛', 'The helper', { community: 2 }]] },
-  { id: 'q5', text: 'What would you read about?', options: [['🤖', 'Tech & AI', { tech: 2 }], ['🌍', 'World news', { debate: 1, international: 1 }], ['🩺', 'Health', { health: 2 }], ['📈', 'Startups & money', { business: 2 }], ['🎞️', 'Movies & stories', { media: 1, performance: 1 }]] },
-  { id: 'q6', text: 'Pick an event', options: [['🏆', 'Coding contest', { tech: 2 }], ['🏛️', 'Debate conference', { debate: 2 }], ['❤️', 'Charity campaign', { community: 1, health: 1 }], ['🎶', 'Concert or play', { performance: 2 }], ['🎙️', 'TED-style talk', { media: 2 }]] },
-  { id: 'q7', text: 'How do you like to work?', options: [['🎉', 'With big crowds', { performance: 1, debate: 1 }], ['👥', 'In a small team', { tech: 1, art: 1 }], ['🔀', 'A bit of both', { leadership: 1 }], ['🙋', 'One-to-one, helping', { health: 1, community: 1 }]] },
-  { id: 'q8', text: 'Your dream impact', options: [['📱', 'Build an app', { tech: 2 }], ['⚖️', 'Change opinions', { debate: 2 }], ['📢', 'Raise awareness', { health: 1, community: 1 }], ['🚀', 'Start a business', { business: 2 }], ['😄', 'Entertain people', { performance: 1, games: 1 }]] },
-  { id: 'q9', text: 'Other cultures & travel?', options: [['✈️', 'Love it', { international: 2 }], ['🙂', 'Sometimes', { international: 1 }], ['🏠', 'Not really', {}]] },
-  { id: 'q10', text: 'What do you like making?', options: [['🤖', 'Code or robots', { tech: 2 }], ['📸', 'Photos or videos', { media: 1, art: 1 }], ['💍', 'Crafts or jewellery', { art: 2 }], ['🗓️', 'Plans & events', { leadership: 1, business: 1 }], ['♟️', 'Game strategies', { games: 2 }]] }
+  { id: 'q2', text: 'Pick a weekend plan', options: [['🧩', 'A hackathon', { tech: 2 }], ['🎤', 'A talk or workshop', { media: 1, business: 1 }], ['🌱', 'Volunteering', { community: 2 }], ['🎬', 'A show or rehearsal', { performance: 2 }], ['🕹️', 'A game tournament', { games: 2 }], ['⚽', 'A match or a workout', { sports: 2 }], ['🧳', 'A trip', { trips: 2 }], ['🖍️', 'Drawing or crafts', { art: 2 }]] },
+  { id: 'q3', text: 'Which skill do you want?', options: [['⌨️', 'Coding', { tech: 2 }], ['🗣️', 'Public speaking', { debate: 2, leadership: 1 }], ['✏️', 'Design', { art: 2 }], ['🧭', 'Leading a team', { leadership: 2, business: 1 }], ['📖', 'Storytelling', { media: 2, performance: 1 }], ['🏋️', 'Staying fit', { sports: 2 }]] },
+  { id: 'q4', text: 'In a team, you are…', options: [['📋', 'The planner', { leadership: 1, events: 2 }], ['💡', 'The creative', { art: 1, media: 1 }], ['🔧', 'The problem-solver', { tech: 2 }], ['📣', 'The speaker', { debate: 2 }], ['💛', 'The helper', { community: 2 }], ['⚡', 'The energy', { sports: 1, performance: 1 }]] },
+  { id: 'q5', text: 'What would you read about?', options: [['🤖', 'Tech & AI', { tech: 2 }], ['📰', 'World news', { debate: 1, international: 1 }], ['🩺', 'Health', { health: 2 }], ['📈', 'Startups & money', { business: 2 }], ['🎞️', 'Movies & stories', { media: 1, performance: 1 }], ['🏅', 'Sports', { sports: 2 }]] },
+  { id: 'q6', text: 'Pick an event', options: [['🏆', 'Coding contest', { tech: 2 }], ['🏛️', 'Debate conference', { debate: 2 }], ['❤️', 'Charity campaign', { community: 1, health: 1 }], ['🎶', 'Concert or play', { performance: 2 }], ['🎙️', 'TED-style talk', { media: 2 }], ['🏟️', 'Sports day', { sports: 2 }]] },
+  { id: 'q7', text: 'How do you like to work?', options: [['🎉', 'With big crowds', { performance: 1, debate: 1, events: 2 }], ['👥', 'In a small team', { tech: 1, art: 1 }], ['🔀', 'A bit of both', { leadership: 1 }], ['🙋', 'One-to-one, helping', { health: 1, community: 1 }]] },
+  { id: 'q8', text: 'Your dream impact', options: [['📱', 'Build an app', { tech: 2 }], ['⚖️', 'Change opinions', { debate: 2 }], ['📢', 'Raise awareness', { health: 1, community: 1 }], ['🚀', 'Start a business', { business: 2 }], ['😄', 'Entertain people', { performance: 1, games: 1 }], ['🖼️', 'Create art', { art: 2 }], ['💪', 'Get people moving', { sports: 2 }]] },
+  { id: 'q9', text: 'Other cultures & travel?', options: [['✈️', 'Love it', { international: 2, trips: 1 }], ['🙂', 'Sometimes', { international: 1 }], ['🏠', 'Not really', {}]] }
 ].map(q => ({ ...q, options: q.options.map(([icon, label, tags], i) => ({ id: q.id + String.fromCharCode(97 + i), icon, label, tags })) }));
 
-const normalize = text => ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9؀-ۿ]+/g, ' ') + ' ';
+const normalize = text => ' ' + String(text || '').toLowerCase().replace(/[^a-z0-9؀-ۿ]+/g, ' ').trim() + ' ';
+const details = text => normalize(text).replaceAll(' misr international university ', ' ');
+const isOpen = club => Boolean(club) && club.status !== 'closed';
 
-// How strongly a club relates to each tag (name counts double).
+// A club no known word describes is an interest of its own, named after its category.
+function ownInterest(club) {
+  const category = String(club.category || '').split(',')[0].trim();
+  const option = (/^other$/i.test(category) ? '' : category) || String(club.name || '').trim();
+  return { tag: 'own:' + normalize(option).trim(), option, label: option };
+}
+
+// How strongly a club relates to each interest: what it calls itself counts more than its long description.
 function clubProfile(club) {
-  const name = normalize(club.name), details = normalize([club.committee, club.category, club.tagline, club.description].join(' '));
+  const main = details([club.name, club.category].join(' | ')), tagline = details(club.tagline), description = details(club.description);
   const profile = {};
   for (const [tag, { words }] of Object.entries(TAGS)) {
     let score = 0;
-    for (const word of words) { const w = word.trim(); if (!w) continue; if (name.includes(w)) score += 2; if (details.includes(w)) score += 1; }
-    if (score) profile[tag] = Math.min(score, 4);
+    for (const word of words) score += (main.includes(' ' + word) ? 3 : 0) + (tagline.includes(' ' + word) ? 2 : 0) + (description.includes(' ' + word) ? 1 : 0);
+    if (score) profile[tag] = Math.min(score, 6);
   }
+  if (!Object.keys(profile).length) profile[ownInterest(club).tag] = 6;
   return profile;
+}
+
+// Every interest the open clubs have, in a fixed order; all of them while the clubs are unknown.
+function interests(clubs) {
+  const open = (clubs || []).filter(isOpen), found = new Set(), own = new Map();
+  for (const club of open) for (const tag of Object.keys(clubProfile(club))) {
+    found.add(tag);
+    if (!TAGS[tag]) own.set(tag, { tag, icon: '✨', ...ownInterest(club) });
+  }
+  return [...Object.entries(TAGS).filter(([tag]) => !open.length || found.has(tag)).map(([tag, value]) => ({ tag, ...value })), ...own.values()];
 }
 
 function userTags(answers) {
   const tags = {};
+  const first = String(answers.q1 || '');
+  // No other question speaks of an interest only one club has, so it weighs more.
+  if (first.startsWith('q1-')) tags[first.slice(3)] = first.startsWith('q1-own:') ? 20 : 8;
   for (const q of QUESTIONS) {
     const option = q.options.find(o => o.id === answers[q.id]);
     if (option) for (const [tag, value] of Object.entries(option.tags)) tags[tag] = (tags[tag] || 0) + value;
@@ -49,19 +76,47 @@ function userTags(answers) {
   return tags;
 }
 
-// Top clubs for these answers; closed clubs are left out.
+// Top clubs for these answers; closed clubs are left out. The club picked in the last question comes first.
 function recommend(clubs, answers, count = 3) {
-  const tags = userTags(answers);
-  const rows = (clubs || []).filter(club => club && club.status !== 'closed').map(club => {
-    const profile = clubProfile(club);
-    let score = 0; const reasons = [];
-    for (const [tag, weight] of Object.entries(tags)) if (profile[tag]) { score += weight * profile[tag]; reasons.push([tag, weight * profile[tag]]); }
-    return { club, score, reasons: reasons.sort((a, b) => b[1] - a[1]).slice(0, 2).map(([tag]) => TAGS[tag].label) };
-  }).filter(row => row.score > 0).sort((a, b) => b.score - a.score || String(a.club.name).localeCompare(String(b.club.name)));
+  const tags = userTags(answers), picked = String(answers.q10 || '').replace('q10-', '');
+  const rows = (clubs || []).filter(isOpen).map(club => {
+    const profile = clubProfile(club), size = Math.hypot(...Object.values(profile));
+    const reasons = Object.entries(tags).filter(([tag]) => profile[tag]).map(([tag, weight]) => [tag, weight * profile[tag] / size]).sort((a, b) => b[1] - a[1]);
+    const isPicked = picked !== '' && String(club.id) === picked;
+    return { club, isPicked, score: reasons.reduce((sum, [, value]) => sum + value, 0),
+      reasons: reasons.length ? reasons.slice(0, 2).map(([tag]) => TAGS[tag]?.label || ownInterest(club).label) : [ownInterest(club).label] };
+  }).filter(row => row.score > 0 || row.isPicked).sort((a, b) => b.isPicked - a.isPicked || b.score - a.score || Number(b.club.id) - Number(a.club.id));
+  const best = Math.max(...rows.map(row => row.score), 0);
+  if (rows[0]?.isPicked) rows[0].score = best || 1;
   const top = rows[0]?.score || 1;
   return rows.slice(0, count).map(row => ({ ...row, match: Math.max(40, Math.min(98, Math.round(50 + 48 * Math.pow(row.score / top, 2)))) }));
 }
 
-const validAnswers = answers => answers && typeof answers === 'object' && QUESTIONS.every(q => q.options.some(o => o.id === answers[q.id]));
+// The clubs of the last question: the best matches so far, and the newest clubs where there is room.
+const CHOICES = 6;
+function lastQuestion(clubs, answers) {
+  const best = recommend(clubs, { ...answers, q10: '' }, CHOICES).map(row => row.club);
+  const newest = clubs.filter(club => isOpen(club) && !best.includes(club)).sort((a, b) => Number(b.id) - Number(a.id));
+  return { id: 'q10', text: 'Which club feels like you?', options: [...best, ...newest].slice(0, CHOICES).map(club => ({ id: 'q10-' + club.id, label: club.name, note: ownInterest(club).option, image: club.image || '', icon: '✨', tags: {} })) };
+}
 
-export { TAGS, QUESTIONS, clubProfile, userTags, recommend, validAnswers };
+const COUNT = QUESTIONS.length + 2;
+function quizQuestions(clubs, answers = {}) {
+  const open = (clubs || []).filter(isOpen), all = interests(open), known = new Set(all.map(item => item.tag));
+  return [
+    { id: 'q1', text: 'What do you enjoy most?', options: all.map(({ tag, icon, option }) => ({ id: 'q1-' + tag, icon, label: option, tags: { [tag]: 8 } })) },
+    ...QUESTIONS.map(q => {
+      const options = q.options.filter(({ tags }) => !Object.keys(tags).length || Object.keys(tags).some(tag => known.has(tag)));
+      return options.length > 1 ? { ...q, options } : q;
+    }),
+    lastQuestion(open, answers)
+  ];
+}
+
+// The server checks with its own list of clubs, which can be a moment newer than the one the student saw.
+const validAnswers = (answers, clubs) => Boolean(answers) && typeof answers === 'object'
+  && [...Object.keys(TAGS), ...interests(clubs).map(item => item.tag)].some(tag => answers.q1 === 'q1-' + tag)
+  && QUESTIONS.every(q => q.options.some(o => o.id === answers[q.id]))
+  && (clubs || []).some(club => answers.q10 === 'q10-' + club.id);
+
+export { TAGS, QUESTIONS, COUNT, clubProfile, userTags, recommend, validAnswers, quizQuestions };

@@ -2,23 +2,28 @@
 import { createPortal, flushSync } from 'react-dom';
 import * as engine from '../../lib/quiz-engine.mjs';
 
-const { QUESTIONS, recommend } = engine;
+const { COUNT, quizQuestions, recommend } = engine;
 const medals = ['\u{1f947}', '\u{1f948}', '\u{1f949}'];
 
-function QuizHeader({ label, onClose }) {
+function QuizHeader({ label, done, onClose }) {
   return <header className="fq-head">
     <span className="fq-step">{label}</span>
     <button type="button" className="fq-close" data-fq-close="" aria-label="Close quiz" onClick={onClose}>{'\u00d7'}</button>
+    {done !== undefined && <div className="fq-progress" aria-hidden="true"><i data-pct={done} style={{ width: done + '%' }} /></div>}
   </header>;
 }
 
 export function ClubQuiz() {
   const dialog = useRef(null);
-  const session = useRef({ clubs: null, run: 0, advance: null }).current;
+  const session = useRef({ clubs: null, list: null, run: 0, advance: null }).current;
   const [quiz, setQuiz] = useState(null);
 
+  const [clubs, setClubs] = useState([]);
+
+  // Asked again at every opening, so a club that was just added is in the questions and the results.
   const loadClubs = () => session.clubs ||= fetch('/api/clubs', { credentials: 'same-origin' })
-    .then(response => response.ok ? response.json() : []).catch(() => []);
+    .then(response => response.ok ? response.json() : session.list || []).catch(() => session.list || [])
+    .then(list => { session.list = list; setClubs(list); return list; });
   const close = () => dialog.current.close();
 
   function reset() {
@@ -30,6 +35,7 @@ export function ClubQuiz() {
 
   useLayoutEffect(() => {
     const open = () => {
+      session.clubs = null;
       void loadClubs();
       flushSync(reset);
       document.documentElement.classList.add('quiz-scroll-lock');
@@ -61,9 +67,11 @@ export function ClubQuiz() {
     session.advance = setTimeout(async () => {
       session.advance = null;
       if (run !== session.run) return;
-      const nextStep = step + 1;
+      let nextStep = step + 1;
+      if (nextStep === COUNT - 1 && !quizQuestions(await loadClubs(), nextAnswers)[nextStep].options.length) nextStep = COUNT;
+      if (run !== session.run) return;
       setQuiz(current => current.step === step && current.run === run ? { ...current, step: nextStep } : current);
-      if (nextStep !== QUESTIONS.length) return;
+      if (nextStep !== COUNT) return;
       const clubs = await loadClubs();
       if (run !== session.run) return;
       setQuiz(current => ({ ...current, matches: recommend(clubs, current.answers) }));
@@ -83,7 +91,7 @@ export function ClubQuiz() {
   }
 
   if (!quiz) return null;
-  const question = QUESTIONS[step];
+  const question = quizQuestions(clubs, quiz.answers)[step];
   const matchCount = quiz.matches?.length || 0;
   return createPortal(
     <dialog ref={dialog} className="fq-dialog" aria-labelledby="fqTitle"
@@ -91,22 +99,19 @@ export function ClubQuiz() {
       onClick={event => { if (event.target === dialog.current) close(); }}>
       <div className="fq-card" key={run + '-' + step}>
         {question ? <>
-          <QuizHeader label={`Question ${step + 1} of ${QUESTIONS.length}`} onClose={close} />
-          <div className="fq-progress" aria-hidden="true">
-            <i data-pct={Math.round(step / QUESTIONS.length * 100)} style={{ width: Math.round(step / QUESTIONS.length * 100) + '%' }} />
-          </div>
+          <QuizHeader label={`Question ${step + 1} of ${COUNT}`} done={Math.round(step / COUNT * 100)} onClose={close} />
           <h2 id="fqTitle" className="fq-question">{question.text}</h2>
-          <div className="fq-options">
+          <div className={'fq-options' + (question.options.length > 6 ? ' is-many' : '')}>
             {question.options.map(option => <button key={option.id} type="button"
               className={'fq-option' + (quiz.answers[question.id] === option.id ? ' is-picked' : '')}
               data-fq-option={option.id} onClick={() => answer(question, option)}>
-              <span className="fq-icon" aria-hidden="true">{option.icon}</span><span>{option.label}</span>
+              <span className="fq-icon" aria-hidden="true">{option.image ? <img src={(window.miuImage || String)(option.image, 96)} alt="" /> : option.icon}</span>
+              <span className="fq-label">{option.label}{option.note && option.note !== option.label && <small>{option.note}</small>}</span>
             </button>)}
           </div>
-          <footer className="fq-foot">
-            {step ? <button type="button" className="fq-link" data-fq-back="" onClick={back}>{'\u2190 Back'}</button> : <span />}
-            <span className="fq-hint">Tap an answer</span>
-          </footer>
+          {step > 0 && <footer className="fq-foot">
+            <button type="button" className="fq-link" data-fq-back="" onClick={back}>{'\u2190 Back'}</button>
+          </footer>}
         </> : quiz.matches ? <>
           <QuizHeader label={`Your top ${matchCount || ''} club${matchCount === 1 ? '' : 's'}`} onClose={close} />
           <h2 id="fqTitle" className="fq-question">Clubs that match you</h2>
