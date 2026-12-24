@@ -7,6 +7,7 @@ const { assignNewClubRole, removeClubRoleAssignment } = require('./new-club-acco
 const { fixEmail, personNameCase } = require('./excel-autofix');
 const { syncClubBadges } = require('./member-badges');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
+const { refuseGraduates } = require('../graduates/graduate-check');
 
 const clubImportUndoAction = 'club_import_undo_state';
 const clubImportUndoDoneAction = 'club_import_undo_done';
@@ -17,7 +18,7 @@ const clubImportUndoAuditId = () => Date.now() * 1000 + Math.floor(Math.random()
 // `getClubs`, `getClubAccounts`, `getSessionSecret` and `adminEmail` are functions: the server replaces those values while it runs.
 function registerClubImport(app, {
   Club, ClubAccount, Application, ContentRequest, EventRegistration, AttendanceSession, AttendanceAssignment, AttendanceRecord,
-  SpeakerRequest, SpeakerInvite, StudentInterest, AuditLog, persistence, requireLiveDatabase, isSameOriginRequest,
+  SpeakerRequest, SpeakerInvite, StudentInterest, AuditLog, Graduate, persistence, requireLiveDatabase, isSameOriginRequest,
   cloudinary, cloudinaryConfigured, cloudinaryFolders, readCloudinaryAsset, cleanText, emailMatches, makeClub, DEFAULT_REQUIREMENTS,
   writePrivateClubAccountsFile, getClubs, getClubAccounts, getSessionSecret, adminEmail
 }) {
@@ -332,6 +333,7 @@ function registerClubImport(app, {
           }
         }
         for (const { row, club } of preparedRows) {
+          await refuseGraduates(Graduate, [row.presidentEmail, row.vicePresidentEmail, row.secondVicePresidentEmail], session);
           if (row.presidentEmail) { await captureAccount(row.presidentEmail, session); savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: row.presidentEmail, clubId: club.id, role: 'president' })); }
           if (row.supervisorEmail) { await captureAccount(row.supervisorEmail, session); savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: row.supervisorEmail, clubId: club.id, role: 'supervisor' })); }
           if (row.vicePresidentEmail) { await captureAccount(row.vicePresidentEmail, session); savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: row.vicePresidentEmail, clubId: club.id, role: 'vice_president' })); }

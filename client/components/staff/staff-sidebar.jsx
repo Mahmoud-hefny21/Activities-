@@ -15,6 +15,7 @@ const ICONS = {
   speaker: '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/>',
   link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
   events: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
+  cap: '<path d="m2 9 10-5 10 5-10 5L2 9Zm4 2.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'
 };
 // Icon by the link's label.
@@ -25,6 +26,7 @@ const RULES = [
   [/entry permit/i, 'permit'],
   [/post-event/i, 'photo'],
   [/club members|assigned clubs|add a club/i, 'members'],
+  [/graduate students/i, 'cap'],
   [/^events$/i, 'events'],
   [/registrations/i, 'sheet'],
   [/feedback/i, 'feedback'],

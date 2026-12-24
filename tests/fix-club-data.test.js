@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { decidedName, committeeOnBadge, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, checkStaff } = require('../changed database script/fix-club-data.cjs');
+const { decidedName, committeeOnBadge, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, checkStaff, fixSavedMajors } = require('../changed database script/fix-club-data.cjs');
 
 test('the data script joins only two spellings of the same committee name, and asks about the rest', () => {
   const plan = (people, used = []) => { const { rename, ask } = planSpellings(new Map(Object.entries(people)), new Set(used)); return [Object.fromEntries(rename), ask]; };
@@ -23,7 +23,15 @@ test('the data script joins the committees the owner decided, only in their own 
 
 test('the data script writes majors like the site and leaves unclear ones', () => {
   for (const [typed, name] of [['2023-Pharmacy', 'Faculty of Pharmacy'], ['BI', 'Department of Business Intelligence'], ['(2023-Business Administration)', 'Faculty of Business Administration and International Trade'],
-    ['Alsun 2 year', 'Faculty of Al-Alsun'], ['24/dentistry', 'Faculty of Oral and Dental Medicine'], ['Faculty of Pharmacy', 'Faculty of Pharmacy'], ['2024 - Architecture', '2024 - Architecture'], ['', '']]) assert.equal(standardMajor(typed), name, typed);
+    ['Alsun 2 year', 'Faculty of Al-Alsun'], ['24/dentistry', 'Faculty of Oral and Dental Medicine'], ['Faculty of Pharmacy', 'Faculty of Pharmacy'], ['2024 - Architecture', 'Faculty of Engineering Sciences & Arts'], ['Al-Alsun (Applied Linguistics)', 'Faculty of Al-Alsun'], ['Faculty of Business intelligence', 'Department of Business Intelligence'], ['24/bussiness', 'Faculty of Business Administration and International Trade'], ['pharmacy (pharm-D) - year 4', 'Faculty of Pharmacy'], ['Clinical pharmacy - year 3.', 'Faculty of Pharmacy'], ['faculty of al- alsun 4th year', 'Faculty of Al-Alsun'], ['Computer science / Senior (fourth  year)', 'Faculty of Computer Science'], ['Computer Science / Third year (Junior)', 'Faculty of Computer Science'], ['Undecided', 'Undecided'], ['', '']]) assert.equal(standardMajor(typed), name, typed);
+});
+
+test('the data script writes saved majors the standard way and touches nothing else', async () => {
+  const saved = [], rows = [{ _id: 1, major: 'Architecture' }, { _id: 2, major: 'Faculty of Pharmacy' }, { _id: 3, major: '' }, { _id: 4, major: 'Undecided' }];
+  const Model = { find: () => ({ select: () => ({ session: () => ({ lean: async () => rows }) }) }), updateOne: async (filter, change) => { saved.push([filter._id, change]); } };
+  const { fixed } = await fixSavedMajors({ models: { applications: Model }, session: {} });
+  assert.deepEqual(saved, [[1, { $set: { major: 'Faculty of Engineering Sciences & Arts' } }]]);
+  assert.deepEqual(fixed, ['1 applications: major written the standard way']);
 });
 
 test('the data script follows the MIU email for the ID and fills only what is missing', () => {
@@ -99,4 +107,15 @@ test('test leftovers: one database request at a time, and an account that still 
   assert.deepEqual(result.ask, ['"AI & Cloud Hackathon 2026" was not deleted: people registered or attended']);
   assert.deepEqual(deleted.photo.email.$in, ['claude.test@miu.local']);
   assert.ok(!deleted.pass.eventKey.$in.includes('miu:0:1796601552385117') && deleted.pass.eventKey.$in.length === 2);
+});
+
+test('earlier check-ins get the role of who ran the event, only where it is certain', () => {
+  const { missedRoles } = require('../changed database script/fix-club-data.cjs');
+  const record = (_id, email, extra = {}) => ({ _id, email, clubId: 1, itemType: 'event', eventRequestId: 5, attendedAt: '2026-05-01', eventParticipation: { role: 'attendee' }, ...extra });
+  const account = (email, createdAt, ...roles) => ({ email, createdAt, role: roles[0].role, clubId: roles[0].clubId, roleAssignments: roles });
+  const found = missedRoles([record('task', 'a@m.test'), record('old', 'b@m.test', { eventParticipation: undefined }), record('later', 'c@m.test'), record('two', 'd@m.test'), record('other', 'b@m.test', { clubId: 2 }),
+    record('saved', 'b@m.test', { eventParticipation: { role: 'usher' } }), record('miu', 'a@m.test', { clubId: 0 }), record('together', 'b@m.test', { clubId: 3 })],
+  [{ memberEmail: 'a@m.test', clubId: 1, itemType: 'event', eventRequestId: 5 }],
+  [account('b@m.test', '2026-01-01', { role: 'vice_president', clubId: 1 }), account('c@m.test', '2026-06-01', { role: 'head', clubId: 1 }), account('d@m.test', '2026-01-01', { role: 'head', clubId: 1 }, { role: 'head', clubId: 2 })], [{ id: 2, events: [{ requestId: 5 }] }, { id: 3, events: [{ requestId: 5, collaboratorIds: [1] }] }]);
+  assert.deepEqual(found, [{ _id: 'task', role: 'organizer' }, { _id: 'old', role: 'vice_president' }, { _id: 'together', role: 'vice_president' }]);
 });

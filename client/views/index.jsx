@@ -607,7 +607,9 @@ export function Body() {
                         {' '}
                         <div className="field-group">
                           <label htmlFor="studentProfileMajorInput">Faculty / Major</label>
-                          <input id="studentProfileMajorInput" name="major" maxLength="120" />
+                          <select id="studentProfileMajorInput" name="major" required>
+                            <option value="">Choose your faculty</option>
+                          </select>
                         </div>
                         {' '}
                         <div className="field-group">

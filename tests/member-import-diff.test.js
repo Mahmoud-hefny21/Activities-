@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { runMemberImport } = require('../services/admin/admin-member-import');
+const Graduate = require('./helpers/graduates.cjs').graduatesOf();
 
 // In-memory stand-ins for the Club and Application models (find/findOne + select + lean, save, updateOne).
 function models({ roster = [], applications = [] } = {}) {
@@ -21,7 +22,7 @@ const same = { id: 'a1', name: 'Sara Ali', email: 'sara2400001@miuegypt.edu.eg',
 test('identical rows are skipped, changed rows list what changes, new people are added once', async () => {
   const { Club, Application } = models({ roster: [same, { ...same, id: 'a2', name: 'Omar Adel', email: 'omar2400002@miuegypt.edu.eg', universityId: '2024/00002', committee: 'HR' }] });
   const grid = [header, row('Sara Ali', same.email, 'Media'), row('Omar Adel', 'omar2400002@miuegypt.edu.eg', 'PR'), row('Mona Samy', 'mona2400003@miuegypt.edu.eg', 'Media')];
-  const { json } = await runMemberImport({ Club, Application, body: { grid, dryRun: true } });
+  const { json } = await runMemberImport({ Club, Application, Graduate, body: { grid, dryRun: true } });
   const status = email => json.rows.find(item => item.email === email);
   assert.equal(status(same.email).status, 'unchanged');
   assert.equal(status('omar2400002@miuegypt.edu.eg').status, 'updated');
@@ -32,7 +33,7 @@ test('identical rows are skipped, changed rows list what changes, new people are
 
 test('members on the website but not in the file are listed and kept', async () => {
   const { Club, Application, club } = models({ roster: [same] });
-  const { json } = await runMemberImport({ Club, Application, body: { grid: [header, row('Mona Samy', 'mona2400003@miuegypt.edu.eg', 'Media')] } });
+  const { json } = await runMemberImport({ Club, Application, Graduate, body: { grid: [header, row('Mona Samy', 'mona2400003@miuegypt.edu.eg', 'Media')] } });
   assert.equal(json.rows.find(item => item.email === same.email).status, 'missing');
   assert.ok(club.memberRoster.some(entry => entry.email === same.email), 'not removed');
   assert.equal(club.memberRoster.length, 2);
@@ -42,7 +43,7 @@ test('an accepted applicant is not counted twice and their badge follows the she
   const applicant = { id: 55, clubId: 7, studentName: 'Ali Hany', email: 'ali2400004@miuegypt.edu.eg', universityId: '2024/00004', major: 'Engineering', committee: 'HR', memberPosition: 'Member', memberType: 'new' };
   const { Club, Application, club, appUpdates } = models({ applications: [applicant] });
   const before = club.members;
-  await runMemberImport({ Club, Application, body: { grid: [header, row('Ali Hany', applicant.email, 'Media')] } });
+  await runMemberImport({ Club, Application, Graduate, body: { grid: [header, row('Ali Hany', applicant.email, 'Media')] } });
   assert.equal(club.members, before, 'member count unchanged');
   assert.equal(club.memberRoster[0].committee, 'Media');
   assert.equal(appUpdates[0].update.$set.committee, 'Media');
@@ -51,7 +52,7 @@ test('an accepted applicant is not counted twice and their badge follows the she
 test("a club's own import only accepts its club and may leave out the club column", async () => {
   const { Club, Application } = models();
   const own = [['Full Name', 'MIU Email Address', 'Member Committee'], ['Mona Samy', 'mona2400003@miuegypt.edu.eg', 'Media']];
-  const { status, json } = await runMemberImport({ Club, Application, body: { grid: own, dryRun: true }, onlyClubId: 7 });
+  const { status, json } = await runMemberImport({ Club, Application, Graduate, body: { grid: own, dryRun: true }, onlyClubId: 7 });
   assert.equal(status, 200);
   assert.equal(json.rows[0].status, 'added');
   assert.equal(json.rows[0].club, 'Tuners');
@@ -63,7 +64,7 @@ test('a Vice President badge in the sheet gives the access; only the president m
   const run = async (canAddVice, add = async () => {}) => {
     const { Club, Application, club } = models({ roster: [same, vice] }), added = [];
     const vicePresidents = { emails: async () => new Set([vice.email]), add: async (clubId, email, badge) => { added.push([clubId, email, badge.position]); await add(); } };
-    const { json } = await runMemberImport({ Club, Application, body: { grid }, vicePresidents, canAddVice });
+    const { json } = await runMemberImport({ Club, Application, Graduate, body: { grid }, vicePresidents, canAddVice });
     return { added, club, row: json.rows.find(item => item.email === same.email), kept: club.memberRoster.find(entry => entry.email === vice.email) };
   };
   const president = await run(true);
@@ -84,7 +85,7 @@ test('a Head badge in the sheet gives the committee dashboard, also when only th
   const run = async (body, save = async () => {}) => {
     const { Club, Application, club } = models({ roster }), calls = [];
     const heads = { committees: async () => new Map([[mail('linked'), 'PR'], [mail('kept'), 'IT']]), save: async (clubId, email, badge, mode) => { calls.push([mode, email, badge.position, badge.committee]); await save(); } };
-    const { json } = await runMemberImport({ Club, Application, heads, ...body });
+    const { json } = await runMemberImport({ Club, Application, Graduate, heads, ...body });
     return { calls, club, row: name => json.rows.find(item => item.email === mail(name)), entry: name => club.memberRoster.find(item => item.email === mail(name)) };
   };
   const grid = [header, row('Sara Ali', mail('linked'), 'PR', 'Head of PR'), row('Sara Ali', mail('missing'), 'HR', 'Head of HR'), row('Sara Ali', mail('new'), 'Media', 'Co-Head of Media'), row('Sara Ali', mail('kept'), 'IT')];

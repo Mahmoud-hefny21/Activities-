@@ -9,6 +9,7 @@ const { findClub } = require('../../public/assets/js/club-names');
 const { isViceBadge, isBoardBadge, isHeadBadge, isHeadTitle, headTitle } = require('../clubs/member-badges');
 const { sameCommittee } = require('../clubs/committee-match');
 const { headCan } = require('../clubs/head-permissions');
+const { graduatedAmong } = require('../graduates/graduate-check');
 
 const clean = (value, max) => String(value ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, max);
 const normalizeName = value => clean(value, 200).toLocaleLowerCase('en-US');
@@ -67,7 +68,7 @@ const applicationAsEntry = application => application && ({
 // One import for the admin (any club) and for a club's owners (their club only).
 // Compares every row with what the website has: new people are added, changed fields are updated (the sheet is the
 // newest copy), identical rows are skipped, and members missing from the sheet are listed and kept. Nothing is deleted.
-async function runMemberImport({ Club, Application, StudentAccount = null, body, onlyClubId = null, vicePresidents = null, heads = null, canAddVice = true, membersOnly = false }) {
+async function runMemberImport({ Club, Application, Graduate, StudentAccount = null, body, onlyClubId = null, vicePresidents = null, heads = null, canAddVice = true, membersOnly = false }) {
   let rows = body?.rows;
   const dryRun = body?.dryRun === true, grid = body?.grid;
   if (Array.isArray(grid) ? !grid.length || grid.length > 3100 : !Array.isArray(rows) || !rows.length || rows.length > 3000) return { status: 400, json: { message: 'Send between 1 and 3,000 member rows.' } };
@@ -89,6 +90,7 @@ async function runMemberImport({ Club, Application, StudentAccount = null, body,
   const applications = Application ? await Application.find({ clubId: { $in: clubs.map(club => club.id) }, status: 'accepted' })
     .select('id clubId studentName email universityId major phone committee memberPosition memberType').lean() : [];
   const checked = rows.map((row, index) => validateRow(row || {}, Number.isSafeInteger(row?.rowNumber) ? row.rowNumber : index + 2));
+  const graduated = await graduatedAmong(Graduate, checked.map(({ member }) => member.email));
   const byName = new Map();
   for (const club of clubs) { byName.set(normalizeName(club.name), club); byName.set(aliasKey(club.name), club); }
   const seen = new Set();
@@ -101,6 +103,7 @@ async function runMemberImport({ Club, Application, StudentAccount = null, body,
     if (!problems.length && !club) problems.push(`No club named "${member.clubName}"`);
     const key = club ? `${club.id}:${member.email}` : '';
     if (!problems.length && seen.has(key)) problems.push('Same email listed twice for this club in the sheet');
+    if (!problems.length && graduated.has(member.email)) problems.push('Marked as graduated: cannot be in a club');
     if (problems.length) { report.push({ rowNumber, name: member.name, email: member.email, club: member.clubName, status: 'error', message: problems.join('; ') }); continue; }
     seen.add(key);
     if (!plan.has(club.id)) plan.set(club.id, {
@@ -199,13 +202,13 @@ async function runMemberImport({ Club, Application, StudentAccount = null, body,
   return { status: 200, json: { dryRun, fixes, cleanedRows: fixes ? rows : undefined, savedClubs: saved, added: count('added'), updated: count('updated'), unchanged: count('unchanged'), missing: count('missing'), otherClubs: count('other'), errors: count('error'), rows: report.filter(item => item.status !== 'other') } };
 }
 
-function registerAdminMemberImport(app, { Club, Application, StudentAccount = null, requireLiveDatabase, isSameOriginRequest, vicePresidents = null, heads = null }) {
+function registerAdminMemberImport(app, { Club, Application, Graduate, StudentAccount = null, requireLiveDatabase, isSameOriginRequest, vicePresidents = null, heads = null }) {
   app.post('/api/admin/members/import', async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
     if (!requireLiveDatabase(res)) return;
     try {
-      const result = await runMemberImport({ Club, Application, StudentAccount, body: req.body, vicePresidents, heads });
+      const result = await runMemberImport({ Club, Application, Graduate, StudentAccount, body: req.body, vicePresidents, heads });
       res.status(result.status).json(result.json);
     } catch (error) {
       console.error('Member import failed:', error.name, error.message);
@@ -215,13 +218,13 @@ function registerAdminMemberImport(app, { Club, Application, StudentAccount = nu
 }
 
 // The club's owners (president and vice presidents) import their own club's members the same way.
-function registerClubMemberImport(app, { Club, Application, StudentAccount = null, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest, vicePresidents = null, heads = null }) {
+function registerClubMemberImport(app, { Club, Application, Graduate, StudentAccount = null, requireClubAuth, requireClubOwner, requireLiveDatabase, isSameOriginRequest, vicePresidents = null, heads = null }) {
   app.post('/api/club/members/import', requireClubAuth, requireClubOwner, async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
     if (!requireLiveDatabase(res)) return;
     try {
-      const result = await runMemberImport({ Club, Application, StudentAccount, body: req.body, onlyClubId: req.clubAccount.clubId, vicePresidents, heads, canAddVice: req.clubAccount.role === 'president', membersOnly: headCan(req.clubAccount, 'members') });
+      const result = await runMemberImport({ Club, Application, Graduate, StudentAccount, body: req.body, onlyClubId: req.clubAccount.clubId, vicePresidents, heads, canAddVice: req.clubAccount.role === 'president', membersOnly: headCan(req.clubAccount, 'members') });
       res.status(result.status).json(result.json);
     } catch (error) {
       console.error('Club member import failed:', error.name, error.message);

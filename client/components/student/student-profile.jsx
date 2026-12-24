@@ -75,7 +75,7 @@ export function StudentProfile() {
       for (const input of form.querySelectorAll('input[name], select[name]')) {
         input.value = input.name === 'universityId' && window.MiuStudentFields
           ? window.MiuStudentFields.displayMiuId(profile.universityId, profile.email)
-          : (profile[input.name] || '');
+          : input.name === 'major' && window.MiuStudentFields ? window.MiuStudentFields.facultyName(profile.major) : (profile[input.name] || '');
       }
       editStatus.textContent = '';
       editor.showModal();

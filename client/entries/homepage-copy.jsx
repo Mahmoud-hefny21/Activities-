@@ -44,9 +44,9 @@ window.openClubDetail = clubId => {
   showView('club');
 };
 window.openApplicationForm = openApplicationForm;
-const faculty = document.getElementById('applicationMajor');
-if (faculty && window.MiuStudentFields?.faculties) {
-  mountInHost(faculty, <>
+for (const id of ['applicationMajor', 'studentProfileMajorInput']) {
+  const faculty = document.getElementById(id);
+  if (faculty && window.MiuStudentFields?.faculties) mountInHost(faculty, <>
     <option value="">Choose your faculty</option>
     {window.MiuStudentFields.faculties.map(({ name }) => <option key={name} value={name} title={name}>
       {name.replace(/^Faculty of /, '').replace(/ and /g, ' & ')}

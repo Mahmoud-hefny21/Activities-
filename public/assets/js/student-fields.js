@@ -17,6 +17,9 @@
   ].map(Object.freeze));
   const formerFacultyNames = new Map([
     ['faculty of al-alsun (languages)', 'alsun'],
+    ['al-alsun (applied linguistics)', 'alsun'],
+    ['faculty of business intelligence', 'business-intelligence'],
+    ['architecture', 'engineering'],
     ['faculty of engineering sciences and arts', 'engineering'],
     ['media and communication', 'mass-communication'],
     ['business administration', 'business']

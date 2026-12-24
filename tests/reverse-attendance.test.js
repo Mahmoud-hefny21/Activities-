@@ -256,3 +256,22 @@ test('the admin scanner loads the same stylesheet version as the scanner page',(
   const page=/pages\/reverse-attendance\.css': '([^']+)'/.exec(read('client/components/shared/page-head.jsx'))[1];
   assert.equal(/'reverse-attendance' \? '([^']+)'/.exec(read('services/admin/admin-dashboard-pages.js'))[1],page);
 });
+test('the check-in keeps who ran the event: task, president, vice president and head of its own or a collaborating club, not of another',async()=>{
+  const roleOf=async change=>{const f=fixture();change(f.store.rows);const result=await f.scan((await f.issue()).token);assert.equal(result.color,'green');return[f.store.rows.AttendanceRecord[0].eventParticipation.role,result.participation]};
+  const account=(role,clubId=1)=>rows=>rows.ClubAccount.push({email:a.email,role,clubId,roleAssignments:[{role,clubId,committee:role==='head'?'Media':''}]});
+  assert.deepEqual(await roleOf(()=>{}),['attendee','Attendee']);
+  assert.deepEqual(await roleOf(account('president')),['president','President']);
+  assert.deepEqual(await roleOf(account('vice_president')),['vice_president','Vice President']);
+  assert.deepEqual(await roleOf(account('head')),['head','Head']);
+  assert.deepEqual(await roleOf(account('president',2)),['attendee','Attendee']);
+  for(const [role,label] of [['president','President'],['vice_president','Vice President'],['head','Head']])assert.deepEqual(await roleOf(rows=>{account(role,2)(rows);rows.Club[0].events[0].collaboratorIds=[2]}),[role,label]);
+  assert.deepEqual(await roleOf(rows=>{account('president',2)(rows);rows.Club[0].events[1].collaboratorIds=[2]}),['attendee','Attendee'],'another event of the club');
+  const task=status=>rows=>rows.AttendanceAssignment.push({clubId:1,itemType:'event',eventRequestId:99,memberEmail:a.email,status});
+  assert.deepEqual(await roleOf(task('accepted')),['organizer','Organizer']);
+  assert.deepEqual(await roleOf(task('assigned')),['attendee','Attendee']);
+});
+test('a student with the attendance task is saved as the scanning student, not as the administrator',async()=>{
+  const f=fixture();f.store.rows.AttendanceAssignment.push({clubId:1,itemType:'event',eventRequestId:99,memberEmail:b.email,status:'accepted'});
+  await f.scan((await f.issue()).token,{email:b.email});assert.equal(f.store.rows.AttendanceRecord[0].reverseAttendance.scannedByRole,'student');
+  const g=fixture();await g.scan((await g.issue()).token);assert.equal(g.store.rows.AttendanceRecord[0].reverseAttendance.scannedByRole,'admin');
+});

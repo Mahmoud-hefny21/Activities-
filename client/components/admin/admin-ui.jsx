@@ -222,7 +222,8 @@ export function useAddress(defaults) {
 
 const compare = (a, b) => typeof a === 'number' && typeof b === 'number' ? a - b : String(a ?? '').localeCompare(String(b ?? ''), undefined, { numeric: true, sensitivity: 'base' });
 // rows, columns [{ key, label, cell(row), sort(row), align }], filters [{ key, label, all, options, test(row, value), tabs }],
-// search(row) → values, actions(row) → menu items, onOpen(row), bulk(rows, clear) → buttons.
+// search(row) → values, actions(row) → menu items, onOpen(row), bulk(rows, clear) → buttons,
+// tools: more controls in the toolbar, or a function (view, change) → controls.
 export function DataList({ rows, columns, getKey = row => row.id, search, searchLabel = 'Search', filters = [], sort = '', actions, onOpen, bulk, noun = ['record'], pageSize = 50, empty, tools, note }) {
   const [view, setView] = useAddress({ q: '', sort, page: '1', ...Object.fromEntries(filters.map(filter => [filter.key, filter.initial || ''])) });
   const [chosen, setChosen] = useState(() => new Set());
@@ -257,7 +258,7 @@ export function DataList({ rows, columns, getKey = row => row.id, search, search
           options={[{ value: '', label: 'All' }, ...filter.options].map(option => ({ ...option, count: rows.filter(row => passes(row, filter) && (!option.value || filter.test(row, option.value))).length }))} />
         : <select key={filter.key} aria-label={filter.label} value={view[filter.key]} onChange={event => change({ [filter.key]: event.target.value })}>
           <option value="">{filter.all || `${filter.label}: all`}</option>{filter.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>)}
-      {tools}
+      {typeof tools === 'function' ? tools(view, change) : tools}
     </div>
     <p className="ad-count" aria-live="polite">{filtered ? `${number(found.length)} of ${number(rows.length)} ${many}` : `${number(rows.length)} ${rows.length === 1 ? one : many}`}
       {filtered && <button type="button" className="ad-link" onClick={() => change(Object.fromEntries(['q', ...filters.map(filter => filter.key)].map(key => [key, ''])))}>Clear filters</button>}{note && <span>{note}</span>}</p>

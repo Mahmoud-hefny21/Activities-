@@ -218,17 +218,16 @@ function createReverseAttendance(deps) {
       if (ctx.source === 'miu' && !attendanceSession?.assignedSupervisorEmail) fail(409, 'REVIEW_TEAM_REQUIRED', 'Set up this university event’s attendance team before scanning, so records reach its assigned Faculty Advisor.');
       if (!attendanceSession) { const [created] = await AttendanceSession.create([{ ...sessionFilter, eventTitle: ctx.event.title, eventDate: ctx.event.date, eventTime: ctx.event.time, attendanceAudience: ctx.event.attendanceAudience === 'members' ? 'members' : 'all_students', tokenHash: crypto.randomBytes(32).toString('hex'), createdBy: actor.email }], { session }); attendanceSession = created; }
       const attendedAt = new Date(clock()), note = await loginNote(binding, student, session);
-      const { membershipSnapshot } = require('./attendance-participation');
+      const { membershipSnapshot, participationRole } = require('./attendance-participation');
       const membership = await membershipSnapshot(student.email, { Club, Application: deps.Application }, session);
-      const organizer = ctx.source === 'club' && await AttendanceAssignment.findOne({ ...filter, memberEmail: student.email, status: 'accepted' }).session(session).lean();
+      const eventParticipation = { role: await participationRole(student.email, filter, deps, session) };
       // Several clubs at the door: the sheet says which of them took this check-in.
       const byClub = !(ctx.event.collaboratorIds || []).length || actor.admin || actor.role === 'software_development' ? '' : access.scanClubId ? (await Club.findOne({ id: access.scanClubId }).select('name').session(session).lean())?.name : ctx.club.name;
-      const usher = ctx.source === 'miu' && await AttendanceSession.findOne({ ...filter, sourceType: 'miu', active: true, assignedMemberEmail: student.email, assignedMemberAccepted: true }).session(session).lean();
-      await AttendanceRecord.create([{ ...filter, sessionId: attendanceSession._id, eventTitle: ctx.event.title, eventDate: ctx.event.date, eventTime: ctx.event.time, name: student.name, email: student.email, universityId: student.universityId, major: student.major || '', accountEventKey: key, deviceHash: payload.device,
-        attendedAt, ...membership, supervisorEmail: ctx.source === 'miu' ? attendanceSession.assignedSupervisorEmail : '', approvalStatus: 'pending_supervisor', attendanceAudience: ctx.event.attendanceAudience === 'members' ? 'members' : 'all_students', eventParticipation: { role: organizer ? 'organizer' : usher ? 'usher' : 'attendee' },
-        reverseAttendance: { accountId: String(student._id), scannedBy: actor.email, scannedByRole: actor.role || 'admin', ...(byClub ? { scannedByClub: byClub } : {}), verifiedSwitch: verifying, ...(note ? { loginNote: note } : {}), verificationNote: verifying ? body.verificationNote.trim() : '' } }], { session });
+      await AttendanceRecord.create([{ ...filter, sessionId: attendanceSession._id, eventTitle: ctx.event.title, eventDate: ctx.event.date, eventTime: ctx.event.time, name: student.name, email: student.email, studentAccountId: student._id, universityId: student.universityId, major: student.major || '', accountEventKey: key, deviceHash: payload.device,
+        attendedAt, ...membership, supervisorEmail: ctx.source === 'miu' ? attendanceSession.assignedSupervisorEmail : '', approvalStatus: 'pending_supervisor', attendanceAudience: ctx.event.attendanceAudience === 'members' ? 'members' : 'all_students', eventParticipation,
+        reverseAttendance: { accountId: String(student._id), scannedBy: actor.email, scannedByRole: actor.role || (actor.admin ? 'admin' : 'student'), ...(byClub ? { scannedByClub: byClub } : {}), verifiedSwitch: verifying, ...(note ? { loginNote: note } : {}), verificationNote: verifying ? body.verificationNote.trim() : '' } }], { session });
       await audit(actor, 'attendance_scanned', ctx, { accountId: String(student._id), verifiedSwitch: verifying }, session);
-      return { ...identity, ...facts({ ...membership, eventParticipation: { role: organizer ? 'organizer' : usher ? 'usher' : 'attendee' } }), result: 'recorded', color: 'green', savedToDatabase: true, attendedAt, loginNote: note, cardChecked: verifying, message: 'Attendance recorded successfully.' };
+      return { ...identity, ...facts({ ...membership, eventParticipation }), result: 'recorded', color: 'green', savedToDatabase: true, attendedAt, loginNote: note, cardChecked: verifying, message: 'Attendance recorded successfully.' };
     }));
   }
   // Staff scan the student's check-out QR when they leave; the check-in record gets its check-out time.

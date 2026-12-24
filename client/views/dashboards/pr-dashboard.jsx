@@ -5,16 +5,17 @@ import { AddClub, AddClubPanel } from '../../components/staff/add-club.jsx';
 import { CommitteeReview, AttachmentPreviewDialog, RequestDialog, StatusOverviewDialog } from '../../components/staff/committee-review.jsx';
 import { MemberDirectory } from '../../components/staff/member-directory.jsx';
 import { PrStudentAttendance } from '../../components/attendance/student-attendance.jsx';
+import { GraduatesPanel, StaffGraduates } from '../../components/graduates/staff-ui.jsx';
 import { FeedbackReview } from '../../components/content/student-feedback.jsx';
 import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, NumberCard, OverviewPanel, RequestsPanel, ReviewCard, StudentFeedbackPanel } from '../../components/shared/staff-dashboard.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
-export const Head = () => <ApprovalHead title="PR Dashboard" scripts={['cloudinary-upload']} />;
+export const Head = () => <ApprovalHead title="Public Relations Dashboard" scripts={['cloudinary-upload']} />;
 
 export function Body() {
   return (
-    <ApprovalPage heading="PR dashboard" scope="pr" label="PR dashboard" brand="PR Department"
+    <ApprovalPage heading="Public Relations dashboard" scope="pr" label="Public Relations dashboard" brand="Public Relations"
       menu={<>
         <MenuStart requests="Pending requests" />
         <h3>CLUB OPERATIONS</h3>
@@ -23,6 +24,7 @@ export function Body() {
         <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">Event attendance</MenuItem>
         <MenuItem id="openAttendanceReviewBtn" panel="attendanceReviewDialog" badge="attendanceApprovals">Attendance approvals</MenuItem>
         <MenuItem id="studentAttendanceNav" panel="studentAttendancePanel">Student attendance</MenuItem>
+        <MenuItem id="graduateStudentsNav" panel="graduateStudentsPanel">Graduate Students</MenuItem>
         <MenuItem id="studentFeedbackNav" data-unread-section="studentFeedback" panel="studentFeedbackPanel" badge="studentFeedback">Student feedback</MenuItem>
         <h3>REQUESTS</h3>
         <MenuItem id="openEntryPermitStatusBtn" data-status-mode="entry_permits" data-entry-permit-overview="" panel="statusOverviewDialog" badge="entryPermits">Entry permits</MenuItem>
@@ -58,7 +60,7 @@ export function Body() {
         <AttendanceReviewDialog title="Attendance processing" note="After attendance ends" />
         <CommitteeAttendancePanel dialog note="After the event day" />
       </>}>
-      <ReviewCard title="PR Department" note="Requests and attendance">
+      <ReviewCard title="Public Relations" note="Requests and attendance">
         <OverviewPanel columns="4">
           <NumberCard label="Pending requests" note="Open review queue" count="requests" panel="pendingRequestsSection" />
           <NumberCard label="Entry permits" note="Track permit reviews" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />
@@ -79,6 +81,7 @@ export function Body() {
           <div id="studentAttendanceHost"></div>
         </section>
         <StudentFeedbackPanel />
+        <GraduatesPanel />
         <AddClubPanel />
       </ReviewCard>
     </ApprovalPage>
@@ -88,5 +91,5 @@ export function Body() {
 // Request review and attendance panels are React (client/components); the sidebar, overview and dialog
 // frames stay server-rendered for the dashboard sidebar component and the page's other scripts.
 export function App() {
-  return <><CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><PrStudentAttendance /><MemberDirectory /><FeedbackReview /><AddClub /></>;
+  return <><CommitteeReview /><AttendanceApprovals /><CommitteeAttendance /><PrStudentAttendance /><MemberDirectory /><FeedbackReview /><StaffGraduates /><AddClub /></>;
 }

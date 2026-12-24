@@ -5,7 +5,7 @@
 const ExcelJS = require('exceljs');
 const { displayMiuId } = require('../../public/assets/js/student-fields');
 const { formatSheet } = require('../../public/assets/js/spreadsheet-export');
-const { eventRoleLabel } = require('./attendance-participation');
+const { eventRoleLabel, isOrganizer } = require('./attendance-participation');
 const { stayLabel } = require('./event-attendance-context');
 
 function parseMiuAccount(email) {
@@ -17,6 +17,25 @@ function parseMiuAccount(email) {
 
 const STATUS = { approved: 'Approved', pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO', pending_dean: 'Waiting for Dean' };
 
+const norm = value => String(value || '').trim().toLowerCase();
+const eventKeyOf = r => `${r.clubId}:${r.itemType || 'event'}:${r.eventRequestId > 0 ? r.eventRequestId : `${r.eventTitle}|${r.eventDate}`}`;
+// Students who scan: with an attendance task, or as president, vice president or head. Before 25 December 2026 a student with a task was saved as 'admin'.
+const SCANNERS = ['student', 'president', 'vice_president', 'head', 'admin'];
+// Whoever scanned others at an event was there and ran it, also without a check-in of their own (nobody can scan their own QR).
+// isStudent: tells students from the administrator and the other staff who scan.
+function withScanners(records, isStudent) {
+  const scanned = new Map(), keyOf = (email, record) => `${norm(email)} ${eventKeyOf(record)}`;
+  for (const r of records) {
+    const { scannedBy, scannedByRole } = r.reverseAttendance || {}, email = norm(scannedBy);
+    if (!email || r.approvalStatus === 'rejected' || !SCANNERS.includes(scannedByRole) || !isStudent(email)) continue;
+    const key = keyOf(email, r), { clubId, itemType, eventRequestId, eventTitle, eventDate, approvalStatus } = r;
+    if (!scanned.has(key) || approvalStatus === 'approved') scanned.set(key, { clubId, itemType, eventRequestId, eventTitle, eventDate, approvalStatus, email, eventParticipation: { role: 'organizer' } });
+  }
+  const own = new Set(records.map(r => keyOf(r.email, r)));
+  return [...records.map(r => scanned.has(keyOf(r.email, r)) && !isOrganizer(r) ? { ...r, eventParticipation: { role: 'organizer' } } : r),
+    ...[...scanned].filter(([key]) => !own.has(key)).map(([, record]) => record)];
+}
+
 // records: AttendanceRecord rows; clubNames: Map(clubId -> name); profiles: Map(email -> StudentAccount)
 function buildStudentAttendance(records, clubNames = new Map(), profiles = new Map(), endOf = () => '') {
   const students = new Map(), events = new Set();
@@ -25,19 +44,19 @@ function buildStudentAttendance(records, clubNames = new Map(), profiles = new M
     const email = String(r.email || '').trim().toLowerCase();
     if (!email || r.approvalStatus === 'rejected') continue;
     const type = r.itemType || 'event';
-    const eventKey = `${r.clubId}:${type}:${r.eventRequestId > 0 ? r.eventRequestId : `${r.eventTitle}|${r.eventDate}`}`;
+    const eventKey = eventKeyOf(r);
     let s = students.get(email);
     if (!s) {
       const profile = profiles.get(email) || {}, parsed = parseMiuAccount(email);
       s = { name: profile.name || r.name || parsed.account, email, account: parsed.account, phone: profile.phone || '',
         universityId: displayMiuId(r.universityId || profile.universityId, email), enrollmentYear: parsed.enrollmentYear,
-        major: r.major || profile.major || '', attended: 0, approved: 0, waiting: 0, clubs: new Set(), lastDate: '', events: [], keys: new Set() };
+        major: r.major || profile.major || '', attended: 0, organized: 0, approved: 0, waiting: 0, clubs: new Set(), lastDate: '', events: [], keys: new Set() };
       students.set(email, s);
     }
     if (s.keys.has(eventKey)) continue; // one count per event, even if recorded twice
     s.keys.add(eventKey); events.add(eventKey); checkIns++;
     const club = r.clubId === 0 ? 'MIU events' : clubNames.get(r.clubId) || `Club ${r.clubId}`;
-    s.attended++; if (r.approvalStatus === 'approved') s.approved++; else s.waiting++;
+    s.attended++; if (isOrganizer(r)) s.organized++; if (r.approvalStatus === 'approved') s.approved++; else s.waiting++;
     s.clubs.add(club);
     if (String(r.eventDate || '') > s.lastDate) s.lastDate = String(r.eventDate || '');
     s.events.push({ title: r.eventTitle || 'Event', club, date: r.eventDate || '', type: type === 'booth' ? 'Booth' : 'Event',
@@ -59,7 +78,7 @@ async function studentAttendanceWorkbook(report, period = {}) {
   const book = new ExcelJS.Workbook(); book.creator = 'MIU Activities';
   const { totals, byYear, levels, students } = report;
   const summary = [['Metric', 'Value', 'Details'],
-    ['Students who attended', totals.students, 'Students with at least one recorded check-in.'],
+    ['Students who attended', totals.students, 'Students who checked in or scanned others at an event.'],
     ['Attended events (total)', totals.checkIns, 'One per student per event; rejected check-ins excluded.'],
     ['Different events', totals.events, 'Events and booths with at least one check-in.'],
     ['Average events per student', totals.average, ''],
@@ -95,4 +114,4 @@ async function studentAttendanceWorkbook(report, period = {}) {
   return book.xlsx.writeBuffer();
 }
 
-module.exports = { parseMiuAccount, buildStudentAttendance, studentAttendanceWorkbook };
+module.exports = { parseMiuAccount, withScanners, buildStudentAttendance, studentAttendanceWorkbook };

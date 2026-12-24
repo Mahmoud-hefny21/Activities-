@@ -98,7 +98,7 @@
   window.MiuUI = Object.freeze({
     escapeHtml, createJsonClient, button, modals, openListDialog, plainWords, facultyAdvisorText,
     attendanceEventRoleLabel(record) {
-      return ({ organizer: 'Organizer', usher: 'Usher', president: 'President', head: 'Head' })[record?.eventParticipation?.role] || 'Attendee';
+      return ({ organizer: 'Organizer', usher: 'Usher', president: 'President', vice_president: 'Vice President', head: 'Head' })[record?.eventParticipation?.role] || 'Attendee';
     },
     initModalControls() {
       const closeButtonSelector = 'button[aria-label*="close" i], button[aria-label*="exit" i], button[title*="close" i], button[class*="close" i], button[id*="close" i], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-review-notice-close, .club-feedback-dialog-close, .attachment-preview-close';

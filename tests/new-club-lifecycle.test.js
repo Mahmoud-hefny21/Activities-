@@ -55,6 +55,7 @@ function fixture() {
     cleanText: (value, limit) => String(value || '').trim().slice(0, limit), positiveNumber: value => Math.max(0, Number(value) || 0),
     normalizeApplicationFields: value => value || [],
     cloudinaryFolders: { club: 'clubs' }, readCloudinaryAsset: async url => ({ url, publicId: 'test-only' }),
+    Graduate: require('./helpers/graduates.cjs').graduatesOf(), refuseGraduates: require('../services/graduates/graduate-check').refuseGraduates,
     emailMatches: () => false, requireLiveDatabase: () => true, removeClubImage: async () => {}, writePrivateClubAccountsFile: () => {}, notifyClubOpening: async () => {},
     checkLoginSourceLock: async () => false, clearLoginSourceFailures: async () => true,
     countLoginSourceFailure: async () => false, recordSuccessfulSignIn: async () => {},

@@ -57,7 +57,7 @@ the update runs. If it did not change, nothing happens.
 
 ## Updating by hand
 
-Use **sync-original-database.sql** for an existing MIU v1 database from the original SQL Server schema or a later release through 021. It requires compatibility level 130 or later. A database with custom constraints, triggers or divergent tables needs separate review.
+Use **sync-original-database.sql** for an existing MIU v1 database from the original SQL Server schema or a later release through 022. It requires compatibility level 130 or later. A database with custom constraints, triggers or divergent tables needs separate review.
 
 1. Make a verified backup and test on a restored copy first. Pause app writes for the update. Index and constraint changes can lock tables.
 2. In SSMS, select the target database, verify its name and execute the entire file in a fresh query window. No other SQL file is required.
@@ -65,10 +65,10 @@ Use **sync-original-database.sql** for an existing MIU v1 database from the orig
 
 The script checks the platform version, runs the upgrade in one transaction and checks required column names and the scheduled status before committing. It rolls back on failure. It does not compare every data type or custom constraint. Existing rows that conflict with new unique indexes or constraints can prevent the upgrade.
 
-- Covers 002 through 021. The custom role rule in 008 supersedes 004. The destructive age cleanup in 017 is intentionally excluded. Legacy age data remains in place.
+- Covers 002 through 022. The custom role rule in 008 supersedes 004. The destructive age cleanup in 017 is intentionally excluded. Legacy age data remains in place.
 - **019 changes existing records.** Attendance waiting for Dean approval becomes approved under the SSO-final workflow. The script returns the number affected.
 - The script can be rerun. It refreshes public revision triggers and some checks, and processes any newly pending Dean attendance records.
-- 001-platform.sql is for an empty target only. The individual 018, 019, 020 and 021 files here are included for reference.
+- 001-platform.sql is for an empty target only. The individual 018 to 022 files here are included for reference.
 - To rebuild the standalone script from the repository, run `node scripts/build-original-sync.cjs`. The generator reads files only and writes the SQL file locally.
 
 ## Shrinking images already stored in the database (optional)
@@ -110,7 +110,7 @@ like the double-click file. It does this:
 - a member whose accepted application says something else than the member list follows the application
 - the saved number of members becomes the real number
 - an MIU ID that does not match the MIU email follows the email, in clubs and student accounts
-- majors are written as in the site's own list ("BI", "2023-Pharmacy"); unclear ones stay as they are
+- majors are written as in the site's own list ("BI", "2023-Pharmacy", "Architecture" is part of Engineering), also in applications, check-ins and graduates; unclear ones stay as they are
 - a missing major or phone number is filled in from the person's other records, never replaced
 - a person whose name is written differently between clubs, or in their student account, gets one name everywhere: the
   fullest one, spelled like the student account ("Mona Adel" and "Mona Adel Samir" become "Mona Adel Samir")
@@ -118,6 +118,8 @@ like the double-click file. It does this:
   starts like the MIU email. The old name is printed
 - a committee with two or more Heads keeps one, and the others become Co-Heads with the same dashboard. The Head is the
   one whose badge names exactly that committee, or else the first in the member list
+- every check-in is linked to the student account of its MIU email, so a student's history stays complete after a change of
+  club or role and after graduation
 - attendance still waiting for the Dean becomes approved, because SSO is the last step now. This is also needed after
   running sync-original-database.sql by hand: that file changes the column, and the site reads the record itself
 - a member with the badge "Board" is moved from their committee to the Board

@@ -3176,7 +3176,7 @@ require('./services/content/student-event-registration').registerStudentEvents(a
   sameOrigin: isSameOriginRequest, databaseReady: () => dbReady, hydrateStudent: hydrateStudentProfile
 });
 const reverseAttendanceService = require('./services/attendance/reverse-attendance').createReverseAttendance({
-  database: persistence, Club, ContentRequest, UniversityContent, Application, EventRegistration, AttendanceRecord, AttendanceSession, AttendanceAssignment, AttendanceActivityClosure, StudentAccount, AuditLog,
+  database: persistence, Club, ContentRequest, UniversityContent, Application, EventRegistration, AttendanceRecord, AttendanceSession, AttendanceAssignment, AttendanceActivityClosure, StudentAccount, ClubAccount, AuditLog,
   DeviceBinding: require('./services/attendance/attendance-device-model').AttendanceDeviceBinding, secret: sessionSecret,
   deviceHash: (req, res) => attendanceDeviceHashes(req, res)[0], isItHead: account => isItCommitteeHead(account) || headPermissions.headCan(account, 'attendance'),
   bindAssignedDevice: (assignment, source, email, req, res) => source === 'miu' ? bindUsherDevice(assignment, email, req, res) : bindMemberAttendanceDevice(assignment, email, req, res)
@@ -3343,6 +3343,7 @@ async function selfCheckinProfile(account) {
   const email = cleanText(account?.email, 254).toLowerCase();
   const profile = email ? await StudentAccount.findOne({ email }).select('name universityId major').lean() : null;
   return {
+    studentAccountId: profile?._id || null,
     name: cleanText(profile?.name || '', 160),
     universityId: studentFields.resolveMiuId(profile?.universityId, email) || '',
     major: cleanText(profile?.major || '', 120)
@@ -3352,7 +3353,7 @@ async function selfCheckinProfile(account) {
 app.get('/api/attendance/self-profile', requireClubAuth, async (req, res) => {
   try {
     if (!requireLiveDatabase(res)) return;
-    const own = await selfCheckinProfile(req.clubAccount);
+    const { studentAccountId, ...own } = await selfCheckinProfile(req.clubAccount);
     res.setHeader('Cache-Control', 'no-store');
     res.json({ ...own, universityId: own.universityId ? studentFields.displayMiuId(own.universityId, req.clubAccount.email) : '' });
   } catch (error) {
@@ -3434,7 +3435,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
     try {
       const record = await AttendanceRecord.create({
         sessionId: session._id, clubId, itemType, eventRequestId, eventTitle,
-        eventDate, eventTime, name, email, universityId, major, deviceHash, attendedAt: new Date(),
+        eventDate, eventTime, name, email, studentAccountId: own.studentAccountId, universityId, major, deviceHash, attendedAt: new Date(),
         eventParticipation: { role: account.role },
         attendanceAudience: selected.attendanceAudience === 'all_students' ? 'all_students' : 'members',
         ...await require('./services/attendance/attendance-participation').membershipSnapshot(email, { Club, Application })
@@ -3721,6 +3722,7 @@ app.post('/api/miu-attendance-task/accept', requireAttendanceTaskAuth, async (re
     if (!isActivityScheduledToday(session.eventDate)) return res.status(410).json({ message: 'This attendance task is only available on the event day.' });
     session.assignedMemberAccepted = true; session.assignedAcceptedAt = new Date();
     await session.save();
+    await require('./services/attendance/attendance-participation').acceptedTask(AttendanceRecord, session, req.attendanceTaskAccount.email, 'usher');
     res.json({ accepted: true, message: 'Task accepted. Open the QR panel on the device you will use at the event.' });
   } catch { res.status(503).json({ message: 'Your attendance task acceptance could not be saved.' }); }
 });
@@ -4027,7 +4029,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
         eventTime: assignment.eventTime, name: cleanText(req.studentAccount.name || rosterMember?.name || assignment.memberName, 160),
         universityId: studentFields.displayMiuId(cleanText(req.studentAccount.universityId || acceptedApplication?.universityId, 40), email),
         major: cleanText(req.studentAccount.major || acceptedApplication?.major, 120),
-        email, deviceHash: recordDeviceHash, attendedAt: new Date(), eventParticipation: { role: 'organizer' },
+        email, studentAccountId: req.studentAccount._id, deviceHash: recordDeviceHash, attendedAt: new Date(), eventParticipation: { role: 'organizer' },
         attendanceAudience: selected.attendanceAudience === 'all_students' ? 'all_students' : 'members',
         ...await require('./services/attendance/attendance-participation').membershipSnapshot(email, { Club, Application })
       });
@@ -4287,7 +4289,7 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
       clearAttendanceScanProofCookie(req, res);
       return res.status(out.status).json(out.body);
     }
-    let eventParticipation = { role: 'attendee' };
+    let eventParticipation = { role: await require('./services/attendance/attendance-participation').participationRole(email, { clubId: session.clubId, itemType, eventRequestId: session.eventRequestId }, { Club, ClubAccount, AttendanceAssignment, AttendanceSession }) };
     const ownTask = isMiuSession
       ? await AttendanceSession.findOne({ sourceType: 'miu', active: true, eventRequestId: session.eventRequestId, assignedMemberEmail: email, assignedMemberAccepted: true }).lean()
       : await AttendanceAssignment.findOne({ clubId: session.clubId, itemType, eventRequestId: session.eventRequestId, memberEmail: email, status: 'accepted' }).lean();
@@ -4322,6 +4324,7 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
     if ((isRosterMember || acceptedApplication) && activityClub?.name) memberClubNames.push(activityClub.name);
     const uniqueMemberClubNames = [...new Set(memberClubNames)];
     const attendanceRecord = new AttendanceRecord({
+      studentAccountId: req.studentAccount._id,
       universityId: studentFields.displayMiuId(cleanText(req.studentAccount.universityId, 40), req.studentAccount.email),
       major: cleanText(req.studentAccount.major, 120),
       attendanceAudience: isAllStudents ? 'all_students' : 'members',
@@ -4791,6 +4794,7 @@ app.post('/api/member/attendance-assignments/:id/accept', requireStudentAuth, as
       { new: true }
     ).lean();
     if (!assignment) return res.status(409).json({ message: 'This task is no longer waiting for your response.' });
+    await require('./services/attendance/attendance-participation').acceptedTask(AttendanceRecord, assignment, assignment.memberEmail, 'organizer');
     res.setHeader('Cache-Control', 'no-store');
     res.json({ savedToDatabase: true, id: String(assignment._id), status: assignment.status });
   } catch (error) {
@@ -5298,6 +5302,7 @@ app.post('/api/club/members', requireClubAuth, requireMemberEditor, async (req, 
     const existingRosterMember = await Club.exists({ id: req.clubAccount.clubId, 'memberRoster.email': memberDetails.email });
     const existingAcceptedApplication = await Application.exists({ clubId: req.clubAccount.clubId, email: memberDetails.email, status: 'accepted' });
     if (existingRosterMember || existingAcceptedApplication) return res.status(409).json({ message: 'This person is already listed as a member of the club.' });
+    await refuseGraduates(Graduate, [memberDetails.email]);
     const member = { id: crypto.randomBytes(16).toString('hex'), ...memberDetails, createdAt: new Date().toISOString() };
     const savedClub = await Club.findOneAndUpdate(
       { id: req.clubAccount.clubId, 'memberRoster.email': { $ne: member.email } },
@@ -5328,6 +5333,7 @@ app.post('/api/club/members', requireClubAuth, requireMemberEditor, async (req, 
     }
     res.status(201).json({ member: memberPayload, totalCount: club.members });
   } catch (error) {
+    if (error.status) return res.status(error.status).json({ message: error.message });
     console.error('Database operation failed:', error.name);
     res.status(503).json({ message: 'Could not add this member right now.' });
   }
@@ -5338,6 +5344,8 @@ require('./services/clubs/club-questions').registerClubQuestions(app, {
 });
 
 const committeeHeads = require('./services/clubs/committee-heads');
+const { Graduate } = require('./services/graduates/graduate-models');
+const { refuseGraduates } = require('./services/graduates/graduate-check');
 const memberBadges = require('./services/clubs/member-badges');
 const clubCommittees = require('./services/clubs/club-committees');
 
@@ -5390,6 +5398,7 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerso
       session.startTransaction();
       const args = { ClubAccount, session, clubId, committee, blockedEmail: emailMatches };
       await session.pending;
+      if (mode !== 'remove') await refuseGraduates(Graduate, [email], session);
       badges = await memberBadges.openBadges({ Club, Application, clubId, session });
       const heads = await committeeHeads.listHeads(ClubAccount, clubId, session);
       const previousAccount = await ClubAccount.findOne({ email: oldEmail }).session(session).lean();
@@ -5625,6 +5634,7 @@ async function saveVicePresident({ clubId, email, add, badge }) {
   try {
     session.startTransaction();
     await session.pending;
+    if (add) await refuseGraduates(Graduate, [email], session);
     badges = await memberBadges.openBadges({ Club, Application, clubId, session });
     if (add) await committeeHeads.addVicePresident({ ClubAccount, session, clubId, email, blockedEmail: emailMatches });
     else await revokeVicePresident({ session, clubId, email });
@@ -5845,9 +5855,9 @@ app.post('/api/committee/attendance-reviews/:clubId/:itemType/:eventRequestId/pe
     const record = await AttendanceRecord.create({
       ...target.key, sessionId: sample.sessionId, eventTitle: sample.eventTitle, eventDate: sample.eventDate || '', eventTime: sample.eventTime || '',
       attendanceAudience: sample.attendanceAudience || 'members', supervisorEmail: sample.supervisorEmail || '',
-      name: cleanText(student.name, 160) || target.email, email: target.email, universityId: student.universityId || '', major: student.major || '',
+      name: cleanText(student.name, 160) || target.email, email: target.email, studentAccountId: student._id, universityId: student.universityId || '', major: student.major || '',
       ...await require('./services/attendance/attendance-participation').membershipSnapshot(target.email, { Club, Application }),
-      eventParticipation: { role: 'attendee' }, approvalStatus: sample.approvalStatus || 'pending_pr', approvalHistory: [],
+      eventParticipation: { role: await require('./services/attendance/attendance-participation').participationRole(target.email, target.key, { Club, ClubAccount, AttendanceAssignment, AttendanceSession }) }, approvalStatus: sample.approvalStatus || 'pending_pr', approvalHistory: [],
       // Shown in Excel "Check-in verification": nobody scanned this person, a reviewer added them.
       reverseAttendance: { addedBy: attendanceApprovalNames[target.role], addedByEmail: req.clubAccount.email },
       attendedAt: new Date()
@@ -5898,7 +5908,7 @@ app.get('/api/committee/club-members', requireClubAuth, async (req, res) => {
 });
 
 const committeeStage = { supervisor: 'pending_supervisor', pr: 'pending_pr', english: 'pending_english', security: 'pending_security', dean: 'pending_dean' };
-const committeeRoleLabels = { pr: 'PR Department', english: 'English Department', security: 'Security Office', dean: 'Dean' };
+const committeeRoleLabels = { pr: 'Public Relations', english: 'English Department', security: 'Security Office', dean: 'Dean' };
 
 const { canCommitteeAccess: committeeCanAccessRequest, shapeCommitteeWorkflowRequest } = require('./services/workflow/committee-workflow');
 
@@ -6475,7 +6485,7 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
       record.supervisorNextStage = targetStage;
       record.status = 'pending_supervisor';
       record.resubmitTo = 'pending_pr';
-      const nextReviewer = { pending_pr: 'PR Department', pending_english: 'English Department', pending_security: 'Security Office' }[targetStage] || 'Dean';
+      const nextReviewer = { pending_pr: 'Public Relations', pending_english: 'English Department', pending_security: 'Security Office' }[targetStage] || 'Dean';
       record.clubNotice = `${isFirstSubmission ? 'Club submitted a new' : 'Club resubmitted the updated'} ${contentSingularLabel(type)}. Waiting for Faculty Advisor approval, then ${nextReviewer} review.`;
       appendWorkflowEvent(record, 'club', isFirstSubmission ? 'submitted' : 'resubmitted', fromStatus, 'pending_supervisor', '', req.clubAccount);
       record.editRequestedBy = '';
@@ -6806,8 +6816,8 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
     appendWorkflowEvent(record, req.clubAccount.role, action, fromStatus, nextStatus, comment, req.clubAccount);
     if (action === 'approve' && req.clubAccount.role === 'pr' && record.type === 'entry_permit') {
       record.clubNotice = nextStatus === 'pending_security'
-        ? 'PR Department approved the Entry Permit and sent it to the Security Office.'
-        : 'PR Department gave final approval to the Entry Permit. It is available to the Dean for viewing.';
+        ? 'Public Relations approved the Entry Permit and sent it to the Security Office.'
+        : 'Public Relations gave final approval to the Entry Permit. It is available to the Dean for viewing.';
     }
     if (action === 'approve' && req.clubAccount.role === 'pr' && record.type !== 'entry_permit') {
       record.clubNotice = skipEnglish
@@ -7297,7 +7307,7 @@ app.put('/api/student-auth/profile', requireStudentAuth, async (req, res) => {
   const profile = {
     name: personNameCase(cleanText(submittedProfile.name, 160)) || req.studentAccount.name,
     universityId: studentFields.resolveMiuId(submittedProfile.universityId, req.studentAccount.email),
-    major: cleanText(submittedProfile.major, 120),
+    major: studentFields.facultyName(submittedProfile.major) || cleanText(submittedProfile.major, 120),
     phone: cleanText(submittedProfile.phone, 40)
   };
   if (profile.universityId === null) return res.status(422).json({ message: studentFields.MIU_ID_HINT });
@@ -7793,8 +7803,8 @@ const importHeads = {
   committees: async clubId => new Map((await committeeHeads.listHeads(ClubAccount, clubId)).map(head => [head.email.toLowerCase(), head.committee])),
   save: (clubId, email, badge, mode) => saveHeadBadge({ clubId, mode, email, ...badge })
 };
-require('./services/admin/admin-member-import').registerAdminMemberImport(app, { Club, Application, StudentAccount, requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents, heads: importHeads });
-require('./services/admin/admin-member-import').registerClubMemberImport(app, { Club, Application, StudentAccount, requireClubAuth, requireClubOwner: requireClubPermission('members'), requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents, heads: importHeads });
+require('./services/admin/admin-member-import').registerAdminMemberImport(app, { Club, Application, Graduate, StudentAccount, requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents, heads: importHeads });
+require('./services/admin/admin-member-import').registerClubMemberImport(app, { Club, Application, Graduate, StudentAccount, requireClubAuth, requireClubOwner: requireClubPermission('members'), requireLiveDatabase, isSameOriginRequest, vicePresidents: importVicePresidents, heads: importHeads });
 require('./services/clubs/drive-logo').registerDriveLogoImport(app, { cloudinary, cloudinaryConfigured: () => cloudinaryConfigured, folder: cloudinaryFolders.club, isSameOriginRequest });
 app.get('/api/site/homepage', (req, res) => {
   res.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
@@ -7809,7 +7819,7 @@ app.get('/api/admin/login-settings', (req, res) => {
     environmentManaged: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) });
 });
 require('./services/staff/staff-account-admin').registerStaffAccountAdmin(app, {
-  ClubAccount, Club, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest, isAdminEmail: emailMatches, syncBadges: syncBadgesWithRoles,
+  ClubAccount, Club, Graduate, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest, isAdminEmail: emailMatches, syncBadges: syncBadgesWithRoles,
   refreshAccount(account) {
     const index = clubAccounts.findIndex(item => item.email === account.email);
     if (index < 0) clubAccounts.push(account); else clubAccounts[index] = account;
@@ -7852,6 +7862,22 @@ require('./services/reports/report-downloads').registerReportDownloads(app, {
     const account = await getClubAccountFromRequest(req, res);
     if (account) return account.role === 'software_development' ? { role: 'admin' } : account;
     return await isAdminSessionValid(req, res) ? { role: 'admin' } : null;
+  }
+});
+require('./services/graduates/graduate-routes').registerGraduates(app, {
+  Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceAssignment, AttendanceActivityClosure, UniversityContent, AuditLog, isActivityEnded: isAttendanceActivityEnded, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest,
+  getAccount: getClubAccountFromRequest, isAdmin: isAdminSessionValid, inTransaction, recordClosedStaffAccount,
+  async afterGraduation(email, ended, closed) {
+    const { refreshCachedMembership } = require('./services/clubs/club-member-removal');
+    for (const { club, removed } of ended) refreshCachedMembership({ clubs, applications }, club, removed);
+    for (const application of applications) if (closed.includes(application.id)) { application.status = 'removed'; delete application.studentClubKey; }
+    await refreshCachedClubAccounts([email]);
+  },
+  async afterUndo(email, restoredClubs, restoredApplications) {
+    const { refreshCachedMembership } = require('./services/clubs/club-member-removal');
+    for (const club of restoredClubs) refreshCachedMembership({ clubs, applications }, club, []);
+    for (const { id, ...change } of restoredApplications) Object.assign(applications.find(application => application.id === id) || {}, change);
+    await refreshCachedClubAccounts([email]);
   }
 });
 require('./services/reports/event-reports').registerEventReports(app, {
@@ -8212,7 +8238,7 @@ app.get('/api/admin/clubs/archived', async (req, res) => {
 
 require('./services/clubs/club-import-routes').registerClubImport(app, {
   Club, ClubAccount, Application, ContentRequest, EventRegistration, AttendanceSession, AttendanceAssignment, AttendanceRecord,
-  SpeakerRequest, SpeakerInvite, StudentInterest, AuditLog, persistence, requireLiveDatabase, isSameOriginRequest,
+  SpeakerRequest, SpeakerInvite, StudentInterest, AuditLog, Graduate, persistence, requireLiveDatabase, isSameOriginRequest,
   cloudinary, cloudinaryConfigured, cloudinaryFolders, readCloudinaryAsset, cleanText, emailMatches, makeClub, DEFAULT_REQUIREMENTS,
   writePrivateClubAccountsFile, getClubs: () => clubs, getClubAccounts: () => clubAccounts, getSessionSecret: () => sessionSecret,
   adminEmail: () => adminAuthState?.email || getConfiguredAdminEmail() || 'admin'
@@ -8245,8 +8271,9 @@ app.patch('/api/admin/applications/:id/status', async (req, res) => {
 
   try {
     if (!requireLiveDatabase(res)) return;
-    const previousApplication = await Application.findOne({ id: appId }).select('status').lean();
+    const previousApplication = await Application.findOne({ id: appId }).select('status email').lean();
     if (!previousApplication) return res.status(404).json({ message: 'Application not found.' });
+    if (['pending', 'accepted'].includes(status) && previousApplication.status !== status) await refuseGraduates(Graduate, [previousApplication.email]);
     const updated = await Application.findOneAndUpdate({ id: appId }, { $set: updates }, { new: true }).lean();
     if (!updated) return res.status(404).json({ message: 'Application not found.' });
     const cached = applications.find((item) => item.id === appId);
@@ -8256,6 +8283,7 @@ app.patch('/api/admin/applications/:id/status', async (req, res) => {
     }
     return res.json(toApiRecord(updated));
   } catch (error) {
+    if (error.status) return res.status(error.status).json({ message: error.message });
     console.error('Database operation failed:', error.name);
     res.status(503).json({ message: 'The data store is temporarily unavailable.' });
   }
@@ -8355,9 +8383,9 @@ app.put('/api/admin/homepage', async (req, res) => {
 });
 
 app.post('/api/admin/clubs', createClub);
-// The Dean and the PR Department add clubs exactly like the administrator; everything else about clubs stays in /api/admin.
+// The Dean and Public Relations add clubs exactly like the administrator; everything else about clubs stays in /api/admin.
 app.post('/api/committee/clubs', requireClubAuth, (req, res, next) => {
-  if (!['dean', 'pr'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Only the Dean, the PR Department and the administrator can add clubs.' });
+  if (!['dean', 'pr'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Only the Dean, Public Relations and the administrator can add clubs.' });
   if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload and try again.' });
   next();
 }, createClub);
@@ -8400,6 +8428,7 @@ async function createClub(req, res) {
     const session = await persistence.startSession();
     try {
       session.startTransaction();
+      await refuseGraduates(Graduate, [presidentEmail], session);
       await Club.create([club], { session });
       if (presidentEmail) savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: presidentEmail, clubId: nextId, role: 'president' }));
       if (supervisorEmail) savedAccounts.push(await assignNewClubRole({ ClubAccount, session, email: supervisorEmail, clubId: nextId, role: 'supervisor' }));
@@ -8599,7 +8628,7 @@ app.get('/api/student/club-membership/:clubId', requireStudentAuth, async (req, 
   try {
     if (!requireLiveDatabase(res)) return;
     const clubMembership = require('./services/clubs/club-membership-check');
-    const reason = await clubMembership.findClubMembership({ Club, ClubAccount, Application, clubId, emails: [req.studentAccount.email] });
+    const reason = await clubMembership.findClubMembership({ Club, ClubAccount, Application, Graduate, clubId, emails: [req.studentAccount.email] });
     res.json(reason ? { member: true, reason, message: clubMembership.MESSAGES[reason] } : { member: false });
   } catch (error) {
     console.error('Club membership check failed:', error.name);
@@ -8647,7 +8676,7 @@ app.post('/api/applications', async (req, res) => {
     if (signedInStudent && applicantEmail !== String(signedInStudent.email || '').trim().toLowerCase()) {
       return res.status(400).json({ message: 'Use the email on your signed-in student account.' });
     }
-    const conflict = await require('./services/clubs/club-membership-check').findApplicationConflict({ Club, ClubAccount, Application,
+    const conflict = await require('./services/clubs/club-membership-check').findApplicationConflict({ Club, ClubAccount, Application, Graduate,
       clubId, club: selectedClub, email: applicantEmail, student: signedInStudent });
     if (conflict) return res.status(409).json({ message: conflict });
   } catch (error) {
@@ -8902,7 +8931,7 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
   // A form opened with its code may get another email, but not that of a member or of someone who applied already.
   if (!account && updates.email !== undefined && updates.email.toLowerCase() !== String(application.email || '').toLowerCase()) {
     try {
-      const conflict = await require('./services/clubs/club-membership-check').findApplicationConflict({ Club, ClubAccount, Application,
+      const conflict = await require('./services/clubs/club-membership-check').findApplicationConflict({ Club, ClubAccount, Application, Graduate,
         clubId: application.clubId, email: updates.email.toLowerCase(), excludeId: application.id });
       if (conflict) return res.status(409).json({ message: conflict });
     } catch (error) {
@@ -9109,8 +9138,9 @@ app.patch('/api/applications/:id/status', requireClubAuth, async (req, res) => {
     }
     if (!requireLiveDatabase(res)) return;
     const scope = reviewableApplicationFilter(req.clubAccount, app);
-    const previousApplication = await Application.findOne(scope).select('status').lean();
+    const previousApplication = await Application.findOne(scope).select('status email').lean();
     if (!previousApplication) return res.status(404).json({ message: 'Application not found.' });
+    if (['pending', 'accepted'].includes(status) && previousApplication.status !== status) await refuseGraduates(Graduate, [previousApplication.email]);
     const updatedApplication = await Application.findOneAndUpdate(scope, { $set: updates }, { new: true }).lean();
     if (!updatedApplication) return res.status(404).json({ message: 'Application not found.' });
     if (updates.photoPublicId && updates.photoPublicId !== app.photoPublicId) {
@@ -9122,6 +9152,7 @@ app.patch('/api/applications/:id/status', requireClubAuth, async (req, res) => {
     }
     return res.json(toApiRecord(updatedApplication));
   } catch (error) {
+    if (error.status) return res.status(error.status).json({ message: error.message });
     console.error('Database operation failed:', error.name);
     res.status(503).json({ message: 'The data store is temporarily unavailable.' });
   }

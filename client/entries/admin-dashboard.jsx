@@ -13,6 +13,7 @@ const native = {
   applications: () => import('../components/admin/admin-applications.jsx').then(module => module.Applications),
   heads: () => import('../components/admin/admin-people.jsx').then(module => module.Heads),
   members: () => import('../components/admin/admin-people.jsx').then(module => module.Members),
+  graduates: () => import('../components/admin/admin-graduates.jsx').then(module => module.Graduates),
   staff: () => import('../components/admin/admin-people.jsx').then(module => module.Staff),
   supervisors: () => import('../components/admin/admin-people.jsx').then(module => module.Advisors),
   homepage: () => import('../components/admin/admin-website.jsx').then(module => module.Homepage),

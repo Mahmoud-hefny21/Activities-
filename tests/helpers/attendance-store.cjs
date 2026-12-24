@@ -7,7 +7,7 @@ function attendanceStore(seed = {}) {
   const faults = {};
   const query = fn => ({ select() { return this; }, session() { return this; }, sort() { return this; }, limit() { return this; }, lean: async () => clone(fn()), then(resolve,reject) { return Promise.resolve().then(fn).then(resolve,reject); } });
   const models = {};
-  for (const name of ['Club','UniversityContent','Application','StudentAccount','EventRegistration','AttendanceRecord','AttendanceSession','AttendanceAssignment','AttendanceActivityClosure','AuditLog','DeviceBinding','CirclePass']) {
+  for (const name of ['Club','UniversityContent','Application','StudentAccount','EventRegistration','AttendanceRecord','AttendanceSession','AttendanceAssignment','AttendanceActivityClosure','ClubAccount','AuditLog','DeviceBinding','CirclePass']) {
     rows[name] ||= [];
     const find = filter => rows[name].find(row => matches(row,filter));
     models[name] = {

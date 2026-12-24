@@ -61,6 +61,15 @@ anything users see or do. Read all of this before changing code.
   `EMAIL_FROM`, `APP_BASE_URL`) with the one design in `services/platform/email-template.js`. The administrator's own designs for messages
   are `SiteSetting` records (`services/platform/email-templates.js`); a message to several people is a separate email for each. One older than three days is never sent by itself.
   Everything else is a notification: on the site, and a push through OneSignal (`createWorkflowPusher`). Nothing is sent when someone applies to a club.
+- Graduate Students (Admin, PR, Dean): `services/graduates/` and `client/components/graduates/`, one page with each dashboard's own parts
+  (`staff-ui.jsx`, `admin/admin-graduates.jsx`). An issued certificate keeps its own name, number and field positions and points to a design
+  file that is never edited, so a new template cannot change it. Every check-in saves `studentAccountId`.
+  A graduate cannot be in a club: every place that adds a member, accepts an application or gives a club role asks
+  `services/graduates/graduate-check.js`. All three can undo a graduation: `services/graduates/graduation-undo.js` puts back the
+  snapshot taken that day, or refuses and changes nothing. The Graduate row stays with `undoneAt`; skip those rows when reading Graduate.
+  Everything on a template is a layer in its `fields.layers` (`client/lib/certificate-layout.mjs`: the editor and the PDF both place with it; `layersOf` reads older layouts).
+  `services/graduates/miu-certificate-design.js` is the site's own design; adding it copies it into the database. Deleting a design only takes it off the list;
+  its files stay for the certificates issued with it. A real signature is uploaded as a picture layer and never enters this repository.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
 - The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:

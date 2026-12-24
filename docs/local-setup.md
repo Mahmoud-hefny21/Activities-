@@ -89,7 +89,7 @@ The app connects over TCP with a SQL login (user name and password), not Windows
    UPDATE dbo.PlatformDatabaseState SET validatedAt = SYSUTCDATETIME() WHERE id = 1;
    ```
 
-`001-platform.sql` is the complete current schema. The files `002`–`021` in the same folder
+`001-platform.sql` is the complete current schema. The files `002`–`022` in the same folder
 are upgrades for older databases: you do not need them on a new one.
 
 ## 5. Create `.env`

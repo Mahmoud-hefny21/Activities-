@@ -55,6 +55,7 @@ async function fixture(t) {
   const app = express(); app.use(express.json());
   app.use('/api/admin', (req, res, next) => req.headers['x-test-admin'] === 'yes' ? next() : res.status(403).json({ message: 'Admin required' }));
   registerStaffAccountAdmin(app, {
+    Graduate: require('./helpers/graduates.cjs').graduatesOf('graduate@miuegypt.edu.eg'),
     ClubAccount: {
       find: () => query(account ? [account] : []),
       findOne: () => { if (fail) throw new Error('DB_DOWN'); return query(failReadback ? null : account); },
@@ -91,6 +92,14 @@ test('only admin can assign roles and all changes require same-origin requests',
   const result = await state.request({ ...base, email: 'admin@miuegypt.edu.eg' });
   assert.equal(result.status, 200, 'the configured global-admin email is not forced to keep this staff role');
   assert.equal(state.saved().email, 'admin@miuegypt.edu.eg');
+});
+test('a graduate can hold a staff role but no club role', async t => {
+  const state = await fixture(t), email = 'graduate@miuegypt.edu.eg';
+  const refused = await state.request({ ...base, email, role: 'head', committee: 'IT' });
+  assert.equal(refused.status, 409);
+  assert.match(refused.body.message, /graduated/);
+  assert.equal(state.writes.length, 0);
+  assert.equal((await state.request({ email, assignments: [{ role: 'pr', assignedClubIds: [] }] })).status, 200);
 });
 test('member badges follow the roles when an account is saved or deleted', async t => {
   const state = await fixture(t);

@@ -31,6 +31,7 @@ function harness({ status = 'removed', signedIn = true, failRelease = false, fai
       }, async endSession() {}
     }; } },
     StudentAccount: { findOneAndUpdate(_filter, update) { studentProfile = update.$set; return query(studentProfile); } },
+    Graduate: require('./helpers/graduates.cjs').graduatesOf(),
     ClubAccount: { find: filter => query(accounts.filter(account => filter.email.$in.includes(account.email))) },
     Application: {
       find: filter => query(records.filter(row => row.clubId === filter.clubId && row.status === filter.status && filter.email.$in.includes(row.email))),

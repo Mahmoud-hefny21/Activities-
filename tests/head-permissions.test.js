@@ -29,7 +29,7 @@ async function serve(t, source, context) {
   const state = { as: president };
   const sandbox = { app, console, headPermissions, sameCommittee, isItCommittee, memberBadges, Number, Promise, URL, require: name => require(name.replace(/^\.\//, '../')),
     requireClubAuth: (req, res, next) => { req.clubAccount = state.as; next(); }, requireLiveDatabase: () => true, dbReady: true, isSameOriginRequest: () => true,
-    cleanText: (value, max) => String(value ?? '').trim().slice(0, max), clubs: [], applications: [], ...context };
+    cleanText: (value, max) => String(value ?? '').trim().slice(0, max), clubs: [], applications: [], Graduate: require('./helpers/graduates.cjs').graduatesOf(), refuseGraduates: require('../services/graduates/graduate-check').refuseGraduates, ...context };
   vm.createContext(sandbox); vm.runInContext(PRESIDENT + RULES + source, sandbox);
   const listener = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   t.after(() => new Promise(resolve => listener.close(resolve)));
@@ -106,7 +106,7 @@ test('the administrator\'s staff editor keeps the permissions the club gave', as
   const model = twoClubs();
   await committeeHeads.setHeadPermissions({ ClubAccount: model, session: null, email, clubId: 1, permissions: ['events'] });
   const app = express(); app.use(express.json());
-  registerStaffAccountAdmin(app, { ClubAccount: { ...model, countDocuments: async () => 1 }, Club: { countDocuments: async filter => filter.id.$in.length }, databaseReady: () => true, sameOrigin: () => true, refreshAccount() {} });
+  registerStaffAccountAdmin(app, { ClubAccount: { ...model, countDocuments: async () => 1 }, Club: { countDocuments: async filter => filter.id.$in.length }, Graduate: require('./helpers/graduates.cjs').graduatesOf(), databaseReady: () => true, sameOrigin: () => true, refreshAccount() {} });
   const listener = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   t.after(() => new Promise(resolve => listener.close(resolve)));
   const response = await fetch(`http://127.0.0.1:${listener.address().port}/api/admin/staff-accounts`, { method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -230,7 +230,7 @@ test('members: an import by a head given Members refuses rows for the Board and 
   const { runMemberImport } = require('../services/admin/admin-member-import');
   const club = { id: 1, name: 'Club', members: 1, memberRoster: [{ id: 't', name: 'Tara Adel', email: 'tara@miuegypt.edu.eg', position: 'Treasurer', committee: 'Board' }] };
   const row = (name, position) => ({ name: `${name} Adel`, email: `${name.toLowerCase()}@miuegypt.edu.eg`, universityId: '2024/01234', faculty: 'Computer Science', phone: '01012345678', committee: 'HR', role: position, clubName: 'Club' });
-  const run = membersOnly => runMemberImport({ Club: { find: () => query([club]) }, body: { dryRun: true, rows: [row('Mona', 'Member'), row('Hany', 'Head of HR'), row('Tara', 'Member')] }, onlyClubId: 1, membersOnly });
+  const run = membersOnly => runMemberImport({ Club: { find: () => query([club]) }, Graduate: require('./helpers/graduates.cjs').graduatesOf(), body: { dryRun: true, rows: [row('Mona', 'Member'), row('Hany', 'Head of HR'), row('Tara', 'Member')] }, onlyClubId: 1, membersOnly });
   const statuses = result => Object.fromEntries((result.json.report || result.json.rows).filter(item => item.rowNumber).map(item => [item.name.split(' ')[0], item.status]));
   assert.deepEqual(statuses(await run(true)), { Mona: 'added', Hany: 'error', Tara: 'error' });
   assert.deepEqual(statuses(await run(false)), { Mona: 'added', Hany: 'added', Tara: 'updated' });

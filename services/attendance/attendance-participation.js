@@ -1,6 +1,29 @@
 const { normalizeMiuId, miuIdFromEmail, MIU_ID_HINT } = require('../../public/assets/js/student-fields');
-const labels = { attendee: 'Attendee', organizer: 'Organizer', usher: 'Usher', president: 'President', head: 'Head' };
+const { staffRoleAssignments } = require('../staff/staff-google-auth');
+const labels = { attendee: 'Attendee', organizer: 'Organizer', usher: 'Usher', president: 'President', vice_president: 'Vice President', head: 'Head' };
+const CLUB_ROLES = ['president', 'vice_president', 'head'];
 function eventRoleLabel(record) { const role = record?.eventParticipation?.role; return Object.hasOwn(labels, role) ? labels[role] : 'Attendee'; }
+// Everyone who runs the event: its attendance task (organizer, usher) and the president, vice president and heads of
+// its club and of the clubs that collaborate on it.
+const isOrganizer = record => eventRoleLabel(record) !== labels.attendee;
+// The club of an activity first, then the collaborating clubs. events: the events of that club.
+const clubsRunning = ({ clubId, itemType, eventRequestId }, events) => [Number(clubId), ...(itemType === 'booth' ? [] : (events || []).find(event => Number(event.requestId) === Number(eventRequestId))?.collaboratorIds || []).map(Number)];
+// The part a person takes in an activity on the day they check in. It is saved with the check-in, so a later role never changes it.
+async function participationRole(email, { clubId, itemType = 'event', eventRequestId }, { Club, ClubAccount, AttendanceAssignment, AttendanceSession }, session) {
+  const one = async (Model, filter, fields) => { const query = Model.findOne(filter).select(fields); if (session) query.session(session); return query.lean(); };
+  const activity = { clubId, itemType, eventRequestId };
+  if (!Number(clubId)) return await one(AttendanceSession, { ...activity, sourceType: 'miu', active: true, assignedMemberEmail: email, assignedMemberAccepted: true }, '_id') ? 'usher' : 'attendee';
+  if (await one(AttendanceAssignment, { ...activity, memberEmail: email, status: 'accepted' }, '_id')) return 'organizer';
+  const held = staffRoleAssignments(await one(ClubAccount, { email }, 'role clubId committee assignedClubIds roleAssignments')).filter(item => CLUB_ROLES.includes(item.role));
+  if (!held.length) return 'attendee';
+  const running = clubsRunning(activity, (await one(Club, { id: Number(clubId) }, 'id events'))?.events);
+  return CLUB_ROLES.find(role => held.some(item => item.role === role && running.includes(item.clubId))) || 'attendee';
+}
+// Someone who accepts the attendance task after their own check-in is an organizer from then on.
+async function acceptedTask(AttendanceRecord, { clubId, itemType, eventRequestId }, email, role) {
+  try { await AttendanceRecord.updateOne({ clubId, itemType, eventRequestId, email, 'eventParticipation.role': { $in: ['attendee', null] } }, { $set: { eventParticipation: { role } } }); }
+  catch (error) { console.error('Organizer role not saved:', error.code || error.name); }
+}
 function attendanceCategory(record) {
   const role = record?.eventParticipation?.role;
   if (role === 'organizer' || role === 'usher') return labels[role];
@@ -88,7 +111,7 @@ function registerUsherSelfCheckin(app, deps) {
       const record = await AttendanceRecord.create({ ...activity, sessionId: session._id,
         eventTitle: session.eventTitle, eventDate: session.eventDate, eventTime: session.eventTime,
         attendanceAudience: session.attendanceAudience || 'members', ...membership, eventParticipation,
-        supervisorEmail: session.assignedSupervisorEmail || '', name, email, universityId, major, deviceHash, attendedAt: new Date() });
+        supervisorEmail: session.assignedSupervisorEmail || '', name, email, studentAccountId: profile?._id || null, universityId, major, deviceHash, attendedAt: new Date() });
       const saved = await AttendanceRecord.findById(record._id).select('email eventParticipation').lean();
       if (saved?.email !== email || saved?.eventParticipation?.role !== 'usher') throw new Error('Usher attendance not confirmed');
       res.setHeader('Cache-Control', 'no-store');
@@ -109,4 +132,4 @@ function checkInVerification(record) {
   return 'Self check-in with the event QR';
 }
 const checkInScannedBy = record => record?.reverseAttendance?.scannedBy || '';
-module.exports = { eventRoleLabel, attendanceCategory, checkInVerification, checkInScannedBy, membershipSnapshot, registerUsherSelfCheckin, selfCheckOut };
+module.exports = { eventRoleLabel, isOrganizer, CLUB_ROLES, clubsRunning, participationRole, acceptedTask, attendanceCategory, checkInVerification, checkInScannedBy, membershipSnapshot, registerUsherSelfCheckin, selfCheckOut };

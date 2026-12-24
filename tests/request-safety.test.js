@@ -5,6 +5,7 @@ require('../services/platform/async-route-errors');
 const express = require('express');
 const { allowAttempt } = require('../services/security/attempt-limit');
 const { findApplicationConflict, MESSAGES } = require('../services/clubs/club-membership-check');
+const { graduatesOf } = require('./helpers/graduates.cjs');
 const source = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
 
 test('an error in an async route, router or middleware is answered and never stops the site', async t => {
@@ -57,11 +58,12 @@ test('an edited form cannot take the email of a member or of someone who already
   let filter;
   const models = ({ roster = [], existing = null } = {}) => ({
     Club: { findOne: () => query({ id: 1, memberRoster: roster }) }, ClubAccount: { find: () => query([]) },
-    Application: { find: () => query([]), findOne: value => { filter = value; return query(existing); } }
+    Application: { find: () => query([]), findOne: value => { filter = value; return query(existing); } }, Graduate: graduatesOf('gone@miuegypt.edu.eg')
   });
   const check = (options, extra) => findApplicationConflict({ ...models(options), clubId: 1, email: 'a@miuegypt.edu.eg', ...extra });
   assert.equal(await check({ roster: [{ email: 'A@miuegypt.edu.eg' }] }), MESSAGES.member);
   assert.match(await check({ existing: { id: 9 } }), /already applied/);
+  assert.equal(await check({}, { email: 'gone@miuegypt.edu.eg', excludeId: 5 }), MESSAGES.graduate);
   assert.equal(await check({}, { excludeId: 5 }), null);
   assert.deepEqual(filter.id, { $ne: 5 }, 'the form being edited is not its own duplicate');
   await check({}, { student: { _id: 's', email: 'B@miuegypt.edu.eg' } });

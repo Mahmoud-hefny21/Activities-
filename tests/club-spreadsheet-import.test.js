@@ -138,6 +138,7 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
     SpeakerRequest: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
     SpeakerInvite: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
     StudentInterest: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
+    Graduate: require('./helpers/graduates.cjs').graduatesOf('gone@miuegypt.edu.eg'),
     adminEmail: () => 'admin@miuegypt.edu.eg'
   };
   require('../services/clubs/club-import-routes').registerClubImport(context.app, {
@@ -188,6 +189,16 @@ test('club import creates clubs, verifies images, and saves both MIU dashboard r
   assert.equal(harness.state.clubs[0].imagePublicId, image(1).publicId);
   assert.equal(harness.state.accounts.find(account => account.role === 'president').email, 'president@miuegypt.edu.eg');
   assert.equal(harness.state.accounts.find(account => account.role === 'vice_president').email, 'vice@miuegypt.edu.eg');
+});
+
+test('a graduate cannot become president or vice president through the import, and nothing of the workbook is saved', async () => {
+  for (const officers of [['gone@miuegypt.edu.eg'], [undefined, 'gone@miuegypt.edu.eg']]) {
+    const harness = createImportHarness();
+    const result = await harness.importBatch([row('First Club', 1, 'other@miuegypt.edu.eg', 'another@miuegypt.edu.eg'), row('New Club', 2, ...officers)]);
+    assert.equal(result.statusCode, 409);
+    assert.match(result.body.message, /marked as graduated/);
+    assert.deepEqual([harness.state.clubs.length, harness.state.accounts.length], [0, 0]);
+  }
 });
 
 test('club-only import creates a club with safe defaults and no officer accounts', async () => {
