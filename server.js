@@ -8815,14 +8815,18 @@ app.get('/api/student/my-forms', requireStudentAuth, async (req, res) => {
 async function findStudentClubMemberships(account) {
   const email = String(account.email || '').trim().toLowerCase();
   if (!email) return [];
-  const clubs = await Club.find({ archivedAt: null }).select('id name image category memberRoster').lean();
+  const [clubs, accepted] = await Promise.all([
+    Club.find({ archivedAt: null }).select('id name image category memberRoster').lean(),
+    Application.find({ email, status: 'accepted' }).select('id clubId studentName email committee memberPosition memberType updatedAt').lean()
+  ]);
   return clubs.flatMap(club => {
-    const member = (club.memberRoster || []).find(entry => String(entry.email || '').toLowerCase() === email);
+    const member = buildClubMemberListing(club, accepted.filter(item => Number(item.clubId) === club.id)).members
+      .find(entry => String(entry.email || '').trim().toLowerCase() === email);
     return member ? [{ club, member }] : [];
   });
 }
 
-// Clubs the signed-in student belongs to (matched by MIU email on each club's member roster).
+// Clubs the signed-in student belongs to (matched by MIU email on each club's roster and its accepted applications).
 app.get('/api/student/my-clubs', requireStudentAuth, async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   try {
