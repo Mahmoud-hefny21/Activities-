@@ -8612,6 +8612,383 @@ var shortDate$1 = (value) => parsed(value)?.toLocaleDateString("en-GB", {
 	month: "short",
 	year: "numeric"
 }) || "";
+// client/views/pages/report-downloads.jsx
+var report_downloads_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$35,
+	Body: () => Body$40,
+	Head: () => Head$40,
+	htmlProps: () => htmlProps$40,
+	pageProps: () => pageProps,
+	panel: () => panel$4,
+	panelProps: () => panelProps,
+	save: () => save
+});
+var htmlProps$40 = { "lang": "en" };
+var Head$40 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolHead, {
+	title: "Download reports · MIU Activities",
+	styles: ["pages/event-reports"],
+	scripts: ["layout"]
+});
+function Body$40() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+			className: "app-container event-reports",
+			"data-react-root": true
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
+	] });
+}
+var panel$4 = "mountReportDownloads";
+var panelProps = (kind, audience) => ({
+	kind,
+	audience
+});
+function pageProps() {
+	const tool = document.body.dataset.tool;
+	return {
+		card: true,
+		kind: ["attendance", "open-attendance"].includes(tool) ? "attendance" : new URLSearchParams(location.search).get("type") || "reports",
+		audience: tool === "open-attendance" ? "all_students" : void 0
+	};
+}
+async function save(path) {
+	const response = await fetch("/api/report-downloads" + path, { credentials: "same-origin" });
+	if (!response.ok) {
+		const error = await response.json();
+		throw new Error(error.message);
+	}
+	const blob = await response.blob(), url = URL.createObjectURL(blob), link = document.createElement("a");
+	link.href = url;
+	link.download = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] || "event-sheet.csv";
+	document.body.append(link);
+	link.click();
+	link.remove();
+	setTimeout(() => URL.revokeObjectURL(url), 1e3);
+	return response.headers.get("X-Export-Empty") || "";
+}
+function EventCard$3({ item, hidden, openAudience, params, setFeedback }) {
+	const [busy, setBusy] = (0, import_react.useState)("");
+	const sheets = openAudience ? [["verified", "Download open event attendance"]] : [["verified", "Download attendance sheet"], ["registered", "Registrations only (not attendance)"]];
+	async function download(sheet) {
+		setBusy(sheet);
+		const query = new URLSearchParams(params);
+		query.set("clubId", item.clubId);
+		query.set("eventKey", item.key);
+		query.set("sheet", sheet);
+		try {
+			const empty = await save("/event-sheet.xlsx?" + query);
+			setFeedback(empty === "verified" ? `${item.title}: downloaded. No verified check-ins are recorded yet, so the sheet is empty.` : empty === "registered" ? `${item.title}: downloaded. No registrations are recorded yet, so the sheet is empty.` : `${item.title}: download ready.`);
+		} catch (error) {
+			setFeedback(error.message);
+		} finally {
+			setBusy("");
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "event-report",
+		"data-event": `${item.clubId}:${item.key}`,
+		hidden,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: item.title }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${item.clubName} · ${item.date}` }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${item.verifiedCount ?? 0} verified check-ins${item.source === "attendance" ? " · From existing attendance records" : ""}` }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "report-actions",
+				children: sheets.map(([sheet, title]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					type: "button",
+					className: sheet === "verified" ? "primary-btn" : "secondary-btn",
+					disabled: busy === sheet,
+					onClick: () => download(sheet),
+					children: title
+				}, sheet))
+			})
+		]
+	});
+}
+function App$35({ kind, audience, card = false, onReady }) {
+	const attendance = kind === "attendance";
+	const openAudience = attendance && (audience || new URLSearchParams(location.search).get("audience")) === "all_students";
+	const [clubs, setClubs] = (0, import_react.useState)(null);
+	const [values, setValues] = (0, import_react.useState)({
+		clubId: "",
+		period: attendance ? "all" : "range",
+		year: "",
+		start: "",
+		end: ""
+	});
+	const [feedback, setFeedback] = (0, import_react.useState)("Loading download permissions…");
+	const [buttonDisabled, setButtonDisabled] = (0, import_react.useState)(true);
+	const [listing, setListing] = (0, import_react.useState)(null);
+	const [eventValue, setEventValue] = (0, import_react.useState)("");
+	const valuesRef = (0, import_react.useRef)(values);
+	const run = (0, import_react.useRef)({
+		generation: 0,
+		active: null,
+		cache: /* @__PURE__ */ new Map()
+	});
+	const title = attendance ? openAudience ? "Open event attendance sheets" : "Club member attendance sheets" : "Download event reports";
+	(0, import_react.useEffect)(() => {
+		if (location.pathname === "/pages/report-downloads.html") document.title = title + " · MIU Activities";
+		initialize().finally(() => onReady?.());
+	}, []);
+	async function loadEvents(params) {
+		const key = params.toString(), cached = run.current.cache.get(key);
+		if (cached && Date.now() - cached.at < 15e3) return cached.data;
+		run.current.active?.abort();
+		const controller = new AbortController();
+		run.current.active = controller;
+		const deadline = setTimeout(() => controller.abort(), 8e3);
+		try {
+			const response = await fetch(`/api/report-downloads/events?${params}`, {
+				credentials: "same-origin",
+				cache: "no-store",
+				signal: controller.signal,
+				siteStartupNonBlocking: true
+			});
+			const data = await response.json();
+			if (!response.ok) throw new Error(data.message || "Could not load events.");
+			run.current.cache.set(key, {
+				data,
+				at: Date.now()
+			});
+			return data;
+		} catch (error) {
+			if (error.name === "AbortError") throw new Error("Loading events timed out. Press Show events to retry.");
+			if (!(error instanceof TypeError)) throw error;
+			throw new Error("Could not connect to the server. Press Show events to retry.");
+		} finally {
+			clearTimeout(deadline);
+		}
+	}
+	async function initialize() {
+		try {
+			const response = await fetch("/api/report-downloads/clubs", {
+				credentials: "same-origin",
+				siteStartupNonBlocking: true
+			});
+			const data = await response.json();
+			if (!response.ok) throw new Error(data.message);
+			if (!data[attendance ? "attendance" : "reports"]) throw new Error("You do not have access to this download page.");
+			const options = [...data.clubs.length > 1 ? [{
+				id: "all",
+				name: "All authorized clubs"
+			}] : [], ...data.clubs];
+			const enabled = data.clubs.length > 0;
+			setClubs({
+				options,
+				enabled
+			});
+			if (options.length) update({ clubId: String(options[0].id) }, false);
+			setButtonDisabled(!enabled);
+			setFeedback(enabled ? "Choose the period and download." : "No authorized clubs are available.");
+			if (enabled && attendance) await loadSelected();
+		} catch (error) {
+			setFeedback(error.message || "Could not load download permissions.");
+		}
+	}
+	function update(patch, changed = true) {
+		valuesRef.current = {
+			...valuesRef.current,
+			...patch
+		};
+		setValues(valuesRef.current);
+		if (!changed) return;
+		run.current.generation++;
+		run.current.active?.abort();
+		setListing(null);
+		setEventValue("");
+		setButtonDisabled(!clubs?.enabled);
+	}
+	async function loadSelected(event) {
+		event?.preventDefault();
+		const current = ++run.current.generation;
+		setListing(null);
+		const { clubId, period, year, start, end } = valuesRef.current;
+		const params = new URLSearchParams({ clubId });
+		if (attendance) params.set("audience", openAudience ? "all_students" : "members");
+		if (attendance && period === "all") params.set("period", "all");
+		else if (period === "year") params.set("year", year);
+		else {
+			params.set("start", start);
+			params.set("end", end);
+		}
+		setButtonDisabled(true);
+		setFeedback(attendance ? "Loading published events…" : "Preparing download…");
+		try {
+			if (!attendance) {
+				await save("/reports.xlsx?" + params);
+				setFeedback("Download ready.");
+				return;
+			}
+			const data = await loadEvents(params);
+			if (run.current.generation !== current) return;
+			setListing({
+				events: data.events,
+				params,
+				allClubs: clubId === "all"
+			});
+			setEventValue(data.events.length ? `${data.events[0].clubId}:${data.events[0].key}` : "");
+			setFeedback(data.events.length ? "Choose a published event from the Event list to download its sheet." : data.message || "No events in this period.");
+		} catch (error) {
+			if (run.current.generation === current) setFeedback(error.message || "Download failed. Please retry.");
+		} finally {
+			if (run.current.generation === current) setButtonDisabled(false);
+		}
+	}
+	const { period } = values;
+	const year = period === "year", all = period === "all";
+	const events = listing?.events || [];
+	const content = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+			id: "downloadTitle",
+			children: title
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			id: "downloadIntro",
+			children: attendance ? openAudience ? "Choose a published MIU or club event with open student attendance." : "Choose a published club event to download member attendance." : "Download a formatted Excel workbook with a period summary, event statistics, detailed reports and review history."
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+			id: "downloadForm",
+			className: "report-filters",
+			onSubmit: loadSelected,
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Club", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
+					id: "downloadClub",
+					required: true,
+					disabled: !clubs?.enabled,
+					value: values.clubId,
+					onChange: (event) => {
+						update({ clubId: event.target.value });
+						if (attendance && valuesRef.current.period === "all") Promise.resolve().then(() => loadSelected());
+					},
+					children: clubs?.options.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+						value: club.id,
+						children: club.name
+					}, club.id))
+				})] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					id: "downloadEventLabel",
+					hidden: !attendance,
+					children: ["Event", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						id: "downloadEvent",
+						disabled: !events.length,
+						value: eventValue,
+						onChange: (event) => setEventValue(event.target.value),
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "",
+							children: listing ? events.length ? "Select an event" : "No published events" : clubs ? "Select an event" : "Select a published event"
+						}), events.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: `${item.clubId}:${item.key}`,
+							children: `${item.title} · ${item.date || "Date not set"} · ${item.verifiedCount ?? 0} check-ins${item.itemType === "booth" ? " · Booth" : ""}${listing.allClubs ? " · " + item.clubName : ""}`
+						}, `${item.clubId}:${item.key}`))]
+					})]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Period", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+					id: "downloadPeriod",
+					value: period,
+					onChange: (event) => update({ period: event.target.value }),
+					children: [
+						attendance && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "all",
+							children: "All published events"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "range",
+							children: "From date to date"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
+							value: "year",
+							children: "Full calendar year"
+						})
+					]
+				})] }),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					id: "downloadYearLabel",
+					hidden: !year,
+					children: ["Year", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						id: "downloadYear",
+						type: "number",
+						min: "1900",
+						max: "9998",
+						step: "1",
+						disabled: !year,
+						required: year,
+						value: values.year,
+						onChange: (event) => update({ year: event.target.value })
+					})]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					id: "downloadStartLabel",
+					hidden: year || all,
+					children: ["From", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						id: "downloadStart",
+						type: "date",
+						required: !year && !all,
+						disabled: year || all,
+						value: values.start,
+						onChange: (event) => update({ start: event.target.value })
+					})]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
+					id: "downloadEndLabel",
+					hidden: year || all,
+					children: ["To", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						id: "downloadEnd",
+						type: "date",
+						required: !year && !all,
+						disabled: year || all,
+						value: values.end,
+						onChange: (event) => update({ end: event.target.value })
+					})]
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					id: "downloadButton",
+					className: "primary-btn",
+					type: "submit",
+					disabled: buttonDisabled,
+					children: attendance ? "Show events" : "Download Excel report"
+				})
+			]
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			id: "downloadFeedback",
+			role: "status",
+			"aria-live": "polite",
+			children: feedback
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			id: "downloadHelp",
+			children: attendance ? openAudience ? "This is a separate verified check-in workbook. Each attendee is labeled Member with their club names, or Non-member. Registration is never counted as attendance." : "This workbook contains verified club member check-ins. Open-event attendance is available in its separate download." : "Download event reports for the selected period, including events without reports. Registration and verified attendance statistics remain separate."
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			id: "downloadEvents",
+			children: events.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventCard$3, {
+				item,
+				hidden: `${item.clubId}:${item.key}` !== eventValue,
+				openAudience,
+				params: listing.params,
+				setFeedback
+			}, `${item.clubId}:${item.key}`))
+		})
+	] });
+	return card ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+		className: "committee-card",
+		children: content
+	}) : content;
+}
 // client/lib/certificate-layout.mjs
 var FIELD_LABELS = {
 	name: "Student full name",
@@ -9623,6 +10000,76 @@ function MarkGraduated({ ui, onClose, onDone }) {
 		})]
 	});
 }
+function DownloadEvents({ ui, onClose, onDone }) {
+	const [days, setDays] = (0, import_react.useState)({
+		start: "",
+		end: ""
+	}), [state, setState] = (0, import_react.useState)({
+		busy: false,
+		error: ""
+	});
+	async function download() {
+		setState({
+			busy: true,
+			error: ""
+		});
+		try {
+			onDone(await save(`/all-events.xlsx?${new URLSearchParams(Object.entries(days).filter(([, day]) => day))}`) ? "The Excel file was downloaded. Nobody has checked in at these events yet." : "The Excel file was downloaded.");
+		} catch (error) {
+			setState({
+				busy: false,
+				error: error.message
+			});
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ui.Dialog, {
+		title: "Download events (Excel)",
+		note: "One sheet for each event with the people who attended, and one with everyone.",
+		onClose,
+		footer: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+			kind: "primary",
+			icon: "download",
+			busy: state.busy,
+			onClick: download,
+			children: state.busy ? "Preparing Excel…" : "Download Excel"
+		}),
+		children: [
+			state.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "certificate-error",
+				role: "alert",
+				children: state.error
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+				label: "From",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					type: "date",
+					max: days.end || void 0,
+					value: days.start,
+					onChange: (event) => setDays({
+						...days,
+						start: event.target.value
+					})
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+				label: "To",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+					type: "date",
+					min: days.start || void 0,
+					value: days.end,
+					onChange: (event) => setDays({
+						...days,
+						end: event.target.value
+					})
+				})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				className: "sa-note",
+				children: "Leave both days empty to download all events."
+			})
+		]
+	});
+}
 var period = ({ from, to, current }) => current ? words(from && `Since ${shortDate$1(from)}`, "Member now") : from && to ? `${shortDate$1(from)} to ${shortDate$1(to)}` : to ? `Until ${shortDate$1(to)}` : from ? `Since ${shortDate$1(from)}` : "Dates not recorded";
 function Profile({ ui, id, onClose, onIssued, onUndone }) {
 	const [person, setPerson] = (0, import_react.useState)(null), [error, setError] = (0, import_react.useState)(""), [view, setView] = (0, import_react.useState)(null), [ready, setReady] = (0, import_react.useState)(false), [busy, setBusy] = (0, import_react.useState)(false);
@@ -9883,7 +10330,7 @@ function ByMajorAndBatch({ ui, people, majors, describe, empty, goBack, onMove, 
 	] });
 }
 function GraduateStudents({ ui }) {
-	const [data, setData] = (0, import_react.useState)(null), [notice, setNotice] = (0, import_react.useState)(""), [error, setError] = (0, import_react.useState)(""), [section, setSection] = (0, import_react.useState)("students"), [adding, setAdding] = (0, import_react.useState)(false), [openId, setOpenId] = (0, import_react.useState)("");
+	const [data, setData] = (0, import_react.useState)(null), [notice, setNotice] = (0, import_react.useState)(""), [error, setError] = (0, import_react.useState)(""), [section, setSection] = (0, import_react.useState)("students"), [adding, setAdding] = (0, import_react.useState)(false), [exporting, setExporting] = (0, import_react.useState)(false), [openId, setOpenId] = (0, import_react.useState)("");
 	const run = (0, import_react.useRef)(0);
 	const load = (0, import_react.useCallback)(async () => {
 		const current = ++run.current;
@@ -9914,16 +10361,24 @@ function GraduateStudents({ ui }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "sa-panel",
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ui.Actions, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-				icon: template ? "back" : "badgeCheck",
-				onClick: () => setSection(template ? "students" : "template"),
-				children: template ? "All graduates" : "Manage Certificate Template"
-			}), !template && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-				kind: "primary",
-				icon: "cap",
-				onClick: () => setAdding(true),
-				children: "Mark a student as graduated"
-			})] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ui.Actions, { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+					icon: template ? "back" : "badgeCheck",
+					onClick: () => setSection(template ? "students" : "template"),
+					children: template ? "All graduates" : "Manage Certificate Template"
+				}),
+				!template && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+					icon: "download",
+					onClick: () => setExporting(true),
+					children: "Download events (Excel)"
+				}),
+				!template && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+					kind: "primary",
+					icon: "cap",
+					onClick: () => setAdding(true),
+					children: "Mark a student as graduated"
+				})
+			] }),
 			template ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Panel, {
 				title: "Manage Certificate Template",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CertificateTemplates, { ui })
@@ -9957,6 +10412,14 @@ function GraduateStudents({ ui }) {
 					})
 				})
 			] }),
+			exporting && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(DownloadEvents, {
+				ui,
+				onClose: () => setExporting(false),
+				onDone: (message) => {
+					setExporting(false);
+					setNotice(message);
+				}
+			}),
 			adding && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MarkGraduated, {
 				ui,
 				onClose: () => setAdding(false),
@@ -10795,20 +11258,20 @@ function ReviewCard({ title, note, children }) {
 }
 // client/views/dashboards/dean-dashboard.jsx
 var dean_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$35,
-	Body: () => Body$40,
-	Head: () => Head$40,
+	App: () => App$34,
+	Body: () => Body$39,
+	Head: () => Head$39,
 	bodyProps: () => bodyProps$10,
-	htmlProps: () => htmlProps$40
+	htmlProps: () => htmlProps$39
 });
-var htmlProps$40 = { "lang": "en" };
+var htmlProps$39 = { "lang": "en" };
 var bodyProps$10 = approvalBodyProps;
-var Head$40 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalHead, {
+var Head$39 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalHead, {
 	title: "Dean Dashboard",
 	styles: ["pages/speaker-requests"],
 	scripts: ["cloudinary-upload"]
 });
-function Body$40() {
+function Body$39() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalPage, {
 		heading: "Dean dashboard",
 		scope: "dean",
@@ -11104,7 +11567,7 @@ function Body$40() {
 		})
 	});
 }
-function App$35() {
+function App$34() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}),
@@ -11122,16 +11585,16 @@ function App$35() {
 }
 // client/views/dashboards/english-dashboard.jsx
 var english_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$34,
-	Body: () => Body$39,
-	Head: () => Head$39,
+	App: () => App$33,
+	Body: () => Body$38,
+	Head: () => Head$38,
 	bodyProps: () => bodyProps$9,
-	htmlProps: () => htmlProps$39
+	htmlProps: () => htmlProps$38
 });
-var htmlProps$39 = { "lang": "en" };
+var htmlProps$38 = { "lang": "en" };
 var bodyProps$9 = approvalBodyProps;
-var Head$39 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalHead, { title: "English Dashboard" });
-function Body$39() {
+var Head$38 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalHead, { title: "English Dashboard" });
+function Body$38() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalPage, {
 		heading: "English department dashboard",
 		scope: "english",
@@ -11184,7 +11647,7 @@ function Body$39() {
 		})
 	});
 }
-function App$34() {
+function App$33() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}) });
 }
 // client/components/content/public-content.jsx
@@ -12350,15 +12813,15 @@ function RegistrationCards({ events, emptyText = "No club events are available y
 }
 // client/views/dashboards/miu-events-dashboard.jsx
 var miu_events_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$33,
-	Body: () => Body$38,
-	Head: () => Head$38,
+	App: () => App$32,
+	Body: () => Body$37,
+	Head: () => Head$37,
 	bodyProps: () => bodyProps$8,
-	htmlProps: () => htmlProps$38
+	htmlProps: () => htmlProps$37
 });
-var htmlProps$38 = { "lang": "en" };
+var htmlProps$37 = { "lang": "en" };
 var bodyProps$8 = { "className": "miu-events-dashboard-page staff-dashboard approval-dashboard" };
-var Head$38 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffHead, {
+var Head$37 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffHead, {
 	title: "MIU Events Dashboard",
 	live: true,
 	meta: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -12377,7 +12840,7 @@ var Head$38 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffHead, {
 		"story-layout-editor"
 	]
 });
-function Body$38() {
+function Body$37() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalPage, {
 		heading: "MIU Events dashboard",
 		scope: "miu_events",
@@ -13270,7 +13733,7 @@ function RegistrationsPanel({ openRef }) {
 		})
 	] });
 }
-function App$33({ standalone = true }) {
+function App$32({ standalone = true }) {
 	const [posts, setPosts] = (0, import_react.useState)(null);
 	const [readOnly, setReadOnly] = (0, import_react.useState)(false);
 	const [listMessage, setListMessage] = (0, import_react.useState)({ text: null });
@@ -13813,19 +14276,19 @@ function PrStudentAttendance() {
 }
 // client/views/dashboards/pr-dashboard.jsx
 var pr_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$32,
-	Body: () => Body$37,
-	Head: () => Head$37,
+	App: () => App$31,
+	Body: () => Body$36,
+	Head: () => Head$36,
 	bodyProps: () => bodyProps$7,
-	htmlProps: () => htmlProps$37
+	htmlProps: () => htmlProps$36
 });
-var htmlProps$37 = { "lang": "en" };
+var htmlProps$36 = { "lang": "en" };
 var bodyProps$7 = approvalBodyProps;
-var Head$37 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalHead, {
+var Head$36 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalHead, {
 	title: "PR Dashboard",
 	scripts: ["cloudinary-upload"]
 });
-function Body$37() {
+function Body$36() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalPage, {
 		heading: "PR dashboard",
 		scope: "pr",
@@ -14036,7 +14499,7 @@ function Body$37() {
 		})
 	});
 }
-function App$32() {
+function App$31() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}),
@@ -14050,16 +14513,16 @@ function App$32() {
 }
 // client/views/dashboards/security-dashboard.jsx
 var security_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$31,
-	Body: () => Body$36,
-	Head: () => Head$36,
+	App: () => App$30,
+	Body: () => Body$35,
+	Head: () => Head$35,
 	bodyProps: () => bodyProps$6,
-	htmlProps: () => htmlProps$36
+	htmlProps: () => htmlProps$35
 });
-var htmlProps$36 = { "lang": "en" };
+var htmlProps$35 = { "lang": "en" };
 var bodyProps$6 = approvalBodyProps;
-var Head$36 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalHead, { title: "Security Office Dashboard" });
-function Body$36() {
+var Head$35 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalHead, { title: "Security Office Dashboard" });
+function Body$35() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalPage, {
 		heading: "Security dashboard",
 		scope: "security",
@@ -14103,27 +14566,27 @@ function Body$36() {
 		})
 	});
 }
-function App$31() {
+function App$30() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}) });
 }
 // client/views/dashboards/sso-dashboard.jsx
 var sso_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$30,
-	Body: () => Body$35,
-	Head: () => Head$35,
+	App: () => App$29,
+	Body: () => Body$34,
+	Head: () => Head$34,
 	bodyProps: () => bodyProps$5,
-	htmlProps: () => htmlProps$35
+	htmlProps: () => htmlProps$34
 });
-var htmlProps$35 = { "lang": "en" };
+var htmlProps$34 = { "lang": "en" };
 var bodyProps$5 = approvalBodyProps;
-var Head$35 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalHead, {
+var Head$34 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalHead, {
 	title: "Student Support Office",
 	meta: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 		name: "robots",
 		content: "noindex, nofollow, noarchive"
 	})
 });
-function Body$35() {
+function Body$34() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalPage, {
 		heading: "SSO dashboard",
 		scope: "sso",
@@ -14172,7 +14635,7 @@ function Body$35() {
 		})
 	});
 }
-function App$30() {
+function App$29() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeAttendance, {})] });
 }
 // client/components/staff/staff-attention.jsx
@@ -14204,19 +14667,19 @@ function AttentionList({ waiting, loaded }) {
 }
 // client/views/dashboards/supervisor-dashboard.jsx
 var supervisor_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$29,
-	Body: () => Body$34,
-	Head: () => Head$34,
+	App: () => App$28,
+	Body: () => Body$33,
+	Head: () => Head$33,
 	bodyProps: () => bodyProps$4,
-	htmlProps: () => htmlProps$34
+	htmlProps: () => htmlProps$33
 });
-var htmlProps$34 = { "lang": "en" };
+var htmlProps$33 = { "lang": "en" };
 var bodyProps$4 = approvalBodyProps;
-var Head$34 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalHead, {
+var Head$33 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalHead, {
 	title: "Faculty Advisor Dashboard",
 	styles: ["pages/supervisor-dashboard", "pages/speaker-requests"]
 });
-function Body$34() {
+function Body$33() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalPage, {
 		heading: "Faculty Advisor dashboard",
 		scope: "supervisor",
@@ -15292,7 +15755,7 @@ function RequestDialog({ open, ctl }) {
 		]
 	});
 }
-function App$29() {
+function App$28() {
 	const [shown, setShown] = (0, import_react.useState)(null);
 	const [dialog, setDialog] = (0, import_react.useState)(null);
 	const s = (0, import_react.useRef)(null);
@@ -21069,15 +21532,15 @@ function StudentCheckinAuto() {
 }
 // client/views/index.jsx
 var views_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$28,
-	Body: () => Body$33,
-	Head: () => Head$33,
+	App: () => App$27,
+	Body: () => Body$32,
+	Head: () => Head$32,
 	bodyProps: () => bodyProps$3,
-	htmlProps: () => htmlProps$33
+	htmlProps: () => htmlProps$32
 });
-var htmlProps$33 = { "lang": "en" };
+var htmlProps$32 = { "lang": "en" };
 var bodyProps$3 = { "className": "home-page" };
-function Head$33() {
+function Head$32() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
 			rel: "manifest",
@@ -21179,7 +21642,7 @@ var LineIcon = ({ className, children }) => /* @__PURE__ */ (0, import_jsx_runti
 	"aria-hidden": "true",
 	children
 });
-function Body$33() {
+function Body$32() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "page-shell",
@@ -26556,7 +27019,7 @@ function Body$33() {
 		})
 	] });
 }
-function App$28() {
+function App$27() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomepageCopy, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomepageClubStats, {}),
@@ -26588,15 +27051,15 @@ function App$28() {
 }
 // client/views/offline.jsx
 var offline_exports = /* @__PURE__ */ __exportAll({
-	Body: () => Body$32,
-	Head: () => Head$32,
-	htmlProps: () => htmlProps$32
+	Body: () => Body$31,
+	Head: () => Head$31,
+	htmlProps: () => htmlProps$31
 });
-var htmlProps$32 = {
+var htmlProps$31 = {
 	"lang": "en",
 	"data-theme": "light"
 };
-function Head$32() {
+function Head$31() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "utf-8" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -26628,7 +27091,7 @@ function Head$32() {
 		})
 	] });
 }
-function Body$32() {
+function Body$31() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "offline-logo",
@@ -26738,13 +27201,13 @@ function PasswordInput({ ref, className, ...props }) {
 }
 // client/views/pages/admin-login.jsx
 var admin_login_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$27,
-	Body: () => Body$31,
-	Head: () => Head$31,
-	htmlProps: () => htmlProps$31
+	App: () => App$26,
+	Body: () => Body$30,
+	Head: () => Head$30,
+	htmlProps: () => htmlProps$30
 });
-var htmlProps$31 = { "lang": "en" };
-function Head$31() {
+var htmlProps$30 = { "lang": "en" };
+function Head$30() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "utf-8" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
@@ -26826,7 +27289,7 @@ function Head$31() {
 		})
 	] });
 }
-function Body$31() {
+function Body$30() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "page-shell",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
@@ -26940,7 +27403,7 @@ function GoogleSignIn({ start }) {
 		]
 	});
 }
-function App$27() {
+function App$26() {
 	const [mode, setMode] = (0, import_react.useState)(null);
 	const [busy, setBusy] = (0, import_react.useState)(true);
 	const [blocked, setBlocked] = (0, import_react.useState)(false);
@@ -27152,17 +27615,17 @@ function App$27() {
 }
 // client/views/pages/applicant-login.jsx
 var applicant_login_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$26,
-	Body: () => Body$30,
-	Head: () => Head$30,
-	htmlProps: () => htmlProps$30
+	App: () => App$25,
+	Body: () => Body$29,
+	Head: () => Head$29,
+	htmlProps: () => htmlProps$29
 });
-var htmlProps$30 = { "lang": "en" };
-var Head$30 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
+var htmlProps$29 = { "lang": "en" };
+var Head$29 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	title: "Sign in · MIU Activities",
 	styles: ["pages/applicant-login", "modal-controls"]
 });
-function Body$30() {
+function Body$29() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "page-shell",
@@ -27251,7 +27714,7 @@ function GoogleIcon() {
 		]
 	});
 }
-function App$26() {
+function App$25() {
 	const [wording] = (0, import_react.useState)(() => signedInBefore() ? "Login" : "Sign In");
 	const [feedback, setFeedback] = (0, import_react.useState)({
 		text: "",
@@ -27575,13 +28038,13 @@ function App$26() {
 }
 // client/views/pages/ask-ai.jsx
 var ask_ai_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$25,
-	Body: () => Body$29,
-	Head: () => Head$29,
-	htmlProps: () => htmlProps$29
+	App: () => App$24,
+	Body: () => Body$28,
+	Head: () => Head$28,
+	htmlProps: () => htmlProps$28
 });
-var htmlProps$29 = { "lang": "en" };
-function Head$29() {
+var htmlProps$28 = { "lang": "en" };
+function Head$28() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PageMeta, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
@@ -27632,7 +28095,7 @@ function Head$29() {
 		})
 	] });
 }
-var Body$29 = () => pageFrame("app-container ask-ai-page");
+var Body$28 = () => pageFrame("app-container ask-ai-page");
 var GREETING = "Hi! I can help you explore the clubs website. Ask me about joining a club, upcoming events, recent announcements, or finding an application.";
 var SUGGESTIONS = [
 	["Which clubs are open to join?", "Which clubs can I join?"],
@@ -27709,7 +28172,7 @@ function Message({ message, onRetry }) {
 		})]
 	});
 }
-function App$25() {
+function App$24() {
 	const [mode, setMode] = (0, import_react.useState)("Checking answer mode…");
 	const [messages, setMessages] = (0, import_react.useState)(() => [greeting()]);
 	const [pending, setPending] = (0, import_react.useState)(false);
@@ -29551,43 +30014,6 @@ function Scanner() {
 }
 // client/views/pages/attendance-qr.jsx
 var attendance_qr_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$24,
-	Body: () => Body$28,
-	Head: () => Head$28,
-	htmlProps: () => htmlProps$28
-});
-var htmlProps$28 = { "lang": "en" };
-var Head$28 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolHead, {
-	title: "My attendance QR · MIU Activities",
-	zoom: true,
-	features: false,
-	styles: ["modal-controls", "mobile-sidebars"],
-	late: ["pages/dashboard-hero", "pages/reverse-attendance"],
-	scripts: [
-		"layout",
-		"attendance-qr-style",
-		"pwa-register"
-	],
-	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:bottom-bar" })
-});
-function Body$28() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-			className: "app-container container reverse-attendance-page",
-			"data-reverse-attendance": "student",
-			"data-react-root": true
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
-	] });
-}
-function App$24() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentQr, {});
-}
-// client/views/pages/attendance-scanner.jsx
-var attendance_scanner_exports = /* @__PURE__ */ __exportAll({
 	App: () => App$23,
 	Body: () => Body$27,
 	Head: () => Head$27,
@@ -29595,11 +30021,11 @@ var attendance_scanner_exports = /* @__PURE__ */ __exportAll({
 });
 var htmlProps$27 = { "lang": "en" };
 var Head$27 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolHead, {
-	title: "Attendance Scanner · MIU Activities",
+	title: "My attendance QR · MIU Activities",
 	zoom: true,
 	features: false,
 	styles: ["modal-controls", "mobile-sidebars"],
-	late: ["pages/reverse-attendance"],
+	late: ["pages/dashboard-hero", "pages/reverse-attendance"],
 	scripts: [
 		"layout",
 		"attendance-qr-style",
@@ -29613,7 +30039,7 @@ function Body$27() {
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 			className: "app-container container reverse-attendance-page",
-			"data-reverse-attendance": "scanner",
+			"data-reverse-attendance": "student",
 			"data-react-root": true
 		}),
 		" ",
@@ -29621,6 +30047,43 @@ function Body$27() {
 	] });
 }
 function App$23() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentQr, {});
+}
+// client/views/pages/attendance-scanner.jsx
+var attendance_scanner_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$22,
+	Body: () => Body$26,
+	Head: () => Head$26,
+	htmlProps: () => htmlProps$26
+});
+var htmlProps$26 = { "lang": "en" };
+var Head$26 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolHead, {
+	title: "Attendance Scanner · MIU Activities",
+	zoom: true,
+	features: false,
+	styles: ["modal-controls", "mobile-sidebars"],
+	late: ["pages/reverse-attendance"],
+	scripts: [
+		"layout",
+		"attendance-qr-style",
+		"pwa-register"
+	],
+	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:bottom-bar" })
+});
+function Body$26() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
+			className: "app-container container reverse-attendance-page",
+			"data-reverse-attendance": "scanner",
+			"data-react-root": true
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
+	] });
+}
+function App$22() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scanner, {});
 }
 // client/components/content/content-studio.jsx
@@ -30665,14 +31128,14 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 }
 // client/views/pages/booth-form.jsx
 var booth_form_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$22,
-	Body: () => Body$26,
-	Head: () => Head$26,
-	htmlProps: () => htmlProps$26
+	App: () => App$21,
+	Body: () => Body$25,
+	Head: () => Head$25,
+	htmlProps: () => htmlProps$25
 });
-var htmlProps$26 = { "lang": "en" };
-var Head$26 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudioHead, { title: "Booth Studio" });
-var Body$26 = () => pageFrame("app-container", false);
+var htmlProps$25 = { "lang": "en" };
+var Head$25 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudioHead, { title: "Booth Studio" });
+var Body$25 = () => pageFrame("app-container", false);
 var FIELDS$2 = {
 	boothName: "boothNameInput",
 	boothPurpose: "boothPurposeInput",
@@ -30686,7 +31149,7 @@ var FIELDS$2 = {
 	boothContact: "boothContactInput",
 	boothNotes: "boothNotesInput"
 };
-function App$22() {
+function App$21() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ContentStudio, {
 		type: "booth",
 		pageTitle: "Booth Studio",
@@ -30799,13 +31262,13 @@ function App$22() {
 }
 // client/views/pages/booths.jsx
 var booths_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$21,
-	Body: () => Body$25,
-	Head: () => Head$25,
-	htmlProps: () => htmlProps$25
+	App: () => App$20,
+	Body: () => Body$24,
+	Head: () => Head$24,
+	htmlProps: () => htmlProps$24
 });
-var htmlProps$25 = { "lang": "en" };
-var Head$25 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
+var htmlProps$24 = { "lang": "en" };
+var Head$24 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	title: "Booths - MIU Activities",
 	live: true,
 	styles: [
@@ -30817,7 +31280,7 @@ var Head$25 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	],
 	late: ["pages/miu-hub", "pages/portal-details"]
 });
-var Body$25 = () => pageFrame("app-container catalog-page miu-hub-page miu-booths-page");
+var Body$24 = () => pageFrame("app-container catalog-page miu-hub-page miu-booths-page");
 var FILTERS$3 = [
 	["all", "All Booths"],
 	["open", "Open Now"],
@@ -30894,7 +31357,7 @@ function BoothCard({ booth, onOpen }) {
 		}
 	});
 }
-function App$21() {
+function App$20() {
 	const pager = usePagedContent("booths", { search: true });
 	const [activeFilter, setActiveFilter] = (0, import_react.useState)("all");
 	const [open, setOpen] = (0, import_react.useState)(null);
@@ -31197,17 +31660,17 @@ function YearPlanPanel({ enabled }) {
 }
 // client/views/pages/club-content.jsx
 var club_content_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$20,
-	Body: () => Body$24,
-	Head: () => Head$24,
-	htmlProps: () => htmlProps$24
+	App: () => App$19,
+	Body: () => Body$23,
+	Head: () => Head$23,
+	htmlProps: () => htmlProps$23
 });
-var htmlProps$24 = { "lang": "en" };
-var Head$24 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudioHead, {
+var htmlProps$23 = { "lang": "en" };
+var Head$23 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudioHead, {
 	title: "Club Content Studio",
 	styles: ["pages/club-content"]
 });
-var Body$24 = () => pageFrame("app-container", false);
+var Body$23 = () => pageFrame("app-container", false);
 var MODULE_CARDS = [
 	[
 		"event-form",
@@ -31263,7 +31726,7 @@ var LINKS = [
 	["booth-form", "Booths"]
 ];
 var allowed = (types, file) => !types || types.includes(file.replace("-form", ""));
-function App$20() {
+function App$19() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ContentStudio, {
 		pageTitle: "Content Studio",
 		label: "CLUB CONTENT",
@@ -31322,14 +31785,14 @@ function App$20() {
 }
 // client/views/pages/entry-permit-form.jsx
 var entry_permit_form_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$19,
-	Body: () => Body$23,
-	Head: () => Head$23,
-	htmlProps: () => htmlProps$23
+	App: () => App$18,
+	Body: () => Body$22,
+	Head: () => Head$22,
+	htmlProps: () => htmlProps$22
 });
-var htmlProps$23 = { "lang": "en" };
-var Head$23 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudioHead, { title: "Entry Permit" });
-var Body$23 = () => pageFrame("app-container", false);
+var htmlProps$22 = { "lang": "en" };
+var Head$22 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudioHead, { title: "Entry Permit" });
+var Body$22 = () => pageFrame("app-container", false);
 var nextRow = 0;
 var newRow = (values = {}) => ({
 	key: ++nextRow,
@@ -31337,7 +31800,7 @@ var newRow = (values = {}) => ({
 	number: values.number || "",
 	details: values.details || ""
 });
-function App$19() {
+function App$18() {
 	const [rows, setRows] = (0, import_react.useState)(() => [newRow()]);
 	const rowsRef = (0, import_react.useRef)(rows);
 	rowsRef.current = rows;
@@ -31595,18 +32058,18 @@ function App$19() {
 }
 // client/views/pages/event-form.jsx
 var event_form_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$18,
-	Body: () => Body$22,
-	Head: () => Head$22,
-	htmlProps: () => htmlProps$22
+	App: () => App$17,
+	Body: () => Body$21,
+	Head: () => Head$21,
+	htmlProps: () => htmlProps$21
 });
-var htmlProps$22 = { "lang": "en" };
-var Head$22 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudioHead, {
+var htmlProps$21 = { "lang": "en" };
+var Head$21 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudioHead, {
 	title: "Event Studio",
 	scripts: ["cloudinary-upload"]
 });
-var Body$22 = () => pageFrame("app-container", false);
-function App$18() {
+var Body$21 = () => pageFrame("app-container", false);
+function App$17() {
 	const image = (0, import_react.useRef)("");
 	async function collect(form, say) {
 		const input = form.elements.imageInput;
@@ -31850,19 +32313,19 @@ function FloatingBack() {
 }
 // client/views/pages/event-reports.jsx
 var event_reports_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$17,
-	Body: () => Body$21,
-	Head: () => Head$21,
-	htmlProps: () => htmlProps$21,
-	panel: () => panel$4
+	App: () => App$16,
+	Body: () => Body$20,
+	Head: () => Head$20,
+	htmlProps: () => htmlProps$20,
+	panel: () => panel$3
 });
-var htmlProps$21 = { "lang": "en" };
-var Head$21 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolHead, {
+var htmlProps$20 = { "lang": "en" };
+var Head$20 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolHead, {
 	title: "Semester event reports · MIU Activities",
 	styles: ["pages/event-reports"],
 	scripts: ["layout"]
 });
-function Body$21() {
+function Body$20() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		" ",
@@ -31874,7 +32337,7 @@ function Body$21() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
-var panel$4 = "mountEventReports";
+var panel$3 = "mountEventReports";
 var FIELDS$1 = {
 	summary: "Event summary",
 	objectives: "Objectives",
@@ -31969,7 +32432,7 @@ function EventReport({ event, role, onSave }) {
 		]
 	});
 }
-function App$17({ standalone, onReady }) {
+function App$16({ standalone, onReady }) {
 	const [clubs, setClubs] = (0, import_react.useState)(null);
 	const [role, setRole] = (0, import_react.useState)("");
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading authorized clubs…");
@@ -32369,21 +32832,21 @@ function EventCompletion({ clubId, eventIndex }) {
 }
 // client/views/pages/event.jsx
 var event_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$16,
-	Body: () => Body$20,
-	Head: () => Head$20,
+	App: () => App$15,
+	Body: () => Body$19,
+	Head: () => Head$19,
 	bodyProps: () => bodyProps$2,
-	htmlProps: () => htmlProps$20
+	htmlProps: () => htmlProps$19
 });
-var htmlProps$20 = { "lang": "en" };
+var htmlProps$19 = { "lang": "en" };
 var bodyProps$2 = { "className": "dedicated-event-body" };
-var Head$20 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
+var Head$19 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	title: "Event - MIU Activities",
 	live: true,
 	styles: ["pages/events", "modal-controls"],
 	late: ["pages/portal-details"]
 });
-var Body$20 = () => pageFrame("app-container dedicated-event-page");
+var Body$19 = () => pageFrame("app-container dedicated-event-page");
 function readParams() {
 	const params = new URLSearchParams(location.search);
 	const back = {
@@ -32448,7 +32911,7 @@ function EventImage({ event }) {
 		]
 	});
 }
-function App$16() {
+function App$15() {
 	const [{ clubId, eventIndex, universityId, back }] = (0, import_react.useState)(readParams);
 	const university = Number.isInteger(universityId) && universityId > 0;
 	const [status, setStatus] = (0, import_react.useState)("Loading event…");
@@ -32691,13 +33154,13 @@ function App$16() {
 }
 // client/views/pages/events.jsx
 var events_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$15,
-	Body: () => Body$19,
-	Head: () => Head$19,
-	htmlProps: () => htmlProps$19
+	App: () => App$14,
+	Body: () => Body$18,
+	Head: () => Head$18,
+	htmlProps: () => htmlProps$18
 });
-var htmlProps$19 = { "lang": "en" };
-var Head$19 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
+var htmlProps$18 = { "lang": "en" };
+var Head$18 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	title: "Events - MIU Activities",
 	live: true,
 	styles: [
@@ -32710,7 +33173,7 @@ var Head$19 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	late: ["pages/miu-hub", "pages/portal-details"],
 	scripts: ["event-popup-loader", "saved-content"]
 });
-var Body$19 = () => pageFrame("app-container catalog-page miu-hub-page");
+var Body$18 = () => pageFrame("app-container catalog-page miu-hub-page");
 var parseDate$1 = (value) => {
 	if (!value) return null;
 	const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value || "") ? `${value}T12:00:00` : value);
@@ -32801,7 +33264,7 @@ function SaveButton$1({ event, title, onError }) {
 		children: icons$1.save()
 	});
 }
-function EventCard$3({ event, index, onError }) {
+function EventCard$2({ event, index, onError }) {
 	const time = event.time && siteTime$1(event.time);
 	const date = parseDate$1(event.date);
 	const kind = event.university ? event.organization?.type === "faculty" || event.publisherType === "faculty" ? "Faculty Event" : "MIU Event" : "Club Event";
@@ -32853,7 +33316,7 @@ function EventCard$3({ event, index, onError }) {
 		}
 	});
 }
-function App$15() {
+function App$14() {
 	const pager = usePagedContent("events", { search: true });
 	const [sort, setSort] = (0, import_react.useState)("upcoming");
 	const [saveError, setSaveError] = (0, import_react.useState)("");
@@ -32870,7 +33333,7 @@ function App$15() {
 		className: "events-empty",
 		children: searching ? "No events match your search." : "No events are available right now."
 	});
-	else list = sorted.map((event) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventCard$3, {
+	else list = sorted.map((event) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventCard$2, {
 		event,
 		index: event._index,
 		onError: setSaveError
@@ -33030,13 +33493,13 @@ function App$15() {
 }
 // client/views/pages/feed-form.jsx
 var feed_form_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$14,
-	Body: () => Body$18,
-	Head: () => Head$18,
-	htmlProps: () => htmlProps$18
+	App: () => App$13,
+	Body: () => Body$17,
+	Head: () => Head$17,
+	htmlProps: () => htmlProps$17
 });
-var htmlProps$18 = { "lang": "en" };
-var Head$18 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudioHead, {
+var htmlProps$17 = { "lang": "en" };
+var Head$17 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudioHead, {
 	title: "Feed Studio",
 	styles: ["pages/content-form", "story-share-card"],
 	scripts: [
@@ -33045,14 +33508,14 @@ var Head$18 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudioHead, {
 		"story-layout-editor"
 	]
 });
-var Body$18 = () => pageFrame("app-container", false);
+var Body$17 = () => pageFrame("app-container", false);
 var MAX_ITEMS = 10;
 var isVideoFile = (file) => ["video/mp4", "video/webm"].includes(file.type);
 var release = (item) => {
 	if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
 };
 var mediaUrl = (entry) => typeof entry === "string" ? entry : entry?.url || "";
-function App$14() {
+function App$13() {
 	const [format, setFormat] = (0, import_react.useState)("post");
 	const [items, setItems] = (0, import_react.useState)([]);
 	const itemsRef = (0, import_react.useRef)(items);
@@ -34752,13 +35215,13 @@ function FeedStories({ reloadRef }) {
 }
 // client/views/pages/feed.jsx
 var feed_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$13,
-	Body: () => Body$17,
-	Head: () => Head$17,
-	htmlProps: () => htmlProps$17
+	App: () => App$12,
+	Body: () => Body$16,
+	Head: () => Head$16,
+	htmlProps: () => htmlProps$16
 });
-var htmlProps$17 = { "lang": "en" };
-var Head$17 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
+var htmlProps$16 = { "lang": "en" };
+var Head$16 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	title: "Community Feed - MIU Activities",
 	live: true,
 	styles: [
@@ -34778,7 +35241,7 @@ var Head$17 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 		"saved-content"
 	]
 });
-var Body$17 = () => pageFrame("app-container catalog-page community-feed-page social-feed-page");
+var Body$16 = () => pageFrame("app-container catalog-page community-feed-page social-feed-page");
 var parseDate = (value) => {
 	if (!value) return null;
 	const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? value + "T00:00:00" : value);
@@ -35335,7 +35798,7 @@ function PostView({ children, feedKey, onClose }) {
 var FILTERS$2 = [["all", "All"], ["announcements", "Announcements"]];
 var MORE_FILTERS = [["events", "Events"], ["activities", "Activities"]];
 var SHARED_KEY = /^[1-9]\d{0,15}\.(posts|events)\.(r[1-9]\d{0,15}|h[0-9a-f]{32})$/;
-function App$13() {
+function App$12() {
 	const [params] = (0, import_react.useState)(() => new URLSearchParams(location.search));
 	const requestedPost = Number(params.get("post"));
 	const pager = usePagedContent("feed", { post: Number.isSafeInteger(requestedPost) && requestedPost > 0 ? requestedPost : 0 });
@@ -35574,13 +36037,13 @@ function App$13() {
 }
 // client/views/pages/forgot-password.jsx
 var forgot_password_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$12,
-	Body: () => Body$16,
-	Head: () => Head$16,
-	htmlProps: () => htmlProps$16
+	App: () => App$11,
+	Body: () => Body$15,
+	Head: () => Head$15,
+	htmlProps: () => htmlProps$15
 });
-var htmlProps$16 = { "lang": "en" };
-var Head$16 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
+var htmlProps$15 = { "lang": "en" };
+var Head$15 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	title: "Forgot Password · MIU Activities",
 	meta: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 		name: "referrer",
@@ -35588,8 +36051,8 @@ var Head$16 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	}),
 	styles: ["pages/password-recovery", "modal-controls"]
 });
-var Body$16 = () => pageFrame("app-container");
-function App$12() {
+var Body$15 = () => pageFrame("app-container");
+function App$11() {
 	const formRef = (0, import_react.useRef)(null);
 	const emailRef = (0, import_react.useRef)(null);
 	const [busy, setBusy] = (0, import_react.useState)(false);
@@ -35708,12 +36171,12 @@ function App$12() {
 }
 // client/views/pages/help.jsx
 var help_exports = /* @__PURE__ */ __exportAll({
-	Body: () => Body$15,
-	Head: () => Head$15,
-	htmlProps: () => htmlProps$15
+	Body: () => Body$14,
+	Head: () => Head$14,
+	htmlProps: () => htmlProps$14
 });
-var htmlProps$15 = { "lang": "en" };
-var Head$15 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
+var htmlProps$14 = { "lang": "en" };
+var Head$14 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	title: "Help & Contact · MIU Activities",
 	features: false,
 	meta: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -35722,7 +36185,7 @@ var Head$15 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	}),
 	styles: ["pages/help", "modal-controls"]
 });
-function Body$15() {
+function Body$14() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "page-shell",
@@ -35991,21 +36454,21 @@ function Body$15() {
 }
 // client/views/pages/miu-attendance.jsx
 var miu_attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$11,
-	Body: () => Body$14,
-	Head: () => Head$14,
+	App: () => App$10,
+	Body: () => Body$13,
+	Head: () => Head$13,
 	bodyProps: () => bodyProps$1,
-	htmlProps: () => htmlProps$14,
-	panel: () => panel$3
+	htmlProps: () => htmlProps$13,
+	panel: () => panel$2
 });
-var htmlProps$14 = { "lang": "en" };
+var htmlProps$13 = { "lang": "en" };
 var bodyProps$1 = { "className": "miu-attendance-page" };
-var Head$14 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolHead, {
+var Head$13 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolHead, {
 	title: "MIU event attendance · MIU Activities",
 	styles: ["pages/event-reports"],
 	scripts: ["pwa-register", "layout"]
 });
-function Body$14() {
+function Body$13() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		" ",
@@ -36016,7 +36479,7 @@ function Body$14() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
-var panel$3 = "mountMiuAttendance";
+var panel$2 = "mountMiuAttendance";
 var MAX_TEAMS = 20;
 var todayCairo = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(/* @__PURE__ */ new Date());
 var nextTeamId = 1;
@@ -36025,7 +36488,7 @@ var newTeam = () => ({
 	supervisor: "",
 	usher: ""
 });
-function App$11({ standalone, onReady }) {
+function App$10({ standalone, onReady }) {
 	const api = (0, import_react.useRef)(window.MiuUI.createJsonClient({
 		defaults: {
 			credentials: "same-origin",
@@ -36305,13 +36768,13 @@ function App$11({ standalone, onReady }) {
 }
 // client/views/pages/miu-hub.jsx
 var miu_hub_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$10,
-	Body: () => Body$13,
-	Head: () => Head$13,
-	htmlProps: () => htmlProps$13
+	App: () => App$9,
+	Body: () => Body$12,
+	Head: () => Head$12,
+	htmlProps: () => htmlProps$12
 });
-var htmlProps$13 = { "lang": "en" };
-var Head$13 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
+var htmlProps$12 = { "lang": "en" };
+var Head$12 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	title: "MIU Hub - MIU Activities",
 	live: true,
 	meta: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -36330,7 +36793,7 @@ var Head$13 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 		"feed-media"
 	]
 });
-var Body$13 = () => pageFrame("app-container miu-hub-page");
+var Body$12 = () => pageFrame("app-container miu-hub-page");
 var DEFAULT_PUBLISHER = {
 	name: "Misr International University",
 	image: "/assets/img/brand/miu-logo.webp"
@@ -36414,7 +36877,7 @@ var zoom = (item) => (event) => {
 		isLogo: false
 	}, item.title || "MIU photo");
 };
-function EventCard$2({ item }) {
+function EventCard$1({ item }) {
 	const publisher = publisherOf(item);
 	const [error, setError] = (0, import_react.useState)("");
 	const [opening, setOpening] = (0, import_react.useState)(false);
@@ -36602,7 +37065,7 @@ function AnnouncementCard({ item }) {
 		})]
 	});
 }
-function App$10() {
+function App$9() {
 	const [type, setType] = (0, import_react.useState)("");
 	const [searchValue, setSearchValue] = (0, import_react.useState)("");
 	const [searchTerm, setSearchTerm] = (0, import_react.useState)("");
@@ -36849,7 +37312,7 @@ function App$10() {
 					"aria-live": "polite",
 					ref: listRef,
 					"aria-busy": String(loading),
-					children: items.map((item) => item.type === "event" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventCard$2, { item }, item.id) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnnouncementCard, { item }, item.id))
+					children: items.map((item) => item.type === "event" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventCard$1, { item }, item.id) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AnnouncementCard, { item }, item.id))
 				}),
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -36870,19 +37333,19 @@ function App$10() {
 }
 // client/views/pages/my-attendance-task.jsx
 var my_attendance_task_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$9,
-	Body: () => Body$12,
-	Head: () => Head$12,
-	htmlProps: () => htmlProps$12
+	App: () => App$8,
+	Body: () => Body$11,
+	Head: () => Head$11,
+	htmlProps: () => htmlProps$11
 });
-var htmlProps$12 = { "lang": "en" };
-var Head$12 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolHead, {
+var htmlProps$11 = { "lang": "en" };
+var Head$11 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolHead, {
 	title: "Attendance usher task · MIU Activities",
 	styles: ["pages/event-reports"],
 	first: ["student-fields"],
 	scripts: ["pwa-register", "layout"]
 });
-function Body$12() {
+function Body$11() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
@@ -36919,7 +37382,7 @@ var PROFILE_FIELDS = [
 		{ maxLength: 120 }
 	]
 ];
-function App$9() {
+function App$8() {
 	const api = (0, import_react.useRef)(window.MiuUI.createJsonClient({
 		defaults: {
 			credentials: "same-origin",
@@ -37106,18 +37569,18 @@ function App$9() {
 }
 // client/views/pages/post-event-reports.jsx
 var post_event_reports_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$8,
-	Body: () => Body$11,
-	Head: () => Head$11,
-	htmlProps: () => htmlProps$11,
-	panel: () => panel$2
+	App: () => App$7,
+	Body: () => Body$10,
+	Head: () => Head$10,
+	htmlProps: () => htmlProps$10,
+	panel: () => panel$1
 });
-var htmlProps$11 = { "lang": "en" };
-var Head$11 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
+var htmlProps$10 = { "lang": "en" };
+var Head$10 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	title: "Post-event reports · MIU Activities",
 	styles: ["pages/post-event-reports", "modal-controls"]
 });
-function Body$11() {
+function Body$10() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		" ",
@@ -37141,7 +37604,7 @@ function Body$11() {
 		})
 	] });
 }
-var panel$2 = "mountPostEventReports";
+var panel$1 = "mountPostEventReports";
 var MAX_PHOTOS = 12;
 var MAX_FEED_MEDIA = 10;
 var isVideo = (url) => /\/video\/upload\//.test(url || "");
@@ -37419,7 +37882,7 @@ function reportActionLabel(event) {
 	if (["submitted", "reviewed"].includes(event.status)) return "Submit event report";
 	return "View report";
 }
-function EventCard$1({ event, overview, showClub, onOpen }) {
+function EventCard({ event, overview, showClub, onOpen }) {
 	const primary = event.awaitingYou || [
 		"missing",
 		"draft",
@@ -37489,7 +37952,7 @@ function Overview({ overview, onOpen }) {
 				}),
 				overview.events.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 					className: "per-list",
-					children: overview.events.map((event) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventCard$1, {
+					children: overview.events.map((event) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventCard, {
 						event,
 						overview,
 						onOpen
@@ -37509,7 +37972,7 @@ function Overview({ overview, onOpen }) {
 	const chips = CHIPS.filter(([status]) => admin || !["missing", "draft"].includes(status));
 	const awaiting = overview.reports.filter((report) => report.awaitingYou);
 	const rows = overview.reports.filter((report) => !filter || report.status === filter);
-	const card = (report) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventCard$1, {
+	const card = (report) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventCard, {
 		event: report,
 		overview,
 		showClub: true,
@@ -38054,7 +38517,7 @@ function Detail({ data, version, onBack, onOpenPhoto, onSaved }) {
 		]
 	});
 }
-function App$8({ standalone = true } = {}) {
+function App$7({ standalone = true } = {}) {
 	const [status, setStatusState] = (0, import_react.useState)({
 		text: LOADING_REPORTS,
 		error: false
@@ -38231,12 +38694,12 @@ function App$8({ standalone = true } = {}) {
 }
 // client/views/pages/privacy-policy.jsx
 var privacy_policy_exports = /* @__PURE__ */ __exportAll({
-	Body: () => Body$10,
-	Head: () => Head$10,
-	htmlProps: () => htmlProps$10
+	Body: () => Body$9,
+	Head: () => Head$9,
+	htmlProps: () => htmlProps$9
 });
-var htmlProps$10 = { "lang": "en" };
-var Head$10 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
+var htmlProps$9 = { "lang": "en" };
+var Head$9 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	title: "Privacy Policy · MIU Activities",
 	features: false,
 	meta: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
@@ -38245,7 +38708,7 @@ var Head$10 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	}),
 	styles: ["pages/privacy-policy", "modal-controls"]
 });
-function Body$10() {
+function Body$9() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "page-shell",
@@ -38527,383 +38990,6 @@ function Body$10() {
 			defer: true
 		})
 	] });
-}
-// client/views/pages/report-downloads.jsx
-var report_downloads_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$7,
-	Body: () => Body$9,
-	Head: () => Head$9,
-	htmlProps: () => htmlProps$9,
-	pageProps: () => pageProps,
-	panel: () => panel$1,
-	panelProps: () => panelProps,
-	save: () => save
-});
-var htmlProps$9 = { "lang": "en" };
-var Head$9 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ToolHead, {
-	title: "Download reports · MIU Activities",
-	styles: ["pages/event-reports"],
-	scripts: ["layout"]
-});
-function Body$9() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-			className: "app-container event-reports",
-			"data-react-root": true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
-	] });
-}
-var panel$1 = "mountReportDownloads";
-var panelProps = (kind, audience) => ({
-	kind,
-	audience
-});
-function pageProps() {
-	const tool = document.body.dataset.tool;
-	return {
-		card: true,
-		kind: ["attendance", "open-attendance"].includes(tool) ? "attendance" : new URLSearchParams(location.search).get("type") || "reports",
-		audience: tool === "open-attendance" ? "all_students" : void 0
-	};
-}
-async function save(path) {
-	const response = await fetch("/api/report-downloads" + path, { credentials: "same-origin" });
-	if (!response.ok) {
-		const error = await response.json();
-		throw new Error(error.message);
-	}
-	const blob = await response.blob(), url = URL.createObjectURL(blob), link = document.createElement("a");
-	link.href = url;
-	link.download = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] || "event-sheet.csv";
-	document.body.append(link);
-	link.click();
-	link.remove();
-	setTimeout(() => URL.revokeObjectURL(url), 1e3);
-	return response.headers.get("X-Export-Empty") || "";
-}
-function EventCard({ item, hidden, openAudience, params, setFeedback }) {
-	const [busy, setBusy] = (0, import_react.useState)("");
-	const sheets = openAudience ? [["verified", "Download open event attendance"]] : [["verified", "Download attendance sheet"], ["registered", "Registrations only (not attendance)"]];
-	async function download(sheet) {
-		setBusy(sheet);
-		const query = new URLSearchParams(params);
-		query.set("clubId", item.clubId);
-		query.set("eventKey", item.key);
-		query.set("sheet", sheet);
-		try {
-			const empty = await save("/event-sheet.xlsx?" + query);
-			setFeedback(empty === "verified" ? `${item.title}: downloaded. No verified check-ins are recorded yet, so the sheet is empty.` : empty === "registered" ? `${item.title}: downloaded. No registrations are recorded yet, so the sheet is empty.` : `${item.title}: download ready.`);
-		} catch (error) {
-			setFeedback(error.message);
-		} finally {
-			setBusy("");
-		}
-	}
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-		className: "event-report",
-		"data-event": `${item.clubId}:${item.key}`,
-		hidden,
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: item.title }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${item.clubName} · ${item.date}` }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `${item.verifiedCount ?? 0} verified check-ins${item.source === "attendance" ? " · From existing attendance records" : ""}` }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "report-actions",
-				children: sheets.map(([sheet, title]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					className: sheet === "verified" ? "primary-btn" : "secondary-btn",
-					disabled: busy === sheet,
-					onClick: () => download(sheet),
-					children: title
-				}, sheet))
-			})
-		]
-	});
-}
-function App$7({ kind, audience, card = false, onReady }) {
-	const attendance = kind === "attendance";
-	const openAudience = attendance && (audience || new URLSearchParams(location.search).get("audience")) === "all_students";
-	const [clubs, setClubs] = (0, import_react.useState)(null);
-	const [values, setValues] = (0, import_react.useState)({
-		clubId: "",
-		period: attendance ? "all" : "range",
-		year: "",
-		start: "",
-		end: ""
-	});
-	const [feedback, setFeedback] = (0, import_react.useState)("Loading download permissions…");
-	const [buttonDisabled, setButtonDisabled] = (0, import_react.useState)(true);
-	const [listing, setListing] = (0, import_react.useState)(null);
-	const [eventValue, setEventValue] = (0, import_react.useState)("");
-	const valuesRef = (0, import_react.useRef)(values);
-	const run = (0, import_react.useRef)({
-		generation: 0,
-		active: null,
-		cache: /* @__PURE__ */ new Map()
-	});
-	const title = attendance ? openAudience ? "Open event attendance sheets" : "Club member attendance sheets" : "Download event reports";
-	(0, import_react.useEffect)(() => {
-		if (location.pathname === "/pages/report-downloads.html") document.title = title + " · MIU Activities";
-		initialize().finally(() => onReady?.());
-	}, []);
-	async function loadEvents(params) {
-		const key = params.toString(), cached = run.current.cache.get(key);
-		if (cached && Date.now() - cached.at < 15e3) return cached.data;
-		run.current.active?.abort();
-		const controller = new AbortController();
-		run.current.active = controller;
-		const deadline = setTimeout(() => controller.abort(), 8e3);
-		try {
-			const response = await fetch(`/api/report-downloads/events?${params}`, {
-				credentials: "same-origin",
-				cache: "no-store",
-				signal: controller.signal,
-				siteStartupNonBlocking: true
-			});
-			const data = await response.json();
-			if (!response.ok) throw new Error(data.message || "Could not load events.");
-			run.current.cache.set(key, {
-				data,
-				at: Date.now()
-			});
-			return data;
-		} catch (error) {
-			if (error.name === "AbortError") throw new Error("Loading events timed out. Press Show events to retry.");
-			if (!(error instanceof TypeError)) throw error;
-			throw new Error("Could not connect to the server. Press Show events to retry.");
-		} finally {
-			clearTimeout(deadline);
-		}
-	}
-	async function initialize() {
-		try {
-			const response = await fetch("/api/report-downloads/clubs", {
-				credentials: "same-origin",
-				siteStartupNonBlocking: true
-			});
-			const data = await response.json();
-			if (!response.ok) throw new Error(data.message);
-			if (!data[attendance ? "attendance" : "reports"]) throw new Error("You do not have access to this download page.");
-			const options = [...data.clubs.length > 1 ? [{
-				id: "all",
-				name: "All authorized clubs"
-			}] : [], ...data.clubs];
-			const enabled = data.clubs.length > 0;
-			setClubs({
-				options,
-				enabled
-			});
-			if (options.length) update({ clubId: String(options[0].id) }, false);
-			setButtonDisabled(!enabled);
-			setFeedback(enabled ? "Choose the period and download." : "No authorized clubs are available.");
-			if (enabled && attendance) await loadSelected();
-		} catch (error) {
-			setFeedback(error.message || "Could not load download permissions.");
-		}
-	}
-	function update(patch, changed = true) {
-		valuesRef.current = {
-			...valuesRef.current,
-			...patch
-		};
-		setValues(valuesRef.current);
-		if (!changed) return;
-		run.current.generation++;
-		run.current.active?.abort();
-		setListing(null);
-		setEventValue("");
-		setButtonDisabled(!clubs?.enabled);
-	}
-	async function loadSelected(event) {
-		event?.preventDefault();
-		const current = ++run.current.generation;
-		setListing(null);
-		const { clubId, period, year, start, end } = valuesRef.current;
-		const params = new URLSearchParams({ clubId });
-		if (attendance) params.set("audience", openAudience ? "all_students" : "members");
-		if (attendance && period === "all") params.set("period", "all");
-		else if (period === "year") params.set("year", year);
-		else {
-			params.set("start", start);
-			params.set("end", end);
-		}
-		setButtonDisabled(true);
-		setFeedback(attendance ? "Loading published events…" : "Preparing download…");
-		try {
-			if (!attendance) {
-				await save("/reports.xlsx?" + params);
-				setFeedback("Download ready.");
-				return;
-			}
-			const data = await loadEvents(params);
-			if (run.current.generation !== current) return;
-			setListing({
-				events: data.events,
-				params,
-				allClubs: clubId === "all"
-			});
-			setEventValue(data.events.length ? `${data.events[0].clubId}:${data.events[0].key}` : "");
-			setFeedback(data.events.length ? "Choose a published event from the Event list to download its sheet." : data.message || "No events in this period.");
-		} catch (error) {
-			if (run.current.generation === current) setFeedback(error.message || "Download failed. Please retry.");
-		} finally {
-			if (run.current.generation === current) setButtonDisabled(false);
-		}
-	}
-	const { period } = values;
-	const year = period === "year", all = period === "all";
-	const events = listing?.events || [];
-	const content = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-			id: "downloadTitle",
-			children: title
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-			id: "downloadIntro",
-			children: attendance ? openAudience ? "Choose a published MIU or club event with open student attendance." : "Choose a published club event to download member attendance." : "Download a formatted Excel workbook with a period summary, event statistics, detailed reports and review history."
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-			id: "downloadForm",
-			className: "report-filters",
-			onSubmit: loadSelected,
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Club", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-					id: "downloadClub",
-					required: true,
-					disabled: !clubs?.enabled,
-					value: values.clubId,
-					onChange: (event) => {
-						update({ clubId: event.target.value });
-						if (attendance && valuesRef.current.period === "all") Promise.resolve().then(() => loadSelected());
-					},
-					children: clubs?.options.map((club) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-						value: club.id,
-						children: club.name
-					}, club.id))
-				})] }),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-					id: "downloadEventLabel",
-					hidden: !attendance,
-					children: ["Event", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-						id: "downloadEvent",
-						disabled: !events.length,
-						value: eventValue,
-						onChange: (event) => setEventValue(event.target.value),
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "",
-							children: listing ? events.length ? "Select an event" : "No published events" : clubs ? "Select an event" : "Select a published event"
-						}), events.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: `${item.clubId}:${item.key}`,
-							children: `${item.title} · ${item.date || "Date not set"} · ${item.verifiedCount ?? 0} check-ins${item.itemType === "booth" ? " · Booth" : ""}${listing.allClubs ? " · " + item.clubName : ""}`
-						}, `${item.clubId}:${item.key}`))]
-					})]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Period", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
-					id: "downloadPeriod",
-					value: period,
-					onChange: (event) => update({ period: event.target.value }),
-					children: [
-						attendance && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "all",
-							children: "All published events"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "range",
-							children: "From date to date"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-							value: "year",
-							children: "Full calendar year"
-						})
-					]
-				})] }),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-					id: "downloadYearLabel",
-					hidden: !year,
-					children: ["Year", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						id: "downloadYear",
-						type: "number",
-						min: "1900",
-						max: "9998",
-						step: "1",
-						disabled: !year,
-						required: year,
-						value: values.year,
-						onChange: (event) => update({ year: event.target.value })
-					})]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-					id: "downloadStartLabel",
-					hidden: year || all,
-					children: ["From", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						id: "downloadStart",
-						type: "date",
-						required: !year && !all,
-						disabled: year || all,
-						value: values.start,
-						onChange: (event) => update({ start: event.target.value })
-					})]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
-					id: "downloadEndLabel",
-					hidden: year || all,
-					children: ["To", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-						id: "downloadEnd",
-						type: "date",
-						required: !year && !all,
-						disabled: year || all,
-						value: values.end,
-						onChange: (event) => update({ end: event.target.value })
-					})]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					id: "downloadButton",
-					className: "primary-btn",
-					type: "submit",
-					disabled: buttonDisabled,
-					children: attendance ? "Show events" : "Download Excel report"
-				})
-			]
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-			id: "downloadFeedback",
-			role: "status",
-			"aria-live": "polite",
-			children: feedback
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-			id: "downloadHelp",
-			children: attendance ? openAudience ? "This is a separate verified check-in workbook. Each attendee is labeled Member with their club names, or Non-member. Registration is never counted as attendance." : "This workbook contains verified club member check-ins. Open-event attendance is available in its separate download." : "Download event reports for the selected period, including events without reports. Registration and verified attendance statistics remain separate."
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			id: "downloadEvents",
-			children: events.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EventCard, {
-				item,
-				hidden: `${item.clubId}:${item.key}` !== eventValue,
-				openAudience,
-				params: listing.params,
-				setFeedback
-			}, `${item.clubId}:${item.key}`))
-		})
-	] });
-	return card ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-		className: "committee-card",
-		children: content
-	}) : content;
 }
 // client/views/pages/reset-password.jsx
 var reset_password_exports = /* @__PURE__ */ __exportAll({
@@ -41066,7 +41152,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=f7f89dd1c3",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=8da06053b5",
 		"preloads": [],
 		"spa": false
 	},
@@ -41084,7 +41170,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=85c3e2884c",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=52a49f086c",
 		"preloads": [],
 		"spa": false
 	},
@@ -41463,10 +41549,10 @@ var info = [
 ];
 var bundles = {
 	"attendance": "/assets/react/attendance.js?v=2047ff5157",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=f7f89dd1c3",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=8da06053b5",
 	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=b7a34d6164",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=c59516f8c0",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=85c3e2884c",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=52a49f086c",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=b7a34d6164",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=965aad486b",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=7f23f9ef98",
@@ -41486,7 +41572,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=3a49062c7d",
 	"speaker-request": "/assets/react/speaker-request.js?v=495ce7349d",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=2575771e61",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=b0df1d16aa",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

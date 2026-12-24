@@ -227,3 +227,24 @@ test('Admin: undoing a graduation asks first, names what comes back, and tells w
   expect(document.querySelector('dialog.ad-dialog')).toBeNull();
   expect(host.textContent).toContain('Nour Hassan is an active student again. The attendance task for Open Day was given to someone else.');
 });
+
+test.each([['PR', () => openStaff(PrBody)], ['Admin', () => openAdmin('graduates', answers, <Graduates />)]])('%s: downloads the events of the chosen days as one Excel file', async (_, open) => {
+  await open();
+  const reply = fetch.getMockImplementation(), before = cards(), asked = [];
+  URL.createObjectURL = () => 'blob:x'; URL.revokeObjectURL = () => {};
+  fetch.mockImplementation(async (url, options) => {
+    if (!url.startsWith('/api/report-downloads/')) return reply(url, options);
+    asked.push(url);
+    return { ok: asked.length > 1, headers: new Headers(), blob: async () => new Blob(['x']), json: async () => ({ message: 'There are no events in these days.' }) };
+  });
+  await press('Download events (Excel)');
+  fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-02-01' } });
+  await press('Download Excel');
+  expect(screen.getByRole('alert').textContent).toBe('There are no events in these days.');
+  fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-02-28' } });
+  await press('Download Excel');
+  expect(asked).toEqual(['/api/report-downloads/all-events.xlsx?start=2026-02-01', '/api/report-downloads/all-events.xlsx?start=2026-02-01&end=2026-02-28']);
+  expect(document.querySelector('.certificate-notice').textContent).toBe('The Excel file was downloaded.');
+  expect(screen.queryByLabelText('From'), 'the popup closes').toBeNull();
+  expect(cards(), 'the boxes stay as they were').toEqual(before);
+});

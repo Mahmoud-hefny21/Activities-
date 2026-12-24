@@ -3,6 +3,7 @@ const { displayMiuId } = require('../../public/assets/js/student-fields');
 const { assignedIds } = require('../staff/supervisor-dashboard');
 const { headCan } = require('../clubs/head-permissions');
 const { isItCommittee } = require('../clubs/committee-match');
+const { graduatedAmong } = require('../graduates/graduate-check');
 const { EventReport, period, eventsFor, statistics, fields } = require('./event-reports');
 
 // Check-out columns: when the person left and how long they stayed; "Not checked out" once the
@@ -56,7 +57,7 @@ function registerReportDownloads(app, deps) {
     }
     return clubs;
   }
-  const Report = deps.Report || EventReport;
+  const Report = deps.Report || EventReport, Graduate = deps.Graduate || require('../graduates/graduate-models').Graduate;
   const router = express.Router();
   router.use(async (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -97,6 +98,26 @@ function registerReportDownloads(app, deps) {
     for (const club of await Club.find({}).select('memberRoster').lean()) for (const m of club.memberRoster || []) add(m.email, m.phone);
     return phones;
   }
+  const isCheckInOf = (event, record) => record.clubId === event.clubId && (record.itemType || 'event') === event.itemType && record.eventRequestId === event.attendanceId;
+  // The published events of these clubs, and every event or booth that has check-ins, with the number of check-ins.
+  function activitiesOf(clubs, records, within) {
+    const events = clubs.flatMap(club => reportingEvents(club).filter(e => within(e.date))
+      .map(e => ({ ...e, clubId: club.id, clubName: club.name, itemType: 'event', verifiedCount: 0 })));
+    for (const record of records) {
+      const club = clubs.find(c => c.id === record.clubId);
+      if (!club || !Number.isSafeInteger(record.eventRequestId) || !within(record.eventDate)) continue;
+      let event = events.find(e => isCheckInOf(e, record));
+      if (!event) {
+        const itemType = record.itemType || 'event';
+        event = { key: `attendance:${itemType}:${record.eventRequestId}`, attendanceId: record.eventRequestId, index: -1,
+          title: record.eventTitle, date: record.eventDate, startTime: record.eventTime || '', endTime: '',
+          clubId: record.clubId, clubName: club.name, itemType, source: 'attendance', verifiedCount: 0 };
+        events.push(event);
+      }
+      event.verifiedCount++;
+    }
+    return events;
+  }
   router.get(['/events', '/event-sheet.csv', '/event-sheet.xlsx'], async (req, res) => {
     if (!['president', 'supervisor', 'pr', 'sso', 'dean', 'admin', 'software_development', 'miu_events'].includes(req.downloadAccount.role)
       || req.downloadAccount.granted?.attendance === false) return res.status(403).json({ message: 'Attendance sheet access denied.' });
@@ -110,27 +131,11 @@ function registerReportDownloads(app, deps) {
       const clubs = await authorizedSources(req.downloadAccount, clubId);
       if (clubId !== 'all' && !clubs.some(c => c.id === Number(clubId))) return res.status(403).json({ message: 'Club access denied.' });
       const selectedClubs = clubs.filter(c => clubId === 'all' || c.id === Number(clubId));
-      const events = selectedClubs.flatMap(club =>
-        reportingEvents(club).filter(e => allDates || period(e.date, e.date) && e.date >= range.start && e.date <= range.end)
-          .map(e => ({ ...e, clubId: club.id, clubName: club.name, itemType: 'event', verifiedCount: 0 })));
       const ids = selectedClubs.map(c => c.id);
       const audienceFilter = audience === 'all_students' ? { attendanceAudience: 'all_students' }
         : { $or: [{ attendanceAudience: 'members' }, { attendanceAudience: { $exists: false } }] };
       const records = await AttendanceRecord.find({ clubId: { $in: ids }, ...audienceFilter }).select('clubId itemType eventRequestId eventTitle eventDate eventTime attendanceAudience').lean();
-      for (const record of records) {
-        if (!ids.includes(record.clubId) || !Number.isSafeInteger(record.eventRequestId)) continue;
-        if (!allDates && !(period(record.eventDate, record.eventDate) && record.eventDate >= range.start && record.eventDate <= range.end)) continue;
-        const type = record.itemType || 'event';
-        let event = events.find(e => e.clubId === record.clubId && e.itemType === type && e.attendanceId === record.eventRequestId);
-        if (!event) {
-          event = { key: `attendance:${type}:${record.eventRequestId}`, attendanceId: record.eventRequestId, index: -1,
-            title: record.eventTitle, date: record.eventDate, startTime: record.eventTime || '', endTime: '',
-            clubId: record.clubId, clubName: selectedClubs.find(c => c.id === record.clubId).name,
-            itemType: type, source: 'attendance', verifiedCount: 0 };
-          events.push(event);
-        }
-        event.verifiedCount++;
-      }
+      const events = activitiesOf(selectedClubs, records, date => allDates || period(date, date) && date >= range.start && date <= range.end);
       events.sort((a, b) => b.verifiedCount - a.verifiedCount || String(b.date).localeCompare(String(a.date)));
       if (req.path === '/events') return res.json({ events, message: events.length ? '' : clubId === '0'
         ? allDates ? 'MIU has no published events in the connected database. Add an Event under MIU Posts; announcements are not events.' : 'MIU has no published events within the selected dates.'
@@ -212,6 +217,39 @@ function registerReportDownloads(app, deps) {
       }
       res.json(report);
     } catch { res.status(503).json({ message: 'Student attendance is temporarily unavailable. Please retry.' }); }
+  });
+  // Every event of every club and MIU with who attended, one sheet for each event (Graduate Students page of the Admin, PR
+  // and Dean). Optional ?start= and ?end=. Rejected check-ins are left out.
+  router.get('/all-events.xlsx', async (req, res) => {
+    if (!['admin', 'software_development', 'pr', 'dean'].includes(req.downloadAccount.role)) return res.status(403).json({ message: 'Only the Admin, PR and Dean can download all events.' });
+    const { start, end } = req.query;
+    if (start !== undefined && !period(start, start) || end !== undefined && !period(end, end) || start && end && start > end) return res.status(400).json({ message: 'Choose a valid first and last day.' });
+    try {
+      const clubs = await authorizedSources(req.downloadAccount, 'all');
+      const saved = (await AttendanceRecord.find({}).select('clubId itemType eventRequestId eventTitle eventDate eventTime name email universityId major attendedAt approvalStatus studentAccountId').lean()).filter(r => r.approvalStatus !== 'rejected');
+      const events = activitiesOf(clubs, saved, date => !start && !end || period(date, date) && (!start || date >= start) && (!end || date <= end))
+        .sort((a, b) => String(b.date).localeCompare(String(a.date)) || a.title.localeCompare(b.title));
+      if (!events.length) return res.status(404).json({ message: 'There are no events in these days.' });
+      // A check-in made under an earlier email belongs to the student's account of today.
+      const linked = [...new Set(saved.map(r => r.studentAccountId).filter(Boolean).map(String))];
+      const owners = new Map((linked.length ? await StudentAccount.find({ _id: { $in: linked } }).select('email').lean() : []).map(s => [String(s._id), s.email]));
+      const emailOf = r => String(owners.get(String(r.studentAccountId)) || r.email || '').trim().toLowerCase();
+      const emails = [...new Set(saved.map(emailOf).filter(Boolean))];
+      const students = emails.length ? await StudentAccount.find({ email: { $in: emails } }).select('email name universityId major phone').lean() : [];
+      const profiles = new Map(students.map(s => [s.email.toLowerCase(), s])), phones = await phonesByEmail(emails, students), graduated = await graduatedAmong(Graduate, emails);
+      const personOf = record => {
+        const email = emailOf(record), profile = profiles.get(email);
+        return [email, { name: profile?.name || record.name || email, universityId: displayMiuId(profile?.universityId || record.universityId, email), email, phone: phones.get(email) || '',
+          major: profile?.major || record.major || '', graduate: graduated.has(email), attendedAt: record.attendedAt }];
+      };
+      const buffer = await require('./all-events-workbook').allEventsWorkbook(events.map(event => ({ ...event, people: [...new Map(saved.filter(r => isCheckInOf(event, r)).map(personOf)).values()] })));
+      if (!events.some(event => event.verifiedCount)) res.setHeader('X-Export-Empty', 'verified');
+      res.setHeader('Content-Disposition', `attachment; filename="all-events${start ? `-from-${start}` : ''}${end ? `-to-${end}` : ''}.xlsx"`);
+      res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').send(Buffer.from(buffer));
+    } catch (error) {
+      console.error('All events download failed:', error.code || error.name, error.message);
+      res.status(503).json({ message: 'The Excel file could not be prepared. Please try again.' });
+    }
   });
   router.get('/:kind.:format', async (req, res) => {
     const kind = req.params.kind, account = req.downloadAccount;

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { count, number, shortDate } from '../../lib/admin-api.mjs';
 import { api } from '../../lib/helpers.js';
+import { save } from '../../views/pages/report-downloads.jsx';
 import { confirmAction } from '../shared/site-dialog.jsx';
 import { CertificateTemplates } from './certificate-template.jsx';
 import { PdfPage } from './pdf-page.jsx';
@@ -32,6 +33,22 @@ function MarkGraduated({ ui, onClose, onDone }) {
     {state.error && <p className="certificate-error" role="alert">{state.error}</p>}
     {!data ? !state.error && <p className="sa-note" role="status">Loading students…</p> : <ByMajorAndBatch ui={ui} goBack people={data.students} majors={data.majors} describe={total => total ? count(total, 'student') : 'No students'} empty="No students to mark as graduated in this major.">{students => <ui.Lines items={students.map(student => ({ key: student.email, title: student.name, note: words(student.universityId, student.typedMajor, student.clubs.join(', ') || 'No club'),
       action: <ui.Button small busy={state.busy === student.email} disabled={Boolean(state.busy)} aria-label={`Mark ${student.name} as graduated`} onClick={() => mark(student)}>Mark as graduated</ui.Button> }))} />}</ByMajorAndBatch>}
+  </ui.Dialog>;
+}
+
+function DownloadEvents({ ui, onClose, onDone }) {
+  const [days, setDays] = useState({ start: '', end: '' }), [state, setState] = useState({ busy: false, error: '' });
+  async function download() {
+    setState({ busy: true, error: '' });
+    try { onDone(await save(`/all-events.xlsx?${new URLSearchParams(Object.entries(days).filter(([, day]) => day))}`) ? 'The Excel file was downloaded. Nobody has checked in at these events yet.' : 'The Excel file was downloaded.'); }
+    catch (error) { setState({ busy: false, error: error.message }); }
+  }
+  return <ui.Dialog title="Download events (Excel)" note="One sheet for each event with the people who attended, and one with everyone." onClose={onClose}
+    footer={<ui.Button kind="primary" icon="download" busy={state.busy} onClick={download}>{state.busy ? 'Preparing Excel…' : 'Download Excel'}</ui.Button>}>
+    {state.error && <p className="certificate-error" role="alert">{state.error}</p>}
+    <ui.Field label="From"><input type="date" max={days.end || undefined} value={days.start} onChange={event => setDays({ ...days, start: event.target.value })} /></ui.Field>
+    <ui.Field label="To"><input type="date" min={days.start || undefined} value={days.end} onChange={event => setDays({ ...days, end: event.target.value })} /></ui.Field>
+    <p className="sa-note">Leave both days empty to download all events.</p>
   </ui.Dialog>;
 }
 
@@ -117,7 +134,7 @@ function ByMajorAndBatch({ ui, people, majors, describe, empty, goBack, onMove, 
 }
 
 export function GraduateStudents({ ui }) {
-  const [data, setData] = useState(null), [notice, setNotice] = useState(''), [error, setError] = useState(''), [section, setSection] = useState('students'), [adding, setAdding] = useState(false), [openId, setOpenId] = useState('');
+  const [data, setData] = useState(null), [notice, setNotice] = useState(''), [error, setError] = useState(''), [section, setSection] = useState('students'), [adding, setAdding] = useState(false), [exporting, setExporting] = useState(false), [openId, setOpenId] = useState('');
   const run = useRef(0);
   const load = useCallback(async () => {
     const current = ++run.current;
@@ -136,6 +153,7 @@ export function GraduateStudents({ ui }) {
   return <div className="sa-panel">
     <ui.Actions>
       <ui.Button icon={template ? 'back' : 'badgeCheck'} onClick={() => setSection(template ? 'students' : 'template')}>{template ? 'All graduates' : 'Manage Certificate Template'}</ui.Button>
+      {!template && <ui.Button icon="download" onClick={() => setExporting(true)}>Download events (Excel)</ui.Button>}
       {!template && <ui.Button kind="primary" icon="cap" onClick={() => setAdding(true)}>Mark a student as graduated</ui.Button>}
     </ui.Actions>
     {template ? <ui.Panel title="Manage Certificate Template"><CertificateTemplates ui={ui} /></ui.Panel> : <>
@@ -145,6 +163,7 @@ export function GraduateStudents({ ui }) {
         {graduates => <ui.GraduateList graduates={graduates} onOpen={graduate => { setNotice(''); setOpenId(graduate.id); }} />}
       </ByMajorAndBatch>}
     </>}
+    {exporting && <DownloadEvents ui={ui} onClose={() => setExporting(false)} onDone={message => { setExporting(false); setNotice(message); }} />}
     {adding && <MarkGraduated ui={ui} onClose={() => setAdding(false)} onDone={id => { setAdding(false); setOpenId(id); void load(); }} />}
     {openId && <Profile key={openId} ui={ui} id={openId} onClose={() => setOpenId('')} onIssued={load} onUndone={message => { setOpenId(''); setNotice(message); void load(); }} />}
   </div>;
