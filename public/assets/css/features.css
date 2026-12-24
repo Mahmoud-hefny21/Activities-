@@ -1959,6 +1959,9 @@ html[data-theme="dark"] .student-attendance-status.is-verified { background: rgb
 .certificate-designs li { display: flex; align-items: center; gap: 4px; min-width: 0; }
 .certificate-designs .miu-select-option { flex: 1; }
 .certificate-designs .miu-select-option > span { min-width: 0; overflow-wrap: anywhere; }
+.certificate-rename { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.certificate-rename input { flex: 1; min-width: 0; }
+.certificate-rename .certificate-error { flex-basis: 100%; }
 .certificate-designs small { display: block; font-size: 11px; font-weight: 600; opacity: .72; }
 .certificate-bar .sa-status { align-self: end; margin-bottom: 7px; }
 .certificate-bar.is-toolbar { padding: 8px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-soft); }

@@ -244,9 +244,16 @@ test('a design is renamed, is deleted after a question, and the one in use canno
   expect(screen.getByLabelText(/^kept.pdf is in use/).disabled).toBe(true);
   const names = () => [...document.querySelectorAll('.certificate-designs .miu-select-option')].map(option => option.querySelector('span').firstChild.textContent);
   answers['PATCH /api/graduates/templates/t1'] = { template: { ...template, fileName: 'Class of 2026' } };
+  const nameBox = () => screen.queryByLabelText('Design name');
   await pressInList('Rename design.pdf');
-  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Class of 2026' } });
-  await press('Save name');
+  expect(nameBox().closest('.certificate-designs li'), 'in its own row, not in a popup').toBeTruthy();
+  fireEvent.change(nameBox(), { target: { value: 'Something else' } });
+  expect(fireEvent.keyDown(nameBox(), { key: 'Escape' }), 'the list stays open').toBe(false);
+  expect([nameBox(), names()]).toEqual([null, ['design.pdf', 'kept.pdf']]);
+  await pressInList('Rename design.pdf');
+  fireEvent.change(nameBox(), { target: { value: 'Class of 2026' } });
+  await pressInList('Save name');
+  expect(nameBox()).toBe(null);
   expect(writes().splice(0)).toEqual([{ method: 'PATCH', url: '/api/graduates/templates/t1', body: { name: 'Class of 2026' } }]);
   expect(names()).toEqual(['Class of 2026', 'kept.pdf']);
   const before = writes().length;

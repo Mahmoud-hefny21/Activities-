@@ -145,6 +145,7 @@ function Settings({ ui, layer, busy, onChange, onPicture }) {
 
 const ICONS = {
   undo: 'M9 7L4 12L9 17M4 12H14A6 6 0 0 1 20 18', redo: 'M15 7L20 12L15 17M20 12H10A6 6 0 0 0 4 18', up: 'M12 19V5M6 11L12 5L18 11', down: 'M12 5V19M6 13L12 19L18 13',
+  check: 'M5 13L10 18L19 7', close: 'M6 6L18 18M18 6L6 18',
   pencil: 'M4 20L5 15L16 4L20 8L9 19ZM14 6L18 10', copy: 'M9 9H20V20H9ZM5 15H4V4H15V5', trash: 'M4 7H20M9 7V4H15V7M6 7L7 20H17L18 7M10 11V16M14 11V16',
   eye: 'M2 12C5 6.5 8.5 5 12 5S19 6.5 22 12C19 17.5 15.5 19 12 19S5 17.5 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12', hidden: 'M4 4L20 20M9.5 5.4C14.5 4 19 6.5 22 12C21.2 13.4 20.4 14.6 19.5 15.5M6 7.5C4.5 8.600 3.2 10 2 12C5.500 18.500 11 20 16 18',
   lock: 'M5 11H19V20H5ZM8 11V8A4 4 0 0 1 16 8V11', unlock: 'M5 11H19V20H5ZM8 11V8A4 4 0 0 1 15.500 6.500'
@@ -232,10 +233,31 @@ function Editor({ ui, template, uploading, onSaved, onSigned }) {
   </form>;
 }
 
+// The name of a design, edited in its own row of the list. Enter saves, Escape leaves it as it was.
+function RenameDesign({ template, onClose, onRenamed }) {
+  const [name, setName] = useState(template.fileName), [state, setState] = useState({ busy: false, error: '' });
+  async function save(event) {
+    event.preventDefault();
+    if (state.busy || !name.trim()) return;
+    if (name.trim() === template.fileName) return onClose();
+    setState({ busy: true, error: '' });
+    try { onRenamed((await api(`${API}/${template.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', ...SILENT }, body: JSON.stringify({ name }) })).template); onClose(); }
+    catch (error) { setState({ busy: false, error: error.message }); }
+  }
+  // Without preventDefault, Escape would close the whole list too.
+  const leave = event => { if (event.key === 'Escape') { event.preventDefault(); onClose(); } };
+  return <form className="certificate-rename" onSubmit={save} onKeyDown={leave}>
+    <input type="text" dir="auto" autoFocus aria-label="Design name" maxLength={200} value={name} readOnly={state.busy} onFocus={event => event.target.select()} onChange={event => setName(event.target.value)} />
+    {icon('check', 'Save name', save, state.busy || !name.trim())}
+    {icon('close', 'Cancel', onClose, state.busy)}
+    {state.error && <p className="certificate-error" role="alert">{state.error}</p>}
+  </form>;
+}
+
 // The saved designs, in the look of the site's select list. Every row has its own Rename and Delete.
 // The browser closes the list on Escape and outside clicks (popover). No .miu-select-ui here: shared.js removes one that has no select.
-function DesignPicker({ templates, open, disabled, onOpen, onRename, onDelete }) {
-  const id = useId(), button = useRef(null), list = useRef(null), [shown, setShown] = useState(false);
+function DesignPicker({ templates, open, disabled, onOpen, onRenamed, onDelete }) {
+  const id = useId(), button = useRef(null), list = useRef(null), [shown, setShown] = useState(false), [renaming, setRenaming] = useState('');
   const place = event => {
     if (event.newState !== 'open') return;
     const box = button.current.getBoundingClientRect(), edge = 12, width = Math.min(Math.max(box.width, 400), document.documentElement.clientWidth - 2 * edge);
@@ -247,31 +269,18 @@ function DesignPicker({ templates, open, disabled, onOpen, onRename, onDelete })
     <button ref={button} type="button" className="miu-select-trigger has-value" popoverTarget={id} aria-haspopup="true" aria-expanded={shown} aria-describedby={`${id}label`} disabled={disabled}>
       <span className="miu-select-trigger-text">{open.fileName}</span><span className="miu-select-caret" aria-hidden="true">▾</span></button>
     <ul ref={list} id={id} popover="auto" className="miu-select-menu certificate-designs" aria-label="Saved designs" onBeforeToggle={place} onToggle={event => setShown(event.newState === 'open')}>
-      {templates.map(item => <li key={item.id}>
+      {templates.map(item => <li key={item.id}>{item.id === renaming ? <RenameDesign template={item} onClose={() => setRenaming('')} onRenamed={onRenamed} /> : <>
         <button type="button" className={item === open ? 'miu-select-option is-selected' : 'miu-select-option'} aria-current={item === open || undefined} onClick={then(onOpen, item.id)}>
           <span>{item.fileName}<small>{shortDate(item.createdAt)}{item.active && ' · Active'}</small></span></button>
-        {icon('pencil', `Rename ${item.fileName}`, then(onRename, item))}
+        {icon('pencil', `Rename ${item.fileName}`, () => setRenaming(item.id))}
         {icon('trash', item.active ? `${item.fileName} is in use. Set another design as active first` : `Delete ${item.fileName}`, then(onDelete, item), item.active)}
-      </li>)}
+      </>}</li>)}
     </ul>
   </div>;
 }
 
-function RenameDesign({ ui, template, onClose, onRenamed }) {
-  const [name, setName] = useState(template.fileName), [state, setState] = useState({ busy: false, error: '' });
-  async function save() {
-    setState({ busy: true, error: '' });
-    try { onRenamed((await api(`${API}/${template.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', ...SILENT }, body: JSON.stringify({ name }) })).template); }
-    catch (error) { setState({ busy: false, error: error.message }); }
-  }
-  return <ui.Dialog title="Rename design" onClose={onClose} footer={<ui.Button kind="primary" busy={state.busy} disabled={!name.trim()} onClick={save}>Save name</ui.Button>}>
-    <ui.Field label="Name"><input type="text" dir="auto" autoFocus maxLength={200} value={name} onChange={event => setName(event.target.value)} /></ui.Field>
-    {state.error && <p className="certificate-error" role="alert">{state.error}</p>}
-  </ui.Dialog>;
-}
-
 export function CertificateTemplates({ ui }) {
-  const [templates, setTemplates] = useState(null), [openId, setOpenId] = useState(''), [renaming, setRenaming] = useState(null), [state, setState] = useState({ busy: false, error: '' });
+  const [templates, setTemplates] = useState(null), [openId, setOpenId] = useState(''), [state, setState] = useState({ busy: false, error: '' });
   async function load() {
     try { setTemplates((await api(API)).templates); }
     catch (error) { setState({ busy: false, error: error.message }); }
@@ -311,7 +320,7 @@ export function CertificateTemplates({ ui }) {
   const open = templates?.find(item => item.id === openId) || templates?.find(item => item.active) || templates?.[0];
   return <div className="sa-panel">
     <div className="certificate-bar is-designs">
-      {open && <><DesignPicker templates={templates} open={open} disabled={state.busy} onOpen={setOpenId} onRename={setRenaming} onDelete={remove} />
+      {open && <><DesignPicker templates={templates} open={open} disabled={state.busy} onOpen={setOpenId} onRenamed={template => setTemplates(current => current.map(item => item.id === template.id ? template : item))} onDelete={remove} />
         <em className={`sa-status ${open.active ? 'ok' : 'wait'}`}>{open.active ? 'Active' : 'Not in use'}</em></>}
       <span />
       {templates && <><ui.Button small disabled={state.busy} onClick={addMiuDesign}>Add the MIU design</ui.Button>
@@ -321,7 +330,6 @@ export function CertificateTemplates({ ui }) {
     {state.error && <p className="certificate-error" role="alert">{state.error}</p>}
     {!templates && !state.error && <p className="sa-note" role="status">Loading the certificate template…</p>}
     {templates && !open && <p className="sa-note">No design yet.</p>}
-    {renaming && <RenameDesign ui={ui} template={renaming} onClose={() => setRenaming(null)} onRenamed={template => { setTemplates(current => current.map(item => item.id === template.id ? template : item)); setRenaming(null); }} />}
     {open && <Editor key={open.id} ui={ui} template={open} uploading={state.busy} onSaved={load} onSigned={file => upload(file, open.id)} />}
   </div>;
 }
