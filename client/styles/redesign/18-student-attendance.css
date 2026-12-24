@@ -142,7 +142,7 @@
   font-size: 0.78rem !important;
   font-weight: 700 !important;
 }
-.student-attendance-card > a.secondary-btn {
+.student-attendance-card > a.primary-btn {
   width: 100%;
   box-sizing: border-box;
   min-height: 40px;

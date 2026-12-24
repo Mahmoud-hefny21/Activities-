@@ -21,16 +21,13 @@ function attendanceWindow(event, now = Date.now()) {
   return { serverNow: now, startsAt: start, opensAt: opens, endsAt: ends, timeZone: zone, state: now < opens ? 'waiting' : now >= ends ? 'closed' : 'open' };
 }
 const CHECKOUT_GRACE = 90 * 60000;
-// Check-out runs from the event start until 1.5 hours after its end. It needs the end time the
-// event manager sets ("Event end time"); without one, check-out is unavailable.
+// Check-out is open for as long as check-in is, and until 1.5 hours after the event's end time.
+// Without an end time both close when the event day ends.
 function checkoutWindow(event, now = Date.now()) {
-  const endTime = event?.attendanceSettings?.endTime;
-  if (!endTime) return { state: 'unavailable', serverNow: now, message: 'Check-out needs the event end time. Ask the event manager to set it in Capacity & attendance schedule.' };
-  const zone = event.attendanceSettings.timeZone || 'Africa/Cairo';
-  const start = localInstant(event.date, event.time, zone), ends = localInstant(event.date, endTime, zone), closes = ends + CHECKOUT_GRACE;
-  if (ends <= start) fail(409, 'SCHEDULE_REQUIRED', 'Attendance end must be after the event start.');
-  return { state: now < start ? 'waiting' : now >= closes ? 'closed' : 'open', serverNow: now, startsAt: start, endsAt: ends, closesAt: closes,
-    message: now < start ? 'Check-out opens when the event starts.' : now >= closes ? 'Check-out closed 1.5 hours after the event ended.' : '' };
+  const { startsAt, opensAt, endsAt } = attendanceWindow(event, now), hasEnd = Boolean(event.attendanceSettings?.endTime);
+  const closesAt = hasEnd ? endsAt + CHECKOUT_GRACE : endsAt;
+  return { state: now < opensAt ? 'waiting' : now >= closesAt ? 'closed' : 'open', serverNow: now, startsAt, opensAt, endsAt, closesAt,
+    message: now < opensAt ? 'Check-out opens with check-in, 30 minutes before the event.' : now < closesAt ? '' : hasEnd ? 'Check-out closed 1.5 hours after the event ended.' : 'Check-out closed when the event day ended.' };
 }
 // "1 h 25 min" between check-in and check-out; empty until the person checks out.
 function timeStayed(attendedAt, checkedOutAt) {

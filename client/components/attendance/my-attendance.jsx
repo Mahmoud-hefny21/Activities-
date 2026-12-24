@@ -47,9 +47,9 @@ function Card({ item, withQr, today }) {
       {checkedOut ? ' \u00b7 Checked out ' + new Date(checkedOut).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' }) + (item.attendance.timeStayed ? ' \u00b7 stayed ' + item.attendance.timeStayed : '') : ''}
       {missed ? ' \u00b7 Not checked out' : ''}
     </span>
-    {/* After check-in, the same QR is shown to staff when leaving, to check out. */}
-    {withQr && !checkedOut && !missed && (!item.date || item.date >= today)
-      ? <a className="secondary-btn" href={'/pages/attendance-qr.html?' + qr.toString()}>{verified ? 'Show my QR to check out' : 'Show my QR'}</a> : null}
+    {/* One button only: Check in, and after check-in Check out for as long as the server keeps it open. */}
+    {withQr && !checkedOut && !missed && (verified || !item.date || item.date >= today)
+      ? <a className={'primary-btn' + (verified ? ' is-checkout' : '')} href={'/pages/attendance-qr.html?' + qr.toString()}>{verified ? 'Check out' : 'Check in'}</a> : null}
   </article>;
 }
 

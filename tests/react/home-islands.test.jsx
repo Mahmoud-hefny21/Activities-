@@ -20,18 +20,27 @@ afterEach(() => { cleanup(); Object.defineProperty(HTMLElement.prototype, 'offse
 const settle = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 40)); });
 const $ = selector => document.querySelector(selector);
 
-test('check-in banner: first child of the student dashboard while a check-in is open', async () => {
+test('check-in banner: offers Check in, then Check out instead, and never opens the QR by itself', async () => {
   const item = { source: 'club', clubId: 4, eventIndex: 2, title: 'Expo', date: '2026-12-06', time: '10:00', checkIn: { state: 'open', serverNow: Date.now() } };
-  localStorage.setItem('miu-checkin-opened:club:4:2', '1'); // its QR already opened once
-  answers['/api/reverse-attendance/my-events'] = { items: [item] };
+  const here = window.location.href;
+  answers['/api/reverse-attendance/my-attendance'] = { registered: [item] };
   render(<Body />); render(<StudentCheckinAuto />);
   await settle();
   const banner = $('.student-dashboard-main').firstElementChild;
   expect(banner.className).toBe('student-checkin-banner');
   expect(banner.getAttribute('role')).toBe('status');
-  expect(banner.querySelector('.student-checkin-row').textContent).toBe('CHECK-IN IS OPENExpo2026-12-06 · at 10:00Show my attendance QR');
+  expect(banner.querySelector('.student-checkin-row').textContent).toBe('CHECK-IN IS OPENExpo2026-12-06 · at 10:00Check in');
+  expect(window.location.href).toBe(here);
   expect(banner.querySelector('a.primary-btn').getAttribute('href')).toBe('/pages/attendance-qr.html?source=club&clubId=4&eventIndex=2');
-  answers['/api/reverse-attendance/my-events'] = { items: [] };
+  const again = async attendance => {
+    answers['/api/reverse-attendance/my-attendance'] = { registered: [{ ...item, attendance }] };
+    await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
+    await settle();
+  };
+  await again({ verified: true, checkoutStatus: 'open' });
+  expect(banner.querySelectorAll('a')).toHaveLength(1);
+  expect(banner.querySelector('.student-checkin-row').textContent).toBe('CHECK-OUT IS OPENExpo2026-12-06 · at 10:00Check out');
+  answers['/api/reverse-attendance/my-attendance'] = { registered: [{ ...item, attendance: { verified: true, checkedOutAt: '2026-12-06T10:00:00Z', checkoutStatus: 'checked_out' } }] };
   await act(async () => { document.dispatchEvent(new Event('visibilitychange')); });
   await settle();
   expect($('.student-checkin-banner')).toBeNull();

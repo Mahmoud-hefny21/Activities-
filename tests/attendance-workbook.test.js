@@ -72,8 +72,8 @@ test('self check-out closes only your own check-in, from the same device, once, 
   assert.equal(done.body.savedToDatabase, true); assert.equal(done.body.stayed, '45 min'); assert.ok(rows[0].checkedOutAt);
   const again = await selfCheckOut(AttendanceRecord, activity, 'me@example.test', ['phone']);
   assert.equal(again.body.alreadyCheckedOut, true);
-  // Events: no end time means no check-out; after end + 1.5 hours it is closed.
-  assert.match((await selfCheckOut(AttendanceRecord, activity, 'me@example.test', ['phone'], { date: '2026-10-19', time: '12:00' })).body.message, /end time/);
+  // Events: closed when the event day ends without an end time, and 1.5 hours after the end with one.
+  assert.match((await selfCheckOut(AttendanceRecord, activity, 'me@example.test', ['phone'], { date: '2026-10-19', time: '12:00' })).body.message, /day ended/);
   const past = { date: '2020-01-01', time: '10:00', attendanceSettings: { endTime: '11:00' } };
   assert.ok(Date.now() > localInstant(past.date, '12:30'));
   assert.match((await selfCheckOut(AttendanceRecord, activity, 'me@example.test', ['phone'], past)).body.message, /closed/);

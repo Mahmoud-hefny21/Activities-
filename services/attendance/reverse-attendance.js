@@ -11,7 +11,7 @@ function createAttendanceCipher(secret, clock = Date.now) {
     if (typeof token !== 'string' || token.length > 2500 || !/^ra1\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token)) fail(422, 'INVALID_QR', 'Invalid attendance QR code.');
     let data;
     try { const [, iv, text, tag] = token.split('.'); const cipher = crypto.createDecipheriv('aes-256-gcm', key, Buffer.from(iv, 'base64url')); cipher.setAuthTag(Buffer.from(tag, 'base64url')); data = JSON.parse(Buffer.concat([cipher.update(Buffer.from(text, 'base64url')), cipher.final()]).toString()); } catch { fail(422, 'INVALID_QR', 'Invalid or altered attendance QR code.'); }
-    if (data.purpose !== purpose) fail(422, 'INVALID_QR', 'This code is not an attendance code.');
+    if (![].concat(purpose).includes(data.purpose)) fail(422, 'INVALID_QR', 'This code is not an attendance code.');
     if (data.event !== eventKey) fail(409, 'WRONG_EVENT', 'This QR belongs to a different event.');
     if (!Number.isSafeInteger(data.exp) || data.exp <= clock() || !Number.isSafeInteger(data.iat) || data.iat < 0 || data.exp <= data.iat || data.iat > clock() + 1000 || data.exp - data.iat > (purpose === 'verify' ? 60000 : PERIOD)) fail(410, 'EXPIRED_QR', 'This QR code expired. Ask the student to display a refreshed code.');
     if (!/^[a-f0-9]{24}$/i.test(data.account || '')) fail(422, 'INVALID_QR', 'Invalid attendance identity.');
@@ -109,22 +109,22 @@ function createReverseAttendance(deps) {
     if (!await context.eligible(ctx, student)) fail(403, 'NOT_ELIGIBLE', 'Your current membership is not eligible for this event.');
     const existing = await AttendanceRecord.findOne({ clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId, email: student.email }).lean();
     if (existing) {
-      // Checked in: the same personal QR is shown again for staff to scan the check-out.
+      // Checked in: from now on the student only gets a check-out QR, which the scanner refuses as a check-in.
       const out = checkoutWindow(ctx.event, clock()), done = { ...window, attended: true, attendedAt: existing.attendedAt, checkedOutAt: existing.checkedOutAt || null, checkout: out.state };
       if (existing.checkedOutAt) return { ...done, message: `You checked out. Time at the event: ${timeStayed(existing.attendedAt, existing.checkedOutAt)}.` };
       if (out.state !== 'open') return { ...done, message: out.state === 'closed' ? 'Attendance has already been recorded. ' + out.message : 'Attendance has already been recorded.' };
-      return pass(ctx, student, req, res, out.closesAt, done, 'Checked in. When you leave, show this QR to staff to check out.');
+      return pass('checkout', ctx, student, req, res, out.closesAt, done, 'You are checked in. When you leave, show this check-out QR to staff.');
     }
     await closedByManager(ctx);
     if (window.state !== 'open') return { ...window, available: false, message: window.state === 'waiting' ? 'Your attendance QR opens 30 minutes before the event.' : 'Attendance is closed for this event.' };
-    return pass(ctx, student, req, res, window.endsAt, window, 'Show this QR to the attendance Faculty Advisor.');
+    return pass('attendance', ctx, student, req, res, window.endsAt, window, 'Show this check-in QR to the attendance Faculty Advisor.');
   }
-  async function pass(ctx, student, req, res, endsAt, extra, message) {
+  async function pass(purpose, ctx, student, req, res, endsAt, extra, message) {
     if (!student.name || !student.universityId) fail(422, 'PROFILE_REQUIRED', 'Complete your name and official university ID in your existing student profile first.');
     let binding;
     try { binding = await bindDevice(student, req, res); } catch (error) { if (error.code !== 11000) throw error; binding = await bindDevice(student, req, res); }
     const now = clock(), exp = Math.min(now + PERIOD, endsAt);
-    const token = cipher.seal({ purpose: 'attendance', account: String(student._id), version: student.sessionVersion || 0, event: ctx.key, device: binding.deviceHash, generation: binding.state.generation, iat: now, exp });
+    const token = cipher.seal({ purpose, account: String(student._id), version: student.sessionVersion || 0, event: ctx.key, device: binding.deviceHash, generation: binding.state.generation, iat: now, exp });
     return { ...extra, available: true, token, eventKey: ctx.key, eventDate: /^\d{4}-\d{2}-\d{2}$/.test(ctx.event.date || '') ? ctx.event.date : '', expiresAt: exp, refreshAfterMs: exp - now, deviceWarning: binding.state.switched, qrLogo: ctx.source === 'miu' ? 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' : ctx.club.image, qrLabel: ctx.source === 'miu' ? 'MIU' : ctx.club.name, message: binding.state.switched ? 'This browser has switched accounts. The attendance Faculty Advisor will verify your university card.' : message };
   }
   // What the scanning person sees about a check-in: the role at the event and the clubs the student belongs to.
@@ -139,7 +139,7 @@ function createReverseAttendance(deps) {
       const ctx = await context.resolve(ref, session, true), access = await permission(ctx, actor, req, res, session);
       const window = await openWindow(ctx, session);
       if (window.state !== 'open') fail(window.state === 'waiting' ? 409 : 410, window.state === 'waiting' ? 'ATTENDANCE_NOT_OPEN' : 'ATTENDANCE_CLOSED', window.state === 'waiting' ? 'Attendance opens 30 minutes before the event.' : 'The attendance window has closed.');
-      const verifying = Boolean(body.verificationToken), payload = cipher.open(verifying ? body.verificationToken : body.token, verifying ? 'verify' : 'attendance', ctx.key);
+      const verifying = Boolean(body.verificationToken), payload = cipher.open(verifying ? body.verificationToken : body.token, verifying ? 'verify' : ['attendance', 'checkout'], ctx.key);
       if (verifying && (payload.reviewer !== actor.email || !access.canVerify || body.verifiedIdentity !== true || typeof body.verificationNote !== 'string' || body.verificationNote.trim().length < 5 || body.verificationNote.length > 500)) fail(403, 'VERIFICATION_REQUIRED', 'An authorized Faculty Advisor must check the university card and provide a verification note.');
       const student = await StudentAccount.findById(payload.account).session(session).lean();
       if (!student || Number(student.sessionVersion || 0) !== Number(payload.version)) fail(403, 'REVOKED_QR', 'The student session changed. Ask for a refreshed QR.');
@@ -152,6 +152,7 @@ function createReverseAttendance(deps) {
       const binding = await DeviceBinding.findOne({ deviceHash: payload.device }).session(session).lean();
       if (!binding || new Date(binding.expiresAt).getTime() <= clock() || binding.state.generation !== payload.generation || binding.state.current !== String(student._id)) fail(403, 'REVOKED_QR', 'The browser account association changed. Ask for a refreshed QR.');
       const existing = await AttendanceRecord.findOne({ ...filter, $or: [{ accountEventKey: key }, { email: student.email }] }).session(session).lean();
+      if (payload.purpose === 'checkout') return { ...identity, result: 'checkout_qr', color: 'red', savedToDatabase: false, message: 'This is a check-out QR, so it cannot check anyone in. Switch the scanner to Check out.' };
       if (existing) return { ...identity, ...facts(existing), result: 'duplicate', color: 'red', savedToDatabase: false, attendedAt: existing.attendedAt, message: 'Already checked in. Attendance has already been recorded for this event.' };
       // One device checks in one student per event: signing in with another account on the same phone cannot mark a second student.
       const deviceUsed = await AttendanceRecord.findOne({ ...filter, deviceHash: payload.device, email: { $ne: student.email } }).select('+deviceHash').session(session).lean();
@@ -178,7 +179,7 @@ function createReverseAttendance(deps) {
     });
     return saved;
   }
-  // Staff scan the student's personal QR again when they leave; the check-in record gets its check-out time.
+  // Staff scan the student's check-out QR when they leave; the check-in record gets its check-out time.
   async function checkout(ref, actor, body, req, res) {
     return transaction(async session => {
       const ctx = await context.resolve(ref, session, true);
@@ -186,7 +187,7 @@ function createReverseAttendance(deps) {
       await openWindow(ctx, session, true);
       const out = checkoutWindow(ctx.event, clock());
       if (out.state !== 'open') fail(out.state === 'waiting' ? 409 : 410, 'CHECKOUT_CLOSED', out.message);
-      const payload = cipher.open(body.token, 'attendance', ctx.key);
+      const payload = cipher.open(body.token, ['attendance', 'checkout'], ctx.key);
       const student = await StudentAccount.findById(payload.account).session(session).lean();
       if (!student || Number(student.sessionVersion || 0) !== Number(payload.version)) fail(403, 'REVOKED_QR', 'The student session changed. Ask for a refreshed QR.');
       if (String(actor.email || '').toLowerCase() === student.email.toLowerCase()) fail(403, 'SELF_SCAN_FORBIDDEN', 'Another authorized person must scan your personal attendance QR.');
@@ -196,6 +197,7 @@ function createReverseAttendance(deps) {
       const filter = { clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId };
       const existing = await AttendanceRecord.findOne({ ...filter, $or: [{ accountEventKey: `${ctx.key}:${student._id}` }, { email: student.email }] }).session(session).lean();
       if (!existing) return { ...identity, result: 'not_checked_in', color: 'red', savedToDatabase: false, message: 'This student has no check-in for this event, so there is nothing to check out.' };
+      if (payload.purpose !== 'checkout') return { ...identity, result: 'checkin_qr', color: 'red', savedToDatabase: false, message: 'This is a check-in QR, so it cannot check anyone out. Ask the student to refresh and show the Check out QR.' };
       const times = { attendedAt: existing.attendedAt, stayed: timeStayed(existing.attendedAt, existing.checkedOutAt) };
       if (existing.checkedOutAt) return { ...identity, ...facts(existing), ...times, checkedOutAt: existing.checkedOutAt, result: 'already_checked_out', color: 'orange', savedToDatabase: false, message: 'Already checked out earlier. Nothing was changed.' };
       const checkedOutAt = new Date(clock());

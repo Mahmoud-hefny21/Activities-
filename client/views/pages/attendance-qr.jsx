@@ -7,7 +7,7 @@ export const htmlProps = { "lang": "en" };
 export const Head = () => (
   <ToolHead title="My attendance QR · MIU Activities" zoom features={false}
     styles={['modal-controls', 'mobile-sidebars']}
-    late={['pages/dashboard-hero', 'pages/reverse-attendance']}
+    late={['pages/reverse-attendance']}
     scripts={['layout', 'attendance-qr-style', 'pwa-register']}>
     <Slot name="BUNDLE:bottom-bar" />
   </ToolHead>

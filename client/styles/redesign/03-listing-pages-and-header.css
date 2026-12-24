@@ -79,33 +79,6 @@
   color: #fff
 }
 
-.reverse-attendance-page[data-reverse-attendance=student] {
-  max-width: 570px;
-  padding: clamp(15px, 4vw, 28px);
-  border-radius: 23px;
-  box-shadow: var(--miu-card-shadow)
-}
-
-.reverse-attendance-page[data-reverse-attendance=student] h1 {
-  margin-block: 14px 5px;
-  font-size: clamp(1.55rem, 4vw, 2.2rem);
-  letter-spacing: -.05em
-}
-
-.reverse-attendance-page[data-reverse-attendance=student] .miu-listing-nav+p {
-  margin-block: 0 12px;
-  color: var(--text-muted);
-  font-size: .88rem
-}
-
-.reverse-attendance-page[data-reverse-attendance=student] .reverse-qr:not(:empty) {
-  padding: 10px;
-  border: 1px solid var(--miu-line);
-  border-radius: 19px;
-  background: #fff;
-  box-shadow: var(--miu-card-shadow)
-}
-
 #myFormsView .my-forms-panel>.admin-header {
   min-height: 120px
 }
@@ -945,12 +918,6 @@ footer.site-footer .footer-bottom {
     transform: translateY(-2px);
     box-shadow: var(--miu-card-shadow-hover)
   }
-}
-
-.reverse-attendance-page[data-reverse-attendance=student] {
-  margin-top: 16px;
-  border: 1px solid var(--border-color);
-  background: var(--bg-panel)
 }
 
 .reverse-attendance-page[data-reverse-attendance=student] .miu-listing-nav {

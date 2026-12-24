@@ -672,7 +672,7 @@ export function Body() {
                     </div>
                     {' '}
                     <nav className="miu-listing-nav student-attendance-tabs" aria-label="Attendance pages">
-                      <a className="miu-intro-link" href="/pages/attendance-qr.html">QR Check-in</a>
+                      <a className="miu-intro-link" href="/pages/attendance-qr.html">My QR</a>
                       {' '}
                       <a className="miu-intro-link" href="/?myForms=1&section=my-attendance" aria-current="page">Attendance History</a>
                     </nav>

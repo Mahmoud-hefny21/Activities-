@@ -147,15 +147,21 @@ test('events with registration off admit anyone in their audience; registration 
   const d={...c,_id:'444444444444444444444444',email:'d@example.test'};f.store.rows.StudentAccount.push(d);
   await assert.rejects(f.issue(d,ref,'d-browser'),code('NOT_ELIGIBLE'));
 });
-test('check-out: same personal QR scanned again, open from the start until 1.5 hours after the required end time',async()=>{
+test('check-out: its own QR, open from check-in until 1.5 hours after the end time, or the day end without one',async()=>{
   const {checkoutWindow,timeStayed}=require('../services/attendance/event-attendance-context');
   const f=fixture();f.store.rows.Club[0].events[0].attendanceSettings={timeZone:'Africa/Cairo',endTime:'14:00'};
-  assert.equal(checkoutWindow({...f.event,attendanceSettings:{}}).state,'unavailable');
+  const day={...f.event,attendanceSettings:{}};
+  assert.equal(checkoutWindow(day,localInstant(day.date,'11:29')).state,'waiting');assert.equal(checkoutWindow(day,localInstant(day.date,'11:30')).state,'open');
+  assert.equal(checkoutWindow(day,localInstant(day.date,'23:59')).state,'open');assert.equal(checkoutWindow(day,localInstant('2026-10-20','00:00')).state,'closed');
   const out=(r=ref,s=a)=>f.issue(s,r).then(qr=>f.service.checkout(r,admin,{token:qr.token},{},{}));
-  await assert.rejects(out(),code('CHECKOUT_CLOSED'));// 11:30, before the event starts
+  f.setNow(localInstant(f.event.date,'11:30'));assert.equal((await out()).result,'not_checked_in');// open with check-in
   f.setNow(localInstant(f.event.date,'12:00'));
   assert.equal((await out()).result,'not_checked_in');
-  const checkedIn=await f.scan((await f.issue()).token);assert.equal(checkedIn.result,'recorded');
+  const arrival=(await f.issue()).token,checkedIn=await f.scan(arrival);assert.equal(checkedIn.result,'recorded');
+  // The two passes never work for each other, and neither attempt changes the record.
+  const wrongOut=await f.service.checkout(ref,admin,{token:arrival},{},{});assert.equal(wrongOut.result,'checkin_qr');assert.equal(wrongOut.color,'red');
+  const wrongIn=await f.scan((await f.issue()).token);assert.equal(wrongIn.result,'checkout_qr');assert.equal(wrongIn.savedToDatabase,false);
+  assert.equal(f.store.rows.AttendanceRecord.length,1);assert.equal(f.store.rows.AttendanceRecord[0].checkedOutAt??null,null);
   const qr=await f.issue();assert.equal(qr.attended,true);assert.equal(qr.available,true);assert.equal(qr.checkout,'open');
   f.setNow(localInstant(f.event.date,'13:25'));
   const done=await f.service.checkout(ref,admin,{token:(await f.issue()).token},{},{});

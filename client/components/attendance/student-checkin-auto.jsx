@@ -1,22 +1,19 @@
-// Home page, student dashboard: attendance check-in opens by itself (React port of student-checkin-auto.js).
-// For every event the student registered for, check-in opens 30 minutes before the start (the server
-// decides the window). When it opens, a banner appears at the top of the dashboard and the personal
-// attendance QR opens once for that event.
+// Student dashboard banner: check-in opens 30 minutes before an event (the server decides the window) and the
+// banner offers Check in; once the student is checked in it offers Check out instead. It never opens the QR by itself.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
 
-const seenKey = item => `miu-checkin-opened:${item.source}:${item.clubId}:${item.eventRequestId || item.eventIndex}`;
 const qrUrl = item => '/pages/attendance-qr.html?' + new URLSearchParams({ source: item.source, clubId: String(item.clubId), eventIndex: String(item.eventIndex), ...(item.eventRequestId ? { eventRequestId: String(item.eventRequestId) } : {}) });
-const remember = key => { try { localStorage.setItem(key, '1'); } catch { /* storage blocked: the banner still shows */ } };
-const opened = key => { try { return localStorage.getItem(key) === '1'; } catch { return false; } };
+const leaving = item => Boolean(item.attendance?.verified);
+const needsPass = item => leaving(item) ? !item.attendance.checkedOutAt && item.attendance.checkoutStatus === 'open' : item.checkIn?.state === 'open';
 
 export function StudentCheckinAuto() {
   const [items, setItems] = useState([]);
   const [banner, setBanner] = useState(null);
   const s = useRef({ timer: 0, loading: false }).current;
 
-  // The banner is the dashboard's first child while any check-in is open, and gone otherwise.
+  // The banner is the dashboard's first child while a check-in or check-out is open, and gone otherwise.
   useEffect(() => {
     const main = document.querySelector('.student-dashboard-main');
     if (!main) return;
@@ -38,14 +35,10 @@ export function StudentCheckinAuto() {
       if (s.loading || !visible()) return;
       s.loading = true;
       try {
-        const response = await fetch('/api/reverse-attendance/my-events', { cache: 'no-store' });
+        const response = await fetch('/api/reverse-attendance/my-attendance', { cache: 'no-store' });
         if (!response.ok) { setItems([]); return; }
-        const { items: all = [] } = await response.json();
-        const open = all.filter(item => item.checkIn?.state === 'open');
-        setItems(open);
-        // Open the QR by itself the first time an event's check-in opens.
-        const first = open.find(item => !opened(seenKey(item)));
-        if (first) { remember(seenKey(first)); window.location.href = qrUrl(first); return; }
+        const { registered: all = [] } = await response.json();
+        setItems(all.filter(needsPass));
         // Wake up exactly when the next check-in opens (server clock), otherwise look again in a minute.
         const offset = all.find(item => item.checkIn)?.checkIn.serverNow - Date.now() || 0;
         const nextOpen = Math.min(...all.filter(item => item.checkIn?.state === 'waiting').map(item => item.checkIn.opensAt - offset - Date.now()));
@@ -71,11 +64,11 @@ export function StudentCheckinAuto() {
   return createPortal(items.map((item, index) => (
     <div className="student-checkin-row" key={index}>
       <div>
-        <span className="admin-eyebrow">CHECK-IN IS OPEN</span>
+        <span className="admin-eyebrow">{leaving(item) ? 'CHECK-OUT IS OPEN' : 'CHECK-IN IS OPEN'}</span>
         <strong>{item.title}</strong>
         <span>{[item.date, item.time ? (window.formatSiteTime?.(item.time) || item.time) : ''].filter(Boolean).join(' · ')}</span>
       </div>
-      <a className="primary-btn" href={qrUrl(item)}>Show my attendance QR</a>
+      <a className={'primary-btn' + (leaving(item) ? ' is-checkout' : '')} href={qrUrl(item)}>{leaving(item) ? 'Check out' : 'Check in'}</a>
     </div>
   )), banner);
 }

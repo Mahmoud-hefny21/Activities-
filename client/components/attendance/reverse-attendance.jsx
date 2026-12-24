@@ -168,6 +168,8 @@ export function StudentQr() {
   const qrRef = useRef(null);
   const selectRef = useRef(null);
   const [clock, setClock] = useState('');
+  // What the student needs now: 'in' until checked in, then 'out', and nothing after check-out. Never both.
+  const [mode, setMode] = useState('');
   const timers = useRef({ timer: 0, countdown: 0, controller: null });
   const onChange = useRef({});
   const events = useAttendanceEvents({ student: true, onChange });
@@ -183,7 +185,8 @@ export function StudentQr() {
       if (ticket !== live.current.generation) return;
       const serverOffset = data.serverNow - Date.now();
       setStatus(data.message);
-      // Checked in and check-out open: the server still sends a QR (available) for staff to scan the check-out.
+      setMode(!data.attended ? 'in' : data.available ? 'out' : '');
+      // Checked in and check-out open: the server sends the check-out QR (available) for staff to scan.
       if (!data.available && (data.attended || data.state === 'closed')) {
         setClock(data.checkedOutAt ? 'Checked out: ' + new Date(data.checkedOutAt).toLocaleString() : data.attendedAt ? 'Recorded: ' + new Date(data.attendedAt).toLocaleString() : '');
         return;
@@ -193,7 +196,7 @@ export function StudentQr() {
         if (!data.qrImageUrl) throw new Error('Circular attendance pass image is unavailable.');
         const img = document.createElement('img');
         img.className = 'activities-circle-pass';
-        img.alt = `Rotating attendance QR for ${selectRef.current?.selectedOptions[0]?.textContent || 'event'}`;
+        img.alt = `Rotating ${data.attended ? 'check-out' : 'check-in'} QR for ${selectRef.current?.selectedOptions[0]?.textContent || 'event'}`;
         img.src = data.qrImageUrl;
         qrRef.current?.replaceChildren(img);
       }
@@ -207,7 +210,7 @@ export function StudentQr() {
       timers.current.timer = setTimeout(loadQr, Math.min(15000, Math.max(100, deadline - Date.now() - serverOffset + 25)));
     } catch (error) {
       if (ticket !== live.current.generation || error.name === 'AbortError') return;
-      clearQr(); setStatus(attendanceError(error));
+      clearQr(); setMode(''); setStatus(attendanceError(error));
       if (error.status === 401) events.signIn();
       else if (!error.status || error.status >= 500) timers.current.timer = setTimeout(loadQr, 5000);
     }
@@ -224,6 +227,8 @@ export function StudentQr() {
     online: () => { if (parseRef(live.current.selected)) void onChange.current.change(); }
   };
   useLifecycle(lifecycle);
+  // On small phones the pass starts under the bottom bar: bring it into view when it appears or turns to Check out.
+  useEffect(() => { if (mode) qrRef.current?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); }, [mode]);
   const refresh = () => parseRef(live.current.selected) ? onChange.current.change() : events.loadEvents();
   useEffect(() => {
     void events.loadEvents();
@@ -234,52 +239,46 @@ export function StudentQr() {
 
   return (
     <>
-      <header className="miu-ref-hero student-dashboard-hero miu-campus-dashboard-hero ra-student-hero">
-        <div className="miu-ref-hero-copy">
-          <span className="admin-eyebrow">STUDENT ATTENDANCE</span>
-          <h1 className="miu-ref-hero-title">My Attendance</h1>
-          <p className="miu-ref-hero-sub">Show your QR pass at check-in. Refreshes every 15s.</p>
+      <header className="ra-scanner-heading">
+        <div>
+          <span className="ra-hero-eyebrow">STUDENT ATTENDANCE</span>
+          <h1>My Attendance</h1>
+          <p>Show your pass to staff. It refreshes every 15 seconds.</p>
         </div>
       </header>{' '}
-      <div className="ra-student-surface">
-        <div className="student-section-heading ra-student-section-heading">
-          <div>
-            <span className="admin-eyebrow">YOUR EVENTS</span>
-            <h2>My Attendance QR</h2>
-            <p>Registered events, QR check-in, and attendance history.</p>
+      <nav className="miu-listing-nav ra-student-tabs" aria-label="Attendance pages">
+        <a className="miu-intro-link" href="/pages/attendance-qr.html" aria-current="page">My QR</a>{' '}
+        <a className="miu-intro-link" href="/?myForms=1&section=my-attendance">Attendance History</a>
+      </nav>{' '}
+      <section className="ra-scanner-event" hidden={events.needsSignIn}>
+        <label>
+          Registered event
+          {events.eventSelect({ ref: selectRef }, 'Loading registered events…')}
+        </label>
+      </section>{' '}
+      <section className={'ra-scanner-capture ra-student-pass-card' + (!events.hasEvents && !events.needsSignIn ? ' is-empty' : '')} data-scan-mode={mode || undefined}>
+        {mode && !events.needsSignIn && events.hasEvents && (
+          <div className="ra-mode-switch is-single"><strong data-ra-mode="">{mode === 'out' ? 'Check out' : 'Check in'}</strong></div>
+        )}
+        {!events.hasEvents && !events.needsSignIn && (
+          <div className="ra-student-empty-icon" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"></path>
+            </svg>
           </div>
+        )}
+        <div data-ra-qr="" className="reverse-qr" role="img" aria-label={mode === 'out' ? 'Personal check-out QR' : 'Personal check-in QR'} ref={qrRef} hidden={events.needsSignIn || !events.hasEvents}></div>{' '}
+        {events.statusLine}{' '}
+        <p data-ra-clock="" className="ra-clock-pill" hidden={events.needsSignIn || !clock}>{clock}</p>
+        <div className="ra-student-actions" hidden={events.needsSignIn}>
+          <button type="button" className="secondary-btn" data-ra-refresh="" disabled={events.refreshing}
+            onClick={() => void refresh()}>Refresh status</button>
+          {!events.hasEvents && <a className="primary-btn" href="/pages/events.html">Explore events</a>}
         </div>
-        <nav className="miu-listing-nav ra-student-tabs" aria-label="Attendance pages">
-          <a className="miu-intro-link" href="/pages/attendance-qr.html" aria-current="page">QR Check-in</a>{' '}
-          <a className="miu-intro-link" href="/?myForms=1&section=my-attendance">Attendance History</a>
-        </nav>{' '}
-        <section className="ra-scanner-event" hidden={events.needsSignIn}>
-          <label>
-            Registered event
-            {events.eventSelect({ ref: selectRef }, 'Loading registered events…')}
-          </label>
-        </section>{' '}
-        <section className={'ra-student-pass-card' + (!events.hasEvents && !events.needsSignIn ? ' is-empty' : '')}>
-          {!events.hasEvents && !events.needsSignIn && (
-            <div className="ra-student-empty-icon" aria-hidden="true">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
-                <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
-                <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
-                <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"></path>
-              </svg>
-            </div>
-          )}
-          {events.statusLine}{' '}
-          <p data-ra-clock="" className="ra-clock-pill" hidden={events.needsSignIn || !clock}>{clock}</p>{' '}
-          <div data-ra-qr="" className="reverse-qr" role="img" aria-label="Personal attendance QR" ref={qrRef} hidden={events.needsSignIn || !events.hasEvents}></div>
-          <div className="ra-student-actions" hidden={events.needsSignIn}>
-            <button type="button" className="secondary-btn" data-ra-refresh="" disabled={events.refreshing}
-              onClick={() => void refresh()}>Refresh status</button>
-            {!events.hasEvents && <a className="primary-btn" href="/pages/events.html">Explore events</a>}
-          </div>
-        </section>
-      </div>
+      </section>
     </>
   );
 }
@@ -292,6 +291,8 @@ const VERDICT = {
   verification_required: ['red', '!', 'ACCOUNT SWITCHED ON THIS PHONE', 'Check the student’s university ID card before approving.'],
   checked_out: ['green', '✓', 'CHECKED OUT', 'Check-out saved. Time at the event is below.'],
   already_checked_out: ['orange', '↺', 'ALREADY CHECKED OUT', 'Checked out earlier, so nothing was changed.'],
+  checkout_qr: ['red', '✕', 'THIS IS A CHECK-OUT QR', 'Nothing was saved. This student already checked in.'],
+  checkin_qr: ['red', '✕', 'THIS IS A CHECK-IN QR', 'Nothing was saved. The student must show the Check out QR.'],
   not_checked_in: ['red', '✕', 'NOT CHECKED IN', 'There is no check-in to close. Switch to Check in first.']
 };
 const verdictFor = value => VERDICT[value.result] || (value.color === 'green' ? VERDICT.recorded : ['red', '✕', 'NOT ACCEPTED', 'Read the reason below.']);

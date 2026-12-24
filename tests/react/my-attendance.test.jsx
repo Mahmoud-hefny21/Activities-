@@ -33,8 +33,8 @@ test('My Attendance preserves QR eligibility, verified history, counts and signe
   await act(() => Promise.all([loadMyAttendance(), loadMyAttendance()]));
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(list.querySelectorAll('.student-attendance-card')).toHaveLength(4);
-  // Checked in but not out: the same QR stays available for check-out; checked out: no QR.
-  expect([...list.querySelectorAll('a')].map(link => link.textContent)).toEqual(['Show my QR', 'Show my QR to check out']);
+  // One button per event: Check in, then Check out instead; checked out: none.
+  expect([...list.querySelectorAll('a')].map(link => link.textContent)).toEqual(['Check in', 'Check out']);
   expect(list.querySelector('a').getAttribute('href')).toBe('/pages/attendance-qr.html?source=club&clubId=8&eventIndex=0&eventRequestId=9');
   expect(list.querySelectorAll('.student-attendance-card')[3].textContent).toContain('Checked out');
   expect(list.querySelectorAll('.student-attendance-card')[3].textContent).toContain('stayed 2 h 15 min');

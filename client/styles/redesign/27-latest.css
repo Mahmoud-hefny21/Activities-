@@ -110,3 +110,9 @@ html[data-theme="dark"] body #attendanceQrDialog .attendance-record-filter {
 html[data-theme="dark"] body #attendanceQrDialog .attendance-self-checkin-who::before {
   background: #f48a97;
 }
+/* Check out is blue everywhere the student sees it, like the scanner's Check out mode. */
+#myFormsView .student-attendance-card > a.primary-btn.is-checkout,
+#myFormsView .student-checkin-banner .primary-btn.is-checkout {
+  background: linear-gradient(135deg, #2563eb, #1e3a8a) !important;
+  color: #fff !important;
+}
