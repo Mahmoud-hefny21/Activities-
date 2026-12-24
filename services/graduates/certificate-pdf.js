@@ -57,8 +57,8 @@ async function pictureRatio(bytes) {
 }
 
 // An uploaded PDF, PNG or JPG → { bytes: one-page PDF, page: { width, height } }. A PDF is kept byte for byte; a
-// picture becomes a page of exactly its own size.
-async function designFromUpload(bytes) {
+// picture becomes a page of exactly its own size, or as wide as `wide` points.
+async function designFromUpload(bytes, wide) {
   if (!Buffer.isBuffer(bytes) || !bytes.length) throw refuse('Choose a PDF, PNG or JPG file.');
   if (bytes.length > MAX_FILE_BYTES) throw refuse('The file is larger than 10 MB.');
   if (isPdf(bytes)) {
@@ -69,7 +69,7 @@ async function designFromUpload(bytes) {
   }
   if (!isPicture(bytes)) throw refuse('Choose a PDF, PNG or JPG file.');
   const pdf = await pdfTools().PDFDocument.create({ updateMetadata: false }), image = await addPicture(pdf, bytes);
-  const page = { width: image.width * POINTS_PER_PIXEL, height: image.height * POINTS_PER_PIXEL };
+  const width = wide || image.width * POINTS_PER_PIXEL, page = { width, height: width * image.height / image.width };
   pdf.addPage([page.width, page.height]).drawImage(image, { x: 0, y: 0, ...page });
   return { bytes: Buffer.from(await pdf.save()), page };
 }

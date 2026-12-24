@@ -16,11 +16,11 @@ const matches = (row, filter) => Object.entries(filter).every(([key, want]) => {
   return want?.$in ? want.$in.some(value => have.includes(String(value))) : have.includes(String(want));
 });
 let ids = 0;
-function store(rows = []) {
+function store(rows = [], defaults = {}) {
   const query = (pick, live) => { const chain = { select: () => chain, session: () => chain, sort: () => chain, lean: async () => structuredClone(pick()), then: (ok, bad) => Promise.resolve(live()).then(ok, bad) }; return chain; };
   const save = row => Object.assign(row, { save: async () => row });
   const plain = row => { const { save: _save, toObject: _toObject, ...data } = row; return data; };
-  const add = data => { const row = { _id: (++ids).toString(16).padStart(24, '0'), createdAt: new Date(ids), ...data }; row.toObject = () => plain(row); rows.push(row); return row; };
+  const add = data => { const row = { _id: (++ids).toString(16).padStart(24, '0'), createdAt: new Date(ids), ...defaults, ...data }; row.toObject = () => plain(row); rows.push(row); return row; };
   const change = async (filter, update, many) => { for (const row of rows.filter(item => matches(item, filter)).slice(0, many ? undefined : 1)) { Object.assign(row, update.$set); for (const key of Object.keys(update.$unset || {})) delete row[key]; } };
   return { rows,
     find: filter => query(() => rows.filter(row => matches(row, filter)).map(plain), () => rows.filter(row => matches(row, filter)).map(save)),
@@ -35,7 +35,7 @@ const email = 'nour2100001@miuegypt.edu.eg', studentId = 'a'.repeat(24);
 const checkIn = (id, extra = {}) => ({ _id: String(id), clubId: 1, itemType: 'event', eventRequestId: id, eventTitle: `Event ${id}`, eventDate: '2026-03-01', name: 'Nour', email, approvalStatus: 'approved', attendedAt: new Date('2026-03-01T10:00:00Z'), ...extra });
 async function site(t, role = 'pr', change = () => {}) {
   const models = {
-    Graduate: store(), GraduateCertificate: store(), CertificateFile: store(), CertificateTemplate: store(), UniversityContent: store(),
+    Graduate: store(), GraduateCertificate: store(), CertificateFile: store(), CertificateTemplate: store([], { active: false }), UniversityContent: store(),
     StudentAccount: store([{ _id: studentId, email, name: 'Nour Hassan', universityId: '2021/00001', major: 'Computer Science' }]),
     Club: store([{ id: 1, name: 'Robotics', members: 2, memberRoster: [{ id: 'm1', name: 'Nour', email, committee: 'PR', position: 'Head' }, { id: 'm2', name: 'Ali', email: 'ali@miuegypt.edu.eg' }], removedMembers: [], events: [] }]),
     Application: store([{ id: 9, clubId: 2, email, studentName: 'Nour', status: 'removed', committee: 'IT', createdAt: new Date('2025-01-01') },
@@ -66,7 +66,7 @@ async function pdfDesign(width = 842, height = 595, rotate = 0) {
 
 test('only Admin, PR and Dean reach any address of the page', async t => {
   const { who, call } = await site(t);
-  const addresses = [['GET', ''], ['POST', ''], ['GET', '/students'], ['GET', '/templates'], ['POST', '/templates'], ['POST', '/templates/miu'], ['PUT', '/templates/x'], ['GET', '/templates/x/file'], ['GET', '/x'], ['GET', '/x/certificate-preview'], ['POST', '/x/certificates'], ['GET', '/certificates/x/file'], ['POST', '/images'], ['GET', '/images/x'], ['DELETE', '/x']];
+  const addresses = [['GET', ''], ['POST', ''], ['GET', '/students'], ['GET', '/templates'], ['POST', '/templates'], ['POST', '/templates/miu'], ['GET', '/templates/x/blank'], ['PUT', '/templates/x'], ['GET', '/templates/x/file'], ['GET', '/x'], ['GET', '/x/certificate-preview'], ['POST', '/x/certificates'], ['GET', '/certificates/x/file'], ['POST', '/images'], ['GET', '/images/x'], ['DELETE', '/x']];
   for (const [role, status] of [['president', 403], ['vice_president', 403], ['head', 403], ['supervisor', 403], ['english', 403], ['security', 403], ['sso', 403], ['', 401]]) {
     who.role = role;
     for (const [method, path] of addresses) assert.equal((await call(method, path, method === 'GET' ? undefined : {})).status, status, `${role} ${method} ${path}`);
@@ -217,6 +217,19 @@ test('a new design leaves earlier certificates byte for byte the same', async t 
   assert.equal((await call('GET', '/templates')).body.templates.filter(item => item.active).length, 1);
   await call('POST', `/${id}/certificates`, {});
   assert.deepEqual((await call('GET', `/${id}`)).body.certificates.map(item => item.activityCount).sort(), [2, 3]);
+
+  const again = (await call('POST', '/templates?name=ONE.pdf', design, 'application/pdf')).body.template, rename = (id, name) => call('PATCH', `/templates/${id}`, { name });
+  assert.equal(again.fileName, 'ONE.pdf (2)', 'two designs never share a name');
+  assert.equal((await rename(again.id, ' one.PDF ')).status, 409);
+  assert.equal((await rename(again.id, '  ')).status, 400);
+  assert.equal((await rename(again.id, ' Graduation 2026 ')).body.template.fileName, 'Graduation 2026');
+  await call('DELETE', `/templates/${again.id}`);
+  assert.deepEqual((await call('GET', '/templates')).body.templates.find(item => item.id === first.id).original, first.fields, 'Reset brings back the design as it was added');
+  assert.equal((await call('DELETE', `/templates/${second.id}`)).status, 409, 'the design in use stays');
+  assert.equal((await call('DELETE', `/templates/${first.id}`)).status, 200);
+  assert.deepEqual((await call('GET', '/templates')).body.templates.map(item => item.id), [second.id]);
+  assert.deepEqual((await call('GET', `/certificates/${issued.id}/file`)).bytes, before, 'a certificate outlives its deleted design');
+  assert.equal((await call('DELETE', `/templates/${first.id}`)).status, 404);
 });
 
 test('the MIU design prints the faculty, the date, what was organized and a place in the top 3, and an issued one keeps them', async t => {
@@ -242,13 +255,32 @@ test('the MIU design prints the faculty, the date, what was organized and a plac
   assert.deepEqual(await open(), issued);
 });
 
+test('a signed copy of the template keeps the places of the student facts, and every student gets their own', async t => {
+  const second = 'ali@miuegypt.edu.eg', { call, models } = await site(t, 'dean', store => store.StudentAccount.rows.push({ _id: 'c'.repeat(24), email: second, name: 'Ali Omar', universityId: '2022/00002', major: 'Pharmacy' }));
+  const { template } = (await call('POST', '/templates/miu', {})).body, facts = template.fields.layers.filter(layer => ['name', 'faculty', 'highlights', 'date'].includes(layer.type));
+  const blank = await call('GET', `/templates/${template.id}/blank`);
+  assert.equal((await PDFDocument.load(blank.bytes)).getPageCount(), 1);
+  const signed = (await call('POST', `/templates?name=signed.pdf&from=${template.id}`, blank.bytes, 'application/pdf')).body.template;
+  assert.deepEqual(signed.fields.layers, facts, 'nothing is printed twice');
+  const scan = await call('POST', `/templates?name=scan.png&from=${template.id}`, PNG.sync.write(new PNG({ width: 1414, height: 1000 })), 'image/png');
+  assert.deepEqual([Math.round(scan.body.template.page.width), Math.round(scan.body.template.page.height), scan.body.template.fields.layers], [842, 595, facts], 'a scan has the size of the page');
+  const large = (await call('POST', `/templates?name=a3.pdf&from=${template.id}`, await pdfDesign(1684, 1190), 'application/pdf')).body.template;
+  assert.deepEqual(large.fields.layers.map(layer => layer.size), facts.map(layer => layer.size * 2));
+  assert.equal((await call('POST', `/templates?name=turned.pdf&from=${template.id}`, await pdfDesign(595, 842), 'application/pdf')).status, 422);
+  assert.equal((await call('PUT', `/templates/${signed.id}`, { fields: signed.fields })).status, 200);
+  const files = [];
+  for (const address of [email, second]) { const { id } = (await call('POST', '', { email: address })).body; await call('POST', `/${id}/certificates`, {}); files.push((await call('GET', `/${id}/certificate-preview`)).bytes); }
+  assert.deepEqual(models.GraduateCertificate.rows.map(row => [row.studentName, row.activityCount, row.facts]), [['Nour Hassan', 2, { faculty: 'Faculty of Computer Science', organized: 0, rank: 1 }], ['Ali Omar', 1, { faculty: 'Faculty of Pharmacy', organized: 0, rank: 2 }]]);
+  assert.notDeepEqual(files[0], files[1]);
+});
+
 test('the boxes show only what the student has, around their middle and inside the page', () => {
   const old = { name: { x: 0.1, y: 0.2, size: 9, color: '#000000', align: 'left' }, count: { x: 0.5, y: 0.6, size: 9, color: '#000000', align: 'left' }, texts: [{ text: 'a' }], images: [{ fileId: 'b' }] };
   assert.deepEqual(layersOf(old).map(layer => layer.type), ['image', 'text', 'name', 'count'], 'certificates from before layers open as they were');
   const field = { x: 0.5, y: 0.5, size: 20, color: '#8e1b2c', align: 'center' }, page = { width: 842, height: 595 };
   const boxes = (facts, size = 20) => placeHighlights({ ...field, size }, page, facts, (text, value) => text.length * value * 0.5);
   const words = facts => boxes(facts).items.map(item => item.texts.map(text => text.text).join(' '));
-  assert.deepEqual(words({ count: 27, organized: 4, rank: 3 }), ['27 Events Attended', '4 Events Organized', '3rd Attendance Rank']);
+  assert.deepEqual(words({ count: 27, organized: 4, rank: 3 }), ['27 Events Attended', '4 Events Organized', '3rd Rank']);
   assert.deepEqual(words({ count: 1, organized: 0, rank: 0 }), ['1 Event Attended']);
   assert.deepEqual(words({ count: 9, organized: 1, rank: 4 }), ['9 Events Attended', '1 Event Organized']);
   assert.deepEqual(words({ count: 0, organized: 0, rank: 0 }), []);

@@ -8,6 +8,11 @@ const pdfjs = () => library ||= import(/* @vite-ignore */ String('/assets/vendor
   return module;
 }).catch(error => { library = null; throw error; });
 
+export function download(url) {
+  const link = Object.assign(document.createElement('a'), { href: url, download: '' });
+  document.body.append(link); link.click(); link.remove();
+}
+
 export function PdfPage({ url, label, onReady, children }) {
   const canvas = useRef(null);
   const [state, setState] = useState({ ready: false, error: '' });

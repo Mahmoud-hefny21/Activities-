@@ -11760,6 +11760,8 @@ select.miu-select-native {
   height: 1px !important;
   min-width: 0 !important;
   min-height: 0 !important;
+  max-width: 1px !important;
+  max-height: 1px !important;
   margin: -1px !important;
   padding: 0 !important;
   overflow: hidden !important;
@@ -11842,9 +11844,10 @@ select.miu-select-native {
   z-index: 99999;
   box-sizing: border-box;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   padding: 8px;
-  overflow-y: auto;
+  overflow: hidden auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   border: 1px solid var(--miu-line, var(--border-color, #e5d4d7));

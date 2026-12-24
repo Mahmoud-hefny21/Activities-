@@ -1439,7 +1439,7 @@ var VERSIONS = {
 	"/assets/css/content-pagination.css": "20261202undo1",
 	"/assets/css/dark.css": "20261223share1",
 	"/assets/css/event-modal.css": "20261207clean1",
-	"/assets/css/features.css": "20261224grads5",
+	"/assets/css/features.css": "20261224gradsa",
 	"/assets/css/mobile-sidebars.css": "20261223tidy1",
 	"/assets/css/modal-controls.css": "20261223share1",
 	"/assets/css/offline.css": "20261216webp1",
@@ -1473,7 +1473,7 @@ var VERSIONS = {
 	"/assets/css/pages/speaker-requests.css": "20261223appr5",
 	"/assets/css/pages/supervisor-dashboard.css": "20261223cards1",
 	"/assets/css/pages/workflow.css": "20261223delete1",
-	"/assets/css/redesign.css": "20261223search2",
+	"/assets/css/redesign.css": "20261224select2",
 	"/assets/css/responsive.css": "20261223share1",
 	"/assets/css/sidebar-clean.css": "20261223tidy1",
 	"/assets/css/site-polish.css": "20261222clean1",
@@ -9097,7 +9097,7 @@ function placeWords(layer, text, page, measure) {
 		}
 	};
 }
-var ICONS = {
+var ICONS$1 = {
 	attended: "M4 6H20V20H4ZM4 10.5H20M8 3.5V7.5M16 3.5V7.5M8.5 15L11 17.3L15.5 13",
 	organized: "M12 4.5A3 3 0 1 1 12 10.5A3 3 0 1 1 12 4.5M6 19.5C6 11.5 18 11.5 18 19.5ZM4.8 8A2.2 2.2 0 1 0 6.5 11.8M2 17.5C2 15.5 2.8 14.4 4.2 13.9M19.2 8A2.2 2.2 0 1 1 17.5 11.8M22 17.5C22 15.5 21.2 14.4 19.8 13.9",
 	rank: "M12 3L14.7 8.8L21 9.6L16.4 13.9L17.6 20.2L12 17.1L6.4 20.2L7.6 13.9L3 9.6L9.3 8.8Z"
@@ -9111,14 +9111,14 @@ var PLACES = [
 var HIGHLIGHT_LABELS = {
 	attended: "Events Attended",
 	organized: "Events Organized",
-	rank: "Attendance Rank"
+	rank: "Rank"
 };
 var DIVIDER = "#c8a04a";
 var LABEL = "#4a4350";
 function placeHighlights(layer, page, { count, organized, rank }, measure) {
 	const labelOf = (key, value) => {
 		const label = layer.labels?.[key] || HIGHLIGHT_LABELS[key];
-		return value === 1 && label === HIGHLIGHT_LABELS[key] ? label.replace("Events", "Event") : label;
+		return value === 1 ? label.replace(/^Events\b/, "Event") : label;
 	};
 	const parts = [
 		count > 0 && {
@@ -9161,7 +9161,7 @@ function placeHighlights(layer, page, { count, organized, rank }, measure) {
 			const middle = left + (index + .5) * one * size, start = middle - (1.5 + part.number) * size / 2, baseline = top + 1 * size;
 			return {
 				icon: {
-					path: ICONS[part.key],
+					path: ICONS$1[part.key],
 					left: start,
 					top: baseline - 1.8479999999999999 * size / 2,
 					scale: icon * size / 24,
@@ -9270,12 +9270,12 @@ var READ = {
 		};
 	},
 	highlights({ size, color, align, labels }) {
-		const own = Object.fromEntries(Object.keys(HIGHLIGHT_LABELS).map((key) => [key, cleanText(labels?.[key]).replace(/\n/g, " ")]).filter(([, label]) => label));
+		const own = Object.fromEntries(Object.entries(HIGHLIGHT_LABELS).map(([key, usual]) => [key, cleanText(labels?.[key]).replace(/\n/g, " ") || usual]));
 		return between(size, SIZE$1) && isColor(color) && ALIGNMENTS.includes(align) && Object.values(own).every((label) => label.length <= LIMITS.label) && {
 			size,
 			color: color.toLowerCase(),
 			align,
-			...Object.keys(own).length && { labels: own }
+			labels: own
 		};
 	},
 	image: ({ fileId, width, ratio }) => /^[a-f0-9]{24}$/.test(String(fileId)) && between(width, IMAGE_WIDTH) && between(ratio, {
@@ -9330,6 +9330,15 @@ var pdfjs = () => library ||= import(
 	library = null;
 	throw error;
 });
+function download(url) {
+	const link = Object.assign(document.createElement("a"), {
+		href: url,
+		download: ""
+	});
+	document.body.append(link);
+	link.click();
+	link.remove();
+}
 function PdfPage({ url, label, onReady, children }) {
 	const canvas = (0, import_react.useRef)(null);
 	const [state, setState] = (0, import_react.useState)({
@@ -9625,18 +9634,23 @@ function Layer({ layer, page, chosen, onChoose, onChange, onDelete }) {
 	});
 }
 var PICTURE_SIDE = 1600;
-async function uploadPicture(file) {
-	if (!["image/png", "image/jpeg"].includes(file.type)) throw new Error("Choose a PNG or JPG picture.");
+var PAGE_SIDE = 3508;
+async function asShown(file, side) {
 	const picture = await createImageBitmap(file).catch(() => {
 		throw new Error("This picture could not be read. Export it again and upload the new file.");
 	});
-	const scale = Math.min(1, PICTURE_SIDE / Math.max(picture.width, picture.height));
+	const scale = Math.min(1, side / Math.max(picture.width, picture.height));
 	const canvas = Object.assign(document.createElement("canvas"), {
 		width: Math.max(1, Math.round(picture.width * scale)),
 		height: Math.max(1, Math.round(picture.height * scale))
 	});
 	canvas.getContext("2d").drawImage(picture, 0, 0, canvas.width, canvas.height);
-	const body = await new Promise((resolve) => canvas.toBlob(resolve, file.type, .92));
+	return new Promise((resolve) => canvas.toBlob(resolve, file.type, .92));
+}
+var isPicture = (file) => ["image/png", "image/jpeg"].includes(file.type);
+async function uploadPicture(file) {
+	if (!isPicture(file)) throw new Error("Choose a PNG or JPG picture.");
+	const body = await asShown(file, PICTURE_SIDE);
 	return api$4(IMAGES, {
 		method: "POST",
 		headers: {
@@ -9646,6 +9660,29 @@ async function uploadPicture(file) {
 		body
 	});
 }
+function FileButton({ ui, accept, disabled, onPick, children, ...props }) {
+	const input = (0, import_react.useRef)(null);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+		...props,
+		disabled,
+		onClick: () => input.current.click(),
+		children
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+		ref: input,
+		type: "file",
+		hidden: true,
+		accept,
+		disabled,
+		"aria-label": children,
+		onChange: (event) => {
+			const [file] = event.target.files;
+			if (file) onPick(file);
+			event.target.value = "";
+		}
+	})] });
+}
+var PICTURES = "image/png,image/jpeg";
+var DESIGNS = `application/pdf,${PICTURES}`;
 function Settings({ ui, layer, busy, onChange, onPicture }) {
 	const number = (label, key, limits, { shown = (value) => value, saved = (value) => value } = {}) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
 		label,
@@ -9696,13 +9733,12 @@ function Settings({ ui, layer, busy, onChange, onPicture }) {
 		layer.type === "highlights" && Object.entries(HIGHLIGHT_LABELS).map(([key, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "certificate-words",
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-				label: `Words for “${label}”`,
+				label,
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 					type: "text",
 					dir: "auto",
 					maxLength: LIMITS.label,
-					placeholder: label,
-					value: layer.labels?.[key] || "",
+					value: layer.labels?.[key] ?? label,
 					onChange: (event) => onChange({ labels: {
 						...layer.labels,
 						[key]: event.target.value
@@ -9710,7 +9746,7 @@ function Settings({ ui, layer, busy, onChange, onPicture }) {
 				})
 			})
 		}, key)),
-		"size" in layer && number("Font size", "size", SIZE$1),
+		"size" in layer && number("Size", "size", SIZE$1),
 		"color" in layer && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
 			label: "Colour",
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -9723,7 +9759,7 @@ function Settings({ ui, layer, busy, onChange, onPicture }) {
 		words && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 			select("Font", "weight", Object.entries(WEIGHTS)),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-				label: "Font style",
+				label: "Style",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
 					value: layer.italic ? "italic" : "normal",
 					onChange: (event) => onChange({ italic: event.target.value === "italic" }),
@@ -9736,37 +9772,62 @@ function Settings({ ui, layer, busy, onChange, onPicture }) {
 					})]
 				})
 			}),
-			number("Letter spacing (%)", "spacing", SPACING, parts)
+			number("Spacing (%)", "spacing", SPACING, parts)
 		] }),
 		layer.type === "shape" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 			select("Shape", "kind", Object.entries(SHAPES)),
 			number("Width (%)", "width", SHAPE_SIDE, parts),
 			number("Height (%)", "height", SHAPE_SIDE, parts),
-			number("Outline (0 is filled)", "thickness", THICKNESS)
+			number("Outline", "thickness", THICKNESS)
 		] }),
 		layer.type === "image" && number("Width (%)", "width", IMAGE_WIDTH, parts),
-		number("From the left (%)", "x", page, parts),
-		number("From the top (%)", "y", page, parts),
+		number("Left (%)", "x", page, parts),
+		number("Top (%)", "y", page, parts),
 		layer.type === "image" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "certificate-words",
-			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-				label: "Replace with (PNG or JPG)",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-					type: "file",
-					accept: "image/png,image/jpeg",
-					disabled: busy,
-					onChange: (event) => onPicture(event, onChange)
-				})
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileButton, {
+				ui,
+				small: true,
+				accept: PICTURES,
+				disabled: busy,
+				onPick: (file) => onPicture(file, onChange),
+				children: "Replace picture"
 			})
 		})
 	] });
 }
-function Editor({ ui, template, onSaved }) {
+var ICONS = {
+	undo: "M9 7L4 12L9 17M4 12H14A6 6 0 0 1 20 18",
+	redo: "M15 7L20 12L15 17M20 12H10A6 6 0 0 0 4 18",
+	up: "M12 19V5M6 11L12 5L18 11",
+	down: "M12 5V19M6 13L12 19L18 13",
+	pencil: "M4 20L5 15L16 4L20 8L9 19ZM14 6L18 10",
+	copy: "M9 9H20V20H9ZM5 15H4V4H15V5",
+	trash: "M4 7H20M9 7V4H15V7M6 7L7 20H17L18 7M10 11V16M14 11V16",
+	eye: "M2 12C5 6.5 8.5 5 12 5S19 6.5 22 12C19 17.5 15.5 19 12 19S5 17.5 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12",
+	hidden: "M4 4L20 20M9.5 5.4C14.5 4 19 6.5 22 12C21.2 13.4 20.4 14.6 19.5 15.5M6 7.5C4.5 8.600 3.2 10 2 12C5.500 18.500 11 20 16 18",
+	lock: "M5 11H19V20H5ZM8 11V8A4 4 0 0 1 16 8V11",
+	unlock: "M5 11H19V20H5ZM8 11V8A4 4 0 0 1 15.500 6.500"
+};
+var icon = (name, label, onClick, disabled) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+	type: "button",
+	className: "certificate-icon",
+	title: label,
+	"aria-label": label,
+	disabled,
+	onClick,
+	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+		viewBox: "0 0 24 24",
+		"aria-hidden": "true",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: ICONS[name] })
+	})
+});
+function Editor({ ui, template, uploading, onSaved, onSigned }) {
 	const [{ layers, past, future }, setDoc] = (0, import_react.useState)(() => ({
 		layers: layersOf(template.fields),
 		past: [],
 		future: []
-	})), [picked, setPicked] = (0, import_react.useState)(-1), [, setFontReady] = (0, import_react.useState)(false);
+	})), [picked, setPicked] = (0, import_react.useState)(-1), [, setFontReady] = (0, import_react.useState)(false), [saved, setSaved] = (0, import_react.useState)(layers);
 	const [state, setState] = (0, import_react.useState)({
 		busy: false,
 		error: ""
@@ -9817,7 +9878,12 @@ function Editor({ ui, template, onSaved }) {
 		edit((current) => current.toSpliced(from, 1).toSpliced(to, 0, current[from]));
 		setPicked(to);
 	};
-	const canDelete = (layer) => layer.type !== "name";
+	const original = layersOf(template.original), asAdded = JSON.stringify(layers) === JSON.stringify(original);
+	const reset = () => {
+		setPicked(-1);
+		edit(() => original);
+	};
+	const unsaved = layers !== saved, canDelete = (layer) => layer.type !== "name";
 	const layer = layers[picked], full = layers.length >= LIMITS.layers, words = {
 		x: .5,
 		y: .5,
@@ -9825,9 +9891,7 @@ function Editor({ ui, template, onSaved }) {
 		color: "#1f2937",
 		align: "center"
 	};
-	async function pickPicture(event, use) {
-		const input = event.target, [file] = input.files;
-		if (!file) return;
+	async function pickPicture(file, use) {
 		setState({
 			busy: true,
 			error: ""
@@ -9844,7 +9908,6 @@ function Editor({ ui, template, onSaved }) {
 				error: error.message
 			});
 		}
-		input.value = "";
 	}
 	async function save(event) {
 		event.preventDefault();
@@ -9865,6 +9928,7 @@ function Editor({ ui, template, onSaved }) {
 				busy: false,
 				error: ""
 			});
+			setSaved(layers);
 			window.showSavedToast?.({ title: "Certificate template saved and active" });
 			onSaved();
 		} catch (error) {
@@ -9877,10 +9941,90 @@ function Editor({ ui, template, onSaved }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 		className: "certificate-editor",
 		onSubmit: save,
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "certificate-stage",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PdfPage, {
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "certificate-stage",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "certificate-bar is-toolbar",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+							small: true,
+							disabled: full,
+							onClick: () => add({
+								type: "text",
+								text: "Your text",
+								...words,
+								weight: "regular"
+							}),
+							children: "Text"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+							small: true,
+							disabled: full,
+							onClick: () => add({
+								type: "shape",
+								kind: "box",
+								x: .5,
+								y: .5,
+								width: .3,
+								height: .002,
+								color: "#c8a04a",
+								thickness: 0
+							}),
+							children: "Line"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+							small: true,
+							disabled: full,
+							onClick: () => add({
+								type: "shape",
+								kind: "box",
+								x: .5,
+								y: .5,
+								width: .2,
+								height: .1,
+								color: "#c8a04a",
+								thickness: 1
+							}),
+							children: "Box"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileButton, {
+							ui,
+							small: true,
+							accept: PICTURES,
+							disabled: state.busy || full,
+							onPick: (file) => pickPicture(file, (picture) => add({
+								type: "image",
+								...picture,
+								x: .5,
+								y: .5,
+								width: .2
+							})),
+							children: "Picture"
+						}),
+						Object.entries(AUTOMATIC).filter(([type]) => !layers.some((item) => item.type === type || type === "count" && item.type === "highlights")).map(([type, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+							small: true,
+							disabled: full,
+							onClick: () => add({
+								type,
+								...words,
+								...type !== "highlights" && { weight: "semibold" }
+							}),
+							children: label
+						}, type)),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {}),
+						icon("undo", "Undo", undo, !past.length),
+						icon("redo", "Redo", redo, !future.length),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+							small: true,
+							disabled: asAdded,
+							title: "Back to the design as it was added",
+							onClick: reset,
+							children: "Reset"
+						})
+					]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PdfPage, {
 					url: `${API$1}/${template.id}/file`,
 					label: `Certificate design ${template.fileName}`,
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
@@ -9895,197 +10039,210 @@ function Editor({ ui, template, onSaved }) {
 							onDelete: canDelete(item) ? () => remove(index) : void 0
 						}, index))
 					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "sa-note",
-					children: "Click a part to change it. Drag it to move it, drag its corner dot to change its size, or use the arrow keys. The student's facts here are an example; each certificate prints the real ones."
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "certificate-side",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "certificate-tools",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+				}),
+				state.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "certificate-error",
+					role: "alert",
+					children: state.error
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "certificate-bar is-actions",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
 							small: true,
-							disabled: !past.length,
-							onClick: undo,
-							children: "Undo"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+							icon: "download",
+							disabled: unsaved,
+							title: unsaved ? "Save your changes first" : void 0,
+							onClick: () => download(`${API$1}/${template.id}/blank`),
+							children: "Download to sign"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileButton, {
+							ui,
 							small: true,
-							disabled: !future.length,
-							onClick: redo,
-							children: "Redo"
-						})]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
-						className: "certificate-field",
+							accept: DESIGNS,
+							disabled: unsaved || uploading,
+							title: unsaved ? "Save your changes first" : void 0,
+							onPick: onSigned,
+							children: "Upload signed copy"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+							small: true,
+							kind: "primary",
+							type: "submit",
+							busy: state.busy,
+							disabled: !readFields$1({ layers }),
+							children: template.active ? "Save changes" : "Save and set as active"
+						})
+					]
+				})
+			]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "certificate-side",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				"aria-label": "Layers",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", { children: "Layers" }),
+					icon("up", "Forward", () => move(picked, picked + 1), !layer || picked === layers.length - 1),
+					icon("down", "Backward", () => move(picked, picked - 1), !layer || !picked),
+					icon("copy", "Duplicate", () => add({
+						...layer,
+						locked: void 0,
+						x: within(layer.x + .02),
+						y: within(layer.y + .02)
+					}, picked + 1), !layer || full || layer.type in AUTOMATIC),
+					icon("trash", "Delete", () => remove(picked), !layer || !canDelete(layer))
+				] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
+					className: "certificate-layers",
+					children: layers.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+						className: [picked === index && "is-chosen", item.hidden && "is-hidden"].filter(Boolean).join(" ") || void 0,
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Add" }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "certificate-tools certificate-words",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-										small: true,
-										disabled: full,
-										onClick: () => add({
-											type: "text",
-											text: "Your text",
-											...words,
-											weight: "regular"
-										}),
-										children: "Text"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-										small: true,
-										disabled: full,
-										onClick: () => add({
-											type: "shape",
-											kind: "box",
-											x: .5,
-											y: .5,
-											width: .3,
-											height: .002,
-											color: "#c8a04a",
-											thickness: 0
-										}),
-										children: "Line"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-										small: true,
-										disabled: full,
-										onClick: () => add({
-											type: "shape",
-											kind: "box",
-											x: .5,
-											y: .5,
-											width: .2,
-											height: .1,
-											color: "#c8a04a",
-											thickness: 1
-										}),
-										children: "Box"
-									}),
-									Object.entries(AUTOMATIC).filter(([type]) => !layers.some((item) => item.type === type)).map(([type, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-										small: true,
-										disabled: full,
-										onClick: () => add({
-											type,
-											...words,
-											...type !== "highlights" && { weight: "semibold" }
-										}),
-										children: label
-									}, type))
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "certificate-words",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-									label: "Picture (signature, logo; PNG or JPG)",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										type: "file",
-										accept: "image/png,image/jpeg",
-										disabled: state.busy || full,
-										onChange: (event) => pickPicture(event, (picture) => add({
-											type: "image",
-											...picture,
-											x: .5,
-											y: .5,
-											width: .2
-										}))
-									})
-								})
-							})
-						]
-					}),
-					layer && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
-						className: "certificate-field",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: nameOf(layer) }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "certificate-tools certificate-words",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-										small: true,
-										disabled: picked === layers.length - 1,
-										onClick: () => move(picked, picked + 1),
-										children: "Bring forward"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-										small: true,
-										disabled: !picked,
-										onClick: () => move(picked, picked - 1),
-										children: "Send backward"
-									}),
-									!(layer.type in AUTOMATIC) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-										small: true,
-										disabled: full,
-										onClick: () => add({
-											...layer,
-											locked: void 0,
-											x: within(layer.x + .02),
-											y: within(layer.y + .02)
-										}, picked + 1),
-										children: "Duplicate"
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-										small: true,
-										onClick: () => change(picked)({ locked: !layer.locked }),
-										children: layer.locked ? "Unlock" : "Lock"
-									}),
-									canDelete(layer) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-										small: true,
-										onClick: () => change(picked)({ hidden: !layer.hidden }),
-										children: layer.hidden ? "Show" : "Hide"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-										small: true,
-										onClick: () => remove(picked),
-										children: "Delete"
-									})] })
-								]
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, {
-								ui,
-								layer,
-								busy: state.busy,
-								onChange: change(picked),
-								onPicture: pickPicture
-							})
-						]
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("fieldset", {
-						className: "certificate-field",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("legend", { children: "Layers" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
-							className: "certificate-layers",
-							children: layers.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							icon(item.hidden ? "hidden" : "eye", `${item.hidden ? "Show" : "Hide"} ${nameOf(item)}`, () => change(index)({ hidden: !item.hidden }), !canDelete(item)),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								"aria-pressed": picked === index,
 								onClick: () => setPicked(index),
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: nameOf(item) }), (item.hidden || item.locked) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: [item.hidden && "Hidden", item.locked && "Locked"].filter(Boolean).join(", ") })]
-							}) }, index)).reverse()
-						})]
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: nameOf(item) })
+							}),
+							icon(item.locked ? "lock" : "unlock", `${item.locked ? "Unlock" : "Lock"} ${nameOf(item)}`, () => change(index)({ locked: !item.locked }))
+						]
+					}, index)).reverse()
+				})]
+			}), layer && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				"aria-label": "Settings",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", { children: nameOf(layer) }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+					className: "certificate-settings",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Settings, {
+						ui,
+						layer,
+						busy: state.busy,
+						onChange: change(picked),
+						onPicture: pickPicture
 					})
-				]
+				})]
+			})]
+		})]
+	});
+}
+function DesignPicker({ templates, open, disabled, onOpen, onRename, onDelete }) {
+	const id = (0, import_react.useId)(), button = (0, import_react.useRef)(null), list = (0, import_react.useRef)(null), [shown, setShown] = (0, import_react.useState)(false);
+	const place = (event) => {
+		if (event.newState !== "open") return;
+		const box = button.current.getBoundingClientRect(), edge = 12, width = Math.min(Math.max(box.width, 400), document.documentElement.clientWidth - 24);
+		Object.assign(list.current.style, {
+			width: `${width}px`,
+			top: `${box.bottom + 6}px`,
+			left: `${Math.min(box.left, document.documentElement.clientWidth - edge - width)}px`,
+			maxHeight: `${Math.max(180, Math.min(360, window.innerHeight - box.bottom - 24))}px`
+		});
+	};
+	const then = (work, value) => () => {
+		list.current.hidePopover?.();
+		work(value);
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "graduate-field certificate-picker",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				id: `${id}label`,
+				children: "Design"
 			}),
-			state.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "certificate-error",
-				role: "alert",
-				children: state.error
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+				ref: button,
+				type: "button",
+				className: "miu-select-trigger has-value",
+				popoverTarget: id,
+				"aria-haspopup": "true",
+				"aria-expanded": shown,
+				"aria-describedby": `${id}label`,
+				disabled,
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "miu-select-trigger-text",
+					children: open.fileName
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "miu-select-caret",
+					"aria-hidden": "true",
+					children: "▾"
+				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "certificate-actions",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
-					kind: "primary",
-					type: "submit",
-					busy: state.busy,
-					disabled: !readFields$1({ layers }),
-					children: template.active ? "Save changes" : "Save and set as active"
-				})
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				ref: list,
+				id,
+				popover: "auto",
+				className: "miu-select-menu certificate-designs",
+				"aria-label": "Saved designs",
+				onBeforeToggle: place,
+				onToggle: (event) => setShown(event.newState === "open"),
+				children: templates.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: item === open ? "miu-select-option is-selected" : "miu-select-option",
+						"aria-current": item === open || void 0,
+						onClick: then(onOpen, item.id),
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [item.fileName, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("small", { children: [shortDate$1(item.createdAt), item.active && " · Active"] })] })
+					}),
+					icon("pencil", `Rename ${item.fileName}`, then(onRename, item)),
+					icon("trash", item.active ? `${item.fileName} is in use. Set another design as active first` : `Delete ${item.fileName}`, then(onDelete, item), item.active)
+				] }, item.id))
 			})
 		]
 	});
 }
+function RenameDesign({ ui, template, onClose, onRenamed }) {
+	const [name, setName] = (0, import_react.useState)(template.fileName), [state, setState] = (0, import_react.useState)({
+		busy: false,
+		error: ""
+	});
+	async function save() {
+		setState({
+			busy: true,
+			error: ""
+		});
+		try {
+			onRenamed((await api$4(`${API$1}/${template.id}`, {
+				method: "PATCH",
+				headers: {
+					"Content-Type": "application/json",
+					...SILENT
+				},
+				body: JSON.stringify({ name })
+			})).template);
+		} catch (error) {
+			setState({
+				busy: false,
+				error: error.message
+			});
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ui.Dialog, {
+		title: "Rename design",
+		onClose,
+		footer: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+			kind: "primary",
+			busy: state.busy,
+			disabled: !name.trim(),
+			onClick: save,
+			children: "Save name"
+		}),
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
+			label: "Name",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				type: "text",
+				dir: "auto",
+				autoFocus: true,
+				maxLength: 200,
+				value: name,
+				onChange: (event) => setName(event.target.value)
+			})
+		}), state.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "certificate-error",
+			role: "alert",
+			children: state.error
+		})]
+	});
+}
 function CertificateTemplates({ ui }) {
-	const [templates, setTemplates] = (0, import_react.useState)(null), [openId, setOpenId] = (0, import_react.useState)(""), [state, setState] = (0, import_react.useState)({
+	const [templates, setTemplates] = (0, import_react.useState)(null), [openId, setOpenId] = (0, import_react.useState)(""), [renaming, setRenaming] = (0, import_react.useState)(null), [state, setState] = (0, import_react.useState)({
 		busy: false,
 		error: ""
 	});
@@ -10102,22 +10259,24 @@ function CertificateTemplates({ ui }) {
 	(0, import_react.useEffect)(() => {
 		load();
 	}, []);
-	async function upload(event) {
-		const input = event.target, [file] = input.files;
-		if (!file) return;
+	async function upload(file, from) {
 		setState({
 			busy: true,
 			error: ""
 		});
 		try {
-			if (file.size > 0xa00000) throw new Error("The file is larger than 10 MB.");
-			const { template } = await api$4(`${API$1}?name=${encodeURIComponent(file.name)}`, {
+			const body = isPicture(file) ? await asShown(file, PAGE_SIDE) : file;
+			if (body.size > 0xa00000) throw new Error("The file is larger than 10 MB.");
+			const { template } = await api$4(`${API$1}?${new URLSearchParams({
+				name: file.name,
+				...from && { from }
+			})}`, {
 				method: "POST",
 				headers: {
 					"Content-Type": file.type || "application/pdf",
 					...SILENT
 				},
-				body: file
+				body
 			});
 			setTemplates((current) => [template, ...current || []]);
 			setOpenId(template.id);
@@ -10131,7 +10290,6 @@ function CertificateTemplates({ ui }) {
 				error: error.message
 			});
 		}
-		input.value = "";
 	}
 	async function addMiuDesign() {
 		setState({
@@ -10156,44 +10314,73 @@ function CertificateTemplates({ ui }) {
 			});
 		}
 	}
+	async function remove({ id, fileName }) {
+		if (!await confirmAction({
+			title: "Delete this design?",
+			danger: true,
+			confirm: "Delete design",
+			message: `"${fileName}" is removed from the list. Certificates already issued with it stay as they are.`
+		})) return;
+		setState({
+			busy: true,
+			error: ""
+		});
+		try {
+			await api$4(`${API$1}/${id}`, {
+				method: "DELETE",
+				headers: SILENT
+			});
+			setTemplates((current) => current.filter((item) => item.id !== id));
+			if (id === openId) setOpenId("");
+			setState({
+				busy: false,
+				error: ""
+			});
+		} catch (error) {
+			setState({
+				busy: false,
+				error: error.message
+			});
+		}
+	}
 	const open = templates?.find((item) => item.id === openId) || templates?.find((item) => item.active) || templates?.[0];
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "sa-panel",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "certificate-setup",
+				className: "certificate-bar is-designs",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-						label: "Upload a design (PDF, PNG or JPG, up to 10 MB)",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-							type: "file",
-							accept: "application/pdf,image/png,image/jpeg",
-							disabled: state.busy || !templates,
-							onChange: upload
-						})
-					}),
-					templates?.length > 1 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-						label: "Saved designs",
-						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("select", {
-							value: open.id,
-							onChange: (event) => setOpenId(event.target.value),
-							children: templates.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
-								value: item.id,
-								children: `${item.fileName}, ${shortDate$1(item.createdAt)}${item.active ? " (active)" : ""}`
-							}, item.id))
-						})
-					}),
-					templates && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+					open && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DesignPicker, {
+						templates,
+						open,
+						disabled: state.busy,
+						onOpen: setOpenId,
+						onRename: setRenaming,
+						onDelete: remove
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", {
+						className: `sa-status ${open.active ? "ok" : "wait"}`,
+						children: open.active ? "Active" : "Not in use"
+					})] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {}),
+					templates && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+						small: true,
 						disabled: state.busy,
 						onClick: addMiuDesign,
 						children: "Add the MIU design"
-					}) })
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(FileButton, {
+						ui,
+						small: true,
+						accept: DESIGNS,
+						disabled: state.busy,
+						onPick: (file) => upload(file),
+						children: "Upload a design"
+					})] })
 				]
 			}),
 			state.busy && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "sa-note",
 				role: "status",
-				children: "Adding the design…"
+				children: "Please wait…"
 			}),
 			state.error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "certificate-error",
@@ -10207,16 +10394,24 @@ function CertificateTemplates({ ui }) {
 			}),
 			templates && !open && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "sa-note",
-				children: "No design yet. Add the MIU design or upload your own, then move and change everything on it."
+				children: "No design yet."
 			}),
-			open && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "sa-note",
-				children: open.active ? `“${open.fileName}” is the active design. New certificates use it; certificates that were already issued do not change.` : `“${open.fileName}” is not in use yet. Change what you want, then save it as the active design.`
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Editor, {
+			renaming && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RenameDesign, {
+				ui,
+				template: renaming,
+				onClose: () => setRenaming(null),
+				onRenamed: (template) => {
+					setTemplates((current) => current.map((item) => item.id === template.id ? template : item));
+					setRenaming(null);
+				}
+			}),
+			open && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Editor, {
 				ui,
 				template: open,
-				onSaved: load
-			}, open.id)] })
+				uploading: state.busy,
+				onSaved: load,
+				onSigned: (file) => upload(file, open.id)
+			}, open.id)
 		]
 	});
 }
@@ -10232,15 +10427,6 @@ var post = (url, body = {}) => api$4(url, {
 });
 var words = (...parts) => parts.filter(Boolean).join(" · ");
 var toast = (title) => window.showSavedToast?.({ title });
-function download(url) {
-	const link = Object.assign(document.createElement("a"), {
-		href: url,
-		download: ""
-	});
-	document.body.append(link);
-	link.click();
-	link.remove();
-}
 var Check = ({ some = false, ...props }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 	type: "checkbox",
 	className: "graduate-check",
@@ -41492,7 +41678,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=8c841717d9",
+		"script": "/assets/react/attendance.js?v=36e287f76a",
 		"preloads": [],
 		"spa": false
 	},
@@ -41516,14 +41702,14 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/custom-role-BJkip1Bh.js",
+			"/assets/react/chunks/custom-role-Dl4-vVHx.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js",
@@ -41533,49 +41719,49 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=fd53106113",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=e028c62b33",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=88b24883ab",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=188dcfa528",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=29628f7235",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=7bcb4b394e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=e01421362e",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=c2aef3b53a",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=88b24883ab",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=188dcfa528",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=705cd6c30e",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=363bc9d2c8",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=2654d7804f",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=0e479dad0c",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=0ccd4d6cba",
+		"script": "/assets/react/index.js?v=a399ab5418",
 		"preloads": [],
 		"spa": false
 	},
@@ -41587,46 +41773,46 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=296d1c65b6",
+		"script": "/assets/react/pages/admin-login.js?v=e05c492552",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=8bb3df4f07",
+		"script": "/assets/react/pages/applicant-login.js?v=2ec8476fa1",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=91eca4dad5",
+		"script": "/assets/react/pages/ask-ai.js?v=ced62b64b2",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=db6eba23bd",
+		"script": "/assets/react/pages/attendance-qr.js?v=c30a063f46",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=09073830c7",
+		"script": "/assets/react/pages/attendance-scanner.js?v=9bff7929f8",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
-			"/assets/react/chunks/booth-form-C6zL3u1Y.js",
+			"/assets/react/chunks/booth-form-D5-Cdy0H.js",
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-Y7ZarCQL.js",
+			"/assets/react/chunks/content-studio-fuokohKu.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -41637,13 +41823,13 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
-			"/assets/react/chunks/booths-DY0gR9FI.js",
+			"/assets/react/chunks/booths-B9V1fDTg.js",
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
@@ -41651,16 +41837,16 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/club-content-DLOi8-gy.js",
+			"/assets/react/chunks/club-content-Bnbwo2T9.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-Y7ZarCQL.js",
+			"/assets/react/chunks/content-studio-fuokohKu.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -41671,16 +41857,16 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-Y7ZarCQL.js",
-			"/assets/react/chunks/entry-permit-form-CyoTz7No.js",
+			"/assets/react/chunks/content-studio-fuokohKu.js",
+			"/assets/react/chunks/entry-permit-form-DYpav2WD.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -41691,16 +41877,16 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-Y7ZarCQL.js",
-			"/assets/react/chunks/event-form-A4ZsR_BW.js",
+			"/assets/react/chunks/content-studio-fuokohKu.js",
+			"/assets/react/chunks/event-form--ml_LlvK.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -41711,21 +41897,21 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/event-Ct883Y-9.js",
+			"/assets/react/chunks/event-6qdCK1tp.js",
 			"/assets/react/chunks/event-registration-CmU6lylc.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/saved-toast-CWwFfMYi.js",
@@ -41736,13 +41922,13 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/events-DTeEZFYo.js",
+			"/assets/react/chunks/events-I3DZIDNZ.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
@@ -41751,16 +41937,16 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-Y7ZarCQL.js",
-			"/assets/react/chunks/feed-form-D6BHq2ZM.js",
+			"/assets/react/chunks/content-studio-fuokohKu.js",
+			"/assets/react/chunks/feed-form-CI0lh7dN.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
@@ -41772,13 +41958,13 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/feed-CYc3jSlu.js",
+			"/assets/react/chunks/feed-UcSviy2G.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
@@ -41787,7 +41973,7 @@ var info = [
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=d3051dadc6",
+		"script": "/assets/react/pages/forgot-password.js?v=62f4eea2f0",
 		"preloads": [],
 		"spa": false
 	},
@@ -41799,18 +41985,18 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-DOoWi_sD.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js",
+			"/assets/react/chunks/miu-hub-Cvnwv1vw.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
@@ -41818,17 +42004,17 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/my-attendance-task-BmpDAzwP.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js"
+			"/assets/react/chunks/my-attendance-task-C8X2DJ6i.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=b7224b0e00",
+		"script": "/assets/react/pages/post-event-reports.js?v=4d6615033f",
 		"preloads": [],
 		"spa": false
 	},
@@ -41840,44 +42026,44 @@ var info = [
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=773f91ec91",
+		"script": "/assets/react/pages/report-downloads.js?v=451519864c",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=3947f4a100",
+		"script": "/assets/react/pages/reset-password.js?v=63a54d9c87",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
-			"/assets/react/chunks/saved-C9IQxMRN.js",
+			"/assets/react/chunks/saved-cobrpxFG.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
-			"/assets/react/chunks/content-studio-Y7ZarCQL.js",
+			"/assets/react/chunks/content-studio-fuokohKu.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-CstkZwAh.js",
-			"/assets/react/chunks/sponsor-form-Cu_PZjfc.js",
+			"/assets/react/chunks/sponsor-form-BdhmgVpM.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
@@ -41885,33 +42071,33 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=423f723360",
+		"script": "/assets/react/app.js?v=7e62441d2a",
 		"preloads": [
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-COnv8Jd6.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-BAFHbtvm.js",
+			"/assets/react/chunks/page-head-CQKzT5d3.js",
 			"/assets/react/chunks/public-content-BiVYMGcT.js",
-			"/assets/react/chunks/sponsors-Bk_auixv.js",
+			"/assets/react/chunks/sponsors-DiIraJAW.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=9760f18960",
+		"script": "/assets/react/pages/workflow.js?v=80ed61255a",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=0e98f97113",
+		"script": "/assets/react/speaker-intake.js?v=efa50c6031",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=83d4bf2e79",
+		"script": "/assets/react/speaker-request.js?v=7c5af67ce5",
 		"preloads": [],
 		"spa": false
 	},
@@ -41929,31 +42115,31 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=8c841717d9",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=fd53106113",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=88b24883ab",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=29628f7235",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=e01421362e",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=88b24883ab",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=705cd6c30e",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=2654d7804f",
-	"index": "/assets/react/index.js?v=0ccd4d6cba",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=296d1c65b6",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=8bb3df4f07",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=91eca4dad5",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=db6eba23bd",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=09073830c7",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=97189947a4",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=d3051dadc6",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=b7bb7fc9d0",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=b7224b0e00",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=773f91ec91",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=3947f4a100",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=9760f18960",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=0e98f97113",
-	"speaker-request": "/assets/react/speaker-request.js?v=83d4bf2e79",
+	"attendance": "/assets/react/attendance.js?v=36e287f76a",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=e028c62b33",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=188dcfa528",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=7bcb4b394e",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=c2aef3b53a",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=188dcfa528",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=363bc9d2c8",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=0e479dad0c",
+	"index": "/assets/react/index.js?v=a399ab5418",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=e05c492552",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=2ec8476fa1",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=ced62b64b2",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=c30a063f46",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=9bff7929f8",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=2828e5daa0",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=62f4eea2f0",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=95de51992f",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=4d6615033f",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=451519864c",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=63a54d9c87",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=80ed61255a",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=efa50c6031",
+	"speaker-request": "/assets/react/speaker-request.js?v=7c5af67ce5",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=2c83623f1b",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=f028a109a9",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

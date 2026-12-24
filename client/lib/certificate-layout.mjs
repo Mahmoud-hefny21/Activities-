@@ -60,11 +60,11 @@ const ICONS = {
   rank: 'M12 3L14.7 8.8L21 9.6L16.4 13.9L17.6 20.2L12 17.1L6.4 20.2L7.6 13.9L3 9.6L9.3 8.8Z'
 };
 const PLACES = ['', '1st', '2nd', '3rd'];
-export const HIGHLIGHT_LABELS = { attended: 'Events Attended', organized: 'Events Organized', rank: 'Attendance Rank' };
+export const HIGHLIGHT_LABELS = { attended: 'Events Attended', organized: 'Events Organized', rank: 'Rank' };
 const DIVIDER = '#c8a04a', LABEL = '#4a4350';
 // Lengths are in points; a path starts at its own left and top.
 export function placeHighlights(layer, page, { count, organized, rank }, measure) {
-  const labelOf = (key, value) => { const label = layer.labels?.[key] || HIGHLIGHT_LABELS[key]; return value === 1 && label === HIGHLIGHT_LABELS[key] ? label.replace('Events', 'Event') : label; };
+  const labelOf = (key, value) => { const label = layer.labels?.[key] || HIGHLIGHT_LABELS[key]; return value === 1 ? label.replace(/^Events\b/, 'Event') : label; };
   const parts = [count > 0 && { key: 'attended', value: String(count), label: labelOf('attended', count) }, organized > 0 && { key: 'organized', value: String(organized), label: labelOf('organized', organized) },
     PLACES[rank] && { key: 'rank', value: PLACES[rank], label: labelOf('rank') }].filter(Boolean)
     .map(part => ({ ...part, number: measure(part.value, 1, 'bold'), words: measure(part.label, 0.5, 'semibold') })); // for a text size of 1
@@ -128,8 +128,9 @@ const READ = {
   },
   text(input) { const words = READ.words(input), text = cleanText(input.text); return words && text && text.length <= LIMITS.letters && { ...words, text }; },
   highlights({ size, color, align, labels }) {
-    const own = Object.fromEntries(Object.keys(HIGHLIGHT_LABELS).map(key => [key, cleanText(labels?.[key]).replace(/\n/g, ' ')]).filter(([, label]) => label));
-    return between(size, SIZE) && isColor(color) && ALIGNMENTS.includes(align) && Object.values(own).every(label => label.length <= LIMITS.label) && { size, color: color.toLowerCase(), align, ...Object.keys(own).length && { labels: own } };
+    // Saved with the usual words too, so an issued certificate keeps them.
+    const own = Object.fromEntries(Object.entries(HIGHLIGHT_LABELS).map(([key, usual]) => [key, cleanText(labels?.[key]).replace(/\n/g, ' ') || usual]));
+    return between(size, SIZE) && isColor(color) && ALIGNMENTS.includes(align) && Object.values(own).every(label => label.length <= LIMITS.label) && { size, color: color.toLowerCase(), align, labels: own };
   },
   image: ({ fileId, width, ratio }) => /^[a-f0-9]{24}$/.test(String(fileId)) && between(width, IMAGE_WIDTH) && between(ratio, { min: 0.001, max: 1000 }) && { fileId: String(fileId), width, ratio },
   shape: ({ kind, width, height, color, thickness = 0 }) => Object.hasOwn(SHAPES, kind) && between(width, SHAPE_SIDE) && between(height, SHAPE_SIDE) && isColor(color) && between(thickness, THICKNESS) && { kind, width, height, color: color.toLowerCase(), thickness }

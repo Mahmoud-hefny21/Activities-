@@ -34,7 +34,8 @@ const certificateTemplateSchema = new documents.Schema({
   active: { type: Boolean, default: false },
   uploadedBy: { type: String, default: '', maxlength: 254 },
   page: { type: Mixed, default: {} }, // { width, height } in points
-  fields: { type: Mixed, default: {} } // { layers }, see client/lib/certificate-layout.mjs
+  fields: { type: Mixed, default: {} }, // { layers }, see client/lib/certificate-layout.mjs
+  original: { type: Mixed, default: undefined } // the fields on the day the design was added, for Reset
 }, { timestamps: true });
 
 // Everything printed on one certificate, as it was on the day it was issued.

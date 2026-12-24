@@ -1,10 +1,11 @@
 // "Manage Certificate Template": add the MIU design or upload one, then change everything on it as layers (texts, pictures,
 // lines and boxes, and the student's own facts), and save it as the active one.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ALIGNMENTS, AUTOMATIC, fontFile, fontFor, HIGHLIGHT_LABELS, IMAGE_WIDTH, layersOf, LIMITS, placeHighlights, placeImage, placeShape, placeWords, readFields, readingRuns, SAMPLE, SHAPE_SIDE, SHAPES, SIZE, SLANT, SPACING, textOf, THICKNESS, WEIGHTS } from '../../lib/certificate-layout.mjs';
 import { api } from '../../lib/helpers.js';
 import { shortDate } from '../../lib/admin-api.mjs';
-import { PdfPage } from './pdf-page.jsx';
+import { confirmAction } from '../shared/site-dialog.jsx';
+import { download, PdfPage } from './pdf-page.jsx';
 
 const API = '/api/graduates/templates', IMAGES = '/api/graduates/images', SILENT = { 'X-Miu-Silent': '1' };
 const STEPS = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -94,17 +95,29 @@ function Layer({ layer, page, chosen, onChoose, onChange, onDelete }) {
 }
 
 // The picture as it looks on screen (a phone's photo is turned by a hidden mark that a PDF ignores) and not larger than print needs.
-const PICTURE_SIDE = 1600;
-async function uploadPicture(file) {
-  if (!['image/png', 'image/jpeg'].includes(file.type)) throw new Error('Choose a PNG or JPG picture.');
+const PICTURE_SIDE = 1600, PAGE_SIDE = 3508; // PAGE_SIDE: A4 at 300 dots per inch
+async function asShown(file, side) {
   const picture = await createImageBitmap(file).catch(() => { throw new Error('This picture could not be read. Export it again and upload the new file.'); });
-  const scale = Math.min(1, PICTURE_SIDE / Math.max(picture.width, picture.height));
+  const scale = Math.min(1, side / Math.max(picture.width, picture.height));
   const canvas = Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(picture.width * scale)), height: Math.max(1, Math.round(picture.height * scale)) });
   canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height);
-  const body = await new Promise(resolve => canvas.toBlob(resolve, file.type, 0.92));
+  return new Promise(resolve => canvas.toBlob(resolve, file.type, 0.92));
+}
+const isPicture = file => ['image/png', 'image/jpeg'].includes(file.type);
+async function uploadPicture(file) {
+  if (!isPicture(file)) throw new Error('Choose a PNG or JPG picture.');
+  const body = await asShown(file, PICTURE_SIDE);
   return api(IMAGES, { method: 'POST', headers: { 'Content-Type': file.type, ...SILENT }, body });
 }
 
+
+// A button that opens the file chooser. onPick(file).
+function FileButton({ ui, accept, disabled, onPick, children, ...props }) {
+  const input = useRef(null);
+  return <><ui.Button {...props} disabled={disabled} onClick={() => input.current.click()}>{children}</ui.Button>
+    <input ref={input} type="file" hidden accept={accept} disabled={disabled} aria-label={children} onChange={event => { const [file] = event.target.files; if (file) onPick(file); event.target.value = ''; }} /></>;
+}
+const PICTURES = 'image/png,image/jpeg', DESIGNS = `application/pdf,${PICTURES}`;
 
 // The settings of the chosen layer.
 function Settings({ ui, layer, busy, onChange, onPicture }) {
@@ -114,25 +127,32 @@ function Settings({ ui, layer, busy, onChange, onPicture }) {
   const words = isWords(layer);
   return <>
     {layer.type === 'text' && <div className="certificate-words"><ui.Field label="Text"><textarea required rows="3" maxLength={LIMITS.letters} dir="auto" value={layer.text} onChange={event => onChange({ text: event.target.value }, 'text')} /></ui.Field></div>}
-    {layer.type === 'highlights' && Object.entries(HIGHLIGHT_LABELS).map(([key, label]) => <div key={key} className="certificate-words"><ui.Field label={`Words for “${label}”`}><input type="text" dir="auto" maxLength={LIMITS.label} placeholder={label} value={layer.labels?.[key] || ''} onChange={event => onChange({ labels: { ...layer.labels, [key]: event.target.value } }, key)} /></ui.Field></div>)}
-    {'size' in layer && number('Font size', 'size', SIZE)}
+    {layer.type === 'highlights' && Object.entries(HIGHLIGHT_LABELS).map(([key, label]) => <div key={key} className="certificate-words"><ui.Field label={label}><input type="text" dir="auto" maxLength={LIMITS.label} value={layer.labels?.[key] ?? label} onChange={event => onChange({ labels: { ...layer.labels, [key]: event.target.value } }, key)} /></ui.Field></div>)}
+    {'size' in layer && number('Size', 'size', SIZE)}
     {'color' in layer && <ui.Field label="Colour"><input type="color" value={layer.color} onChange={event => onChange({ color: event.target.value }, 'color')} /></ui.Field>}
     {'align' in layer && select('Alignment', 'align', ALIGNMENTS.map(value => [value, value[0].toUpperCase() + value.slice(1)]))}
     {words && <>
       {select('Font', 'weight', Object.entries(WEIGHTS))}
-      <ui.Field label="Font style"><select value={layer.italic ? 'italic' : 'normal'} onChange={event => onChange({ italic: event.target.value === 'italic' })}><option value="normal">Normal</option><option value="italic">Italic</option></select></ui.Field>
-      {number('Letter spacing (%)', 'spacing', SPACING, parts)}
+      <ui.Field label="Style"><select value={layer.italic ? 'italic' : 'normal'} onChange={event => onChange({ italic: event.target.value === 'italic' })}><option value="normal">Normal</option><option value="italic">Italic</option></select></ui.Field>
+      {number('Spacing (%)', 'spacing', SPACING, parts)}
     </>}
-    {layer.type === 'shape' && <>{select('Shape', 'kind', Object.entries(SHAPES))}{number('Width (%)', 'width', SHAPE_SIDE, parts)}{number('Height (%)', 'height', SHAPE_SIDE, parts)}{number('Outline (0 is filled)', 'thickness', THICKNESS)}</>}
+    {layer.type === 'shape' && <>{select('Shape', 'kind', Object.entries(SHAPES))}{number('Width (%)', 'width', SHAPE_SIDE, parts)}{number('Height (%)', 'height', SHAPE_SIDE, parts)}{number('Outline', 'thickness', THICKNESS)}</>}
     {layer.type === 'image' && number('Width (%)', 'width', IMAGE_WIDTH, parts)}
-    {number('From the left (%)', 'x', page, parts)}{number('From the top (%)', 'y', page, parts)}
-    {layer.type === 'image' && <div className="certificate-words"><ui.Field label="Replace with (PNG or JPG)"><input type="file" accept="image/png,image/jpeg" disabled={busy} onChange={event => onPicture(event, onChange)} /></ui.Field></div>}
+    {number('Left (%)', 'x', page, parts)}{number('Top (%)', 'y', page, parts)}
+    {layer.type === 'image' && <div className="certificate-words"><FileButton ui={ui} small accept={PICTURES} disabled={busy} onPick={file => onPicture(file, onChange)}>Replace picture</FileButton></div>}
   </>;
 }
 
+const ICONS = {
+  undo: 'M9 7L4 12L9 17M4 12H14A6 6 0 0 1 20 18', redo: 'M15 7L20 12L15 17M20 12H10A6 6 0 0 0 4 18', up: 'M12 19V5M6 11L12 5L18 11', down: 'M12 5V19M6 13L12 19L18 13',
+  pencil: 'M4 20L5 15L16 4L20 8L9 19ZM14 6L18 10', copy: 'M9 9H20V20H9ZM5 15H4V4H15V5', trash: 'M4 7H20M9 7V4H15V7M6 7L7 20H17L18 7M10 11V16M14 11V16',
+  eye: 'M2 12C5 6.5 8.5 5 12 5S19 6.5 22 12C19 17.5 15.5 19 12 19S5 17.5 2 12ZM15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12', hidden: 'M4 4L20 20M9.5 5.4C14.5 4 19 6.5 22 12C21.2 13.4 20.4 14.6 19.5 15.5M6 7.5C4.5 8.600 3.2 10 2 12C5.500 18.500 11 20 16 18',
+  lock: 'M5 11H19V20H5ZM8 11V8A4 4 0 0 1 16 8V11', unlock: 'M5 11H19V20H5ZM8 11V8A4 4 0 0 1 15.500 6.500'
+};
+const icon = (name, label, onClick, disabled) => <button type="button" className="certificate-icon" title={label} aria-label={label} disabled={disabled} onClick={onClick}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name]} /></svg></button>;
 const UNDO_STEPS = 60;
-function Editor({ ui, template, onSaved }) {
-  const [{ layers, past, future }, setDoc] = useState(() => ({ layers: layersOf(template.fields), past: [], future: [] })), [picked, setPicked] = useState(-1), [, setFontReady] = useState(false);
+function Editor({ ui, template, uploading, onSaved, onSigned }) {
+  const [{ layers, past, future }, setDoc] = useState(() => ({ layers: layersOf(template.fields), past: [], future: [] })), [picked, setPicked] = useState(-1), [, setFontReady] = useState(false), [saved, setSaved] = useState(layers);
   const [state, setState] = useState({ busy: false, error: '' });
   const weights = [...new Set(layers.flatMap(layer => layer.type === 'highlights' ? ['bold', 'semibold'] : isWords(layer) ? [fontFor(textOf(layer, SAMPLE), layer.weight)] : []))].join();
   useEffect(() => { void Promise.all(weights.split(',').filter(Boolean).map(loadFont)).then(() => setFontReady({})); }, [weights]);
@@ -147,86 +167,127 @@ function Editor({ ui, template, onSaved }) {
   const add = (layer, at = layers.length) => { edit(current => current.toSpliced(at, 0, layer)); setPicked(at); };
   const remove = index => { edit(current => current.toSpliced(index, 1)); setPicked(-1); };
   const move = (from, to) => { edit(current => current.toSpliced(from, 1).toSpliced(to, 0, current[from])); setPicked(to); };
-  const canDelete = layer => layer.type !== 'name';
+  const original = layersOf(template.original), asAdded = JSON.stringify(layers) === JSON.stringify(original);
+  const reset = () => { setPicked(-1); edit(() => original); };
+  const unsaved = layers !== saved, canDelete = layer => layer.type !== 'name';
   const layer = layers[picked], full = layers.length >= LIMITS.layers, words = { x: 0.5, y: 0.5, size: Math.max(SIZE.min, Math.round(template.page.height * 0.03)), color: '#1f2937', align: 'center' };
-  async function pickPicture(event, use) {
-    const input = event.target, [file] = input.files;
-    if (!file) return;
+  async function pickPicture(file, use) {
     setState({ busy: true, error: '' });
     try { use(await uploadPicture(file)); setState({ busy: false, error: '' }); }
     catch (error) { setState({ busy: false, error: error.message }); }
-    input.value = '';
   }
   async function save(event) {
     event.preventDefault();
     setState({ busy: true, error: '' });
     try {
       await api(`${API}/${template.id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', ...SILENT }, body: JSON.stringify({ fields: { layers } }) });
-      setState({ busy: false, error: '' });
+      setState({ busy: false, error: '' }); setSaved(layers);
       window.showSavedToast?.({ title: 'Certificate template saved and active' });
       onSaved();
     } catch (error) { setState({ busy: false, error: error.message }); }
   }
   return <form className="certificate-editor" onSubmit={save}>
     <div className="certificate-stage">
+      <div className="certificate-bar is-toolbar">
+        <ui.Button small disabled={full} onClick={() => add({ type: 'text', text: 'Your text', ...words, weight: 'regular' })}>Text</ui.Button>
+        <ui.Button small disabled={full} onClick={() => add({ type: 'shape', kind: 'box', x: 0.5, y: 0.5, width: 0.3, height: 0.002, color: '#c8a04a', thickness: 0 })}>Line</ui.Button>
+        <ui.Button small disabled={full} onClick={() => add({ type: 'shape', kind: 'box', x: 0.5, y: 0.5, width: 0.2, height: 0.1, color: '#c8a04a', thickness: 1 })}>Box</ui.Button>
+        <FileButton ui={ui} small accept={PICTURES} disabled={state.busy || full} onPick={file => pickPicture(file, picture => add({ type: 'image', ...picture, x: 0.5, y: 0.5, width: 0.2 }))}>Picture</FileButton>
+        {Object.entries(AUTOMATIC).filter(([type]) => !layers.some(item => item.type === type || type === 'count' && item.type === 'highlights')).map(([type, label]) => <ui.Button key={type} small disabled={full} onClick={() => add({ type, ...words, ...type !== 'highlights' && { weight: 'semibold' } })}>{label}</ui.Button>)}
+        <span />
+        {icon('undo', 'Undo', undo, !past.length)}{icon('redo', 'Redo', redo, !future.length)}
+        <ui.Button small disabled={asAdded} title="Back to the design as it was added" onClick={reset}>Reset</ui.Button>
+      </div>
       <PdfPage url={`${API}/${template.id}/file`} label={`Certificate design ${template.fileName}`}>
         <svg viewBox={`0 0 ${template.page.width} ${template.page.height}`} aria-label="Layers on the certificate">
           {layers.map((item, index) => !item.hidden && <Layer key={index} layer={item} page={template.page} chosen={picked === index} onChoose={() => setPicked(index)} onChange={change(index)} onDelete={canDelete(item) ? () => remove(index) : undefined} />)}
         </svg>
       </PdfPage>
-      <p className="sa-note">Click a part to change it. Drag it to move it, drag its corner dot to change its size, or use the arrow keys. The student's facts here are an example; each certificate prints the real ones.</p>
+      {state.error && <p className="certificate-error" role="alert">{state.error}</p>}
+      <div className="certificate-bar is-actions">
+        <ui.Button small icon="download" disabled={unsaved} title={unsaved ? 'Save your changes first' : undefined} onClick={() => download(`${API}/${template.id}/blank`)}>Download to sign</ui.Button>
+        <FileButton ui={ui} small accept={DESIGNS} disabled={unsaved || uploading} title={unsaved ? 'Save your changes first' : undefined} onPick={onSigned}>Upload signed copy</FileButton>
+        <span />
+        <ui.Button small kind="primary" type="submit" busy={state.busy} disabled={!readFields({ layers })}>{template.active ? 'Save changes' : 'Save and set as active'}</ui.Button>
+      </div>
     </div>
     <div className="certificate-side">
-      <div className="certificate-tools">
-        <ui.Button small disabled={!past.length} onClick={undo}>Undo</ui.Button><ui.Button small disabled={!future.length} onClick={redo}>Redo</ui.Button>
-      </div>
-      <fieldset className="certificate-field"><legend>Add</legend>
-        <div className="certificate-tools certificate-words">
-          <ui.Button small disabled={full} onClick={() => add({ type: 'text', text: 'Your text', ...words, weight: 'regular' })}>Text</ui.Button>
-          <ui.Button small disabled={full} onClick={() => add({ type: 'shape', kind: 'box', x: 0.5, y: 0.5, width: 0.3, height: 0.002, color: '#c8a04a', thickness: 0 })}>Line</ui.Button>
-          <ui.Button small disabled={full} onClick={() => add({ type: 'shape', kind: 'box', x: 0.5, y: 0.5, width: 0.2, height: 0.1, color: '#c8a04a', thickness: 1 })}>Box</ui.Button>
-          {Object.entries(AUTOMATIC).filter(([type]) => !layers.some(item => item.type === type)).map(([type, label]) => <ui.Button key={type} small disabled={full} onClick={() => add({ type, ...words, ...type !== 'highlights' && { weight: 'semibold' } })}>{label}</ui.Button>)}
-        </div>
-        <div className="certificate-words"><ui.Field label="Picture (signature, logo; PNG or JPG)"><input type="file" accept="image/png,image/jpeg" disabled={state.busy || full} onChange={event => pickPicture(event, picture => add({ type: 'image', ...picture, x: 0.5, y: 0.5, width: 0.2 }))} /></ui.Field></div>
-      </fieldset>
-      {layer && <fieldset className="certificate-field"><legend>{nameOf(layer)}</legend>
-        <div className="certificate-tools certificate-words">
-          <ui.Button small disabled={picked === layers.length - 1} onClick={() => move(picked, picked + 1)}>Bring forward</ui.Button>
-          <ui.Button small disabled={!picked} onClick={() => move(picked, picked - 1)}>Send backward</ui.Button>
-          {!(layer.type in AUTOMATIC) && <ui.Button small disabled={full} onClick={() => add({ ...layer, locked: undefined, x: within(layer.x + 0.02), y: within(layer.y + 0.02) }, picked + 1)}>Duplicate</ui.Button>}
-          <ui.Button small onClick={() => change(picked)({ locked: !layer.locked })}>{layer.locked ? 'Unlock' : 'Lock'}</ui.Button>
-          {canDelete(layer) && <><ui.Button small onClick={() => change(picked)({ hidden: !layer.hidden })}>{layer.hidden ? 'Show' : 'Hide'}</ui.Button><ui.Button small onClick={() => remove(picked)}>Delete</ui.Button></>}
-        </div>
-        <Settings ui={ui} layer={layer} busy={state.busy} onChange={change(picked)} onPicture={pickPicture} />
-      </fieldset>}
-      <fieldset className="certificate-field"><legend>Layers</legend>
-        <ol className="certificate-layers">{layers.map((item, index) => <li key={index}><button type="button" aria-pressed={picked === index} onClick={() => setPicked(index)}><span>{nameOf(item)}</span>{(item.hidden || item.locked) && <small>{[item.hidden && 'Hidden', item.locked && 'Locked'].filter(Boolean).join(', ')}</small>}</button></li>).reverse()}</ol>
-      </fieldset>
+      <section aria-label="Layers">
+        <header><h4>Layers</h4>
+          {icon('up', 'Forward', () => move(picked, picked + 1), !layer || picked === layers.length - 1)}{icon('down', 'Backward', () => move(picked, picked - 1), !layer || !picked)}
+          {icon('copy', 'Duplicate', () => add({ ...layer, locked: undefined, x: within(layer.x + 0.02), y: within(layer.y + 0.02) }, picked + 1), !layer || full || layer.type in AUTOMATIC)}
+          {icon('trash', 'Delete', () => remove(picked), !layer || !canDelete(layer))}
+        </header>
+        <ol className="certificate-layers">{layers.map((item, index) => <li key={index} className={[picked === index && 'is-chosen', item.hidden && 'is-hidden'].filter(Boolean).join(' ') || undefined}>
+          {icon(item.hidden ? 'hidden' : 'eye', `${item.hidden ? 'Show' : 'Hide'} ${nameOf(item)}`, () => change(index)({ hidden: !item.hidden }), !canDelete(item))}
+          <button type="button" aria-pressed={picked === index} onClick={() => setPicked(index)}><span>{nameOf(item)}</span></button>
+          {icon(item.locked ? 'lock' : 'unlock', `${item.locked ? 'Unlock' : 'Lock'} ${nameOf(item)}`, () => change(index)({ locked: !item.locked }))}
+        </li>).reverse()}</ol>
+      </section>
+      {layer && <section aria-label="Settings">
+        <header><h4>{nameOf(layer)}</h4></header>
+        <div className="certificate-settings"><Settings ui={ui} layer={layer} busy={state.busy} onChange={change(picked)} onPicture={pickPicture} /></div>
+      </section>}
     </div>
-    {state.error && <p className="certificate-error" role="alert">{state.error}</p>}
-    <div className="certificate-actions"><ui.Button kind="primary" type="submit" busy={state.busy} disabled={!readFields({ layers })}>{template.active ? 'Save changes' : 'Save and set as active'}</ui.Button></div>
   </form>;
 }
 
+// The saved designs, in the look of the site's select list. Every row has its own Rename and Delete.
+// The browser closes the list on Escape and outside clicks (popover). No .miu-select-ui here: shared.js removes one that has no select.
+function DesignPicker({ templates, open, disabled, onOpen, onRename, onDelete }) {
+  const id = useId(), button = useRef(null), list = useRef(null), [shown, setShown] = useState(false);
+  const place = event => {
+    if (event.newState !== 'open') return;
+    const box = button.current.getBoundingClientRect(), edge = 12, width = Math.min(Math.max(box.width, 400), document.documentElement.clientWidth - 2 * edge);
+    Object.assign(list.current.style, { width: `${width}px`, top: `${box.bottom + 6}px`, left: `${Math.min(box.left, document.documentElement.clientWidth - edge - width)}px`, maxHeight: `${Math.max(180, Math.min(360, window.innerHeight - box.bottom - 24))}px` });
+  };
+  const then = (work, value) => () => { list.current.hidePopover?.(); work(value); };
+  return <div className="graduate-field certificate-picker">
+    <span id={`${id}label`}>Design</span>
+    <button ref={button} type="button" className="miu-select-trigger has-value" popoverTarget={id} aria-haspopup="true" aria-expanded={shown} aria-describedby={`${id}label`} disabled={disabled}>
+      <span className="miu-select-trigger-text">{open.fileName}</span><span className="miu-select-caret" aria-hidden="true">▾</span></button>
+    <ul ref={list} id={id} popover="auto" className="miu-select-menu certificate-designs" aria-label="Saved designs" onBeforeToggle={place} onToggle={event => setShown(event.newState === 'open')}>
+      {templates.map(item => <li key={item.id}>
+        <button type="button" className={item === open ? 'miu-select-option is-selected' : 'miu-select-option'} aria-current={item === open || undefined} onClick={then(onOpen, item.id)}>
+          <span>{item.fileName}<small>{shortDate(item.createdAt)}{item.active && ' · Active'}</small></span></button>
+        {icon('pencil', `Rename ${item.fileName}`, then(onRename, item))}
+        {icon('trash', item.active ? `${item.fileName} is in use. Set another design as active first` : `Delete ${item.fileName}`, then(onDelete, item), item.active)}
+      </li>)}
+    </ul>
+  </div>;
+}
+
+function RenameDesign({ ui, template, onClose, onRenamed }) {
+  const [name, setName] = useState(template.fileName), [state, setState] = useState({ busy: false, error: '' });
+  async function save() {
+    setState({ busy: true, error: '' });
+    try { onRenamed((await api(`${API}/${template.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json', ...SILENT }, body: JSON.stringify({ name }) })).template); }
+    catch (error) { setState({ busy: false, error: error.message }); }
+  }
+  return <ui.Dialog title="Rename design" onClose={onClose} footer={<ui.Button kind="primary" busy={state.busy} disabled={!name.trim()} onClick={save}>Save name</ui.Button>}>
+    <ui.Field label="Name"><input type="text" dir="auto" autoFocus maxLength={200} value={name} onChange={event => setName(event.target.value)} /></ui.Field>
+    {state.error && <p className="certificate-error" role="alert">{state.error}</p>}
+  </ui.Dialog>;
+}
+
 export function CertificateTemplates({ ui }) {
-  const [templates, setTemplates] = useState(null), [openId, setOpenId] = useState(''), [state, setState] = useState({ busy: false, error: '' });
+  const [templates, setTemplates] = useState(null), [openId, setOpenId] = useState(''), [renaming, setRenaming] = useState(null), [state, setState] = useState({ busy: false, error: '' });
   async function load() {
     try { setTemplates((await api(API)).templates); }
     catch (error) { setState({ busy: false, error: error.message }); }
   }
   useEffect(() => { void load(); }, []);
-  async function upload(event) {
-    const input = event.target, [file] = input.files;
-    if (!file) return;
+  // from: the template this file is the signed copy of.
+  async function upload(file, from) {
     setState({ busy: true, error: '' });
     try {
-      if (file.size > 10 * 1024 * 1024) throw new Error('The file is larger than 10 MB.');
-      const { template } = await api(`${API}?name=${encodeURIComponent(file.name)}`, { method: 'POST', headers: { 'Content-Type': file.type || 'application/pdf', ...SILENT }, body: file });
+      const body = isPicture(file) ? await asShown(file, PAGE_SIDE) : file;
+      if (body.size > 10 * 1024 * 1024) throw new Error('The file is larger than 10 MB.');
+      const { template } = await api(`${API}?${new URLSearchParams({ name: file.name, ...from && { from } })}`, { method: 'POST', headers: { 'Content-Type': file.type || 'application/pdf', ...SILENT }, body });
       setTemplates(current => [template, ...current || []]);
       setOpenId(template.id);
       setState({ busy: false, error: '' });
     } catch (error) { setState({ busy: false, error: error.message }); }
-    input.value = '';
   }
   async function addMiuDesign() {
     setState({ busy: true, error: '' });
@@ -237,21 +298,30 @@ export function CertificateTemplates({ ui }) {
       setState({ busy: false, error: '' });
     } catch (error) { setState({ busy: false, error: error.message }); }
   }
+  async function remove({ id, fileName }) {
+    if (!await confirmAction({ title: 'Delete this design?', danger: true, confirm: 'Delete design', message: `"${fileName}" is removed from the list. Certificates already issued with it stay as they are.` })) return;
+    setState({ busy: true, error: '' });
+    try {
+      await api(`${API}/${id}`, { method: 'DELETE', headers: SILENT });
+      setTemplates(current => current.filter(item => item.id !== id));
+      if (id === openId) setOpenId('');
+      setState({ busy: false, error: '' });
+    } catch (error) { setState({ busy: false, error: error.message }); }
+  }
   const open = templates?.find(item => item.id === openId) || templates?.find(item => item.active) || templates?.[0];
   return <div className="sa-panel">
-    <div className="certificate-setup">
-      <ui.Field label="Upload a design (PDF, PNG or JPG, up to 10 MB)"><input type="file" accept="application/pdf,image/png,image/jpeg" disabled={state.busy || !templates} onChange={upload} /></ui.Field>
-      {templates?.length > 1 && <ui.Field label="Saved designs"><select value={open.id} onChange={event => setOpenId(event.target.value)}>
-        {templates.map(item => <option key={item.id} value={item.id}>{`${item.fileName}, ${shortDate(item.createdAt)}${item.active ? ' (active)' : ''}`}</option>)}</select></ui.Field>}
-      {templates && <div><ui.Button disabled={state.busy} onClick={addMiuDesign}>Add the MIU design</ui.Button></div>}
+    <div className="certificate-bar is-designs">
+      {open && <><DesignPicker templates={templates} open={open} disabled={state.busy} onOpen={setOpenId} onRename={setRenaming} onDelete={remove} />
+        <em className={`sa-status ${open.active ? 'ok' : 'wait'}`}>{open.active ? 'Active' : 'Not in use'}</em></>}
+      <span />
+      {templates && <><ui.Button small disabled={state.busy} onClick={addMiuDesign}>Add the MIU design</ui.Button>
+        <FileButton ui={ui} small accept={DESIGNS} disabled={state.busy} onPick={file => upload(file)}>Upload a design</FileButton></>}
     </div>
-    {state.busy && <p className="sa-note" role="status">Adding the design…</p>}
+    {state.busy && <p className="sa-note" role="status">Please wait…</p>}
     {state.error && <p className="certificate-error" role="alert">{state.error}</p>}
     {!templates && !state.error && <p className="sa-note" role="status">Loading the certificate template…</p>}
-    {templates && !open && <p className="sa-note">No design yet. Add the MIU design or upload your own, then move and change everything on it.</p>}
-    {open && <>
-      <p className="sa-note">{open.active ? `“${open.fileName}” is the active design. New certificates use it; certificates that were already issued do not change.` : `“${open.fileName}” is not in use yet. Change what you want, then save it as the active design.`}</p>
-      <Editor key={open.id} ui={ui} template={open} onSaved={load} />
-    </>}
+    {templates && !open && <p className="sa-note">No design yet.</p>}
+    {renaming && <RenameDesign ui={ui} template={renaming} onClose={() => setRenaming(null)} onRenamed={template => { setTemplates(current => current.map(item => item.id === template.id ? template : item)); setRenaming(null); }} />}
+    {open && <Editor key={open.id} ui={ui} template={open} uploading={state.busy} onSaved={load} onSigned={file => upload(file, open.id)} />}
   </div>;
 }

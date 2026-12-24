@@ -10,9 +10,9 @@ import { Body as DeanBody } from '../../client/views/dashboards/dean-dashboard.j
 import { Body as EnglishBody } from '../../client/views/dashboards/english-dashboard.jsx';
 import { defaultFields } from '../../client/lib/certificate-layout.mjs';
 
-vi.mock('../../client/components/graduates/pdf-page.jsx', async () => {
+vi.mock('../../client/components/graduates/pdf-page.jsx', async original => {
   const { useEffect } = await import('react');
-  return { PdfPage: ({ url, onReady, children }) => { useEffect(() => { onReady?.(); }, [url]); return <div data-pdf={url}>{children}</div>; } };
+  return { ...await original(), PdfPage: ({ url, onReady, children }) => { useEffect(() => { onReady?.(); }, [url]); return <div data-pdf={url}>{children}</div>; } };
 });
 
 const graduates = [
@@ -25,7 +25,7 @@ const profile = { ...graduates[0], phone: '', graduatedBy: 'pr@x.test', roles: [
   memberships: [{ club: 'Robotics', committee: 'PR', position: 'Head', from: null, to: '2026-06-01', current: false }, { club: 'Music', committee: '', position: 'Member', from: null, to: null, current: false }],
   events: [{ title: 'Open Day', club: 'Robotics', type: 'Event', date: '2026-03-01', role: 'Attendee', status: 'Approved', stayed: '2 h' }],
   certificates: [{ id: 'c1', studentName: 'Nour Hassan', activityCount: 2, issuedAt: '2026-06-02', issuedBy: 'dean@x.test' }] };
-const template = { id: 't1', fileName: 'design.pdf', page: { width: 842, height: 595 }, fields: defaultFields({ width: 842, height: 595 }), active: false, createdAt: '2026-06-01' };
+const template = { id: 't1', fileName: 'design.pdf', page: { width: 842, height: 595 }, fields: defaultFields({ width: 842, height: 595 }), original: defaultFields({ width: 842, height: 595 }), active: false, createdAt: '2026-06-01' };
 const answers = { '/api/graduates': { graduates, majors }, '/api/graduates/g1': profile, '/api/graduates/students': { majors: [{ name: 'Pharmacy', batches: [] }, { name: 'Dentistry', batches: [] }], students: [
     { email: 'new@x.test', name: 'Mona Adel', universityId: '2022/00009', major: 'Pharmacy', typedMajor: '', batch: '2022', clubs: ['Chess'], roles: ['President, Chess'], applications: ['Drama'] },
     { email: 'omar@x.test', name: 'Omar Aly', universityId: '2023/00010', major: 'Pharmacy', typedMajor: '', batch: '2023', clubs: [], roles: [], applications: [] },
@@ -33,6 +33,8 @@ const answers = { '/api/graduates': { graduates, majors }, '/api/graduates/g1': 
   'POST /api/graduates': { id: 'g1', name: 'Mona Adel' }, 'DELETE /api/graduates/g1': { name: 'Nour Hassan', notes: ['The attendance task for Open Day was given to someone else.'] }, 'POST /api/graduates/images': { fileId: 'a'.repeat(24), ratio: 0.5 }, 'POST /api/graduates/g1/certificates': { certificate: { id: 'c2' } }, '/api/graduates/templates': { templates: [template] }, 'PUT /api/graduates/templates/t1': { template } };
 const more = [['hany@x.test', 'Hany Said'], ['sara@x.test', 'Sara Nabil'], ['tarek@x.test', 'Tarek Fouad']].map(([email, name]) => ({ email, name, universityId: '2022/00011', major: 'Pharmacy', typedMajor: '', batch: '2022', clubs: [], roles: [], applications: [] }));
 const press = async name => { await act(async () => fireEvent.click(screen.getByRole('button', { name }))); await settle(); };
+// A button in the list of designs, which is closed here: jsdom opens no popover.
+const pressInList = async label => { await act(async () => fireEvent.click(screen.getByLabelText(label))); await settle(); };
 beforeEach(() => { vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {}); vi.stubGlobal('FontFace', class { load() { return Promise.reject(new Error('no font')); } }); HTMLCanvasElement.prototype.getContext = () => null; });
 afterEach(() => { closeAdmin(); cleanup(); vi.restoreAllMocks(); document.body.replaceChildren(); });
 
@@ -179,7 +181,7 @@ test('the template editor starts with the two automatic texts, and saves where t
   await act(async () => screen.getByRole('button', { name: /^Student full name:/ }).focus());
   fireEvent.keyDown(screen.getByRole('button', { name: /^Student full name:/ }), { key: 'ArrowRight' });
   setting('Colour', '#ff0000');
-  expect(screen.queryByRole('button', { name: 'Delete' }), 'the name is always printed').toBeNull();
+  expect(screen.getByRole('button', { name: 'Delete' }).disabled, 'the name is always printed').toBe(true);
   await press('Save and set as active');
   const [name, number] = template.fields.layers;
   expect(writes()).toEqual([{ method: 'PUT', url: '/api/graduates/templates/t1', body: { fields: { layers: [{ ...name, x: name.x + 0.005, color: '#ff0000' }, number] } } }]);
@@ -188,30 +190,73 @@ test('the template editor starts with the two automatic texts, and saves where t
 test('the MIU design is added with one button, and every part of it is a layer', async () => {
   const words = { x: 0.5, y: 0.5, size: 20, color: '#8e1b2c', align: 'center' };
   const layers = [{ type: 'shape', kind: 'box', title: 'Background', x: 0.5, y: 0.5, width: 1, height: 1, color: '#fffdf9', thickness: 0, locked: true }, { type: 'text', text: 'CERTIFICATE', ...words, weight: 'display' }, { type: 'name', ...words, weight: 'display' }, { type: 'highlights', ...words }];
-  const miu = { ...template, id: 't2', fileName: 'MIU certificate of appreciation', fields: { layers } };
+  const miu = { ...template, id: 't2', fileName: 'MIU certificate of appreciation', fields: { layers }, original: { layers } };
   Object.assign(answers, { 'POST /api/graduates/templates/miu': { template: miu }, 'PUT /api/graduates/templates/t2': { template: miu } });
   const { writes } = await openStaff(PrBody);
   await press('Manage Certificate Template');
   await press('Add the MIU design');
   expect(layerNames()).toEqual(['Events and rank', 'Student full name', 'CERTIFICATE', 'Background']);
-  expect(shownTexts()).toEqual(['CERTIFICATE', 'Student Full Name', '25', 'Events Attended', '4', 'Events Organized', '1st', 'Attendance Rank']);
+  expect(shownTexts()).toEqual(['CERTIFICATE', 'Student Full Name', '25', 'Events Attended', '4', 'Events Organized', '1st', 'Rank']);
   await press('Events and rank');
-  setting('Words for “Events Attended”', 'Activities');
+  setting('Events Attended', 'Activities');
   expect(shownTexts()).toContain('Activities');
-  await press('Hide');
+  await press('Hide Events and rank');
   expect(shownTexts()).not.toContain('Activities');
-  await press('Show');
-  await press('CERTIFICATE'); await press('Bring forward'); await press('Delete');
+  await press('Show Events and rank');
+  await press('CERTIFICATE'); await press('Forward'); await press('Delete');
   expect(layerNames()).not.toContain('CERTIFICATE');
   await press('Undo');
   expect(layerNames(), 'above the name, as before it was deleted').toEqual(['Events and rank', 'CERTIFICATE', 'Student full name', 'Background']);
   await press('Redo'); await press('Undo');
+  await press('Reset');
+  expect(layerNames(), 'as it was added').toEqual(['Events and rank', 'Student full name', 'CERTIFICATE', 'Background']);
+  expect(shownTexts()).not.toContain('Activities');
+  expect(screen.getByRole('button', { name: 'Reset' }).disabled).toBe(true);
+  await press('Undo');
   await press(/^Background/); setting('Colour', '#ffffff');
   await press('Issue date');
   await press('Save and set as active');
   expect(savedLayers(writes).map(layer => layer.type)).toEqual(['shape', 'name', 'text', 'highlights', 'date']);
   expect(savedLayers(writes)[0]).toEqual({ ...layers[0], color: '#ffffff' });
   expect(savedLayers(writes)[3].labels).toEqual({ attended: 'Activities' });
+});
+
+test('the template is downloaded to be signed, and the signed copy is uploaded for the same places', async () => {
+  const { writes } = await openStaff(PrBody);
+  answers['POST /api/graduates/templates?'] = { template: { ...template, id: 't3', fileName: 'signed.pdf' } };
+  await press('Manage Certificate Template');
+  let address; HTMLAnchorElement.prototype.click.mockImplementation(function () { address = this.getAttribute('href'); });
+  await press('Download to sign');
+  expect(address).toBe('/api/graduates/templates/t1/blank');
+  await press('Line');
+  expect(screen.getByRole('button', { name: 'Download to sign' }).disabled, 'what is not saved would be missing').toBe(true);
+  await press('Undo');
+  await act(async () => fireEvent.change(document.querySelector('input[aria-label="Upload signed copy"]'), { target: { files: [new File(['%PDF-'], 'signed.pdf', { type: 'application/pdf' })] } })); await settle();
+  expect(writes().at(-1).url).toBe('/api/graduates/templates?name=signed.pdf&from=t1');
+  expect(document.querySelector('.certificate-picker .miu-select-trigger').textContent).toContain('signed.pdf');
+});
+
+test('a design is renamed, is deleted after a question, and the one in use cannot be', async () => {
+  const kept = { ...template, id: 't4', fileName: 'kept.pdf', active: true };
+  answers['/api/graduates/templates'] = { templates: [template, kept] }; answers['DELETE /api/graduates/templates/t1'] = { id: 't1' };
+  const { writes } = await openStaff(PrBody);
+  await press('Manage Certificate Template');
+  expect(screen.getByLabelText(/^kept.pdf is in use/).disabled).toBe(true);
+  const names = () => [...document.querySelectorAll('.certificate-designs .miu-select-option')].map(option => option.querySelector('span').firstChild.textContent);
+  answers['PATCH /api/graduates/templates/t1'] = { template: { ...template, fileName: 'Class of 2026' } };
+  await pressInList('Rename design.pdf');
+  fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Class of 2026' } });
+  await press('Save name');
+  expect(writes().splice(0)).toEqual([{ method: 'PATCH', url: '/api/graduates/templates/t1', body: { name: 'Class of 2026' } }]);
+  expect(names()).toEqual(['Class of 2026', 'kept.pdf']);
+  const before = writes().length;
+  window.miuConfirmAction.mockResolvedValueOnce(false);
+  await pressInList('Delete Class of 2026');
+  expect(writes().length, 'nothing before the answer').toBe(before);
+  await pressInList('Delete Class of 2026');
+  expect([writes().at(-1).method, writes().at(-1).url]).toEqual(['DELETE', '/api/graduates/templates/t1']);
+  expect(names()).toEqual(['kept.pdf']);
+  answers['/api/graduates/templates'] = { templates: [template] };
 });
 
 test('texts, lines and pictures are added, edited, moved, copied, replaced and deleted, and saved with the template', async () => {
@@ -223,16 +268,16 @@ test('texts, lines and pictures are added, edited, moved, copied, replaced and d
   await press('Manage Certificate Template');
   await press('Text');
   setting('Text', ''); expect(screen.getByRole('button', { name: 'Save and set as active' }).disabled).toBe(true);
-  setting('Text', 'With thanks\nشهادة MIU'); setting('Font', '30'); setting('Alignment', 'left');
+  setting('Text', 'With thanks\nشهادة MIU'); setting('Size', '30'); setting('Alignment', 'left');
   expect(shownTexts().slice(-2)).toEqual(['With thanks', 'MIUشهادة ']);
   fireEvent.keyDown(document.querySelector('svg .is-chosen'), { key: 'ArrowDown' });
   await press('Duplicate'); await press('Delete');
   await press('Line'); setting('Width', '40');
-  const pick = async label => { const input = [...document.querySelectorAll('.certificate-side label')].find(node => node.textContent.startsWith(label)).querySelector('input'); await act(async () => fireEvent.change(input, { target: { files: [new File(['x'], 'sign.png', { type: 'image/png' })] } })); await settle(); };
+  const pick = async label => { const input = document.querySelector(`.certificate-editor input[type="file"][aria-label="${label}"]`); await act(async () => fireEvent.change(input, { target: { files: [new File(['x'], 'sign.png', { type: 'image/png' })] } })); await settle(); };
   await pick('Picture');
   expect(sizes).toEqual([[1600, 800, 'image/png']]);
   setting('Width', '40');
-  await pick('Replace with');
+  await pick('Replace picture');
   await press('Save and set as active');
   expect(savedLayers(writes)).toEqual([...template.fields.layers, { type: 'text', x: 0.5, y: 0.505, size: 30, color: '#1f2937', align: 'left', weight: 'regular', text: 'With thanks\nشهادة MIU' },
     { type: 'shape', kind: 'box', x: 0.5, y: 0.5, width: 0.4, height: 0.002, color: '#c8a04a', thickness: 0 }, { type: 'image', fileId: 'a'.repeat(24), ratio: 0.5, x: 0.5, y: 0.5, width: 0.4 }]);

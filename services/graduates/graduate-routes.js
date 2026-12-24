@@ -55,10 +55,13 @@ function registerGraduates(app, deps) {
   router.post('/templates', express.raw({ type: UPLOAD_TYPES, limit: MAX_FILE_BYTES }), answer(async req => {
     const bytes = req.body, fileName = String(req.query.name || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 200) || 'Certificate';
     req.body = {}; // the activity log reads the fields of the body, not a file
-    return { template: await certificates.upload(bytes, fileName, req.graduatesActor) };
+    return { template: await certificates.upload(bytes, fileName, req.graduatesActor, req.query.from) };
   }, 201));
   router.post('/templates/miu', answer(async req => ({ template: await certificates.addMiuDesign(req.graduatesActor) }), 201));
   router.put('/templates/:id', answer(async req => ({ template: await certificates.activate(req.params.id, req.body?.fields) })));
+  router.patch('/templates/:id', answer(async req => ({ template: await certificates.rename(req.params.id, req.body?.name) })));
+  router.delete('/templates/:id', answer(async req => certificates.remove(req.params.id)));
+  router.get('/templates/:id/blank', answer(async (req, res) => { const { name, bytes } = await certificates.blank(req.params.id); pdf(res, bytes, `${name} - to sign`); }));
   router.get('/templates/:id/file', answer(async (req, res) => pdf(res, await certificates.designFile(req.params.id), 'Certificate design')));
 
   router.post('/images', express.raw({ type: UPLOAD_TYPES, limit: MAX_FILE_BYTES }), answer(async req => {

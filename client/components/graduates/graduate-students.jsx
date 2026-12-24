@@ -6,17 +6,12 @@ import { api } from '../../lib/helpers.js';
 import { save } from '../../views/pages/report-downloads.jsx';
 import { confirmAction } from '../shared/site-dialog.jsx';
 import { CertificateTemplates } from './certificate-template.jsx';
-import { PdfPage } from './pdf-page.jsx';
+import { download, PdfPage } from './pdf-page.jsx';
 
 const API = '/api/graduates';
 const post = (url, body = {}) => api(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Miu-Silent': '1' }, body: JSON.stringify(body) });
 const words = (...parts) => parts.filter(Boolean).join(' · ');
 const toast = title => window.showSavedToast?.({ title });
-
-function download(url) {
-  const link = Object.assign(document.createElement('a'), { href: url, download: '' });
-  document.body.append(link); link.click(); link.remove();
-}
 
 const Check = ({ some = false, ...props }) => <input type="checkbox" className="graduate-check" ref={input => { if (input) input.indeterminate = some; }} {...props} />;
 

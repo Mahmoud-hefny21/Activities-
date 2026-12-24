@@ -1,15 +1,16 @@
 // Certificate designs and issued certificates. A certificate keeps its own copy of everything printed on it and of the
 // layout and points at its design and picture files, which never change: a new design or a new position never alters it.
-const { readFields, defaultFields, layersOf, SAMPLE } = require('../../client/lib/certificate-layout.mjs');
+const { AUTOMATIC, readFields, defaultFields, layersOf, SAMPLE, SIZE } = require('../../client/lib/certificate-layout.mjs');
 const { designFromUpload, pictureRatio, isPicture, certificatePdf } = require('./certificate-pdf');
 const miu = require('./miu-certificate-design');
 
 const fail = (status, message) => Object.assign(new Error(message), { status });
 const dayOf = date => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(date));
+const isAutomatic = layer => Object.hasOwn(AUTOMATIC, layer.type);
 const validId = id => /^[a-f0-9]{24}$/.test(String(id));
 
 function createCertificates({ CertificateFile, CertificateTemplate, GraduateCertificate, inTransaction }) {
-  const templateView = ({ _id, fileName, page, fields, active, uploadedBy, createdAt }) => ({ id: String(_id), fileName, page, fields, active: active === true, uploadedBy, createdAt });
+  const templateView = ({ _id, fileName, page, fields, original = fields, active, uploadedBy, createdAt }) => ({ id: String(_id), fileName, page, fields, original, active: active === true, uploadedBy, createdAt });
   const certificateView = ({ _id, studentName, activityCount, templateName, issuedAt, issuedBy }) => ({ id: String(_id), studentName, activityCount, templateName, issuedAt, issuedBy });
   async function template(filter) {
     const found = await CertificateTemplate.findOne(filter).lean();
@@ -34,18 +35,36 @@ function createCertificates({ CertificateFile, CertificateTemplate, GraduateCert
     return certificatePdf(await fileBytes(fileId), fields, facts, pictures);
   }
 
+  const sameName = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+  // Two designs with one name could not be told apart in the list, so the second gets a number.
+  async function freeName(name) {
+    const taken = await CertificateTemplate.find({}).select('fileName').lean();
+    let free = name;
+    for (let number = 2; taken.some(item => sameName(item.fileName, free)); number++) free = `${name.slice(0, 190)} (${number})`;
+    return free;
+  }
   // A new design waits until its fields are placed and saved; the active one stays in use meanwhile.
   const addDesign = ({ bytes, page, fields }, fileName, by) => inTransaction(async session => {
+    const name = await freeName(fileName);
     const [file] = await CertificateFile.create([{ data: bytes.toString('base64') }], { session });
-    const [created] = await CertificateTemplate.create([{ fileName, fileId: file._id, page, fields, uploadedBy: by }], { session });
+    const [created] = await CertificateTemplate.create([{ fileName: name, fileId: file._id, page, fields, original: fields, uploadedBy: by }], { session });
     return templateView(created.toObject());
   });
 
   return {
     templates: async () => (await CertificateTemplate.find({}).sort({ createdAt: -1 }).lean()).map(templateView),
-    async upload(bytes, fileName, by) {
-      const design = await designFromUpload(bytes);
-      return addDesign({ ...design, fields: defaultFields(design.page) }, fileName, by);
+    // from: the template this file is the signed copy of. The student's own facts are printed on it where they were.
+    async upload(bytes, fileName, by, from) {
+      if (!from) { const design = await designFromUpload(bytes); return addDesign({ ...design, fields: defaultFields(design.page) }, fileName, by); }
+      const original = await byId(from), design = await designFromUpload(bytes, original.page.width), scale = design.page.width / original.page.width;
+      if (design.page.width > design.page.height !== original.page.width > original.page.height) throw fail(422, 'The signed copy is turned to its side. Rotate it and upload it again.');
+      const layers = layersOf(original.fields).filter(isAutomatic).map(layer => ({ ...layer, size: Math.min(SIZE.max, Math.max(SIZE.min, layer.size * scale)) }));
+      return addDesign({ ...design, fields: { layers } }, fileName, by);
+    },
+    // The template without the student's facts, to print or sign it.
+    async blank(id) {
+      const { fileId, fileName, fields } = await byId(id);
+      return { name: fileName, bytes: await print(fileId, { layers: layersOf(fields).filter(layer => !isAutomatic(layer)) }, SAMPLE) };
     },
     // The pictures of the MIU design become files of their own, so each one is a layer like an uploaded picture.
     async addMiuDesign(by) {
@@ -62,6 +81,19 @@ function createCertificates({ CertificateFile, CertificateTemplate, GraduateCert
         await CertificateTemplate.updateOne({ _id }, { $set: { active: true, fields } }, { session, runValidators: true });
       });
       return templateView(await byId(id));
+    },
+    async rename(id, input) {
+      const { _id } = await byId(id), fileName = String(input || '').replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, 200);
+      if (!fileName) throw fail(400, 'Write a name for this design.');
+      if ((await CertificateTemplate.find({}).select('fileName').lean()).some(item => String(item._id) !== String(_id) && sameName(item.fileName, fileName))) throw fail(409, 'Another design already has this name.');
+      await CertificateTemplate.updateOne({ _id }, { $set: { fileName } }, { runValidators: true });
+      return templateView(await byId(id));
+    },
+    // Takes the design off the list. Its files stay: certificates issued with it still open.
+    async remove(id) {
+      const { _id } = await byId(id);
+      if (!(await CertificateTemplate.deleteOne({ _id, active: false })).deletedCount) throw fail(409, 'This design is in use. Set another design as active first.');
+      return { id: String(_id) };
     },
     // A picture for a template. It stays a separate file, so replacing or deleting it never changes the design or an issued certificate.
     async uploadPicture(bytes) {

@@ -38,9 +38,9 @@ async function miuDesign() {
     text('in recognition of outstanding participation and valuable contribution\nto university events and student activities.', MIDDLE, 334, 12, INK, 'regular'),
     { type: 'highlights', x: 0.5, y: 399 / HEIGHT, size: 25, color: BURGUNDY, align: 'center' },
     picture('seal', 'Seal', MIDDLE, 507, 77),
-    shape('Signature line', LEFT, LINE, 176, 0.9, BRONZE), text('Dean of Student Life', LEFT, LINE + 14, 12.5, BURGUNDY, 'semibold'),
+    shape('Signature line', LEFT, LINE, 200, 0.9, BRONZE), text('Dr. Mohamed EL Sawy', LEFT, LINE + 14, 13, BURGUNDY, 'semibold'), text('Dean of Student Life and University Activities', LEFT, LINE + 30, 10, INK, 'regular'),
     words('date', RIGHT, LINE - 13, 14, INK, 'semibold'),
-    shape('Date line', RIGHT, LINE, 176, 0.9, BRONZE), text('Issued on', RIGHT, LINE + 14, 12.5, BURGUNDY, 'semibold')
+    shape('Date line', RIGHT, LINE, 200, 0.9, BRONZE), text('Issued on', RIGHT, LINE + 14, 13, BURGUNDY, 'semibold')
   ];
   return { bytes: Buffer.from(await pdf.save()), page: { width: WIDTH, height: HEIGHT }, pictures, layers };
 }
