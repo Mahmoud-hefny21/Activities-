@@ -1,6 +1,6 @@
 // The page at /pages/attendance-scanner.html, served by Express (services/platform/react-pages.js) from this file.
 import { Slot } from '../../lib/slot.js';
-import { Scanner } from '../../components/attendance/reverse-attendance.jsx';
+import { Scanner } from '../../components/attendance/scanner.jsx';
 import { ToolHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
@@ -25,7 +25,7 @@ export function Body() {
   );
 }
 
-// React logic: renders into <main data-react-root> (client/components/attendance/reverse-attendance.jsx).
+// React logic: renders into <main data-react-root> (client/components/attendance/scanner.jsx).
 export function App() {
   return <Scanner />;
 }

@@ -46,6 +46,8 @@ anything users see or do. Read all of this before changing code.
   posts in `server.js`) checks out everyone still inside, with full attendance. `stayed()` there writes "(full)" or "(partial, …)" for every page and sheet.
   "End attendance" pressed during the event is its real end for both. A login from the last day never stops a
   check-in; it is written next to it (`loginNote` in `reverse-attendance.js`). The student's QR page asks `/qr/status` whether it was read.
+- There is one attendance scanner, `client/components/attendance/scanner.jsx`, for the scanner page and the admin tool. `reverse-attendance.jsx`
+  next to it is the student's QR page and what both share.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
 - The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:
