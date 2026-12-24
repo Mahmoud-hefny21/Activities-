@@ -75,3 +75,9 @@ test('the automatic data script only edits: nothing in it deletes saved data, ex
   for (const file of ['fix-club-data.cjs', 'database-structure.cjs']) assert.doesNotMatch(read(file), /\b(deleteOne|deleteMany|findOneAndDelete|splice|removeHead|removeVicePresident|DELETE|TRUNCATE|DROP)\b/, file);
   assert.doesNotMatch(read('fix-club-data.cmd'), /remove-ui-test-content/);
 });
+
+test('only photos of test accounts are taken for leftovers, never those of a person', () => {
+  const { isTestEmail } = require('../changed database script/remove-test-leftovers.cjs');
+  for (const email of ['claude.test@miu.local', 'claude-test-pr@miu.local', 'qa.test.student@miuegypt.edu.eg']) assert.equal(isTestEmail(email), true, email);
+  for (const email of ['claude2401234@miuegypt.edu.eg', 'claude.tester@miuegypt.edu.eg', 'qasem2401234@miuegypt.edu.eg', 'mun@clubs.miu.local', 'admin@example.com']) assert.equal(isTestEmail(email), false, email);
+});

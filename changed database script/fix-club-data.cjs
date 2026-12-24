@@ -15,6 +15,7 @@ const { personNameCase } = require('../services/clubs/excel-autofix');
 const structure = require('./database-structure.cjs');
 const { removeTestEvents } = require('./remove-test-club-events.cjs');
 const { removeOldNotifications } = require('./remove-old-notifications.cjs');
+const { removeTestLeftovers } = require('./remove-test-leftovers.cjs');
 const { connect, request } = require('../database/runtime');
 
 const norm = value => String(value || '').trim().toLowerCase();
@@ -332,7 +333,10 @@ async function main() {
   // A new connection: the SQL above leaves settings behind (NOCOUNT) that make every save look like a conflict.
   await persistence.disconnect();
   await persistence.connect();
-  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceSession, EventRegistration, UniversityContent } = require('../models');
+  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceSession, EventRegistration, UniversityContent, NotificationDispatch } = require('../models');
+  const { AccountPhoto } = require('../services/accounts/account-photo');
+  const { StudentFeedback } = require('../services/content/student-feedback');
+  const { CirclePass } = require('../services/attendance/circle-pass-model');
   const { WorkflowNotification } = require('../services/workflow/workflow-models');
   const adminEmail = norm(process.env.ADMIN_EMAIL);
   const allClubs = await Club.find({}).select('id name archivedAt members memberRoster').sort({ name: 1 }).lean(), clubs = allClubs.filter(club => !club.archivedAt);
@@ -360,7 +364,8 @@ async function main() {
     ['Student accounts', session => fixStudents({ StudentAccount, session, known })],
     ['Attendance', session => fixAttendance({ AttendanceRecord, session })],
     ['Test events', session => removeTestEvents({ Club, UniversityContent, EventRegistration, AttendanceRecord, AttendanceSession, session })],
-    ['Notifications', session => removeOldNotifications({ WorkflowNotification, session })]];
+    ['Notifications', session => removeOldNotifications({ WorkflowNotification, NotificationDispatch, session })],
+    ['Test leftovers', session => removeTestLeftovers({ StudentFeedback, CirclePass, UniversityContent, AccountPhoto, StudentAccount, ClubAccount, session })]];
   for (const [name, work] of jobs) {
     const session = await persistence.startSession();
     try {

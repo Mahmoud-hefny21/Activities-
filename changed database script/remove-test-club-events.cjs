@@ -55,4 +55,4 @@ async function removeTestEvents({ Club, UniversityContent, EventRegistration, At
   return { fixed: [...fixed, ...found.map(item => `"${item.title}" of ${item.clubName} is deleted, with its registrations and attendance`)], ask: [] };
 }
 
-module.exports = { TARGETS, plan, removeTestEvents };
+module.exports = { TARGETS, MIU_TARGETS, plan, removeTestEvents };

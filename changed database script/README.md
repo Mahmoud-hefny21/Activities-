@@ -127,8 +127,9 @@ It only lists: clubs without a president, vice president or Faculty Advisor, and
 
 It deletes only six test events, with their registrations and attendance, as the owner asked on 2026-12-24: "E2E Tech Talk" of
 Utopia, "testing" and "test" of MIU-MUNAL, and MIU's own "test" of 2026-11-30, 2026-12-03 and 2026-12-07
-(`remove-test-club-events.cjs`, matched by number and exact title). It also deletes the notifications and unsent emails from
-before 2026-12-21 (`remove-old-notifications.cjs`); the requests they were about stay.
+(`remove-test-club-events.cjs`, matched by number and exact title). It also deletes the notifications, unsent emails and
+records of pushes from before 2026-12-21 (`remove-old-notifications.cjs`; the requests they were about stay), and what testing left behind:
+two "TEST" ratings, the passes of those test events and the photos of test accounts that no longer exist (`remove-test-leftovers.cjs`).
 
 Everything else it only edits: events, posts, booths, sponsors, requests, members and attendance all stay.
 Nobody is removed and nobody loses a role. Each club is saved
