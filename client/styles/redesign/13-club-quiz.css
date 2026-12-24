@@ -209,10 +209,9 @@
 @media (max-width: 460px) {
   .fq-card { padding: 0 16px 16px; gap: 12px; }
   .fq-head { margin: 0 -16px 2px; padding: 12px 12px 14px 16px; }
-  .fq-options { grid-template-columns: 1fr; gap: 8px; }
-  .fq-options.is-many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .is-many .fq-option { gap: 9px; padding: 8px 10px; font-size: .84rem; }
-  .fq-option { min-height: 50px; padding: 9px 12px; }
+  .fq-options { gap: 8px; }
+  .fq-options.is-clubs { grid-template-columns: 1fr; }
+  .fq-option { gap: 9px; min-height: 50px; padding: 8px 10px; font-size: .88rem; }
   .fq-result { grid-template-columns: 58px minmax(0, 1fr); }
   .fq-view { grid-column: 1 / -1; }
 }

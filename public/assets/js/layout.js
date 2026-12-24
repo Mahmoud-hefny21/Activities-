@@ -810,7 +810,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // "Find Your Club" quiz: the launcher icon is drawn here immediately; the quiz itself
   // (questions, matching, dialog) loads in the background and only runs when opened.
-  const quizSrc = '/assets/react/quiz.js?v=20261224clubs2';
+  const quizSrc = '/assets/react/quiz.js?v=20261224clubs4';
   // Only on pages students and visitors use (home + student dashboard, hub, feed, events, ...),
   // never on staff dashboards, studios, scanners or sign-in/error screens.
   const studentQuizPages = new Set(['/', '/index.html', '/pages/miu-hub.html', '/pages/feed.html', '/pages/events.html',
@@ -857,7 +857,8 @@ document.addEventListener('DOMContentLoaded', () => {
       wrap.querySelector('.quiz-launcher-circle').addEventListener('click', openQuiz);
       wrap.querySelector('.quiz-launcher-bubble').addEventListener('click', event => {
         if (!event.target.closest('.quiz-launcher-dismiss')) return void openQuiz();
-        wrap.classList.add('quiz-launcher-quiet');
+        wrap.classList.add('quiz-launcher-leaving');
+        setTimeout(() => wrap.classList.add('quiz-launcher-quiet'), 320);
         try { sessionStorage.setItem('miu:quiz:message-dismissed', '1'); } catch (_) {}
         event.stopPropagation();
       });

@@ -136,7 +136,7 @@ test('BL-06: records from older scoring (points added up across retakes) are lef
 test('a new club is in the quiz at once: its interest in the first question, itself in the last, and it can win', () => {
   const labels = (clubs, step, given) => engine.quizQuestions(clubs, given)[step].options.map(option => option.label);
   for (const club of [{ id: 50, name: 'Falcons', category: 'Sports', status: 'open' }, { id: 51, name: 'Bees', category: 'Beekeeping', status: 'open' }, { id: 52, name: 'Blank', category: 'Other', status: 'open' }]) {
-    const clubs = [...CLUBS, club], interest = { 50: 'Sports & fitness', 51: 'Beekeeping', 52: 'Blank' }[club.id];
+    const clubs = [...CLUBS, club], interest = { 50: 'Sports', 51: 'Beekeeping', 52: 'Blank' }[club.id];
     assert.ok(!labels(CLUBS, 0).includes(interest));
     assert.ok(labels(clubs, 0).includes(interest));
     const given = answer(clubs, q => q.id === 'q10' ? q.options.find(o => o.id === 'q10-' + club.id) : q.options.find(o => o.label === interest || o.tags.sports));
@@ -144,6 +144,11 @@ test('a new club is in the quiz at once: its interest in the first question, its
     assert.equal(scoreSubmission({ answers: given }, clubs).scores[0].clubId, club.id);
     assert.ok(!labels([...CLUBS, { ...club, status: 'closed' }], 0).includes(interest), 'a closed club is not offered');
   }
+});
+test('the first question leaves out what later ones ask, unless a club is mostly about it', () => {
+  const first = club => engine.quizQuestions([club])[0].options.map(option => option.id);
+  assert.deepEqual(first({ id: 1, name: 'Code', category: 'Programming', description: 'Leadership', status: 'open' }), ['q1-tech']);
+  assert.deepEqual(first({ id: 2, name: 'Abroad', category: 'Exchange', description: 'Volunteering', status: 'open' }), ['q1-community', 'q1-international']);
 });
 test('interests come from whole words, not from letters inside other words', () => {
   assert.deepEqual(engine.clubProfile({ name: 'PACE', category: 'Sports activity club', description: 'United, dedicated students at Misr International University' }), { sports: 3 });

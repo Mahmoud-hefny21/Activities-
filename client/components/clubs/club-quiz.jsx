@@ -101,7 +101,7 @@ export function ClubQuiz() {
         {question ? <>
           <QuizHeader label={`Question ${step + 1} of ${COUNT}`} done={Math.round(step / COUNT * 100)} onClose={close} />
           <h2 id="fqTitle" className="fq-question">{question.text}</h2>
-          <div className={'fq-options' + (question.options.length > 6 ? ' is-many' : '')}>
+          <div className={'fq-options' + (question.id === 'q10' ? ' is-clubs' : '')}>
             {question.options.map(option => <button key={option.id} type="button"
               className={'fq-option' + (quiz.answers[question.id] === option.id ? ' is-picked' : '')}
               data-fq-option={option.id} onClick={() => answer(question, option)}>

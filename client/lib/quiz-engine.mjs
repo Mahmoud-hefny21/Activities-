@@ -3,30 +3,30 @@
 
 // Interests, and the words that reveal them in a club's details. A word matches from its beginning ("art " only as a whole word).
 const TAGS = {
-  tech: { icon: '💻', option: 'Tech & coding', label: 'technology', words: ['technolog', 'technical', 'tech ', 'code ', 'coding', 'programming', 'programmer', 'software', 'engineer', 'computer', 'developer', 'hackathon', 'robot', 'ai ', 'artificial', 'cyber', 'web ', 'app ', 'apps ', 'data ', 'electronic'] },
-  art: { icon: '🎨', option: 'Art & design', label: 'art & design', words: ['art ', 'arts ', 'artist', 'design', 'draw', 'paint', 'sketch', 'photo', 'jewel', 'craft', 'fashion', 'handmade'] },
-  performance: { icon: '🎭', option: 'Stage & music', label: 'stage & music', words: ['theat', 'drama', 'acting', 'actor', 'music', 'singing', 'singer', 'band ', 'perform', 'stage ', 'danc', 'choir', 'tuner'] },
-  sports: { icon: '⚽', option: 'Sports & fitness', label: 'sports', words: ['sport', 'athlet', 'fitness', 'football', 'basketball', 'volleyball', 'tennis', 'gym ', 'swim', 'running'] },
-  community: { icon: '🤝', option: 'Helping people', label: 'helping people', words: ['volunt', 'charit', 'community service', 'donat', 'awareness', 'humanit', 'homeless', 'people in need', 'sustainab', 'environment'] },
-  health: { icon: '🩺', option: 'Health & wellbeing', label: 'health', words: ['health', 'medic', 'pharma', 'dental', 'hepatitis', 'drug', 'hospital', 'blood', 'first aid', 'wellbeing', 'well being', 'mindful', 'relax', 'psycholog', 'nutrition'] },
+  tech: { icon: '💻', option: 'Tech', label: 'technology', words: ['technolog', 'technical', 'tech ', 'code ', 'coding', 'programming', 'programmer', 'software', 'engineer', 'computer', 'developer', 'hackathon', 'robot', 'ai ', 'artificial', 'cyber', 'web ', 'app ', 'apps ', 'data ', 'electronic'] },
+  art: { icon: '🎨', option: 'Design', label: 'art & design', words: ['art ', 'arts ', 'artist', 'design', 'draw', 'paint', 'sketch', 'photo', 'jewel', 'craft', 'fashion', 'handmade'] },
+  performance: { icon: '🎭', option: 'Performing', label: 'stage & music', words: ['theat', 'drama', 'acting', 'actor', 'music', 'singing', 'singer', 'band ', 'perform', 'stage ', 'danc', 'choir', 'tuner'] },
+  sports: { icon: '⚽', option: 'Sports', label: 'sports', words: ['sport', 'athlet', 'fitness', 'football', 'basketball', 'volleyball', 'tennis', 'gym ', 'swim', 'running'] },
+  community: { icon: '🤝', option: 'Volunteering', label: 'helping people', words: ['volunt', 'charit', 'community service', 'donat', 'awareness', 'humanit', 'homeless', 'people in need', 'sustainab', 'environment'] },
+  health: { icon: '🩺', option: 'Health', label: 'health', words: ['health', 'medic', 'pharma', 'dental', 'hepatitis', 'drug', 'hospital', 'blood', 'first aid', 'wellbeing', 'well being', 'mindful', 'relax', 'psycholog', 'nutrition'] },
   business: { icon: '💼', option: 'Business', label: 'business & careers', words: ['business', 'entrepreneur', 'startup', 'start up', 'marketing', 'finance', 'career', 'econom', 'employ', 'internship'] },
-  debate: { icon: '🗣️', option: 'Debate & speaking', label: 'debate & public speaking', words: ['debat', 'united nations', 'mun ', 'diplomac', 'diplomat', 'public speaking', 'politic', 'negotiat', 'parliament'] },
-  media: { icon: '🎙️', option: 'Media & stories', label: 'media & storytelling', words: ['media ', 'ted ', 'tedx', 'film', 'video', 'podcast', 'journal', 'storytell', 'content', 'writing', 'writer'] },
+  debate: { icon: '🗣️', option: 'Debate', label: 'debate & public speaking', words: ['debat', 'united nations', 'mun ', 'diplomac', 'diplomat', 'public speaking', 'politic', 'negotiat', 'parliament'] },
+  media: { icon: '🎙️', option: 'Media', label: 'media & storytelling', words: ['media ', 'ted ', 'tedx', 'film', 'video', 'podcast', 'journal', 'storytell', 'content', 'writing', 'writer'] },
   games: { icon: '🎮', option: 'Gaming', label: 'gaming', words: ['gaming', 'gamer', 'game ', 'games ', 'esport', 'anime', 'chess'] },
   trips: { icon: '🧳', option: 'Trips', label: 'trips', words: ['trip', 'travel', 'hiking', 'camping', 'adventure', 'tourism'] },
-  events: { icon: '🎪', option: 'Running events', label: 'running events', words: ['usher', 'crowd', 'organizer', 'organiser', 'organizing', 'organising', 'event planning', 'event management'] },
-  leadership: { icon: '🧭', option: 'Leading a team', label: 'leadership', words: ['leader', 'innovation', 'initiative', 'management'] },
-  international: { icon: '🌍', option: 'Other cultures', label: 'international culture', words: ['international', 'exchange', 'global', 'cultur', 'cross cultur', 'language', 'abroad'] }
+  events: { icon: '🎪', option: 'Events', label: 'running events', words: ['usher', 'crowd', 'organizer', 'organiser', 'organizing', 'organising', 'event planning', 'event management'] },
+  leadership: { icon: '🧭', option: 'Leadership', label: 'leadership', words: ['leader', 'innovation', 'initiative', 'management'] },
+  international: { icon: '🌍', option: 'Cultures', label: 'international culture', words: ['international', 'exchange', 'global', 'cultur', 'cross cultur', 'language', 'abroad'] }
 };
 
 const QUESTIONS = [
-  { id: 'q2', text: 'Pick a weekend plan', options: [['🧩', 'A hackathon', { tech: 2 }], ['🎤', 'A talk or workshop', { media: 1, business: 1 }], ['🌱', 'Volunteering', { community: 2 }], ['🎬', 'A show or rehearsal', { performance: 2 }], ['🕹️', 'A game tournament', { games: 2 }], ['⚽', 'A match or a workout', { sports: 2 }], ['🧳', 'A trip', { trips: 2 }], ['🖍️', 'Drawing or crafts', { art: 2 }]] },
-  { id: 'q3', text: 'Which skill do you want?', options: [['⌨️', 'Coding', { tech: 2 }], ['🗣️', 'Public speaking', { debate: 2, leadership: 1 }], ['✏️', 'Design', { art: 2 }], ['🧭', 'Leading a team', { leadership: 2, business: 1 }], ['📖', 'Storytelling', { media: 2, performance: 1 }], ['🏋️', 'Staying fit', { sports: 2 }]] },
-  { id: 'q4', text: 'In a team, you are…', options: [['📋', 'The planner', { leadership: 1, events: 2 }], ['💡', 'The creative', { art: 1, media: 1 }], ['🔧', 'The problem-solver', { tech: 2 }], ['📣', 'The speaker', { debate: 2 }], ['💛', 'The helper', { community: 2 }], ['⚡', 'The energy', { sports: 1, performance: 1 }]] },
-  { id: 'q5', text: 'What would you read about?', options: [['🤖', 'Tech & AI', { tech: 2 }], ['📰', 'World news', { debate: 1, international: 1 }], ['🩺', 'Health', { health: 2 }], ['📈', 'Startups & money', { business: 2 }], ['🎞️', 'Movies & stories', { media: 1, performance: 1 }], ['🏅', 'Sports', { sports: 2 }]] },
-  { id: 'q6', text: 'Pick an event', options: [['🏆', 'Coding contest', { tech: 2 }], ['🏛️', 'Debate conference', { debate: 2 }], ['❤️', 'Charity campaign', { community: 1, health: 1 }], ['🎶', 'Concert or play', { performance: 2 }], ['🎙️', 'TED-style talk', { media: 2 }], ['🏟️', 'Sports day', { sports: 2 }]] },
-  { id: 'q7', text: 'How do you like to work?', options: [['🎉', 'With big crowds', { performance: 1, debate: 1, events: 2 }], ['👥', 'In a small team', { tech: 1, art: 1 }], ['🔀', 'A bit of both', { leadership: 1 }], ['🙋', 'One-to-one, helping', { health: 1, community: 1 }]] },
-  { id: 'q8', text: 'Your dream impact', options: [['📱', 'Build an app', { tech: 2 }], ['⚖️', 'Change opinions', { debate: 2 }], ['📢', 'Raise awareness', { health: 1, community: 1 }], ['🚀', 'Start a business', { business: 2 }], ['😄', 'Entertain people', { performance: 1, games: 1 }], ['🖼️', 'Create art', { art: 2 }], ['💪', 'Get people moving', { sports: 2 }]] },
+  { id: 'q2', text: 'Pick a weekend plan', options: [['🧩', 'Hackathon', { tech: 2 }], ['🎤', 'Workshop', { media: 1, business: 1 }], ['🌱', 'Volunteering', { community: 2 }], ['🎬', 'Live show', { performance: 2 }], ['🕹️', 'Game night', { games: 2 }], ['⚽', 'Workout', { sports: 2 }], ['🧳', 'Trip', { trips: 2 }], ['🖍️', 'Drawing', { art: 2 }]] },
+  { id: 'q3', text: 'Which skill do you want?', options: [['⌨️', 'Coding', { tech: 2 }], ['🗣️', 'Speaking', { debate: 2, leadership: 1 }], ['✏️', 'Design', { art: 2 }], ['🧭', 'Leading', { leadership: 2, business: 1 }], ['📖', 'Storytelling', { media: 2, performance: 1 }], ['🏋️', 'Fitness', { sports: 2 }]] },
+  { id: 'q4', text: 'In a team, you are the…', options: [['📋', 'Planner', { leadership: 1, events: 2 }], ['💡', 'Creative', { art: 1, media: 1 }], ['🔧', 'Fixer', { tech: 2 }], ['📣', 'Speaker', { debate: 2 }], ['💛', 'Helper', { community: 2 }], ['⚡', 'Motivator', { sports: 1, performance: 1 }]] },
+  { id: 'q5', text: 'What would you read about?', options: [['🤖', 'Tech & AI', { tech: 2 }], ['📰', 'World news', { debate: 1, international: 1 }], ['🩺', 'Health', { health: 2 }], ['📈', 'Startups', { business: 2 }], ['🎞️', 'Movies', { media: 1, performance: 1 }], ['🏅', 'Sports', { sports: 2 }]] },
+  { id: 'q6', text: 'Pick an event', options: [['🏆', 'Code contest', { tech: 2 }], ['🏛️', 'Debate', { debate: 2 }], ['❤️', 'Charity', { community: 1, health: 1 }], ['🎶', 'Concert', { performance: 2 }], ['🎙️', 'TED talk', { media: 2 }], ['🏟️', 'Sports day', { sports: 2 }]] },
+  { id: 'q7', text: 'How do you like to work?', options: [['🎉', 'Big crowds', { performance: 1, debate: 1, events: 2 }], ['👥', 'Small team', { tech: 1, art: 1 }], ['🔀', 'Both', { leadership: 1 }], ['🙋', 'One-to-one', { health: 1, community: 1 }]] },
+  { id: 'q8', text: 'Your dream impact', options: [['📱', 'Build an app', { tech: 2 }], ['⚖️', 'Change minds', { debate: 2 }], ['📢', 'Awareness', { health: 1, community: 1 }], ['🚀', 'Own business', { business: 2 }], ['😄', 'Entertain', { performance: 1, games: 1 }], ['🖼️', 'Make art', { art: 2 }], ['💪', 'Get fit', { sports: 2 }]] },
   { id: 'q9', text: 'Other cultures & travel?', options: [['✈️', 'Love it', { international: 2, trips: 1 }], ['🙂', 'Sometimes', { international: 1 }], ['🏠', 'Not really', {}]] }
 ].map(q => ({ ...q, options: q.options.map(([icon, label, tags], i) => ({ id: q.id + String.fromCharCode(97 + i), icon, label, tags })) }));
 
@@ -100,11 +100,18 @@ function lastQuestion(clubs, answers) {
   return { id: 'q10', text: 'Which club feels like you?', options: [...best, ...newest].slice(0, CHOICES).map(club => ({ id: 'q10-' + club.id, label: club.name, note: ownInterest(club).option, image: club.image || '', icon: '✨', tags: {} })) };
 }
 
+// Later questions ask about these, so the first one offers them only when they are what a club is mostly about.
+const LATER = ['trips', 'events', 'leadership', 'international'];
+
 const COUNT = QUESTIONS.length + 2;
 function quizQuestions(clubs, answers = {}) {
   const open = (clubs || []).filter(isOpen), all = interests(open), known = new Set(all.map(item => item.tag));
+  const mainly = new Set(open.map(club => {
+    const profile = Object.entries(clubProfile(club)), most = Math.max(...profile.map(([, value]) => value));
+    return profile.filter(([, value]) => value === most).map(([tag]) => tag);
+  }).filter(tags => tags.every(tag => LATER.includes(tag))).flat());
   return [
-    { id: 'q1', text: 'What do you enjoy most?', options: all.map(({ tag, icon, option }) => ({ id: 'q1-' + tag, icon, label: option, tags: { [tag]: 8 } })) },
+    { id: 'q1', text: 'What do you enjoy most?', options: all.filter(({ tag }) => !LATER.includes(tag) || mainly.has(tag)).map(({ tag, icon, option }) => ({ id: 'q1-' + tag, icon, label: option, tags: { [tag]: 8 } })) },
     ...QUESTIONS.map(q => {
       const options = q.options.filter(({ tags }) => !Object.keys(tags).length || Object.keys(tags).some(tag => known.has(tag)));
       return options.length > 1 ? { ...q, options } : q;
