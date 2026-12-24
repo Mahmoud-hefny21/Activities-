@@ -7867,6 +7867,11 @@ require('./services/reports/report-downloads').registerReportDownloads(app, {
 require('./services/graduates/graduate-routes').registerGraduates(app, {
   Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceAssignment, AttendanceActivityClosure, UniversityContent, AuditLog, isActivityEnded: isAttendanceActivityEnded, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest,
   getAccount: getClubAccountFromRequest, isAdmin: isAdminSessionValid, inTransaction, recordClosedStaffAccount,
+  // The site's SMTP email (SMTP_*, EMAIL_FROM), read on every send; null when it is not set up.
+  emailSender() {
+    const transporter = getPasswordRecoveryTransport();
+    return transporter && (mail => transporter.sendMail({ from: process.env.EMAIL_FROM, ...mail }));
+  },
   async afterGraduation(email, ended, closed) {
     const { refreshCachedMembership } = require('./services/clubs/club-member-removal');
     for (const { club, removed } of ended) refreshCachedMembership({ clubs, applications }, club, removed);

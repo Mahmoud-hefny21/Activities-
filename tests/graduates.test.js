@@ -33,7 +33,7 @@ function store(rows = [], defaults = {}) {
 
 const email = 'nour2100001@miuegypt.edu.eg', studentId = 'a'.repeat(24);
 const checkIn = (id, extra = {}) => ({ _id: String(id), clubId: 1, itemType: 'event', eventRequestId: id, eventTitle: `Event ${id}`, eventDate: '2026-03-01', name: 'Nour', email, approvalStatus: 'approved', attendedAt: new Date('2026-03-01T10:00:00Z'), ...extra });
-async function site(t, role = 'pr', change = () => {}) {
+async function site(t, role = 'pr', change = () => {}, extra = {}) {
   const models = {
     Graduate: store(), GraduateCertificate: store(), CertificateFile: store(), CertificateTemplate: store([], { active: false }), UniversityContent: store(),
     StudentAccount: store([{ _id: studentId, email, name: 'Nour Hassan', universityId: '2021/00001', major: 'Computer Science' }]),
@@ -49,7 +49,7 @@ async function site(t, role = 'pr', change = () => {}) {
   const who = { role }, app = express();
   app.use(express.json());
   registerGraduates(app, { ...models, isActivityEnded: date => date < '2026-01-01', databaseReady: () => true, sameOrigin: req => !req.headers.origin, inTransaction: work => work({}), recordClosedStaffAccount: async () => {},
-    getAccount: async () => who.role && who.role !== 'admin' ? { role: who.role, email: `${who.role}@miuegypt.edu.eg` } : null, isAdmin: async () => who.role === 'admin' });
+    getAccount: async () => who.role && who.role !== 'admin' ? { role: who.role, email: `${who.role}@miuegypt.edu.eg` } : null, isAdmin: async () => who.role === 'admin', ...extra });
   const server = app.listen(0); t.after(() => server.close());
   const call = async (method, path, body, type = 'application/json') => {
     const response = await fetch(`http://127.0.0.1:${server.address().port}/api/graduates${path}`, { method, headers: body ? { 'Content-Type': type } : {}, body: body && (type === 'application/json' ? JSON.stringify(body) : body) });
@@ -66,7 +66,7 @@ async function pdfDesign(width = 842, height = 595, rotate = 0) {
 
 test('only Admin, PR and Dean reach any address of the page', async t => {
   const { who, call } = await site(t);
-  const addresses = [['GET', ''], ['POST', ''], ['GET', '/students'], ['GET', '/templates'], ['POST', '/templates'], ['POST', '/templates/miu'], ['GET', '/templates/x/blank'], ['PUT', '/templates/x'], ['GET', '/templates/x/file'], ['GET', '/x'], ['GET', '/x/certificate-preview'], ['POST', '/x/certificates'], ['GET', '/certificates/x/file'], ['POST', '/images'], ['GET', '/images/x'], ['DELETE', '/x']];
+  const addresses = [['GET', ''], ['POST', ''], ['GET', '/students'], ['GET', '/templates'], ['POST', '/templates'], ['POST', '/templates/miu'], ['GET', '/templates/x/blank'], ['PUT', '/templates/x'], ['GET', '/templates/x/file'], ['GET', '/x'], ['GET', '/x/certificate-preview'], ['POST', '/x/certificates'], ['GET', '/certificates/x/file'], ['POST', '/certificates/x/email'], ['POST', '/images'], ['GET', '/images/x'], ['DELETE', '/x']];
   for (const [role, status] of [['president', 403], ['vice_president', 403], ['head', 403], ['supervisor', 403], ['english', 403], ['security', 403], ['sso', 403], ['', 401]]) {
     who.role = role;
     for (const [method, path] of addresses) assert.equal((await call(method, path, method === 'GET' ? undefined : {})).status, status, `${role} ${method} ${path}`);
@@ -363,4 +363,54 @@ test('uploads that are not one certificate page are refused, and so are wrong fi
   const fields = defaultFields({ width: 842, height: 595 });
   assert.ok(readFields(fields));
   for (const wrong of [{ x: 2 }, { size: 0 }, { color: 'red' }, { align: 'top' }]) assert.equal(readFields({ layers: fields.layers.map(layer => ({ ...layer, ...wrong })) }), null, JSON.stringify(wrong));
+});
+
+test('an issued certificate is emailed to the graduate as a formal message with the PDF attached', async t => {
+  const sent = [];
+  let failing = false, configured = true;
+  const emailSender = () => configured && (async mail => { if (failing) throw Object.assign(new Error('SMTP down'), { code: 'ECONNECTION' }); sent.push(mail); });
+  const { call, models } = await site(t, 'dean', () => {}, { emailSender });
+  const { body: { id } } = await call('POST', '', { email });
+  const { body: { template } } = await call('POST', '/templates/miu', {});
+  await call('PUT', `/templates/${template.id}`, { fields: template.fields });
+  const { body: { certificate } } = await call('POST', `/${id}/certificates`, {});
+  const pdf = (await call('GET', `/certificates/${certificate.id}/file`)).bytes;
+
+  const answer = await call('POST', `/certificates/${certificate.id}/email`, {});
+  assert.deepEqual([answer.status, answer.body], [200, { email }]);
+  assert.equal(sent.length, 1);
+  const [mail] = sent;
+  assert.equal(mail.to, email);
+  assert.equal(mail.subject, 'MIU Activities: Your Certificate of Appreciation');
+  assert.equal(mail.attachments.length, 1);
+  assert.equal(mail.attachments[0].contentType, 'application/pdf');
+  assert.equal(mail.attachments[0].filename, 'Nour Hassan - Certificate of Appreciation.pdf');
+  assert.deepEqual(Buffer.from(mail.attachments[0].content), pdf, 'the attachment is the issued certificate itself');
+  for (const words of ['Dear Nour Hassan,', 'On behalf of Misr International University', 'attached to this email as a PDF file', 'MIU Activities Team']) {
+    assert.ok(mail.text.includes(words), words);
+    assert.ok(mail.html.includes(words), words);
+  }
+
+  failing = true;
+  const failed = await call('POST', `/certificates/${certificate.id}/email`, {});
+  assert.equal(failed.status, 502);
+  assert.match(failed.body.message, /could not be sent/);
+  configured = false;
+  const off = await call('POST', `/certificates/${certificate.id}/email`, {});
+  assert.equal(off.status, 503);
+  assert.match(off.body.message, /not set up/);
+  assert.equal((await call('POST', '/certificates/nope/email', {})).status, 404);
+  configured = true; failing = false;
+  models.Graduate.rows[0].undoneAt = new Date();
+  assert.equal((await call('POST', `/certificates/${certificate.id}/email`, {})).status, 404, 'an undone graduation gets no email');
+  assert.equal(sent.length, 1);
+});
+
+test('the certificate email keeps a safe file name and a greeting without a name', () => {
+  const { certificateEmail } = require('../services/graduates/certificate-email');
+  const mail = certificateEmail({ name: ' Sara / Ali:<x> ', bytes: Buffer.from('%PDF-') });
+  assert.equal(mail.attachments[0].filename, 'Sara Ali x - Certificate of Appreciation.pdf');
+  assert.ok(mail.text.includes('Dear Sara / Ali:<x>,'));
+  assert.ok(mail.html.includes('Dear Sara / Ali:&lt;x&gt;,'), 'the name is escaped in the HTML');
+  assert.ok(certificateEmail({ name: '', bytes: Buffer.alloc(0) }).text.includes('Dear Graduate,'));
 });

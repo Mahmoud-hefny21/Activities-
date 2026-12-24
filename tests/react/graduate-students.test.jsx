@@ -178,6 +178,22 @@ test('the profile shows the whole history, and a certificate is previewed before
   expect(document.querySelector('[data-pdf]').dataset.pdf).toBe('/api/graduates/certificates/c1/file');
 });
 
+test('an issued certificate is emailed only after a confirmation that names the address', async () => {
+  answers['POST /api/graduates/certificates/c1/email'] = { email: 'nour@x.test' };
+  const { writes } = await openStaff(DeanBody);
+  await openBatch();
+  await press('Open the profile of Nour Hassan');
+  await press('Open certificate');
+  window.miuConfirmAction.mockClear();
+  window.miuConfirmAction.mockResolvedValueOnce(false);
+  await press('Send by email');
+  expect(JSON.stringify(window.miuConfirmAction.mock.calls[0])).toContain('nour@x.test');
+  expect(writes(), 'cancelled: nothing is sent').toEqual([]);
+  await press('Send by email');
+  expect(writes()).toEqual([{ method: 'POST', url: '/api/graduates/certificates/c1/email', body: {} }]);
+  expect(document.querySelector('dialog .certificate-notice').textContent, 'inside the popup').toBe('Certificate sent to nour@x.test');
+});
+
 const shownTexts = () => [...document.querySelectorAll('.certificate-line')].map(line => line.textContent);
 const layerNames = () => [...document.querySelectorAll('.certificate-layers button span')].map(node => node.textContent);
 const setting = (label, value) => fireEvent.change([...document.querySelectorAll('.certificate-side label')].find(node => node.textContent.startsWith(label)).querySelector('input, select, textarea'), { target: { value } });

@@ -72,10 +72,10 @@ export const RECEIVED = 'Certificate received';
 const period = ({ from, to, current }) => current ? words(from && `Since ${shortDate(from)}`, 'Member now') : from && to ? `${shortDate(from)} to ${shortDate(to)}` : to ? `Until ${shortDate(to)}` : from ? `Since ${shortDate(from)}` : 'Dates not recorded';
 
 function Profile({ ui, id, onClose, onIssued, onUndone }) {
-  const [person, setPerson] = useState(null), [error, setError] = useState(''), [view, setView] = useState(null), [ready, setReady] = useState(false), [busy, setBusy] = useState(false);
+  const [person, setPerson] = useState(null), [error, setError] = useState(''), [view, setView] = useState(null), [ready, setReady] = useState(false), [busy, setBusy] = useState(false), [sentTo, setSentTo] = useState('');
   const load = useCallback(async () => { try { setPerson(await api(`${API}/${id}`)); } catch (failure) { setError(failure.message); } }, [id]);
   useEffect(() => { void load(); }, [load]);
-  const show = next => { setError(''); setReady(false); setView(next); };
+  const show = next => { setError(''); setSentTo(''); setReady(false); setView(next); };
   const latest = person?.certificates[0]; // newest first
   async function issueAgain() {
     if (await confirmAction({ title: `Issue a new certificate for ${person.name}?`, confirm: 'Continue to preview',
@@ -89,6 +89,14 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
       toast('Certificate generated and saved in the history');
       await load(); show(null); onIssued();
     } catch (failure) { setError(failure.message); }
+    setBusy(false);
+  }
+  // The certificate goes to the graduate's own email, as a PDF. The answer is written in the popup: a toast would be behind it.
+  async function email(certificate) {
+    if (!await confirmAction({ title: `Email the certificate to ${person.name}?`, confirm: 'Send email', message: `It is sent as a PDF to ${person.email}.` })) return;
+    setBusy(true); setError(''); setSentTo('');
+    try { const { email: to } = await post(`${API}/certificates/${certificate.id}/email`); setSentTo(to); }
+    catch (failure) { setError(failure.message); }
     setBusy(false);
   }
   async function undo() {
@@ -106,8 +114,8 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
     return <ui.Dialog key="certificate" title={view === 'new' ? 'Certificate preview' : `Certificate of ${shortDate(view.issuedAt)}`} note={person.name} onClose={onClose} footer={<>
       <ui.Button onClick={() => show(null)}>Student profile</ui.Button>
       {view === 'new' ? <ui.Button kind="primary" icon="download" busy={busy} disabled={!ready} onClick={issue}>Generate and download PDF</ui.Button>
-        : <ui.Button kind="primary" icon="download" onClick={() => download(url)}>Download PDF</ui.Button>}
-    </>}>{problem}<PdfPage url={url} label={`Certificate of ${person.name}`} onReady={() => setReady(true)} /></ui.Dialog>;
+        : <><ui.Button icon="mail" busy={busy} onClick={() => email(view)}>Send by email</ui.Button><ui.Button kind="primary" icon="download" onClick={() => download(url)}>Download PDF</ui.Button></>}
+    </>}>{problem}{sentTo && <p className="certificate-notice" role="status">{`Certificate sent to ${sentTo}`}</p>}<PdfPage url={url} label={`Certificate of ${person.name}`} onReady={() => setReady(true)} /></ui.Dialog>;
   }
   const clubs = new Set(person.memberships.map(item => item.club));
   return <ui.Dialog key="profile" title={person.name} note={latest ? words('Alumni', RECEIVED, shortDate(latest.issuedAt)) : words('Graduate', `since ${shortDate(person.graduatedAt)}`)} onClose={onClose} footer={<>

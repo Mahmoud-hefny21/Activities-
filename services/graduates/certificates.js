@@ -122,7 +122,7 @@ function createCertificates({ CertificateFile, CertificateTemplate, GraduateCert
     async certificateFile(id) {
       const certificate = validId(id) && await GraduateCertificate.findOne({ _id: id }).lean();
       if (!certificate) throw fail(404, 'This certificate was not found.');
-      return { name: certificate.studentName, bytes: await print(certificate.fileId, certificate.fields, { ...certificate.facts, name: certificate.studentName, count: certificate.activityCount, date: dayOf(certificate.issuedAt) }) };
+      return { name: certificate.studentName, graduateId: String(certificate.graduateId), bytes: await print(certificate.fileId, certificate.fields, { ...certificate.facts, name: certificate.studentName, count: certificate.activityCount, date: dayOf(certificate.issuedAt) }) };
     }
   };
 }

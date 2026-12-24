@@ -10607,7 +10607,7 @@ function DownloadEvents({ ui, onClose, onDone }) {
 var RECEIVED = "Certificate received";
 var period = ({ from, to, current }) => current ? words(from && `Since ${shortDate$1(from)}`, "Member now") : from && to ? `${shortDate$1(from)} to ${shortDate$1(to)}` : to ? `Until ${shortDate$1(to)}` : from ? `Since ${shortDate$1(from)}` : "Dates not recorded";
 function Profile({ ui, id, onClose, onIssued, onUndone }) {
-	const [person, setPerson] = (0, import_react.useState)(null), [error, setError] = (0, import_react.useState)(""), [view, setView] = (0, import_react.useState)(null), [ready, setReady] = (0, import_react.useState)(false), [busy, setBusy] = (0, import_react.useState)(false);
+	const [person, setPerson] = (0, import_react.useState)(null), [error, setError] = (0, import_react.useState)(""), [view, setView] = (0, import_react.useState)(null), [ready, setReady] = (0, import_react.useState)(false), [busy, setBusy] = (0, import_react.useState)(false), [sentTo, setSentTo] = (0, import_react.useState)("");
 	const load = (0, import_react.useCallback)(async () => {
 		try {
 			setPerson(await api$4(`${API}/${id}`));
@@ -10620,6 +10620,7 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
 	}, [load]);
 	const show = (next) => {
 		setError("");
+		setSentTo("");
 		setReady(false);
 		setView(next);
 	};
@@ -10641,6 +10642,23 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
 			await load();
 			show(null);
 			onIssued();
+		} catch (failure) {
+			setError(failure.message);
+		}
+		setBusy(false);
+	}
+	async function email(certificate) {
+		if (!await confirmAction({
+			title: `Email the certificate to ${person.name}?`,
+			confirm: "Send email",
+			message: `It is sent as a PDF to ${person.email}.`
+		})) return;
+		setBusy(true);
+		setError("");
+		setSentTo("");
+		try {
+			const { email: to } = await post(`${API}/certificates/${certificate.id}/email`);
+			setSentTo(to);
 		} catch (failure) {
 			setError(failure.message);
 		}
@@ -10698,17 +10716,30 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
 				disabled: !ready,
 				onClick: issue,
 				children: "Generate and download PDF"
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
+				icon: "mail",
+				busy,
+				onClick: () => email(view),
+				children: "Send by email"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
 				kind: "primary",
 				icon: "download",
 				onClick: () => download(url),
 				children: "Download PDF"
-			})] }),
-			children: [problem, /* @__PURE__ */ (0, import_jsx_runtime.jsx)(PdfPage, {
-				url,
-				label: `Certificate of ${person.name}`,
-				onReady: () => setReady(true)
-			})]
+			})] })] }),
+			children: [
+				problem,
+				sentTo && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "certificate-notice",
+					role: "status",
+					children: `Certificate sent to ${sentTo}`
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PdfPage, {
+					url,
+					label: `Certificate of ${person.name}`,
+					onReady: () => setReady(true)
+				})
+			]
 		}, "certificate");
 	}
 	const clubs = new Set(person.memberships.map((item) => item.club));
@@ -41826,7 +41857,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=b71ed22143",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=5c45876374",
 		"preloads": [],
 		"spa": false
 	},
@@ -41844,7 +41875,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=00944906a4",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=77b58aeba8",
 		"preloads": [],
 		"spa": false
 	},
@@ -42223,10 +42254,10 @@ var info = [
 ];
 var bundles = {
 	"attendance": "/assets/react/attendance.js?v=ef6fd87a3e",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=b71ed22143",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=5c45876374",
 	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=14ad93a114",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=13d29edcd5",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=00944906a4",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=77b58aeba8",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=14ad93a114",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=ad814a1eb5",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=3453caa4b0",
@@ -42246,7 +42277,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=49248899ce",
 	"speaker-request": "/assets/react/speaker-request.js?v=7f46554b80",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=a83fbfa075",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=8d0241fe9a",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

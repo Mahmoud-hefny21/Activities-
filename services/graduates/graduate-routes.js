@@ -5,12 +5,13 @@ const models = require('./graduate-models');
 const { createGraduates } = require('./graduates');
 const { createCertificates } = require('./certificates');
 const { MAX_FILE_BYTES, isPng } = require('./certificate-pdf');
+const { certificateEmail } = require('./certificate-email');
 
 const STAFF = ['pr', 'dean'];
 const UPLOAD_TYPES = ['application/pdf', 'image/png', 'image/jpeg'];
 
 function registerGraduates(app, deps) {
-  const { getAccount, isAdmin, databaseReady, sameOrigin, inTransaction, recordClosedStaffAccount, afterGraduation = async () => {}, afterUndo = async () => {} } = deps;
+  const { getAccount, isAdmin, databaseReady, sameOrigin, inTransaction, recordClosedStaffAccount, afterGraduation = async () => {}, afterUndo = async () => {}, emailSender = () => null } = deps;
   const graduates = createGraduates({ ...models, ...deps }), certificates = createCertificates({ ...models, ...deps });
   const router = express.Router();
   router.use(async (req, res, next) => {
@@ -74,6 +75,19 @@ function registerGraduates(app, deps) {
   router.get('/certificates/:id/file', answer(async (req, res) => {
     const { name, bytes } = await certificates.certificateFile(req.params.id);
     pdf(res, bytes, `${name} - certificate`);
+  }));
+  // Emails the certificate, as a PDF, to the graduate's own email.
+  router.post('/certificates/:id/email', answer(async req => {
+    const { name, graduateId, bytes } = await certificates.certificateFile(req.params.id);
+    const graduate = await graduates.find(graduateId);
+    const sendEmail = emailSender();
+    if (!sendEmail) { const error = new Error('Email is not set up on this server, so the certificate cannot be sent. Download the PDF instead.'); error.status = 503; throw error; }
+    try { await sendEmail({ to: graduate.email, ...certificateEmail({ name, bytes }) }); }
+    catch (error) {
+      console.error('Certificate email failed:', error.code || error.name);
+      throw Object.assign(new Error('The email could not be sent. Try again, or download the PDF and send it yourself.'), { status: 502 });
+    }
+    return { email: graduate.email };
   }));
   router.get('/:id', answer(async req => {
     const graduate = await graduates.find(req.params.id);
