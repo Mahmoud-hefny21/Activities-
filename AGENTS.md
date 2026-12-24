@@ -58,7 +58,8 @@ anything users see or do. Read all of this before changing code.
   next to it is the student's QR page and what both share.
 - Emails: only for what matters most (decided by the owner on 2026-12-24): a student accepted in a club, a rejected request, a new password, and
   messages the administrator writes. A requester without a staff account also gets the final answer by email. All go through SMTP (`SMTP_*`,
-  `EMAIL_FROM`, `APP_BASE_URL`) with the one design in `services/platform/email-template.js`. One older than three days is never sent by itself.
+  `EMAIL_FROM`, `APP_BASE_URL`) with the one design in `services/platform/email-template.js`. The administrator's own designs for messages
+  are `SiteSetting` records (`services/platform/email-templates.js`); a message to several people is a separate email for each. One older than three days is never sent by itself.
   Everything else is a notification: on the site, and a push through OneSignal (`createWorkflowPusher`). Nothing is sent when someone applies to a club.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.

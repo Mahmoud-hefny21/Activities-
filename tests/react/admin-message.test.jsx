@@ -7,7 +7,7 @@ afterEach(closeAdmin);
 const type = async (node, value) => { await act(async () => { fireEvent.change(node, { target: { value } }); }); };
 
 const open = async answers => {
-  const page = await openAdmin('blocked-requests', { '/api/admin/workflows/message-greeting': { greeting: 'Dear Sara Ali,' },
+  const page = await openAdmin('blocked-requests', { '/api/admin/email-templates': [], '/api/admin/workflows/message-greeting': { greeting: 'Dear Sara Ali,' },
     'POST /api/admin/workflows/messages': body => ({ id: 'm1', channel: body.channel, emailStatus: 'pending' }), ...answers }, <Requests />);
   await act(async () => { [...document.querySelectorAll('button')].find(button => text(button) === 'Send a message').click(); }); await settle();
   return { ...page, form: document.querySelector('#messageForm') };
@@ -45,4 +45,19 @@ it('sends to pasted addresses and to a whole role, each person once', async () =
   await type(form.elements.title, 'Hi'); await type(form.elements.message, 'Text');
   await act(async () => { fireEvent.submit(form); }); await settle();
   expect(writes().at(-1).body.email.sort()).toEqual(['p1@example.test', 'p2@example.test', 'sara@example.test']);
+});
+
+it('uploads an HTML template, shows the message in it, sends with it, and can go back to MIU', async () => {
+  const saved = { id: 't1', name: 'Party', kind: 'html' };
+  const { form, writes } = await open({ '/api/admin/workflows/message-recipients': { recipients: [] }, 'POST /api/admin/email-templates': saved });
+  const file = new File(['<h1>{{subject}}</h1><p>{{message}}</p>'], 'Party.html', { type: 'text/html' }); file.text = async () => '<h1>{{subject}}</h1><p>{{message}}</p>';
+  await act(async () => { fireEvent.change(form.querySelector('[data-template-file]'), { target: { files: [file] } }); }); await settle();
+  expect(writes()[0].body).toMatchObject({ name: 'Party', kind: 'html' });
+  await type(form.querySelector('#messageTo'), 'a@example.test'); await type(form.elements.title, 'Hi'); await type(form.elements.message, '<b>Text');
+  const preview = form.querySelector('iframe');
+  expect(preview.getAttribute('sandbox')).toBe(''); expect(preview.getAttribute('srcdoc')).toMatch(/<h1>Hi<\/h1><p>Dear Sir or Madam,<br><br>&#60;b&#62;Text<\/p>/);
+  expect(form.querySelector('.ad-letter')).toBeNull();
+  await click(form, 'MIU'); expect(form.querySelector('.ad-letter')).not.toBeNull(); expect(form.elements.message.value).toBe('<b>Text');
+  await act(async () => { fireEvent.submit(form); }); await settle();
+  expect(writes().at(-1).body.template).toBeUndefined();
 });

@@ -7,7 +7,7 @@ const displayStages = stages => stages.map(stage => ({ ...stage, name: displaySt
 const displayDefinition = definition => definition.config
   ? { ...definition, config: { ...definition.config, stages: displayStages(definition.config.stages) } }
   : { ...definition, stages: displayStages(definition.stages) };
-function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sameOrigin, uploadAttachment, attachmentUrl }) {
+function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sameOrigin, uploadAttachment, attachmentUrl, emailTemplates }) {
   const attempts = new Map();
   const safe = fn => async (req, res) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -174,6 +174,11 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
     if (!actor.admin) P.fail(403, 'Administrator access is required.');
     res.json({ greeting: await engine.greetingFor(String(req.query.email || '').slice(0, 254)) || '' });
   }));
+  const adminOnly = fn => [requireAdmin, safe(async (req, res, actor) => { if (!actor.admin) P.fail(403, 'Administrator access is required.'); await fn(req, res); })];
+  app.get('/api/admin/email-templates', ...adminOnly(async (req, res) => res.json(await emailTemplates.list())));
+  app.post('/api/admin/email-templates', ...adminOnly(async (req, res) => res.status(201).json(await emailTemplates.save(req.body))));
+  app.get('/api/admin/email-templates/:id', ...adminOnly(async (req, res) => res.json(await emailTemplates.get(req.params.id) || P.fail(404, 'Template not found.'))));
+  app.delete('/api/admin/email-templates/:id', ...adminOnly(async (req, res) => { if (!await emailTemplates.remove(req.params.id)) P.fail(404, 'Template not found.'); res.json({ deleted: true }); }));
   app.post('/api/admin/workflows/messages', requireAdmin, safe(async (req, res, actor) => {
     if (!actor.admin) P.fail(403, 'Administrator access is required.');
     res.status(202).json(await engine.sendMessage(actor, req.body));

@@ -65,6 +65,7 @@ const {
   AuditLog
 } = require('./models');
 const emailGreeting = require('./services/platform/email-greeting').createEmailGreeting({ StudentAccount, Club });
+const emailTemplates = require('./services/platform/email-templates').createEmailTemplates({ SiteSetting });
 const { CV_UPLOAD_TTL_MS, requesterKey, resolveSpeakerHosting, speakerInviteTokenHash, publicSpeakerDuplicateKey, validateSpeakerPayload, validatePublicSpeakerInvitePayload, canReviewSpeakerRequest, canClubReviewSpeakerRequest, validClubSpeakerDecision, validSpeakerDecision, speakerResubmissionStatus, validateSpeakerCvAsset, decodeSpeakerCvData } = require('./services/speakers/speaker-requests');
 require('dotenv').config();
 
@@ -1596,6 +1597,7 @@ const dynamicWorkflowEngine = require('./services/workflow/workflow-engine').cre
   customRoles: require('./services/staff/custom-staff-role-model').CustomStaffRole,
   transport: getPasswordRecoveryTransport,
   greetingFor: emailGreeting,
+  emailTemplate: emailTemplates.get,
   afterCommit: announcePublishedContent,
   push: require('./services/workflow/content-request-notifications').createWorkflowPusher({ ClubAccount, NotificationDispatch, getAdminEmail: getConfiguredAdminEmail }),
   owesEventReport: async clubId => (await postEventReports.blockStatus(Number(clubId))).blocked,
@@ -1733,7 +1735,7 @@ async function customDashboardActor(req, res) {
 require('./services/staff/custom-staff-role-routes').registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service: customStaffRoleService,
   actorFor: workflowActor, dashboardActorFor: customDashboardActor, selectDashboardForRequest: selectCustomDashboardForRequest,
   ready: ensureReady, sameOrigin: isSameOriginRequest, requireAdmin });
-require('./services/workflow/workflow-routes').registerWorkflowRoutes(app, { engine: dynamicWorkflowEngine, actorFor: workflowActor,
+require('./services/workflow/workflow-routes').registerWorkflowRoutes(app, { engine: dynamicWorkflowEngine, emailTemplates, actorFor: workflowActor,
   requireAdmin, ready: ensureReady, sameOrigin: isSameOriginRequest,
   attachmentUrl: async attachment => {
     if (!cloudinaryConfigured) throw new (require('./services/workflow/workflow-policy').WorkflowError)(503, 'Private attachment storage is unavailable.');

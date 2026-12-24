@@ -121,7 +121,9 @@ const siteSettingSchema = new documents.Schema({
   // 'miu-stories' record: MIU Hub stories posted by MIU Events (JSON payload only).
   stories: { type: [documents.Schema.Types.Mixed], default: undefined },
   // 'view-counts' record: views per club and per event (JSON payload only, services/content/view-counts.js).
-  views: { type: documents.Schema.Types.Mixed, default: undefined }
+  views: { type: documents.Schema.Types.Mixed, default: undefined },
+  // 'email-template:<id>' records: { kind, content } (JSON payload only, services/platform/email-templates.js).
+  email: { type: documents.Schema.Types.Mixed, default: undefined }
 }, { timestamps: true });
 
 const universityContentSchema = new documents.Schema({

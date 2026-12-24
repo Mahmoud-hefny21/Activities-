@@ -1,8 +1,9 @@
 // Approvals of the admin dashboard: every request (the stuck ones first), and the stages a request goes through.
 import { useEffect, useRef, useState } from 'react';
-import { count, send, toast } from '../../lib/admin-api.mjs';
+import { confirmAction, count, send, toast, toastError } from '../../lib/admin-api.mjs';
 import { MIU_LOGO } from '../../lib/brand.js';
 import EMAIL from '../../../services/platform/email-words.json';
+import { fillTemplate } from '../../../services/platform/email-fill.mjs';
 import { Button, Dialog, Field, Loaded, Menu, Notice, PageActions, Panel, Segmented, Status, useData, useSave } from './admin-ui.jsx';
 import { actionLabels, Board, Notifications, request, roleName, typeLabels } from '../staff/workflow.jsx';
 
@@ -54,20 +55,54 @@ function Recipients({ people, roles, staff, text, onText, onPeople, onRoles }) {
   const add = () => { if (addresses(text).length) { onPeople([...new Set([...people, ...addresses(text)])]); onText(''); } };
   const groups = [...new Set(staff.flatMap(item => item.roles))].map(role => ({ role, label: `${roleName(role)} (${count(staff.filter(item => item.roles.includes(role)).length, 'person', 'people')})` }));
   const chip = (key, label, remove) => <span key={key} className="ad-tag ad-recipient">{label}<button type="button" aria-label={`Remove ${label}`} onClick={remove}>×</button></span>;
-  return <div className="ad-field"><label className="ad-label" htmlFor="messageTo">To</label>
-    {(people.length > 0 || roles.length > 0) && <div className="ad-tags">
+  return <div className="ad-field"><div className="ad-field-head"><label className="ad-label" htmlFor="messageTo">To</label>
+      <Menu label="Add a group" icon="userPlus" items={groups.filter(group => !roles.includes(group.role)).map(group => ({ label: group.label, onClick: () => onRoles([...roles, group.role]) }))}>Add a group</Menu></div>
+    <div className="ad-recipients" onClick={event => event.target === event.currentTarget && event.currentTarget.querySelector('input').focus()}>
       {groups.filter(group => roles.includes(group.role)).map(group => chip(group.role, group.label, () => onRoles(roles.filter(role => role !== group.role))))}
-      {people.map(email => chip(email, email, () => onPeople(people.filter(item => item !== email))))}</div>}
-    <div className="ad-recipients"><input id="messageTo" inputMode="email" list="messageRecipients" placeholder="name@example.com" autoCapitalize="none" spellCheck="false" autoFocus value={text}
-      onChange={event => onText(event.target.value)} onBlur={add} onKeyDown={event => { if (['Enter', ',', ';'].includes(event.key)) { event.preventDefault(); add(); } }} />
-      <Menu label="Add a group" icon="userPlus" kind="" items={groups.filter(group => !roles.includes(group.role)).map(group => ({ label: group.label, onClick: () => onRoles([...roles, group.role]) }))}>Add a group</Menu></div>
+      {people.map(email => chip(email, email, () => onPeople(people.filter(item => item !== email))))}
+      <input id="messageTo" inputMode="email" list="messageRecipients" placeholder={people.length || roles.length ? 'Add another' : 'name@example.com'} autoCapitalize="none" spellCheck="false" autoFocus value={text}
+      onChange={event => onText(event.target.value)} onBlur={add} onKeyDown={event => { if (['Enter', ',', ';'].includes(event.key)) { event.preventDefault(); add(); } }} /></div>
     <datalist id="messageRecipients">{staff.map(item => <option key={item.email} value={item.email}>{item.roles.map(roleName).join(', ')}</option>)}</datalist>
+  </div>;
+}
+// A picture for the top of the email as JPG, no wider than an email needs (sharp on a phone too). WebP does not show in Outlook.
+async function headerPicture(file) {
+  const bitmap = await createImageBitmap(file).catch(() => { throw new Error('Choose a PNG or JPG picture.'); }), canvas = document.createElement('canvas');
+  canvas.width = Math.min(1120, bitmap.width); canvas.height = Math.round(bitmap.height * canvas.width / bitmap.width);
+  const draw = canvas.getContext('2d'); draw.fillStyle = '#fff'; draw.fillRect(0, 0, canvas.width, canvas.height); draw.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  return canvas.toDataURL('image/jpeg', .85);
+}
+// Which design the email uses: MIU's own, or an uploaded one. value: { id, kind, content }, or null for MIU's.
+function Templates({ value, onChange }) {
+  const [items, setItems] = useState([]), [busy, setBusy] = useState(false), file = useRef(null), wanted = useRef('');
+  useEffect(() => { request('/api/admin/email-templates').then(setItems).catch(toastError); }, []);
+  const work = async job => { setBusy(true); try { await job(); } catch (error) { toastError(error); } setBusy(false); };
+  const pick = id => { wanted.current = id; return work(async () => {
+    const template = id ? await request('/api/admin/email-templates/' + encodeURIComponent(id)) : null;
+    if (wanted.current === id) onChange(template);
+  }); };
+  const upload = event => { const chosen = event.target.files[0]; event.target.value = ''; if (chosen) void work(async () => {
+    const html = /\.html?$/i.test(chosen.name), content = html ? await chosen.text() : await headerPicture(chosen);
+    const saved = await send('POST', '/api/admin/email-templates', { name: chosen.name.replace(/\.[^.]+$/, ''), kind: html ? 'html' : 'image', content });
+    wanted.current = saved.id; setItems(current => [...current, saved]); onChange({ ...saved, content }); toast('Template saved');
+  }); };
+  const remove = async () => { if (await confirmAction({ title: `Delete “${value.name}”?`, message: 'Messages already sent keep their design.', confirm: 'Delete', danger: true })) void work(async () => {
+    await send('DELETE', '/api/admin/email-templates/' + encodeURIComponent(value.id));
+    setItems(current => current.filter(item => item.id !== value.id)); onChange(null);
+  }); };
+  return <div className="ad-field"><div className="ad-field-head"><span className="ad-label">Template</span>
+      <span>{value && <Button kind="quiet" icon="trash" disabled={busy} aria-label="Delete this template" title="Delete this template" onClick={remove} />}
+        <Button kind="quiet" icon="upload" busy={busy} onClick={() => file.current.click()}>Upload</Button></span></div>
+    <Segmented label="Template" value={value?.id || ''} options={[{ value: '', label: 'MIU' }, ...items.map(item => ({ value: item.id, label: item.name }))]} onChange={pick} disabled={busy} />
+    <input ref={file} type="file" hidden data-template-file="" accept=".html,.htm,image/png,image/jpeg,image/webp" onChange={upload} />
+    <small>{'Upload a picture for the top, or an HTML file with {{message}} where the text goes.'}</small>
   </div>;
 }
 // The message is written inside the email as it arrives: logo, greeting, signature (services/platform/email-template.js).
 function Message({ onClose, onSent }) {
   const [staff, setStaff] = useState([]), [channel, setChannel] = useState('email'), { busy, error, save } = useSave();
   const [people, setPeople] = useState([]), [roles, setRoles] = useState([]), [text, setText] = useState(''), [message, setMessage] = useState(''), [greeting, setGreeting] = useState('');
+  const [title, setTitle] = useState(''), [template, setTemplate] = useState(null);
   const requestId = useRef(crypto.randomUUID()), byEmail = channel !== 'notification'; // a second try of the same message is not sent twice
   const everyone = [...new Set([...staff.filter(item => item.roles.some(role => roles.includes(role))).map(item => item.email), ...people, ...addresses(text)])], only = everyone.length === 1 ? everyone[0] : '';
   useEffect(() => { request('/api/admin/workflows/message-recipients').then(data => setStaff(data.recipients)).catch(() => { /* Any address can still be typed. */ }); }, []);
@@ -81,25 +116,30 @@ function Message({ onClose, onSent }) {
   const choose = set => value => { document.getElementById('messageForm').dataset.miuDirty = 'true'; set(value); };
   const submit = event => save(async form => {
     if (!everyone.length || text.trim() && !addresses(text).length) throw new Error('Enter a valid email address.');
-    const result = await send('POST', '/api/admin/workflows/messages', { ...Object.fromEntries(new FormData(form)), email: everyone, channel, requestId: requestId.current });
+    const result = await send('POST', '/api/admin/workflows/messages', { ...Object.fromEntries(new FormData(form)), email: everyone, channel, requestId: requestId.current, ...(byEmail && template ? { template: template.id } : {}) });
     if (typeof result?.id !== 'string' || !result.id || result.channel !== channel) throw new Error('Could not confirm the message was saved for delivery.');
     form.dataset.miuDirty = 'false';
     onClose(); void Promise.resolve(onSent()).catch(() => {});
     toast(result.channel !== 'notification' && result.emailStatus === 'unconfigured' ? 'Message saved. It is sent once email is set up on the server.' : everyone.length > 1 ? `Message sent to ${everyone.length} people` : 'Message sent');
   }, event);
+  const hello = greetsAlready.test(message) ? '' : everyone.length > 1 ? 'Dear [name of each person],' : greeting || EMAIL.greeting, own = byEmail && template?.kind === 'html';
+  const writing = <textarea name="message" aria-label="Message" placeholder="Write your message" required maxLength="5000" rows="7" dir="auto" value={message} onChange={event => setMessage(event.target.value)} />;
   return <Dialog side wide title="Send a message" onClose={onClose} footer={<>{error && <p className="ad-error" role="alert">{error}</p>}<Button data-close>Cancel</Button><Button kind="primary" icon="mail" type="submit" form="messageForm" busy={busy}>{everyone.length > 1 ? `Send to ${everyone.length} people` : 'Send'}</Button></>}>
     <form id="messageForm" className="ad-form is-single" autoComplete="off" onSubmit={submit}>
       <Recipients people={people} roles={roles} staff={staff} text={text} onText={setText} onPeople={choose(setPeople)} onRoles={choose(setRoles)} />
       {everyone.length > 1 && <p className="ad-private">Each person gets a separate copy and cannot see the others.</p>}
       <div className="ad-field"><span className="ad-label" aria-hidden="true">Send by</span><Segmented label="Send by" value={channel} options={CHANNELS} onChange={setChannel} /></div>
-      <Field label="Subject"><input name="title" required maxLength="160" dir="auto" /></Field>
-      <div className="ad-letter">
-        {byEmail && <img src={MIU_LOGO} alt="MIU" width="140" />}
-        {byEmail && !greetsAlready.test(message) && <p className="ad-letter-greeting">{everyone.length > 1 ? 'Dear [name of each person],' : greeting || EMAIL.greeting}</p>}
-        <textarea name="message" aria-label="Message" placeholder="Write your message" required maxLength="5000" rows="7" dir="auto" value={message} onChange={event => setMessage(event.target.value)} />
+      <Field label="Subject"><input name="title" required maxLength="160" dir="auto" value={title} onChange={event => setTitle(event.target.value)} /></Field>
+      {byEmail && <Templates value={template} onChange={setTemplate} />}
+      {own ? <><Field label="Message">{writing}</Field>
+        <iframe className="ad-letter-preview" title="How the email looks" sandbox="" srcDoc={fillTemplate(template.content, { subject: title, greeting: hello, message: message || 'Your message', signature: EMAIL.signature.join('\n') })} /></>
+      : <div className="ad-letter">
+        {byEmail && (template ? <img key={template.id} className="ad-letter-banner" src={template.content} alt="" /> : <img key="miu" src={MIU_LOGO} alt="MIU" width="140" />)}
+        {byEmail && hello && <p className="ad-letter-greeting">{hello}</p>}
+        {writing}
         {channel === 'both' && <span className="ad-letter-button">Open MIU Activities</span>}
         {byEmail && <p className="ad-letter-signature">{EMAIL.signature[0]}<br /><b>{EMAIL.signature[1]}</b><br />{EMAIL.signature[2]}</p>}
-      </div>
+      </div>}
     </form>
   </Dialog>;
 }

@@ -3,7 +3,7 @@ const { isDeepStrictEqual } = require('node:util');
 const P = require('./workflow-policy');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
 const { WorkflowDefinition, WorkflowNotification } = require('./workflow-models');
-const { emailContent } = require('../platform/email-template');
+const { emailInTemplate } = require('../platform/email-templates');
 const { greetsAlready } = require('../platform/email-greeting');
 // An email nobody could send for three days is old news. Without this limit, a site that gets its mail server later
 // would send every notice since its first day at once. "Retry" sets nextAttemptAt again, so that still works.
@@ -23,7 +23,7 @@ function requestEmail(record, comment, selected) {
 }
 const pending = role => ({ supervisor: 'pending_supervisor', english: 'pending_english', security: 'pending_security', dean: 'pending_dean', president: 'pending_club', head: 'pending_club' }[role] || 'pending_pr');
 function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, publish, validatePatch, transport, afterCommit = async () => {}, unpublish = async () => {}, afterRemove = async () => {}, owesEventReport = async () => false, env = process.env,
-  definitions = WorkflowDefinition, notifications = WorkflowNotification, customRoles = null, push = async () => {}, greetingFor = async () => undefined, adminEmail = () => env.ADMIN_EMAIL || '' }) {
+  definitions = WorkflowDefinition, notifications = WorkflowNotification, customRoles = null, push = async () => {}, greetingFor = async () => undefined, emailTemplate = async () => null, adminEmail = () => env.ADMIN_EMAIL || '' }) {
   // Approved content with a future publishAt waits as 'scheduled'. Content that was live before (publishedAt set) never
   // goes back to waiting, so approval does not hide live content.
   const waitsForSchedule = record => !['entry_permit', 'year_plan'].includes(record.type) && !record.publishedAt
@@ -78,12 +78,14 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     if (emails.some(email => email.length > 254 || !/^[^\s@<>(),;:\\"]+@[^\s@<>(),;:\\"]+\.[^\s@<>(),;:\\"]+$/.test(email))) P.fail(422, 'Enter a valid recipient email.');
     if (!title || title.length > 160 || /[\r\n\u0000-\u001f\u007f]/.test(title)) P.fail(422, 'Enter a title of up to 160 characters on one line.');
     if (!message || message.length > 5000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(message)) P.fail(422, 'Enter a message of up to 5,000 characters.');
+    const template = channel === 'notification' || !payload.template ? '' : String(payload.template);
+    if (template && !await emailTemplate(template)) P.fail(422, 'This template was deleted. Choose another one.');
     if (typeof requestId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestId)) P.fail(422, 'Reload the page before sending.');
     let result;
     await transaction(async session => {
       const saved = await notifications.find({ kind: 'message', requestRef: requestId }).session(session).lean();
       if (saved.length) {
-        if (saved.length !== emails.length || saved.some(row => !emails.includes(row.recipientEmail) || row.title !== title || row.message !== message || row.delivery?.channel !== channel || row.delivery?.senderEmail !== actor.email)) P.fail(409, 'This message was already submitted. Start a new message.');
+        if (saved.length !== emails.length || saved.some(row => !emails.includes(row.recipientEmail) || row.title !== title || row.message !== message || row.delivery?.channel !== channel || row.delivery?.senderEmail !== actor.email || (row.delivery?.template || '') !== template)) P.fail(409, 'This message was already submitted. Start a new message.');
         [result] = saved; return;
       }
       if (channel !== 'email') {
@@ -92,7 +94,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
       }
       const emailConfigured = transport() && env.EMAIL_FROM && (env.SITE_URL || env.ONESIGNAL_SITE_URL || env.APP_BASE_URL);
       [result] = await notifications.create(emails.map(email => ({ eventKey: crypto.createHash('sha256').update(`message:${actor.email}:${requestId}:${email}`).digest('hex'), recipientEmail: email, kind: 'message', requestRef: requestId,
-        title, message, link: '/pages/workflow.html', delivery: { channel, senderEmail: actor.email },
+        title, message, link: '/pages/workflow.html', delivery: { channel, senderEmail: actor.email, ...(template ? { template } : {}) },
         emailStatus: channel === 'notification' ? null : emailConfigured ? 'pending' : 'unconfigured' })), { session });
       await audit(actor, 'message_queued', 'notification', result, { recipient: emails.join(', '), channel }, session);
     });
@@ -434,6 +436,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
       const sender = transport(), base = env.SITE_URL || env.ONESIGNAL_SITE_URL || env.APP_BASE_URL;
       if (!sender || !env.EMAIL_FROM || !base) return;
       const origin = new URL(base); if (!['http:', 'https:'].includes(origin.protocol)) return;
+      const templates = new Map(); // read once for all the people of a message; a deleted one: MIU's own design
       for (let jobs = null; !jobs || jobs.length === 10;) { // a message to many people goes out in one go, ten at a time
       const now = new Date();
       jobs = await notifications.find({ 'delivery.channel': { $ne: 'notification' }, emailStatus: { $in: ['pending', 'failed', 'unconfigured', 'sending'] }, attempts: { $lt: 5 }, nextAttemptAt: { $lte: now, $gte: new Date(now - EMAIL_MAX_AGE_MS) }, $or: [{ leaseUntil: null }, { leaseUntil: { $lt: now } }] }).sort({ createdAt: 1 }).limit(10).lean();
@@ -463,7 +466,9 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
         try {
           const content = job.delivery?.email || { title: job.title, message: job.message };
           const greeting = job.kind === 'message' && greetsAlready(job.message) ? '' : await greetingFor(job.recipientEmail);
-          const delivery = await sender.sendMail({ from: env.EMAIL_FROM, to: job.recipientEmail, subject: (job.kind === 'message' ? '' : 'MIU Activities: ') + content.title, ...emailContent({ ...content, greeting, heading: job.kind !== 'message',
+          const template = job.delivery?.template;
+          if (template && !templates.has(template)) templates.set(template, await emailTemplate(template));
+          const delivery = await sender.sendMail({ from: env.EMAIL_FROM, to: job.recipientEmail, subject: (job.kind === 'message' ? '' : 'MIU Activities: ') + content.title, ...await emailInTemplate(templates.get(template), { ...content, greeting, heading: job.kind !== 'message',
             button: job.kind === 'message' && job.delivery?.channel === 'email' ? null : { label: ['message', 'configuration'].includes(job.kind) ? 'Open MIU Activities' : 'Open the request', url: new URL(job.link, origin).toString() } }), messageId: `<workflow-${job.eventKey}@miu-clubs.local>` });
           if (delivery.rejected?.length || Array.isArray(delivery.accepted) && !delivery.accepted.length) throw new Error('EMAIL_REJECTED');
           await transaction(async session => {

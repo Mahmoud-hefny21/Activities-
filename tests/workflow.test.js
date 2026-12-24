@@ -49,7 +49,7 @@ function fixture(options = {}) {
   }, async endSession() {} }; } };
   const engine = createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, definitions, notifications, customRoles,
     publish: async record => { published.push(record.id); }, unpublish: async record => { published.splice(published.indexOf(record.id), 1); }, validatePatch: async () => {}, transport: () => options.transport || null,
-    adminEmail: () => admin.email, owesEventReport: async () => options.owes === true, push: async notice => { options.pushes?.push(notice); }, greetingFor: async email => options.names?.[email], env: options.env || {} });
+    adminEmail: () => admin.email, owesEventReport: async () => options.owes === true, push: async notice => { options.pushes?.push(notice); }, greetingFor: async email => options.names?.[email], emailTemplate: async id => options.templates?.[id] || null, env: options.env || {} });
   const create = (type = 'event', overrides = {}) => engine.createNew('content', { id: ContentRequest.rows.length + 1, type, title: 'Club event', clubId: 1, clubName: 'Club One', description: 'Original description', date: '2030-10-20', time: '10:00', location: 'Main hall', status: 'pending_supervisor', ...overrides }, owner);
   const decision = (row, role, action = 'approve', extra = {}) => engine.decide('content', row.id, actor(role), { revision: row.workflow.revision, action, comment: 'Review instructions', ...extra });
   return { engine, create, decision, ContentRequest, SpeakerRequest, definitions, notifications, AuditLog, ClubAccount, published, customRoles };
@@ -87,6 +87,20 @@ test('a message to several people is a separate email for each, and nobody sees 
   await assert.rejects(f.engine.sendMessage(admin, { ...payload, email: ['a1@example.test'] }), /already submitted/);
   await assert.rejects(f.engine.sendMessage(admin, { ...payload, requestId: crypto.randomUUID(), channel: 'both', email: [owner.email, 'a1@example.test'] }), /Choose email for: a1@example\.test\./);
   for (const wrong of [[], ['a1@example.test', 'x'], Array.from({ length: 501 }, (_, i) => `b${i}@example.test`)]) await assert.rejects(f.engine.sendMessage(admin, { ...payload, requestId: crypto.randomUUID(), email: wrong }), P.WorkflowError);
+});
+
+test('a message goes out in the chosen template, and in the own design when it was deleted meanwhile', async () => {
+  const sent = [], settings = { templates: { t1: { kind: 'html', content: '<h1>{{subject}}</h1>{{message}}<i>{{signature}}</i>' }, t2: { kind: 'html', content: '{{message}}' } } }, f = fixture(settings);
+  const payload = { requestId: crypto.randomUUID(), email: 'a@example.test', channel: 'email', title: 'Hi <b>', message: 'One\n{{subject}}', template: 't1' };
+  await assert.rejects(f.engine.sendMessage(admin, { ...payload, template: 'gone' }), /was deleted/);
+  await f.engine.sendMessage(admin, payload); await f.engine.sendMessage(admin, { ...payload, requestId: crypto.randomUUID(), template: 't2' });
+  await assert.rejects(f.engine.sendMessage(admin, { ...payload, template: 't2' }), /already submitted/);
+  delete settings.templates.t2;
+  const g = fixture({ ...settings, transport: { async sendMail(message) { sent.push(message); return { accepted: [message.to], messageId: 'id' }; } }, env: { EMAIL_FROM: 'site@example.test', SITE_URL: 'https://example.test' } });
+  g.notifications.rows.push(...structuredClone(f.notifications.rows)); await g.engine.deliver();
+  const [first, second] = ['Hi', 'miu-logo'].map(word => sent.find(item => item.html.includes(word === 'Hi' ? '<h1>' : word)).html);
+  assert.equal(first, '<h1>Hi &#60;b&#62;</h1>Dear Sir or Madam,<br><br>One<br>{{subject}}<i>Kind regards,<br>MIU Activities Team<br>Misr International University</i>');
+  assert.match(second, /One<br>/);
 });
 
 test('direct message validation rejects untrusted senders, header injection and invalid payloads without writes', async () => {
