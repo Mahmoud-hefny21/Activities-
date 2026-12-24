@@ -9,7 +9,7 @@ MainSIS shell, no SisAuth keys. Users sign in with the site's own Google / admin
 | Image | `10.0.0.126:32000/miu-activities:<BuildId>` (pulled as `localhost:32000/...`) |
 | Manifests | `deploy/kubernetes/app.yaml` (Deployment, Service port **5037**, Ingress class `nginx`) |
 | Settings | Secret `miu-activities-env`, written by the pipeline from its secret variables |
-| Pipeline | `azure-pipelines.yml` (manual runs), service connection `126kubernate` |
+| Pipeline | `azure-pipelines.yml`, kept in Azure DevOps only (manual runs), service connection `126kubernate` |
 | Container | Node 22, port 8080, non-root, one replica, `/app/state` in an emptyDir (reset on redeploy, like /tmp on Vercel) |
 | Database | Our SQL Server: `MIU_Activities` on `10.0.0.211` (pipeline variable `databaseProvider=sqlserver`) |
 

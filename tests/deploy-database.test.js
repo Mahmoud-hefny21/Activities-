@@ -60,12 +60,8 @@ test('a container updates an older database before it opens, and a restart does 
   assert.match(read('Dockerfile'), /deploy-database\.cjs' --start; exec node server\.js/);
 });
 
-test('the pipeline updates the database before the new version starts, and the site never gets that login', () => {
-  const pipeline = read('azure-pipelines.yml');
-  const update = pipeline.indexOf('deploy-database.cjs'), apply = pipeline.indexOf("displayName: 'Apply settings and app'");
-  assert.ok(update > 0 && update < apply);
-  const site = pipeline.slice(pipeline.indexOf('$required = @('), pipeline.indexOf("displayName: 'Write app settings'"));
-  assert.doesNotMatch(site, /OPERATIONS/);
+test('the image can update the database by itself before the site opens', () => {
+  assert.match(read('Dockerfile'), /deploy-database\.cjs' --start; exec node server\.js/);
   // The image must hold everything the step needs.
   const ignored = read('.dockerignore').split('\n');
   for (const folder of ['changed database script/', 'services/', 'database/', 'public/', 'models.js']) assert.ok(!ignored.includes(folder), folder);
