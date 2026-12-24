@@ -118,7 +118,9 @@ stages:
                       'CLOUDINARY_URL', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET',
                       'ONESIGNAL_APP_ID', 'ONESIGNAL_REST_API_KEY',
                       'SMTP_HOST', 'SMTP_PORT', 'SMTP_USER', 'SMTP_PASSWORD', 'SMTP_SECURE', 'EMAIL_FROM', 'POST_EVENT_REPORTS_FROM',
-                      'OPENAI_API_KEY', 'OPENAI_MODEL', 'ASK_AI_DAILY_LIMIT', 'GRADUATES_SYNC_KEY')
+                      'OPENAI_API_KEY', 'OPENAI_MODEL', 'ASK_AI_DAILY_LIMIT', 'GRADUATES_SYNC_KEY',
+                      'GRADUATES_SOURCE_URL', 'GRADUATES_SOURCE_KEY', 'GRADUATES_SOURCE_HEADER', 'GRADUATES_SOURCE_ONLY_GRADUATES',
+                      'GRADUATES_SQL_HOST', 'GRADUATES_SQL_PORT', 'GRADUATES_SQL_DATABASE', 'GRADUATES_SQL_USER', 'GRADUATES_SQL_PASSWORD', 'GRADUATES_SQL_VIEW', 'GRADUATES_SQL_ACCEPT_UNVERIFIED_CERTIFICATE')
                     $value = { param($name) $v = [Environment]::GetEnvironmentVariable("APP_$name"); if (-not $v -or $v -like '$(*') { $null } else { $v } }
                     $missing = $required | Where-Object { -not (& $value $_) }
                     if ($missing) {
@@ -182,6 +184,17 @@ stages:
                     APP_OPENAI_MODEL: $(OPENAI_MODEL)
                     APP_ASK_AI_DAILY_LIMIT: $(ASK_AI_DAILY_LIMIT)
                     APP_GRADUATES_SYNC_KEY: $(GRADUATES_SYNC_KEY)
+                    APP_GRADUATES_SOURCE_URL: $(GRADUATES_SOURCE_URL)
+                    APP_GRADUATES_SOURCE_KEY: $(GRADUATES_SOURCE_KEY)
+                    APP_GRADUATES_SOURCE_HEADER: $(GRADUATES_SOURCE_HEADER)
+                    APP_GRADUATES_SOURCE_ONLY_GRADUATES: $(GRADUATES_SOURCE_ONLY_GRADUATES)
+                    APP_GRADUATES_SQL_HOST: $(GRADUATES_SQL_HOST)
+                    APP_GRADUATES_SQL_PORT: $(GRADUATES_SQL_PORT)
+                    APP_GRADUATES_SQL_DATABASE: $(GRADUATES_SQL_DATABASE)
+                    APP_GRADUATES_SQL_USER: $(GRADUATES_SQL_USER)
+                    APP_GRADUATES_SQL_PASSWORD: $(GRADUATES_SQL_PASSWORD)
+                    APP_GRADUATES_SQL_VIEW: $(GRADUATES_SQL_VIEW)
+                    APP_GRADUATES_SQL_ACCEPT_UNVERIFIED_CERTIFICATE: $(GRADUATES_SQL_ACCEPT_UNVERIFIED_CERTIFICATE)
 
                 # The new version needs its tables and data first. This step uses the operations login, or else the
                 # site's own. It makes a backup, and an error stops the run here: the site that is running now stays up,

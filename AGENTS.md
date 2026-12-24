@@ -67,8 +67,9 @@ anything users see or do. Read all of this before changing code.
   A graduate cannot be in a club: every place that adds a member, accepts an application or gives a club role asks
   `services/graduates/graduate-check.js`. All three can undo a graduation: `services/graduates/graduation-undo.js` puts back the
   snapshot taken that day, or refuses and changes nothing. The Graduate row stays with `undoneAt`; skip those rows when reading Graduate.
-  The university's system graduates students by itself through `POST /api/integrations/graduates` (`services/graduates/graduate-sync.js`,
-  contract in `docs/graduates-sync.md`), only when `GRADUATES_SYNC_KEY` is set. It never overrules an undo by staff.
+  The university's system graduates students by itself (`services/graduates/graduate-sync.js`, contract in
+  `docs/graduates-sync.md`): it posts to `/api/integrations/graduates`, or this site reads their address or SQL view every hour
+  (`graduate-source.js`). Each is off without its settings. It never overrules an undo by staff.
   Everything on a template is a layer in its `fields.layers` (`client/lib/certificate-layout.mjs`: the editor and the PDF both place with it; `layersOf` reads older layouts).
   `services/graduates/miu-certificate-design.js` is the site's own design; adding it copies it into the database. Deleting a design only takes it off the list;
   its files stay for the certificates issued with it. The owner decided on 2026-12-24 that the Dean's signature

@@ -48,7 +48,7 @@ async function site(t, role = 'pr', change = () => {}, extra = {}) {
   change(models);
   const who = { role }, app = express();
   app.use(express.json());
-  registerGraduates(app, { ...models, isActivityEnded: date => date < '2026-01-01', databaseReady: () => true, sameOrigin: req => !req.headers.origin, inTransaction: work => work({}), recordClosedStaffAccount: async () => {},
+  const readSource = registerGraduates(app, { sourceEnv: {}, ...models, isActivityEnded: date => date < '2026-01-01', databaseReady: () => true, sameOrigin: req => !req.headers.origin, inTransaction: work => work({}), recordClosedStaffAccount: async () => {},
     getAccount: async () => who.role && who.role !== 'admin' ? { role: who.role, email: `${who.role}@miuegypt.edu.eg` } : null, isAdmin: async () => who.role === 'admin', ...extra });
   const server = app.listen(0); t.after(() => server.close());
   const call = async (method, path, body, type = 'application/json') => {
@@ -56,7 +56,7 @@ async function site(t, role = 'pr', change = () => {}, extra = {}) {
     const bytes = Buffer.from(await response.arrayBuffer());
     return { status: response.status, bytes, body: response.headers.get('content-type')?.includes('json') ? JSON.parse(bytes) : null };
   };
-  return { models, who, call, url: `http://127.0.0.1:${server.address().port}` };
+  return { models, who, call, readSource, url: `http://127.0.0.1:${server.address().port}` };
 }
 async function pdfDesign(width = 842, height = 595, rotate = 0) {
   const pdf = await PDFDocument.create(), page = pdf.addPage([width, height]);
@@ -111,6 +111,43 @@ test('the university\'s system graduates students by itself, only with its key',
   const on = days => new Date(Date.now() + days * 86400000).toISOString();
   assert.deepEqual(await results({ students: [{ email }, { email, graduationDate: on(-1) }, { email, graduationDate: 'soon' }] }), Array(3).fill('undone_by_staff'));
   assert.deepEqual(await results({ students: [{ email, graduationDate: on(1) }] }), ['graduated'], 'a later graduation counts');
+});
+
+test('the news is understood however their system writes it', async t => {
+  const key = 'k'.repeat(40), sent = async (body, headers = { 'X-Api-Key': key }) => {
+    const { url, models } = await site(t, '', withRoles, { syncKey: () => key });
+    const response = await fetch(`${url}/api/integrations/graduates`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) });
+    return [(await response.json()).results?.map(item => item.result), models.Graduate.rows.map(row => row.email)];
+  };
+  for (const body of [[email], { Email: email }, { data: { items: [{ student_email: email, AcademicStatus: 'Graduated' }] } }, { StudentCode: '2021/00001' }, [{ Email: 'nour@alumni.test', StudentID: '2021/00001', Status: 'Alumni' }], [{ mail: email, IsGraduated: 1 }], [{ email, status: 'خريج' }]])
+    assert.deepEqual(await sent(body), [['graduated'], [email]], JSON.stringify(body));
+  for (const status of ['Enrolled', 'Graduating', 'Not graduated', '', null, false, 0]) assert.deepEqual(await sent([{ email, status }]), [['not_a_graduate'], []], String(status));
+  assert.deepEqual(await sent([{ StudentCode: '1999/99999' }]), [['not_found'], []]);
+});
+
+test('this site reads the graduates from their address, and stops when the answer cannot be right', async t => {
+  let answer = [{ Email: email, Status: 'Enrolled' }], asked;
+  const theirs = express().get('/graduates', (req, res) => { asked = req.get('authorization'); res.json(answer); }).listen(0);
+  t.after(() => theirs.close());
+  const env = { GRADUATES_SOURCE_URL: `http://127.0.0.1:${theirs.address().port}/graduates`, GRADUATES_SOURCE_KEY: 'their-key' };
+  t.mock.method(console, 'log', () => {});
+  const errors = t.mock.method(console, 'error', () => {}), said = () => errors.mock.calls.map(call => call.arguments.join(' ')).join();
+  const { models, readSource } = await site(t, '', withRoles, { sourceEnv: env });
+  await readSource();
+  assert.deepEqual([asked, models.Graduate.rows.length], ['Bearer their-key', 0]);
+  answer = [{ Email: email }];
+  await readSource();
+  assert.equal(models.Graduate.rows.length, 0, 'a list that does not say who graduated is not a list of graduates');
+  const crowd = Array.from({ length: 30 }, (_, index) => `s${index}@x.test`);
+  models.StudentAccount.rows.push(...crowd.map(address => ({ _id: address, email: address, name: address })));
+  answer = crowd.map(address => ({ Email: address, Status: 'Graduated' }));
+  await readSource();
+  assert.equal(models.Graduate.rows.length, 0);
+  assert.match(said(), /30 of 31 students would graduate at once/);
+  answer = { data: [{ Email: email, Status: 'Graduated' }, { Email: 'stranger@x.test', Status: 'Graduated' }] };
+  await readSource(); await readSource();
+  assert.deepEqual(models.Graduate.rows.map(row => row.email), [email]);
+  assert.equal((await site(t)).readSource, null, 'off without its settings');
 });
 
 test('someone with a club role and no other record can graduate too', async t => {

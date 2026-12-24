@@ -622,7 +622,7 @@ spreadsheets). Corrections are applied only after the owner approves them, by a 
 | `ADMIN_SESSION_SECRET`, `LOGIN_ATTEMPT_SECRET`, `VISITOR_TRACKING_SECRET`, `SPEAKER_INVITE_SECRET` | secret variables | Signing keys (keep Vercel's values) |
 | `GOOGLE_CLIENT_ID` | secret variable | Google sign-in |
 | `CLOUDINARY_*`, `ONESIGNAL_*`, `SMTP_*`, `EMAIL_FROM`, `POST_EVENT_REPORTS_FROM`, `OPENAI_*`, `ASK_AI_DAILY_LIMIT`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | secret variables | Integrations |
-| `GRADUATES_SYNC_KEY` | secret variable | The university's system reports graduates (`docs/graduates-sync.md`) |
+| `GRADUATES_SYNC_KEY`, or `GRADUATES_SOURCE_*`, or `GRADUATES_SQL_*` | secret variables | The university's system reports graduates, or this site reads them (`docs/graduates-sync.md`) |
 | `MIUSIS_*` | secret variables (Phase C) | Student lookup |
 
 ## Appendix B: Useful commands
