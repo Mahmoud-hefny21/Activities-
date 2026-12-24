@@ -50,6 +50,19 @@ test('SEC-01: the club-event cleanup matches exact events and refuses to shift l
   assert.deepEqual(plan(clubs, [{ clubId: 1, eventIndex: 3, eventRequestId: 9 }]).blockers, [], 'requestId registrations do not move');
 });
 
+test('SEC-01: only MIU\'s own named test events are deleted, never a real event with the same number', async () => {
+  const { removeTestEvents } = require('../changed database script/remove-test-club-events.cjs');
+  const run = async saved => {
+    const deleted = [], rows = list => { const chain = { select: () => chain, session: () => chain, lean: async () => list }; return chain; };
+    const model = (name, list = []) => ({ find: () => rows(list), deleteOne: async filter => deleted.push([name, filter]), deleteMany: async filter => deleted.push([name, filter]) });
+    await removeTestEvents({ Club: model('Club'), UniversityContent: model('UniversityContent', saved), EventRegistration: model('EventRegistration'), AttendanceRecord: model('AttendanceRecord'), AttendanceSession: model('AttendanceSession') });
+    return deleted;
+  };
+  const id = 1796601552385117, link = { clubId: 0, eventRequestId: id };
+  assert.deepEqual(await run([{ id, title: 'test', date: '2026-12-07' }]), [['UniversityContent', { id }], ['EventRegistration', link], ['AttendanceRecord', link], ['AttendanceSession', link]]);
+  assert.deepEqual(await run([{ id, title: 'Career day', date: '2026-12-07' }, { id: 1796292151993514, title: 'Test', date: '2027-01-05' }]), []);
+});
+
 test('BUG-12: my-attendance returns only the signed-in student\'s registrations, check-ins and history', async () => {
   const { registerReverseAttendance } = require('../services/attendance/reverse-attendance-routes');
   const routes = new Map();

@@ -18,7 +18,7 @@ anything users see or do. Read all of this before changing code.
    Every change to a table, or to how something is saved, comes in the same commit with the step that updates the owner's
    original database by itself at the next `npm start`: structure = the next file in `database/migrations/`, then
    `node scripts/build-original-sync.cjs`; data = `changed database script/fix-club-data.cjs`. These only add and edit, never delete
-   (one exception the owner asked for: the three test events in `remove-test-club-events.cjs`).
+   (one exception the owner asked for: the six test events in `remove-test-club-events.cjs`).
 4. **Never commit** `.env*` or `database-backup/`. Views are counted in the database (`services/content/view-counts.js`);
    `data/club-views.json` and `data/event-views.json` are only the numbers it starts from.
 5. Do not re-add `.html` files. Pages are React files rendered by the server.

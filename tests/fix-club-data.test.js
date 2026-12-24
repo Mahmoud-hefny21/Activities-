@@ -70,7 +70,7 @@ test('the data script gives a co-head the committee on the badge, only where the
     committeeOnBadge('Tuners', 'Vocalist', 'Co-Head media& marketing')], ['', '', '', '']);
 });
 
-test('the automatic data script only edits: nothing in it deletes saved data, except the three test events the owner named', () => {
+test('the automatic data script only edits: nothing in it deletes saved data, except the six test events the owner named', () => {
   const read = file => require('node:fs').readFileSync(require('node:path').join(__dirname, '../changed database script', file), 'utf8');
   for (const file of ['fix-club-data.cjs', 'database-structure.cjs']) assert.doesNotMatch(read(file), /\b(deleteOne|deleteMany|findOneAndDelete|splice|removeHead|removeVicePresident|DELETE|TRUNCATE|DROP)\b/, file);
   assert.doesNotMatch(read('fix-club-data.cmd'), /remove-ui-test-content/);
