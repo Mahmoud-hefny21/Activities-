@@ -1916,6 +1916,8 @@ html[data-theme="dark"] .student-attendance-status.is-verified { background: rgb
 .graduate-choices .sa-stat { align-content: space-between; gap: 6px; font: inherit; text-align: start; cursor: pointer; }
 .graduate-choices .sa-stat:hover { border-color: #8e1b2c; }
 .graduate-choices .sa-stat strong { font-size: 15px; line-height: 1.35; }
+.graduate-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px; }
+.graduate-days > :first-child { grid-column: 1 / -1; }
 .graduate-path { display: flex; flex-wrap: wrap; gap: 10px; }
 .graduate-heading { margin: 6px 0 0; font-size: 15px; font-weight: 800; color: var(--text-main); }
 .graduate-lines { padding: 0; border: 0; }

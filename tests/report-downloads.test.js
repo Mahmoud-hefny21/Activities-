@@ -320,7 +320,7 @@ test('organizer and usher event roles export separately from membership and memb
 test('all events download: a list, everyone once, and one short sheet for each event, for the chosen days', async t => {
   const ExcelJS = require('exceljs');
   const checkIn = (eventRequestId, eventTitle, eventDate, email, extra = {}) => ({ clubId: 1, itemType: 'event', eventRequestId, eventTitle, eventDate, name: email.split('@')[0], email, attendedAt: new Date(eventDate + 'T10:00:00Z'), approvalStatus: 'approved', ...extra });
-  const saved = [checkIn(10, 'Opening', '2026-01-01', 'student@miuegypt.edu.eg'), checkIn(11, 'Closing', '2026-12-31', 'old@miuegypt.edu.eg', { studentAccountId: 's1', attendanceAudience: 'all_students' }),
+  const saved = [checkIn(10, 'Opening', '2026-01-01', 'student@miuegypt.edu.eg', { checkedOutAt: new Date('2026-01-01T11:30:00Z') }), checkIn(11, 'Closing', '2026-12-31', 'old@miuegypt.edu.eg', { studentAccountId: 's1', attendanceAudience: 'all_students' }),
     checkIn(10, 'Opening', '2026-01-01', 'mona2100002@miuegypt.edu.eg'), checkIn(10, 'Opening', '2026-01-01', 'rejected@miuegypt.edu.eg', { approvalStatus: 'rejected' }),
     checkIn(30, 'Opening', '2026-02-02', 'mona2100002@miuegypt.edu.eg', { itemType: 'booth' }), checkIn(31, 'Books: old/new? A very long name of a booth', '2026-02-03', 'mona2100002@miuegypt.edu.eg', { itemType: 'booth' })];
   const { request } = await harness(t, { AttendanceRecord: { find: () => q(saved) }, Graduate: { find: () => q([{ email: 'student@miuegypt.edu.eg' }]) },
@@ -336,7 +336,8 @@ test('all events download: a list, everyone once, and one short sheet for each e
   assert.deepEqual(rows(book.getWorksheet('Events')).map(row => [row[0], row[2], row[3]]), [['Outside', '2027-01-01', 0], ['Closing', '2026-12-31', 1], ['Books: old/new? A very long name of a booth', '2026-02-03', 1], ['Opening', '2026-02-02', 1], ['Opening', '2026-01-01', 2], ['Undated', '', 0]]);
   assert.equal(book.getWorksheet('Events').getCell('A6').value.hyperlink, "#'Opening (2)'!A1");
   assert.deepEqual(rows(book.getWorksheet('All people')), [['Full Student Name', '2021/00001', 'student@miuegypt.edu.eg', '010', 'Faculty of Pharmacy', 'Yes', 2], ['mona2100002', '2021/00002', 'mona2100002@miuegypt.edu.eg', '', '', 'No', 3]]);
-  assert.deepEqual(rows(book.getWorksheet('Opening (2)')).map(row => [row[0], row[6]]), [['Full Student Name', '1 Jan 2026, 12:00 pm'], ['mona2100002', '1 Jan 2026, 12:00 pm']]);
+  assert.deepEqual(rows(book.getWorksheet('Opening (2)')).map(row => [row[0], row[6], row[7]]), [['Full Student Name', '1 Jan 2026, 12:00 pm', '1 Jan 2026, 1:30 pm'], ['mona2100002', '1 Jan 2026, 12:00 pm', 'Not checked out']]);
+  assert.equal(book.getWorksheet('Opening (2)').getCell('H3').fill.fgColor.argb, 'FFFFF3C4');
   const february = await load('?start=2026-02-01&end=2026-02-28');
   assert.deepEqual(february.worksheets.map(sheet => sheet.name), ['Events', 'All people', long, 'Opening']);
   assert.deepEqual(rows(february.getWorksheet('All people')).map(row => [row[0], row[6]]), [['mona2100002', 2]]);

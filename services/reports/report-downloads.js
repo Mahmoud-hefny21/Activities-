@@ -226,7 +226,7 @@ function registerReportDownloads(app, deps) {
     if (start !== undefined && !period(start, start) || end !== undefined && !period(end, end) || start && end && start > end) return res.status(400).json({ message: 'Choose a valid first and last day.' });
     try {
       const clubs = await authorizedSources(req.downloadAccount, 'all');
-      const saved = (await AttendanceRecord.find({}).select('clubId itemType eventRequestId eventTitle eventDate eventTime name email universityId major attendedAt approvalStatus studentAccountId').lean()).filter(r => r.approvalStatus !== 'rejected');
+      const saved = (await AttendanceRecord.find({}).select('clubId itemType eventRequestId eventTitle eventDate eventTime name email universityId major attendedAt checkedOutAt approvalStatus studentAccountId').lean()).filter(r => r.approvalStatus !== 'rejected');
       const events = activitiesOf(clubs, saved, date => !start && !end || period(date, date) && (!start || date >= start) && (!end || date <= end))
         .sort((a, b) => String(b.date).localeCompare(String(a.date)) || a.title.localeCompare(b.title));
       if (!events.length) return res.status(404).json({ message: 'There are no events in these days.' });
@@ -237,10 +237,11 @@ function registerReportDownloads(app, deps) {
       const emails = [...new Set(saved.map(emailOf).filter(Boolean))];
       const students = emails.length ? await StudentAccount.find({ email: { $in: emails } }).select('email name universityId major phone').lean() : [];
       const profiles = new Map(students.map(s => [s.email.toLowerCase(), s])), phones = await phonesByEmail(emails, students), graduated = await graduatedAmong(Graduate, emails);
+      const { checkoutEndTimes, stayLabel } = require('../attendance/event-attendance-context'), endOf = await checkoutEndTimes(saved, { Club, UniversityContent });
       const personOf = record => {
         const email = emailOf(record), profile = profiles.get(email);
         return [email, { name: profile?.name || record.name || email, universityId: displayMiuId(profile?.universityId || record.universityId, email), email, phone: phones.get(email) || '',
-          major: profile?.major || record.major || '', graduate: graduated.has(email), attendedAt: record.attendedAt }];
+          major: profile?.major || record.major || '', graduate: graduated.has(email), attendedAt: record.attendedAt, checkedOutAt: record.checkedOutAt, stayed: stayLabel(record, endOf(record)) }];
       };
       const buffer = await require('./all-events-workbook').allEventsWorkbook(events.map(event => ({ ...event, people: [...new Map(saved.filter(r => isCheckInOf(event, r)).map(personOf)).values()] })));
       if (!events.some(event => event.verifiedCount)) res.setHeader('X-Export-Empty', 'verified');

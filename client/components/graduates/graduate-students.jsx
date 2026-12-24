@@ -37,18 +37,21 @@ function MarkGraduated({ ui, onClose, onDone }) {
 }
 
 function DownloadEvents({ ui, onClose, onDone }) {
-  const [days, setDays] = useState({ start: '', end: '' }), [state, setState] = useState({ busy: false, error: '' });
+  const [all, setAll] = useState(true), [days, setDays] = useState({ start: '', end: '' }), [state, setState] = useState({ busy: false, error: '' });
   async function download() {
+    if (!all && !(days.start && days.end)) return setState({ busy: false, error: 'Choose the first and the last day.' });
     setState({ busy: true, error: '' });
-    try { onDone(await save(`/all-events.xlsx?${new URLSearchParams(Object.entries(days).filter(([, day]) => day))}`) ? 'The Excel file was downloaded. Nobody has checked in at these events yet.' : 'The Excel file was downloaded.'); }
+    try { onDone(await save(`/all-events.xlsx${all ? '' : `?${new URLSearchParams(days)}`}`) ? 'The Excel file was downloaded. Nobody has checked in at these events yet.' : 'The Excel file was downloaded.'); }
     catch (error) { setState({ busy: false, error: error.message }); }
   }
-  return <ui.Dialog title="Download events (Excel)" note="One sheet for each event with the people who attended, and one with everyone." onClose={onClose}
+  const day = (name, limits) => <input type="date" data-no-presets="true" {...limits} value={days[name]} onChange={event => setDays({ ...days, [name]: event.target.value })} />;
+  return <ui.Dialog side={false} wide={false} title="Download events (Excel)" note="One sheet for each event with the people who attended, and one with everyone." onClose={onClose}
     footer={<ui.Button kind="primary" icon="download" busy={state.busy} onClick={download}>{state.busy ? 'Preparing Excel…' : 'Download Excel'}</ui.Button>}>
     {state.error && <p className="certificate-error" role="alert">{state.error}</p>}
-    <ui.Field label="From"><input type="date" max={days.end || undefined} value={days.start} onChange={event => setDays({ ...days, start: event.target.value })} /></ui.Field>
-    <ui.Field label="To"><input type="date" min={days.start || undefined} value={days.end} onChange={event => setDays({ ...days, end: event.target.value })} /></ui.Field>
-    <p className="sa-note">Leave both days empty to download all events.</p>
+    <div className="graduate-days">
+      <ui.Field label="Events"><select value={all ? 'all' : 'days'} onChange={event => { setAll(event.target.value === 'all'); setState({ busy: false, error: '' }); }}><option value="all">All events</option><option value="days">Choose days</option></select></ui.Field>
+      {!all && <><ui.Field label="From">{day('start', { max: days.end || undefined })}</ui.Field><ui.Field label="To">{day('end', { min: days.start || undefined })}</ui.Field></>}
+    </div>
   </ui.Dialog>;
 }
 

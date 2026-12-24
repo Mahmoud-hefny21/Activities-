@@ -18,7 +18,7 @@ function sheetName(title, used) {
   }
 }
 
-// events: [{ title, clubName, date, people: [{ name, universityId, email, phone, major, graduate, attendedAt }] }]
+// events: [{ title, clubName, date, people: [{ name, universityId, email, phone, major, graduate, attendedAt, checkedOutAt, stayed }] }]
 async function allEventsWorkbook(events) {
   const book = new ExcelJS.Workbook(), used = new Set(['events', 'all people', 'history']), everyone = new Map(); // Excel keeps "History" for itself
   book.creator = 'MIU Activities';
@@ -28,7 +28,9 @@ async function allEventsWorkbook(events) {
   formatSheet(book, [[...PERSON, 'Events attended'], ...[...everyone.values()].sort(byName).map(person => [...personRow(person), person.attended])], 'All people');
   events.forEach((event, index) => {
     if (!sheets[index]) return;
-    formatSheet(book, [[...PERSON, 'Checked in at'], ...[...event.people].sort(byName).map(person => [...personRow(person), cairo(person.attendedAt)])], sheets[index]);
+    // Without a check-out: "Not checked out", in yellow as in the attendance sheet, or "Check-out open".
+    formatSheet(book, [[...PERSON, 'Checked in at', 'Checked out at'], ...[...event.people].sort(byName).map(person => [...personRow(person), cairo(person.attendedAt), cairo(person.checkedOutAt) || person.stayed])], sheets[index])
+      .getColumn(PERSON.length + 2).eachCell(cell => { if (cell.value === 'Not checked out') cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF3C4' } }; });
     const cell = list.getCell(index + 2, 1); // the name of the event opens its sheet
     cell.value = { text: event.title, hyperlink: `#'${sheets[index].replace(/'/g, "''")}'!A1` };
     cell.font = { ...cell.font, underline: true, color: { argb: 'FFA8202B' } };
