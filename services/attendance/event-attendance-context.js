@@ -77,7 +77,7 @@ async function checkoutEndTimes(records, { Club, UniversityContent }) {
   const clubIds = [...new Set(events.map(record => Number(record.clubId)).filter(id => id > 0))];
   const miuIds = [...new Set(events.filter(record => Number(record.clubId) === 0).map(record => Number(record.eventRequestId)))];
   const ends = new Map();
-  if (clubIds.length && Club) (await Club.find({ id: { $in: clubIds } }).select('id events').lean()).forEach(club =>
+  if (clubIds.length && Club) (await Club.find({ id: { $in: clubIds } }).select('id events.requestId events.attendanceSettings').lean()).forEach(club =>
     (club.events || []).forEach(event => { if (event.attendanceSettings?.endTime) ends.set(`${club.id}:${Number(event.requestId)}`, event.attendanceSettings.endTime); }));
   if (miuIds.length && UniversityContent) (await UniversityContent.find({ type: 'event', id: { $in: miuIds } }).select('id attendanceSettings').lean()).forEach(event => {
     if (event.attendanceSettings?.endTime) ends.set(`0:${Number(event.id)}`, event.attendanceSettings.endTime);
@@ -93,7 +93,7 @@ async function withCheckout(records, models, now = Date.now()) {
 // Runs with the scheduled posts (server.js). shortcut: looks back 7 days only, so older lists stay as they were reviewed.
 async function autoCheckOut({ AttendanceRecord, Club, UniversityContent }, now = Date.now()) {
   const open = await AttendanceRecord.find({ itemType: 'event', checkedOutAt: null, eventDate: { $gte: cairoDay(new Date(now - 7 * 86400000)), $lte: cairoDay(new Date(now)) } })
-    .select('clubId itemType eventRequestId eventDate eventTime attendedAt').lean();
+    .select('clubId itemType eventRequestId eventDate eventTime attendedAt reverseAttendance').lean();
   if (!open.length) return 0;
   const endOf = await checkoutEndTimes(open, { Club, UniversityContent });
   const events = new Map(open.map(record => [`${record.clubId}:${record.eventRequestId}:${record.eventDate}`, record]));
@@ -107,7 +107,8 @@ async function autoCheckOut({ AttendanceRecord, Club, UniversityContent }, now =
     const checkOut = async (who, at) => { closed += (await AttendanceRecord.updateMany({ ...who, checkedOutAt: null }, { $set: { checkedOutAt: at, 'reverseAttendance.autoCheckedOut': true } })).modifiedCount; };
     await checkOut({ clubId, itemType: 'event', eventRequestId, eventDate, attendedAt: { $lte: new Date(end) } }, new Date(end));
     // An organizer may check in after the end: never record a check-out before the check-in.
-    for (const late of open.filter(item => item.clubId === clubId && item.eventRequestId === eventRequestId && item.eventDate === eventDate && new Date(item.attendedAt) > end)) await checkOut({ _id: late._id }, new Date(late.attendedAt));
+    // People a reviewer added to the list afterwards were not timed, so they stay as they are.
+    for (const late of open.filter(item => item.clubId === clubId && item.eventRequestId === eventRequestId && item.eventDate === eventDate && new Date(item.attendedAt) > end && !item.reverseAttendance?.addedBy)) await checkOut({ _id: late._id }, new Date(late.attendedAt));
   }
   return closed;
 }

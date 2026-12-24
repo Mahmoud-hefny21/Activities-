@@ -191,13 +191,13 @@ test('two hours after the event end everyone still checked in is checked out onc
   const person=(email,extra)=>({_id:email,itemType:'event',clubId:1,eventRequestId:99,eventDate:'2026-10-19',eventTime:'12:00',email,attendedAt:new Date(localInstant('2026-10-19','12:10')),checkedOutAt:null,...extra});
   const early=new Date(localInstant('2026-10-19','13:00'));
   f.store.rows.AttendanceRecord=[person('stay',{reverseAttendance:{scannedBy:'staff@example.test'}}),person('early',{checkedOutAt:early}),person('miu',{clubId:0,eventRequestId:9}),
-    person('noend',{eventRequestId:100}),person('booth',{itemType:'booth'}),person('old',{eventDate:'2026-10-01'}),person('late',{attendedAt:new Date(localInstant('2026-10-19','14:20'))}),person('wrongend',{clubId:0,eventRequestId:9,eventTime:'15:00',eventDate:'2026-10-18'})];
+    person('noend',{eventRequestId:100}),person('booth',{itemType:'booth'}),person('old',{eventDate:'2026-10-01'}),person('late',{attendedAt:new Date(localInstant('2026-10-19','14:20'))}),person('added',{attendedAt:new Date(localInstant('2026-10-19','15:00')),reverseAttendance:{addedBy:'PR'}}),person('wrongend',{clubId:0,eventRequestId:9,eventTime:'15:00',eventDate:'2026-10-18'})];
   const run=time=>autoCheckOut(f.deps,localInstant('2026-10-19',time)),out=email=>f.store.rows.AttendanceRecord.find(row=>row.email===email).checkedOutAt;
   assert.equal(await run('15:59'),0);assert.equal(out('stay'),null);
   assert.equal(await run('16:00'),3);assert.equal(await run('16:01'),0);
   assert.equal(new Date(out('stay')).getTime(),localInstant('2026-10-19','14:00'));assert.equal(new Date(out('early')).getTime(),early.getTime());assert.ok(out('miu'));
   assert.equal(new Date(out('late')).getTime(),localInstant('2026-10-19','14:20'),'never checked out before the check-in');
-  for(const email of ['noend','booth','old','wrongend'])assert.equal(out(email),null,email);
+  for(const email of ['noend','booth','old','added','wrongend'])assert.equal(out(email),null,email);
   const stay=f.store.rows.AttendanceRecord[0];assert.deepEqual(stay.reverseAttendance,{scannedBy:'staff@example.test',autoCheckedOut:true});
 });
 test('"End attendance" stops new check-ins but people already inside can still check out',async()=>{
