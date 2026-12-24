@@ -31,6 +31,7 @@ const answers = { '/api/graduates': { graduates, majors }, '/api/graduates/g1': 
     { email: 'omar@x.test', name: 'Omar Aly', universityId: '2023/00010', major: 'Pharmacy', typedMajor: '', batch: '2023', clubs: [], roles: [], applications: [] },
     { email: 'lina@x.test', name: 'Lina Fady', universityId: '', major: 'Other or no major recorded', typedMajor: 'Architecture', batch: '', clubs: [], roles: [], applications: [] }] },
   'POST /api/graduates': { id: 'g1', name: 'Mona Adel' }, 'DELETE /api/graduates/g1': { name: 'Nour Hassan', notes: ['The attendance task for Open Day was given to someone else.'] }, 'POST /api/graduates/images': { fileId: 'a'.repeat(24), ratio: 0.5 }, 'POST /api/graduates/g1/certificates': { certificate: { id: 'c2' } }, '/api/graduates/templates': { templates: [template] }, 'PUT /api/graduates/templates/t1': { template } };
+const more = [['hany@x.test', 'Hany Said'], ['sara@x.test', 'Sara Nabil'], ['tarek@x.test', 'Tarek Fouad']].map(([email, name]) => ({ email, name, universityId: '2022/00011', major: 'Pharmacy', typedMajor: '', batch: '2022', clubs: [], roles: [], applications: [] }));
 const press = async name => { await act(async () => fireEvent.click(screen.getByRole('button', { name }))); await settle(); };
 beforeEach(() => { vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {}); vi.stubGlobal('FontFace', class { load() { return Promise.reject(new Error('no font')); } }); HTMLCanvasElement.prototype.getContext = () => null; });
 afterEach(() => { closeAdmin(); cleanup(); vi.restoreAllMocks(); document.body.replaceChildren(); });
@@ -115,6 +116,37 @@ test('marking a student asks first, names what ends, then opens the profile', as
   await press('Mark Mona Adel as graduated');
   expect(writes()).toEqual([{ method: 'POST', url: '/api/graduates', body: { email: 'new@x.test' } }]);
   expect(document.querySelector('dialog.site-dialog').textContent).toContain('Certificate history');
+});
+
+test.each([['PR', () => openStaff(PrBody)], ['Admin', () => openAdmin('graduates', answers, <Graduates />)]])('%s: a whole batch is selected at once, some are left out, and nothing is saved before the button', async (_, open) => {
+  answers['/api/graduates/students'].students.push(...more);
+  const reply = answers['POST /api/graduates'];
+  answers['POST /api/graduates'] = ({ email }) => { if (email === 'hany@x.test') throw new Error('Already graduated.'); return { id: 'g1', name: email }; };
+  try {
+    const { writes } = await open();
+    await press('Mark a student as graduated');
+    const dialog = document.querySelector('dialog:is(.site-dialog, .ad-dialog)');
+    const choose = async button => { await act(async () => fireEvent.click(within(dialog).getByRole('button', { name: button }))); await settle(); };
+    const all = () => within(dialog).getByRole('checkbox', { name: 'Select all (4)' }), one = who => within(dialog).getByRole('checkbox', { name: `Select ${who}` });
+    const save = () => within(dialog).queryByRole('button', { name: /^Mark \d+ students? as graduated$/ });
+    await choose(/^Pharmacy/); await choose(/^2022/);
+    expect(save(), 'nobody is selected yet').toBeNull();
+    fireEvent.click(all());
+    expect(save().textContent).toBe('Mark 4 students as graduated');
+    fireEvent.click(one('Sara Nabil'));
+    expect([all().checked, all().indeterminate, save().textContent]).toEqual([false, true, 'Mark 3 students as graduated']);
+    await choose('Batches of Pharmacy'); await choose(/^2022/);
+    expect(save(), 'another batch starts with nobody selected').toBeNull();
+    fireEvent.click(all()); fireEvent.click(one('Sara Nabil'));
+    window.miuConfirmAction.mockResolvedValueOnce(false);
+    await choose(/^Mark 3 students/);
+    expect(window.miuConfirmAction.mock.calls[0][0]).toMatchObject({ title: 'Mark 3 students as graduated?', list: ['Mona Adel: President, Chess'] });
+    expect(writes()).toEqual([]);
+    await choose(/^Mark 3 students/); await settle(); await settle();
+    expect(writes().map(call => call.body.email)).toEqual(['new@x.test', 'hany@x.test', 'tarek@x.test']);
+    expect(dialog.isConnected).toBe(false);
+    expect(document.querySelector('.certificate-notice').textContent).toBe('2 students marked as graduated. Hany Said was not marked: Already graduated.');
+  } finally { answers['/api/graduates/students'].students.splice(-more.length); answers['POST /api/graduates'] = reply; }
 });
 
 test('the profile shows the whole history, and a certificate is previewed before it is generated', async () => {

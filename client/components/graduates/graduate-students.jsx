@@ -18,21 +18,39 @@ function download(url) {
   document.body.append(link); link.click(); link.remove();
 }
 
+const Check = ({ some = false, ...props }) => <input type="checkbox" className="graduate-check" ref={input => { if (input) input.indeterminate = some; }} {...props} />;
+
 function MarkGraduated({ ui, onClose, onDone }) {
-  const [data, setData] = useState(null), [state, setState] = useState({ busy: '', error: '' });
+  const [data, setData] = useState(null), [chosen, setChosen] = useState(() => new Set()), [state, setState] = useState({ busy: '', progress: '', error: '' });
   useEffect(() => { api(`${API}/students`).then(setData, error => setState({ busy: '', error: error.message })); }, []);
-  async function mark(student) {
-    const ends = [...student.roles, ...student.clubs.map(club => `Member of ${club}`), ...student.applications.map(club => `Application to ${club}`)];
-    if (!await confirmAction({ title: `Mark ${student.name} as graduated?`, danger: true, confirm: 'Mark as graduated', list: ends,
-      message: `${ends.length ? 'These club roles, memberships and applications end now. ' : ''}The account, events and attendance stay saved.` })) return;
-    setState({ busy: student.email, error: '' });
-    try { const graduate = await post(API, { email: student.email }); toast(`${graduate.name} is now a graduate`); onDone(graduate.id); }
-    catch (error) { setState({ busy: '', error: error.message }); }
+  const picked = data?.students.filter(student => chosen.has(student.email)) || [];
+  const choose = (students, on) => setChosen(current => { const next = new Set(current); for (const { email } of students) if (on) next.add(email); else next.delete(email); return next; });
+  // One student, or all the chosen ones: each is saved by itself, so one that is refused does not stop the others.
+  async function mark(students) {
+    const [first] = students, one = students.length === 1, who = one ? first.name : count(students.length, 'student');
+    const ends = one ? [...first.roles, ...first.clubs.map(club => `Member of ${club}`), ...first.applications.map(club => `Application to ${club}`)]
+      : students.filter(student => student.roles.length).map(student => `${student.name}: ${student.roles.join('; ')}`);
+    const ending = !one ? `Their club memberships and applications end now${ends.length ? ', and the club roles listed here' : ''}. ` : ends.length ? 'These club roles, memberships and applications end now. ' : '';
+    if (!await confirmAction({ title: `Mark ${who} as graduated?`, danger: true, confirm: 'Mark as graduated', list: ends, message: `${ending}The ${one ? 'account' : 'accounts'}, events and attendance stay saved.` })) return;
+    const done = [], failed = [];
+    for (const [index, student] of students.entries()) {
+      setState({ busy: student.email, progress: one ? '' : `Marking ${index + 1} of ${students.length}…`, error: '' });
+      try { done.push(await post(API, { email: student.email })); } catch (error) { failed.push({ name: student.name, message: error.message }); }
+    }
+    if (!done.length) return setState({ busy: '', error: failed[0].message });
+    toast(one ? `${done[0].name} is now a graduate` : `${count(done.length, 'student')} marked as graduated`);
+    if (one) onDone(done[0].id);
+    else onDone('', [`${count(done.length, 'student')} marked as graduated.`, ...failed.map(({ name, message }) => `${name} was not marked: ${message}`)].join(' '));
   }
-  return <ui.Dialog title="Mark a student as graduated" note="Choose the major, the batch, then the student." onClose={onClose}>
+  const busy = Boolean(state.busy);
+  return <ui.Dialog title="Mark a student as graduated" note="Choose the major, the batch, then one student or several." onClose={onClose}
+    footer={(picked.length > 0 || state.progress) && <ui.Button kind="primary" icon="cap" busy={busy} onClick={() => mark(picked)}>{state.progress || `Mark ${count(picked.length, 'student')} as graduated`}</ui.Button>}>
     {state.error && <p className="certificate-error" role="alert">{state.error}</p>}
-    {!data ? !state.error && <p className="sa-note" role="status">Loading students…</p> : <ByMajorAndBatch ui={ui} goBack people={data.students} majors={data.majors} describe={total => total ? count(total, 'student') : 'No students'} empty="No students to mark as graduated in this major.">{students => <ui.Lines items={students.map(student => ({ key: student.email, title: student.name, note: words(student.universityId, student.typedMajor, student.clubs.join(', ') || 'No club'),
-      action: <ui.Button small busy={state.busy === student.email} disabled={Boolean(state.busy)} aria-label={`Mark ${student.name} as graduated`} onClick={() => mark(student)}>Mark as graduated</ui.Button> }))} />}</ByMajorAndBatch>}
+    {!data ? !state.error && <p className="sa-note" role="status">Loading students…</p> : <ByMajorAndBatch ui={ui} goBack people={data.students} majors={data.majors} describe={total => total ? count(total, 'student') : 'No students'} empty="No students to mark as graduated in this major." onMove={() => setChosen(new Set())}>{students => <>
+      <label className="graduate-all"><Check checked={picked.length === students.length} some={picked.length > 0 && picked.length < students.length} disabled={busy} onChange={event => choose(students, event.target.checked)} />{`Select all (${number(students.length)})`}</label>
+      <ui.Lines items={students.map(student => ({ key: student.email, title: student.name, note: words(student.universityId, student.typedMajor, student.clubs.join(', ') || 'No club'),
+        check: <Check aria-label={`Select ${student.name}`} checked={chosen.has(student.email)} disabled={busy} onChange={event => choose([student], event.target.checked)} />,
+        action: <ui.Button small busy={state.busy === student.email} disabled={busy} aria-label={`Mark ${student.name} as graduated`} onClick={() => mark([student])}>Mark as graduated</ui.Button> }))} /></>}</ByMajorAndBatch>}
   </ui.Dialog>;
 }
 
@@ -167,7 +185,7 @@ export function GraduateStudents({ ui }) {
       </ByMajorAndBatch>}
     </>}
     {exporting && <DownloadEvents ui={ui} onClose={() => setExporting(false)} onDone={message => { setExporting(false); setNotice(message); }} />}
-    {adding && <MarkGraduated ui={ui} onClose={() => setAdding(false)} onDone={id => { setAdding(false); setOpenId(id); void load(); }} />}
+    {adding && <MarkGraduated ui={ui} onClose={() => setAdding(false)} onDone={(id, message = '') => { setAdding(false); setNotice(message); setOpenId(id); void load(); }} />}
     {openId && <Profile key={openId} ui={ui} id={openId} onClose={() => setOpenId('')} onIssued={load} onUndone={message => { setOpenId(''); setNotice(message); void load(); }} />}
   </div>;
 }

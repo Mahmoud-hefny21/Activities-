@@ -8,7 +8,7 @@ import { EMPTY_TEXT, GraduateStudents, NameOrder, searchable } from './graduate-
 
 const PAGE = 40;
 const Button = ({ kind, icon, busy = false, small, disabled, children, ...props }) => <button type="button" {...props} className={kind === 'primary' ? 'primary-btn' : 'secondary-btn'} disabled={disabled || busy} aria-busy={busy || undefined}>{children}</button>;
-const Lines = ({ items }) => <div className="sa-events graduate-lines"><ul>{items.map(({ key, title, note, status, good, action }) => <li key={key}><strong>{title}</strong><span>{note}</span>
+const Lines = ({ items }) => <div className="sa-events graduate-lines"><ul>{items.map(({ key, title, note, status, good, check, action }) => <li key={key}>{check}<strong>{title}</strong><span>{note}</span>
   {status && <em className={`sa-status ${good ? 'ok' : 'wait'}`}>{status}</em>}{action}</li>)}</ul></div>;
 
 function GraduateList({ graduates, onOpen }) {

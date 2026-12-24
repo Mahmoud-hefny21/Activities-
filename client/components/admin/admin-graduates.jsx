@@ -21,7 +21,7 @@ const ui = {
   clearList,
   Button, Details, Field, Panel, Stats, GraduateList, Actions: PageActions,
   Heading: ({ children }) => <div className="ad-section-head is-spaced"><h2>{children}</h2></div>,
-  Lines: ({ items }) => <ul className="ad-lines">{items.map(({ key, title, note, status, good, action }) => <li key={key}><div><strong>{title}</strong><span>{note}</span></div>{status && <Status tone={good ? 'good' : 'warn'}>{status}</Status>}{action}</li>)}</ul>,
+  Lines: ({ items }) => <ul className="ad-lines">{items.map(({ key, title, note, status, good, check, action }) => <li key={key}>{check}<div><strong>{title}</strong><span>{note}</span></div>{status && <Status tone={good ? 'good' : 'warn'}>{status}</Status>}{action}</li>)}</ul>,
   Dialog: props => <Dialog side wide {...props} />
 };
 

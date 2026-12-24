@@ -1923,7 +1923,12 @@ html[data-theme="dark"] .student-attendance-status.is-verified { background: rgb
 .graduate-lines { padding: 0; border: 0; }
 .graduate-lines li { align-items: center; padding: 10px 12px; }
 .graduate-lines strong { overflow-wrap: anywhere; }
-.graduate-lines button { grid-column: 2; grid-row: 1 / span 2; }
+.graduate-lines button { grid-column: -2; grid-row: 1 / span 2; }
+.graduate-lines li:has(> .graduate-check) { grid-template-columns: auto 1fr auto; }
+.graduate-lines .graduate-check { grid-row: 1 / span 2; }
+.graduate-lines .graduate-check ~ :is(strong, span) { grid-column: 2; }
+.graduate-check { flex: none; width: 20px; height: 20px; min-height: 0; margin: 0; accent-color: #8e1b2c; cursor: pointer; }
+.graduate-all { display: flex; align-items: center; gap: 12px; width: fit-content; font-size: 14px; font-weight: 700; color: var(--text-main); cursor: pointer; }
 .graduate-field { display: grid; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
 .graduate-field :is(input, select, textarea) { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-panel); color: var(--text-main); font-size: 14px; }
 .certificate-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
