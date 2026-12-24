@@ -48,37 +48,54 @@ function Stuck() {
 
 const CHANNELS = [{ value: 'email', label: 'Email' }, { value: 'notification', label: 'Website notification' }, { value: 'both', label: 'Both' }];
 const greetsAlready = new RegExp(EMAIL.greetsAlready, 'i');
+const addresses = text => text.toLowerCase().match(/[^\s@<>(),;:\\"]+@[^\s@<>(),;:\\"]+\.[^\s@<>(),;:\\"]+/g) || [];
+// Who gets it: typed or pasted addresses, and whole staff roles. Everyone gets a separate copy.
+function Recipients({ people, roles, staff, text, onText, onPeople, onRoles }) {
+  const add = () => { if (addresses(text).length) { onPeople([...new Set([...people, ...addresses(text)])]); onText(''); } };
+  const groups = [...new Set(staff.flatMap(item => item.roles))].map(role => ({ role, label: `${roleName(role)} (${count(staff.filter(item => item.roles.includes(role)).length, 'person', 'people')})` }));
+  const chip = (key, label, remove) => <span key={key} className="ad-tag ad-recipient">{label}<button type="button" aria-label={`Remove ${label}`} onClick={remove}>×</button></span>;
+  return <div className="ad-field"><label className="ad-label" htmlFor="messageTo">To</label>
+    {(people.length > 0 || roles.length > 0) && <div className="ad-tags">
+      {groups.filter(group => roles.includes(group.role)).map(group => chip(group.role, group.label, () => onRoles(roles.filter(role => role !== group.role))))}
+      {people.map(email => chip(email, email, () => onPeople(people.filter(item => item !== email))))}</div>}
+    <div className="ad-recipients"><input id="messageTo" inputMode="email" list="messageRecipients" placeholder="name@example.com" autoCapitalize="none" spellCheck="false" autoFocus value={text}
+      onChange={event => onText(event.target.value)} onBlur={add} onKeyDown={event => { if (['Enter', ',', ';'].includes(event.key)) { event.preventDefault(); add(); } }} />
+      <Menu label="Add a group" icon="userPlus" kind="" items={groups.filter(group => !roles.includes(group.role)).map(group => ({ label: group.label, onClick: () => onRoles([...roles, group.role]) }))}>Add a group</Menu></div>
+    <datalist id="messageRecipients">{staff.map(item => <option key={item.email} value={item.email}>{item.roles.map(roleName).join(', ')}</option>)}</datalist>
+  </div>;
+}
 // The message is written inside the email as it arrives: logo, greeting, signature (services/platform/email-template.js).
 function Message({ onClose, onSent }) {
-  const [recipients, setRecipients] = useState([]), [channel, setChannel] = useState('email'), { busy, error, save } = useSave();
-  const [email, setEmail] = useState(''), [title, setTitle] = useState(''), [message, setMessage] = useState(''), [greeting, setGreeting] = useState('');
+  const [staff, setStaff] = useState([]), [channel, setChannel] = useState('email'), { busy, error, save } = useSave();
+  const [people, setPeople] = useState([]), [roles, setRoles] = useState([]), [text, setText] = useState(''), [message, setMessage] = useState(''), [greeting, setGreeting] = useState('');
   const requestId = useRef(crypto.randomUUID()), byEmail = channel !== 'notification'; // a second try of the same message is not sent twice
-  useEffect(() => { request('/api/admin/workflows/message-recipients').then(data => setRecipients(data.recipients)).catch(() => { /* Any address can still be typed. */ }); }, []);
+  const everyone = [...new Set([...staff.filter(item => item.roles.some(role => roles.includes(role))).map(item => item.email), ...people, ...addresses(text)])], only = everyone.length === 1 ? everyone[0] : '';
+  useEffect(() => { request('/api/admin/workflows/message-recipients').then(data => setStaff(data.recipients)).catch(() => { /* Any address can still be typed. */ }); }, []);
   useEffect(() => {
     let current = true; setGreeting('');
-    const timer = /^\S+@\S+\.\S+$/.test(email.trim()) && setTimeout(() => request('/api/admin/workflows/message-greeting?email=' + encodeURIComponent(email.trim()))
+    const timer = only && setTimeout(() => request('/api/admin/workflows/message-greeting?email=' + encodeURIComponent(only))
       .then(data => current && setGreeting(data.greeting)).catch(() => { /* The server greets by itself when it sends. */ }), 300);
     return () => { current = false; clearTimeout(timer); };
-  }, [email]);
+  }, [only]);
+  // Choosing people is an edit too: closing asks first.
+  const choose = set => value => { document.getElementById('messageForm').dataset.miuDirty = 'true'; set(value); };
   const submit = event => save(async form => {
-    const payload = { ...Object.fromEntries(new FormData(form)), channel, requestId: requestId.current };
-    if (channel !== 'email' && recipients.length && !recipients.some(item => item.email === payload.email.trim().toLowerCase() && item.canNotify)) throw new Error('This address has no staff account with notifications. Send it by email.');
-    const result = await send('POST', '/api/admin/workflows/messages', payload);
-    if (typeof result?.id !== 'string' || !result.id || result.channel !== payload.channel) throw new Error('Could not confirm the message was saved for delivery.');
+    if (!everyone.length || text.trim() && !addresses(text).length) throw new Error('Enter a valid email address.');
+    const result = await send('POST', '/api/admin/workflows/messages', { ...Object.fromEntries(new FormData(form)), email: everyone, channel, requestId: requestId.current });
+    if (typeof result?.id !== 'string' || !result.id || result.channel !== channel) throw new Error('Could not confirm the message was saved for delivery.');
     form.dataset.miuDirty = 'false';
     onClose(); void Promise.resolve(onSent()).catch(() => {});
-    toast(result.channel !== 'notification' && result.emailStatus === 'unconfigured' ? 'Message saved. It is sent once email is set up on the server.' : 'Message sent');
+    toast(result.channel !== 'notification' && result.emailStatus === 'unconfigured' ? 'Message saved. It is sent once email is set up on the server.' : everyone.length > 1 ? `Message sent to ${everyone.length} people` : 'Message sent');
   }, event);
-  return <Dialog side wide title="Send a message" onClose={onClose} footer={<>{error && <p className="ad-error" role="alert">{error}</p>}<Button data-close>Cancel</Button><Button kind="primary" icon="mail" type="submit" form="messageForm" busy={busy}>Send</Button></>}>
+  return <Dialog side wide title="Send a message" onClose={onClose} footer={<>{error && <p className="ad-error" role="alert">{error}</p>}<Button data-close>Cancel</Button><Button kind="primary" icon="mail" type="submit" form="messageForm" busy={busy}>{everyone.length > 1 ? `Send to ${everyone.length} people` : 'Send'}</Button></>}>
     <form id="messageForm" className="ad-form is-single" autoComplete="off" onSubmit={submit}>
-      <Field label="To"><input name="email" type="email" required maxLength="254" list="messageRecipients" placeholder="name@example.com" autoFocus value={email} onChange={event => setEmail(event.target.value)} /></Field>
-      <datalist id="messageRecipients">{recipients.map(item => <option key={item.email} value={item.email}>{item.roles.map(roleName).join(', ')}</option>)}</datalist>
+      <Recipients people={people} roles={roles} staff={staff} text={text} onText={setText} onPeople={choose(setPeople)} onRoles={choose(setRoles)} />
+      {everyone.length > 1 && <p className="ad-private">Each person gets a separate copy and cannot see the others.</p>}
       <div className="ad-field"><span className="ad-label" aria-hidden="true">Send by</span><Segmented label="Send by" value={channel} options={CHANNELS} onChange={setChannel} /></div>
-      <Field label="Subject"><input name="title" required maxLength="160" dir="auto" value={title} onChange={event => setTitle(event.target.value)} /></Field>
+      <Field label="Subject"><input name="title" required maxLength="160" dir="auto" /></Field>
       <div className="ad-letter">
         {byEmail && <img src={MIU_LOGO} alt="MIU" width="140" />}
-        <strong dir="auto" aria-hidden="true" className={title.trim() ? undefined : 'is-empty'}>{title.trim() || 'Subject'}</strong>
-        {byEmail && !greetsAlready.test(message) && <p className="ad-letter-greeting">{greeting || EMAIL.greeting}</p>}
+        {byEmail && !greetsAlready.test(message) && <p className="ad-letter-greeting">{everyone.length > 1 ? 'Dear [name of each person],' : greeting || EMAIL.greeting}</p>}
         <textarea name="message" aria-label="Message" placeholder="Write your message" required maxLength="5000" rows="7" dir="auto" value={message} onChange={event => setMessage(event.target.value)} />
         {channel === 'both' && <span className="ad-letter-button">Open MIU Activities</span>}
         {byEmail && <p className="ad-letter-signature">{EMAIL.signature[0]}<br /><b>{EMAIL.signature[1]}</b><br />{EMAIL.signature[2]}</p>}

@@ -65,35 +65,39 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
       canNotify: !!account.admin || account.assignments.some(item => !item.role.startsWith('custom_') || account.customRoles.some(role => role.key === item.role && role.enabled && role.modules.includes('notifications')))
     }])).values()].sort((a, b) => a.email.localeCompare(b.email));
   }
+  // email: one address, or several. Each person gets a separate copy, so nobody sees who else got it and each is greeted by name.
   async function sendMessage(actor, payload = {}) {
     if (!actor.admin) P.fail(403, 'Administrator access is required.');
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) P.fail(422, 'Enter a recipient, subject, message and delivery channel.');
     const { channel, requestId } = payload;
-    const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
+    const emails = [...new Set([payload.email].flat().map(email => typeof email === 'string' ? email.trim().toLowerCase() : ''))];
     const title = typeof payload.title === 'string' ? payload.title.trim() : '';
     const message = typeof payload.message === 'string' ? payload.message.trim() : '';
     if (!['email', 'notification', 'both'].includes(channel)) P.fail(422, 'Choose email, in-app notification, or both.');
-    if (email.length > 254 || !/^[^\s@<>(),;:\\"]+@[^\s@<>(),;:\\"]+\.[^\s@<>(),;:\\"]+$/.test(email)) P.fail(422, 'Enter a valid recipient email.');
+    if (!emails.length || emails.length > 500) P.fail(422, 'Send to between 1 and 500 people at a time.');
+    if (emails.some(email => email.length > 254 || !/^[^\s@<>(),;:\\"]+@[^\s@<>(),;:\\"]+\.[^\s@<>(),;:\\"]+$/.test(email))) P.fail(422, 'Enter a valid recipient email.');
     if (!title || title.length > 160 || /[\r\n\u0000-\u001f\u007f]/.test(title)) P.fail(422, 'Enter a title of up to 160 characters on one line.');
     if (!message || message.length > 5000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(message)) P.fail(422, 'Enter a message of up to 5,000 characters.');
     if (typeof requestId !== 'string' || !/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(requestId)) P.fail(422, 'Reload the page before sending.');
-    const eventKey = crypto.createHash('sha256').update(`message:${actor.email}:${requestId}`).digest('hex');
     let result;
     await transaction(async session => {
-      const existing = await notifications.findOne({ eventKey }).session(session).lean();
-      if (existing) {
-        if (existing.recipientEmail !== email || existing.title !== title || existing.message !== message || existing.delivery?.channel !== channel) P.fail(409, 'This message was already submitted. Start a new message.');
-        result = existing; return;
+      const saved = await notifications.find({ kind: 'message', requestRef: requestId }).session(session).lean();
+      if (saved.length) {
+        if (saved.length !== emails.length || saved.some(row => !emails.includes(row.recipientEmail) || row.title !== title || row.message !== message || row.delivery?.channel !== channel || row.delivery?.senderEmail !== actor.email)) P.fail(409, 'This message was already submitted. Start a new message.');
+        [result] = saved; return;
       }
-      if (channel !== 'email' && !(await messageRecipients(session)).some(account => account.email === email && account.canNotify)) P.fail(422, 'In-app notifications require a registered staff account with notification access. Choose email for this address.');
+      if (channel !== 'email') {
+        const staff = new Set((await messageRecipients(session)).filter(account => account.canNotify).map(account => account.email)), others = emails.filter(email => !staff.has(email));
+        if (others.length) P.fail(422, `In-app notifications require a registered staff account with notification access. Choose email for: ${others.slice(0, 5).join(', ')}${others.length > 5 ? ` and ${others.length - 5} more` : ''}.`);
+      }
       const emailConfigured = transport() && env.EMAIL_FROM && (env.SITE_URL || env.ONESIGNAL_SITE_URL || env.APP_BASE_URL);
-      [result] = await notifications.create([{ eventKey, recipientEmail: email, kind: 'message', requestRef: requestId,
+      [result] = await notifications.create(emails.map(email => ({ eventKey: crypto.createHash('sha256').update(`message:${actor.email}:${requestId}:${email}`).digest('hex'), recipientEmail: email, kind: 'message', requestRef: requestId,
         title, message, link: '/pages/workflow.html', delivery: { channel, senderEmail: actor.email },
-        emailStatus: channel === 'notification' ? null : emailConfigured ? 'pending' : 'unconfigured' }], { session });
-      await audit(actor, 'message_queued', 'notification', result, { recipient: email, channel }, session);
+        emailStatus: channel === 'notification' ? null : emailConfigured ? 'pending' : 'unconfigured' })), { session });
+      await audit(actor, 'message_queued', 'notification', result, { recipient: emails.join(', '), channel }, session);
     });
     void deliver();
-    return { id: String(result._id), channel, emailStatus: result.emailStatus };
+    return { id: String(result._id), channel, emailStatus: result.emailStatus, recipients: emails.length };
   }
   function distinctReviewers(stage, available, record) {
     available = available.filter(actor => stage.roles.some(role => stage.permissions[role]?.includes('approve') && P.permitted(actor, role, 'approve') && (record ? P.eligibleRoles(actor, record, stage).includes(role) : actor.assignments.some(item => item.role === role) || actor.admin && role === 'admin')));
@@ -430,8 +434,9 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
       const sender = transport(), base = env.SITE_URL || env.ONESIGNAL_SITE_URL || env.APP_BASE_URL;
       if (!sender || !env.EMAIL_FROM || !base) return;
       const origin = new URL(base); if (!['http:', 'https:'].includes(origin.protocol)) return;
+      for (let jobs = null; !jobs || jobs.length === 10;) { // a message to many people goes out in one go, ten at a time
       const now = new Date();
-      const jobs = await notifications.find({ 'delivery.channel': { $ne: 'notification' }, emailStatus: { $in: ['pending', 'failed', 'unconfigured', 'sending'] }, attempts: { $lt: 5 }, nextAttemptAt: { $lte: now, $gte: new Date(now - EMAIL_MAX_AGE_MS) }, $or: [{ leaseUntil: null }, { leaseUntil: { $lt: now } }] }).sort({ createdAt: 1 }).limit(10).lean();
+      jobs = await notifications.find({ 'delivery.channel': { $ne: 'notification' }, emailStatus: { $in: ['pending', 'failed', 'unconfigured', 'sending'] }, attempts: { $lt: 5 }, nextAttemptAt: { $lte: now, $gte: new Date(now - EMAIL_MAX_AGE_MS) }, $or: [{ leaseUntil: null }, { leaseUntil: { $lt: now } }] }).sort({ createdAt: 1 }).limit(10).lean();
       for (const job of jobs) {
         const leaseId = crypto.randomUUID();
         const claimed = await notifications.findOneAndUpdate({ _id: job._id, attempts: job.attempts, $or: [{ leaseUntil: null }, { leaseUntil: { $lt: now } }] }, { $set: { leaseId, leaseUntil: new Date(Date.now() + 120000), emailStatus: 'sending' }, $inc: { attempts: 1 } }, { new: true }).lean();
@@ -458,7 +463,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
         try {
           const content = job.delivery?.email || { title: job.title, message: job.message };
           const greeting = job.kind === 'message' && greetsAlready(job.message) ? '' : await greetingFor(job.recipientEmail);
-          const delivery = await sender.sendMail({ from: env.EMAIL_FROM, to: job.recipientEmail, subject: (job.kind === 'message' ? '' : 'MIU Activities: ') + content.title, ...emailContent({ ...content, greeting,
+          const delivery = await sender.sendMail({ from: env.EMAIL_FROM, to: job.recipientEmail, subject: (job.kind === 'message' ? '' : 'MIU Activities: ') + content.title, ...emailContent({ ...content, greeting, heading: job.kind !== 'message',
             button: job.kind === 'message' && job.delivery?.channel === 'email' ? null : { label: ['message', 'configuration'].includes(job.kind) ? 'Open MIU Activities' : 'Open the request', url: new URL(job.link, origin).toString() } }), messageId: `<workflow-${job.eventKey}@miu-clubs.local>` });
           if (delivery.rejected?.length || Array.isArray(delivery.accepted) && !delivery.accepted.length) throw new Error('EMAIL_REJECTED');
           await transaction(async session => {
@@ -471,6 +476,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
             await audit({ email: 'system', role: 'email_worker' }, 'email_failed', 'notification', job, { recipient: job.recipientEmail, requestRef: job.requestRef, attempt: claimed.attempts, errorCode: 'EMAIL_DELIVERY_FAILED' }, session);
           });
         }
+      }
       }
     } catch (error) { console.error('Workflow email queue unavailable:', error.name); }
     finally { delivering = false; }

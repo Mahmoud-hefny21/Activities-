@@ -74,6 +74,21 @@ test('direct messages accept external email, persist only requested channels and
   }
 });
 
+test('a message to several people is a separate email for each, and nobody sees the others', async () => {
+  const sent = [], names = { 'a1@example.test': 'Dear Sara,' };
+  const f = fixture({ names, transport: { async sendMail(message) { sent.push(message); return { accepted: [message.to], messageId: 'id' }; } }, env: { EMAIL_FROM: 'site@example.test', SITE_URL: 'https://example.test' } });
+  const email = Array.from({ length: 23 }, (_, i) => `a${i}@example.test`), payload = { requestId: crypto.randomUUID(), email: [...email, 'A1@example.test'], channel: 'email', title: 'Hello', message: 'Text' };
+  assert.equal((await f.engine.sendMessage(admin, payload)).recipients, 23);
+  for (let i = 0; i < 60 && sent.length < 23; i++) await new Promise(resolve => setTimeout(resolve, 5));
+  assert.deepEqual(sent.map(item => item.to).sort(), [...email].sort());
+  for (const item of sent) { assert.equal(item.cc, undefined); assert.equal(item.bcc, undefined); assert.ok(!email.some(other => other !== item.to && (item.text + item.html).includes(other))); }
+  assert.match(sent.find(item => item.to === 'a1@example.test').text, /^Dear Sara,/);
+  await f.engine.sendMessage(admin, payload); assert.equal(f.notifications.rows.length, 23, 'a second try adds nothing');
+  await assert.rejects(f.engine.sendMessage(admin, { ...payload, email: ['a1@example.test'] }), /already submitted/);
+  await assert.rejects(f.engine.sendMessage(admin, { ...payload, requestId: crypto.randomUUID(), channel: 'both', email: [owner.email, 'a1@example.test'] }), /Choose email for: a1@example\.test\./);
+  for (const wrong of [[], ['a1@example.test', 'x'], Array.from({ length: 501 }, (_, i) => `b${i}@example.test`)]) await assert.rejects(f.engine.sendMessage(admin, { ...payload, requestId: crypto.randomUUID(), email: wrong }), P.WorkflowError);
+});
+
 test('direct message validation rejects untrusted senders, header injection and invalid payloads without writes', async () => {
   const f = fixture();
   const valid = { requestId: crypto.randomUUID(), email: 'external@example.test', channel: 'email', title: 'Hello', message: 'A message' };
@@ -95,7 +110,7 @@ test('direct email worker sends external mail, excludes notification-only messag
   await f.engine.sendMessage(admin, payload);
   for (let i = 0; i < 30 && f.notifications.rows[0].emailStatus !== 'sent'; i++) await new Promise(resolve => setTimeout(resolve, 5));
   assert.equal(f.notifications.rows[0].emailStatus, 'sent');
-  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'external@example.test'); assert.equal(sent[0].subject, 'Hello'); assert.equal(sent[0].text, 'Hello\n\nDear Sir or Madam,\n\nExternal message\n\nKind regards,\nMIU Activities Team\nMisr International University'); assert.doesNotMatch(sent[0].html, /<a /);
+  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'external@example.test'); assert.equal(sent[0].subject, 'Hello'); assert.equal(sent[0].text, 'Dear Sir or Madam,\n\nExternal message\n\nKind regards,\nMIU Activities Team\nMisr International University'); assert.doesNotMatch(sent[0].html, /<a /);
   await f.engine.sendMessage(admin, { ...payload, requestId: crypto.randomUUID(), email: owner.email, channel: 'notification' });
   await f.engine.deliver(); assert.equal(sent.length, 1);
   assert.ok(f.AuditLog.rows.some(row => row.action === 'workflow_email_sent'));
