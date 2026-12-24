@@ -125,7 +125,7 @@ like the double-click file. It does this:
 - a member with the badge "Board" is moved from their committee to the Board
 - MIU Choir: the co-head whose badge says media and marketing leads Marketing & Media, not Vocalist (`LEADS_BY_BADGE`)
 - the certificate with Dr. Mohamed EL Sawy's signature is added once, and is the active design when no other one is
-  (`add-signed-certificate.cjs`, `dean-signature.png`)
+  (`add-signed-certificate.cjs`, `dean-signature.png`). Where it is there already, its icons, numbers and labels are put under each other
 
 It only lists: clubs without a president, vice president or Faculty Advisor, and accounts with a role that leads nowhere.
 

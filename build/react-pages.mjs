@@ -9105,8 +9105,8 @@ function placeHighlights(layer, page, { count, organized, rank }, measure) {
 		...part,
 		number: measure(part.value, 1, "bold"),
 		words: measure(part.label, .5, "semibold")
-	})), icon = 1.15, one = Math.max(0, ...parts.flatMap((part) => [1.5 + part.number, part.words])) + 2;
-	const size = Math.min(layer.size, page.width * (1 - 2 * EDGE) / Math.max(1, parts.length * one)), width = parts.length * one * size, height = 2.1 * size;
+	})), icon = 1.15, { stacked } = layer, one = Math.max(0, ...parts.flatMap((part) => [stacked ? Math.max(icon, part.number) : 1.5 + part.number, part.words])) + 2;
+	const size = Math.min(layer.size, page.width * (1 - 2 * EDGE) / Math.max(1, parts.length * one)), width = parts.length * one * size, height = (stacked ? 3.1 : 2.1) * size;
 	const left = layer.x * page.width - width * (layer.align === "left" ? 0 : layer.align === "right" ? 1 : .5), top = layer.y * page.height - height / 2;
 	return {
 		box: {
@@ -9123,12 +9123,12 @@ function placeHighlights(layer, page, { count, organized, rank }, measure) {
 			color: DIVIDER
 		})),
 		items: parts.map((part, index) => {
-			const middle = left + (index + .5) * one * size, start = middle - (1.5 + part.number) * size / 2, baseline = top + 1 * size;
+			const middle = left + (index + .5) * one * size, start = middle - (stacked ? icon : 1.5 + part.number) * size / 2, baseline = top + (stacked ? 2.05 : 1) * size;
 			return {
 				icon: {
 					path: ICONS$1[part.key],
 					left: start,
-					top: baseline - 1.8479999999999999 * size / 2,
+					top: stacked ? top : baseline - 1.8479999999999999 * size / 2,
 					scale: icon * size / 24,
 					lineWidth: 1.6
 				},
@@ -9137,7 +9137,7 @@ function placeHighlights(layer, page, { count, organized, rank }, measure) {
 					weight: "bold",
 					size,
 					color: layer.color,
-					left: start + 1.5 * size,
+					left: stacked ? middle - part.number * size / 2 : start + 1.5 * size,
 					baseline
 				}, {
 					text: part.label,
@@ -9145,7 +9145,7 @@ function placeHighlights(layer, page, { count, organized, rank }, measure) {
 					size: size * .5,
 					color: LABEL,
 					left: middle - part.words * size / 2,
-					baseline: top + 1.95 * size
+					baseline: top + (stacked ? 2.95 : 1.95) * size
 				}]
 			};
 		})
@@ -9234,13 +9234,14 @@ var READ = {
 			text
 		};
 	},
-	highlights({ size, color, align, labels }) {
+	highlights({ size, color, align, labels, stacked }) {
 		const own = Object.fromEntries(Object.entries(HIGHLIGHT_LABELS).map(([key, usual]) => [key, cleanText(labels?.[key]).replace(/\n/g, " ") || usual]));
 		return between(size, SIZE$1) && isColor(color) && ALIGNMENTS.includes(align) && Object.values(own).every((label) => label.length <= LIMITS.label) && {
 			size,
 			color: color.toLowerCase(),
 			align,
-			labels: own
+			labels: own,
+			...stacked === true && { stacked }
 		};
 	},
 	image: ({ fileId, width, ratio }) => /^[a-f0-9]{24}$/.test(String(fileId)) && between(width, IMAGE_WIDTH) && between(ratio, {
@@ -41857,7 +41858,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=5c45876374",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=fba531ae2c",
 		"preloads": [],
 		"spa": false
 	},
@@ -41875,7 +41876,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=77b58aeba8",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=42d9eca18c",
 		"preloads": [],
 		"spa": false
 	},
@@ -42254,10 +42255,10 @@ var info = [
 ];
 var bundles = {
 	"attendance": "/assets/react/attendance.js?v=ef6fd87a3e",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=5c45876374",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=fba531ae2c",
 	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=14ad93a114",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=13d29edcd5",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=77b58aeba8",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=42d9eca18c",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=14ad93a114",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=ad814a1eb5",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=3453caa4b0",
@@ -42277,7 +42278,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=49248899ce",
 	"speaker-request": "/assets/react/speaker-request.js?v=7f46554b80",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=8d0241fe9a",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=73c1782205",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

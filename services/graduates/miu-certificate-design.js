@@ -36,7 +36,7 @@ async function miuDesign() {
     shape('Line under the name', MIDDLE, 279, 340, 0.9, GOLD), shape('Diamond under the name', MIDDLE, 279, 8, 8, GOLD, { kind: 'diamond' }),
     words('faculty', MIDDLE, 297, 14, INK, 'semibold'),
     text('in recognition of outstanding participation and valuable contribution\nto university events and student activities.', MIDDLE, 334, 12, INK, 'regular'),
-    { type: 'highlights', x: 0.5, y: 399 / HEIGHT, size: 25, color: BURGUNDY, align: 'center' },
+    { type: 'highlights', x: 0.5, y: 402 / HEIGHT, size: 25, color: BURGUNDY, align: 'center', stacked: true },
     picture('seal', 'Seal', MIDDLE, 507, 77),
     shape('Signature line', LEFT, LINE, 200, 0.9, BRONZE), text('Dr. Mohamed EL Sawy', LEFT, LINE + 14, 13, BURGUNDY, 'semibold'), text('Dean of Student Life and University Activities', LEFT, LINE + 30, 10, INK, 'regular'),
     words('date', RIGHT, LINE - 13, 14, INK, 'semibold'),

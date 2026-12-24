@@ -54,6 +54,7 @@ export function placeWords(layer, text, page, measure) {
 
 // The events a student attended and organized and their place in the top 3, side by side with a thin line between them.
 // Only what they have is shown, and the row stays around its middle. Icons are drawn on 24 by 24.
+// stacked: the icon, the number and the label are under each other. Without it the icon is left of the number, as in older designs.
 const ICONS = {
   attended: 'M4 6H20V20H4ZM4 10.5H20M8 3.5V7.5M16 3.5V7.5M8.5 15L11 17.3L15.5 13',
   organized: 'M12 4.5A3 3 0 1 1 12 10.5A3 3 0 1 1 12 4.5M6 19.5C6 11.5 18 11.5 18 19.5ZM4.8 8A2.2 2.2 0 1 0 6.5 11.8M2 17.5C2 15.5 2.8 14.4 4.2 13.9M19.2 8A2.2 2.2 0 1 1 17.5 11.8M22 17.5C22 15.5 21.2 14.4 19.8 13.9',
@@ -68,14 +69,14 @@ export function placeHighlights(layer, page, { count, organized, rank }, measure
   const parts = [count > 0 && { key: 'attended', value: String(count), label: labelOf('attended', count) }, organized > 0 && { key: 'organized', value: String(organized), label: labelOf('organized', organized) },
     PLACES[rank] && { key: 'rank', value: PLACES[rank], label: labelOf('rank') }].filter(Boolean)
     .map(part => ({ ...part, number: measure(part.value, 1, 'bold'), words: measure(part.label, 0.5, 'semibold') })); // for a text size of 1
-  const icon = 1.15, gap = 0.35, one = Math.max(0, ...parts.flatMap(part => [icon + gap + part.number, part.words])) + 2;
-  const size = Math.min(layer.size, page.width * (1 - 2 * EDGE) / Math.max(1, parts.length * one)), width = parts.length * one * size, height = 2.1 * size;
+  const icon = 1.15, gap = 0.35, { stacked } = layer, one = Math.max(0, ...parts.flatMap(part => [stacked ? Math.max(icon, part.number) : icon + gap + part.number, part.words])) + 2;
+  const size = Math.min(layer.size, page.width * (1 - 2 * EDGE) / Math.max(1, parts.length * one)), width = parts.length * one * size, height = (stacked ? 3.1 : 2.1) * size;
   const left = layer.x * page.width - width * (layer.align === 'left' ? 0 : layer.align === 'right' ? 1 : 0.5), top = layer.y * page.height - height / 2;
   return { box: { left, top, width, height }, dividers: parts.slice(1).map((_, index) => ({ left: left + (index + 1) * one * size, top, height, width: size * 0.04, color: DIVIDER })),
     items: parts.map((part, index) => {
-      const middle = left + (index + 0.5) * one * size, start = middle - (icon + gap + part.number) * size / 2, baseline = top + 1 * size;
-      return { icon: { path: ICONS[part.key], left: start, top: baseline - (CAP_HEIGHT + icon) * size / 2, scale: icon * size / 24, lineWidth: 1.6 },
-        texts: [{ text: part.value, weight: 'bold', size, color: layer.color, left: start + (icon + gap) * size, baseline }, { text: part.label, weight: 'semibold', size: size * 0.5, color: LABEL, left: middle - part.words * size / 2, baseline: top + 1.95 * size }] };
+      const middle = left + (index + 0.5) * one * size, start = middle - (stacked ? icon : icon + gap + part.number) * size / 2, baseline = top + (stacked ? 2.05 : 1) * size;
+      return { icon: { path: ICONS[part.key], left: start, top: stacked ? top : baseline - (CAP_HEIGHT + icon) * size / 2, scale: icon * size / 24, lineWidth: 1.6 },
+        texts: [{ text: part.value, weight: 'bold', size, color: layer.color, left: stacked ? middle - part.number * size / 2 : start + (icon + gap) * size, baseline }, { text: part.label, weight: 'semibold', size: size * 0.5, color: LABEL, left: middle - part.words * size / 2, baseline: top + (stacked ? 2.95 : 1.95) * size }] };
     }) };
 }
 export function placeImage({ x, y, width, ratio }, page) {
@@ -127,10 +128,10 @@ const READ = {
       && { size, color: color.toLowerCase(), align, weight, ...italic === true && { italic }, ...spacing && { spacing }, ...part(room) && room > 0 && { room } };
   },
   text(input) { const words = READ.words(input), text = cleanText(input.text); return words && text && text.length <= LIMITS.letters && { ...words, text }; },
-  highlights({ size, color, align, labels }) {
+  highlights({ size, color, align, labels, stacked }) {
     // Saved with the usual words too, so an issued certificate keeps them.
     const own = Object.fromEntries(Object.entries(HIGHLIGHT_LABELS).map(([key, usual]) => [key, cleanText(labels?.[key]).replace(/\n/g, ' ') || usual]));
-    return between(size, SIZE) && isColor(color) && ALIGNMENTS.includes(align) && Object.values(own).every(label => label.length <= LIMITS.label) && { size, color: color.toLowerCase(), align, labels: own };
+    return between(size, SIZE) && isColor(color) && ALIGNMENTS.includes(align) && Object.values(own).every(label => label.length <= LIMITS.label) && { size, color: color.toLowerCase(), align, labels: own, ...stacked === true && { stacked } };
   },
   image: ({ fileId, width, ratio }) => /^[a-f0-9]{24}$/.test(String(fileId)) && between(width, IMAGE_WIDTH) && between(ratio, { min: 0.001, max: 1000 }) && { fileId: String(fileId), width, ratio },
   shape: ({ kind, width, height, color, thickness = 0 }) => Object.hasOwn(SHAPES, kind) && between(width, SHAPE_SIDE) && between(height, SHAPE_SIDE) && isColor(color) && between(thickness, THICKNESS) && { kind, width, height, color: color.toLowerCase(), thickness }

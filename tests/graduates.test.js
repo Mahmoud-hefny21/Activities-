@@ -301,6 +301,16 @@ test('the boxes show only what the student has, around their middle and inside t
   assert.deepEqual(words({ count: 9, organized: 1, rank: 4 }), ['9 Events Attended', '1 Event Organized']);
   assert.deepEqual(words({ count: 0, organized: 0, rank: 0 }), []);
   for (const facts of [{ count: 5 }, { count: 5, organized: 1, rank: 2 }]) for (const size of [20, 400]) { const { left, width } = boxes(facts, size).box; assert.ok(Math.abs(left + width / 2 - 421) < 0.01 && left > 42); }
+  // stacked: icon, number and label share one middle, each under the other, and saving keeps it.
+  const half = text => text.left + text.text.length * text.size * 0.25;
+  const { box, items } = placeHighlights({ ...field, stacked: true }, page, { count: 27, organized: 4, rank: 1 }, (text, value) => text.length * value * 0.5);
+  for (const { icon, texts: [number, label] } of items) {
+    const middle = icon.left + 12 * icon.scale;
+    assert.ok(Math.abs(half(number) - middle) < 0.01 && Math.abs(half(label) - middle) < 0.01);
+    assert.ok(icon.top >= box.top && icon.top + 24 * icon.scale < number.baseline - number.size * 0.7 && number.baseline < label.baseline - label.size * 0.7 && label.baseline < box.top + box.height);
+  }
+  const saved = layer => readFields({ layers: [{ type: 'name', ...field, weight: 'bold' }, { type: 'highlights', ...field, ...layer }] }).layers[1].stacked;
+  assert.deepEqual([saved({ stacked: true }), saved({})], [true, undefined]);
 });
 
 test('a certificate keeps the size, rotation and single page of the design', async () => {

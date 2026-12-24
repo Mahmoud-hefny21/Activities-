@@ -18,7 +18,7 @@
     "isEntry": true,
     "imports": [
       "_attendance-approvals-DNVqNuU2.js",
-      "_staff-ui-BtLMTpE2.js",
+      "_staff-ui-BjQtY21Z.js",
       "_committee-review-CKjMsw8S.js",
       "_speaker-invitations-D0vOSiEL.js",
       "_jsx-runtime-DU-12f7g.js",
@@ -64,7 +64,7 @@
     "isEntry": true,
     "imports": [
       "_attendance-approvals-DNVqNuU2.js",
-      "_staff-ui-BtLMTpE2.js",
+      "_staff-ui-BjQtY21Z.js",
       "_committee-review-CKjMsw8S.js",
       "_jsx-runtime-DU-12f7g.js",
       "_member-roster-BgqBscys.js",
@@ -421,8 +421,8 @@
       "_page-head-BVZEmvHH.js"
     ]
   },
-  "_graduate-students-CtInrqBw.js": {
-    "file": "chunks/graduate-students-CtInrqBw.js",
+  "_graduate-students-CfXy4EIW.js": {
+    "file": "chunks/graduate-students-CfXy4EIW.js",
     "name": "graduate-students",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
@@ -595,15 +595,15 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "_staff-ui-BtLMTpE2.js": {
-    "file": "chunks/staff-ui-BtLMTpE2.js",
+  "_staff-ui-BjQtY21Z.js": {
+    "file": "chunks/staff-ui-BjQtY21Z.js",
     "name": "staff-ui",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
       "_admin-api-CNAOHQ-X.js",
       "_site-dialog-BbWu17xP.js",
       "_helpers-BJaGjsKF.js",
-      "_graduate-students-CtInrqBw.js"
+      "_graduate-students-CfXy4EIW.js"
     ]
   },
   "_story-share-panel-8u4-X_v8.js": {
@@ -745,13 +745,13 @@
     ]
   },
   "client/components/admin/admin-graduates.jsx": {
-    "file": "chunks/admin-graduates-C3BukrJb.js",
+    "file": "chunks/admin-graduates-ClT6sh6G.js",
     "name": "admin-graduates",
     "src": "client/components/admin/admin-graduates.jsx",
     "isDynamicEntry": true,
     "imports": [
       "_admin-api-CNAOHQ-X.js",
-      "_graduate-students-CtInrqBw.js",
+      "_graduate-students-CfXy4EIW.js",
       "_admin-ui-D_tcZRtI.js",
       "_jsx-runtime-DU-12f7g.js"
     ]
