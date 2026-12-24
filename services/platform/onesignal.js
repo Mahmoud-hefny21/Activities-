@@ -1,7 +1,5 @@
 'use strict';
 
-const { emailContent } = require('./email-template');
-
 const ONESIGNAL_API_URL = 'https://api.onesignal.com/notifications';
 
 class OneSignalApiError extends Error {
@@ -62,34 +60,4 @@ async function sendOneSignalPush({ appId, apiKey, externalId, externalIds, allSu
   return { messageId: typeof result.id === 'string' ? result.id : '' };
 }
 
-async function sendOneSignalEmail({ appId, apiKey, externalId, externalIds, subject, message, button = 'Open MIU Activities', url, fetchImpl = fetch }) {
-  if (!appId || !apiKey) throw new Error('ONESIGNAL_NOT_CONFIGURED');
-  if (!subject || !message || !url) throw new Error('ONESIGNAL_INVALID_MESSAGE');
-  const recipients = resolveExternalIds(externalId, externalIds);
-
-  const response = await fetchImpl(ONESIGNAL_API_URL, {
-    method: 'POST',
-    headers: {
-      Authorization: `Key ${apiKey}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      app_id: appId,
-      target_channel: 'email',
-      include_aliases: { external_id: recipients },
-      email_subject: subject,
-      email_body: emailContent({ title: subject.replace(/^MIU Activities: /, ''), message, button: { label: button, url } }).html
-    }),
-    signal: AbortSignal.timeout(8000)
-  });
-
-  let result = {};
-  try { result = await response.json(); } catch { /* Provider may return an empty body. */ }
-  if (!response.ok) {
-    const providerCode = String(result.errors?.[0]?.code || result.errors?.[0] || '').slice(0, 60);
-    throw new OneSignalApiError(response.status, providerCode);
-  }
-  return { messageId: typeof result.id === 'string' ? result.id : '' };
-}
-
-module.exports = { ONESIGNAL_API_URL, OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush, sendOneSignalEmail };
+module.exports = { ONESIGNAL_API_URL, OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush };

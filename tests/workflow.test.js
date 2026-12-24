@@ -49,7 +49,7 @@ function fixture(options = {}) {
   }, async endSession() {} }; } };
   const engine = createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, definitions, notifications, customRoles,
     publish: async record => { published.push(record.id); }, unpublish: async record => { published.splice(published.indexOf(record.id), 1); }, validatePatch: async () => {}, transport: () => options.transport || null,
-    adminEmail: () => admin.email, owesEventReport: async () => options.owes === true, env: options.env || {} });
+    adminEmail: () => admin.email, owesEventReport: async () => options.owes === true, push: async notice => { options.pushes?.push(notice); }, env: options.env || {} });
   const create = (type = 'event', overrides = {}) => engine.createNew('content', { id: ContentRequest.rows.length + 1, type, title: 'Club event', clubId: 1, clubName: 'Club One', description: 'Original description', date: '2030-10-20', time: '10:00', location: 'Main hall', status: 'pending_supervisor', ...overrides }, owner);
   const decision = (row, role, action = 'approve', extra = {}) => engine.decide('content', row.id, actor(role), { revision: row.workflow.revision, action, comment: 'Review instructions', ...extra });
   return { engine, create, decision, ContentRequest, SpeakerRequest, definitions, notifications, AuditLog, ClubAccount, published, customRoles };
@@ -106,24 +106,39 @@ test('direct email worker sends external mail, excludes notification-only messag
   assert.ok(failed.AuditLog.rows.some(row => row.action === 'workflow_email_failed'));
 });
 
-test('request emails say what happened, open the request, and old unsent ones stay unsent', async () => {
-  const sent = [], options = { env: { EMAIL_FROM: 'site@example.test', APP_BASE_URL: 'https://example.test' } }, f = fixture(options);
-  const row = await f.engine.createNew('content', { id: 71, clubId: 1, clubName: 'Rawi', type: 'event', title: 'Walk <b>&</b> talk', status: 'pending_pr' }, owner);
-  assert.ok(row);
-  await new Promise(resolve => setImmediate(resolve));
-  // The mail server is only set up now.
+const rejectOne = async f => { const row = (await f.create()).toObject(); await f.decision(row, 'supervisor', 'reject'); await new Promise(resolve => setImmediate(resolve)); };
+test('a request sends a push for every step, and an email only when it is rejected', async () => {
+  const sent = [], options = { pushes: [], env: { EMAIL_FROM: 'site@example.test', APP_BASE_URL: 'https://example.test' } }, f = fixture(options);
+  let row = (await f.create('event', { title: 'Walk <b>&</b> talk' })).toObject();
+  assert.ok(f.notifications.rows.length && f.notifications.rows.every(item => item.delivery.channel === 'notification' && item.emailStatus === null));
+  assert.match(options.pushes[0].message, /^Submitted\. Waiting for \S/);
+  assert.ok(options.pushes[0].emails.includes('supervisor@example.test') && !options.pushes[0].emails.includes(owner.email), 'not to the one who sent it');
+  row = await f.decision(row, 'supervisor');
+  assert.match(options.pushes[1].message, /^Approved\./);
+  assert.ok(options.pushes[1].emails.includes(owner.email));
+  assert.ok(f.notifications.rows.every(item => item.emailStatus === null));
+  await f.decision(row, 'pr', 'reject');
+  const mail = f.notifications.rows.filter(item => item.emailStatus !== null);
+  assert.deepEqual(mail.map(item => item.recipientEmail), [owner.email]);
+  assert.match(mail[0].message, /^Rejected\.\nReview instructions$/);
+  assert.doesNotMatch(options.pushes[2].message, /Review instructions/);
+  // The mail server is only set up now, and the email waited four days: never sent by itself.
   options.transport = { async sendMail(message) { sent.push(message); return { accepted: [message.to], messageId: 'id' }; } };
-  const notices = f.notifications.rows;
-  assert.match(notices[0].message, /^Submitted\. Waiting for \S/);
-  for (const notice of notices) notice.nextAttemptAt = new Date(Date.now() - 4 * 86400000);
+  await new Promise(resolve => setImmediate(resolve));
+  mail[0].nextAttemptAt = new Date(Date.now() - 4 * 86400000);
   await f.engine.deliver();
-  assert.equal(sent.length, 0, 'four days old: never sent by itself');
-  for (const notice of notices) notice.nextAttemptAt = new Date();
+  assert.equal(sent.length, 0);
+  mail[0].nextAttemptAt = new Date();
   await f.engine.deliver();
-  assert.equal(sent.length, notices.length);
+  assert.equal(sent.length, 1);
   assert.match(sent[0].html, /Walk &lt;b&gt;&amp;&lt;\/b&gt; talk/);
-  assert.match(sent[0].html, /href="https:\/\/example\.test\/pages\/workflow\.html\?kind=content&amp;id=71"[^>]*>Open the request</);
-  assert.match(sent[0].text, /https:\/\/example\.test\/pages\/workflow\.html\?kind=content&id=71/);
+  assert.match(sent[0].html, /href="https:\/\/example\.test\/pages\/workflow\.html\?kind=content&amp;id=1"[^>]*>Open the request</);
+});
+test('a requester without a staff account gets the final answer by email', async () => {
+  const f = fixture(), row = await f.engine.createNew('content', { id: 9, type: 'feed', title: 'Post', clubId: 1, clubName: 'Club One', image: 'x', status: 'pending_supervisor' }, { email: 'guest@example.test', role: 'speaker' });
+  assert.ok(f.notifications.rows.every(item => item.emailStatus === null));
+  await f.engine.decide('content', 9, actor('supervisor'), { revision: row.toObject().workflow.revision, action: 'request_changes', comment: 'Fix it', fields: ['title'] });
+  assert.deepEqual(f.notifications.rows.filter(item => item.emailStatus !== null).map(item => item.recipientEmail), ['guest@example.test']);
 });
 
 test('direct message endpoints restrict sending to same-origin admins and keep recipient inboxes private', async t => {
@@ -332,8 +347,7 @@ test('a notification failure rolls back the request, history, audit and publicat
 });
 test('email failures persist as failed and never block the approval transaction or claim delivery', async () => {
   const f = fixture({ transport: { sendMail: async () => { throw new Error('SMTP down'); } }, env: { EMAIL_FROM: 'sender@example.test', SITE_URL: 'https://example.test' } });
-  await f.create();
-  await new Promise(resolve => setImmediate(resolve));
+  await rejectOne(f);
   await f.engine.deliver();
   assert.equal(f.ContentRequest.rows.length, 1);
   assert.ok(f.notifications.rows.some(row => row.emailStatus === 'failed'));
@@ -344,8 +358,8 @@ test('email failures persist as failed and never block the approval transaction 
 test('successful SMTP delivery is recorded, audited and not resent on another queue run', async () => {
   const sent = [];
   const f = fixture({ transport: { sendMail: async message => { sent.push(message); return { accepted: [message.to], rejected: [], messageId: message.messageId }; } }, env: { EMAIL_FROM: 'sender@example.test', SITE_URL: 'https://example.test' } });
-  await f.create(); await new Promise(resolve => setImmediate(resolve)); await f.engine.deliver();
-  assert.ok(sent.length); assert.ok(f.notifications.rows.every(row => row.emailStatus === 'sent'));
+  await rejectOne(f); await f.engine.deliver();
+  assert.ok(sent.length); assert.ok(f.notifications.rows.filter(row => row.emailStatus).every(row => row.emailStatus === 'sent'));
   assert.ok(f.AuditLog.rows.some(row => row.action === 'workflow_email_sent'));
   assert.ok(sent.every(message => message.text.includes('https://example.test/pages/workflow.html?kind=content&id=1')));
   const count = sent.length; await f.engine.deliver(); assert.equal(sent.length, count);
@@ -353,11 +367,11 @@ test('successful SMTP delivery is recorded, audited and not resent on another qu
 
 test('queued email is cancelled when staff access is removed before delivery', async () => {
   const settings = { env: { EMAIL_FROM: 'sender@example.test', SITE_URL: 'https://example.test' } };
-  const f = fixture(settings); await f.create(); await new Promise(resolve => setImmediate(resolve));
+  const f = fixture(settings); await rejectOne(f);
   f.ClubAccount.rows.length = 0; let sent = 0;
   settings.transport = { sendMail: async () => { sent++; return { accepted: ['someone@example.test'] }; } };
   await f.engine.deliver(); assert.equal(sent, 0);
-  assert.ok(f.notifications.rows.every(row => row.errorCode === 'RECIPIENT_ACCESS_REVOKED' && row.emailStatus === 'failed'));
+  assert.ok(f.notifications.rows.filter(row => row.emailStatus).every(row => row.errorCode === 'RECIPIENT_ACCESS_REVOKED' && row.emailStatus === 'failed'));
   assert.ok(f.AuditLog.rows.some(row => row.action === 'workflow_email_cancelled'));
 });
 

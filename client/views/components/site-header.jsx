@@ -224,12 +224,6 @@ export function Body() {
                 {' '}
                 <span className="nav-profile-notice" id="headerNotificationStatus" role="status" aria-live="polite" hidden></span>
                 {' '}
-                <button className="nav-profile-item" id="headerEmailNotificationToggle" type="button" role="menuitem" hidden>
-                  Turn on email updates
-                </button>
-                {' '}
-                <span className="visually-hidden" id="headerEmailNotificationStatus" role="status" aria-live="polite" hidden></span>
-                {' '}
                 <button className="nav-profile-item" id="headerStudentSignoutBtn" type="button" role="menuitem">
                   Logout
                 </button>

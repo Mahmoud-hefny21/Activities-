@@ -290,7 +290,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeader();
     if (!document.querySelector('script[data-miu-push-client]')) {
       const pushClient = document.createElement('script');
-      pushClient.src = '/assets/js/onesignal-notifications.js?v=20261224short1';
+      pushClient.src = '/assets/js/onesignal-notifications.js?v=20261224push1';
       pushClient.async = true;
       pushClient.dataset.miuPushClient = 'true';
       document.head.appendChild(pushClient);
@@ -709,15 +709,11 @@ document.addEventListener('DOMContentLoaded', () => {
           }
           const notificationToggle = document.getElementById('headerNotificationToggle');
           const notificationStatus = document.getElementById('headerNotificationStatus');
-          const emailNotificationToggle = document.getElementById('headerEmailNotificationToggle');
-          const emailNotificationStatus = document.getElementById('headerEmailNotificationStatus');
-          // Push only works on the live site (OneSignal is tied to its domain), so hide it elsewhere.
-          const pushHost = location.hostname === 'miu-activities.vercel.app';
+          // Push only works on the address OneSignal is set up for: onesignal-notifications.js asks the server and says so here.
+          const pushHost = window.miuPushAvailable === true;
           if (notificationToggle) notificationToggle.hidden = !(pushHost && isAuthenticated && ['student', 'club', 'admin'].includes(session.type));
           if (!pushHost && notificationStatus) notificationStatus.hidden = true;
-          if (emailNotificationToggle) emailNotificationToggle.hidden = !isStudent;
           if (!isStudent && notificationStatus) notificationStatus.hidden = true;
-          if (!isStudent && emailNotificationStatus) emailNotificationStatus.hidden = true;
           if (isAuthenticated) {
             const accountName = String(session.name || account.label || 'My Account').trim();
             const accountIdentity = String(session.email || accountName);

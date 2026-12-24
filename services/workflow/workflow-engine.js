@@ -11,7 +11,7 @@ const ACTION_WORDS = { approve: 'Approved', reject: 'Rejected', request_changes:
   remove_media: 'Photo or video removed', resubmitted: 'Sent again with corrections', reviewer_availability_updated: 'Reviewers updated' };
 const pending = role => ({ supervisor: 'pending_supervisor', english: 'pending_english', security: 'pending_security', dean: 'pending_dean', president: 'pending_club', head: 'pending_club' }[role] || 'pending_pr');
 function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, publish, validatePatch, transport, afterCommit = async () => {}, unpublish = async () => {}, afterRemove = async () => {}, owesEventReport = async () => false, env = process.env,
-  definitions = WorkflowDefinition, notifications = WorkflowNotification, customRoles = null, adminEmail = () => env.ADMIN_EMAIL || '' }) {
+  definitions = WorkflowDefinition, notifications = WorkflowNotification, customRoles = null, push = async () => {}, adminEmail = () => env.ADMIN_EMAIL || '' }) {
   // Approved content with a future publishAt waits as 'scheduled'. Content that was live before (publishedAt set) never
   // goes back to waiting, so approval does not hide live content.
   const waitsForSchedule = record => !['entry_permit', 'year_plan'].includes(record.type) && !record.publishedAt
@@ -25,7 +25,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
   const waitsForReport = async record => record?.type === 'event' && !record.publishedAt && await owesEventReport(record.clubId);
   const modelFor = kind => kind === 'content' ? ContentRequest : kind === 'speaker' ? SpeakerRequest : P.fail(404, 'Request not found.');
   const filterFor = (kind, id) => kind === 'content' ? { id: Number(id) } : { _id: id };
-  async function transaction(fn) { const session = await database.startSession(); try { let result; await session.withTransaction(async () => { result = await fn(session); }); return result; } finally { await session.endSession(); } }
+  async function transaction(fn) { const session = await database.startSession(); try { let result; await session.withTransaction(async () => { session.pushes = []; result = await fn(session); }); for (const notice of session.pushes) void push(notice).catch(error => console.error('Workflow push failed:', error.name)); return result; } finally { await session.endSession(); } }
   async function definition(type, session) {
     let row = await definitions.findOne({ type }).session(session).lean();
     if (!row) {
@@ -110,21 +110,28 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     await AuditLog.create([{ id: Date.now() * 1000 + crypto.randomInt(1000), actorEmail: actor.email, actorRole: actor.admin ? 'admin' : actor.assignments?.[0]?.role || actor.role || 'club',
       action: 'workflow_' + action, targetType: kind, targetId: String(record.id || record._id || record.type), targetName: record.title || record.name || record.type || '', details: JSON.stringify(details).slice(0, 12000) }], { session });
   }
-  async function enqueue(record, kind, event, session) {
+  // Everyone gets a notification on the site and a push. Email is only for what matters most: the request was rejected.
+  // Someone without a staff account (a speaker, a student) sees no notifications here, so they get every final answer by email.
+  async function enqueue(record, kind, event, session, by = '') {
+    const accounts = new Set((await actors(session)).map(actor => actor.email));
+    const byEmail = email => email === record.workflow.ownerEmail && (record.workflow.state === 'rejected' || !accounts.has(email) && ['approved', 'changes_requested'].includes(record.workflow.state));
     const stage = record.workflow.definition.stages.find(item => item.id === record.workflow.stageId);
     const recipients = new Set([record.workflow.ownerEmail]);
     if (record.workflow.state === 'review' && stage) for (const actor of await eligible(record, stage, session)) recipients.add(actor.email);
     const ref = String(kind === 'content' ? record.id : record._id);
     const selected = record.workflow.revisionFields?.map(id => P.fields[record.type || 'speaker'][id]?.[0] || id).join(', ');
+    const title = `${record.clubName || 'MIU'}: ${record.title || record.speakerName}`, link = `/pages/workflow.html?kind=${kind}&id=${encodeURIComponent(ref)}`;
+    const summary = `${ACTION_WORDS[event.action] || event.action}.${record.workflow.state === 'review' && stage ? ` Waiting for ${stage.name}.` : record.status === 'published' ? ' It is live on the website.' : ''}${record.status === 'scheduled' && !record.publishAt ? ' It goes live on the website after the report of the previous event is approved.' : ''}${selected ? ' Please correct: ' + selected + '.' : ''}`;
+    const pushTo = [...recipients].filter(email => email && email !== by);
+    // Without the reviewer's comment: that is private, and a push shows on a locked phone.
+    if (pushTo.length) session.pushes.push({ eventKey: `${kind}:${ref}:${record.createdAt ? new Date(record.createdAt).getTime() : ''}:${record.workflow.revision}`, title, message: summary, link, emails: pushTo });
     for (const email of recipients) if (email) {
       // createdAt keeps keys unique if a request number is ever reused after a deletion.
       const created = record.createdAt ? new Date(record.createdAt).getTime() : '';
       const eventKey = crypto.createHash('sha256').update(`${kind}:${ref}:${created}:${record.workflow.revision}:${email}`).digest('hex');
-      await notifications.create([{ eventKey, recipientEmail: email, kind, requestRef: ref,
-        title: `${record.clubName || 'MIU'}: ${record.title || record.speakerName}`,
-        message: `${ACTION_WORDS[event.action] || event.action}.${record.workflow.state === 'review' && stage ? ` Waiting for ${stage.name}.` : record.status === 'published' ? ' It is live on the website.' : ''}${record.status === 'scheduled' && !record.publishAt ? ' It goes live on the website after the report of the previous event is approved.' : ''}${selected ? ' Please correct: ' + selected + '.' : ''}${event.comment ? '\n' + event.comment : ''}`,
-        link: `/pages/workflow.html?kind=${kind}&id=${encodeURIComponent(ref)}`,
-        emailStatus: transport() && env.EMAIL_FROM && (env.SITE_URL || env.ONESIGNAL_SITE_URL || env.APP_BASE_URL) ? 'pending' : 'unconfigured' }], { session });
+      await notifications.create([{ eventKey, recipientEmail: email, kind, requestRef: ref, title, link, message: summary + (event.comment ? '\n' + event.comment : ''),
+        ...(byEmail(email) ? {} : { delivery: { channel: 'notification' } }),
+        emailStatus: !byEmail(email) ? null : transport() && env.EMAIL_FROM && (env.SITE_URL || env.ONESIGNAL_SITE_URL || env.APP_BASE_URL) ? 'pending' : 'unconfigured' }], { session });
     }
   }
   async function advance(record, start, session, preserve = false) {
@@ -163,7 +170,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
       await initialize(record, actor, session);
       await record.save({ session });
       await audit(actor, 'submitted', kind, record, { stage: record.workflow.stageId, revision: 1 }, session);
-      await enqueue(record, kind, { action: 'Submitted' }, session);
+      await enqueue(record, kind, { action: 'Submitted' }, session, actor.email);
     });
     void deliver();
     return record;
@@ -175,7 +182,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
       await initialize(record, actor, session);
       await record.save({ session });
       await audit(actor, 'submitted', kind, record, { stage: record.workflow.stageId, revision: 1 }, session);
-      await enqueue(record, kind, { action: 'Submitted' }, session);
+      await enqueue(record, kind, { action: 'Submitted' }, session, actor.email);
     });
     void deliver(); return record;
   }
@@ -205,7 +212,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     if (!saved) P.fail(409, 'The request changed. Refresh before deciding or resubmitting.');
     if (record.workflow.state === 'approved' && kind === 'content' && !['scheduled', 'approved'].includes(saved.status)) await publish(saved, session);
     await audit(actor, event.action, kind, record, { ...event, revision: revision + 1 }, session);
-    await enqueue(record, kind, event, session);
+    await enqueue(record, kind, event, session, actor.email);
     return saved;
   }
   async function decide(kind, id, actor, body) {
@@ -330,7 +337,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
       for (const recipient of available) if (!notified.has(recipient.email) && config.stages.some(stage => stage.roles.some(role => recipient.assignments.some(item => item.role === role)))) {
         notified.add(recipient.email);
         await notifications.create([{ eventKey: crypto.createHash('sha256').update(`config:${type}:${saved.version}:${recipient.email}`).digest('hex'), recipientEmail: recipient.email, kind: 'configuration', requestRef: type,
-          title: 'Workflow configuration updated', message: `${config.name} was updated. New submissions use version ${saved.version}; existing requests keep their assigned workflow.`, link: '/pages/workflow.html', emailStatus: 'unconfigured' }], { session });
+          title: 'Workflow configuration updated', message: `${config.name} was updated. New submissions use version ${saved.version}; existing requests keep their assigned workflow.`, link: '/pages/workflow.html', delivery: { channel: 'notification' }, emailStatus: null }], { session });
       }
       return saved;
     });

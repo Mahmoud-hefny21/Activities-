@@ -273,7 +273,7 @@ html[data-theme="dark"] body .nav-profile-dropdown #headerStudentFormsLink {
 html[data-theme="dark"] body .nav-profile-dropdown :is(#headerPersonalAttendanceLink, #headerAttendanceScannerLink, #headerAttendanceUsherTaskLink) {
   --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10'/%3E%3C/svg%3E");
 }
-html[data-theme="dark"] body .nav-profile-dropdown :is(#headerNotificationToggle, #headerEmailNotificationToggle) {
+html[data-theme="dark"] body .nav-profile-dropdown #headerNotificationToggle {
   --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4'/%3E%3C/svg%3E");
 }
 html[data-theme="dark"] body .nav-profile-dropdown #headerStudentSignoutBtn {

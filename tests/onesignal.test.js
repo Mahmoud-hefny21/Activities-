@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
-const { ONESIGNAL_API_URL, OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush, sendOneSignalEmail } = require('../services/platform/onesignal');
+const { ONESIGNAL_API_URL, OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush } = require('../services/platform/onesignal');
 
 const baseMessage = {
   appId: '123e4567-e89b-42d3-a456-426614174000',
@@ -60,28 +60,6 @@ test('records that a dispatch event can be claimed only once', async () => {
   assert.equal(claimedKeys.size, 1);
 });
 
-test('sends email through OneSignal to the authenticated external ID without exposing the API key', async () => {
-  let request;
-  const result = await sendOneSignalEmail({
-    appId: baseMessage.appId,
-    apiKey: baseMessage.apiKey,
-    externalId: baseMessage.externalId,
-    subject: 'Application update',
-    message: 'Your club application status has been updated.',
-    url: baseMessage.url,
-    fetchImpl: async (url, options) => {
-      request = { url, options };
-      return { ok: true, status: 200, json: async () => ({ id: 'email-message-id' }) };
-    }
-  });
-  assert.equal(request.url, ONESIGNAL_API_URL);
-  assert.deepEqual(JSON.parse(request.options.body).include_aliases, { external_id: ['student-object-id'] });
-  assert.equal(JSON.parse(request.options.body).target_channel, 'email');
-  assert.match(JSON.parse(request.options.body).email_body, /href="https:\/\/clubs\.example\/\?myForms=1"[^>]*>Open MIU Activities</);
-  assert.equal(JSON.stringify(JSON.parse(request.options.body)).includes(baseMessage.apiKey), false);
-  assert.deepEqual(result, { messageId: 'email-message-id' });
-});
-
 test('surfaces provider rate limits without leaking response details', async () => {
   await assert.rejects(
     sendOneSignalPush({
@@ -102,9 +80,7 @@ test('keeps identity lookup behind account authentication and exposes no client-
   const serverSource = fs.readFileSync(require.resolve('../server'), 'utf8');
   assert.match(serverSource, /const club = await getClubAccountFromRequest\(req(?:, res)?\)/);
   assert.match(serverSource, /if \(!student\) return res.status\(401\)/);
-  assert.match(serverSource, /app\.put\('\/api\/notifications\/email-preference',\s*requireStudentAuth/);
   assert.match(serverSource, /dispatchPublishedContentNotifications\(\{/);
-  assert.match(serverSource, /emailNotificationsEnabled === true/);
   assert.match(fs.readFileSync(require.resolve('../services/content/university-content-admin'), 'utf8'), /source: 'university'/);
   assert.match(serverSource, /app\.patch\('\/api\/applications\/:id\/status',\s*requireClubAuth/);
   assert.match(serverSource, /async function dispatchSpeakerRequestStatusPush\(request\)/);
@@ -123,4 +99,20 @@ test('published content push can target every subscribed device', async () => {
   assert.equal(result.messageId, 'all-1');
   assert.deepEqual(body.included_segments, ['Total Subscriptions']);
   assert.equal(body.include_aliases, undefined);
+});
+
+test('the push of a request goes to staff accounts and the administrator, once', async () => {
+  const { createWorkflowPusher } = require('../services/workflow/content-request-notifications');
+  const claimed = new Set(), sent = [];
+  const push = createWorkflowPusher({ getAdminEmail: () => 'Admin@miuegypt.edu.eg', env: { ONESIGNAL_APP_ID: 'a', ONESIGNAL_REST_API_KEY: 'k', ONESIGNAL_SITE_URL: 'https://clubs.example' },
+    ClubAccount: { find: filter => ({ select: () => ({ lean: async () => filter.email.$in.filter(email => email.startsWith('pr')).map(email => ({ _id: email })) }) }) },
+    NotificationDispatch: { create: async ({ eventKey }) => { if (claimed.has(eventKey)) throw Object.assign(new Error('duplicate'), { code: 11000 }); claimed.add(eventKey); }, updateOne: async () => {} },
+    send: async message => { sent.push(message); return { messageId: 'id' }; } });
+  const notice = { eventKey: 'content:1:1', title: 'Rawi: Walk', message: 'Approved. Waiting for PR.', link: '/pages/workflow.html?kind=content&id=1', emails: ['pr@miuegypt.edu.eg', 'admin@miuegypt.edu.eg', 'guest@example.test'] };
+  await push(notice); await push(notice);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].url, 'https://clubs.example/pages/workflow.html?kind=content&id=1');
+  assert.equal(sent[0].externalIds.length, 2);
+  assert.equal(sent[0].externalIds[0], 'club-account:pr@miuegypt.edu.eg');
+  assert.match(sent[0].externalIds[1], /^admin-account:[a-f0-9]{64}$/);
 });

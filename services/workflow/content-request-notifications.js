@@ -1,3 +1,4 @@
+const crypto = require('node:crypto');
 const { claimOneSignalDispatch, sendOneSignalPush } = require('../platform/onesignal');
 
 const clubExternalId = (account) => `club-account:${account._id}`;
@@ -55,4 +56,26 @@ function createContentRequestNotifier({ ClubAccount, NotificationDispatch, env =
   };
 }
 
-module.exports = { clubExternalId, recipientFilter, createContentRequestNotifier };
+// The push of a managed request (workflow-engine.js): one message for everyone it concerns.
+function createWorkflowPusher({ ClubAccount, NotificationDispatch, getAdminEmail = () => '', env = process.env, send = sendOneSignalPush, logger = console }) {
+  return async function pushNotice({ eventKey, title, message, link, emails }) {
+    if (!env.ONESIGNAL_APP_ID || !env.ONESIGNAL_REST_API_KEY || !env.ONESIGNAL_SITE_URL) return;
+    const base = new URL(env.ONESIGNAL_SITE_URL);
+    if (base.protocol !== 'https:' && !(base.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(base.hostname))) return;
+    const admin = getAdminEmail().toLowerCase();
+    const externalIds = (await ClubAccount.find({ email: { $in: emails } }).select('_id').lean()).map(clubExternalId);
+    if (admin && emails.includes(admin)) externalIds.push(`admin-account:${crypto.createHash('sha256').update(admin).digest('hex')}`);
+    if (!externalIds.length) return;
+    const key = `workflow-push:${eventKey}`;
+    if (!await claimOneSignalDispatch(key, value => NotificationDispatch.create({ eventKey: value, status: 'sending' }))) return;
+    try {
+      const result = await send({ appId: env.ONESIGNAL_APP_ID, apiKey: env.ONESIGNAL_REST_API_KEY, externalIds, title: title.slice(0, 120), message, url: new URL(link, base).toString() });
+      await NotificationDispatch.updateOne({ eventKey: key }, { $set: { status: result.messageId ? 'sent' : 'no_recipient', providerMessageId: result.messageId } });
+    } catch (error) {
+      await NotificationDispatch.updateOne({ eventKey: key }, { $set: { status: 'failed', errorCode: 'PUSH_FAILED' } }).catch(() => {});
+      logger.error('Workflow push failed:', error.name);
+    }
+  };
+}
+
+module.exports = { clubExternalId, recipientFilter, createContentRequestNotifier, createWorkflowPusher };

@@ -34,7 +34,7 @@ const { getVisitorIpAddress } = require('./services/security/visitor-network');
 const { allowAttempt } = require('./services/security/attempt-limit');
 const { parseInteraction, registerFeedbackRoutes } = require('./services/content/student-feedback');
 const { emailContent } = require('./services/platform/email-template');
-const { OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush, sendOneSignalEmail } = require('./services/platform/onesignal');
+const { OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush } = require('./services/platform/onesignal');
 const {
   Club,
   SupervisorReview,
@@ -1016,7 +1016,7 @@ async function adminDashboardChoices(identity) {
 async function ensureAdminStudentAccount(identity) {
   const email = String(identity?.email || '').trim().toLowerCase();
   if (!email || !dbReady) return null;
-  const fields = 'email name universityId major phone sessionVersion googleSub emailNotificationsEnabled';
+  const fields = 'email name universityId major phone sessionVersion googleSub';
   const existing = await StudentAccount.findOne({ email }).select(fields).lean();
   if (existing) return existing;
   try {
@@ -1266,7 +1266,7 @@ async function getStudentCookieAccount(req, res) {
   if (!crypto.timingSafeEqual(Buffer.from(signature, 'hex'), Buffer.from(expected, 'hex'))) return null;
   let email;
   try { email = Buffer.from(encodedEmail, 'base64url').toString('utf8').toLowerCase(); } catch { return null; }
-  const account = await StudentAccount.findOne({ email }).select('email name universityId major phone sessionVersion googleSub emailNotificationsEnabled').lean();
+  const account = await StudentAccount.findOne({ email }).select('email name universityId major phone sessionVersion googleSub').lean();
   if (!account || Number(account.sessionVersion || 0) !== Number(versionText)) return null;
   // Browsers cap persistent cookies near 400 days. Renew active student
   // sessions so students remain signed in while they continue using the site.
@@ -1595,6 +1595,7 @@ const dynamicWorkflowEngine = require('./services/workflow/workflow-engine').cre
   customRoles: require('./services/staff/custom-staff-role-model').CustomStaffRole,
   transport: getPasswordRecoveryTransport,
   afterCommit: announcePublishedContent,
+  push: require('./services/workflow/content-request-notifications').createWorkflowPusher({ ClubAccount, NotificationDispatch, getAdminEmail: getConfiguredAdminEmail }),
   owesEventReport: async clubId => (await postEventReports.blockStatus(Number(clubId))).blocked,
   publish: async (record, session) => {
     if (record.type === 'entry_permit') return;
@@ -2692,37 +2693,41 @@ app.get('/api/notifications/identity', async (req, res) => {
   try {
     if (await isAdminSessionValid(req, res)) {
       const staff = await getClubAccountFromRequest(req, res);
-      if (staff?.role === 'software_development') return res.json({ externalId: clubExternalId(staff), emailNotificationsEnabled: false, emailSupported: false });
+      if (staff?.role === 'software_development') return res.json({ externalId: clubExternalId(staff) });
       const email = getConfiguredAdminEmail();
       if (!email) return res.status(503).json({ message: 'Admin notification identity is temporarily unavailable.' });
-      return res.json({ externalId: `admin-account:${crypto.createHash('sha256').update(email.toLowerCase()).digest('hex')}`,
-        emailNotificationsEnabled: false, emailSupported: false });
+      return res.json({ externalId: `admin-account:${crypto.createHash('sha256').update(email.toLowerCase()).digest('hex')}` });
     }
     const club = await getClubAccountFromRequest(req, res);
-    if (club?._id) return res.json({ externalId: clubExternalId(club), emailNotificationsEnabled: false, emailSupported: false });
+    if (club?._id) return res.json({ externalId: clubExternalId(club) });
     const student = await getStudentAccountFromRequest(req, res);
     if (!student) return res.status(401).json({ message: 'Sign in to enable notifications.' });
-    return res.json({ externalId: String(student._id), email: student.email, emailNotificationsEnabled: Boolean(student.emailNotificationsEnabled) });
+    return res.json({ externalId: String(student._id) });
   } catch (error) {
     return res.status(503).json({ message: 'Notification settings are temporarily unavailable.' });
   }
 });
 
-app.put('/api/notifications/email-preference', requireStudentAuth, async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
-  if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'This request could not be verified.' });
-  if (typeof req.body?.enabled !== 'boolean') return res.status(400).json({ message: 'Choose whether email updates are on or off.' });
+// Being accepted is one of the few things that are also emailed, to every student.
+async function emailAcceptedApplication(application) {
+  const transporter = getPasswordRecoveryTransport(), baseUrl = getPasswordResetBaseUrl();
+  if (!transporter || !baseUrl || !application?.email) return;
+  const eventKey = `application-accepted:${application.id}:email`;
   try {
-    const result = await StudentAccount.updateOne({ _id: req.studentAccount._id }, { $set: { emailNotificationsEnabled: req.body.enabled } });
-    if (!result.matchedCount) return res.status(401).json({ message: 'Sign in again to update your preference.' });
-    res.json({ emailNotificationsEnabled: req.body.enabled });
+    if (!await claimOneSignalDispatch(eventKey, key => NotificationDispatch.create({ eventKey: key, status: 'sending' }))) return;
+    const club = await Club.findOne({ id: application.clubId }).select('name').lean();
+    const title = `You are accepted in ${club?.name || 'the club'}`;
+    const sent = await transporter.sendMail({ from: process.env.EMAIL_FROM, to: application.email, subject: `MIU Activities: ${title}`, ...emailContent({
+      title, message: 'Congratulations! Your application was accepted.', button: { label: 'View my application', url: new URL('/?myForms=1', baseUrl).toString() } }) });
+    await NotificationDispatch.updateOne({ eventKey }, { $set: { status: 'sent', providerMessageId: sent.messageId || '' } });
   } catch (error) {
-    console.error('Email notification preference update failed:', error.name);
-    res.status(503).json({ message: 'Your email preference could not be saved. Please try again.' });
+    await NotificationDispatch.updateOne({ eventKey }, { $set: { status: 'failed', errorCode: 'EMAIL_FAILED' } }).catch(() => {});
+    console.error('Acceptance email failed:', error.name);
   }
-});
+}
 
 async function dispatchAcceptedApplicationPush(application) {
+  void emailAcceptedApplication(application);
   const appId = String(process.env.ONESIGNAL_APP_ID || '').trim();
   const apiKey = String(process.env.ONESIGNAL_REST_API_KEY || '').trim();
   const configuredBaseUrl = String(process.env.ONESIGNAL_SITE_URL || '').trim();
@@ -2738,48 +2743,28 @@ async function dispatchAcceptedApplicationPush(application) {
   } catch {
     return;
   }
-  const student = await StudentAccount.findById(externalId).select('emailNotificationsEnabled').lean().catch((error) => {
-    console.error('Notification recipient lookup failed:', error.name);
-    return null;
-  });
-  const sendChannel = async (channel, send) => {
-    const eventKey = channel === 'push'
-      ? `application-accepted:${application.id}`
-      : `application-accepted:${application.id}:email`;
-    try {
-      const claimed = await claimOneSignalDispatch(eventKey, (key) => NotificationDispatch.create({ eventKey: key, status: 'sending' }));
-      if (!claimed) return;
-      const result = await send();
-      await NotificationDispatch.updateOne({ eventKey }, {
-        $set: { status: result.messageId ? 'sent' : 'no_recipient', providerMessageId: result.messageId }
-      }).catch((error) => console.error(`${channel} dispatch status update failed:`, error.name));
-    } catch (error) {
-      const errorCode = error instanceof OneSignalApiError
-        ? `HTTP_${error.status}`
-        : error.message === 'ONESIGNAL_INVALID_RECIPIENTS' ? 'RECIPIENT_LIMIT'
-          : error.name === 'TimeoutError' || error.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_ERROR';
-      await NotificationDispatch.updateOne({ eventKey }, { $set: { status: 'failed', errorCode } }).catch(() => {});
-      console.error(`OneSignal ${channel} dispatch failed:`, errorCode);
-    }
-  };
-  await sendChannel('push', () => sendOneSignalPush({
-    appId,
-    apiKey,
-    externalId,
-    title: 'MIU Activities',
-    message: 'Your club application status has been updated. Sign in to view it.',
-    url: notificationUrl
-  }));
-  if (student?.emailNotificationsEnabled) {
-    await sendChannel('email', () => sendOneSignalEmail({
+  const eventKey = `application-accepted:${application.id}`;
+  try {
+    const claimed = await claimOneSignalDispatch(eventKey, (key) => NotificationDispatch.create({ eventKey: key, status: 'sending' }));
+    if (!claimed) return;
+    const result = await sendOneSignalPush({
       appId,
       apiKey,
       externalId,
-      subject: 'MIU Activities: application update',
-      message: 'Your club application status has been updated.',
-      button: 'View my application',
+      title: 'MIU Activities',
+      message: 'Your club application status has been updated. Sign in to view it.',
       url: notificationUrl
-    }));
+    });
+    await NotificationDispatch.updateOne({ eventKey }, {
+      $set: { status: result.messageId ? 'sent' : 'no_recipient', providerMessageId: result.messageId }
+    }).catch((error) => console.error('push dispatch status update failed:', error.name));
+  } catch (error) {
+    const errorCode = error instanceof OneSignalApiError
+      ? `HTTP_${error.status}`
+      : error.message === 'ONESIGNAL_INVALID_RECIPIENTS' ? 'RECIPIENT_LIMIT'
+        : error.name === 'TimeoutError' || error.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_ERROR';
+    await NotificationDispatch.updateOne({ eventKey }, { $set: { status: 'failed', errorCode } }).catch(() => {});
+    console.error('OneSignal push dispatch failed:', errorCode);
   }
 }
 
@@ -2873,19 +2858,10 @@ async function dispatchPublishedContentNotifications({ source, contentId, revisi
   const kindLabels = { event: 'event', announcement: 'announcement', feed: 'club update', sponsor: 'sponsor update', booth: 'booth update' };
   if (!safeTitle || !kindLabels[type]) return;
   const kind = kindLabels[type];
-  let students;
-  try {
-    students = await StudentAccount.find({}).select('_id emailNotificationsEnabled').lean();
-  } catch (error) {
-    console.error('Published content notification recipients unavailable:', error.name);
-    return;
-  }
-  const emailStudentIds = students.filter((student) => student.emailNotificationsEnabled === true).map((student) => String(student._id));
   const publishKey = `published-content:${source}:${contentId}:${revision}`;
   const message = `New ${kind} published: ${safeTitle}. Open the club feed for details.`;
 
-  const sendChannel = async (channel, externalIds, send) => {
-    if (!externalIds.length) return;
+  const sendChannel = async (channel, send) => {
     const eventKey = `${publishKey}:${channel}`;
     try {
       const claimed = await claimOneSignalDispatch(eventKey, (key) => NotificationDispatch.create({ eventKey: key, status: 'sending' }));
@@ -2904,21 +2880,12 @@ async function dispatchPublishedContentNotifications({ source, contentId, revisi
     }
   };
 
-  await sendChannel('push', ['all'], () => sendOneSignalPush({
+  await sendChannel('push', () => sendOneSignalPush({
     appId,
     apiKey,
     allSubscribers: true,
     title: 'MIU Activities',
     message,
-    url: feedUrl
-  }));
-  await sendChannel('email', emailStudentIds, () => sendOneSignalEmail({
-    appId,
-    apiKey,
-    externalIds: emailStudentIds,
-    subject: `New ${kind}: ${safeTitle}`,
-    message,
-    button: 'Open the club feed',
     url: feedUrl
   }));
 }

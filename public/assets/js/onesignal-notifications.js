@@ -1,16 +1,11 @@
 (function () {
   const toggle = document.getElementById('headerNotificationToggle');
   const status = document.getElementById('headerNotificationStatus');
-  const emailToggle = document.getElementById('headerEmailNotificationToggle');
-  const emailStatus = document.getElementById('headerEmailNotificationStatus');
-  if (!toggle || !status || !emailToggle || !emailStatus) return;
+  if (!toggle || !status) return;
 
   let oneSignalInstance = null;
   let initialization = null;
   let activeExternalId = '';
-  let activeEmail = '';
-  let emailEnabled = false;
-  let emailSupported = true;
   let sdkUnavailable = false;
   let notificationConfigMissing = false;
   let sdkUnavailableMessage = '';
@@ -103,28 +98,18 @@
       toggle.disabled = notificationConfigMissing;
       toggle.textContent = notificationConfigMissing ? 'Notifications unavailable' : 'Retry notifications';
       announce(sdkUnavailableMessage || 'Notification service could not be loaded. Try again in a moment.', true);
-      emailToggle.disabled = true;
-      emailToggle.textContent = 'Email updates unavailable';
-      emailStatus.textContent = 'Email updates are not configured for this site yet.';
-      emailStatus.hidden = !emailSupported;
       return;
     }
     if (settingsLoading) {
       toggle.disabled = true;
       toggle.textContent = 'Preparing notifications...';
       announce('Loading your secure notification settings...');
-      emailToggle.disabled = true;
-      emailToggle.textContent = 'Preparing email updates...';
       return;
     }
     if (settingsError) {
       toggle.disabled = false;
       toggle.textContent = 'Retry notifications';
       announce(settingsError, true);
-      emailToggle.disabled = true;
-      emailToggle.textContent = 'Email updates unavailable';
-      emailStatus.textContent = settingsError;
-      emailStatus.hidden = !emailSupported;
       return;
     }
     if (!oneSignalInstance) return;
@@ -132,17 +117,8 @@
       toggle.disabled = true;
       toggle.textContent = 'Preparing notifications…';
       announce('Loading your secure notification settings…');
-      emailToggle.disabled = true;
-      emailToggle.textContent = 'Preparing email updates...';
       return;
     }
-    emailToggle.hidden = !emailSupported;
-    emailToggle.disabled = !emailSupported;
-    emailToggle.textContent = emailEnabled ? 'Turn off email updates' : 'Turn on email updates';
-    emailStatus.textContent = emailEnabled
-      ? 'Email updates are on.'
-      : 'Email updates are off.';
-    emailStatus.hidden = !emailSupported;
     const supported = oneSignalInstance.Notifications.isPushSupported();
     const permissionDenied = typeof Notification !== 'undefined' && Notification.permission === 'denied';
     if (!supported) {
@@ -177,6 +153,8 @@
         return null;
       }
       notificationConfigMissing = false;
+      window.miuPushAvailable = true;
+      toggle.hidden = !currentSession?.authenticated;
 
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       let resolveSdk;
@@ -243,17 +221,12 @@
 
   async function setSession(session) {
     currentSession = session;
-    emailSupported = session?.type === 'student';
-    emailToggle.hidden = !emailSupported;
-    emailStatus.hidden = !emailSupported;
     const revision = ++sessionRevision;
     if (!session?.authenticated || !['student', 'club', 'admin'].includes(session.type)) {
       if (oneSignalInstance && activeExternalId) {
         await oneSignalInstance.User.PushSubscription.optOut().catch(() => {});
         await oneSignalInstance.logout().catch(() => {});
         activeExternalId = '';
-        activeEmail = '';
-        emailEnabled = false;
       }
       settingsLoading = false;
       settingsError = '';
@@ -275,7 +248,6 @@
       if (!identity.externalId) throw new Error('NOTIFICATION_IDENTITY_MISSING');
       if (revision !== sessionRevision) return;
       if (identity.externalId !== activeExternalId) {
-        if (activeExternalId && activeEmail) await OneSignal.User.removeEmail(activeEmail).catch(() => {});
         await withTimeout(OneSignal.login(identity.externalId), 10000, 'ONESIGNAL_IDENTITY_TIMEOUT');
       }
       if (revision !== sessionRevision) {
@@ -283,15 +255,7 @@
         await OneSignal.logout().catch(() => {});
         return;
       }
-      emailSupported = identity.emailSupported !== false;
       activeExternalId = identity.externalId;
-      activeEmail = identity.email || '';
-      emailEnabled = Boolean(identity.emailNotificationsEnabled);
-      if (emailEnabled && activeEmail) {
-        await withTimeout(OneSignal.User.addEmail(activeEmail), 10000, 'ONESIGNAL_EMAIL_RESTORE_TIMEOUT').catch((error) => {
-          console.warn('Email subscription could not be restored:', error.name || 'Error');
-        });
-      }
     } catch (error) {
       if (revision === sessionRevision) {
         settingsError = 'Notification settings could not be loaded. Check your connection and reload the page to try again.';
@@ -299,8 +263,6 @@
           await oneSignalInstance.User.PushSubscription.optOut().catch(() => {});
           await oneSignalInstance.logout().catch(() => {});
           activeExternalId = '';
-          activeEmail = '';
-          emailEnabled = false;
         }
         console.warn('Notification settings could not be loaded:', error.name || 'Error');
       }
@@ -353,36 +315,6 @@
     }
   });
 
-  emailToggle.addEventListener('click', async () => {
-    if (!emailSupported) return;
-    emailToggle.disabled = true;
-    emailStatus.textContent = 'Updating your email preference...';
-    emailStatus.hidden = !emailSupported;
-    try {
-      const OneSignal = await loadOneSignal();
-      if (!OneSignal || !activeExternalId || !activeEmail) throw new Error('EMAIL_IDENTITY_UNAVAILABLE');
-      const enabled = !emailEnabled;
-      if (enabled) await OneSignal.User.addEmail(activeEmail);
-      const response = await fetch('/api/notifications/email-preference', {
-        method: 'PUT',
-        credentials: 'same-origin',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ enabled })
-      });
-      if (!response.ok) {
-        if (enabled) await OneSignal.User.removeEmail(activeEmail).catch(() => {});
-        throw new Error('PREFERENCE_SAVE_FAILED');
-      }
-      emailEnabled = enabled;
-      if (!enabled) await OneSignal.User.removeEmail(activeEmail).catch(() => {});
-    } catch (error) {
-      emailStatus.textContent = 'We could not update your email preference. Please try again.';
-      console.warn('Email notification preference update failed:', error.name || 'Error');
-    } finally {
-      render();
-    }
-  });
-
   window.miuPushNotifications = {
     setSession,
     async logout() {
@@ -392,8 +324,6 @@
         await oneSignalInstance.logout().catch(() => {});
       }
       activeExternalId = '';
-      activeEmail = '';
-      emailEnabled = false;
       render();
     }
   };
