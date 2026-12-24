@@ -15662,3 +15662,22 @@ html body :is(.collab-logos img, .collab-mark img, .feed-club-list img, .fq-resu
   object-fit: contain !important;
   background-color: var(--logo-tile-color, #fff) !important;
 }
+/* Tablets and up: the hero's text stands in the middle of its height and grows with the screen, all of it together. */
+@media (min-width: 741px) {
+  html body #homeView > .miu-home-hero .miu-hero-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+  }
+  html body #homeView #homePageTitle { font-size: clamp(35px, 4.3vw, 100px) !important; }
+  html body #homeView .miu-hero-copy #homePageSubtitle {
+    margin-block: clamp(12px, 1.2vw, 28px) clamp(16px, 1.5vw, 34px);
+    font-size: clamp(15px, 1.4vw, 32px);
+  }
+  html body #homeView .miu-explore {
+    min-height: clamp(42px, 3vw, 66px);
+    padding-inline: clamp(19px, 1.6vw, 36px);
+    font-size: clamp(13.5px, 1.02vw, 22px);
+  }
+}
