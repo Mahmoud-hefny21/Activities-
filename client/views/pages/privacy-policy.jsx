@@ -1,12 +1,147 @@
 // The page at /pages/privacy-policy.html, served by Express (services/platform/react-pages.js) from this file.
+// Every number and name here is what the code does today: change it here when the code changes (cookies and sessions in
+// server.js, outside services in services/security/http-security.js), and change UPDATED too.
 import { asset, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
+const UPDATED = 'December 24, 2026';
+
 export const Head = () => (
   <SiteHead title="Privacy Policy · MIU Activities" features={false}
-    meta={<meta name="description" content="Privacy information for the MIU Student Clubs website." />}
+    meta={<meta name="description" content="What MIU Activities keeps about you, why, who can see it, and your choices." />}
     styles={['pages/privacy-policy', 'modal-controls']} />
 );
+
+const SHORT = [
+  ['We keep what clubs and events need', 'Your account, applications, registrations and attendance, plus basic visit statistics.'],
+  ['We do not sell it', 'There are no ads and no advertising trackers on this website.'],
+  ['Only the right people see it', 'Your clubs, the organizers of your events, and the university staff who review them.'],
+  ['You can ask', 'See, correct or delete your information by contacting the university.']
+];
+
+const COLLECTED = [
+  ['Your account', 'Name, MIU email, university ID, major, phone and photo if you add them, and your last sign-in. With Google we receive your name, email and Google account ID, never your Google password.'],
+  ['Club applications', 'Your details, the club and committee, interview time, answers and photo, and the club’s rating, interview notes and decision.'],
+  ['Events and attendance', 'Registrations, the events you opened, check-in and check-out times, your role in the event, and a scrambled code of the browser you checked in from.'],
+  ['What you post', 'Likes, comments, saved items, club ratings, poll answers and club quiz results.'],
+  ['Club and speaker requests', 'What clubs and speakers send for approval, such as contact details, biographies, CVs and files, with the reviewers’ comments.'],
+  ['Graduates', 'Graduation date, past club roles and issued certificates. The university’s own system may tell us who graduated.'],
+  ['Visits', 'Device type, browser, first and last visit, and the account if you are signed in. Your IP address is shown to administrators while you are online.'],
+  ['Security', 'Failed sign-ins, password reset requests, and a record of important staff actions, which may include their IP address.']
+];
+
+const USES = [
+  'Sign you in and fill in your forms',
+  'Review applications and manage club membership',
+  'Register you for events, record attendance and issue certificates',
+  'Send you notifications and important emails',
+  'Publish club news and events after approval',
+  'Understand how the website is used, and keep it safe'
+];
+
+const VIEWERS = [
+  ['Everyone', 'Published clubs, events and posts, and the number of members in each club. Member lists are not public.'],
+  ['Signed-in users', 'Your name, photo and text on the comments you write.'],
+  ['Your clubs', 'The president, vice president and committee heads see applications and members, each according to their role.'],
+  ['Event organizers', 'Registrations and attendance. When several clubs run an event together, each of them sees its attendance.'],
+  ['University staff', 'Faculty Advisors, PR, Security, SSO, the Dean and other reviewers see what their work needs. Administrators have wider access.'],
+  ['Club ratings', 'Administrators, PR and the Dean see your rating with your email.']
+];
+
+const SERVICES = [
+  ['Google', 'Sign-in and fonts', 'Your Google sign-in; your IP address when fonts load'],
+  ['Cloudinary', 'Photos, videos and files', 'What you upload'],
+  ['OneSignal', 'Notifications, if you allow them', 'Your device’s subscription, an account ID and the message'],
+  ['OpenAI', 'Ask AI, when it is on', 'Your question, your recent questions in that chat, and public club information'],
+  ['jsDelivr', 'Drawing QR codes', 'Your IP address when a page with a QR code loads'],
+  ['Email, hosting and database', 'Running the website', 'The information needed to send, store and show it']
+];
+
+const COOKIES = [
+  ['Student sign-in', 'Keeps you signed in', 'Up to 400 days'],
+  ['Club, staff and admin sign-in', 'Keeps the dashboard open', '30 days, renewed while in use'],
+  ['Google sign-in', 'Protects the sign-in step', '10 minutes'],
+  ['Attendance scan', 'Confirms you scanned the code', '3 minutes'],
+  ['Attendance device', 'Stops repeated check-ins from one browser', '1 year'],
+  ['Visitor', 'Counts visits', '1 year']
+];
+
+const KEPT = [
+  ['IP address of online visitors', 'Expires 6 minutes after your last activity'],
+  ['Password reset links', '20 minutes'],
+  ['Link between your account and your attendance phone', '30 days after it was last used'],
+  ['Visit statistics', 'No automatic end date'],
+  ['Accounts, applications, attendance and certificates', 'Kept as university activity records, with no automatic end date']
+];
+
+const CHOICES = [
+  ['Profile', <>Update your details when you fill in a form. Change or remove your photo from your account menu.</>],
+  ['Applications', <>Edit or delete a pending one in <a href="/pages/applicant-login.html">My Forms</a> until interviews start.</>],
+  ['Events', <>Cancel a registration from the event’s page before it starts.</>],
+  ['Comments and saved items', <>Edit or delete your comments, and remove saved items, at any time.</>],
+  ['Notifications', <>Turn them off in the website or in your browser.</>],
+  ['Sign out', <>Signing out as a student ends your session on every device.</>],
+  ['Everything else', <>You cannot download your data or delete your account by yourself yet. <a href="#contact">Contact us</a> and ask.</>]
+];
+
+// Name and explanation, one under the other on phones.
+const Pairs = ({ rows }) => (
+  <dl className="privacy-pairs">
+    {rows.map(([name, text]) => <div key={name}><dt>{name}</dt><dd>{text}</dd></div>)}
+  </dl>
+);
+
+const Table = ({ head, rows }) => (
+  <table className="privacy-table">
+    <thead><tr>{head.map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>
+    <tbody>
+      {rows.map(([name, ...cells]) => (
+        <tr key={name}>
+          <th scope="row">{name}</th>
+          {cells.map((cell, index) => <td key={index} data-label={head[index + 1]}>{cell}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+);
+
+const SECTIONS = [
+  ['information', 'What we collect', <>
+    <Pairs rows={COLLECTED} />
+    <p>Please do not add sensitive information, such as health details, unless a form asks for it.</p>
+  </>],
+  ['use', 'Why we use it', <ul>{USES.map(item => <li key={item}>{item}</li>)}</ul>],
+  ['sharing', 'Who can see it', <>
+    <Pairs rows={VIEWERS} />
+    <p>We may also share information when the law requires it.</p>
+  </>],
+  ['services', 'Services we use', <>
+    <Table head={['Service', 'For', 'What it receives']} rows={SERVICES} />
+    <p>These companies follow their own privacy policies and may process information outside Egypt. This website does not save your Ask AI chats.</p>
+  </>],
+  ['cookies', 'Cookies', <>
+    <Table head={['Cookie', 'Why', 'Lasts']} rows={COOKIES} />
+    <p>Your browser also remembers small things on your device, such as the dark theme, saved items and the access codes of your forms. Clearing the website’s data removes them.</p>
+  </>],
+  ['storage', 'How long we keep it', <>
+    <Table head={['Information', 'Kept for']} rows={KEPT} />
+    <p>Deleted information may stay in backups for some time.</p>
+  </>],
+  ['security', 'How we protect it', <p>Passwords are never stored as text, sign-in cookies cannot be read by page scripts, and every dashboard checks your role. No website is completely secure, so never share your password, and tell us if something looks wrong.</p>],
+  ['choices', 'Your choices and rights', <>
+    <Pairs rows={CHOICES} />
+    <p>Egypt’s Personal Data Protection Law (No. 151 of 2020) gives you rights over your personal data, including to know about it, access it, correct it and ask for its deletion.</p>
+  </>],
+  ['updates', 'Changes to this policy', <p>When the website changes how it uses information, we update this page and the date at the top.</p>],
+  ['contact', 'Contact us', <>
+    <p>Misr International University, Km 28, Cairo–Ismailia Desert Road, Cairo.</p>
+    <div className="privacy-contact">
+      <a className="primary-btn" href="mailto:miu@miuegypt.edu.eg?subject=MIU%20Activities%20privacy">miu@miuegypt.edu.eg</a>
+      <a className="secondary-btn" href="tel:19648">Hotline 19648</a>
+      <a className="secondary-btn" href="/pages/help.html">Help &amp; Contact</a>
+    </div>
+  </>]
+];
 
 export function Body() {
   return (
@@ -15,214 +150,29 @@ export function Body() {
         <div id="site-header"></div>
         {' '}
         <main className="app-container privacy-page">
-          <header className="privacy-hero">
-            <p className="privacy-eyebrow">MIU STUDENT CLUBS</p>
-            {' '}
-            <h1>Privacy Policy</h1>
-            {' '}
-            <p>
-              This notice explains how the MIU Student Clubs website handles information when you browse clubs, apply, sign in, register for events, or use club services.
-            </p>
-            {' '}
-            <p className="privacy-date">
-              <strong>Effective date:</strong>
+          <header className="miu-ref-hero">
+            <div className="miu-ref-hero-copy">
+              <span className="admin-eyebrow">Updated {UPDATED}</span>
               {' '}
-              October 9, 2026
-              {' '}
-              <span aria-hidden="true">·</span>
-              {' '}
-              <strong>Last updated:</strong>
-              {' '}
-              October 10, 2026
-            </p>
+              <h1 className="miu-ref-hero-title">Privacy <em>Policy</em></h1>
+            </div>
           </header>
+          {' '}
+          <section className="privacy-short" aria-labelledby="privacyShortTitle">
+            <h2 id="privacyShortTitle">In short</h2>
+            <ul>
+              {SHORT.map(([title, text]) => <li key={title}><strong>{title}</strong><span>{text}</span></li>)}
+            </ul>
+          </section>
           {' '}
           <div className="privacy-layout">
             <nav className="privacy-toc" aria-label="Privacy policy contents">
               <h2>On this page</h2>
-              {' '}
-              <ol>
-                <li><a href="#scope">About this policy</a></li>
-                <li><a href="#information">Information collected</a></li>
-                {' '}
-                <li><a href="#collection">How information is collected</a></li>
-                <li><a href="#use">How information is used</a></li>
-                {' '}
-                <li><a href="#sharing">Access and sharing</a></li>
-                <li><a href="#cookies">Cookies and similar technologies</a></li>
-                {' '}
-                <li><a href="#services">External services</a></li>
-                <li><a href="#storage">Storage and retention</a></li>
-                {' '}
-                <li><a href="#security">Security</a></li>
-                <li><a href="#choices">Your choices</a></li>
-                {' '}
-                <li><a href="#children">{"Children's privacy"}</a></li>
-                <li><a href="#updates">Policy updates</a></li>
-                <li><a href="#contact">Contact and review</a></li>
-              </ol>
+              <ol>{SECTIONS.map(([id, title]) => <li key={id}><a href={`#${id}`}>{title}</a></li>)}</ol>
             </nav>
             {' '}
             <article className="privacy-content">
-              <section id="scope">
-                <h2>1. About this policy</h2>
-                <p>
-                  This notice covers the MIU Student Clubs website, including club discovery, applications, event registration and attendance, student sign-in, and club services.
-                </p>
-              </section>
-              {' '}
-              <section id="information">
-                <h2>2. Information collected</h2>
-                {' '}
-                <ul>
-                  <li>
-                    <strong>Student accounts:</strong>
-                    {' '}
-                    name, email address, university ID, major and phone number when provided, along with password-derived credentials for password accounts, the Google account subject identifier for linked accounts, and last sign-in time.
-                  </li>
-                  {' '}
-                  <li>
-                    <strong>Club applications:</strong>
-                    {' '}
-                    name, email, university ID, major, phone number, selected club and committee, interview slot, motivation, notes, photo reference, answers to configurable club questions, review status, ratings, and interview evaluations. Exact questions vary by club.
-                  </li>
-                  {' '}
-                  <li>
-                    <strong>Events and attendance:</strong>
-                    {' '}
-                    name and email for event registrations; signed-in student interest by event (event opens and registration status, linked to the student account); student identity, event or booth, attendance time, and an optional note for attendance records. A keyed hash of a persistent browser identifier is also stored with check-ins to prevent repeat attendance from the same browser for the same activity.
-                  </li>
-                  {' '}
-                  <li>
-                    <strong>Club and operational records:</strong>
-                    {' '}
-                    club member names, committee and role; club account email and password-derived data; content, sponsor and booth submissions (which may include contact details, email, phone, attachments and images); review comments and workflow history; and administrator action records that may include actor email, action details, target, timestamp, and IP address.
-                  </li>
-                  {' '}
-                  <li>
-                    <strong>Visit analytics:</strong>
-                    {' '}
-                    {"a generated visitor identifier, first and last seen times, estimated device and browser names derived from the browser's User-Agent, and signed-in account type and, when signed in, account email and display name. The raw User-Agent is not stored. Administrators see a short code derived from the anonymous visitor cookie; it identifies a browser cookie, not a person or a uniquely identifiable physical device, and changes if the cookie is cleared or the browser changes. The full IP address is stored in a separate short-lived presence record, is scheduled to expire after six minutes, and is shown only in the administrator's live visitor panel; database cleanup may take additional time. A keyed hash of the address is kept for historical network-level counts. Separate administrator audit entries may store an IP address."}
-                  </li>
-                  {' '}
-                  <li>
-                    <strong>Authentication and abuse prevention:</strong>
-                    {' '}
-                    password reset token hashes and expiry, and hashed source identifiers and counters for login or recovery rate limits. Some temporary records have database expiry settings.
-                  </li>
-                </ul>
-                <p>
-                  Published club content, event information, and some club roster details may be visible on public pages. Do not submit sensitive personal information unless a form specifically asks for it.
-                </p>
-              </section>
-              {' '}
-              <section id="collection">
-                <h2>3. How information is collected</h2>
-                <p>
-                  Information is provided through student sign-in, configurable club application forms, event registration, attendance check-in, club or administrator dashboard forms, and Ask AI questions. Student profile details entered into application forms are saved to the signed-in account for future form prefill. Google sign-in, when enabled, supplies verified account identity from Google and can create a student account. The site periodically sends a visit signal while a page is visible; the server derives the device category and network-address hash from the request.
-                </p>
-              </section>
-              {' '}
-              <section id="use">
-                <h2>4. How information is used</h2>
-                <p>
-                  The application uses information to create and authenticate accounts, support password recovery, prefill future student forms, receive and review club applications, identify applicants, manage club membership, publish club and event content, record event registrations and attendance, administer approval workflows, and provide administrators with visit and event analytics. Signed-in event interest is used for aggregate per-event counts; the analysis view does not show student names or email addresses. Account identity and roles determine which dashboards and records are available.
-                </p>
-              </section>
-              {' '}
-              <section id="sharing">
-                <h2>5. Access and sharing</h2>
-                <p>
-                  Application records are available to relevant club users and authorized administrators through protected dashboard routes. Club users can review applications for their club; committee roles receive records and actions according to assigned workflow permissions. Administrators have broader management and analytics access. Event registration and attendance details are available to the relevant club and designated review roles. Public pages expose published club, event, feed, and other approved content; some member roster details are included in site data.
-                </p>
-                <p>
-                  Password-recovery messages are sent through the configured email provider. Uploaded images may be stored by Cloudinary when that service is enabled. Google processes identity data when Google sign-in is enabled. Database and hosting providers process information to operate the website.
-                </p>
-              </section>
-              {' '}
-              <section id="cookies">
-                <h2>6. Cookies and similar technologies</h2>
-                <p>
-                  The site uses an HttpOnly visitor cookie with a one-year lifetime for visit analytics and an HttpOnly attendance device cookie with a one-year lifetime to prevent repeat check-ins from the same browser. Administrator and club session cookies last up to eight hours; the student session cookie persists for up to 400 days and is renewed during active use. Students can sign out from the site header, which also revokes that session on the server. Attendance scan proof and Google sign-in also use short-lived cookies. Cookies use SameSite protections, and the Secure flag is applied in production or secure contexts. The browser stores the selected visual theme in local storage. The application code contains no third-party advertising or analytics tag.
-                </p>
-              </section>
-              {' '}
-              <section id="services">
-                <h2>7. External services</h2>
-                <ul>
-                  <li>
-                    <strong>OpenAI:</strong>
-                    {' '}
-                    Ask AI sends your question, recent questions needed for context, and selected public club and event information to OpenAI when that feature is enabled. Chat messages are not stored by this website. If AI service is unavailable, the site may use published website information to answer without sending the question to an AI provider.
-                  </li>
-                  <li>
-                    <strong>Google Sign-In:</strong>
-                    {' '}
-                    used for student authentication when enabled. Google Fonts may load the Inter typeface.
-                  </li>
-                  <li>
-                    <strong>Cloudinary:</strong>
-                    {' '}
-                    may host images uploaded to the website when enabled.
-                  </li>
-                  <li>
-                    <strong>Email provider:</strong>
-                    {' '}
-                    sends password-recovery messages.
-                  </li>
-                  <li>
-                    <strong>Database and hosting:</strong>
-                    {' '}
-                    providers store and process information needed to operate the website.
-                  </li>
-                </ul>
-                <p>External providers handle information under their own privacy terms.</p>
-              </section>
-              {' '}
-              <section id="storage">
-                <h2>8. Storage and retention</h2>
-                <p>
-                  {"Information is stored using the database and hosting services configured for the website. Some temporary records, such as password-reset and rate-limit records, have automatic expiry. Account and application records do not all expire automatically; available update or deletion options depend on the record type. For questions about retention, use the Help & Contact page."}
-                </p>
-              </section>
-              {' '}
-              <section id="security">
-                <h2>9. Security</h2>
-                <p>
-                  {"The website uses password hashing, signed session cookies, and role-based access checks to help protect account and application information. No online service can guarantee complete security. Contact MIU through Help & Contact if you have a security or privacy concern."}
-                </p>
-              </section>
-              {' '}
-              <section id="choices">
-                <h2>10. Your choices</h2>
-                <p>
-                  {"Students can sign out at any time and can correct profile details by updating them in an application form; saved account details prefill future forms. Applicants can use the My Forms access flow to view or update an application and, where available, request its deletion. Authorized club and admin dashboards include deletion actions for certain application and account records. This website does not currently provide self-service student account deletion or data export. For other access, correction, or deletion requests, use the Help & Contact page."}
-                </p>
-              </section>
-              {' '}
-              <section id="children">
-                <h2>{"11. Children's privacy"}</h2>
-                <p>
-                  {"This website supports MIU students and university club activities. For questions about age eligibility or information provided for a young person, use the Help & Contact page."}
-                </p>
-              </section>
-              {' '}
-              <section id="updates">
-                <h2>12. Policy updates</h2>
-                <p>
-                  This notice may change when website practices change. The date above shows when it was last updated.
-                </p>
-              </section>
-              {' '}
-              <section id="contact">
-                <h2>13. Contact</h2>
-                <p>
-                  For questions about this notice or requests concerning your information, visit the
-                  {' '}
-                  <a href="/pages/help.html">{"Help & Contact page"}</a>
-                  .
-                </p>
-              </section>
+              {SECTIONS.map(([id, title, content]) => <section key={id} id={id}><h2>{title}</h2>{content}</section>)}
             </article>
           </div>
         </main>

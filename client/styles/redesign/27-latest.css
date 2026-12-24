@@ -118,13 +118,13 @@ html[data-theme="dark"] body #attendanceQrDialog .attendance-self-checkin-who::b
 }
 /* The added Back button sits inside the page's banner, in line with its title, like "Back to clubs" on a club's page. */
 @media (min-width: 1025px) {
-  html body main:is(:has(> .miu-ref-hero), :has(> .events-page > .miu-ref-hero), .help-page, .privacy-page) > .page-back-inline,
+  html body main:is(:has(> .miu-ref-hero), :has(> .events-page > .miu-ref-hero), .help-page) > .page-back-inline,
   html.clubs-page body main:has(> #homeView.active) > .page-back-inline {
     position: absolute;
     z-index: 2;
     margin: 14px 0 0 clamp(40px, 2.5vw, 46px);
   }
-  html body main.app-container:is(.help-page, .privacy-page) > .page-back-inline { margin-left: 65px; }
+  html body main.app-container.help-page > .page-back-inline { margin-left: 65px; }
   html body main.ask-ai-page > .page-back-inline { margin: 0 0 12px max(0px, (100% - 850px) / 2); }
 }
 /* These views have their own way back: the added one would be a second. */
@@ -187,7 +187,7 @@ html body :is(.collab-logos img, .collab-mark img, .feed-club-list img, .fq-resu
     font-size: clamp(13.5px, .88vw, 20px);
   }
 }
-/* The banner of the public pages (Feed, MIU Hub, Events, Sponsors, Booths, Clubs, Saved) is the home page's: the photo from
+/* The banner of the public pages (Feed, MIU Hub, Events, Sponsors, Booths, Clubs, Saved, Privacy Policy) is the home page's: the photo from
    edge to edge under the header, the big title, and the small line under it with its bar. A new page with .miu-ref-hero gets it too. */
 html body main:is(:has(> .miu-ref-hero), :has(> .events-page > .miu-ref-hero)),
 html.clubs-page body main.app-container:has(> #homeView.active) { padding-top: 0 !important; }
@@ -233,8 +233,8 @@ html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .club
   letter-spacing: -.052em;
   font-weight: 850;
 }
-/* On phones "Explore Clubs" would run over the building: two lines, like the home title. "MIU Hub" stays on one. */
-@media (max-width: 740px) { html body .miu-ref-hero.clubs-page-hero .miu-ref-hero-title em { display: block; } }
+/* On phones "Explore Clubs" and "Privacy Policy" would run over the building: two lines, like the home title. "MIU Hub" stays on one. */
+@media (max-width: 740px) { html body .miu-ref-hero:is(.clubs-page-hero, .privacy-page > *) .miu-ref-hero-title em { display: block; } }
 html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .admin-eyebrow {
   position: relative;
   order: 1;

@@ -1,1 +1,1 @@
-import{r as e,t}from"../chunks/event-reports-D7Ki2vlf.js";import{r as n}from"../chunks/mount-BdTJ6ZAA.js";n({App:t,panel:e},!new URL(import.meta.url).searchParams.has(`inline`));
+import{r as e,t}from"../chunks/event-reports-DCa_WAhN.js";import{r as n}from"../chunks/mount-BdTJ6ZAA.js";n({App:t,panel:e},!new URL(import.meta.url).searchParams.has(`inline`));

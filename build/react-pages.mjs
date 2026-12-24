@@ -1466,14 +1466,14 @@ var VERSIONS = {
 	"/assets/css/pages/password-recovery.css": "20261202undo1",
 	"/assets/css/pages/portal-details.css": "20261223photo1",
 	"/assets/css/pages/post-event-reports.css": "20261221dean1",
-	"/assets/css/pages/privacy-policy.css": "20261202undo1",
+	"/assets/css/pages/privacy-policy.css": "20261224policy2",
 	"/assets/css/pages/public-listings.css": "20261223photo1",
 	"/assets/css/pages/reverse-attendance.css": "20261224scan2",
 	"/assets/css/pages/saved.css": "20261223saved1",
 	"/assets/css/pages/speaker-requests.css": "20261223appr5",
 	"/assets/css/pages/supervisor-dashboard.css": "20261223cards1",
 	"/assets/css/pages/workflow.css": "20261223delete1",
-	"/assets/css/redesign.css": "20261224hero15",
+	"/assets/css/redesign.css": "20261224hero16",
 	"/assets/css/responsive.css": "20261223photo1",
 	"/assets/css/sidebar-clean.css": "20261223tidy1",
 	"/assets/css/site-polish.css": "20261222clean1",
@@ -39420,15 +39420,247 @@ var privacy_policy_exports = /* @__PURE__ */ __exportAll({
 	htmlProps: () => htmlProps$9
 });
 var htmlProps$9 = { "lang": "en" };
+var UPDATED = "December 24, 2026";
 var Head$9 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	title: "Privacy Policy · MIU Activities",
 	features: false,
 	meta: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 		name: "description",
-		content: "Privacy information for the MIU Student Clubs website."
+		content: "What MIU Activities keeps about you, why, who can see it, and your choices."
 	}),
 	styles: ["pages/privacy-policy", "modal-controls"]
 });
+var SHORT = [
+	["We keep what clubs and events need", "Your account, applications, registrations and attendance, plus basic visit statistics."],
+	["We do not sell it", "There are no ads and no advertising trackers on this website."],
+	["Only the right people see it", "Your clubs, the organizers of your events, and the university staff who review them."],
+	["You can ask", "See, correct or delete your information by contacting the university."]
+];
+var COLLECTED = [
+	["Your account", "Name, MIU email, university ID, major, phone and photo if you add them, and your last sign-in. With Google we receive your name, email and Google account ID, never your Google password."],
+	["Club applications", "Your details, the club and committee, interview time, answers and photo, and the club’s rating, interview notes and decision."],
+	["Events and attendance", "Registrations, the events you opened, check-in and check-out times, your role in the event, and a scrambled code of the browser you checked in from."],
+	["What you post", "Likes, comments, saved items, club ratings, poll answers and club quiz results."],
+	["Club and speaker requests", "What clubs and speakers send for approval, such as contact details, biographies, CVs and files, with the reviewers’ comments."],
+	["Graduates", "Graduation date, past club roles and issued certificates. The university’s own system may tell us who graduated."],
+	["Visits", "Device type, browser, first and last visit, and the account if you are signed in. Your IP address is shown to administrators while you are online."],
+	["Security", "Failed sign-ins, password reset requests, and a record of important staff actions, which may include their IP address."]
+];
+var USES = [
+	"Sign you in and fill in your forms",
+	"Review applications and manage club membership",
+	"Register you for events, record attendance and issue certificates",
+	"Send you notifications and important emails",
+	"Publish club news and events after approval",
+	"Understand how the website is used, and keep it safe"
+];
+var VIEWERS = [
+	["Everyone", "Published clubs, events and posts, and the number of members in each club. Member lists are not public."],
+	["Signed-in users", "Your name, photo and text on the comments you write."],
+	["Your clubs", "The president, vice president and committee heads see applications and members, each according to their role."],
+	["Event organizers", "Registrations and attendance. When several clubs run an event together, each of them sees its attendance."],
+	["University staff", "Faculty Advisors, PR, Security, SSO, the Dean and other reviewers see what their work needs. Administrators have wider access."],
+	["Club ratings", "Administrators, PR and the Dean see your rating with your email."]
+];
+var SERVICES = [
+	[
+		"Google",
+		"Sign-in and fonts",
+		"Your Google sign-in; your IP address when fonts load"
+	],
+	[
+		"Cloudinary",
+		"Photos, videos and files",
+		"What you upload"
+	],
+	[
+		"OneSignal",
+		"Notifications, if you allow them",
+		"Your device’s subscription, an account ID and the message"
+	],
+	[
+		"OpenAI",
+		"Ask AI, when it is on",
+		"Your question, your recent questions in that chat, and public club information"
+	],
+	[
+		"jsDelivr",
+		"Drawing QR codes",
+		"Your IP address when a page with a QR code loads"
+	],
+	[
+		"Email, hosting and database",
+		"Running the website",
+		"The information needed to send, store and show it"
+	]
+];
+var COOKIES = [
+	[
+		"Student sign-in",
+		"Keeps you signed in",
+		"Up to 400 days"
+	],
+	[
+		"Club, staff and admin sign-in",
+		"Keeps the dashboard open",
+		"30 days, renewed while in use"
+	],
+	[
+		"Google sign-in",
+		"Protects the sign-in step",
+		"10 minutes"
+	],
+	[
+		"Attendance scan",
+		"Confirms you scanned the code",
+		"3 minutes"
+	],
+	[
+		"Attendance device",
+		"Stops repeated check-ins from one browser",
+		"1 year"
+	],
+	[
+		"Visitor",
+		"Counts visits",
+		"1 year"
+	]
+];
+var KEPT = [
+	["IP address of online visitors", "Expires 6 minutes after your last activity"],
+	["Password reset links", "20 minutes"],
+	["Link between your account and your attendance phone", "30 days after it was last used"],
+	["Visit statistics", "No automatic end date"],
+	["Accounts, applications, attendance and certificates", "Kept as university activity records, with no automatic end date"]
+];
+var CHOICES = [
+	["Profile", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: "Update your details when you fill in a form. Change or remove your photo from your account menu." })],
+	["Applications", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		"Edit or delete a pending one in ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+			href: "/pages/applicant-login.html",
+			children: "My Forms"
+		}),
+		" until interviews start."
+	] })],
+	["Events", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: "Cancel a registration from the event’s page before it starts." })],
+	["Comments and saved items", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: "Edit or delete your comments, and remove saved items, at any time." })],
+	["Notifications", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: "Turn them off in the website or in your browser." })],
+	["Sign out", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: "Signing out as a student ends your session on every device." })],
+	["Everything else", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		"You cannot download your data or delete your account by yourself yet. ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+			href: "#contact",
+			children: "Contact us"
+		}),
+		" and ask."
+	] })]
+];
+var Pairs = ({ rows }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dl", {
+	className: "privacy-pairs",
+	children: rows.map(([name, text]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: text })] }, name))
+});
+var Table = ({ head, rows }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
+	className: "privacy-table",
+	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tr", { children: head.map((name) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+		scope: "col",
+		children: name
+	}, name)) }) }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: rows.map(([name, ...cells]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
+		scope: "row",
+		children: name
+	}), cells.map((cell, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
+		"data-label": head[index + 1],
+		children: cell
+	}, index))] }, name)) })]
+});
+var SECTIONS = [
+	[
+		"information",
+		"What we collect",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pairs, { rows: COLLECTED }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Please do not add sensitive information, such as health details, unless a form asks for it." })] })
+	],
+	[
+		"use",
+		"Why we use it",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { children: USES.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: item }, item)) })
+	],
+	[
+		"sharing",
+		"Who can see it",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pairs, { rows: VIEWERS }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "We may also share information when the law requires it." })] })
+	],
+	[
+		"services",
+		"Services we use",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Table, {
+			head: [
+				"Service",
+				"For",
+				"What it receives"
+			],
+			rows: SERVICES
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "These companies follow their own privacy policies and may process information outside Egypt. This website does not save your Ask AI chats." })] })
+	],
+	[
+		"cookies",
+		"Cookies",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Table, {
+			head: [
+				"Cookie",
+				"Why",
+				"Lasts"
+			],
+			rows: COOKIES
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Your browser also remembers small things on your device, such as the dark theme, saved items and the access codes of your forms. Clearing the website’s data removes them." })] })
+	],
+	[
+		"storage",
+		"How long we keep it",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Table, {
+			head: ["Information", "Kept for"],
+			rows: KEPT
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Deleted information may stay in backups for some time." })] })
+	],
+	[
+		"security",
+		"How we protect it",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Passwords are never stored as text, sign-in cookies cannot be read by page scripts, and every dashboard checks your role. No website is completely secure, so never share your password, and tell us if something looks wrong." })
+	],
+	[
+		"choices",
+		"Your choices and rights",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Pairs, { rows: CHOICES }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Egypt’s Personal Data Protection Law (No. 151 of 2020) gives you rights over your personal data, including to know about it, access it, correct it and ask for its deletion." })] })
+	],
+	[
+		"updates",
+		"Changes to this policy",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "When the website changes how it uses information, we update this page and the date at the top." })
+	],
+	[
+		"contact",
+		"Contact us",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Misr International University, Km 28, Cairo–Ismailia Desert Road, Cairo." }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "privacy-contact",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					className: "primary-btn",
+					href: "mailto:miu@miuegypt.edu.eg?subject=MIU%20Activities%20privacy",
+					children: "miu@miuegypt.edu.eg"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					className: "secondary-btn",
+					href: "tel:19648",
+					children: "Hotline 19648"
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					className: "secondary-btn",
+					href: "/pages/help.html",
+					children: "Help & Contact"
+				})
+			]
+		})] })
+	]
+];
 function Body$9() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -39439,36 +39671,31 @@ function Body$9() {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
 					className: "app-container privacy-page",
 					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-							className: "privacy-hero",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-									className: "privacy-eyebrow",
-									children: "MIU STUDENT CLUBS"
-								}),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "Privacy Policy" }),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "This notice explains how the MIU Student Clubs website handles information when you browse clubs, apply, sign in, register for events, or use club services." }),
-								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "privacy-date",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Effective date:" }),
-										" ",
-										"October 9, 2026",
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											"aria-hidden": "true",
-											children: "·"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Last updated:" }),
-										" ",
-										"October 10, 2026"
-									]
-								})
-							]
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
+							className: "miu-ref-hero",
+							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "miu-ref-hero-copy",
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+										className: "admin-eyebrow",
+										children: ["Updated ", UPDATED]
+									}),
+									" ",
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
+										className: "miu-ref-hero-title",
+										children: ["Privacy ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Policy" })]
+									})
+								]
+							})
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+							className: "privacy-short",
+							"aria-labelledby": "privacyShortTitle",
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+								id: "privacyShortTitle",
+								children: "In short"
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", { children: SHORT.map(([title, text]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: title }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: text })] }, title)) })]
 						}),
 						" ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -39477,222 +39704,18 @@ function Body$9() {
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
 									className: "privacy-toc",
 									"aria-label": "Privacy policy contents",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "On this page" }),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", { children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-												href: "#scope",
-												children: "About this policy"
-											}) }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-												href: "#information",
-												children: "Information collected"
-											}) }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-												href: "#collection",
-												children: "How information is collected"
-											}) }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-												href: "#use",
-												children: "How information is used"
-											}) }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-												href: "#sharing",
-												children: "Access and sharing"
-											}) }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-												href: "#cookies",
-												children: "Cookies and similar technologies"
-											}) }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-												href: "#services",
-												children: "External services"
-											}) }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-												href: "#storage",
-												children: "Storage and retention"
-											}) }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-												href: "#security",
-												children: "Security"
-											}) }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-												href: "#choices",
-												children: "Your choices"
-											}) }),
-											" ",
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-												href: "#children",
-												children: "Children's privacy"
-											}) }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-												href: "#updates",
-												children: "Policy updates"
-											}) }),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-												href: "#contact",
-												children: "Contact and review"
-											}) })
-										] })
-									]
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "On this page" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", { children: SECTIONS.map(([id, title]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+										href: `#${id}`,
+										children: title
+									}) }, id)) })]
 								}),
 								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("article", {
 									className: "privacy-content",
-									children: [
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "scope",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "1. About this policy" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "This notice covers the MIU Student Clubs website, including club discovery, applications, event registration and attendance, student sign-in, and club services." })]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "information",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "2. Information collected" }),
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", { children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Student accounts:" }),
-														" ",
-														"name, email address, university ID, major and phone number when provided, along with password-derived credentials for password accounts, the Google account subject identifier for linked accounts, and last sign-in time."
-													] }),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Club applications:" }),
-														" ",
-														"name, email, university ID, major, phone number, selected club and committee, interview slot, motivation, notes, photo reference, answers to configurable club questions, review status, ratings, and interview evaluations. Exact questions vary by club."
-													] }),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Events and attendance:" }),
-														" ",
-														"name and email for event registrations; signed-in student interest by event (event opens and registration status, linked to the student account); student identity, event or booth, attendance time, and an optional note for attendance records. A keyed hash of a persistent browser identifier is also stored with check-ins to prevent repeat attendance from the same browser for the same activity."
-													] }),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Club and operational records:" }),
-														" ",
-														"club member names, committee and role; club account email and password-derived data; content, sponsor and booth submissions (which may include contact details, email, phone, attachments and images); review comments and workflow history; and administrator action records that may include actor email, action details, target, timestamp, and IP address."
-													] }),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Visit analytics:" }),
-														" ",
-														"a generated visitor identifier, first and last seen times, estimated device and browser names derived from the browser's User-Agent, and signed-in account type and, when signed in, account email and display name. The raw User-Agent is not stored. Administrators see a short code derived from the anonymous visitor cookie; it identifies a browser cookie, not a person or a uniquely identifiable physical device, and changes if the cookie is cleared or the browser changes. The full IP address is stored in a separate short-lived presence record, is scheduled to expire after six minutes, and is shown only in the administrator's live visitor panel; database cleanup may take additional time. A keyed hash of the address is kept for historical network-level counts. Separate administrator audit entries may store an IP address."
-													] }),
-													" ",
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Authentication and abuse prevention:" }),
-														" ",
-														"password reset token hashes and expiry, and hashed source identifiers and counters for login or recovery rate limits. Some temporary records have database expiry settings."
-													] })
-												] }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Published club content, event information, and some club roster details may be visible on public pages. Do not submit sensitive personal information unless a form specifically asks for it." })
-											]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "collection",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "3. How information is collected" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Information is provided through student sign-in, configurable club application forms, event registration, attendance check-in, club or administrator dashboard forms, and Ask AI questions. Student profile details entered into application forms are saved to the signed-in account for future form prefill. Google sign-in, when enabled, supplies verified account identity from Google and can create a student account. The site periodically sends a visit signal while a page is visible; the server derives the device category and network-address hash from the request." })]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "use",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "4. How information is used" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "The application uses information to create and authenticate accounts, support password recovery, prefill future student forms, receive and review club applications, identify applicants, manage club membership, publish club and event content, record event registrations and attendance, administer approval workflows, and provide administrators with visit and event analytics. Signed-in event interest is used for aggregate per-event counts; the analysis view does not show student names or email addresses. Account identity and roles determine which dashboards and records are available." })]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "sharing",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "5. Access and sharing" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Application records are available to relevant club users and authorized administrators through protected dashboard routes. Club users can review applications for their club; committee roles receive records and actions according to assigned workflow permissions. Administrators have broader management and analytics access. Event registration and attendance details are available to the relevant club and designated review roles. Public pages expose published club, event, feed, and other approved content; some member roster details are included in site data." }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Password-recovery messages are sent through the configured email provider. Uploaded images may be stored by Cloudinary when that service is enabled. Google processes identity data when Google sign-in is enabled. Database and hosting providers process information to operate the website." })
-											]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "cookies",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "6. Cookies and similar technologies" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "The site uses an HttpOnly visitor cookie with a one-year lifetime for visit analytics and an HttpOnly attendance device cookie with a one-year lifetime to prevent repeat check-ins from the same browser. Administrator and club session cookies last up to eight hours; the student session cookie persists for up to 400 days and is renewed during active use. Students can sign out from the site header, which also revokes that session on the server. Attendance scan proof and Google sign-in also use short-lived cookies. Cookies use SameSite protections, and the Secure flag is applied in production or secure contexts. The browser stores the selected visual theme in local storage. The application code contains no third-party advertising or analytics tag." })]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "services",
-											children: [
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "7. External services" }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ul", { children: [
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "OpenAI:" }),
-														" ",
-														"Ask AI sends your question, recent questions needed for context, and selected public club and event information to OpenAI when that feature is enabled. Chat messages are not stored by this website. If AI service is unavailable, the site may use published website information to answer without sending the question to an AI provider."
-													] }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Google Sign-In:" }),
-														" ",
-														"used for student authentication when enabled. Google Fonts may load the Inter typeface."
-													] }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Cloudinary:" }),
-														" ",
-														"may host images uploaded to the website when enabled."
-													] }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Email provider:" }),
-														" ",
-														"sends password-recovery messages."
-													] }),
-													/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", { children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Database and hosting:" }),
-														" ",
-														"providers store and process information needed to operate the website."
-													] })
-												] }),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "External providers handle information under their own privacy terms." })
-											]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "storage",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "8. Storage and retention" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Information is stored using the database and hosting services configured for the website. Some temporary records, such as password-reset and rate-limit records, have automatic expiry. Account and application records do not all expire automatically; available update or deletion options depend on the record type. For questions about retention, use the Help & Contact page." })]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "security",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "9. Security" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "The website uses password hashing, signed session cookies, and role-based access checks to help protect account and application information. No online service can guarantee complete security. Contact MIU through Help & Contact if you have a security or privacy concern." })]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "choices",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "10. Your choices" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Students can sign out at any time and can correct profile details by updating them in an application form; saved account details prefill future forms. Applicants can use the My Forms access flow to view or update an application and, where available, request its deletion. Authorized club and admin dashboards include deletion actions for certain application and account records. This website does not currently provide self-service student account deletion or data export. For other access, correction, or deletion requests, use the Help & Contact page." })]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "children",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "11. Children's privacy" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "This website supports MIU students and university club activities. For questions about age eligibility or information provided for a young person, use the Help & Contact page." })]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "updates",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "12. Policy updates" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "This notice may change when website practices change. The date above shows when it was last updated." })]
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-											id: "contact",
-											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "13. Contact" }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-												"For questions about this notice or requests concerning your information, visit the",
-												" ",
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-													href: "/pages/help.html",
-													children: "Help & Contact page"
-												}),
-												"."
-											] })]
-										})
-									]
+									children: SECTIONS.map(([id, title, content]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+										id,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: title }), content]
+									}, id))
 								})
 							]
 						})
@@ -41817,7 +41840,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=be3a6dbabe",
+		"script": "/assets/react/attendance.js?v=6dc17152da",
 		"preloads": [],
 		"spa": false
 	},
@@ -41841,14 +41864,14 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/custom-role-BUjOBJp8.js",
+			"/assets/react/chunks/custom-role-em--Fkio.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js",
@@ -41858,49 +41881,49 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=4b27f44f41",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=5cc8f48f8e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=a1a00672d3",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=0a989ef303",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=07f033c365",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=90fe8e586f",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=531f14d1b7",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=9f9605489f",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=a1a00672d3",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=0a989ef303",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=e603012621",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=d658ce305b",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=caa2a90c9c",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=079dea0fa2",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=522204ccf9",
+		"script": "/assets/react/index.js?v=0e23aa03f8",
 		"preloads": [],
 		"spa": false
 	},
@@ -41912,46 +41935,46 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=c4a4365231",
+		"script": "/assets/react/pages/admin-login.js?v=fe8d9ccb19",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=d39a0bfcc7",
+		"script": "/assets/react/pages/applicant-login.js?v=5e8f5ada12",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=ebc638bdad",
+		"script": "/assets/react/pages/ask-ai.js?v=34f0e798fc",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=fbace98e24",
+		"script": "/assets/react/pages/attendance-qr.js?v=e34344008c",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=fb76f579bb",
+		"script": "/assets/react/pages/attendance-scanner.js?v=a45340a28f",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
-			"/assets/react/chunks/booth-form-C15XDY9E.js",
+			"/assets/react/chunks/booth-form-B8RGKEwV.js",
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-DzWl6yIG.js",
+			"/assets/react/chunks/content-studio-66yBM8af.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -41962,13 +41985,13 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
-			"/assets/react/chunks/booths-DCElhH8k.js",
+			"/assets/react/chunks/booths-D7MTLsr2.js",
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
@@ -41976,16 +41999,16 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/club-content-DKOPwSGt.js",
+			"/assets/react/chunks/club-content-C-i8TE0Q.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-DzWl6yIG.js",
+			"/assets/react/chunks/content-studio-66yBM8af.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -41996,16 +42019,16 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-DzWl6yIG.js",
-			"/assets/react/chunks/entry-permit-form-DpQwOwCH.js",
+			"/assets/react/chunks/content-studio-66yBM8af.js",
+			"/assets/react/chunks/entry-permit-form-BnOZ-n8E.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -42016,16 +42039,16 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-DzWl6yIG.js",
-			"/assets/react/chunks/event-form-Bbjwnoxj.js",
+			"/assets/react/chunks/content-studio-66yBM8af.js",
+			"/assets/react/chunks/event-form-BAErBLTO.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -42036,21 +42059,21 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/event-CY3dp7VG.js",
+			"/assets/react/chunks/event-BJNdYFxR.js",
 			"/assets/react/chunks/event-registration-CaWIo4CX.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/saved-toast-CWwFfMYi.js",
@@ -42061,13 +42084,13 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/events-CWKxD7AW.js",
+			"/assets/react/chunks/events-DTu8H-Oq.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
@@ -42076,16 +42099,16 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-DzWl6yIG.js",
-			"/assets/react/chunks/feed-form-CFt8kBl_.js",
+			"/assets/react/chunks/content-studio-66yBM8af.js",
+			"/assets/react/chunks/feed-form-CukB0Y6K.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -42097,13 +42120,13 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/feed-Bcv1y4cZ.js",
+			"/assets/react/chunks/feed-CRx5swd6.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
@@ -42112,7 +42135,7 @@ var info = [
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=e922777bdf",
+		"script": "/assets/react/pages/forgot-password.js?v=d3ecdc8d86",
 		"preloads": [],
 		"spa": false
 	},
@@ -42124,18 +42147,18 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-DSAcaOTf.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js",
+			"/assets/react/chunks/miu-hub-2ZnMqBiq.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
@@ -42143,17 +42166,17 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/my-attendance-task-CeKnmV2n.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js"
+			"/assets/react/chunks/my-attendance-task-CWrswlaz.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=5c5c657eb4",
+		"script": "/assets/react/pages/post-event-reports.js?v=a248429688",
 		"preloads": [],
 		"spa": false
 	},
@@ -42165,44 +42188,44 @@ var info = [
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=4c44466351",
+		"script": "/assets/react/pages/report-downloads.js?v=73f465cd84",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=86ce8ebf98",
+		"script": "/assets/react/pages/reset-password.js?v=37a3bf41c3",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
-			"/assets/react/chunks/saved-UmBYmOOC.js",
+			"/assets/react/chunks/saved-mNhQoWWV.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-DzWl6yIG.js",
+			"/assets/react/chunks/content-studio-66yBM8af.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/sponsor-form-DOLQiDFI.js",
+			"/assets/react/chunks/sponsor-form-DdoSl-gn.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
@@ -42210,33 +42233,33 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=dffb116289",
+		"script": "/assets/react/app.js?v=fc28b8f9c2",
 		"preloads": [
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D4UTz79-.js",
+			"/assets/react/chunks/page-head-YCAzXMEs.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
-			"/assets/react/chunks/sponsors--pQvi4Yc.js",
+			"/assets/react/chunks/sponsors--dad5IQd.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=c7130d23a1",
+		"script": "/assets/react/pages/workflow.js?v=68d9b66df5",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=c25ee688fa",
+		"script": "/assets/react/speaker-intake.js?v=f9c0fbb7db",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=d51920e64c",
+		"script": "/assets/react/speaker-request.js?v=b44ff6ca5a",
 		"preloads": [],
 		"spa": false
 	},
@@ -42254,31 +42277,31 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=be3a6dbabe",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=4b27f44f41",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=a1a00672d3",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=07f033c365",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=531f14d1b7",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=a1a00672d3",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=e603012621",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=caa2a90c9c",
-	"index": "/assets/react/index.js?v=522204ccf9",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=c4a4365231",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=d39a0bfcc7",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=ebc638bdad",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=fbace98e24",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=fb76f579bb",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=ee489cea48",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=e922777bdf",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=dc2e8c833a",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=5c5c657eb4",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=4c44466351",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=86ce8ebf98",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=c7130d23a1",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=c25ee688fa",
-	"speaker-request": "/assets/react/speaker-request.js?v=d51920e64c",
+	"attendance": "/assets/react/attendance.js?v=6dc17152da",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=5cc8f48f8e",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=0a989ef303",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=90fe8e586f",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=9f9605489f",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=0a989ef303",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=d658ce305b",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=079dea0fa2",
+	"index": "/assets/react/index.js?v=0e23aa03f8",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=fe8d9ccb19",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=5e8f5ada12",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=34f0e798fc",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=e34344008c",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=a45340a28f",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=e73d5fbcdf",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=d3ecdc8d86",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=6d9371e2de",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=a248429688",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=73f465cd84",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=37a3bf41c3",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=68d9b66df5",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=f9c0fbb7db",
+	"speaker-request": "/assets/react/speaker-request.js?v=b44ff6ca5a",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=9bd894c688",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=ee8eccb6a4",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",
