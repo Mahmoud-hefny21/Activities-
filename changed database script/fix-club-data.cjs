@@ -333,7 +333,7 @@ async function main() {
   // A new connection: the SQL above leaves settings behind (NOCOUNT) that make every save look like a conflict.
   await persistence.disconnect();
   await persistence.connect();
-  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceSession, EventRegistration, UniversityContent, NotificationDispatch } = require('../models');
+  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceSession, EventRegistration, UniversityContent, NotificationDispatch, ContentRequest, SpeakerInvite } = require('../models');
   const { AccountPhoto } = require('../services/accounts/account-photo');
   const { StudentFeedback } = require('../services/content/student-feedback');
   const { CirclePass } = require('../services/attendance/circle-pass-model');
@@ -365,7 +365,8 @@ async function main() {
     ['Attendance', session => fixAttendance({ AttendanceRecord, session })],
     ['Test events', session => removeTestEvents({ Club, UniversityContent, EventRegistration, AttendanceRecord, AttendanceSession, session })],
     ['Notifications', session => removeOldNotifications({ WorkflowNotification, NotificationDispatch, session })],
-    ['Test leftovers', session => removeTestLeftovers({ StudentFeedback, CirclePass, UniversityContent, AccountPhoto, StudentAccount, ClubAccount, session })]];
+    ['Test leftovers', session => removeTestLeftovers({ StudentFeedback, CirclePass, UniversityContent, AccountPhoto, StudentAccount, ClubAccount,
+      ContentRequest, SpeakerInvite, EventRegistration, AttendanceRecord, session })]];
   for (const [name, work] of jobs) {
     const session = await persistence.startSession();
     try {

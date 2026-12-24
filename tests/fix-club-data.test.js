@@ -87,11 +87,16 @@ test('test leftovers: one database request at a time, and an account that still 
   let busy = false; const deleted = {};
   const run = async value => { assert.equal(busy, false, 'a transaction has one connection'); busy = true; await new Promise(setImmediate); busy = false; return value; };
   const model = (name, rows) => ({
+    findOne: filter => { const chain = { select: () => chain, session: () => chain, lean: () => run(rows.find(row => row.title === filter.title)) }; return chain; },
     find: () => { const chain = { select: () => chain, session: () => chain, lean: () => run(rows) }; return chain; },
-    countDocuments: () => ({ session: () => run(1) }), deleteMany: filter => { deleted[name] = filter; return run(); } });
-  await removeTestLeftovers({ StudentFeedback: model('feedback', []), CirclePass: model('pass', []), UniversityContent: model('miu', [{ id: 1796601552385117 }]),
+    countDocuments: filter => ({ session: () => run(filter.eventRequestId ? rows.filter(row => row.eventRequestId === filter.eventRequestId).length : 1) }), deleteMany: filter => { deleted[name] = filter; return run(); } });
+  const result = await removeTestLeftovers({ StudentFeedback: model('feedback', []), CirclePass: model('pass', []), UniversityContent: model('miu', [{ id: 1796601552385117 }]),
     AccountPhoto: model('photo', [{ email: 'claude.test@miu.local' }, { email: 'claude.test.pr@miu.local' }, { email: 'person@miuegypt.edu.eg' }]),
-    StudentAccount: model('student', []), ClubAccount: model('club', [{ email: 'claude.test.pr@miu.local' }]), session: {} });
+    StudentAccount: model('student', []), ClubAccount: model('club', [{ email: 'claude.test.pr@miu.local' }]), session: {},
+    ContentRequest: model('request', [{ id: 1, clubId: 5, title: 'AI & Cloud Hackathon 2026' }, { id: 2, clubId: 5, title: 'Hackathon registration is open' }]),
+    SpeakerInvite: model('invite', []), EventRegistration: model('registration', [{ eventRequestId: 1 }]), AttendanceRecord: model('attendance', []) });
+  assert.equal(deleted.request.title, 'Hackathon registration is open');
+  assert.deepEqual(result.ask, ['"AI & Cloud Hackathon 2026" was not deleted: people registered or attended']);
   assert.deepEqual(deleted.photo.email.$in, ['claude.test@miu.local']);
   assert.ok(!deleted.pass.eventKey.$in.includes('miu:0:1796601552385117') && deleted.pass.eventKey.$in.length === 2);
 });
