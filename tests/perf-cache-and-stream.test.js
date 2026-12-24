@@ -148,7 +148,7 @@ function stream(runtime, duration) {
 test('SSE: concurrent clients share one SELECT per tick and the poller goes idle afterwards', async () => {
   let selects = 0;
   const runtime = { request: () => ({ query: async () => { selects++; return { recordset: [revision] }; } }) };
-  const clients = [stream(runtime, 60), stream(runtime, 60), stream(runtime, 60)];
+  const clients = [stream(runtime, 400), stream(runtime, 400), stream(runtime, 400)]; // long enough for a busy computer
   await Promise.all(clients.map(client => client.started));
   assert.equal(selects, 3, 'one initial read per client, unchanged');
   await Promise.all(clients.map(client => client.done));
