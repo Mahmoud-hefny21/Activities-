@@ -11,6 +11,6 @@ const createEmailGreeting = ({ StudentAccount, Club }) => async email => {
   } catch (error) { console.error('Email greeting failed:', error.name); return undefined; } // the email matters more than the name
 };
 // The writer of a message already greets in their own words.
-const greetsAlready = message => /^\s*((dear|hi|hello|good (morning|afternoon|evening))\b|عزيز|السلام|الساد|مرحب|[أا]هلا|تحية)/i.test(message);
+const greetsAlready = message => new RegExp(require('./email-words.json').greetsAlready, 'i').test(message);
 
 module.exports = { createEmailGreeting, greetsAlready };

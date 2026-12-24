@@ -95,7 +95,7 @@ test('direct email worker sends external mail, excludes notification-only messag
   await f.engine.sendMessage(admin, payload);
   for (let i = 0; i < 30 && f.notifications.rows[0].emailStatus !== 'sent'; i++) await new Promise(resolve => setTimeout(resolve, 5));
   assert.equal(f.notifications.rows[0].emailStatus, 'sent');
-  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'external@example.test'); assert.equal(sent[0].text, 'Hello\n\nDear Sir or Madam,\n\nExternal message\n\nKind regards,\nMIU Activities Team\nMisr International University'); assert.doesNotMatch(sent[0].html, /<a /);
+  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'external@example.test'); assert.equal(sent[0].subject, 'Hello'); assert.equal(sent[0].text, 'Hello\n\nDear Sir or Madam,\n\nExternal message\n\nKind regards,\nMIU Activities Team\nMisr International University'); assert.doesNotMatch(sent[0].html, /<a /);
   await f.engine.sendMessage(admin, { ...payload, requestId: crypto.randomUUID(), email: owner.email, channel: 'notification' });
   await f.engine.deliver(); assert.equal(sent.length, 1);
   assert.ok(f.AuditLog.rows.some(row => row.action === 'workflow_email_sent'));
@@ -154,6 +154,8 @@ test('direct message endpoints restrict sending to same-origin admins and keep r
   assert.equal((await call('/api/admin/workflows/messages', 'pr', payload)).status, 403);
   assert.equal((await call('/api/admin/workflows/messages', 'admin', payload, 'https://other.test')).status, 403);
   assert.equal((await call('/api/admin/workflows/message-recipients', 'pr')).status, 403);
+  assert.equal((await call('/api/admin/workflows/message-greeting?email=' + owner.email, 'pr')).status, 403);
+  assert.deepEqual(await (await call('/api/admin/workflows/message-greeting?email=' + owner.email, 'admin')).json(), { greeting: '' });
   const recipients = await (await call('/api/admin/workflows/message-recipients', 'admin')).json();
   assert.ok(recipients.recipients.some(item => item.email === owner.email && item.canNotify));
   assert.equal((await call('/api/admin/workflows/messages', 'admin', payload)).status, 202);

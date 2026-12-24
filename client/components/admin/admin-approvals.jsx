@@ -1,7 +1,9 @@
 // Approvals of the admin dashboard: every request (the stuck ones first), and the stages a request goes through.
 import { useEffect, useRef, useState } from 'react';
 import { count, send, toast } from '../../lib/admin-api.mjs';
-import { Button, Dialog, Field, Loaded, Menu, Notice, PageActions, Panel, Status, useData, useSave } from './admin-ui.jsx';
+import { MIU_LOGO } from '../../lib/brand.js';
+import EMAIL from '../../../services/platform/email-words.json';
+import { Button, Dialog, Field, Loaded, Menu, Notice, PageActions, Panel, Segmented, Status, useData, useSave } from './admin-ui.jsx';
 import { actionLabels, Board, Notifications, request, roleName, typeLabels } from '../staff/workflow.jsx';
 
 /* ---------- Requests ---------- */
@@ -44,12 +46,22 @@ function Stuck() {
   </Panel>;
 }
 
+const CHANNELS = [{ value: 'email', label: 'Email' }, { value: 'notification', label: 'Website notification' }, { value: 'both', label: 'Both' }];
+const greetsAlready = new RegExp(EMAIL.greetsAlready, 'i');
+// The message is written inside the email as it arrives: logo, greeting, signature (services/platform/email-template.js).
 function Message({ onClose, onSent }) {
   const [recipients, setRecipients] = useState([]), [channel, setChannel] = useState('email'), { busy, error, save } = useSave();
-  const requestId = useRef(crypto.randomUUID()); // a second try of the same message is not sent twice
+  const [email, setEmail] = useState(''), [title, setTitle] = useState(''), [message, setMessage] = useState(''), [greeting, setGreeting] = useState('');
+  const requestId = useRef(crypto.randomUUID()), byEmail = channel !== 'notification'; // a second try of the same message is not sent twice
   useEffect(() => { request('/api/admin/workflows/message-recipients').then(data => setRecipients(data.recipients)).catch(() => { /* Any address can still be typed. */ }); }, []);
+  useEffect(() => {
+    let current = true; setGreeting('');
+    const timer = /^\S+@\S+\.\S+$/.test(email.trim()) && setTimeout(() => request('/api/admin/workflows/message-greeting?email=' + encodeURIComponent(email.trim()))
+      .then(data => current && setGreeting(data.greeting)).catch(() => { /* The server greets by itself when it sends. */ }), 300);
+    return () => { current = false; clearTimeout(timer); };
+  }, [email]);
   const submit = event => save(async form => {
-    const payload = { ...Object.fromEntries(new FormData(form)), requestId: requestId.current };
+    const payload = { ...Object.fromEntries(new FormData(form)), channel, requestId: requestId.current };
     if (channel !== 'email' && recipients.length && !recipients.some(item => item.email === payload.email.trim().toLowerCase() && item.canNotify)) throw new Error('This address has no staff account with notifications. Send it by email.');
     const result = await send('POST', '/api/admin/workflows/messages', payload);
     if (typeof result?.id !== 'string' || !result.id || result.channel !== payload.channel) throw new Error('Could not confirm the message was saved for delivery.');
@@ -57,13 +69,20 @@ function Message({ onClose, onSent }) {
     onClose(); void Promise.resolve(onSent()).catch(() => {});
     toast(result.channel !== 'notification' && result.emailStatus === 'unconfigured' ? 'Message saved. It is sent once email is set up on the server.' : 'Message sent');
   }, event);
-  return <Dialog side title="Send a message" onClose={onClose} footer={<>{error && <p className="ad-error" role="alert">{error}</p>}<Button data-close>Cancel</Button><Button kind="primary" type="submit" form="messageForm" busy={busy}>Send</Button></>}>
+  return <Dialog side wide title="Send a message" onClose={onClose} footer={<>{error && <p className="ad-error" role="alert">{error}</p>}<Button data-close>Cancel</Button><Button kind="primary" icon="mail" type="submit" form="messageForm" busy={busy}>Send</Button></>}>
     <form id="messageForm" className="ad-form is-single" autoComplete="off" onSubmit={submit}>
-      <Field label="To"><input name="email" type="email" required maxLength="254" list="messageRecipients" placeholder="name@example.com" autoFocus /></Field>
+      <Field label="To"><input name="email" type="email" required maxLength="254" list="messageRecipients" placeholder="name@example.com" autoFocus value={email} onChange={event => setEmail(event.target.value)} /></Field>
       <datalist id="messageRecipients">{recipients.map(item => <option key={item.email} value={item.email}>{item.roles.map(roleName).join(', ')}</option>)}</datalist>
-      <Field label="Send by"><select name="channel" value={channel} onChange={event => setChannel(event.target.value)}><option value="email">Email</option><option value="notification">Notification on the website (staff only)</option><option value="both">Both</option></select></Field>
-      <Field label="Subject"><input name="title" required maxLength="160" /></Field>
-      <Field label="Message"><textarea name="message" required maxLength="5000" rows="7" /></Field>
+      <div className="ad-field"><span className="ad-label" aria-hidden="true">Send by</span><Segmented label="Send by" value={channel} options={CHANNELS} onChange={setChannel} /></div>
+      <Field label="Subject"><input name="title" required maxLength="160" dir="auto" value={title} onChange={event => setTitle(event.target.value)} /></Field>
+      <div className="ad-letter">
+        {byEmail && <img src={MIU_LOGO} alt="MIU" width="140" />}
+        <strong dir="auto" aria-hidden="true" className={title.trim() ? undefined : 'is-empty'}>{title.trim() || 'Subject'}</strong>
+        {byEmail && !greetsAlready.test(message) && <p className="ad-letter-greeting">{greeting || EMAIL.greeting}</p>}
+        <textarea name="message" aria-label="Message" placeholder="Write your message" required maxLength="5000" rows="7" dir="auto" value={message} onChange={event => setMessage(event.target.value)} />
+        {channel === 'both' && <span className="ad-letter-button">Open MIU Activities</span>}
+        {byEmail && <p className="ad-letter-signature">{EMAIL.signature[0]}<br /><b>{EMAIL.signature[1]}</b><br />{EMAIL.signature[2]}</p>}
+      </div>
     </form>
   </Dialog>;
 }

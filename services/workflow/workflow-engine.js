@@ -458,7 +458,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
         try {
           const content = job.delivery?.email || { title: job.title, message: job.message };
           const greeting = job.kind === 'message' && greetsAlready(job.message) ? '' : await greetingFor(job.recipientEmail);
-          const delivery = await sender.sendMail({ from: env.EMAIL_FROM, to: job.recipientEmail, subject: 'MIU Activities: ' + content.title, ...emailContent({ ...content, greeting,
+          const delivery = await sender.sendMail({ from: env.EMAIL_FROM, to: job.recipientEmail, subject: (job.kind === 'message' ? '' : 'MIU Activities: ') + content.title, ...emailContent({ ...content, greeting,
             button: job.kind === 'message' && job.delivery?.channel === 'email' ? null : { label: ['message', 'configuration'].includes(job.kind) ? 'Open MIU Activities' : 'Open the request', url: new URL(job.link, origin).toString() } }), messageId: `<workflow-${job.eventKey}@miu-clubs.local>` });
           if (delivery.rejected?.length || Array.isArray(delivery.accepted) && !delivery.accepted.length) throw new Error('EMAIL_REJECTED');
           await transaction(async session => {
@@ -475,6 +475,6 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     } catch (error) { console.error('Workflow email queue unavailable:', error.name); }
     finally { delivering = false; }
   }
-  return { modelFor, filterFor, definition, actors, eligible, request, transaction, submitNew, createNew, decide, resubmit, remove, saveDefinition, deliver, notifications, definitions, customRoles, messageRecipients, sendMessage, reconcile, publishDue, reschedule };
+  return { modelFor, filterFor, definition, actors, eligible, request, transaction, submitNew, createNew, decide, resubmit, remove, saveDefinition, deliver, greetingFor, notifications, definitions, customRoles, messageRecipients, sendMessage, reconcile, publishDue, reschedule };
 }
 module.exports = { createWorkflowEngine };

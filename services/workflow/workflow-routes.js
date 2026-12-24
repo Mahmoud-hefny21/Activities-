@@ -170,6 +170,10 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
     const recipients = await engine.messageRecipients();
     res.json({ recipients, roleLabels: await roleLabels(recipients.flatMap(item => item.roles)) });
   }));
+  app.get('/api/admin/workflows/message-greeting', requireAdmin, safe(async (req, res, actor) => {
+    if (!actor.admin) P.fail(403, 'Administrator access is required.');
+    res.json({ greeting: await engine.greetingFor(String(req.query.email || '').slice(0, 254)) || '' });
+  }));
   app.post('/api/admin/workflows/messages', requireAdmin, safe(async (req, res, actor) => {
     if (!actor.admin) P.fail(403, 'Administrator access is required.');
     res.status(202).json(await engine.sendMessage(actor, req.body));

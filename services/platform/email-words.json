@@ -1,0 +1,5 @@
+{
+  "greeting": "Dear Sir or Madam,",
+  "signature": ["Kind regards,", "MIU Activities Team", "Misr International University"],
+  "greetsAlready": "^\\s*((dear|hi|hello|good (morning|afternoon|evening))\\b|عزيز|السلام|الساد|مرحب|[أا]هلا|تحية)"
+}

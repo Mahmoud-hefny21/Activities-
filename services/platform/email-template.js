@@ -2,11 +2,11 @@
 const LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/f_png,w_320/v1796119897/miu-activities/static/brand/miu-logo.webp';
 const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 
-const SIGNATURE = ['Kind regards,', 'MIU Activities Team', 'Misr International University'];
+const { greeting: GREETING, signature: SIGNATURE } = require('./email-words.json'); // the administrator's message form shows them too
 
 // greeting: '' when the writer of the message greets in their own words; a line of its own, so an Arabic message still
 // starts from the right. message: plain text, its line breaks are kept. button: { label, url }, or nothing. note: small text under the button.
-function emailContent({ title, greeting = 'Dear Sir or Madam,', message, button, note = '' }) {
+function emailContent({ title, greeting = GREETING, message, button, note = '' }) {
   const font = 'font-family:Arial,Helvetica,sans-serif;';
   const link = button && escapeHtml(button.url);
   return {
