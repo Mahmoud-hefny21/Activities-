@@ -242,7 +242,7 @@ html:has(.nav-profile-backdrop:not([hidden])) {
   --dashboard-sidebar-photo-height: clamp(96px, 14dvh, 132px);
   --dashboard-sidebar-campus:
     linear-gradient(180deg, #861b2c 0%, rgba(134, 27, 44, .99) 18%, rgba(111, 21, 38, .88) 48%, rgba(72, 15, 29, .42) 82%, rgba(72, 15, 29, .20) 100%) center bottom / 100% var(--dashboard-sidebar-photo-height) no-repeat,
-    url("/assets/img/brand/miu-campus-wide.webp") 46% bottom / auto var(--dashboard-sidebar-photo-height) no-repeat,
+    url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto var(--dashboard-sidebar-photo-height) no-repeat,
     linear-gradient(160deg, #922034, #681424);
 }
 
@@ -257,7 +257,7 @@ html:has(.nav-profile-backdrop:not([hidden])) {
   --dashboard-sidebar-photo-height: clamp(96px, 14dvh, 132px);
   --dashboard-sidebar-campus-dark:
     linear-gradient(180deg, #28111b 0%, rgba(40, 17, 27, .98) 22%, rgba(40, 17, 27, .82) 52%, rgba(28, 15, 23, .48) 82%, rgba(14, 12, 19, .22) 100%) center bottom / 100% var(--dashboard-sidebar-photo-height) no-repeat,
-    url("/assets/img/brand/miu-campus-wide.webp") 46% bottom / auto var(--dashboard-sidebar-photo-height) no-repeat,
+    url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto var(--dashboard-sidebar-photo-height) no-repeat,
     linear-gradient(160deg, #571526, #28111b);
 }
 

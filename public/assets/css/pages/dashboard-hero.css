@@ -24,7 +24,7 @@
 .reverse-attendance-page .miu-campus-dashboard-hero::before {
   display: block !important;
   inset: 0 0 0 30%;
-  background: url('/assets/img/brand/miu-campus-wide.webp') center 56% / cover no-repeat;
+  background: url('https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp') center 56% / cover no-repeat;
   clip-path: none !important;
   mask-image: none;
   -webkit-mask-image: none;

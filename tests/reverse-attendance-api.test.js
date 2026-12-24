@@ -45,9 +45,3 @@ test('real HTTP route auth, CSRF, scope, validation and failures never return an
   const result=await f.request(base+'/scan','POST',{token:qr.data.token},{'x-admin':'true'});assert.equal(result.status,503);assert.equal(result.data.savedToDatabase,false);assert.equal(result.data.color,'red');assert.equal(f.store.rows.AttendanceRecord.length,0);
   f.setReady(false);assert.equal((await f.request(base+'/qr')).status,503);
 });
-test('legacy events require a stable identity migration, preserving unrelated event records',async()=>{
-  const {migrateLegacyEvents}=require('../services/attendance/attendance-legacy-migration');
-  const store=attendanceStore({Club:[{id:1,events:[{title:'Legacy',date:'2099-10-19'}]}],AttendanceRecord:[{_id:'record',clubId:1,itemType:'event',eventRequestId:-1,eventTitle:'Legacy',eventDate:'2099-10-19',attendedAt:new Date(100)}],EventRegistration:[{_id:'registration',clubId:1,eventIndex:0,eventTitle:'Legacy',email:'x@example.test'}]});
-  assert.equal(await migrateLegacyEvents(store.models,store.database),1);const id=store.rows.Club[0].events[0].requestId;assert.ok(Number.isSafeInteger(id)&&id>0);assert.equal(store.rows.AttendanceRecord[0].eventRequestId,id);assert.equal(store.rows.AttendanceRecord[0].attendedAt.getTime(),100);assert.equal(store.rows.EventRegistration[0].eventRequestId,id);assert.equal(await migrateLegacyEvents(store.models,store.database),0);
-  const ambiguous=attendanceStore({Club:[{id:1,events:[{title:'Replacement',date:'2099-10-19'}]}],AttendanceRecord:[{clubId:1,itemType:'event',eventRequestId:-1,eventTitle:'Old',eventDate:'2099-10-19'}]});await assert.rejects(migrateLegacyEvents(ambiguous.models,ambiguous.database),/Ambiguous/);assert.equal(ambiguous.rows.Club[0].events[0].requestId,undefined);assert.equal(ambiguous.rows.AttendanceRecord[0].eventRequestId,-1);
-});

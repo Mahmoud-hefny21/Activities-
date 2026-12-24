@@ -42,7 +42,7 @@ test('service worker and root pwa files are never given a long cache', () => {
 });
 
 test('images under /assets/img are cached for a day with background revalidation', () => {
-  for (const url of ['/assets/img/brand/miu-logo-dark.webp', '/assets/img/brand/miu-campus-wide.webp']) {
+  for (const url of ['/assets/img/brand/miu-logo-dark.webp', '/assets/img/brand/miu-logo-print.png']) {
     assert.deepEqual(headersFor(url), { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800' });
   }
 });

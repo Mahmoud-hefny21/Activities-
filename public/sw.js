@@ -1,4 +1,4 @@
-const CACHE_NAME = 'miu-clubs-static-v88';
+const CACHE_NAME = 'miu-clubs-static-v89';
 const OFFLINE_URL = '/offline.html';
 const MAIN_PAGES = ['/', '/index.html', '/pages/feed.html', '/pages/events.html', '/pages/sponsors.html', '/pages/booths.html'];
 const PRECACHE_URLS = [
@@ -17,8 +17,7 @@ const PRECACHE_URLS = [
   '/assets/js/layout.js?v=20261224slide6',
   '/assets/js/offline-theme.js?v=20261217paint1',
   '/assets/js/inline-actions.js?v=20261122csp1',
-  '/assets/img/brand/miu-logo-dark.webp?v=20261202small1',
-  '/assets/img/brand/miu-campus-wide.webp'
+  '/assets/img/brand/miu-logo-dark.webp?v=20261202small1'
 ];
 
 self.addEventListener('install', (event) => {
