@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 
 export const defaultTitle = 'University Clubs';
 export const legacySubtitle = 'Explore all clubs and apply to the ones that match your interests.';
-export const defaultSubtitle = 'More than a university.';
+export const defaultSubtitle = ''; // no line under the title unless the administrator writes one
 
 export function DefaultHomepageTitle() {
   return <>

@@ -15644,6 +15644,16 @@ html.clubs-page #categoryChips:empty::before {
   content: "";
   height: 40px;
 }
+/* Home: without a line under the title, the button follows it directly. */
+#homeView .miu-hero-copy #homePageSubtitle:empty { display: none !important; }
+html body #homeView .miu-hero-copy #homePageSubtitle:empty + .miu-hero-actions { margin-top: clamp(18px, 1.7vw, 40px) !important; }
+@media (max-width: 740px) {
+  html body #homeView > .miu-home-hero .miu-hero-copy:has(> #homePageSubtitle:empty) { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+  html body #homeView .miu-hero-copy:has(> #homePageSubtitle:empty) #homePageTitle:has(.miu-hero-line) { margin-left: -.03em !important; font-size: clamp(28px, 8.9vw, 32px) !important; }
+  /* Two sentences, not four lines: a little space between them, and the title as wide as the button. */
+  #homeView .miu-hero-copy:has(> #homePageSubtitle:empty) .miu-hero-line + .miu-hero-line { margin-top: .24em; }
+  html body #homeView .miu-hero-copy #homePageSubtitle:empty + .miu-hero-actions { margin-top: 15px !important; }
+}
 /* Home: the line under the title is in the title's red, softer, with the bar of the section titles;
    the numbers' icons are clear on the dark card. */
 #homeView .miu-hero-copy #homePageSubtitle {

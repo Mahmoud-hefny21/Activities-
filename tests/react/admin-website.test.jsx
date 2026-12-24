@@ -17,7 +17,7 @@ it('previews what visitors see: the website\'s own headline while the default ti
   const { host, writes } = await openAdmin('homepage', { '/api/admin/homepage': { title: 'University Clubs', subtitle: 'Explore all clubs and apply to the ones that match your interests.' }, 'PUT /api/admin/homepage': { saved: true } }, <Homepage />);
   const preview = host.querySelector('.is-preview');
   expect(text(preview)).toContain('Find Your People. Find Your Place.');
-  expect(text(preview)).toContain('More than a university.');
+  expect(text(preview.querySelector('p'))).toBe('');
   fireEvent.change(screen.getByLabelText(/^Title/), { target: { value: ' Hello <b> ' } });
   expect(text(preview.querySelector('h3'))).toBe('Hello <b>');
   await submit(host.querySelector('form'));
