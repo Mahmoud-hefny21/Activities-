@@ -6,7 +6,7 @@ const VERSIONS = {
   '/assets/css/content-pagination.css': '20261202undo1',
   '/assets/css/dark.css': '20261223photo1',
   '/assets/css/event-modal.css': '20261207clean1',
-  '/assets/css/features.css': '20261224merge1',
+  '/assets/css/features.css': '20261224merge2',
   '/assets/css/mobile-sidebars.css': '20261223tidy1',
   '/assets/css/modal-controls.css': '20261223photo1',
   '/assets/css/offline.css': '20261216webp1',

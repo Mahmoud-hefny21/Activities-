@@ -1913,6 +1913,7 @@ html[data-theme="dark"] .student-attendance-status.is-verified { background: rgb
 .graduate-filters { grid-template-columns: 2fr 1fr; align-items: start; }
 @media (max-width: 640px) { .graduate-filters { grid-template-columns: minmax(0, 1fr); } }
 .graduate-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 640px) { .graduate-stats { gap: 8px; } .graduate-stats .sa-stat { padding: 12px 8px; } .graduate-stats .sa-stat span { font-size: 11px; } }
 .graduate-choices { grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); }
 .graduate-choices .sa-stat { align-content: space-between; gap: 6px; font: inherit; text-align: start; cursor: pointer; }
 .graduate-choices .sa-stat:hover { border-color: #8e1b2c; }
