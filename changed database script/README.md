@@ -106,7 +106,7 @@ like the double-click file. It does this:
 - someone who has one of those roles but a plain badge gets the badge (developer accounts are left alone)
 - one committee written two ways ("A.C" and "AC") gets one name; names that are only similar are listed for you
 - committees the owner said are the same get one name, with their members, heads, badges and forms: DIMAS "DI" and
-  "Drug info" are "Drug information", Kinetic Ground "PR" is "Psychology & Research" (`SAME_COMMITTEE` in the script)
+  "Drug info" are "Drug information", Kinetic Ground "PR" is "Psychology & Research", MIU-MUNAL "IT" is "Innovation & Technology" (`SAME_COMMITTEE` in the script)
 - a member whose accepted application says something else than the member list follows the application
 - the saved number of members becomes the real number
 - an MIU ID that does not match the MIU email follows the email, in clubs and student accounts

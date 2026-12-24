@@ -17,6 +17,7 @@ test('the data script joins the committees the owner decided, only in their own 
   assert.equal(decidedName('DIMAS', 'DI'), 'Drug information');
   assert.equal(decidedName('DIMAS', 'drug info '), 'Drug information');
   assert.equal(decidedName('Kinetic Ground', 'PR'), 'Psychology & Research');
+  assert.equal(decidedName('MIU-MUNAL', 'IT'), 'Innovation & Technology');
   assert.deepEqual([decidedName('DIMAS', 'PR'), decidedName('MIU-MUNAL', 'PR'), decidedName('Kinetic Ground', 'Psychology & Research')], ['', '', '']);
 });
 

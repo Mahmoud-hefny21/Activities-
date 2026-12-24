@@ -31,7 +31,8 @@ function standardMajor(value) {
 // Decided by the owner on 2026-12-23: these names mean one committee. { club: { name written now: right name } }
 const SAME_COMMITTEE = {
   DIMAS: { DI: 'Drug information', 'Drug info': 'Drug information' },
-  'Kinetic Ground': { PR: 'Psychology & Research' }
+  'Kinetic Ground': { PR: 'Psychology & Research' },
+  'MIU-MUNAL': { IT: 'Innovation & Technology' }
 };
 const decidedName = (clubName, committee) => Object.entries(SAME_COMMITTEE[clubName] || {}).find(([from]) => norm(from) === norm(committee))?.[1] || '';
 
