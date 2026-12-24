@@ -255,12 +255,12 @@ test('attendance: a head given Attendance works like the president in their own 
   let clubFilter;
   const api = await serve(t, slice('function isItCommitteeHead(', 'async function requireAttendanceSessionManager')
     + slice("app.get('/api/club/attendance-assignment-options'", "app.get('/api/member/attendance-assignments'"), {
-    persistence: { isValidObjectId: () => true }, isActivityScheduledToday: () => true, attendanceActivityKey: String,
+    collaboration: require('../services/content/collaboration'), persistence: { isValidObjectId: () => true }, isActivityScheduledToday: () => true, attendanceActivityKey: String,
     Club: { find(filter) { clubFilter = filter; return query([]); }, findOne: () => query({ memberRoster: [{ name: 'Any', email: 'any@miuegypt.edu.eg', committee: 'HR' }] }) }, Application: { find: () => query([]), findOne: () => query(null) },
     AttendanceAssignment: { find: () => query([]), findOne: ({ _id }) => query(assignments[_id]), deleteOne: async () => {} } });
   const options = '/api/club/attendance-assignment-options', manager = head(['attendance']), it = head(null, { committee: 'IT' });
   const seen = await api.call(manager, 'GET', options);
-  assert.equal(seen.body.members.length, 1); assert.equal(clubFilter.id, 1);
+  assert.equal(seen.body.members.length, 1); assert.equal(JSON.stringify(clubFilter.id), '{"$in":[1]}');
   assert.equal((await api.call(head(KEYS.filter(key => key !== 'attendance')), 'GET', options)).status, 403);
   assert.equal((await api.call(it, 'GET', options)).body.members.length, 1, 'a member of another committee'); assert.equal(clubFilter.id, undefined);
   for (const committee of ['Innovation & Technology', 'Information Technology', 'Technical', 'Software Development']) assert.equal((await api.call(head(null, { committee }), 'GET', options)).status, 200, committee);
@@ -275,7 +275,7 @@ test('attendance: a head who runs it records their own at an event; every other 
   const saved = [], today = '2030-10-20';
   const api = await serve(t, slice('const recordedRole =', 'const committeeAlready') + slice('function canManageAttendance(', 'async function requireAttendanceSessionManager')
     + slice('async function selfCheckinProfile(', "app.post('/api/club/attendance-sessions'"), {
-    crypto: require('node:crypto'), studentFields: require('../public/assets/js/student-fields'), isActivityScheduledToday: date => date === today, isAttendanceActivityManuallyEnded: async () => false,
+    collaboration: require('../services/content/collaboration'), crypto: require('node:crypto'), studentFields: require('../public/assets/js/student-fields'), isActivityScheduledToday: date => date === today, isAttendanceActivityManuallyEnded: async () => false,
     attendanceDeviceHashes: () => ['device'], attendanceTokenHash: value => value, StudentAccount: { findOne: () => query({ name: 'Head Name', universityId: '2024/01234', major: 'Computer Science' }) },
     Club: { findOne: () => query({ id: 1, name: 'Club', events: [{ requestId: 5, title: 'Expo', date: today, time: '10:00' }] }), find: () => query([]) }, Application: { find: () => query([]) },
     AttendanceSession: { create: async () => ({ _id: 's' }), deleteOne: async () => {} },

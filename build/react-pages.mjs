@@ -11,7 +11,7 @@ var __exportAll = (all, flags) => {
 	if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
 	return flags & 2 ? target : Object.preventExtensions(target);
 };
-// ../../../../../../../../Desktop/last version of miu app/node_modules/react/cjs/react.production.js
+// ../last version of miu app/node_modules/react/cjs/react.production.js
 /**
 * @license React
 * react.production.js
@@ -397,7 +397,7 @@ var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// ../../../../../../../../Desktop/last version of miu app/node_modules/react/cjs/react.development.js
+// ../last version of miu app/node_modules/react/cjs/react.development.js
 /**
 * @license React
 * react.development.js
@@ -1176,12 +1176,12 @@ var require_react_development = /* @__PURE__ */ __commonJSMin(((exports, module)
 		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
 	})();
 }));
-// ../../../../../../../../Desktop/last version of miu app/node_modules/react/index.js
+// ../last version of miu app/node_modules/react/index.js
 var require_react = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_production();
 	else module.exports = require_react_development();
 }));
-// ../../../../../../../../Desktop/last version of miu app/node_modules/react/cjs/react-jsx-runtime.production.js
+// ../last version of miu app/node_modules/react/cjs/react-jsx-runtime.production.js
 /**
 * @license React
 * react-jsx-runtime.production.js
@@ -1215,7 +1215,7 @@ var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((expor
 	exports.jsx = jsxProd;
 	exports.jsxs = jsxProd;
 }));
-// ../../../../../../../../Desktop/last version of miu app/node_modules/react/cjs/react-jsx-runtime.development.js
+// ../last version of miu app/node_modules/react/cjs/react-jsx-runtime.development.js
 /**
 * @license React
 * react-jsx-runtime.development.js
@@ -1426,7 +1426,7 @@ var require_react_jsx_runtime_development = /* @__PURE__ */ __commonJSMin(((expo
 		};
 	})();
 }));
-// ../../../../../../../../Desktop/last version of miu app/node_modules/react/jsx-runtime.js
+// ../last version of miu app/node_modules/react/jsx-runtime.js
 var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_jsx_runtime_production();
 	else module.exports = require_react_jsx_runtime_development();
@@ -3051,7 +3051,7 @@ async function api$4(url, options = {}, failed = "Request failed.") {
 	});
 	return data;
 }
-// ../../../../../../../../Desktop/last version of miu app/node_modules/react-dom/cjs/react-dom.production.js
+// ../last version of miu app/node_modules/react-dom/cjs/react-dom.production.js
 /**
 * @license React
 * react-dom.production.js
@@ -3203,7 +3203,7 @@ var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// ../../../../../../../../Desktop/last version of miu app/node_modules/react-dom/cjs/react-dom.development.js
+// ../last version of miu app/node_modules/react-dom/cjs/react-dom.development.js
 /**
 * @license React
 * react-dom.development.js
@@ -14175,6 +14175,7 @@ var approvalLabel = (status) => ({
 })[status] || "Waiting for PR";
 var activityKey = (activity) => `${activity.clubId}:${activity.itemType || "event"}:${activity.eventRequestId}`;
 var optionValue = (activity) => `${activity.clubId}:${activity.itemType}:${activity.eventRequestId}`;
+var isOurs = (activity, clubId) => activity.shared || String(activity.clubId) === String(clubId);
 var kindOf = (activity) => activity.itemType === "booth" ? "Booth" : "Event";
 function cairoTodayKey() {
 	const parts = new Intl.DateTimeFormat("en", {
@@ -14210,7 +14211,7 @@ var host = (id) => {
 	}
 	return node;
 };
-function ActivityCard({ activity, onEnd }) {
+function ActivityCard({ activity, canEnd, onEnd }) {
 	const [busy, setBusy] = (0, import_react.useState)(false);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
 		className: "attendance-activity-card",
@@ -14230,9 +14231,13 @@ function ActivityCard({ activity, onEnd }) {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					className: `attendance-activity-status${activity.attendanceEnded ? " is-processing" : " is-pending"}`,
 					children: activity.attendanceEnded ? "Attendance closed · Review in progress" : "Attendance open"
+				}),
+				activity.shared && !activity.attendanceEnded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "attendance-activity-meta",
+					children: `${activity.clubName} ends attendance for every club in this event.`
 				})
 			]
-		}), !activity.attendanceEnded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+		}), !activity.attendanceEnded && !activity.shared && canEnd && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 			type: "button",
 			className: "attendance-activity-end",
 			disabled: busy,
@@ -14426,7 +14431,7 @@ function AttendanceManager() {
 		s.eventsLoading = false;
 		rerender();
 		const open = s.events.filter((activity) => !activity.attendanceEnded);
-		const own = open.filter((activity) => String(activity.clubId) === String(dialog().dataset.clubId));
+		const own = open.filter((activity) => isOurs(activity, dialog().dataset.clubId));
 		const selfEvent = el("attendanceSelfCheckinEvent");
 		if (selfEvent) {
 			selfEvent.disabled = own.length === 0;
@@ -14485,7 +14490,13 @@ function AttendanceManager() {
 				if (s.dataDate && s.dataDate !== cairoTodayKey()) {
 					await refreshDashboard();
 					if (el("attendanceDelegationPanel")?.open) await loadDelegation();
-				} else await loadRecords();
+				} else {
+					await loadRecords();
+					if (s.events?.some((activity) => activity.shared && !activity.attendanceEnded)) {
+						const ended = new Set((await apiJson$1("/api/club/attendance-events")).filter((activity) => activity.attendanceEnded).map(activityKey));
+						if (s.events.some((activity) => !activity.attendanceEnded && ended.has(activityKey(activity)))) await loadEvents();
+					}
+				}
 			} catch {}
 			s.polling = false;
 		}
@@ -14600,7 +14611,7 @@ function AttendanceManager() {
 			}
 			const name = el("attendanceSelfCheckinName").value.trim();
 			const checkout = event.submitter?.value === "checkout";
-			if (!name && !checkout || !option?.dataset.clubId || String(option.dataset.clubId) !== String(dialog().dataset.clubId)) return;
+			if (!name && !checkout || !option?.dataset.clubId) return;
 			const button = event.submitter || el("attendanceSelfCheckinBtn"), message = el("attendanceSelfCheckinFeedback");
 			button.disabled = true;
 			say$1(message, checkout ? "Recording your check-out…" : "Recording your attendance…");
@@ -14812,7 +14823,7 @@ function AttendanceManager() {
 	}, "loading");
 	if (s.eventsLoading || s.events) {
 		const open = (s.events || []).filter((activity) => !activity.attendanceEnded);
-		const own = open.filter((activity) => String(activity.clubId) === String(dialog().dataset.clubId));
+		const own = open.filter((activity) => isOurs(activity, dialog().dataset.clubId));
 		const draw = s.eventsDraw;
 		portals.push((0, import_react_dom.createPortal)(s.eventsLoading ? loadingOption : [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 			value: "",
@@ -14848,9 +14859,10 @@ function AttendanceManager() {
 		}, `${draw}:${optionValue(activity)}`))], host("attendanceSelfCheckinEvent"), "self"));
 	}
 	if (s.events && el("attendanceActivityList")) {
-		const managed = s.events.filter((activity) => String(activity.clubId) === String(dialog().dataset.clubId));
+		const managed = s.events.filter((activity) => isOurs(activity, dialog().dataset.clubId));
 		portals.push((0, import_react_dom.createPortal)(managed.length ? managed.map((activity) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ActivityCard, {
 			activity,
+			canEnd: dialog().dataset.historyOnly !== "true",
 			onEnd: endActivity
 		}, `${s.eventsDraw}:${activityKey(activity)}`)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 			className: "committee-head-empty",
@@ -37469,7 +37481,7 @@ function App$7({ kind, audience, card = false, onReady }) {
 			setListing({
 				events: data.events,
 				params,
-				allClubs: clubId === "all"
+				clubId
 			});
 			setEventValue(data.events.length ? `${data.events[0].clubId}:${data.events[0].key}` : "");
 			setFeedback(data.events.length ? "Choose a published event from the Event list to download its sheet." : data.message || "No events in this period.");
@@ -37526,7 +37538,7 @@ function App$7({ kind, audience, card = false, onReady }) {
 							children: listing ? events.length ? "Select an event" : "No published events" : clubs ? "Select an event" : "Select a published event"
 						}), events.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("option", {
 							value: `${item.clubId}:${item.key}`,
-							children: `${item.title} · ${item.date || "Date not set"} · ${item.verifiedCount ?? 0} check-ins${item.itemType === "booth" ? " · Booth" : ""}${listing.allClubs ? " · " + item.clubName : ""}`
+							children: `${item.title} · ${item.date || "Date not set"} · ${item.verifiedCount ?? 0} check-ins${item.itemType === "booth" ? " · Booth" : ""}${String(item.clubId) !== listing.clubId ? " · " + item.clubName : ""}`
 						}, `${item.clubId}:${item.key}`))]
 					})]
 				}),
@@ -39823,7 +39835,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=c86742cc0b",
+		"script": "/assets/react/index.js?v=18ba6b4b40",
 		"preloads": [],
 		"spa": false
 	},
@@ -40088,7 +40100,7 @@ var info = [
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=4024168fa3",
+		"script": "/assets/react/pages/report-downloads.js?v=7dd0b3e5bb",
 		"preloads": [],
 		"spa": false
 	},
@@ -40185,7 +40197,7 @@ var bundles = {
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=c5591815fe",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=0f189d671c",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=04eed83d37",
-	"index": "/assets/react/index.js?v=c86742cc0b",
+	"index": "/assets/react/index.js?v=18ba6b4b40",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=1a96118367",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=3207b87ecb",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=b7a4490c26",
@@ -40195,13 +40207,13 @@ var bundles = {
 	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=0968fbbc05",
 	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=67fa0a13bf",
 	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=7573c99ccf",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=4024168fa3",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=7dd0b3e5bb",
 	"pages/reset-password": "/assets/react/pages/reset-password.js?v=1df8ad04d4",
 	"pages/workflow": "/assets/react/pages/workflow.js?v=eb3fe25db2",
 	"speaker-intake": "/assets/react/speaker-intake.js?v=92a6d78207",
 	"speaker-request": "/assets/react/speaker-request.js?v=813f453495",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=c28dee0a0c",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=19ecdf0ef6",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

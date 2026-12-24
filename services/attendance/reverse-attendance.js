@@ -2,6 +2,7 @@ const crypto = require('node:crypto');
 let lastAuditId = 0;
 const { createEventContext, attendanceWindow, checkoutWindow, stayed, fail } = require('./event-attendance-context');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
+const { takesPart } = require('../content/collaboration');
 const PERIOD = 15000, DEVICE_TTL = 30 * 86400000, NEW_LOGIN = 86400000, NOTE_TTL = 30000;
 function createAttendanceCipher(secret, clock = Date.now) {
   if (!secret || secret.length < 24) throw new Error('A strong existing session secret is required for attendance tokens.');
@@ -36,7 +37,16 @@ function createReverseAttendance(deps) {
     const assignments = staffRoleAssignments(actor);
     if (assignments.some(item => item.role === 'software_development')) return true;
     if (ctx.source === 'miu') return assignments.some(item => ['pr', 'sso', 'dean', 'miu_events'].includes(item.role));
-    return assignments.some(item => ['president', 'vice_president'].includes(item.role) && Number(item.clubId) === ctx.clubId || item.role === 'head' && Number(item.clubId) === ctx.clubId && isItHead({ ...actor, ...item }));
+    return assignments.some(item => leads(actor, item, ctx.clubId));
+  }
+  const leads = (actor, item, clubId) => Number(item.clubId) === clubId && (['president', 'vice_president'].includes(item.role) || item.role === 'head' && isItHead({ ...actor, ...item }));
+  // A club that accepted to run the event scans like its owner, into the same list: its president, vice president, IT
+  // head and Faculty Advisor. Capacity, times and "End attendance" stay with the owner. Returns that club's id, or 0.
+  function partnerClub(ctx, actor) {
+    if (ctx.source !== 'club') return 0;
+    const assignments = staffRoleAssignments(actor);
+    return ((ctx.event || ctx).collaboratorIds || []).map(Number).find(id => assignments.some(item => leads(actor, item, id)
+      || item.role === 'supervisor' && (item.assignedClubIds || []).map(Number).includes(id))) || 0;
   }
   function supervisor(ctx, actor) {
     return ctx.source === 'club' && staffRoleAssignments(actor).some(item => item.role === 'supervisor' && (item.assignedClubIds || []).map(Number).includes(ctx.clubId));
@@ -44,17 +54,22 @@ function createReverseAttendance(deps) {
   async function permission(ctx, actor, req, res, session) {
     if (manager(ctx, actor)) return { canVerify: true, canManageCapacity: true };
     if (supervisor(ctx, actor)) return { canVerify: true, canManageCapacity: false };
+    const partner = partnerClub(ctx, actor);
+    if (partner) return { canVerify: true, canManageCapacity: false, scanClubId: partner };
     const filter = { clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId };
     if (ctx.source === 'miu') {
       const supervised = await AttendanceSession.findOne({ ...filter, sourceType: 'miu', active: true, assignedSupervisorEmail: actor.email }).session(session).lean();
       if (supervised) return { canVerify: true, canManageCapacity: false, scanSessionId: String(supervised._id) };
     }
     const assigned = ctx.source === 'club' ? await AttendanceAssignment.findOne({ ...filter, memberEmail: actor.email, status: 'accepted' }).session(session).lean() : await AttendanceSession.findOne({ ...filter, sourceType: 'miu', active: true, assignedMemberEmail: actor.email, assignedMemberAccepted: true }).session(session).lean();
-    if (!assigned || !await bindAssignedDevice(assigned, ctx.source, actor.email, req, res)) fail(403, 'UNAUTHORIZED_SUPERVISOR', 'You are not assigned to scan attendance for this event on this device.');
-    return { canVerify: false, canManageCapacity: false, ...(ctx.source === 'miu' ? { scanSessionId: String(assigned._id) } : {}) };
+    // A member another club sent stops scanning when that club leaves the collaboration.
+    const sentBy = ctx.source === 'club' && Number(assigned?.memberClub?.clubId) || 0;
+    if (!assigned || sentBy && !takesPart(ctx.event || ctx, sentBy) || !await bindAssignedDevice(assigned, ctx.source, actor.email, req, res)) fail(403, 'UNAUTHORIZED_SUPERVISOR', 'You are not assigned to scan attendance for this event on this device.');
+    return { canVerify: false, canManageCapacity: false, ...(ctx.source === 'miu' ? { scanSessionId: String(assigned._id) } : {}), ...(sentBy ? { scanClubId: sentBy } : {}) };
   }
   async function listManagedEvents(events, actor, req, res) {
-    const needsAssignment = events.filter(event => !manager(event, actor) && !supervisor(event, actor));
+    const allowed = event => manager(event, actor) || supervisor(event, actor) || partnerClub(event, actor);
+    const needsAssignment = events.filter(event => !allowed(event));
     const [clubAssignments, miuAssignments] = await Promise.all([
       needsAssignment.some(event => event.source === 'club')
         ? AttendanceAssignment.find({ itemType: 'event', memberEmail: actor.email, status: 'accepted' }).select('clubId eventRequestId').lean() : [],
@@ -68,7 +83,7 @@ function createReverseAttendance(deps) {
     const items = [];
     for (const event of events) {
       const assigned = event.source === 'miu' ? miuKeys.has(event.eventRequestId) : clubKeys.has(`${event.clubId}:${event.eventRequestId}`);
-      if (!manager(event, actor) && !supervisor(event, actor) && !assigned) continue;
+      if (!allowed(event) && !assigned) continue;
       try { items.push({ ...event, ...await permission(event, actor, req, res) }); }
       catch (error) { if (error.status !== 403) throw error; }
     }
@@ -206,10 +221,12 @@ function createReverseAttendance(deps) {
       const { membershipSnapshot } = require('./attendance-participation');
       const membership = await membershipSnapshot(student.email, { Club, Application: deps.Application }, session);
       const organizer = ctx.source === 'club' && await AttendanceAssignment.findOne({ ...filter, memberEmail: student.email, status: 'accepted' }).session(session).lean();
+      // Several clubs at the door: the sheet says which of them took this check-in.
+      const byClub = !(ctx.event.collaboratorIds || []).length || actor.admin || actor.role === 'software_development' ? '' : access.scanClubId ? (await Club.findOne({ id: access.scanClubId }).select('name').session(session).lean())?.name : ctx.club.name;
       const usher = ctx.source === 'miu' && await AttendanceSession.findOne({ ...filter, sourceType: 'miu', active: true, assignedMemberEmail: student.email, assignedMemberAccepted: true }).session(session).lean();
       await AttendanceRecord.create([{ ...filter, sessionId: attendanceSession._id, eventTitle: ctx.event.title, eventDate: ctx.event.date, eventTime: ctx.event.time, name: student.name, email: student.email, universityId: student.universityId, major: student.major || '', accountEventKey: key, deviceHash: payload.device,
         attendedAt, ...membership, supervisorEmail: ctx.source === 'miu' ? attendanceSession.assignedSupervisorEmail : '', approvalStatus: 'pending_supervisor', attendanceAudience: ctx.event.attendanceAudience === 'members' ? 'members' : 'all_students', eventParticipation: { role: organizer ? 'organizer' : usher ? 'usher' : 'attendee' },
-        reverseAttendance: { accountId: String(student._id), scannedBy: actor.email, scannedByRole: actor.role || 'admin', verifiedSwitch: verifying, ...(note ? { loginNote: note } : {}), verificationNote: verifying ? body.verificationNote.trim() : '' } }], { session });
+        reverseAttendance: { accountId: String(student._id), scannedBy: actor.email, scannedByRole: actor.role || 'admin', ...(byClub ? { scannedByClub: byClub } : {}), verifiedSwitch: verifying, ...(note ? { loginNote: note } : {}), verificationNote: verifying ? body.verificationNote.trim() : '' } }], { session });
       await audit(actor, 'attendance_scanned', ctx, { accountId: String(student._id), verifiedSwitch: verifying }, session);
       return { ...identity, ...facts({ ...membership, eventParticipation: { role: organizer ? 'organizer' : usher ? 'usher' : 'attendee' } }), result: 'recorded', color: 'green', savedToDatabase: true, attendedAt, loginNote: note, cardChecked: verifying, message: 'Attendance recorded successfully.' };
     }));

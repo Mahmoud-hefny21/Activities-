@@ -460,7 +460,8 @@ const attendanceAssignmentSchema = new documents.Schema({
   status: { type: String, enum: ['assigned', 'accepted'], default: 'assigned', index: true },
   acceptedAt: { type: Date, default: null }
 }, { timestamps: true });
-attendanceAssignmentSchema.index({ clubId: 1, itemType: 1, eventRequestId: 1 }, { unique: true });
+// Several members can take attendance at one event (each collaborating club sends its own), each member once.
+attendanceAssignmentSchema.index({ clubId: 1, itemType: 1, eventRequestId: 1, memberEmail: 1 }, { unique: true });
 attendanceAssignmentSchema.index({ memberEmail: 1, eventDate: 1 });
 attendanceAssignmentSchema.index({ activeMemberDayKey: 1 }, {
   unique: true,

@@ -3242,8 +3242,9 @@ app.get('/api/club/attendance-events', requireClubAuth, async (req, res) => {
   if (!['president', 'vice_president', 'head'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Attendance is available to club presidents and committee heads.' });
   try {
     if (!requireLiveDatabase(res)) return;
-    // Every leader, the IT committee head included, sees only their own club's activities.
-    const filter = { id: req.clubAccount.clubId, archivedAt: null };
+    // Every leader, the IT committee head included, sees their own club's activities and the events it runs with other clubs.
+    const shared = await collaboration.sharedEvents(Club, [req.clubAccount.clubId]);
+    const filter = { id: { $in: [Number(req.clubAccount.clubId), ...shared.keys()] }, archivedAt: null };
     const records = await Club.find(filter).select('id name image events booths').sort({ name: 1 }).lean();
     const activities = records.flatMap((club) => ['event', 'booth'].flatMap((itemType) => {
       const items = itemType === 'event' ? club.events : club.booths;
@@ -3251,7 +3252,7 @@ app.get('/api/club/attendance-events', requireClubAuth, async (req, res) => {
         const title = cleanText(item.title || item.boothName, 140);
         if (!title) return [];
         const date = cleanText(item.date || item.boothOpenDate, 80);
-        if (!isActivityScheduledToday(date)) return [];
+        if (!isActivityScheduledToday(date) || !collaboration.mayShow(shared, club.id, itemType, item.requestId)) return [];
         const requestId = Number(item.requestId);
         // Keep legacy array-index IDs in separate ranges. This also avoids
         // collisions with installations that still have the older unique
@@ -3268,7 +3269,9 @@ app.get('/api/club/attendance-events', requireClubAuth, async (req, res) => {
           attendanceAudience: itemType === 'event' && ['members', 'all_students'].includes(item.attendanceAudience) ? item.attendanceAudience : '',
           date,
           time: cleanText(item.time || item.boothOpenTime, 80),
-          location: cleanText(item.location || item.boothLocation, 160)
+          location: cleanText(item.location || item.boothLocation, 160),
+          // Another club's event: this club scans and sees the list, the owner ends attendance.
+          ...(shared.has(club.id) ? { shared: true } : {})
         }];
       });
     }));
@@ -3292,7 +3295,8 @@ app.post('/api/club/attendance-events/:clubId/:itemType/:eventRequestId/end', re
   const clubId = Number(req.params.clubId);
   const eventRequestId = Number(req.params.eventRequestId);
   const itemType = req.params.itemType;
-  if (!['president', 'vice_president', 'head'].includes(account.role)) return res.status(403).json({ message: 'Only the club president or a committee head can end attendance.' });
+  // Of the club that owns the event: its president, vice president, IT head (whatever that committee is called) or a head given Attendance.
+  if (!canManageAttendance(account)) return res.status(403).json({ message: 'Only the club president, vice president or IT head can end attendance.' });
   if (clubId !== Number(account.clubId) || !Number.isSafeInteger(eventRequestId) || !['event', 'booth'].includes(itemType)) {
     return res.status(400).json({ message: 'Choose a valid event or booth in your club.' });
   }
@@ -3404,7 +3408,8 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
     const universityId = own.universityId || studentFields.normalizeMiuId(typedId), major = own.major || typedMajor;
     const checkout = req.body.action === 'checkout'; // check-out needs no profile details, only the activity
     if (!checkout && (!universityId || !major)) return res.status(400).json({ message: universityId ? 'Enter your major (maximum 120 characters).' : studentFields.MIU_ID_HINT });
-    if (clubId !== Number(account.clubId) || !Number.isSafeInteger(eventRequestId) || !itemType || !name && !checkout) {
+    const ownClub = clubId === Number(account.clubId);
+    if (!Number.isSafeInteger(clubId) || !ownClub && itemType !== 'event' || !Number.isSafeInteger(eventRequestId) || !itemType || !name && !checkout) {
       return res.status(400).json({ message: 'Enter your name and choose an event or booth from your club.' });
     }
     const club = await Club.findOne({ id: clubId, archivedAt: null })
@@ -3420,6 +3425,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
     const eventTitle = cleanText(selected?.title || selected?.boothName, 140);
     const eventDate = cleanText(selected?.date || selected?.boothOpenDate, 80);
     const eventTime = cleanText(selected?.time || selected?.boothOpenTime, 80);
+    if (!ownClub && !collaboration.takesPart(selected, account.clubId)) return res.status(400).json({ message: 'Enter your name and choose an event or booth from your club.' });
     if (!club || !selected || !eventTitle) return res.status(404).json({ message: 'This event or booth could not be found in your club.' });
     if (itemType === 'event' && selected.attendanceEnabled === false) return res.status(409).json({ message: 'This event was published without attendance tracking.' });
     if (!isActivityScheduledToday(eventDate)) return res.status(409).json({ message: 'You can check in only on the event or booth date.' });
@@ -4078,8 +4084,10 @@ app.get('/api/club/attendance-records', requireClubAuth, async (req, res) => {
   }
   try {
     if (!requireLiveDatabase(res)) return;
-    // Attendance history stays inside the leader's own club (an IT committee head no longer sees other clubs).
-    const filter = { clubId: req.clubAccount.clubId };
+    // Attendance history stays inside the leader's own club (an IT committee head no longer sees other clubs), with the
+    // events it runs together with other clubs: every club that accepted reads the same list.
+    const shared = await collaboration.sharedEvents(Club, [req.clubAccount.clubId]);
+    const filter = { $or: [{ clubId: req.clubAccount.clubId }, ...[...shared].map(([clubId, ids]) => ({ clubId, itemType: 'event', eventRequestId: { $in: [...ids] } }))] };
     const records = await AttendanceRecord.find(filter).sort({ attendedAt: -1 }).lean();
     const clubIds = [...new Set(records.map((record) => record.clubId))];
     const clubsById = new Map((await Club.find({ id: { $in: clubIds } }).select('id name').lean()).map((club) => [club.id, club.name]));
@@ -4609,8 +4617,10 @@ app.get('/api/club/attendance-assignment-options', requireClubAuth, async (req, 
   if (!isPresident && !isItCommitteeHead(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or IT committee head can assign attendance tasks.' });
   try {
     if (!requireLiveDatabase(res)) return;
+    const ownClubId = Number(req.clubAccount.clubId);
+    const shared = isPresident ? await collaboration.sharedEvents(Club, [ownClubId]) : new Map();
     const activityClubFilter = isPresident
-      ? { id: req.clubAccount.clubId, archivedAt: null }
+      ? { id: { $in: [ownClubId, ...shared.keys()] }, archivedAt: null }
       : { archivedAt: null };
     const [databaseClubs, ownClub, acceptedMembers] = await Promise.all([
       Club.find(activityClubFilter).select('id name events booths').lean(),
@@ -4630,12 +4640,12 @@ app.get('/api/club/attendance-assignment-options', requireClubAuth, async (req, 
       return (Array.isArray(items) ? items : []).flatMap((item, itemIndex) => {
         const title = cleanText(item.title || item.boothName, 140);
         const date = cleanText(item.date || item.boothOpenDate, 80);
-        if (!title || !isActivityScheduledToday(date)) return [];
+        if (!title || !isActivityScheduledToday(date) || !collaboration.mayShow(shared, club.id, itemType, item.requestId)) return [];
         const requestId = Number(item.requestId);
         const legacyOffset = itemType === 'booth' ? 1_000_000 : 0;
         const eventRequestId = Number.isInteger(requestId) && requestId > 0 ? requestId : -(legacyOffset + itemIndex + 1);
         return [{ clubId: club.id, clubName: club.name, itemType, eventRequestId, title, date, time: cleanText(item.time || item.boothOpenTime, 80),
-          collaboratorClubIds: itemType === 'event' && isPresident ? (Array.isArray(item.collaboratorIds) ? item.collaboratorIds.map(Number) : []) : [] }];
+          collaboratorClubIds: itemType === 'event' && isPresident && club.id === ownClubId ? (Array.isArray(item.collaboratorIds) ? item.collaboratorIds.map(Number) : []) : [] }];
       });
     })).sort((left, right) => left.date.localeCompare(right.date) || left.title.localeCompare(right.title));
     const closures = allEvents.length ? await AttendanceActivityClosure.find({
@@ -4663,7 +4673,8 @@ app.get('/api/club/attendance-assignment-options', requireClubAuth, async (req, 
       collaboratorMembers.sort((left, right) => left.clubName.localeCompare(right.clubName) || left.name.localeCompare(right.name));
     }
     const assignments = (await AttendanceAssignment.find({ clubId: { $in: databaseClubs.map((club) => club.id) }, status: { $in: ['assigned', 'accepted'] } }).sort({ createdAt: -1 }).limit(200).lean())
-      .filter((assignment) => isActivityScheduledToday(assignment.eventDate) && !closedKeys.has(attendanceActivityKey(assignment)))
+      .filter((assignment) => isActivityScheduledToday(assignment.eventDate) && !closedKeys.has(attendanceActivityKey(assignment))
+        && (!shared.has(assignment.clubId) || Number(assignment.memberClub?.clubId) === ownClubId))
       .map((assignment) => ({ id: String(assignment._id), eventTitle: assignment.eventTitle, eventDate: assignment.eventDate, memberName: assignment.memberName, memberEmail: assignment.memberEmail,
         memberClubName: assignment.memberClub?.clubName || '', status: assignment.status }));
     res.setHeader('Cache-Control', 'no-store');
@@ -4689,7 +4700,9 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
   if (!Number.isSafeInteger(clubId) || !Number.isSafeInteger(eventRequestId) || !itemType || !memberEmail) {
     return res.status(400).json({ message: 'Choose a member and an event or booth.' });
   }
-  if (isPresident && clubId !== Number(req.clubAccount.clubId)) {
+  // On another club's event this club sends its own members only.
+  const ownClubId = Number(req.clubAccount.clubId);
+  if (isPresident && clubId !== ownClubId && (itemType !== 'event' || memberClubId !== null && memberClubId !== ownClubId)) {
     return res.status(403).json({ message: 'A president can assign attendance only for their own club.' });
   }
   try {
@@ -4713,6 +4726,8 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
     }
     const eventTitle = cleanText(selected?.title || selected?.boothName, 140);
     const eventDate = cleanText(selected?.date || selected?.boothOpenDate, 80);
+    const partner = clubId !== ownClubId && itemType === 'event' && collaboration.takesPart(selected, ownClubId);
+    if (isPresident && clubId !== ownClubId && !partner) return res.status(403).json({ message: 'A president can assign attendance only for their own club.' });
     if (!activityClub || !selected || !eventTitle || !isActivityScheduledToday(eventDate)) {
       return res.status(404).json({ message: 'Choose an event or booth scheduled for today.' });
     }
@@ -4736,7 +4751,7 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
       eventTime: cleanText(selected.time || selected.boothOpenTime, 80),
       memberEmail, memberName: cleanText(member.name || member.studentName, 160),
       committee: cleanText(member.committee, 100) || 'Member', assignedBy: req.clubAccount.email, activeMemberDayKey,
-      ...(memberClubId ? { memberClub: { clubId: memberClubId, clubName: cleanText(memberClub?.name, 120) } } : {})
+      ...(memberClubId || partner ? { memberClub: { clubId: memberClubId || ownClubId, clubName: cleanText(memberClub?.name, 120) } } : {})
     });
     const saved = await AttendanceAssignment.findById(assignment._id).lean();
     if (!saved || saved.memberEmail !== memberEmail || saved.eventRequestId !== eventRequestId
@@ -4759,8 +4774,8 @@ app.delete('/api/club/attendance-assignments/:id', requireClubAuth, async (req, 
   if (!persistence.isValidObjectId(req.params.id)) return res.status(404).json({ message: 'This attendance task could not be found.' });
   try {
     if (!requireLiveDatabase(res)) return;
-    const assignment = await AttendanceAssignment.findOne({ _id: req.params.id }).select('clubId').lean();
-    if (!assignment || (runsClubAttendance(req.clubAccount) && assignment.clubId !== Number(req.clubAccount.clubId))) return res.status(404).json({ message: 'This attendance task could not be found.' });
+    const assignment = await AttendanceAssignment.findOne({ _id: req.params.id }).select('clubId memberClub').lean();
+    if (!assignment || (runsClubAttendance(req.clubAccount) && ![assignment.clubId, Number(assignment.memberClub?.clubId)].includes(Number(req.clubAccount.clubId)))) return res.status(404).json({ message: 'This attendance task could not be found.' });
     await AttendanceAssignment.deleteOne({ _id: req.params.id });
     res.json({ revoked: true });
   } catch (error) {

@@ -300,9 +300,9 @@ async function run() {
     assert(ev?.collaboratorClubIds.includes(CLUBS.acm) && !solo?.collaboratorClubIds.length && d.collaboratorMembers.some(m => m.email === STUDENTS.ithead), 'options ' + JSON.stringify(d).slice(0, 200));
     return d.collaboratorMembers.map(m => `${m.name} · ${m.clubName}`).join(', ');
   });
-  await step('Delegation', 'Collaborator member cannot be assigned to an unrelated event; ACM president cannot assign on IEEE events', async () => {
+  await step('Delegation', 'Collaborator member cannot be assigned to an unrelated event; ACM president cannot assign on an IEEE event ACM is not part of', async () => {
     const unrelated = await call(staff.ieee, 'POST', '/api/club/attendance-assignments', { memberEmail: STUDENTS.ithead, memberClubId: CLUBS.acm, clubId: CLUBS.ieee, itemType: 'event', eventRequestId: ctx.single });
-    const byAcm = await call(staff.acm, 'POST', '/api/club/attendance-assignments', { memberEmail: STUDENTS.ithead, clubId: CLUBS.ieee, itemType: 'event', eventRequestId: ctx.event });
+    const byAcm = await call(staff.acm, 'POST', '/api/club/attendance-assignments', { memberEmail: STUDENTS.ithead, clubId: CLUBS.ieee, itemType: 'event', eventRequestId: ctx.single });
     assert(unrelated.status === 403 && byAcm.status === 403, `${unrelated.status} ${byAcm.status}`); return unrelated.data.message + ' | ' + byAcm.data.message;
   });
   await step('Delegation', 'IEEE grants ACM’s IT head check-in access for the summit; the member accepts', async () => {

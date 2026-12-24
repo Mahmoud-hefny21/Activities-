@@ -1,7 +1,7 @@
 // Home page parts that are React (client/components/attendance/student-checkin-auto.jsx, president-overview.jsx):
 // what student-checkin-auto.js and president-overview.js did, on the home page's markup.
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, render, waitFor } from '@testing-library/react';
 import { Body } from '../../client/views/index.jsx';
 import { StudentCheckinAuto } from '../../client/components/attendance/student-checkin-auto.jsx';
 import { PresidentOverview } from '../../client/components/club-dashboard/president-overview.jsx';
@@ -265,6 +265,31 @@ test('event attendance dialog: options, activities, records filter and ending at
   expect([...$('#attendanceEventSelect').options].map(option => option.textContent)).toEqual(['No open events or booths today']);
   expect($('#createAttendanceQrBtn').disabled).toBe(true);
   expect(filter.value).toBe('4:event:3');
+  $('#attendanceQrDialog').close();
+});
+
+test('an event run with another club: listed without End attendance, and it closes here when the main club ends it', async () => {
+  vi.resetModules();
+  const { AttendanceManager } = await import('../../client/components/attendance/attendance-manager.jsx');
+  HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
+  HTMLDialogElement.prototype.close = function close() { this.open = false; this.dispatchEvent(new Event('close')); };
+  window.ensureQRCode = async () => {};
+  let ended = false;
+  window.MiuUI = { attendanceEventRoleLabel: () => 'Attendee', createJsonClient: () => async url => {
+    if (url === '/api/club/attendance-events') return [{ clubId: 9, clubName: 'Main', itemType: 'event', eventRequestId: 3, title: 'Expo', date: '2026-12-06', shared: true, attendanceEnded: ended }];
+    return url.startsWith('/api/club/attendance') ? [] : {};
+  } };
+  render(<Body />); render(<AttendanceManager />);
+  Object.assign($('#attendanceQrDialog').dataset, { clubId: '4', historyOnly: 'false', selfCheckin: 'false' });
+  await act(async () => { $('#openAttendanceManagerBtn').click(); });
+  await settle();
+  const card = () => $('#attendanceActivityList').textContent;
+  expect(card()).toContain('Attendance open'); expect(card()).toContain('Main ends attendance for every club in this event.');
+  expect($('.attendance-activity-end')).toBeNull();
+  expect($('#attendanceEventSelect').options.length).toBe(2); expect($('#attendanceSelfCheckinEvent').options.length).toBe(2);
+  ended = true;
+  await waitFor(() => expect(card()).toContain('Attendance closed'), { timeout: 4000 });
+  expect($('#attendanceEventSelect').options.length).toBe(1);
   $('#attendanceQrDialog').close();
 });
 

@@ -315,7 +315,7 @@ CREATE TABLE [dbo].[AttendanceAssignment] (
 CREATE NONCLUSTERED INDEX [IX_AttendanceAssignment_0_8ee33f] ON [dbo].[AttendanceAssignment] ([clubId] ASC);
 CREATE NONCLUSTERED INDEX [IX_AttendanceAssignment_1_6a3dad] ON [dbo].[AttendanceAssignment] ([memberEmail] ASC);
 CREATE NONCLUSTERED INDEX [IX_AttendanceAssignment_2_587fa9] ON [dbo].[AttendanceAssignment] ([status] ASC);
-CREATE UNIQUE NONCLUSTERED INDEX [IX_AttendanceAssignment_3_91565c] ON [dbo].[AttendanceAssignment] ([clubId] ASC, [itemType] ASC, [eventRequestId] ASC);
+CREATE UNIQUE NONCLUSTERED INDEX [IX_AttendanceAssignment_3_3fd03c] ON [dbo].[AttendanceAssignment] ([clubId] ASC, [itemType] ASC, [eventRequestId] ASC, [memberEmail] ASC);
 CREATE NONCLUSTERED INDEX [IX_AttendanceAssignment_4_ca04b2] ON [dbo].[AttendanceAssignment] ([memberEmail] ASC, [eventDate] ASC);
 CREATE UNIQUE NONCLUSTERED INDEX [IX_AttendanceAssignment_5_34fb9f] ON [dbo].[AttendanceAssignment] ([activeMemberDayKey] ASC) WHERE [activeMemberDayKey] IS NOT NULL;
 

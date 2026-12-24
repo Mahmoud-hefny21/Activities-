@@ -153,7 +153,7 @@ export function App({ kind, audience, card = false, onReady }) {
       }
       const data = await loadEvents(params);
       if (run.current.generation !== current) return;
-      setListing({ events: data.events, params, allClubs: clubId === 'all' });
+      setListing({ events: data.events, params, clubId });
       setEventValue(data.events.length ? `${data.events[0].clubId}:${data.events[0].key}` : '');
       setFeedback(data.events.length ? 'Choose a published event from the Event list to download its sheet.' : data.message || 'No events in this period.');
     } catch (error) { if (run.current.generation === current) setFeedback(error.message || 'Download failed. Please retry.'); }
@@ -185,7 +185,7 @@ export function App({ kind, audience, card = false, onReady }) {
             <option value="">{listing ? events.length ? 'Select an event' : 'No published events' : clubs ? 'Select an event' : 'Select a published event'}</option>
             {events.map(item => (
               <option key={`${item.clubId}:${item.key}`} value={`${item.clubId}:${item.key}`}>
-                {`${item.title} · ${item.date || 'Date not set'} · ${item.verifiedCount ?? 0} check-ins${item.itemType === 'booth' ? ' · Booth' : ''}${listing.allClubs ? ' · ' + item.clubName : ''}`}
+                {`${item.title} · ${item.date || 'Date not set'} · ${item.verifiedCount ?? 0} check-ins${item.itemType === 'booth' ? ' · Booth' : ''}${String(item.clubId) !== listing.clubId ? ' · ' + item.clubName : ''}`}
               </option>
             ))}
           </select>

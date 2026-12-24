@@ -3,6 +3,7 @@ const { displayMiuId } = require('../../public/assets/js/student-fields');
 const { assignedIds } = require('../staff/supervisor-dashboard');
 const { headCan } = require('../clubs/head-permissions');
 const { isItCommittee } = require('../clubs/committee-match');
+const { sharedEvents, mayShow } = require('../content/collaboration');
 const { EventReport, period, eventsFor, statistics, fields } = require('./event-reports');
 
 // Check-out columns: when the person left and how long they stayed; "Not checked out" once the
@@ -16,6 +17,12 @@ function csv(rows) {
     if (/^[\s]*[=+@-]/.test(text)) text = "'" + text;
     return '"' + text.replace(/"/g, '""') + '"';
   }).join(',')).join('\r\n');
+}
+// Events run by several clubs say which club took each check-in; every other sheet stays as it was.
+function addScannerClub(rows, records) {
+  if (!records.some(record => record.reverseAttendance?.scannedByClub)) return;
+  const at = rows[0].indexOf('Scanned by') + 1;
+  rows.forEach((row, index) => row.splice(at, 0, index ? records[index - 1].reverseAttendance?.scannedByClub || '' : 'Scanned by club'));
 }
 function boundaries(query) {
   if (query.year !== undefined) {
@@ -37,15 +44,25 @@ function registerReportDownloads(app, deps) {
   const { Club, UniversityContent, ContentRequest, AttendanceRecord, AttendanceSession, AttendanceActivityClosure, EventRegistration, StudentAccount, Application, getAccount, databaseReady } = deps;
   const canReadMiu = async account => Boolean(UniversityContent && (['admin', 'software_development', 'miu_events', 'dean', 'pr', 'sso'].includes(account.role)
     || account.role === 'supervisor' && AttendanceSession && await AttendanceSession.exists({ sourceType: 'miu', assignedSupervisorEmail: account.email })));
-  async function authorizedSources(account, selection) {
+  // Attendance of events this account's clubs run with other clubs. Choosing the owner's club is allowed for those only.
+  async function sharedWith(account, selection) {
+    const own = account.role === 'president' ? [Number(account.clubId)] : account.role === 'supervisor' ? assignedIds(account) : [];
+    const selected = Number(selection);
+    if (!own.length || selection === '0') return new Map();
+    if (selection === 'all' || selection === undefined) return sharedEvents(Club, own);
+    if (own.includes(selected)) return sharedEvents(Club, [selected]);
+    const shared = await sharedEvents(Club, own);
+    return new Map(shared.has(selected) ? [[selected, shared.get(selected)]] : []);
+  }
+  async function authorizedSources(account, selection, shared = new Map()) {
     // University event choices must not hydrate every club's embedded images
     // and attachments. Export sources contain metadata only.
     const specific = selection !== undefined && selection !== 'all';
     const selectedId = specific ? Number(selection) : null;
     if (account.role === 'miu_events' && specific && selectedId !== 0) return [];
-    if (specific && (account.role === 'president' && account.clubId !== selectedId
+    if (specific && !shared.has(selectedId) && (account.role === 'president' && account.clubId !== selectedId
       || account.role === 'supervisor' && (selectedId === 0 ? !await canReadMiu(account) : !assignedIds(account).includes(selectedId)))) return [];
-    const query = selection === '0' || account.role === 'miu_events' ? null : Club.find(specific ? { id: selectedId } : scope(account))
+    const query = selection === '0' || account.role === 'miu_events' ? null : Club.find(specific ? { id: shared.size ? { $in: [selectedId, ...shared.keys()] } : selectedId } : shared.size ? { $or: [scope(account), { id: { $in: [...shared.keys()] } }] } : scope(account))
       .select('id name events.title events.location events.description events.date events.time events.startTime events.endTime events.requestId events.registrationEnabled events.attendanceEnabled booths.title booths.boothName booths.date booths.boothOpenDate booths.time booths.boothOpenTime booths.boothCloseTime booths.requestId');
     if (query?.maxTimeMS) query.maxTimeMS(5000);
     const clubs = query ? await query.lean() : [];
@@ -107,18 +124,19 @@ function registerReportDownloads(app, deps) {
     const range = boundaries(req.query), clubId = req.query.clubId;
     if ((req.query.period !== undefined && !allDates) || (!allDates && !range) || typeof clubId !== 'string' || (clubId !== 'all' && !/^\d+$/.test(clubId))) return res.status(400).json({ message: 'Choose valid dates and a club.' });
     try {
-      const clubs = await authorizedSources(req.downloadAccount, clubId);
+      const shared = await sharedWith(req.downloadAccount, clubId);
+      const clubs = await authorizedSources(req.downloadAccount, clubId, shared);
       if (clubId !== 'all' && !clubs.some(c => c.id === Number(clubId))) return res.status(403).json({ message: 'Club access denied.' });
-      const selectedClubs = clubs.filter(c => clubId === 'all' || c.id === Number(clubId));
+      const selectedClubs = clubs.filter(c => clubId === 'all' || c.id === Number(clubId) || shared.has(c.id));
       const events = selectedClubs.flatMap(club =>
-        reportingEvents(club).filter(e => allDates || period(e.date, e.date) && e.date >= range.start && e.date <= range.end)
+        reportingEvents(club).filter(e => mayShow(shared, club.id, 'event', e.attendanceId)).filter(e => allDates || period(e.date, e.date) && e.date >= range.start && e.date <= range.end)
           .map(e => ({ ...e, clubId: club.id, clubName: club.name, itemType: 'event', verifiedCount: 0 })));
       const ids = selectedClubs.map(c => c.id);
       const audienceFilter = audience === 'all_students' ? { attendanceAudience: 'all_students' }
         : { $or: [{ attendanceAudience: 'members' }, { attendanceAudience: { $exists: false } }] };
       const records = await AttendanceRecord.find({ clubId: { $in: ids }, ...audienceFilter }).select('clubId itemType eventRequestId eventTitle eventDate eventTime attendanceAudience').lean();
       for (const record of records) {
-        if (!ids.includes(record.clubId) || !Number.isSafeInteger(record.eventRequestId)) continue;
+        if (!ids.includes(record.clubId) || !Number.isSafeInteger(record.eventRequestId) || !mayShow(shared, record.clubId, record.itemType, record.eventRequestId)) continue;
         if (!allDates && !(period(record.eventDate, record.eventDate) && record.eventDate >= range.start && record.eventDate <= range.end)) continue;
         const type = record.itemType || 'event';
         let event = events.find(e => e.clubId === record.clubId && e.itemType === type && e.attendanceId === record.eventRequestId);
@@ -175,6 +193,7 @@ function registerReportDownloads(app, deps) {
         const membership = person.membershipStatus === 'member' ? 'Member' : person.membershipStatus === 'non_member' ? 'Non-member' : '';
         rows.push([event.clubName, event.title, event.date, event.startTime, event.endTime, event.itemType, profile?.name || person.name, displayMiuId(person.universityId || profile?.universityId, person.email), person.email, phones.get(String(person.email || '').trim().toLowerCase()) || '', person.major || profile?.major || '', membership, (person.memberClubNames || []).join('; '), sheet === 'registered' ? '' : require('../attendance/attendance-participation').eventRoleLabel(person), sheet === 'registered' ? 'Registered (not proof of attendance)' : 'Verified check-in', person.attendedAt ? new Date(person.attendedAt).toISOString() : '', ...(sheet === 'registered' ? ['', ''] : stayRow({ ...person, itemType: event.itemType, eventDate: person.eventDate || event.date }, endTime)), person.approvalStatus || '', sheet === 'registered' ? '' : require('../attendance/attendance-participation').attendanceCategory(person), sheet === 'registered' ? '' : require('../attendance/attendance-participation').checkInVerification(person), sheet === 'registered' ? '' : require('../attendance/attendance-participation').checkInScannedBy(person), phoneChecks.get(person) || '']);
       }
+      if (sheet !== 'registered') addScannerClub(rows, people);
       if (req.path.endsWith('.xlsx')) {
         const buffer = await require('../attendance/attendance-workbook').attendanceWorkbook(rows, { event, sheet, people, period: range, attendanceAudience: audience });
         const filenamePrefix = audience === 'all_students' ? 'open-event-attendance' : `${sheet}-club-attendance`;
@@ -225,16 +244,17 @@ function registerReportDownloads(app, deps) {
     if (account.role === 'miu_events' && clubId !== '0') return res.status(403).json({ message: 'MIU Events accounts can download MIU event data only.' });
     if (clubId !== undefined && (typeof clubId !== 'string' || clubId !== 'all' && (!/^\d+$/.test(clubId) || !Number.isSafeInteger(Number(clubId)) || Number(clubId) < 0))) return res.status(400).json({ message: 'Invalid club selection.' });
     try {
-      const clubs = await authorizedSources(account, clubId);
+      const shared = kind === 'attendance' ? await sharedWith(account, clubId) : new Map();
+      const clubs = await authorizedSources(account, clubId, shared);
       if (clubId && clubId !== 'all' && !clubs.some(c => c.id === Number(clubId))) return res.status(403).json({ message: 'Club download access denied.' });
-      const selected = clubs.filter(c => !clubId || clubId === 'all' || c.id === Number(clubId));
+      const selected = clubs.filter(c => !clubId || clubId === 'all' || c.id === Number(clubId) || shared.has(c.id));
       const ids = selected.map(c => c.id), names = new Map(selected.map(c => [c.id, c.name]));
       let rows;
       if (kind === 'attendance') {
         const records = await AttendanceRecord.find({ clubId: { $in: ids }, eventDate: { $gte: range.start, $lte: range.end },
           $or: [{ attendanceAudience: 'members' }, { attendanceAudience: { $exists: false } }] })
           .select('clubId itemType eventRequestId eventTitle eventDate eventTime name email universityId major attendedAt checkedOutAt approvalStatus membershipStatus memberClubNames eventParticipation reverseAttendance +deviceHash').lean();
-        const attendance = records.filter(r => period(r.eventDate, r.eventDate));
+        const attendance = records.filter(r => period(r.eventDate, r.eventDate) && mayShow(shared, r.clubId, r.itemType, r.eventRequestId));
         const endOf = await require('../attendance/event-attendance-context').checkoutEndTimes(attendance, { Club, UniversityContent, AttendanceActivityClosure });
         const emails = [...new Set(attendance.map(r => String(r.email || '').trim().toLowerCase()).filter(Boolean))];
         const students = emails.length ? await StudentAccount.find({ email: { $in: emails } }).select('email name universityId major phone').lean() : [];
@@ -259,6 +279,7 @@ function registerReportDownloads(app, deps) {
             record.membershipStatus === 'member' ? 'Member' : record.membershipStatus === 'non_member' ? 'Non-member' : '',
             (record.memberClubNames || []).join('; '), require('../attendance/attendance-participation').eventRoleLabel(record), require('../attendance/attendance-participation').attendanceCategory(record), require('../attendance/attendance-participation').checkInVerification(record), require('../attendance/attendance-participation').checkInScannedBy(record), phoneChecks.get(record) || '']);
         }
+        addScannerClub(rows, attendance);
       } else {
         const [reports, registrations, attendance] = await Promise.all([
           Report.find({ clubId: { $in: ids } }).lean(),

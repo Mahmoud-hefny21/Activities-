@@ -61,13 +61,32 @@ function collaborationsFor(club, allClubs) {
 }
 
 // Whether the student is a member (roster or accepted application) of one of the event's accepted collaborating clubs.
-async function memberOfCollaborators({ Club, Application }, item, email) {
+async function memberOfCollaborators({ Club, Application }, item, email, session) {
   const ids = (Array.isArray(item?.collaboratorIds) ? item.collaboratorIds : []).map(Number).filter(Number.isSafeInteger);
   if (!ids.length || !email) return false;
-  const clubs = await Club.find({ id: { $in: ids }, archivedAt: null }).select('id memberRoster').lean();
+  const within = query => (session ? query.session(session) : query);
+  const clubs = await within(Club.find({ id: { $in: ids }, archivedAt: null }).select('id memberRoster')).lean();
   if (clubs.some(club => (club.memberRoster || []).some(member => String(member.email || '').trim().toLowerCase() === email))) return true;
-  return Boolean(Application && await Application.exists({ clubId: { $in: clubs.map(club => club.id) }, email, status: 'accepted' }));
+  return Boolean(Application && await within(Application.exists({ clubId: { $in: clubs.map(club => club.id) }, email, status: 'accepted' })));
 }
+
+// Whether this club accepted to run this event with the club that owns it.
+const takesPart = (item, clubId) => (Array.isArray(item?.collaboratorIds) ? item.collaboratorIds : []).map(Number).includes(Number(clubId));
+
+// Events that other clubs run together with one of these clubs: Map of owner club id -> Set of event request ids.
+// The event and its attendance stay one record in the owner's club; a club that accepted works on that same record.
+async function sharedEvents(Club, clubIds) {
+  const mine = clubIds.map(Number), shared = new Map();
+  const owners = await Club.find({ archivedAt: null, 'events.collaboratorIds': { $exists: true } }).select('id events.requestId events.collaboratorIds').lean();
+  for (const owner of owners) {
+    if (mine.includes(Number(owner.id))) continue;
+    const ids = (owner.events || []).filter(event => Number(event.requestId) > 0 && mine.some(id => takesPart(event, id))).map(event => Number(event.requestId));
+    if (ids.length) shared.set(Number(owner.id), new Set(ids));
+  }
+  return shared;
+}
+// Of an owner in that map only the shared events may be shown, never its other events or its booths.
+const mayShow = (shared, clubId, itemType, requestId) => !shared.has(Number(clubId)) || itemType !== 'booth' && shared.get(Number(clubId)).has(Number(requestId));
 
 function registerCollaboration(app, { requireClubAuth, contentTypesFor, Club, ContentRequest, clubFieldFor }) {
   const safe = handler => async (req, res) => {
@@ -142,4 +161,4 @@ function registerCollaboration(app, { requireClubAuth, contentTypesFor, Club, Co
   return { syncPublished };
 }
 
-module.exports = { memberOfCollaborators, MAX_COLLABORATORS, STATUSES, allowsCollaborators, collaboratorsOf, acceptedIds, resolveCollaborators, decorateItems, collaborationsFor, registerCollaboration };
+module.exports = { memberOfCollaborators, takesPart, sharedEvents, mayShow, MAX_COLLABORATORS, STATUSES, allowsCollaborators, collaboratorsOf, acceptedIds, resolveCollaborators, decorateItems, collaborationsFor, registerCollaboration };

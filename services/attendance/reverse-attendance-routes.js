@@ -143,7 +143,7 @@ function registerReverseAttendance(app, deps) {
     const candidates = [
       ...clubs.flatMap(club => (club.events || []).map((event, eventIndex) => ({
         source: 'club', clubId: Number(club.id), eventIndex, eventRequestId: Number(event.requestId),
-        title: event.title, date: event.date, time: event.time, logo: club.image, logoLabel: club.name
+        title: event.title, date: event.date, time: event.time, logo: club.image, logoLabel: club.name, collaboratorIds: event.collaboratorIds
       }))),
       ...university.map(event => ({
         source: 'miu', clubId: 0, eventIndex: Number(event.id), eventRequestId: Number(event.id),

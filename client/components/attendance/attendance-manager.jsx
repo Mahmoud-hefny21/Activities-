@@ -17,6 +17,8 @@ const approvalLabel = status => ({
 })[status] || 'Waiting for PR';
 const activityKey = activity => `${activity.clubId}:${activity.itemType || 'event'}:${activity.eventRequestId}`;
 const optionValue = activity => `${activity.clubId}:${activity.itemType}:${activity.eventRequestId}`;
+// This club's own activities, and the events it runs together with other clubs.
+const isOurs = (activity, clubId) => activity.shared || String(activity.clubId) === String(clubId);
 const kindOf = activity => (activity.itemType === 'booth' ? 'Booth' : 'Event');
 function cairoTodayKey() {
   const parts = new Intl.DateTimeFormat('en', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
@@ -33,7 +35,7 @@ const say = (node, text, error = false) => { if (!node) return; node.textContent
 const cleared = new WeakSet();
 const host = id => { const node = el(id); if (node && !cleared.has(node)) { cleared.add(node); node.replaceChildren(); } return node; };
 
-function ActivityCard({ activity, onEnd }) {
+function ActivityCard({ activity, canEnd, onEnd }) {
   const [busy, setBusy] = useState(false);
   return (
     <article className="attendance-activity-card">
@@ -41,8 +43,9 @@ function ActivityCard({ activity, onEnd }) {
         <h3>{activity.title}</h3>
         <p className="attendance-activity-meta">{[activity.clubName, kindOf(activity), activity.date, window.formatSiteTime(activity.time)].filter(Boolean).join(' · ')}</p>
         <span className={`attendance-activity-status${activity.attendanceEnded ? ' is-processing' : ' is-pending'}`}>{activity.attendanceEnded ? 'Attendance closed · Review in progress' : 'Attendance open'}</span>
+        {activity.shared && !activity.attendanceEnded && <p className="attendance-activity-meta">{`${activity.clubName} ends attendance for every club in this event.`}</p>}
       </div>
-      {!activity.attendanceEnded && <button type="button" className="attendance-activity-end" disabled={busy} onClick={() => onEnd(activity, setBusy)}>End attendance</button>}
+      {!activity.attendanceEnded && !activity.shared && canEnd && <button type="button" className="attendance-activity-end" disabled={busy} onClick={() => onEnd(activity, setBusy)}>End attendance</button>}
     </article>
   );
 }
@@ -152,7 +155,7 @@ export function AttendanceManager() {
     s.eventsDraw += 1;
     s.eventsLoading = false; rerender();
     const open = s.events.filter(activity => !activity.attendanceEnded);
-    const own = open.filter(activity => String(activity.clubId) === String(dialog().dataset.clubId));
+    const own = open.filter(activity => isOurs(activity, dialog().dataset.clubId));
     const selfEvent = el('attendanceSelfCheckinEvent');
     if (selfEvent) {
       selfEvent.disabled = own.length === 0; el('attendanceSelfCheckinBtn').disabled = own.length === 0;
@@ -204,7 +207,14 @@ export function AttendanceManager() {
         if (s.dataDate && s.dataDate !== cairoTodayKey()) {
           await refreshDashboard();
           if (el('attendanceDelegationPanel')?.open) await loadDelegation();
-        } else await loadRecords();
+        } else {
+          await loadRecords();
+          // The main club can end a shared event at any moment: it closes here too.
+          if (s.events?.some(activity => activity.shared && !activity.attendanceEnded)) {
+            const ended = new Set((await apiJson('/api/club/attendance-events')).filter(activity => activity.attendanceEnded).map(activityKey));
+            if (s.events.some(activity => !activity.attendanceEnded && ended.has(activityKey(activity)))) await loadEvents();
+          }
+        }
       } catch { /* Keep the last confirmed records and retry on the next poll. */ }
       s.polling = false;
     }
@@ -281,7 +291,7 @@ export function AttendanceManager() {
       const name = el('attendanceSelfCheckinName').value.trim();
       // The "Check out" button submits the same form: it closes your own check-in for the chosen activity.
       const checkout = event.submitter?.value === 'checkout';
-      if ((!name && !checkout) || !option?.dataset.clubId || String(option.dataset.clubId) !== String(dialog().dataset.clubId)) return;
+      if ((!name && !checkout) || !option?.dataset.clubId) return;
       const button = event.submitter || el('attendanceSelfCheckinBtn'), message = el('attendanceSelfCheckinFeedback');
       button.disabled = true;
       say(message, checkout ? 'Recording your check-out…' : 'Recording your attendance…');
@@ -378,7 +388,7 @@ export function AttendanceManager() {
   const loadingOption = <option key="loading" value="">Loading today’s events…</option>;
   if (s.eventsLoading || s.events) {
     const open = (s.events || []).filter(activity => !activity.attendanceEnded);
-    const own = open.filter(activity => String(activity.clubId) === String(dialog().dataset.clubId));
+    const own = open.filter(activity => isOurs(activity, dialog().dataset.clubId));
     const draw = s.eventsDraw;
     portals.push(createPortal(s.eventsLoading ? loadingOption : [
       <option key={`${draw}:`} value="">{open.length ? 'Choose an event or booth happening today' : 'No open events or booths today'}</option>,
@@ -399,9 +409,9 @@ export function AttendanceManager() {
     ], host('attendanceSelfCheckinEvent'), 'self'));
   }
   if (s.events && el('attendanceActivityList')) {
-    const managed = s.events.filter(activity => String(activity.clubId) === String(dialog().dataset.clubId));
+    const managed = s.events.filter(activity => isOurs(activity, dialog().dataset.clubId));
     portals.push(createPortal(managed.length
-      ? managed.map(activity => <ActivityCard key={`${s.eventsDraw}:${activityKey(activity)}`} activity={activity} onEnd={endActivity} />)
+      ? managed.map(activity => <ActivityCard key={`${s.eventsDraw}:${activityKey(activity)}`} activity={activity} canEnd={dialog().dataset.historyOnly !== 'true'} onEnd={endActivity} />)
       : <p className="committee-head-empty">No events or booths are scheduled for today.</p>, host('attendanceActivityList'), 'activities'));
   }
   if (s.recordsReady || s.events) {

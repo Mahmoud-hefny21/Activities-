@@ -14,6 +14,7 @@ async function missingStructure() {
   const one = async query => (await request().query(query)).recordset[0].total;
   if (!await one("SELECT COUNT(*) AS total FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID(N'dbo.ContentRequest') AND is_disabled = 0 AND definition LIKE N'%''scheduled''%'")) missing.push('scheduled publishing is not allowed yet');
   if (await one("SELECT COUNT(*) AS total FROM sys.triggers WHERE name IN (N'TR_Club_PublicRevision', N'TR_Application_PublicRevision', N'TR_UniversityContent_PublicRevision', N'TR_StudentFeedback_PublicRevision') AND is_disabled = 0") < 4) missing.push('the live update triggers are not complete');
+  if (!await one("SELECT COUNT(*) AS total FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.AttendanceAssignment') AND name = N'IX_AttendanceAssignment_3_3fd03c'")) missing.push('only one member can be assigned to take attendance at an event');
   return missing;
 }
 

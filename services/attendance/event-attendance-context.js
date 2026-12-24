@@ -154,7 +154,8 @@ function createEventContext({ Club, UniversityContent, Application, EventRegistr
   async function eligible(context, student, session) {
     if (context.event.attendanceAudience !== 'members') return true;
     const email = student.email.toLowerCase();
-    if (context.source === 'club') return (context.club.memberRoster || []).some(item => String(item.email).toLowerCase() === email) || !!await Application.findOne({ clubId: context.clubId, email, status: 'accepted' }).session(session).lean();
+    if (context.source === 'club') return (context.club.memberRoster || []).some(item => String(item.email).toLowerCase() === email) || !!await Application.findOne({ clubId: context.clubId, email, status: 'accepted' }).session(session).lean()
+      || require('../content/collaboration').memberOfCollaborators({ Club, Application }, context.event, email, session);
     return !!await Club.findOne({ archivedAt: null, 'memberRoster.email': email }).session(session).lean() || !!await Application.findOne({ email, status: 'accepted' }).session(session).lean();
   }
   async function registration(context, student, session) { return EventRegistration.findOne({ ...context.filter, email: student.email.toLowerCase() }).session(session).lean(); }
