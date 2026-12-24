@@ -77,3 +77,10 @@ test('a click made before the script loaded is not undone by refresh restoration
   const restored = fixture(true, f.stored(), true); restored.tick();
   assert.deepEqual(restored.clicked, []);
 });
+test('a section is kept for the swipe back as it is left, and named again when Back leads to it', () => {
+  const f = fixture(), kept = []; f.window.miuKeepPage = name => kept.push(name);
+  assert.equal(f.window.miuDashboardPrevious(), '');
+  f.choose(1); f.choose(2);
+  assert.deepEqual(kept, ['/dashboard#section:data-panel=overview', '/dashboard#section:data-panel=events']);
+  assert.equal(f.window.miuDashboardPrevious(), kept[1]);
+});

@@ -16,7 +16,8 @@ const REFRESH = 'dashboard:refresh';
 async function signOut() {
   localStorage.removeItem('miu:header-session');
   await request('/api/admin/logout', { method: 'POST' });
-  for (const key of Object.keys(sessionStorage)) if (key.startsWith('miu:admin-dashboard:')) sessionStorage.removeItem(key);
+  window.__miuAccountSession = null;
+  for (const key of Object.keys(sessionStorage)) if (key.startsWith('miu:admin-dashboard:') || key === 'miu:swipe-pages') sessionStorage.removeItem(key);
   location.assign('/admin/login');
 }
 
@@ -185,6 +186,7 @@ export function AdminShell({ tool, native }) {
       const [account, photo] = await Promise.all([request('/api/site/account-session', { siteStartupNonBlocking: true }).catch(() => null), request('/api/site/account-photo', { siteStartupNonBlocking: true }).catch(() => null)]);
       if (signal.aborted) return;
       setSession(account);
+      if (account) window.__miuAccountSession = account; // Read by the swipe back.
       const name = account?.name || 'Administrator', image = photo?.url && /^(https?:\/\/|\/(?!\/)|data:image\/)/i.test(photo.url) ? document.createElement('img') : null;
       $('accountName').textContent = name; $('accountEmail').textContent = account?.email || '';
       $('accountInitial').textContent = (name || account?.email || 'A').charAt(0).toUpperCase();

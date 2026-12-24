@@ -8,10 +8,15 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  sessionStorage.clear();
+  delete document.startViewTransition;
+  delete document.documentElement.animate;
+  window.history.replaceState({}, '', '/');
 });
 
 function mountGesture() {
   vi.stubGlobal('matchMedia', vi.fn(query => ({ matches: !query.includes('display-mode') })));
+  vi.stubGlobal('innerWidth', 400);
   vi.stubGlobal('miuCanGoBack', () => true);
   const back = vi.fn();
   vi.stubGlobal('miuGoBack', back);
@@ -28,30 +33,90 @@ function touch(target, type, x, y) {
   return event;
 }
 
-test('tracks an edge gesture and calls the shared Back handler past the threshold', () => {
+// The browser's view transition, as far as the gesture uses it.
+function stubTransition() {
+  const skip = vi.fn(), motions = [];
+  document.startViewTransition = vi.fn(update => { update(); return { ready: Promise.resolve(), finished: Promise.resolve(), skipTransition: skip }; });
+  document.documentElement.animate = vi.fn((frames, options) => { const motion = { pause: vi.fn(), currentTime: 0, frames, options }; motions.push(motion); return motion; });
+  return { skip, motions };
+}
+const under = () => document.querySelector('.swipe-back-under');
+
+test('the page follows the finger over the page before it, and goes back past the threshold', async () => {
+  const { motions } = stubTransition();
+  vi.stubGlobal('miuPreviousPage', () => '/pages/events.html');
+  sessionStorage.setItem('miu:swipe-pages', JSON.stringify([{ url: '/pages/events.html', y: 0, root: '', head: '', body: '<body><h1>Events before</h1></body>' }]));
   const { container, back, gesture } = mountGesture();
   const target = container.querySelector('#homeView');
+
+  // Letting go early brings the page back and leaves nothing behind.
   touch(target, 'touchstart', 10, 80);
-  expect(touch(target, 'touchmove', 180, 85).defaultPrevented).toBe(true);
-  // Only the arrow moves: the page stays in its place, with nothing dark behind it.
-  const arrow = document.querySelector('.swipe-back-arrow');
-  expect(arrow.className).toBe('swipe-back-arrow is-active is-ready');
+  expect(touch(target, 'touchmove', 45, 85).defaultPrevented).toBe(true);
+  expect(under().contentDocument.body.textContent).toBe('Events before');
+  expect(document.documentElement.classList.contains('swipe-back-active')).toBe(true);
+  await vi.waitFor(() => expect(motions.map(motion => motion.options.pseudoElement)).toEqual(['::view-transition-old(root)', '::view-transition-new(root)']));
+  expect(motions[0].currentTime).toBe(87.5);
+  touch(target, 'touchend', 45, 85);
+  await vi.waitFor(() => expect(under()).toBeNull());
+  expect(document.documentElement.classList.contains('swipe-back-active')).toBe(false);
+  expect(back).not.toHaveBeenCalled();
+
+  touch(target, 'touchstart', 10, 80);
+  touch(target, 'touchmove', 250, 85);
+  touch(target, 'touchend', 250, 85);
+  await vi.waitFor(() => expect(back).toHaveBeenCalledExactlyOnceWith(location.pathname));
   expect(document.body.style.transform).toBe('');
-  touch(target, 'touchend', 180, 85);
-  expect(back).toHaveBeenCalledExactlyOnceWith(location.pathname);
-  expect(arrow.className).toBe('swipe-back-arrow');
-  // Moving the finger back to the edge cancels it.
-  touch(target, 'touchstart', 10, 80);
-  touch(target, 'touchmove', 180, 85);
-  touch(target, 'touchmove', 14, 85);
-  touch(target, 'touchend', 14, 85);
-  expect(back).toHaveBeenCalledOnce();
+  // The still copy waits for the real page.
+  expect(under().classList.contains('is-shown')).toBe(true);
+  window.dispatchEvent(new Event('popstate'));
+  await vi.waitFor(() => expect(under()).toBeNull());
   gesture.unmount();
-  expect(document.querySelector('.swipe-back-arrow')).toBeNull();
   touch(target, 'touchstart', 10, 80);
-  touch(target, 'touchmove', 180, 85);
-  touch(target, 'touchend', 180, 85);
+  touch(target, 'touchmove', 250, 85);
+  touch(target, 'touchend', 250, 85);
   expect(back).toHaveBeenCalledOnce();
+});
+
+test('without a copy of the page before it nothing slides, and the gesture still goes back', () => {
+  stubTransition();
+  const { container, back } = mountGesture();
+  const target = container.querySelector('#homeView');
+  touch(target, 'touchstart', 10, 80);
+  touch(target, 'touchmove', 250, 85);
+  touch(target, 'touchend', 250, 85);
+  expect(back).toHaveBeenCalledOnce();
+  expect(document.startViewTransition).not.toHaveBeenCalled();
+});
+
+test('keeps every page as it is left, and an account page only for that account', () => {
+  stubTransition();
+  const { container } = mountGesture();
+  const kept = () => JSON.parse(sessionStorage.getItem('miu:swipe-pages') || '[]').map(page => [page.url, page.who]);
+  const leaveFrom = url => { window.history.replaceState({}, '', url); window.dispatchEvent(new Event('pagehide')); };
+  container.append(Object.assign(document.createElement('input'), { type: 'password' }));
+  container.querySelector('input[type=password]').setAttribute('value', 'typed');
+  leaveFrom('/dashboards/dean-dashboard.html');
+  leaveFrom('/pages/forgot-password.html');
+  expect(kept()).toEqual([]);
+  leaveFrom('/clubs');
+  vi.stubGlobal('__miuAccountSession', { email: 'dean@example.test' });
+  leaveFrom('/dashboards/dean-dashboard.html');
+  expect(kept()).toEqual([['/clubs', ''], ['/dashboards/dean-dashboard.html', 'dean@example.test']]);
+  expect(sessionStorage.getItem('miu:swipe-pages')).not.toContain('typed');
+
+  // Someone else signs in: the dashboard's picture is not shown to them.
+  window.history.replaceState({}, '', '/clubs');
+  vi.stubGlobal('miuPreviousPage', () => '/dashboards/dean-dashboard.html');
+  vi.stubGlobal('__miuAccountSession', { email: 'other@example.test' });
+  const target = container.querySelector('#homeView');
+  touch(target, 'touchstart', 10, 80);
+  expect(under()).toBeNull();
+  touch(target, 'touchend', 10, 80);
+  vi.stubGlobal('__miuAccountSession', { email: 'dean@example.test' });
+  touch(target, 'touchstart', 10, 80);
+  expect(under()).not.toBeNull();
+  touch(target, 'touchend', 10, 80);
+  expect(under()).toBeNull();
 });
 
 test('leaves vertical scrolling, form fields and open dialogs alone', () => {

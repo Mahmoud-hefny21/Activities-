@@ -8,6 +8,11 @@
       .then(async response => response.ok ? response.json() : null)
       .then(session => {
         if (session) window.__miuAccountSession = session;
+        // Signed out, or another account: the pictures of the last account's pages kept for the swipe back go.
+        try {
+          const kept = JSON.parse(sessionStorage.getItem('miu:swipe-pages') || '[]'), mine = kept.filter(page => !page.who || page.who === session?.email);
+          if (mine.length < kept.length) sessionStorage.setItem('miu:swipe-pages', JSON.stringify(mine));
+        } catch { /* Storage is optional. */ }
         return session;
       })
       .finally(() => {
@@ -101,9 +106,11 @@
   };
   const go = url => (window.miuNavigate ? window.miuNavigate(url) : location.assign(url));
   // True only when Back leads to a real earlier page (or dashboard section), never to a fallback page.
-  window.miuCanGoBack = () => Boolean(window.miuDashboardCanGoBack?.() || previous);
+  window.miuCanGoBack = () => Boolean(window.miuDashboardCanGoBack?.() || window.miuViewCanGoBack?.() || previous);
+  window.miuPreviousPage = () => (window.miuDashboardCanGoBack?.() ? window.miuDashboardPrevious?.() || ''
+    : window.miuViewCanGoBack?.() ? location.pathname + location.search + location.hash : previous);
   window.miuGoBack = (fallback = '/') => {
-    if (window.miuDashboardGoBack?.()) return;
+    if (window.miuDashboardGoBack?.() || window.miuViewGoBack?.()) return;
     if (previous) {
       if (previousIsHistoryEntry && history.length > 1) history.back();
       else go(previous);
@@ -240,14 +247,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const spa = document.documentElement.hasAttribute('data-spa');
   const floatingBackRouteChanged = initFloatingBack();
 
-  const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261223appr3'; document.head.append(navigationScript);
-  const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261224arrow2';
+  const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261224keep1'; document.head.append(navigationScript);
+  const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261224slide1';
   const drawerScript = document.createElement('script'); drawerScript.type = 'module'; drawerScript.src = '/assets/react/mobile-drawers.js?v=20261207drawer1';
   let drawerStarted = false;
   let barStarted = false;
   const bottomBarScript = document.createElement('script'); bottomBarScript.type = 'module'; bottomBarScript.src = '/assets/react/bottom-bar.js?v=20261207bar3';
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.
-  const swipeBackScript = document.createElement('script'); swipeBackScript.type = 'module'; swipeBackScript.src = '/assets/react/swipe-back.js?v=20261224arrow1';
+  const swipeBackScript = document.createElement('script'); swipeBackScript.type = 'module'; swipeBackScript.src = '/assets/react/swipe-back.js?v=20261224slide6';
   const startBottomBar = () => { if (barStarted) return; barStarted = true; document.head.append(bottomBarScript); document.head.append(swipeBackScript); };
   drawerScript.addEventListener('load', startBottomBar, { once: true });
   drawerScript.addEventListener('error', startBottomBar, { once: true });
@@ -767,7 +774,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const result = await response.json().catch(() => ({}));
           throw new Error(result.message || 'Could not sign out right now. Please try again.');
         }
-        sessionStorage.removeItem('miu-last-app-view');
+        sessionStorage.removeItem('miu-last-app-view'); sessionStorage.removeItem('miu:swipe-pages');
         closeStudentProfileMenu();
         await window.refreshHeaderAccountState?.();
         window.location.replace('/');

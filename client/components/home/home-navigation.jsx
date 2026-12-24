@@ -110,9 +110,25 @@ function returnToPreviousAppView() {
   showView(previous);
   returningToAppView = false;
 }
+// A club opened from the list (the address stays the same): Back closes it and the list is where it was left.
+// A club opened by its own link goes back to the page it was opened from.
+let listScroll = 0;
+const clubOverList = () => Boolean(views.club?.classList.contains('active')) && appViewBackStack.at(-1) === 'home'
+  && !new URLSearchParams(window.location.search).has('club');
+if (typeof window !== 'undefined') {
+  window.miuViewCanGoBack = clubOverList;
+  window.miuViewGoBack = () => {
+    if (!clubOverList()) return false;
+    returnToPreviousAppView();
+    window.requestAnimationFrame(() => window.scrollTo({ top: listScroll, left: 0, behavior: 'instant' }));
+    return true;
+  };
+}
 export function showView(viewName) {
   const current = Object.entries(views).find(([, view]) => view.classList.contains('active'))?.[0];
   if (!returningToAppView && current && current !== viewName && !['authLoading', 'signIn'].includes(current)) appViewBackStack.push(current);
+  if (current === 'home') listScroll = window.scrollY;
+  if (!returningToAppView && current && current !== viewName && viewName === 'club') window.miuKeepPage?.();
   Object.entries(views).forEach(([key, view]) => {
     view.classList.toggle('active', key === viewName);
   });
@@ -287,6 +303,7 @@ export function initializeHomeNavigation() {
   document.getElementById('logoutBtn')?.addEventListener('click', async () => {
     try { localStorage.removeItem('miu:header-session'); } catch (_) {}
     await fetch('/api/club-auth/logout', { method: 'POST' });
+    sessionStorage.removeItem('miu:swipe-pages');
     await window.refreshHeaderAccountState?.();
     state.clubAccount = null;
     state.applications = [];

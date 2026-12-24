@@ -104,6 +104,7 @@ const router = createBrowserRouter([{
       // Runs before every change to this page: the old page stays on screen until the
       // server allows it and the new one's code, stylesheets and scripts are ready.
       loader: async args => {
+        window.miuKeepPage?.();
         await allowedByServer(args);
         const page = await pageFor(path, load);
         await prepareHead(page.head);

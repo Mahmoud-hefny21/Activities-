@@ -40,10 +40,13 @@
     if (event.isTrusted) restoring = false;
     if (!saved.current) saved.current = descriptor(target.closest(sidebar).querySelector('.is-active, .active, [aria-current="page"]'));
     if (!equal(next, saved.current)) {
-      if (saved.current) saved.stack.push(saved.current);
+      if (saved.current) { window.miuKeepPage?.(section(saved.current)); saved.stack.push(saved.current); }
       saved.stack = saved.stack.slice(-40); saved.current = next; persist();
     }
   }, true);
+  // The name the swipe keeps a section's picture under (client/components/shared/swipe-back.jsx).
+  const section = item => `${location.pathname}#section:${item.attribute}=${item.value}`;
+  window.miuDashboardPrevious = () => { const item = saved.stack.findLast(entry => find(entry)); return item ? section(item) : ''; };
   window.miuDashboardCanGoBack = () => saved.stack.some((entry) => find(entry));
   window.miuDashboardGoBack = () => {
     while (saved.stack.length) {
