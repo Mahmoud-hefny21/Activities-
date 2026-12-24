@@ -4265,8 +4265,8 @@ app.post('/api/attendance/:token', requireStudentAuth, async (req, res) => {
     const isAnyClubMember = isRosterMember || Boolean(acceptedApplication) || memberClubs.length > 0 || acceptedMemberships.length > 0;
     if (!isAllStudents && !(isMiuSession ? isAnyClubMember : activityClub && isAnyClubMember)) {
       return res.status(403).json({ message: isMiuSession
-        ? 'Attendance is limited to current members of an MIU club. Sign in with the MIU email on your membership.'
-        : 'Attendance is limited to current members of this club. Sign in with the MIU email on your accepted membership.' });
+        ? 'Only members of an MIU club can attend.'
+        : 'Only members of this club can attend.' });
     }
     if (isMiuSession) {
       const published = await UniversityContent.exists({ id: session.eventRequestId, type: 'event', attendanceEnabled: true, date: session.eventDate });
@@ -5091,7 +5091,7 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
       Club.findOne({ id: req.clubAccount.clubId })
         .select('id name members memberRoster committeeAvailability applicationFields').lean(),
       Application.find({ clubId: req.clubAccount.clubId, status: 'accepted' })
-        .select('id studentName email universityId committee memberPosition memberType unassignedFrom updatedAt').sort({ updatedAt: -1 }).lean()
+        .select('id studentName email universityId major phone committee memberPosition memberType unassignedFrom updatedAt').sort({ updatedAt: -1 }).lean()
     ]);
     if (!club) return res.status(404).json({ message: 'Club not found.' });
     const cachedClub = clubs.find((item) => item.id === req.clubAccount.clubId);
@@ -5250,7 +5250,7 @@ async function getClubMemberDirectory() {
   if (!dbReady || persistence.connection.readyState !== 1) throw new Error('Live club data is unavailable.');
   const [directoryClubs, acceptedApplications] = await Promise.all([
     Club.find({}).select('id name members memberRoster').sort({ name: 1 }).lean(),
-    Application.find({ status: 'accepted' }).select('id clubId studentName committee updatedAt').sort({ updatedAt: -1 }).lean()
+    Application.find({ status: 'accepted' }).select('id clubId studentName email universityId major phone committee memberPosition memberType unassignedFrom updatedAt').sort({ updatedAt: -1 }).lean()
   ]);
   const acceptedByClub = new Map();
   acceptedApplications.forEach((application) => {

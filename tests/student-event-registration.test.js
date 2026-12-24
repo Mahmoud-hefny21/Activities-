@@ -64,7 +64,7 @@ test('capacity checks serialize concurrent registrations', async t => {
 test('members-only events accept roster or accepted-application members and reject non-members', async t => {
   const f = await harness(t, { event: { attendanceAudience: 'members' }, roster: [{ email: 'roster@miuegypt.edu.eg' }], acceptedMembers: ['application@miuegypt.edu.eg'] });
   assert.equal((await f.request('GET', 'outsider')).data.eligible, false);
-  assert.match((await f.request('GET', 'outsider')).data.message, /limited to current members/);
+  assert.match((await f.request('GET', 'outsider')).data.message, /Only members of this club can register/);
   assert.equal((await f.request('POST', 'outsider')).status, 403);
   assert.equal((await f.request('POST', 'roster')).status, 201);
   assert.equal((await f.request('POST', 'application')).status, 201);

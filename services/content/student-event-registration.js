@@ -47,7 +47,7 @@ function registerStudentEvents(app, deps) {
         }
         // A members-only event published with other clubs is open to members of the clubs that accepted.
         if (!isMember && audience === 'members') isMember = await require('./collaboration').memberOfCollaborators({ Club, Application }, event, email);
-        const audienceMessage = audience === 'members' && !isMember ? 'Registration is limited to current members of this club. Sign in with the MIU email on your accepted membership.' : '';
+        const audienceMessage = audience === 'members' && !isMember ? 'Only members of this club can register.' : '';
         const requestId = Number(event.requestId) > 0 ? Number(event.requestId) : null;
         const eventFilter = requestId ? { clubId, $or: [{ eventRequestId: requestId }, { eventIndex, eventTitle: event.title, eventRequestId: { $exists: false } }] }
           : { clubId, eventIndex, eventTitle: event.title, eventRequestId: { $exists: false } };
