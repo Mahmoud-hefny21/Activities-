@@ -35,26 +35,35 @@ function timeStayed(attendedAt, checkedOutAt) {
   if (!attendedAt || !checkedOutAt || !Number.isFinite(minutes) || minutes < 0) return '';
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
 }
+// An event's end is its end time ('HH:MM'), or { endTime, closedAt } when the manager pressed "End attendance".
+const endParts = end => end && typeof end === 'object' ? end : { endTime: end || '' };
+// When attendance really ended: the moment of "End attendance" if it came during the event, else the end time.
+function endInstant(record, end) {
+  const { endTime, closedAt } = endParts(end), date = String(record.eventDate || '');
+  const scheduled = localInstant(date, endTime), closed = new Date(closedAt || NaN).getTime();
+  return closed < scheduled && closed > localInstant(date, record.eventTime) ? closed : scheduled;
+}
 // "Time stayed" as every page and sheet shows it. When the event's end time is known it also says whether the
 // attendance is full (left at the end or later, or checked out automatically) or partial: "30 min (partial, 25% of 2 h)".
 // The share counts only time between the event's start and end; both still count as attendance.
-function stayed(record, endTime) {
+function stayed(record, end) {
   const text = timeStayed(record.attendedAt, record.checkedOutAt);
-  if (!text || !endTime || record.itemType === 'booth') return text;
+  if (!text || !endParts(end).endTime || record.itemType === 'booth') return text;
   if (record.reverseAttendance?.autoCheckedOut) return `${text} (full)`;
-  let start, end;
-  try { start = localInstant(String(record.eventDate || ''), record.eventTime); end = localInstant(String(record.eventDate || ''), endTime); } catch { return text; }
+  let start, ends;
+  try { start = localInstant(String(record.eventDate || ''), record.eventTime); ends = endInstant(record, end); } catch { return text; }
   const out = new Date(record.checkedOutAt).getTime();
-  if (end <= start) return text;
-  if (out >= end) return `${text} (full)`;
+  if (ends <= start) return text;
+  if (out >= ends) return `${text} (full)`;
   const inside = Math.max(0, out - Math.max(start, new Date(record.attendedAt).getTime()));
-  return `${text} (partial, ${Math.floor(inside / (end - start) * 100)}% of ${timeStayed(start, end)})`;
+  return `${text} (partial, ${Math.floor(inside / (ends - start) * 100)}% of ${timeStayed(start, ends)})`;
 }
 const cairoDay = (value = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(value);
 // Check-out state of one attendance record: 'checked_out', 'open' (still possible) or 'not_checked_out'
 // (the check-out time is over). Events with an end time close 2 h after it; booths and events
 // without one close when their day ends, like check-in.
-function checkoutStatus(record, endTime, now = Date.now()) {
+function checkoutStatus(record, end, now = Date.now()) {
+  const { endTime } = endParts(end);
   if (!record?.attendedAt) return '';
   if (record.checkedOutAt) return 'checked_out';
   const text = String(record.eventDate || '');
@@ -67,12 +76,12 @@ function checkoutStatus(record, endTime, now = Date.now()) {
   return !day || day < cairoDay(new Date(now)) ? 'not_checked_out' : 'open';
 }
 // The text the website and Excel show for "Time stayed".
-function stayLabel(record, endTime, now = Date.now()) {
-  const status = checkoutStatus(record, endTime, now);
-  return status === 'checked_out' ? stayed(record, endTime) : status === 'not_checked_out' ? 'Not checked out' : status === 'open' ? 'Check-out open' : '';
+function stayLabel(record, end, now = Date.now()) {
+  const status = checkoutStatus(record, end, now);
+  return status === 'checked_out' ? stayed(record, end) : status === 'not_checked_out' ? 'Not checked out' : status === 'open' ? 'Check-out open' : '';
 }
-// Loads the end time of every event these records belong to: returns record => 'HH:MM' or ''.
-async function checkoutEndTimes(records, { Club, UniversityContent }) {
+// Loads the end of every event these records belong to: returns record => { endTime, closedAt } or ''.
+async function checkoutEndTimes(records, { Club, UniversityContent, AttendanceActivityClosure }) {
   const events = records.filter(record => record.itemType !== 'booth');
   const clubIds = [...new Set(events.map(record => Number(record.clubId)).filter(id => id > 0))];
   const miuIds = [...new Set(events.filter(record => Number(record.clubId) === 0).map(record => Number(record.eventRequestId)))];
@@ -82,27 +91,35 @@ async function checkoutEndTimes(records, { Club, UniversityContent }) {
   if (miuIds.length && UniversityContent) (await UniversityContent.find({ type: 'event', id: { $in: miuIds } }).select('id attendanceSettings').lean()).forEach(event => {
     if (event.attendanceSettings?.endTime) ends.set(`0:${Number(event.id)}`, event.attendanceSettings.endTime);
   });
-  return record => record.itemType === 'booth' ? '' : ends.get(`${Number(record.clubId)}:${Number(record.eventRequestId)}`) || '';
+  const keyOf = item => `${Number(item.clubId)}:${Number(item.eventRequestId)}`, timed = events.filter(record => ends.has(keyOf(record))), closed = new Map();
+  if (timed.length && AttendanceActivityClosure) (await AttendanceActivityClosure.find({ itemType: 'event', clubId: { $in: [...new Set(timed.map(record => Number(record.clubId)))] },
+    eventRequestId: { $in: [...new Set(timed.map(record => Number(record.eventRequestId)))] } }).select('clubId eventRequestId endedAt').lean()).forEach(item => closed.set(keyOf(item), item.endedAt));
+  return record => {
+    const key = keyOf(record), endTime = record.itemType === 'booth' ? '' : ends.get(key);
+    return endTime ? { endTime, closedAt: closed.get(key) || null } : '';
+  };
 }
 // Adds checkoutStatus and timeStayed to records sent to the website.
 async function withCheckout(records, models, now = Date.now()) {
   const endOf = await checkoutEndTimes(records, models);
   return records.map(record => ({ ...record, checkoutStatus: checkoutStatus(record, endOf(record), now), timeStayed: stayed(record, endOf(record)) }));
 }
-// Two hours after an event's end time, everyone still checked in is checked out at that end time, with full attendance.
+// Two hours after an event's end time, everyone still checked in is checked out with full attendance, at the moment
+// attendance ended (see endInstant).
 // Runs with the scheduled posts (server.js). shortcut: looks back 7 days only, so older lists stay as they were reviewed.
-async function autoCheckOut({ AttendanceRecord, Club, UniversityContent }, now = Date.now()) {
+async function autoCheckOut({ AttendanceRecord, Club, UniversityContent, AttendanceActivityClosure }, now = Date.now()) {
   const open = await AttendanceRecord.find({ itemType: 'event', checkedOutAt: null, eventDate: { $gte: cairoDay(new Date(now - 7 * 86400000)), $lte: cairoDay(new Date(now)) } })
     .select('clubId itemType eventRequestId eventDate eventTime attendedAt reverseAttendance').lean();
   if (!open.length) return 0;
-  const endOf = await checkoutEndTimes(open, { Club, UniversityContent });
+  const endOf = await checkoutEndTimes(open, { Club, UniversityContent, AttendanceActivityClosure });
   const events = new Map(open.map(record => [`${record.clubId}:${record.eventRequestId}:${record.eventDate}`, record]));
   let closed = 0;
   for (const record of events.values()) {
     const { clubId, eventRequestId, eventDate, eventTime } = record;
+    const { endTime } = endParts(endOf(record));
+    if (!endTime || endTime <= String(eventTime || '')) continue; // no end time to count from, or one before the start
     let end;
-    try { end = localInstant(eventDate, endOf(record)); } catch { continue; } // no end time: nothing to count two hours from
-    if (now < end + CHECKOUT_GRACE || endOf(record) <= String(eventTime || '')) continue; // an end before the start is a wrong setting
+    try { if (now < localInstant(eventDate, endTime) + CHECKOUT_GRACE) continue; end = endInstant(record, endOf(record)); } catch { continue; }
     // checkedOutAt: null again, so a check-out scanned at this moment is never overwritten.
     const checkOut = async (who, at) => { closed += (await AttendanceRecord.updateMany({ ...who, checkedOutAt: null }, { $set: { checkedOutAt: at, 'reverseAttendance.autoCheckedOut': true } })).modifiedCount; };
     await checkOut({ clubId, itemType: 'event', eventRequestId, eventDate, attendedAt: { $lte: new Date(end) } }, new Date(end));

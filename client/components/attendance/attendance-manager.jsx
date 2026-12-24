@@ -212,7 +212,7 @@ export function AttendanceManager() {
   }
 
   async function endActivity(activity, setBusy) {
-    if (!await confirmAction(`End attendance for “${activity.title}”? New check-ins will stop and the full list will go to the Faculty Advisor.`)) return;
+    if (!await confirmAction(`End attendance for “${activity.title}”? New check-ins will stop and the full list will go to the Faculty Advisor. Anyone who leaves from now on has full attendance.`)) return;
     setBusy(true);
     say(feedback(), 'Ending attendance and sending the list to the Faculty Advisor…');
     try {

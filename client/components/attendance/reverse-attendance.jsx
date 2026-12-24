@@ -295,7 +295,8 @@ const VERDICT = {
   checkin_qr: ['red', '✕', 'THIS IS A CHECK-IN QR', 'Nothing was saved. The student must show the Check out QR.'],
   not_checked_in: ['red', '✕', 'NOT CHECKED IN', 'There is no check-in to close. Switch to Check in first.']
 };
-const verdictFor = value => VERDICT[value.result] || (value.color === 'green' ? VERDICT.recorded : ['red', '✕', 'NOT ACCEPTED', 'Read the reason below.']);
+const NEW_PHONE = ['red', '!', 'NEW PHONE FOR THIS ACCOUNT', 'Check the student’s university ID card before approving.'];
+const verdictFor = value => (value.newPhone && value.result === 'verification_required' ? NEW_PHONE : VERDICT[value.result]) || (value.color === 'green' ? VERDICT.recorded : ['red', '✕', 'NOT ACCEPTED', 'Read the reason below.']);
 export const toneFor = value => verdictFor(value)[0];
 const when = value => value ? new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
 

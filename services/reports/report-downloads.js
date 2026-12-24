@@ -34,7 +34,7 @@ function reportingEvents(club) {
   return eventsFor(club).map(event => club.id === 0 ? { ...event, index: event.attendanceId } : event);
 }
 function registerReportDownloads(app, deps) {
-  const { Club, UniversityContent, ContentRequest, AttendanceRecord, AttendanceSession, EventRegistration, StudentAccount, Application, getAccount, databaseReady } = deps;
+  const { Club, UniversityContent, ContentRequest, AttendanceRecord, AttendanceSession, AttendanceActivityClosure, EventRegistration, StudentAccount, Application, getAccount, databaseReady } = deps;
   const canReadMiu = async account => Boolean(UniversityContent && (['admin', 'software_development', 'miu_events', 'dean', 'pr', 'sso'].includes(account.role)
     || account.role === 'supervisor' && AttendanceSession && await AttendanceSession.exists({ sourceType: 'miu', assignedSupervisorEmail: account.email })));
   async function authorizedSources(account, selection) {
@@ -168,7 +168,7 @@ function registerReportDownloads(app, deps) {
       const phones = await phonesByEmail(emails, students);
       const rows = [['Club', 'Event', 'Event date', 'From time', 'To time', 'Type', 'Full name', 'MIU ID', 'MIU email', 'Phone', 'Major', 'Membership', 'Member clubs', 'Event role', 'Sheet type', 'Checked in at', 'Checked out at', 'Time stayed', 'Approval status', 'Attendance category', 'Check-in verification', 'Scanned by', 'Phone check']];
       const phoneChecks = sheet === 'registered' ? new Map() : await require('../attendance/attendance-device-check').deviceChecks(AttendanceRecord, people);
-      const endTime = (await require('../attendance/event-attendance-context').checkoutEndTimes([{ clubId: event.clubId, itemType: event.itemType, eventRequestId: event.attendanceId }], { Club, UniversityContent }))({ clubId: event.clubId, itemType: event.itemType, eventRequestId: event.attendanceId });
+      const endTime = (await require('../attendance/event-attendance-context').checkoutEndTimes([{ clubId: event.clubId, itemType: event.itemType, eventRequestId: event.attendanceId }], { Club, UniversityContent, AttendanceActivityClosure }))({ clubId: event.clubId, itemType: event.itemType, eventRequestId: event.attendanceId });
       people.sort((a, b) => String(a.name).localeCompare(String(b.name)));
       for (const person of people) {
         const profile = profiles.get(String(person.email || '').trim().toLowerCase());
@@ -204,7 +204,7 @@ function registerReportDownloads(app, deps) {
       const phones = await phonesByEmail(emails, students);
       const profiles = new Map(students.map(s => [String(s.email).toLowerCase(), s]));
       for (const [email, phone] of phones) profiles.set(email, { ...profiles.get(email), phone });
-      const endOf = await require('../attendance/event-attendance-context').checkoutEndTimes(records, { Club, UniversityContent });
+      const endOf = await require('../attendance/event-attendance-context').checkoutEndTimes(records, { Club, UniversityContent, AttendanceActivityClosure });
       const report = buildStudentAttendance(records, new Map(clubs.map(c => [c.id, c.name])), profiles, endOf);
       if (req.path.endsWith('.xlsx')) {
         const buffer = await studentAttendanceWorkbook(report, range || {});
@@ -235,7 +235,7 @@ function registerReportDownloads(app, deps) {
           $or: [{ attendanceAudience: 'members' }, { attendanceAudience: { $exists: false } }] })
           .select('clubId itemType eventRequestId eventTitle eventDate eventTime name email universityId major attendedAt checkedOutAt approvalStatus membershipStatus memberClubNames eventParticipation reverseAttendance +deviceHash').lean();
         const attendance = records.filter(r => period(r.eventDate, r.eventDate));
-        const endOf = await require('../attendance/event-attendance-context').checkoutEndTimes(attendance, { Club, UniversityContent });
+        const endOf = await require('../attendance/event-attendance-context').checkoutEndTimes(attendance, { Club, UniversityContent, AttendanceActivityClosure });
         const emails = [...new Set(attendance.map(r => String(r.email || '').trim().toLowerCase()).filter(Boolean))];
         const students = emails.length ? await StudentAccount.find({ email: { $in: emails } }).select('email name universityId major phone').lean() : [];
         const profiles = new Map(students.map(s => [s.email.toLowerCase(), s]));

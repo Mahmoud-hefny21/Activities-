@@ -121,7 +121,7 @@ async function publishDueScheduledContent() {
     await dynamicWorkflowEngine.publishDue();
     await scheduledUniversityPublisher().publishDue();
   } finally { // a post that cannot be published must not hold back attendance
-    await require('./services/attendance/event-attendance-context').autoCheckOut({ AttendanceRecord, Club, UniversityContent });
+    await require('./services/attendance/event-attendance-context').autoCheckOut({ AttendanceRecord, Club, UniversityContent, AttendanceActivityClosure });
   }
 }
 let universityPublisherForSchedule;
@@ -3209,7 +3209,7 @@ const reverseAttendanceService = require('./services/attendance/reverse-attendan
 });
 require('./services/clubs/interview-slots').registerInterviewSlotRoutes(app, { Club, Application, requireClubAuth, requireLiveDatabase, sameOrigin: isSameOriginRequest });
 require('./services/attendance/reverse-attendance-routes').registerReverseAttendance(app, {
-  service: reverseAttendanceService, requireStudentAuth, Club, UniversityContent, EventRegistration, AttendanceRecord,
+  service: reverseAttendanceService, requireStudentAuth, Club, UniversityContent, EventRegistration, AttendanceRecord, AttendanceActivityClosure,
   CirclePass: require('./services/attendance/circle-pass-model').CirclePass,
   ready: () => dbReady, sameOrigin: isSameOriginRequest,
   actorFor: async (req, res) => { const staff = await getClubAccountFromRequest(req, res); if (staff) return staff; if (await isAdminSessionValid(req, res)) return { admin: true, role: 'admin', email: adminAuthState?.email || getConfiguredAdminEmail() }; return getStudentAccountFromRequest(req, res); }
@@ -3428,7 +3428,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
     const deviceHashes = attendanceDeviceHashes(req, res);
     const deviceHash = deviceHashes[0];
     if (checkout) {
-      const out = await require('./services/attendance/attendance-participation').selfCheckOut(AttendanceRecord, { clubId, itemType, eventRequestId }, email, deviceHashes, itemType === 'event' ? selected : null);
+      const out = await require('./services/attendance/attendance-participation').selfCheckOut(AttendanceRecord, { clubId, itemType, eventRequestId }, email, deviceHashes, itemType === 'event' ? selected : null, AttendanceActivityClosure);
       return res.status(out.status).json(out.body);
     }
     const existing = await AttendanceRecord.findOne({
@@ -3775,7 +3775,7 @@ app.post('/api/miu-attendance-task/qr-challenge', requireAttendanceTaskAuth, asy
 require('./services/attendance/attendance-participation').registerUsherSelfCheckin(app, {
   requireAttendanceTaskAuth, requireLiveDatabase, sameOrigin: isSameOriginRequest,
   AttendanceSession, AttendanceRecord, StudentAccount, UniversityContent, Club, Application,
-  isActivityScheduledToday, isAttendanceActivityManuallyEnded, bindUsherDevice, attendanceDeviceHashes, cleanText
+  AttendanceActivityClosure, isActivityScheduledToday, isAttendanceActivityManuallyEnded, bindUsherDevice, attendanceDeviceHashes, cleanText
 });
 
 async function bindUsherDevice(session, email, req, res) {
@@ -4017,7 +4017,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
     const recordDeviceHash = deviceHashes[0];
     if (req.body?.action === 'checkout') {
       // shortcut: the event-day check above also ends self check-out at midnight, even if end + 2 h runs later; revisit if events end near midnight.
-      const out = await require('./services/attendance/attendance-participation').selfCheckOut(AttendanceRecord, { clubId: assignment.clubId, itemType: assignment.itemType, eventRequestId: assignment.eventRequestId }, email, deviceHashes, assignment.itemType === 'event' ? selected : null);
+      const out = await require('./services/attendance/attendance-participation').selfCheckOut(AttendanceRecord, { clubId: assignment.clubId, itemType: assignment.itemType, eventRequestId: assignment.eventRequestId }, email, deviceHashes, assignment.itemType === 'event' ? selected : null, AttendanceActivityClosure);
       return res.status(out.status).json(out.body);
     }
     const existing = await AttendanceRecord.findOne({
@@ -4084,7 +4084,7 @@ app.get('/api/club/attendance-records', requireClubAuth, async (req, res) => {
     const clubIds = [...new Set(records.map((record) => record.clubId))];
     const clubsById = new Map((await Club.find({ id: { $in: clubIds } }).select('id name').lean()).map((club) => [club.id, club.name]));
     const closureMap = await attendanceClosureMapFor(records);
-    const withStay = await withCheckout(records, { Club, UniversityContent });
+    const withStay = await withCheckout(records, { Club, UniversityContent, AttendanceActivityClosure });
     res.setHeader('Cache-Control', 'no-store');
     res.json(withStay.map(({ _id, __v, ...record }) => {
       const closure = closureMap.get(attendanceActivityKey(record));
@@ -4197,7 +4197,7 @@ app.get('/api/committee/attendance-records', requireClubAuth, async (req, res) =
     const clubIds = [...new Set(records.map((record) => Number(record.clubId)))];
     const clubsById = new Map((await Club.find({ id: { $in: clubIds.filter(id => id > 0) } }).select('id name image').lean()).map((club) => [Number(club.id), club]));
     const closureMap = await attendanceClosureMapFor(records);
-    const withStay = await withCheckout(records, { Club, UniversityContent });
+    const withStay = await withCheckout(records, { Club, UniversityContent, AttendanceActivityClosure });
     res.setHeader('Cache-Control', 'no-store');
     res.json(withStay.map(({ _id, __v, ...record }) => {
       const closure = closureMap.get(attendanceActivityKey(record));
@@ -5707,7 +5707,7 @@ app.get('/api/committee/attendance-reviews', requireClubAuth, async (req, res) =
       : { approvalStatus: stage };
     const records = await AttendanceRecord.find(stageFilter).sort({ attendedAt: -1 }).lean();
     const closureMap = await attendanceClosureMapFor(records);
-    const reviewableRecords = (await withCheckout(records, { Club, UniversityContent })).filter((record) => isAttendanceActivityEnded(record.eventDate)
+    const reviewableRecords = (await withCheckout(records, { Club, UniversityContent, AttendanceActivityClosure })).filter((record) => isAttendanceActivityEnded(record.eventDate)
       || closureMap.has(attendanceActivityKey(record)));
     const clubIds = [...new Set(records.map((record) => Number(record.clubId)))];
     const clubsById = new Map((await Club.find({ id: { $in: clubIds } }).select('id name image').lean()).map((club) => [Number(club.id), club]));
@@ -7859,7 +7859,7 @@ require('./services/content/story-sharing').registerStorySharing(app, {
   validateMedia: list => validateFeedMediaList('feed', list, [], { cloudinary, cloudName: cloudinaryCredentials?.cloud_name })
 });
 require('./services/reports/report-downloads').registerReportDownloads(app, {
-  Club, UniversityContent, ContentRequest, AttendanceRecord, AttendanceSession, EventRegistration, StudentAccount, Application,
+  Club, UniversityContent, ContentRequest, AttendanceRecord, AttendanceSession, AttendanceActivityClosure, EventRegistration, StudentAccount, Application,
   databaseReady: () => dbReady,
   getAccount: async (req, res) => {
     const account = await getClubAccountFromRequest(req, res);
@@ -7910,7 +7910,7 @@ const postEventReports = require('./services/reports/post-event-reports').regist
 });
 require('./services/staff/supervisor-dashboard').registerSupervisorDashboard(app, {
   getAccount: getClubAccountFromRequest, databaseReady: () => dbReady,
-  Club, UniversityContent, ContentRequest, SpeakerRequest, AttendanceRecord, AttendanceSession, EventRegistration, Review: SupervisorReview,
+  Club, UniversityContent, ContentRequest, SpeakerRequest, AttendanceRecord, AttendanceSession, AttendanceActivityClosure, EventRegistration, Review: SupervisorReview,
   sameOrigin: isSameOriginRequest, publicSpeakerRequest,
   notifyContent: notifyContentRequest, notifySpeaker: notifySpeakerWorkflow, notifyAttendance: notifyAttendanceWorkflow,
   workflowEngine: dynamicWorkflowEngine,

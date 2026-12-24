@@ -17,7 +17,7 @@ export function EventTeams() {
   const [chosen, setChosen] = useState(''), [teams, setTeams] = useState(() => [newTeam()]), [result, setResult] = useState(null), { busy, error, save } = useSave();
   const edit = (id, patch) => setTeams(list => list.map(team => team.id === id ? { ...team, ...patch } : team));
   const end = async () => {
-    if (!await confirmAction({ title: `End attendance for ${result.title}?`, message: 'Every scanner of this event closes, and the lists go to the Faculty Advisors.', confirm: 'End attendance', danger: true })) return;
+    if (!await confirmAction({ title: `End attendance for ${result.title}?`, message: 'Every scanner of this event closes, and the lists go to the Faculty Advisors. Anyone who leaves from now on has full attendance.', confirm: 'End attendance', danger: true })) return;
     await save(async () => { await send('POST', `/api/miu/attendance-events/${encodeURIComponent(result.eventId)}/end`, {}); setResult(null); setTeams([newTeam()]); toast('Attendance ended and sent to the Faculty Advisors'); await events.reload(); });
   };
   const problem = error && <p className="ad-error" role="alert">{error}</p>;

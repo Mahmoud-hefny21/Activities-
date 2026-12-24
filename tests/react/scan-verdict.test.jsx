@@ -7,6 +7,7 @@ test('each scan outcome gets its own colour: green saved, orange already in, red
   expect(toneFor({ result: 'duplicate', color: 'red' })).toBe('orange');
   expect(toneFor({ result: 'device_used', color: 'red' })).toBe('red');
   expect(toneFor({ result: 'verification_required', color: 'yellow' })).toBe('red');
+  expect(toneFor({ result: 'verification_required', color: 'yellow', newPhone: true })).toBe('red');
   expect(toneFor({ color: 'red', message: 'Expired' })).toBe('red');
 });
 

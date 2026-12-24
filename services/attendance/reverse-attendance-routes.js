@@ -4,7 +4,7 @@ const { createCirclePassStore, parseCircleCode, renderCirclePassPng, resolveCirc
 // The student dashboard opens check-in by itself: it needs each event's window (opens 30 minutes before the start).
 const checkInWindow = (event) => { try { const w = attendanceWindow(event); return { state: w.state, opensAt: w.opensAt, startsAt: w.startsAt, endsAt: w.endsAt, serverNow: w.serverNow }; } catch { return null; } };
 function registerReverseAttendance(app, deps) {
-  const { service, requireStudentAuth, actorFor, ready, sameOrigin, Club, UniversityContent, EventRegistration, AttendanceRecord, CirclePass, renderCirclePass = renderCirclePassPng } = deps;
+  const { service, requireStudentAuth, actorFor, ready, sameOrigin, Club, UniversityContent, EventRegistration, AttendanceRecord, AttendanceActivityClosure, CirclePass, renderCirclePass = renderCirclePassPng } = deps;
   const circleStore = CirclePass ? createCirclePassStore({ CirclePass, clock: service?.clock || Date.now }) : null;
   const buckets = new Map();
   const safe = (kind, fn) => async (req, res) => {
@@ -125,7 +125,7 @@ function registerReverseAttendance(app, deps) {
     const missingClubIds = [...new Set(records.map(record => Number(record.clubId)).filter(id => id > 0 && !clubNames.has(id)))];
     if (missingClubIds.length) for (const club of await Club.find({ id: { $in: missingClubIds } }).select('id name').lean()) clubNames.set(Number(club.id), club.name);
     const { checkoutEndTimes, checkoutStatus, stayed } = require('./event-attendance-context');
-    const endOf = await checkoutEndTimes(records, { Club, UniversityContent });
+    const endOf = await checkoutEndTimes(records, { Club, UniversityContent, AttendanceActivityClosure });
     const status = record => record ? { verified: true, attendedAt: record.attendedAt || null, checkedOutAt: record.checkedOutAt || null, approvalStatus: record.approvalStatus || '',
       checkoutStatus: checkoutStatus(record, endOf(record)), timeStayed: stayed(record, endOf(record)) } : { verified: false };
     const registered = items.map(item => ({ ...item, attendance: status(verified.get(key(item.clubId, item.eventRequestId))) }));

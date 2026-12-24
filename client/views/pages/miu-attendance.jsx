@@ -89,7 +89,7 @@ export function App({ standalone, onReady }) {
   }
 
   async function end() {
-    if (!result?.eventId || !await confirmAction('End attendance for this MIU event and close all assigned scanner lanes?')) return;
+    if (!result?.eventId || !await confirmAction('End attendance for this MIU event and close all assigned scanner lanes? Anyone who leaves from now on has full attendance.')) return;
     setEnding(true);
     try {
       await api(`/api/miu/attendance-events/${encodeURIComponent(result.eventId)}/end`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });

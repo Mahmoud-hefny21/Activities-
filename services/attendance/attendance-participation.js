@@ -25,22 +25,22 @@ async function membershipSnapshot(email, { Club, Application }, session) {
 // Self check-out for people who check themselves in: closes their own check-in for this activity,
 // from the same device. Events also need an open check-out window (start to end + 2 hours); booths have no
 // times, so they follow the booth day that the caller has already checked.
-async function selfCheckOut(AttendanceRecord, activity, email, deviceHashes, event = null) {
+async function selfCheckOut(AttendanceRecord, activity, email, deviceHashes, event = null, AttendanceActivityClosure = null) {
   const { checkoutWindow, stayed: stayedText } = require('./event-attendance-context');
   if (event) {
     let window;
     try { window = checkoutWindow(event); } catch (error) { if (!error.status) throw error; window = { state: 'unavailable', message: error.message }; }
     if (window.state !== 'open') return { status: 409, body: { message: window.message } };
   }
-  const endTime = event?.attendanceSettings?.endTime;
+  const end = { endTime: event?.attendanceSettings?.endTime, closedAt: event && AttendanceActivityClosure ? (await AttendanceActivityClosure.findOne(activity).lean())?.endedAt : null };
   const record = await AttendanceRecord.findOne({ ...activity, email }).select('+deviceHash').lean();
   if (!record) return { status: 409, body: { message: 'Check in first. There is no check-in to close.' } };
   if (record.deviceHash && !deviceHashes.includes(record.deviceHash)) return { status: 409, body: { message: 'Check out from the same device you used to check in.' } };
-  if (record.checkedOutAt) return { status: 200, body: { savedToDatabase: true, alreadyCheckedOut: true, checkedOutAt: record.checkedOutAt, stayed: stayedText(record, endTime), message: `You already checked out. Time at the event: ${stayedText(record, endTime)}.` } };
+  if (record.checkedOutAt) return { status: 200, body: { savedToDatabase: true, alreadyCheckedOut: true, checkedOutAt: record.checkedOutAt, stayed: stayedText(record, end), message: `You already checked out. Time at the event: ${stayedText(record, end)}.` } };
   const checkedOutAt = new Date();
   const updated = await AttendanceRecord.updateOne({ _id: record._id, email, checkedOutAt: null }, { $set: { checkedOutAt } });
   if (updated.matchedCount !== 1) return { status: 409, body: { message: 'Your check-out changed at the same time. Refresh to see its status.' } };
-  const stayed = stayedText({ ...record, checkedOutAt }, endTime);
+  const stayed = stayedText({ ...record, checkedOutAt }, end);
   return { status: 200, body: { savedToDatabase: true, checkedOutAt, stayed, message: `You checked out. Time at the event: ${stayed}.` } };
 }
 
@@ -62,7 +62,7 @@ function registerUsherSelfCheckin(app, deps) {
       if (!await bindUsherDevice(session, email, req, res)) return res.status(403).json({ message: 'Use the device where you first opened this usher task.' });
       if (checkout) {
         const event = await UniversityContent.findOne({ id: session.eventRequestId, type: 'event' }).select('date time attendanceSettings').lean();
-        const out = await selfCheckOut(AttendanceRecord, { clubId: 0, itemType: 'event', eventRequestId: session.eventRequestId }, email, attendanceDeviceHashes(req, res), event || {});
+        const out = await selfCheckOut(AttendanceRecord, { clubId: 0, itemType: 'event', eventRequestId: session.eventRequestId }, email, attendanceDeviceHashes(req, res), event || {}, deps.AttendanceActivityClosure);
         return res.status(out.status).json(out.body);
       }
       const profile = await StudentAccount.findOne({ email }).select('name universityId major').lean();
@@ -104,7 +104,7 @@ function registerUsherSelfCheckin(app, deps) {
 function checkInVerification(record) {
   const scan = record?.reverseAttendance;
   if (scan?.addedBy) return `Added to the list by ${scan.addedBy} during review`;
-  if (scan?.verifiedSwitch) return 'Account switch on this device - ID card checked by staff' + (scan.verificationNote ? ` (${scan.verificationNote})` : '');
+  if (scan?.verifiedSwitch) return (scan.newPhone ? 'New phone or browser' : 'Account switch on this device') + ' - ID card checked by staff' + (scan.verificationNote ? ` (${scan.verificationNote})` : '');
   if (scan?.scannedBy) return 'Own device - personal QR scanned by staff';
   return 'Self check-in with the event QR';
 }

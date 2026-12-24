@@ -185,6 +185,36 @@ test('time stayed: full from the event end on, partial before it, and only time 
   assert.equal(of('13:30','14:00',{reverseAttendance:{autoCheckedOut:true}},'16:00'),'30 min (full)');// the end time was corrected later
   assert.equal(of('12:00','12:30',{},''),'30 min');assert.equal(of('12:00','12:30',{itemType:'booth'}),'30 min');assert.equal(of('12:00',null),'');
 });
+test('"End attendance" during the event is its real end: leaving before it is partial, after it full',async()=>{
+  const {stayed,autoCheckOut}=require('../services/attendance/event-attendance-context'),at=time=>new Date(localInstant('2026-10-19',time));
+  const of=(from,to,closed)=>stayed({itemType:'event',eventDate:'2026-10-19',eventTime:'12:00',attendedAt:at(from),checkedOutAt:at(to)},{endTime:'14:00',closedAt:at(closed)});
+  assert.equal(of('12:00','12:30','13:00'),'30 min (partial, 50% of 1 h)');assert.equal(of('12:00','13:00','13:00'),'1 h (full)');assert.equal(of('12:00','13:05','13:00'),'1 h 5 min (full)');
+  assert.equal(of('12:00','13:30','14:30'),'1 h 30 min (partial, 75% of 2 h)');assert.equal(of('12:00','13:30','11:50'),'1 h 30 min (partial, 75% of 2 h)');// pressed after the end or before the start: the end time counts
+  const f=fixture();f.store.rows.Club[0].events[0].attendanceSettings={timeZone:'Africa/Cairo',endTime:'14:00'};
+  f.store.rows.AttendanceActivityClosure=[{clubId:1,itemType:'event',eventRequestId:99,endedAt:at('13:00')}];
+  f.store.rows.AttendanceRecord=[{_id:'x',itemType:'event',clubId:1,eventRequestId:99,eventDate:'2026-10-19',eventTime:'12:00',email:'x',attendedAt:at('12:10'),checkedOutAt:null}];
+  assert.equal(await autoCheckOut(f.deps,at('15:30').getTime()),0,'still two hours after the official end');assert.equal(await autoCheckOut(f.deps,at('16:00').getTime()),1);
+  assert.equal(new Date(f.store.rows.AttendanceRecord[0].checkedOutAt).getTime(),at('13:00').getTime());
+});
+test('an account known on one phone needs the ID card when it shows up in a browser that is new today',async()=>{
+  const phone=device=>({device,headers:{'user-agent':'Mozilla/5.0 (iPhone) Mobile/15E148'}}),laptop=device=>({device,headers:{'user-agent':'Mozilla/5.0 (Windows NT 10.0)'}});
+  const f=fixture(),card={verifiedIdentity:true,verificationNote:'Card verified in person'};
+  await f.service.bindDevice(b,phone('b-phone'),{});f.setNow(f.now()+1000);await f.service.bindDevice(a,laptop('a-laptop'),{});
+  assert.equal((await f.scan((await f.service.issue(ref,a,phone('a-phone'),{})).token)).result,'recorded','a laptop before the first phone is normal');
+  // Student A clears the cookies (a browser the site never saw) and signs in as student B.
+  const pending=await f.scan((await f.service.issue(ref,b,phone('cleared'),{})).token);
+  assert.equal(pending.result,'verification_required');assert.equal(pending.newPhone,true);assert.equal(f.store.rows.AttendanceRecord.length,1);
+  assert.equal((await f.scan('',admin,ref,{verificationToken:pending.verificationToken,...card})).result,'recorded');
+  const saved=f.store.rows.AttendanceRecord[1];assert.match(require('../services/attendance/attendance-participation').checkInVerification(saved),/^New phone or browser - ID card checked/);
+  // The usual phone, and a browser in use for more than a day, are not stopped.
+  const g=fixture();await g.service.bindDevice(b,phone('b-phone'),{});g.setNow(g.now()+1000);await g.service.bindDevice(b,phone('cleared'),{});// someone else opened the account later
+  assert.equal((await g.scan((await g.service.issue(ref,b,phone('b-phone'),{})).token)).result,'recorded');
+  const h=fixture(),open=h.now();h.setNow(open-25*3600000);await h.service.bindDevice(b,phone('b-phone'),{});await h.service.bindDevice(b,phone('b-new'),{});h.setNow(open);
+  assert.equal((await h.scan((await h.service.issue(ref,b,phone('b-new'),{})).token)).result,'recorded');
+  // Known from an earlier check-in only.
+  const k=fixture();k.store.rows.AttendanceRecord=[{clubId:1,itemType:'event',eventRequestId:5,email:b.email,deviceHash:'b-old',attendedAt:new Date(k.now()-86400000)}];
+  assert.equal((await k.scan((await k.service.issue(ref,b,phone('cleared'),{})).token)).result,'verification_required');
+});
 test('two hours after the event end everyone still checked in is checked out once with full attendance',async()=>{
   const {autoCheckOut}=require('../services/attendance/event-attendance-context');
   const f=fixture(),end={timeZone:'Africa/Cairo',endTime:'14:00'};f.store.rows.Club[0].events[0].attendanceSettings=end;f.store.rows.UniversityContent[0].attendanceSettings=end;

@@ -14492,7 +14492,7 @@ function AttendanceManager() {
 		if (dialog().open) s.pollTimeout = window.setTimeout(poll, 2e3);
 	}
 	async function endActivity(activity, setBusy) {
-		if (!await confirmAction(`End attendance for “${activity.title}”? New check-ins will stop and the full list will go to the Faculty Advisor.`)) return;
+		if (!await confirmAction(`End attendance for “${activity.title}”? New check-ins will stop and the full list will go to the Faculty Advisor. Anyone who leaves from now on has full attendance.`)) return;
 		setBusy(true);
 		say$1(feedback(), "Ending attendance and sending the list to the Faculty Advisor…");
 		try {
@@ -27340,7 +27340,13 @@ var VERDICT = {
 		"There is no check-in to close. Switch to Check in first."
 	]
 };
-var verdictFor = (value) => VERDICT[value.result] || (value.color === "green" ? VERDICT.recorded : [
+var NEW_PHONE = [
+	"red",
+	"!",
+	"NEW PHONE FOR THIS ACCOUNT",
+	"Check the student’s university ID card before approving."
+];
+var verdictFor = (value) => (value.newPhone && value.result === "verification_required" ? NEW_PHONE : VERDICT[value.result]) || (value.color === "green" ? VERDICT.recorded : [
 	"red",
 	"✕",
 	"NOT ACCEPTED",
@@ -34656,7 +34662,7 @@ function App$11({ standalone, onReady }) {
 		}
 	}
 	async function end() {
-		if (!result?.eventId || !await confirmAction("End attendance for this MIU event and close all assigned scanner lanes?")) return;
+		if (!result?.eventId || !await confirmAction("End attendance for this MIU event and close all assigned scanner lanes? Anyone who leaves from now on has full attendance.")) return;
 		setEnding(true);
 		try {
 			await api(`/api/miu/attendance-events/${encodeURIComponent(result.eventId)}/end`, {
@@ -39577,7 +39583,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
@@ -39636,7 +39642,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=bbd719fd0e",
+		"script": "/assets/react/index.js?v=6d85b04a75",
 		"preloads": [],
 		"spa": false
 	},
@@ -39666,19 +39672,19 @@ var info = [
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=1935e58759",
+		"script": "/assets/react/pages/attendance-qr.js?v=2ba2270567",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=7685d01c45",
+		"script": "/assets/react/pages/attendance-scanner.js?v=35115d692c",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/booth-form-C0sgMaRX.js",
 			"/assets/react/chunks/client-BqV-FI-Z.js",
@@ -39698,7 +39704,7 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/booths-C2sdObdh.js",
 			"/assets/react/chunks/brand-DuAM0DqV.js",
@@ -39712,7 +39718,7 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
@@ -39732,7 +39738,7 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
@@ -39752,7 +39758,7 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
@@ -39772,13 +39778,13 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
@@ -39797,7 +39803,7 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
 			"/assets/react/chunks/events-B4YWVDES.js",
@@ -39812,7 +39818,7 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
@@ -39833,7 +39839,7 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Bx2qrS8K.js",
 			"/assets/react/chunks/feed-BPceRIl_.js",
@@ -39860,13 +39866,13 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
@@ -39879,7 +39885,7 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/my-attendance-task-Bm_NPqpP.js",
@@ -39913,7 +39919,7 @@ var info = [
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
@@ -39926,7 +39932,7 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
@@ -39946,7 +39952,7 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=eb2ec86187",
+		"script": "/assets/react/app.js?v=77d4b9d90e",
 		"preloads": [
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-BJaGjsKF.js",
@@ -39998,15 +40004,15 @@ var bundles = {
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=6f0262be7b",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=46a22a6b4c",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=0cf25a90b9",
-	"index": "/assets/react/index.js?v=bbd719fd0e",
+	"index": "/assets/react/index.js?v=6d85b04a75",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=647860b368",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=066345f291",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=d3ab429267",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=1935e58759",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=7685d01c45",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=2ba2270567",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=35115d692c",
 	"pages/event-reports": "/assets/react/pages/event-reports.js?v=bcd5522758",
 	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=77390295e4",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=d8d40210b4",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=2560e882f0",
 	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=f13415ce5b",
 	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=75e7320fe8",
 	"pages/reset-password": "/assets/react/pages/reset-password.js?v=351a416e5c",
@@ -40014,7 +40020,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=e63d6248a5",
 	"speaker-request": "/assets/react/speaker-request.js?v=666e70891e",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=f0daae1587",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=ae86ec18aa",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

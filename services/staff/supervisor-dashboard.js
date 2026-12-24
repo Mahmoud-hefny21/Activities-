@@ -58,7 +58,7 @@ function registerSupervisorDashboard(app, deps) {
     try {
       const records = await AttendanceRecord.find({ clubId: 0, supervisorEmail: req.supervisor.email, approvalStatus: 'pending_supervisor' }).sort({ attendedAt: -1 }).lean();
       const closureMap = await attendanceClosureMapFor(records);
-      const reviewable = (await require('../attendance/event-attendance-context').withCheckout(records, { Club, UniversityContent: deps.UniversityContent })).filter(record => isAttendanceActivityEnded(record.eventDate) || closureMap.has(attendanceActivityKey(record)));
+      const reviewable = (await require('../attendance/event-attendance-context').withCheckout(records, { Club, UniversityContent: deps.UniversityContent, AttendanceActivityClosure: deps.AttendanceActivityClosure })).filter(record => isAttendanceActivityEnded(record.eventDate) || closureMap.has(attendanceActivityKey(record)));
       const groups = new Map();
       for (const record of reviewable) {
         const audience = record.attendanceAudience === 'all_students' ? 'all_students' : 'members';
