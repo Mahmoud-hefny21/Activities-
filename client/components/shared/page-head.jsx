@@ -2,7 +2,7 @@
 // To ship a changed stylesheet or classic script, bump its version here once: every page follows.
 
 const VERSIONS = {
-  '/assets/css/base.css': '20261224scroll1',
+  '/assets/css/base.css': '20261224quiet2',
   '/assets/css/content-pagination.css': '20261202undo1',
   '/assets/css/dark.css': '20261224help1',
   '/assets/css/event-modal.css': '20261207clean1',
@@ -33,7 +33,7 @@ const VERSIONS = {
   '/assets/css/pages/password-recovery.css': '20261202undo1',
   '/assets/css/pages/portal-details.css': '20261223photo1',
   '/assets/css/pages/post-event-reports.css': '20261221dean1',
-  '/assets/css/pages/privacy-policy.css': '20261224policy22',
+  '/assets/css/pages/privacy-policy.css': '20261224policy25',
   '/assets/css/pages/public-listings.css': '20261223photo1',
   '/assets/css/pages/reverse-attendance.css': '20261224scan2',
   '/assets/css/pages/saved.css': '20261223saved1',
@@ -60,7 +60,7 @@ const VERSIONS = {
   '/assets/js/saved-content.js': '20261207confirm1',
   '/assets/js/search-text.js': '20261202search1',
   '/assets/js/shared.js': '20261224logos3',
-  '/assets/js/site-loading.js': '20261223prompt3',
+  '/assets/js/site-loading.js': '20261224quiet1',
   '/assets/js/story-layout-editor.js': '20261202sharemenu',
   '/assets/js/story-share-card.js': '20261202sharemenu',
   '/assets/js/student-fields.js': '20261224majors1',
@@ -194,13 +194,13 @@ export function ToolHead({ title, zoom = false, features, styles: own, late = []
 
 // The body of the pages that React draws completely: site header, an empty <main> for the page's App, footer
 // and the layout scripts. Call it, never use it as a component: the in-app router looks for <main> in what
-// Body() returns (client/app/head.js).
-export function pageFrame(mainClass, shell = true) {
+// Body() returns (client/app/head.js). content: what the server already shows in <main>, without hooks.
+export function pageFrame(mainClass, shell = true, content = null) {
   const top = (
     <>
       <div id="site-header"></div>
       {' '}
-      <main className={mainClass} data-react-root></main>
+      <main className={mainClass} data-react-root>{content}</main>
     </>
   );
   return (

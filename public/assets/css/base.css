@@ -329,6 +329,17 @@ html.site-startup-pending .site-startup-ring::after {
   animation: startup-ring-spin .9s linear infinite;
 }
 :root[data-theme="dark"].site-startup-pending::before { background: var(--bg-main); }
+/* Between two pages of the site (site-loading.js): no loading screen, the old page stays until this one is ready. */
+html.site-startup-quiet::before, html.site-startup-quiet::after, .site-startup-quiet :is(.site-startup-cover, .site-startup-ring) { display: none !important; }
+html.site-startup-quiet body { opacity: 0; }
+/* The browser holds a picture of the old page for as long as the class is there, then shows the new page at once.
+   Browsers without page transitions show the plain background for that moment. */
+@view-transition { navigation: auto; }
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) { opacity: 0; }
+html.site-startup-quiet::view-transition-old(root) { opacity: 1; animation: site-page-hold 1s linear; }
+html.site-startup-quiet::view-transition-new(root) { opacity: 0; }
+@keyframes site-page-hold { from, to { opacity: 1; } }
 @keyframes startup-ring-spin {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }

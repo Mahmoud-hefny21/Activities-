@@ -14,7 +14,7 @@ const deferred = () => {
   return { promise, resolve, reject };
 };
 
-function loader(fetch) {
+function loader(fetch, referrer = '') {
   const classes = new Set();
   const timers = new Map();
   const frames = [];
@@ -25,7 +25,7 @@ function loader(fetch) {
     add: value => classes.add(value), remove: value => classes.delete(value), contains: value => classes.has(value)
   };
   const document = {
-    documentElement: { classList }, readyState: 'complete',
+    referrer, documentElement: { classList }, readyState: 'complete',
     body: { append() {} }, addEventListener() {}, getElementById: () => null, querySelector: () => null,
     createElement: () => {
       const element = { classList: { toggle() {}, remove() {} }, setAttribute() {}, remove() { this.removed = true; } };
@@ -42,7 +42,7 @@ function loader(fetch) {
     { window, document, Request, URL, Promise, setTimeout: window.setTimeout, clearTimeout: window.clearTimeout,
       MutationObserver: class { observe() {} }, performance: { getEntriesByType: () => [{ type: 'navigate' }] }, location: { hash: '' }, decodeURIComponent });
   return {
-    window, pending: () => classes.has('site-startup-pending'),
+    window, quiet: () => classes.has('site-startup-quiet'), pending: () => classes.has('site-startup-pending'),
     covers: () => elements.filter(e => e.className === 'site-startup-cover' && !e.removed).length,
     async settle(milliseconds = 200) {
       now += milliseconds;
@@ -68,6 +68,14 @@ test('the page appears after first paint while JSON continues loading', async ()
   assert.deepEqual(await consuming, [{ id: 1 }]);
   await app.settle();
   assert.equal(app.pending(), false);
+});
+
+test('the loading screen stays away between two pages of the site, and shows on a first visit', async () => {
+  const inside = loader(async () => new Response('{}'), 'https://example.test/pages/help.html');
+  assert.equal(inside.quiet(), true);
+  await inside.settle();
+  assert.equal(inside.quiet() || inside.pending(), false);
+  for (const referrer of ['', 'https://example.test.other.com/']) assert.equal(loader(async () => new Response('{}'), referrer).quiet(), false);
 });
 
 test('slow dashboard rendering does not hold the startup cover over the page', async () => {

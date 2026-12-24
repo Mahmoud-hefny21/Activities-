@@ -85,6 +85,12 @@
   const MAX_BACKGROUND_TASKS = 4;
 
   root.classList.add('site-startup-pending');
+  // Coming from another page of the site: nothing is painted until the new page is ready, so the browser keeps the
+  // old one on the screen and the loading screen does not flash between them. A page that is slow still shows it.
+  if (navigationEntry?.type !== 'reload' && String(document.referrer || '').startsWith(window.location.origin + '/')) {
+    root.classList.add('site-startup-quiet');
+    window.setTimeout(() => root.classList.remove('site-startup-quiet'), 600);
+  }
 
   function releaseStartupScreen() {
     if (startupReleased) return;
@@ -92,6 +98,7 @@
     window.clearTimeout(startupReleaseTimer);
     window.clearTimeout(startupDeadlineTimer);
     root.classList.remove('site-startup-pending');
+    root.classList.remove('site-startup-quiet');
     startupCover?.remove();
     startupCover = null;
     runNextAfterStartupTask();

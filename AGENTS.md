@@ -39,7 +39,7 @@ anything users see or do. Read all of this before changing code.
 - `npm run build:react` compiles the pages into `build/react-pages.mjs` (server rendering) and the
   client bundles into `public/assets/react/`. The server renders every page ONCE at startup:
   **restart the server after every build** or it serves stale HTML.
-- `client/app/` is the SPA router (`routes.js` lists in-app pages). `client/components/` holds
+- `client/app/` is the SPA router (`routes.js` lists in-app pages). Between two other pages of the site there is no loading screen: the browser keeps the old page until the new one is ready (`site-startup-quiet` in `site-loading.js` and `foundation.css`). `client/components/` holds
   the React components by feature: admin, applications, attendance, clubs, club-dashboard, content, home, staff,
   student, and shared (page head, navigation, small parts every page uses).
 - `client/lib/` holds code without its own markup that several features share (`helpers.js` for the small helpers, `mount.jsx`, `when-ready.js`, `brand.js` for the

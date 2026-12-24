@@ -1435,7 +1435,7 @@ var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 var import_react = require_react();
 var import_jsx_runtime = require_jsx_runtime();
 var VERSIONS = {
-	"/assets/css/base.css": "20261224scroll1",
+	"/assets/css/base.css": "20261224quiet2",
 	"/assets/css/content-pagination.css": "20261202undo1",
 	"/assets/css/dark.css": "20261224help1",
 	"/assets/css/event-modal.css": "20261207clean1",
@@ -1466,7 +1466,7 @@ var VERSIONS = {
 	"/assets/css/pages/password-recovery.css": "20261202undo1",
 	"/assets/css/pages/portal-details.css": "20261223photo1",
 	"/assets/css/pages/post-event-reports.css": "20261221dean1",
-	"/assets/css/pages/privacy-policy.css": "20261224policy22",
+	"/assets/css/pages/privacy-policy.css": "20261224policy25",
 	"/assets/css/pages/public-listings.css": "20261223photo1",
 	"/assets/css/pages/reverse-attendance.css": "20261224scan2",
 	"/assets/css/pages/saved.css": "20261223saved1",
@@ -1493,7 +1493,7 @@ var VERSIONS = {
 	"/assets/js/saved-content.js": "20261207confirm1",
 	"/assets/js/search-text.js": "20261202search1",
 	"/assets/js/shared.js": "20261224logos3",
-	"/assets/js/site-loading.js": "20261223prompt3",
+	"/assets/js/site-loading.js": "20261224quiet1",
 	"/assets/js/story-layout-editor.js": "20261202sharemenu",
 	"/assets/js/story-share-card.js": "20261202sharemenu",
 	"/assets/js/student-fields.js": "20261224majors1",
@@ -1661,13 +1661,14 @@ function ToolHead({ title, zoom = false, features, styles: own, late = [], first
 		children
 	] });
 }
-function pageFrame(mainClass, shell = true) {
+function pageFrame(mainClass, shell = true, content = null) {
 	const top = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
 		" ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
 			className: mainClass,
-			"data-react-root": true
+			"data-react-root": true,
+			children: content
 		})
 	] });
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
@@ -2019,7 +2020,7 @@ function Body$46() {
 }
 // client/views/attendance.jsx
 var attendance_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$38,
+	App: () => App$39,
 	Body: () => Body$45,
 	Head: () => Head$42,
 	htmlProps: () => htmlProps$42
@@ -2098,7 +2099,7 @@ function Body$45() {
 		})
 	] });
 }
-function App$38() {
+function App$39() {
 	const { token, qrCode } = (0, import_react.useMemo)(() => {
 		const params = new URLSearchParams(window.location.search);
 		return {
@@ -5139,7 +5140,7 @@ function Detail$3({ kind, id, onReady, onError }) {
 }
 // client/views/dashboards/custom-role.jsx
 var custom_role_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$37,
+	App: () => App$38,
 	Body: () => Body$41,
 	Head: () => Head$41,
 	bodyProps: () => bodyProps$11,
@@ -5227,7 +5228,7 @@ var HELP = {
 	notifications: "Open your workflow updates"
 };
 var api$3 = (url) => api$4(url, {}, "Dashboard access could not be confirmed.");
-function App$37() {
+function App$38() {
 	const [role, setRole] = (0, import_react.useState)(null);
 	const [total, setTotal] = (0, import_react.useState)(null);
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading your assigned tools…");
@@ -8579,7 +8580,7 @@ var shortDate$1 = (value) => parsed(value)?.toLocaleDateString("en-GB", {
 }) || "";
 // client/views/pages/report-downloads.jsx
 var report_downloads_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$36,
+	App: () => App$37,
 	Body: () => Body$40,
 	Head: () => Head$40,
 	htmlProps: () => htmlProps$40,
@@ -8672,7 +8673,7 @@ function EventCard$3({ item, hidden, openAudience, params, setFeedback }) {
 		]
 	});
 }
-function App$36({ kind, audience, card = false, onReady }) {
+function App$37({ kind, audience, card = false, onReady }) {
 	const attendance = kind === "attendance";
 	const openAudience = attendance && (audience || new URLSearchParams(location.search).get("audience")) === "all_students";
 	const [clubs, setClubs] = (0, import_react.useState)(null);
@@ -11837,7 +11838,7 @@ function ReviewCard({ title, note, children }) {
 }
 // client/views/dashboards/dean-dashboard.jsx
 var dean_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$35,
+	App: () => App$36,
 	Body: () => Body$39,
 	Head: () => Head$39,
 	bodyProps: () => bodyProps$10,
@@ -12147,7 +12148,7 @@ function Body$39() {
 		})
 	});
 }
-function App$35() {
+function App$36() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}),
@@ -12165,7 +12166,7 @@ function App$35() {
 }
 // client/views/dashboards/english-dashboard.jsx
 var english_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$34,
+	App: () => App$35,
 	Body: () => Body$38,
 	Head: () => Head$38,
 	bodyProps: () => bodyProps$9,
@@ -12227,7 +12228,7 @@ function Body$38() {
 		})
 	});
 }
-function App$34() {
+function App$35() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}) });
 }
 // client/components/content/public-content.jsx
@@ -13386,7 +13387,7 @@ function RegistrationCards({ events, emptyText = "No club events are available y
 }
 // client/views/dashboards/miu-events-dashboard.jsx
 var miu_events_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$33,
+	App: () => App$34,
 	Body: () => Body$37,
 	Head: () => Head$37,
 	bodyProps: () => bodyProps$8,
@@ -14294,7 +14295,7 @@ function RegistrationsPanel({ openRef }) {
 		})
 	] });
 }
-function App$33({ standalone = true }) {
+function App$34({ standalone = true }) {
 	const [posts, setPosts] = (0, import_react.useState)(null);
 	const [readOnly, setReadOnly] = (0, import_react.useState)(false);
 	const [listMessage, setListMessage] = (0, import_react.useState)({ text: null });
@@ -14837,7 +14838,7 @@ function PrStudentAttendance() {
 }
 // client/views/dashboards/pr-dashboard.jsx
 var pr_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$32,
+	App: () => App$33,
 	Body: () => Body$36,
 	Head: () => Head$36,
 	bodyProps: () => bodyProps$7,
@@ -15057,7 +15058,7 @@ function Body$36() {
 		})
 	});
 }
-function App$32() {
+function App$33() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}),
@@ -15071,7 +15072,7 @@ function App$32() {
 }
 // client/views/dashboards/security-dashboard.jsx
 var security_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$31,
+	App: () => App$32,
 	Body: () => Body$35,
 	Head: () => Head$35,
 	bodyProps: () => bodyProps$6,
@@ -15124,12 +15125,12 @@ function Body$35() {
 		})
 	});
 }
-function App$31() {
+function App$32() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeReview, {}) });
 }
 // client/views/dashboards/sso-dashboard.jsx
 var sso_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$30,
+	App: () => App$31,
 	Body: () => Body$34,
 	Head: () => Head$34,
 	bodyProps: () => bodyProps$5,
@@ -15193,7 +15194,7 @@ function Body$34() {
 		})
 	});
 }
-function App$30() {
+function App$31() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceApprovals, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeAttendance, {})] });
 }
 // client/components/student/details-prompt.jsx
@@ -15441,7 +15442,7 @@ function AttentionList({ waiting, loaded }) {
 }
 // client/views/dashboards/supervisor-dashboard.jsx
 var supervisor_dashboard_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$29,
+	App: () => App$30,
 	Body: () => Body$33,
 	Head: () => Head$33,
 	bodyProps: () => bodyProps$4,
@@ -16522,7 +16523,7 @@ function RequestDialog({ open, ctl }) {
 		]
 	});
 }
-function App$29() {
+function App$30() {
 	const [shown, setShown] = (0, import_react.useState)(null);
 	const [dialog, setDialog] = (0, import_react.useState)(null);
 	const s = (0, import_react.useRef)(null);
@@ -22264,7 +22265,7 @@ function StudentCheckinAuto() {
 }
 // client/views/index.jsx
 var views_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$28,
+	App: () => App$29,
 	Body: () => Body$32,
 	Head: () => Head$32,
 	bodyProps: () => bodyProps$3,
@@ -27670,7 +27671,7 @@ function Body$32() {
 		})
 	] });
 }
-function App$28() {
+function App$29() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomepageCopy, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(HomepageClubStats, {}),
@@ -27853,7 +27854,7 @@ function PasswordInput({ ref, className, ...props }) {
 }
 // client/views/pages/admin-login.jsx
 var admin_login_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$27,
+	App: () => App$28,
 	Body: () => Body$30,
 	Head: () => Head$30,
 	htmlProps: () => htmlProps$30
@@ -28055,7 +28056,7 @@ function GoogleSignIn({ start }) {
 		]
 	});
 }
-function App$27() {
+function App$28() {
 	const [mode, setMode] = (0, import_react.useState)(null);
 	const [busy, setBusy] = (0, import_react.useState)(true);
 	const [blocked, setBlocked] = (0, import_react.useState)(false);
@@ -28267,7 +28268,7 @@ function App$27() {
 }
 // client/views/pages/applicant-login.jsx
 var applicant_login_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$26,
+	App: () => App$27,
 	Body: () => Body$29,
 	Head: () => Head$29,
 	htmlProps: () => htmlProps$29
@@ -28366,7 +28367,7 @@ function GoogleIcon() {
 		]
 	});
 }
-function App$26() {
+function App$27() {
 	const [wording] = (0, import_react.useState)(() => signedInBefore() ? "Login" : "Sign In");
 	const [feedback, setFeedback] = (0, import_react.useState)({
 		text: "",
@@ -28690,7 +28691,7 @@ function App$26() {
 }
 // client/views/pages/ask-ai.jsx
 var ask_ai_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$25,
+	App: () => App$26,
 	Body: () => Body$28,
 	Head: () => Head$28,
 	htmlProps: () => htmlProps$28
@@ -28824,7 +28825,7 @@ function Message({ message, onRetry }) {
 		})]
 	});
 }
-function App$25() {
+function App$26() {
 	const [mode, setMode] = (0, import_react.useState)("Checking answer mode…");
 	const [messages, setMessages] = (0, import_react.useState)(() => [greeting()]);
 	const [pending, setPending] = (0, import_react.useState)(false);
@@ -29624,7 +29625,7 @@ function StudentQr() {
 }
 // client/views/pages/attendance-qr.jsx
 var attendance_qr_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$24,
+	App: () => App$25,
 	Body: () => Body$27,
 	Head: () => Head$27,
 	htmlProps: () => htmlProps$27
@@ -29656,7 +29657,7 @@ function Body$27() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
-function App$24() {
+function App$25() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentQr, {});
 }
 // circle-code/circle-schedule.js
@@ -30877,7 +30878,7 @@ function Scanner() {
 }
 // client/views/pages/attendance-scanner.jsx
 var attendance_scanner_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$23,
+	App: () => App$24,
 	Body: () => Body$26,
 	Head: () => Head$26,
 	htmlProps: () => htmlProps$26
@@ -30909,7 +30910,7 @@ function Body$26() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
 	] });
 }
-function App$23() {
+function App$24() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scanner, {});
 }
 // client/components/content/content-studio.jsx
@@ -31954,7 +31955,7 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 }
 // client/views/pages/booth-form.jsx
 var booth_form_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$22,
+	App: () => App$23,
 	Body: () => Body$25,
 	Head: () => Head$25,
 	htmlProps: () => htmlProps$25
@@ -31975,7 +31976,7 @@ var FIELDS$2 = {
 	boothContact: "boothContactInput",
 	boothNotes: "boothNotesInput"
 };
-function App$22() {
+function App$23() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ContentStudio, {
 		type: "booth",
 		pageTitle: "Booth Studio",
@@ -32088,7 +32089,7 @@ function App$22() {
 }
 // client/views/pages/booths.jsx
 var booths_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$21,
+	App: () => App$22,
 	Body: () => Body$24,
 	Head: () => Head$24,
 	htmlProps: () => htmlProps$24
@@ -32183,7 +32184,7 @@ function BoothCard({ booth, onOpen }) {
 		}
 	});
 }
-function App$21() {
+function App$22() {
 	const pager = usePagedContent("booths", { search: true });
 	const [activeFilter, setActiveFilter] = (0, import_react.useState)("all");
 	const [open, setOpen] = (0, import_react.useState)(null);
@@ -32472,7 +32473,7 @@ function YearPlanPanel({ enabled }) {
 }
 // client/views/pages/club-content.jsx
 var club_content_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$20,
+	App: () => App$21,
 	Body: () => Body$23,
 	Head: () => Head$23,
 	htmlProps: () => htmlProps$23
@@ -32534,7 +32535,7 @@ var LINKS$1 = [
 	["booth-form", "Booths"]
 ];
 var allowed = (types, file) => !types || types.includes(file.replace("-form", ""));
-function App$20() {
+function App$21() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ContentStudio, {
 		pageTitle: "Content Studio",
 		label: "CLUB CONTENT",
@@ -32587,7 +32588,7 @@ function App$20() {
 }
 // client/views/pages/entry-permit-form.jsx
 var entry_permit_form_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$19,
+	App: () => App$20,
 	Body: () => Body$22,
 	Head: () => Head$22,
 	htmlProps: () => htmlProps$22
@@ -32602,7 +32603,7 @@ var newRow = (values = {}) => ({
 	number: values.number || "",
 	details: values.details || ""
 });
-function App$19() {
+function App$20() {
 	const [rows, setRows] = (0, import_react.useState)(() => [newRow()]);
 	const rowsRef = (0, import_react.useRef)(rows);
 	rowsRef.current = rows;
@@ -32860,7 +32861,7 @@ function App$19() {
 }
 // client/views/pages/event-form.jsx
 var event_form_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$18,
+	App: () => App$19,
 	Body: () => Body$21,
 	Head: () => Head$21,
 	htmlProps: () => htmlProps$21
@@ -32871,7 +32872,7 @@ var Head$21 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudioHead, {
 	scripts: ["cloudinary-upload"]
 });
 var Body$21 = () => pageFrame("app-container", false);
-function App$18() {
+function App$19() {
 	const image = (0, import_react.useRef)("");
 	async function collect(form, say) {
 		const input = form.elements.imageInput;
@@ -33080,7 +33081,7 @@ function App$18() {
 }
 // client/views/pages/event-reports.jsx
 var event_reports_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$17,
+	App: () => App$18,
 	Body: () => Body$20,
 	Head: () => Head$20,
 	htmlProps: () => htmlProps$20,
@@ -33191,7 +33192,7 @@ function EventReport({ event, role, onSave }) {
 		]
 	});
 }
-function App$17({ standalone, onReady }) {
+function App$18({ standalone, onReady }) {
 	const [clubs, setClubs] = (0, import_react.useState)(null);
 	const [role, setRole] = (0, import_react.useState)("");
 	const [feedback, setFeedback] = (0, import_react.useState)("Loading authorized clubs…");
@@ -33591,7 +33592,7 @@ function EventCompletion({ clubId, eventIndex }) {
 }
 // client/views/pages/event.jsx
 var event_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$16,
+	App: () => App$17,
 	Body: () => Body$19,
 	Head: () => Head$19,
 	bodyProps: () => bodyProps$2,
@@ -33670,7 +33671,7 @@ function EventImage({ event }) {
 		]
 	});
 }
-function App$16() {
+function App$17() {
 	const [{ clubId, eventIndex, universityId, back }] = (0, import_react.useState)(readParams);
 	const university = Number.isInteger(universityId) && universityId > 0;
 	const [status, setStatus] = (0, import_react.useState)("Loading event…");
@@ -33913,7 +33914,7 @@ function App$16() {
 }
 // client/views/pages/events.jsx
 var events_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$15,
+	App: () => App$16,
 	Body: () => Body$18,
 	Head: () => Head$18,
 	htmlProps: () => htmlProps$18
@@ -34075,7 +34076,7 @@ function EventCard$2({ event, index, onError }) {
 		}
 	});
 }
-function App$15() {
+function App$16() {
 	const pager = usePagedContent("events", { search: true });
 	const [sort, setSort] = (0, import_react.useState)("upcoming");
 	const [saveError, setSaveError] = (0, import_react.useState)("");
@@ -34248,7 +34249,7 @@ function App$15() {
 }
 // client/views/pages/feed-form.jsx
 var feed_form_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$14,
+	App: () => App$15,
 	Body: () => Body$17,
 	Head: () => Head$17,
 	htmlProps: () => htmlProps$17
@@ -34270,7 +34271,7 @@ var release = (item) => {
 	if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
 };
 var mediaUrl = (entry) => typeof entry === "string" ? entry : entry?.url || "";
-function App$14() {
+function App$15() {
 	const [format, setFormat] = (0, import_react.useState)("post");
 	const [items, setItems] = (0, import_react.useState)([]);
 	const itemsRef = (0, import_react.useRef)(items);
@@ -35957,7 +35958,7 @@ function FeedStories({ reloadRef }) {
 }
 // client/views/pages/feed.jsx
 var feed_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$13,
+	App: () => App$14,
 	Body: () => Body$16,
 	Head: () => Head$16,
 	htmlProps: () => htmlProps$16
@@ -36540,7 +36541,7 @@ function PostView({ children, feedKey, onClose }) {
 var FILTERS$2 = [["all", "All"], ["announcements", "Announcements"]];
 var MORE_FILTERS = [["events", "Events"], ["activities", "Activities"]];
 var SHARED_KEY = /^[1-9]\d{0,15}\.(posts|events)\.(r[1-9]\d{0,15}|h[0-9a-f]{32})$/;
-function App$13() {
+function App$14() {
 	const [params] = (0, import_react.useState)(() => new URLSearchParams(location.search));
 	const requestedPost = Number(params.get("post"));
 	const pager = usePagedContent("feed", { post: Number.isSafeInteger(requestedPost) && requestedPost > 0 ? requestedPost : 0 });
@@ -36775,7 +36776,7 @@ function App$13() {
 }
 // client/views/pages/forgot-password.jsx
 var forgot_password_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$12,
+	App: () => App$13,
 	Body: () => Body$15,
 	Head: () => Head$15,
 	htmlProps: () => htmlProps$15
@@ -36790,7 +36791,7 @@ var Head$15 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	styles: ["pages/password-recovery", "modal-controls"]
 });
 var Body$15 = () => pageFrame("app-container");
-function App$12() {
+function App$13() {
 	const formRef = (0, import_react.useRef)(null);
 	const emailRef = (0, import_react.useRef)(null);
 	const [busy, setBusy] = (0, import_react.useState)(false);
@@ -36909,7 +36910,7 @@ function App$12() {
 }
 // client/views/pages/privacy-policy.jsx
 var privacy_policy_exports = /* @__PURE__ */ __exportAll({
-	App: () => App$11,
+	App: () => App$12,
 	Body: () => Body$14,
 	Head: () => Head$14,
 	Icon: () => Icon$1,
@@ -36927,7 +36928,7 @@ var Head$14 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 	}),
 	styles: ["pages/privacy-policy", "modal-controls"]
 });
-var EVENTS_BEFORE = 100;
+var EVENTS_AT_LEAST = 100;
 var SECTIONS = [
 	["Your Information", "We only ask for what is needed to join clubs, take part in events and use the website."],
 	["How It Is Used", "Your information helps us manage your activities, send you updates and improve your experience."],
@@ -36936,78 +36937,58 @@ var SECTIONS = [
 	["Security and Cookies", "We work to keep your information safe. Cookies keep you signed in and help us improve the website."],
 	["Your Rights", "You can ask to see, correct or delete your information at any time."]
 ];
-function Body$14() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "page-shell",
+var Content = ({ clubs, started }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
+		className: "miu-ref-hero",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "miu-ref-hero-copy",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "admin-eyebrow",
+					children: "Student clubs and activities at MIU"
+				}),
 				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-					className: "app-container privacy-page",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-							className: "miu-ref-hero",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "miu-ref-hero-copy",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "admin-eyebrow",
-										children: "Student clubs and activities at MIU"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
-										className: "miu-ref-hero-title",
-										children: ["About & ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Privacy" })]
-									})
-								]
-							})
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							"data-react-root": true,
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(About, { clubs: [] })
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-							className: "privacy-content",
-							id: "policy",
-							"aria-labelledby": "policyTitle",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									id: "policyTitle",
-									children: "Privacy Policy"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Misr International University respects your privacy and is committed to protecting your information. We may update this policy from time to time." }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-									className: "privacy-date",
-									children: ["Effective ", UPDATED]
-								})
-							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-								className: "primary-btn",
-								href: "tel:19648",
-								children: "Call 19648"
-							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "privacy-sections",
-								children: SECTIONS.map(([title, text]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: title }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: text })] }, title))
-							})]
-						})
-					]
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
+					className: "miu-ref-hero-title",
+					children: ["About & ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Privacy" })]
 				})
 			]
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: asset("/assets/js/layout.js"),
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: asset("/assets/js/theme.js"),
-			defer: true
 		})
-	] });
-}
+	}),
+	" ",
+	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "about-live",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(About, {
+			clubs,
+			started
+		})
+	}),
+	" ",
+	/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
+		className: "privacy-content",
+		id: "policy",
+		"aria-labelledby": "policyTitle",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				id: "policyTitle",
+				children: "Privacy Policy"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Misr International University respects your privacy and is committed to protecting your information. We may update this policy from time to time." }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+				className: "privacy-date",
+				children: ["Effective ", UPDATED]
+			})
+		] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+			className: "primary-btn",
+			href: "tel:19648",
+			children: "Call 19648"
+		})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "privacy-sections",
+			children: SECTIONS.map(([title, text]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: title }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: text })] }, title))
+		})]
+	})
+] });
+var Body$14 = () => pageFrame("app-container privacy-page", true, /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Content, { clubs: [] }));
 var newestPhotos = (clubs) => clubs.flatMap((club) => [...club.events || [], ...club.posts || []].filter((item) => item?.image).map((item) => ({
 	src: item.image,
 	alt: `${club.name}: ${item.title || ""}`,
@@ -37114,7 +37095,7 @@ function About({ clubs, started }) {
 			icons$1.people
 		],
 		[
-			EVENTS_BEFORE + clubs.flatMap((club) => club.events || []).filter((event) => event?.date && String(event.date) <= today).length,
+			Math.max(EVENTS_AT_LEAST, clubs.flatMap((club) => club.events || []).filter((event) => event?.date && String(event.date) <= today).length),
 			"Events",
 			icons$1.calendar,
 			true
@@ -37191,7 +37172,7 @@ function About({ clubs, started }) {
 		})
 	] });
 }
-function App$11() {
+function App$12() {
 	const [clubs, setClubs] = (0, import_react.useState)([]);
 	const load = () => fetch("/api/clubs?media=links", { cache: "no-cache" }).then((response) => response.ok ? response.json() : null).then((list) => {
 		if (Array.isArray(list)) setClubs(list);
@@ -37202,6 +37183,9 @@ function App$11() {
 	useLiveRefresh(load);
 	const loaded = clubs.length > 0;
 	const [started, setStarted] = (0, import_react.useState)(false);
+	(0, import_react.useLayoutEffect)(() => {
+		if (loaded && window.location.hash === "#policy") document.getElementById("policy").scrollIntoView({ behavior: "instant" });
+	}, [loaded]);
 	(0, import_react.useEffect)(() => {
 		if (!loaded) return void 0;
 		const until = Date.now() + 2e3;
@@ -37212,13 +37196,14 @@ function App$11() {
 		}, 80);
 		return () => clearInterval(timer);
 	}, [loaded]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(About, {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Content, {
 		clubs,
 		started
 	});
 }
 // client/views/pages/help.jsx
 var help_exports = /* @__PURE__ */ __exportAll({
+	App: () => App$11,
 	Body: () => Body$13,
 	Head: () => Head$13,
 	htmlProps: () => htmlProps$13
@@ -37259,15 +37244,9 @@ var LINKS = [
 		icons$1.company()
 	],
 	[
-		"Reset Password",
-		"/pages/forgot-password.html",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Icon$1, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
-			x: "5",
-			y: "11",
-			width: "14",
-			height: "9",
-			rx: "2"
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 11V8a4 4 0 0 1 8 0v3" })] })
+		"Feed",
+		"/pages/feed.html",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon$1, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M5 19h.01M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14" }) })
 	],
 	[
 		"Privacy Policy",
@@ -37292,7 +37271,14 @@ var QUESTIONS = [
 		}),
 		"."
 	] })],
-	["No password email?", "Check your email address and the spam folder, then ask your club’s president."],
+	["Can’t sign in?", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		"Students sign in with their MIU Google email. For help with it, contact MIU: ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+			href: "tel:19648",
+			children: "19648"
+		}),
+		"."
+	] })],
 	["A question about an event or attendance?", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		"See the details in ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
@@ -37303,98 +37289,75 @@ var QUESTIONS = [
 	] })]
 ];
 var phone = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon$1, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M6.5 3.5h3l1.5 4.5-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2 4.5 1.5v3a2 2 0 0 1-2.200 2A16.5 16.5 0 0 1 4.5 5.700a2 2 0 0 1 2-2.200Z" }) });
-function Body$13() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "page-shell",
+var App$11 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
+		className: "miu-ref-hero",
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "miu-ref-hero-copy",
 			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "admin-eyebrow",
+					children: "Answers and ways to reach us"
+				}),
 				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-					className: "app-container privacy-page help-page",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
-							className: "miu-ref-hero",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "miu-ref-hero-copy",
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "admin-eyebrow",
-										children: "Answers and ways to reach us"
-									}),
-									" ",
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
-										className: "miu-ref-hero-title",
-										children: ["Help & ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Contact" })]
-									})
-								]
-							})
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "about-clubs",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
-								className: "about-intro",
-								"aria-labelledby": "helpLinksTitle",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-									id: "helpLinksTitle",
-									children: "Quick Links"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-									className: "about-why",
-									children: LINKS.map(([label, href, icon]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
-										href,
-										children: [icon, label]
-									}) }, href))
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "about-goals",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", { children: [phone, "Contact MIU"] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Misr International University hotline." }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-										href: "tel:19648",
-										children: "Call 19648"
-									}),
-									phone
-								] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", { children: [icons$1.people(), "Your Club"] }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "For applications, events and attendance." }),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-										href: "/clubs",
-										children: "Explore Clubs"
-									}),
-									icons$1.people()
-								] })]
-							})]
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-							className: "privacy-content",
-							"aria-labelledby": "faqTitle",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-								id: "faqTitle",
-								children: "Common Questions"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "privacy-sections",
-								children: QUESTIONS.map(([question, answer]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: question }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: answer })] }, question))
-							})]
-						})
-					]
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h1", {
+					className: "miu-ref-hero-title",
+					children: ["Help & ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("em", { children: "Contact" })]
 				})
 			]
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: asset("/assets/js/layout.js"),
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: asset("/assets/js/theme.js"),
-			defer: true
 		})
-	] });
-}
+	}),
+	" ",
+	/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "about-clubs",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
+			className: "about-intro",
+			"aria-labelledby": "helpLinksTitle",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				id: "helpLinksTitle",
+				children: "Quick Links"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
+				className: "about-why",
+				children: LINKS.map(([label, href, icon]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+					href,
+					children: [icon, label]
+				}) }, href))
+			})]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "about-goals",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", { children: [phone, "Contact MIU"] }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Misr International University hotline." }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					href: "tel:19648",
+					children: "Call 19648"
+				}),
+				phone
+			] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", { children: [icons$1.people(), "Your Club"] }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "For applications, events and attendance." }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+					href: "/clubs",
+					children: "Explore Clubs"
+				}),
+				icons$1.people()
+			] })]
+		})]
+	}),
+	" ",
+	/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "privacy-content",
+		"aria-labelledby": "faqTitle",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+			id: "faqTitle",
+			children: "Common Questions"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "privacy-sections",
+			children: QUESTIONS.map(([question, answer]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: question }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: answer })] }, question))
+		})]
+	})
+] });
+var Body$13 = () => pageFrame("app-container privacy-page help-page", true, /* @__PURE__ */ (0, import_jsx_runtime.jsx)(App$11, {}));
 // client/views/pages/miu-attendance.jsx
 var miu_attendance_exports = /* @__PURE__ */ __exportAll({
 	App: () => App$10,
@@ -41724,7 +41687,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=85128f0183",
+		"script": "/assets/react/attendance.js?v=42911b4c93",
 		"preloads": [],
 		"spa": false
 	},
@@ -41748,14 +41711,14 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/custom-role-BrZECMhT.js",
+			"/assets/react/chunks/custom-role-CmUClZ0R.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js",
@@ -41765,49 +41728,49 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=6ea4542584",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=d58c39d87d",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=82d27e0915",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=03867ab51c",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=eeeff60df7",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=49ed8060e9",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=ccbaf25658",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=255352c647",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=82d27e0915",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=03867ab51c",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=db266405ef",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=dd666e627f",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=b913b49d63",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=cb967afa10",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=b80fc1e44d",
+		"script": "/assets/react/index.js?v=f726045205",
 		"preloads": [],
 		"spa": false
 	},
@@ -41819,46 +41782,46 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=a4314bc637",
+		"script": "/assets/react/pages/admin-login.js?v=bb2b5b5c17",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=be67042b76",
+		"script": "/assets/react/pages/applicant-login.js?v=c19fc1a33b",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=84282d39ee",
+		"script": "/assets/react/pages/ask-ai.js?v=60c6513b0e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=7e76f11248",
+		"script": "/assets/react/pages/attendance-qr.js?v=4ff87bb780",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=7897f26e62",
+		"script": "/assets/react/pages/attendance-scanner.js?v=5b90ac4d0d",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
-			"/assets/react/chunks/booth-form-Vj9j-LkQ.js",
+			"/assets/react/chunks/booth-form-DDTwGWgf.js",
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-5-XFuuK_.js",
+			"/assets/react/chunks/content-studio-DaGE8kfg.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -41869,13 +41832,13 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
-			"/assets/react/chunks/booths-B8O49KmK.js",
+			"/assets/react/chunks/booths-DuTobBVR.js",
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
@@ -41883,16 +41846,16 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/club-content-JnGf9X9g.js",
+			"/assets/react/chunks/club-content-C1QhENpA.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-5-XFuuK_.js",
+			"/assets/react/chunks/content-studio-DaGE8kfg.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -41903,16 +41866,16 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-5-XFuuK_.js",
-			"/assets/react/chunks/entry-permit-form-CTsxQ4HV.js",
+			"/assets/react/chunks/content-studio-DaGE8kfg.js",
+			"/assets/react/chunks/entry-permit-form-CIsJWzdj.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -41923,16 +41886,16 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-5-XFuuK_.js",
-			"/assets/react/chunks/event-form-Q4sqtCoy.js",
+			"/assets/react/chunks/content-studio-DaGE8kfg.js",
+			"/assets/react/chunks/event-form-p2HubVki.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -41943,21 +41906,21 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/event-C-e3gVWU.js",
+			"/assets/react/chunks/event-C2UI6PMY.js",
 			"/assets/react/chunks/event-registration-CaWIo4CX.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/saved-toast-CWwFfMYi.js",
@@ -41968,13 +41931,13 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/events-DhzNHBx3.js",
+			"/assets/react/chunks/events-D9u0Hrps.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
@@ -41983,16 +41946,16 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-5-XFuuK_.js",
-			"/assets/react/chunks/feed-form-Bs-dEWuI.js",
+			"/assets/react/chunks/content-studio-DaGE8kfg.js",
+			"/assets/react/chunks/feed-form-Clu-ItxO.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
@@ -42004,13 +41967,13 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/feed-DHKSlPzs.js",
+			"/assets/react/chunks/feed-BNGVbIYf.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
@@ -42019,30 +41982,38 @@ var info = [
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=63becc43f6",
+		"script": "/assets/react/pages/forgot-password.js?v=a655ca97b0",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/help.html",
-		"script": null,
-		"preloads": [],
-		"spa": false
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
+		"preloads": [
+			"/assets/react/chunks/help-C8qdDocN.js",
+			"/assets/react/chunks/helpers-BJYyjgmu.js",
+			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
+			"/assets/react/chunks/privacy-policy-C-zohP_F.js",
+			"/assets/react/chunks/public-content-D0t1SdiE.js",
+			"/assets/react/chunks/student-feedback-B4VUICOT.js"
+		],
+		"spa": true
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-D2MUcu7H.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js",
+			"/assets/react/chunks/miu-hub-An2O4b-4.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
@@ -42050,66 +42021,73 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/my-attendance-task-CuS1XFV4.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js"
+			"/assets/react/chunks/my-attendance-task-m86FPlub.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=1291a84545",
+		"script": "/assets/react/pages/post-event-reports.js?v=ef1a6ee2e4",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/privacy-policy.html",
-		"script": "/assets/react/pages/privacy-policy.js?v=0283e322f9",
-		"preloads": [],
-		"spa": false
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
+		"preloads": [
+			"/assets/react/chunks/helpers-BJYyjgmu.js",
+			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
+			"/assets/react/chunks/privacy-policy-C-zohP_F.js",
+			"/assets/react/chunks/public-content-D0t1SdiE.js",
+			"/assets/react/chunks/student-feedback-B4VUICOT.js"
+		],
+		"spa": true
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=6bd6683bc8",
+		"script": "/assets/react/pages/report-downloads.js?v=a3e5f64b01",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=7a6e440f78",
+		"script": "/assets/react/pages/reset-password.js?v=fb180072be",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
-			"/assets/react/chunks/saved-BFQlD6vp.js",
+			"/assets/react/chunks/saved-DWTU6dh1.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-5-XFuuK_.js",
+			"/assets/react/chunks/content-studio-DaGE8kfg.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/sponsor-form-C7PC373x.js",
+			"/assets/react/chunks/sponsor-form-Dg2bQHy6.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
@@ -42117,33 +42095,33 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=529ecec6eb",
+		"script": "/assets/react/app.js?v=8a6f0bdeee",
 		"preloads": [
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-BJYyjgmu.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-Dl3t30a9.js",
+			"/assets/react/chunks/page-head-BvH2tLh5.js",
 			"/assets/react/chunks/public-content-D0t1SdiE.js",
-			"/assets/react/chunks/sponsors-B5Hy7CgI.js",
+			"/assets/react/chunks/sponsors-CCGEdWUt.js",
 			"/assets/react/chunks/student-feedback-B4VUICOT.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=6904385d8b",
+		"script": "/assets/react/pages/workflow.js?v=923109696b",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=a97fa2c731",
+		"script": "/assets/react/speaker-intake.js?v=10b2d475e0",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=202a353be1",
+		"script": "/assets/react/speaker-request.js?v=f7f5ee52ac",
 		"preloads": [],
 		"spa": false
 	},
@@ -42161,32 +42139,31 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=85128f0183",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=6ea4542584",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=82d27e0915",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=eeeff60df7",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=ccbaf25658",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=82d27e0915",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=db266405ef",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=b913b49d63",
-	"index": "/assets/react/index.js?v=b80fc1e44d",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=a4314bc637",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=be67042b76",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=84282d39ee",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=7e76f11248",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=7897f26e62",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=6ba9c48ff3",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=63becc43f6",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=d7c2bb432d",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=1291a84545",
-	"pages/privacy-policy": "/assets/react/pages/privacy-policy.js?v=0283e322f9",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=6bd6683bc8",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=7a6e440f78",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=6904385d8b",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=a97fa2c731",
-	"speaker-request": "/assets/react/speaker-request.js?v=202a353be1",
+	"attendance": "/assets/react/attendance.js?v=42911b4c93",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=d58c39d87d",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=03867ab51c",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=49ed8060e9",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=255352c647",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=03867ab51c",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=dd666e627f",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=cb967afa10",
+	"index": "/assets/react/index.js?v=f726045205",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=bb2b5b5c17",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=c19fc1a33b",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=60c6513b0e",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=4ff87bb780",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=5b90ac4d0d",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=98d775b6e1",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=a655ca97b0",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=6f5932168f",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=ef1a6ee2e4",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=a3e5f64b01",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=fb180072be",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=923109696b",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=10b2d475e0",
+	"speaker-request": "/assets/react/speaker-request.js?v=f7f5ee52ac",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=9dd508d4eb",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=f27c9e07e2",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=ed5cef7287",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=1d8fe99096",

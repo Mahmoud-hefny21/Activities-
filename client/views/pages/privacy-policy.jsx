@@ -1,9 +1,9 @@
 // The page at /pages/privacy-policy.html, served by Express (services/platform/react-pages.js) from this file.
 // About the clubs (mission, vision, live numbers), then a short policy for students: no lists of services, cookies or
 // how the website works. Change UPDATED with the policy's text.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { icons, useLiveRefresh } from '../../components/content/public-content.jsx';
-import { asset, SiteHead } from '../../components/shared/page-head.jsx';
+import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 const UPDATED = 'December 24, 2026';
@@ -14,8 +14,8 @@ export const Head = () => (
     styles={['pages/privacy-policy', 'modal-controls']} />
 );
 
-// The owner's number for the clubs' events held before this website; the ones on the website are added to it.
-const EVENTS_BEFORE = 100;
+// The owner's number for the clubs' events. It stays until the website itself has more than that; then the real number shows.
+const EVENTS_AT_LEAST = 100;
 
 const SECTIONS = [
   ['Your Information', 'We only ask for what is needed to join clubs, take part in events and use the website.'],
@@ -26,45 +26,36 @@ const SECTIONS = [
   ['Your Rights', 'You can ask to see, correct or delete your information at any time.']
 ];
 
-export function Body() {
-  return (
-    <>
-      <div className="page-shell">
-        <div id="site-header"></div>
+// The server draws the page without the clubs (and cannot run hooks); App draws it again with them.
+const Content = ({ clubs, started }) => (
+  <>
+    <header className="miu-ref-hero">
+      <div className="miu-ref-hero-copy">
+        <span className="admin-eyebrow">Student clubs and activities at MIU</span>
         {' '}
-        <main className="app-container privacy-page">
-          <header className="miu-ref-hero">
-            <div className="miu-ref-hero-copy">
-              <span className="admin-eyebrow">Student clubs and activities at MIU</span>
-              {' '}
-              <h1 className="miu-ref-hero-title">About &amp; <em>Privacy</em></h1>
-            </div>
-          </header>
-          {' '}
-          <div data-react-root><About clubs={[]} /></div>
-          {' '}
-          <article className="privacy-content" id="policy" aria-labelledby="policyTitle">
-            <header>
-              <div>
-                <h2 id="policyTitle">Privacy Policy</h2>
-                <p>Misr International University respects your privacy and is committed to protecting your information. We may update this policy from time to time.</p>
-                <p className="privacy-date">Effective {UPDATED}</p>
-              </div>
-              <a className="primary-btn" href="tel:19648">Call 19648</a>
-            </header>
-            <div className="privacy-sections">
-              {SECTIONS.map(([title, text]) => <section key={title}><h3>{title}</h3><p>{text}</p></section>)}
-            </div>
-          </article>
-        </main>
+        <h1 className="miu-ref-hero-title">About &amp; <em>Privacy</em></h1>
       </div>
-      {' '}
-      <div id="site-footer"></div>
-      <script src={asset('/assets/js/layout.js')} defer></script>
-      <script src={asset('/assets/js/theme.js')} defer></script>
-    </>
-  );
-}
+    </header>
+    {' '}
+    <div className="about-live"><About clubs={clubs} started={started} /></div>
+    {' '}
+    <article className="privacy-content" id="policy" aria-labelledby="policyTitle">
+      <header>
+        <div>
+          <h2 id="policyTitle">Privacy Policy</h2>
+          <p>Misr International University respects your privacy and is committed to protecting your information. We may update this policy from time to time.</p>
+          <p className="privacy-date">Effective {UPDATED}</p>
+        </div>
+        <a className="primary-btn" href="tel:19648">Call 19648</a>
+      </header>
+      <div className="privacy-sections">
+        {SECTIONS.map(([title, text]) => <section key={title}><h3>{title}</h3><p>{text}</p></section>)}
+      </div>
+    </article>
+  </>
+);
+
+export const Body = () => pageFrame('app-container privacy-page', true, <Content clubs={[]} />);
 
 // The newest pictures of the clubs' own events and posts.
 const newestPhotos = clubs => clubs.flatMap(club => [...club.events || [], ...club.posts || []]
@@ -118,14 +109,13 @@ const WHY = [
 const mission = <Icon><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" /></Icon>;
 const vision = <Icon><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12Z" /><circle cx="12" cy="12" r="3" /></Icon>;
 
-// The server draws it without the clubs (and cannot run hooks); App draws it again with them.
 function About({ clubs, started }) {
   const photos = newestPhotos(clubs);
   const today = new Date().toLocaleDateString('en-CA');
   const numbers = [
     [clubs.length, 'Student Clubs', icons.company],
     [clubs.reduce((sum, club) => sum + (Number(club.members) || 0), 0), 'Members', icons.people],
-    [EVENTS_BEFORE + clubs.flatMap(club => club.events || []).filter(event => event?.date && String(event.date) <= today).length, 'Events', icons.calendar, true]
+    [Math.max(EVENTS_AT_LEAST, clubs.flatMap(club => club.events || []).filter(event => event?.date && String(event.date) <= today).length), 'Events', icons.calendar, true]
   ];
   return (
     <>
@@ -175,6 +165,10 @@ export function App() {
   // made it stop and go. A slow connection does not hold them longer than two seconds.
   const loaded = clubs.length > 0;
   const [started, setStarted] = useState(false);
+  // The clubs come in above the policy: a link to the policy still ends at it.
+  useLayoutEffect(() => {
+    if (loaded && window.location.hash === '#policy') document.getElementById('policy').scrollIntoView({ behavior: 'instant' });
+  }, [loaded]);
   useEffect(() => {
     if (!loaded) return undefined;
     const until = Date.now() + 2000;
@@ -185,5 +179,5 @@ export function App() {
     }, 80);
     return () => clearInterval(timer);
   }, [loaded]);
-  return <About clubs={clubs} started={started} />;
+  return <Content clubs={clubs} started={started} />;
 }

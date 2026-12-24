@@ -22,10 +22,15 @@ const isAppPath = pathname => paths.has(pathname);
 const Header = memo(() => createPortal(<HeaderMarkup />, document.getElementById('site-header')));
 const Footer = memo(() => createPortal(<FooterMarkup />, document.getElementById('site-footer')));
 
+// Help and About & Privacy arrive with their text already in <main> (it reads without scripts). It stays until the
+// app's own copy is there, and leaves before the browser paints.
+const serverNodes = [...document.querySelector('main[data-react-root]').childNodes];
+
 function Page({ page }) {
   const main = document.querySelector('main[data-react-root]');
   const { pathname, search } = useLocation();
   useLayoutEffect(() => {
+    serverNodes.splice(0).forEach(node => node.remove());
     applyFrame(page.frame, main);
     finishHead(page.head);
   }, [page, main]);
