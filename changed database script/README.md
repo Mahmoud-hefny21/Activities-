@@ -23,31 +23,26 @@ there once, or use the double-click file:
 It can be run again at any time, and when everything is
 right it changes nothing.
 
-# Without the pipeline: the original database follows the branch by itself
+# The database updates by itself when the branch is taken
 
-One computer or server inside the university, that reaches the database and GitHub, looks at the branch every five minutes.
-When something new was pushed it takes it, makes a backup if the tables change, and updates the tables and the data
-(`auto-update.cjs`). Set it up once, with Node.js and Git installed:
+For a computer or server that takes the branch with git, and does not use the pipeline. Once, in the project folder there:
 
-1. Make a copy only for this, not the folder the site runs from:
-   `git clone -b test-bugs-and-admin-bugs https://github.com/Mahmoud-hefny21/Activities-.git miu-database-update`
-2. Put a `.env` in it with the original database: `DATABASE_PROVIDER=sqlserver`, `SQLSERVER_HOST`, `SQLSERVER_DATABASE`,
-   `SQLSERVER_USER` and `SQLSERVER_PASSWORD` of a login that may change tables and back up (db_owner). With a self-signed
-   certificate also `SQLSERVER_ACCEPT_UNVERIFIED_CERTIFICATE=true`.
-3. Make a backup yourself and test on a restored copy first. Then double-click **auto-update.cmd** and keep the window open. To start it
-   with Windows instead, as administrator:
-   `schtasks /Create /TN "MIU database update" /SC MINUTE /MO 5 /RU SYSTEM /TR "cmd /c cd /d C:\miu-database-update && node \"changed database script\auto-update.cjs\" >> update.log 2>&1"`
+1. Check that `.env` points to the database to update, with a login that may change tables and back up (db_owner).
+2. Make a backup yourself and test on a restored copy first.
+3. Double-click **auto-update.cmd**. It updates the database now, and turns it on for later.
 
-- It updates the database only. The site itself is updated the usual way.
-- **Whoever can push to the branch can change the original database.** Keep push access to people the university trusts.
-- An update that fails changes no tables and is tried again five minutes later. The reason is printed.
-- Do not edit files in that copy, or it stops and says so.
+From then on every `git pull` or merge in that folder that brings a new database script installs new packages, makes a backup
+if the tables change, and updates the tables and the data (`auto-update.cjs`). Other pulls change nothing. Restart the site afterwards.
+
+- A failed update changes no tables and does not stop the merge. The reason is printed; the next pull or `npm start` tries again.
+- Files copied without git, such as a ZIP, are not noticed: double-click auto-update.cmd again, or start the site with `npm start`.
+- To turn it off: `node "changed database script/auto-update.cjs" --uninstall`.
 
 # Updating only the structure, by hand in SSMS
 
 ## Optional: update the structure after every `git pull`, with a backup first
 
-Most PCs do not need this: `npm start` already updates the database by itself (top of this file). It is off until someone
+**auto-update.cmd** (above) does this and the data too; use that one. Most PCs do not need this: `npm start` already updates the database by itself (top of this file). It is off until someone
 turns it on, and it updates the structure only, not the data fixes in fix-club-data.cjs.
 
 Turn this on **once** on the PC that has the original database. Open a terminal in the project folder there

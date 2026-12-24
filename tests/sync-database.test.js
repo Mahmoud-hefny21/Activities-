@@ -22,6 +22,8 @@ test('the first start after taking the branch fixes the database once, and tries
     fs.writeFileSync(path.join(folder, 'fix-club-data.cjs'), 'two\n');
     assert.equal(start('b'), true); // a new version of the script
     assert.equal(runs, 4);
+    fs.writeFileSync(path.join(folder, 'add-something.cjs'), 'new\n');
+    assert.equal(start('b'), true); // any script in the folder counts
   } finally { fs.rmSync(root, { recursive: true, force: true }); }
 });
 

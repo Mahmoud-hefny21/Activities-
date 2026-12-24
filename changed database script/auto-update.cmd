@@ -1,5 +1,5 @@
 @echo off
-rem Double-click on the computer that reaches the original database. It keeps the database in .env up to date with the branch.
+rem Double-click once in the project folder. It updates the database in .env now, and by itself after every git pull or merge here.
 cd /d "%~dp0.."
-node "changed database script\auto-update.cjs" --watch
+node "changed database script\auto-update.cjs" --install
 pause

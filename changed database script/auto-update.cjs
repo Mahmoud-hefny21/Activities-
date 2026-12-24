@@ -1,41 +1,57 @@
-// Keeps the original database up to date with the branch, without the pipeline and without anyone running anything.
-// It runs on one computer that reaches the database, in its own copy of the project (README.md, "Without the pipeline").
-//   node "changed database script/auto-update.cjs"            looks once
-//   node "changed database script/auto-update.cjs" --watch    looks every five minutes (auto-update.cmd)
-// When the branch has something new: takes it, installs new packages, then deploy-database.cjs of the new version does the
-// backup, the tables and the data on the database in .env. A failed update is tried again the next time.
+// Updates the database in .env by itself at the moment the branch is taken: git runs this after every pull or merge.
+//   node "changed database script/auto-update.cjs" --install      once in the folder of the project (or double-click auto-update.cmd)
+//   node "changed database script/auto-update.cjs"                what git runs: does nothing when no database script changed
+//   node "changed database script/auto-update.cjs" --uninstall    turns it off
+// It installs new packages, then deploy-database.cjs does the backup, the tables and the data. `npm start` does not repeat it.
+// A failure never stops the merge; the next pull, or the next `npm start`, tries again.
 const { execFileSync, spawnSync } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const MINUTES = 5;
+const root = path.resolve(__dirname, '..');
+const MARKER = '# miu-database-update', OLD_MARKER = '# miu-original-database-sync'; // auto-sync-original-database.cjs, which did the tables only
+// A pull or merge; the commit that ends a merge with conflicts; `git pull --rebase`.
+const HOOKS = ['post-merge', 'post-commit', 'post-rewrite'];
+const HOOK = `#!/bin/sh
+${MARKER}
+cd "$(git rev-parse --show-toplevel)" || exit 0
+[ -f "changed database script/auto-update.cjs" ] && node "changed database script/auto-update.cjs"
+exit 0
+`;
 
-function update(root, { log = console.log, packages = () => require('../scripts/sync-packages.cjs').syncPackages(root),
-  database = () => spawnSync(process.execPath, [path.join(root, 'changed database script', 'deploy-database.cjs')], { cwd: root, stdio: 'inherit' }).status === 0 } = {}) {
-  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
-  const branch = git('rev-parse', '--abbrev-ref', 'HEAD');
-  if (branch === 'HEAD') throw new Error('this folder is on no branch. Run: git switch <branch>');
-  git('fetch', '--quiet', 'origin', branch);
-  // Only forward: a folder with its own commits or edits is left alone, with git's reason.
-  if (git('rev-parse', 'HEAD') !== git('rev-parse', 'FETCH_HEAD')) git('merge', '--ff-only', '--quiet', 'FETCH_HEAD');
-  const now = git('rev-parse', 'HEAD'), stamp = path.resolve(root, git('rev-parse', '--git-path', 'miu-database-commit'));
-  if (fs.existsSync(stamp) && fs.readFileSync(stamp, 'utf8') === now) return 'current';
-  log(`${new Date().toLocaleString('en-GB')}: updating the database to ${now.slice(0, 7)}, ${git('log', '-1', '--format=%s')}`);
-  packages();
-  if (!database()) throw new Error('the database was not updated. The reason is above');
-  fs.writeFileSync(stamp, now);
-  return 'updated';
+const hooksOf = folder => path.resolve(folder, execFileSync('git', ['rev-parse', '--git-path', 'hooks'], { cwd: folder, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim());
+const mine = file => { const text = fs.readFileSync(file, 'utf8'); return text.includes(MARKER) || text.includes(OLD_MARKER); };
+
+function install(folder) {
+  const files = HOOKS.map(name => path.join(hooksOf(folder), name)), other = files.find(file => fs.existsSync(file) && !mine(file));
+  if (other) throw new Error(`Another git hook already exists and was left alone: ${other}`);
+  fs.mkdirSync(path.dirname(files[0]), { recursive: true });
+  for (const file of files) fs.writeFileSync(file, HOOK, { mode: 0o755 });
+}
+function uninstall(folder) {
+  for (const name of HOOKS) { const file = path.join(hooksOf(folder), name); if (fs.existsSync(file) && mine(file)) fs.unlinkSync(file); }
 }
 
-module.exports = { update };
+function update() {
+  require('../scripts/sync-packages.cjs').syncPackages(root);
+  const { syncDatabase, target } = require('../scripts/sync-database.cjs');
+  let failed = false;
+  const updated = syncDatabase(root, target(), () => !(failed = spawnSync(process.execPath, [path.join(__dirname, 'deploy-database.cjs')], { cwd: root, stdio: 'inherit' }).status !== 0));
+  if (failed) throw new Error('the reason is above');
+  return updated;
+}
+
+module.exports = { install, uninstall, HOOKS };
 if (require.main === module) {
-  if (process.argv.includes('--watch')) {
-    console.log(`Looking for updates every ${MINUTES} minutes. Keep this window open.`);
-    // Each look is a new process, so it always runs the newest version of this file. One ends before the next starts.
-    const look = () => { spawnSync(process.execPath, [__filename], { stdio: 'inherit' }); setTimeout(look, MINUTES * 60000); };
-    look();
-  } else {
-    try { update(path.resolve(__dirname, '..')); }
-    catch (error) { console.error(`${new Date().toLocaleString('en-GB')}: NOT UPDATED, the next look tries again:`, String(error.stderr || '').trim() || error.message); process.exitCode = 1; }
-  }
+  try {
+    if (process.argv.includes('--uninstall')) { uninstall(root); console.log('The database is no longer updated by itself after a pull.'); }
+    else {
+      const first = process.argv.includes('--install');
+      if (first) {
+        try { install(root); console.log('On: every pull or merge in this folder now updates the database in .env.'); }
+        catch (error) { console.error('Not turned on for the next pulls:', /git/.test(error.message) && !error.status ? error.message : 'this folder was not taken with git.'); }
+      }
+      if (update()) console.log('Database updated. Restart the site.'); else if (first) console.log('The database is up to date.');
+    }
+  } catch (error) { console.error(`DATABASE NOT UPDATED: ${error.message}. Fix it, then double-click auto-update.cmd or start the site with npm start.`); process.exitCode = 1; }
 }
