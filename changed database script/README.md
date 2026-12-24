@@ -105,7 +105,7 @@ like the double-click file. It does this:
 - a member whose accepted application says something else than the member list follows the application
 - the saved number of members becomes the real number
 - an MIU ID that does not match the MIU email follows the email, in clubs and student accounts
-- majors are written as in the site's own list ("BI", "2023-Pharmacy"); unclear ones stay as they are
+- majors are written as in the site's own list ("BI", "2023-Pharmacy", "Architecture" is part of Engineering), also in applications, check-ins and graduates; unclear ones stay as they are
 - a missing major or phone number is filled in from the person's other records, never replaced
 - a person whose name is written differently between clubs, or in their student account, gets one name everywhere: the
   fullest one, spelled like the student account ("Mona Adel" and "Mona Adel Samir" become "Mona Adel Samir")

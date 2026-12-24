@@ -7572,7 +7572,7 @@ app.put('/api/student-auth/profile', requireStudentAuth, async (req, res) => {
   const profile = {
     name: personNameCase(cleanText(submittedProfile.name, 160)) || req.studentAccount.name,
     universityId: studentFields.resolveMiuId(submittedProfile.universityId, req.studentAccount.email),
-    major: cleanText(submittedProfile.major, 120),
+    major: studentFields.facultyName(submittedProfile.major) || cleanText(submittedProfile.major, 120),
     phone: cleanText(submittedProfile.phone, 40)
   };
   if (profile.universityId === null) return res.status(422).json({ message: studentFields.MIU_ID_HINT });

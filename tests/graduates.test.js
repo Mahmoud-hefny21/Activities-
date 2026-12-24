@@ -75,10 +75,10 @@ test('only Admin, PR and Dean reach any address of the page', async t => {
 });
 
 test('students to graduate come once each, with their major and the batch of their MIU ID', async t => {
-  const { call } = await site(t, 'pr', models => models.StudentAccount.rows.push({ _id: 'b'.repeat(24), email: 'lina@x.test', name: 'Lina', universityId: '', major: 'Architecture' }));
+  const { call } = await site(t, 'pr', models => models.StudentAccount.rows.push({ _id: 'b'.repeat(24), email: 'lina@x.test', name: 'Lina', universityId: '', major: 'Space Studies' }));
   const { majors, students } = (await call('GET', '/students')).body;
   assert.equal(majors.length, 11, 'every major of the university, also without students');
-  assert.deepEqual(students.map(({ name, major, typedMajor, batch }) => [name, major, typedMajor, batch]), [['Ali', 'Other or no major recorded', '', ''], ['Lina', 'Other or no major recorded', 'Architecture', ''], ['Nour Hassan', 'Faculty of Computer Science', '', '2021']]);
+  assert.deepEqual(students.map(({ name, major, typedMajor, batch }) => [name, major, typedMajor, batch]), [['Ali', 'Other or no major recorded', '', ''], ['Lina', 'Other or no major recorded', 'Space Studies', ''], ['Nour Hassan', 'Faculty of Computer Science', '', '2021']]);
 });
 
 test('graduation ends the membership and keeps the account, the history and every check-in', async t => {

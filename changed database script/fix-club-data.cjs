@@ -21,7 +21,9 @@ const noCommittee = name => ['', 'general', 'board'].includes(norm(name));
 
 // "2023-Pharmacy", "BI" and "computer science" -> the name the site's own list uses. Anything unclear stays as it is.
 const SHORT_MAJORS = { bi: 'business intelligence', cs: 'computer science', 'computer scienc': 'computer science', ece: 'electronics and communication engineering',
-  dental: 'dentistry', masscomm: 'mass communication', 'mass comm': 'mass communication', alsun: 'al-alsun' };
+  dental: 'dentistry', masscomm: 'mass communication', 'mass comm': 'mass communication', alsun: 'al-alsun',
+  'faculty of al- alsun': 'al-alsun', bus: 'business administration', bussiness: 'business administration', 'clinical pharmacy': 'pharmacy', 'pharmacy (pharm-d)': 'pharmacy',
+  'computer science / senior (fourth )': 'computer science', 'computer science / third (junior)': 'computer science' };
 function standardMajor(value) {
   const typed = String(value || '').trim();
   const bare = typed.toLowerCase().replace(/\(([^)]*\d[^)]*)\)/g, '$1').replace(/\b\d+(st|nd|rd|th)?\b/g, ' ').replace(/\b(year|level)\b/g, ' ').replace(/\s+/g, ' ').replace(/^[\s\-/.,]+|[\s\-/.,]+$/g, '');
@@ -297,6 +299,22 @@ async function fixAttendance({ AttendanceRecord, session }) {
   return { fixed, ask: [] };
 }
 
+// Applications, check-ins and graduates keep the major that was saved with them: the same names there too.
+async function fixSavedMajors({ models, session }) {
+  const fixed = [];
+  for (const [what, Model] of Object.entries(models)) {
+    let changed = 0;
+    for (const { _id, major } of await Model.find({}).select('major').session(session).lean()) {
+      const right = standardMajor(major);
+      if (!major || right === major) continue;
+      await Model.updateOne({ _id }, { $set: { major: right } }, { session, runValidators: true });
+      changed += 1;
+    }
+    if (changed) fixed.push(`${changed} ${what}: major written the standard way`);
+  }
+  return { fixed, ask: [] };
+}
+
 // Staff accounts as a whole: every role is real and points to a club that exists.
 function checkStaff(accounts, clubs) {
   const ask = [], ids = new Set(clubs.map(club => club.id));
@@ -335,7 +353,7 @@ async function main() {
   // A new connection: the SQL above leaves settings behind (NOCOUNT) that make every save look like a conflict.
   await persistence.disconnect();
   await persistence.connect();
-  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord } = require('../models');
+  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord } = require('../models'), { Graduate } = require('../services/graduates/graduate-models');
   const adminEmail = norm(process.env.ADMIN_EMAIL);
   const allClubs = await Club.find({}).select('id name archivedAt members memberRoster').sort({ name: 1 }).lean(), clubs = allClubs.filter(club => !club.archivedAt);
   const accounts = await ClubAccount.find({}).select('email role clubId committee assignedClubIds roleAssignments').lean();
@@ -360,7 +378,8 @@ async function main() {
   let fixes = 0, questions = 0, failures = 0;
   const jobs = [...clubs.map(({ id, name }) => [name, session => fixClub({ Club, ClubAccount, Application, session, clubId: id, isAdmin: email => norm(email) === adminEmail, known })]),
     ['Student accounts', session => fixStudents({ StudentAccount, session, known })],
-    ['Attendance', session => fixAttendance({ AttendanceRecord, session })]];
+    ['Attendance', session => fixAttendance({ AttendanceRecord, session })],
+    ['Saved majors', session => fixSavedMajors({ models: { applications: Application, 'check-ins': AttendanceRecord, graduates: Graduate }, session })]];
   for (const [name, work] of jobs) {
     const session = await persistence.startSession();
     try {
@@ -384,5 +403,5 @@ async function main() {
   process.exit(failures ? 1 : 0);
 }
 
-module.exports = { decidedName, committeeOnBadge, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, checkStaff, fixClub };
+module.exports = { decidedName, committeeOnBadge, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, checkStaff, fixClub, fixSavedMajors };
 if (require.main === module) main().catch(error => { console.error(error.message); process.exit(1); });

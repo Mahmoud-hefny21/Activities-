@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { decidedName, committeeOnBadge, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, checkStaff } = require('../changed database script/fix-club-data.cjs');
+const { decidedName, committeeOnBadge, oneName, extraHeads, planSpellings, standardMajor, tidyPerson, checkStaff, fixSavedMajors } = require('../changed database script/fix-club-data.cjs');
 
 test('the data script joins only two spellings of the same committee name, and asks about the rest', () => {
   const plan = (people, used = []) => { const { rename, ask } = planSpellings(new Map(Object.entries(people)), new Set(used)); return [Object.fromEntries(rename), ask]; };
@@ -22,7 +22,15 @@ test('the data script joins the committees the owner decided, only in their own 
 
 test('the data script writes majors like the site and leaves unclear ones', () => {
   for (const [typed, name] of [['2023-Pharmacy', 'Faculty of Pharmacy'], ['BI', 'Department of Business Intelligence'], ['(2023-Business Administration)', 'Faculty of Business Administration and International Trade'],
-    ['Alsun 2 year', 'Faculty of Al-Alsun'], ['24/dentistry', 'Faculty of Oral and Dental Medicine'], ['Faculty of Pharmacy', 'Faculty of Pharmacy'], ['2024 - Architecture', '2024 - Architecture'], ['', '']]) assert.equal(standardMajor(typed), name, typed);
+    ['Alsun 2 year', 'Faculty of Al-Alsun'], ['24/dentistry', 'Faculty of Oral and Dental Medicine'], ['Faculty of Pharmacy', 'Faculty of Pharmacy'], ['2024 - Architecture', 'Faculty of Engineering Sciences & Arts'], ['Al-Alsun (Applied Linguistics)', 'Faculty of Al-Alsun'], ['Faculty of Business intelligence', 'Department of Business Intelligence'], ['24/bussiness', 'Faculty of Business Administration and International Trade'], ['pharmacy (pharm-D) - year 4', 'Faculty of Pharmacy'], ['Clinical pharmacy - year 3.', 'Faculty of Pharmacy'], ['faculty of al- alsun 4th year', 'Faculty of Al-Alsun'], ['Computer science / Senior (fourth  year)', 'Faculty of Computer Science'], ['Computer Science / Third year (Junior)', 'Faculty of Computer Science'], ['Undecided', 'Undecided'], ['', '']]) assert.equal(standardMajor(typed), name, typed);
+});
+
+test('the data script writes saved majors the standard way and touches nothing else', async () => {
+  const saved = [], rows = [{ _id: 1, major: 'Architecture' }, { _id: 2, major: 'Faculty of Pharmacy' }, { _id: 3, major: '' }, { _id: 4, major: 'Undecided' }];
+  const Model = { find: () => ({ select: () => ({ session: () => ({ lean: async () => rows }) }) }), updateOne: async (filter, change) => { saved.push([filter._id, change]); } };
+  const { fixed } = await fixSavedMajors({ models: { applications: Model }, session: {} });
+  assert.deepEqual(saved, [[1, { $set: { major: 'Faculty of Engineering Sciences & Arts' } }]]);
+  assert.deepEqual(fixed, ['1 applications: major written the standard way']);
 });
 
 test('the data script follows the MIU email for the ID and fills only what is missing', () => {

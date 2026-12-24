@@ -323,14 +323,17 @@ test('assign attendance: names appear only while typing, and the chosen member i
 });
 
 test('student profile: a call before mount waits, then fills the panel; editing saves through saveStudentProfile', async () => {
-  const { StudentProfile } = await import('../../client/components/student/student-profile.jsx');
+  const { StudentProfile } = await import('../../client/components/student/student-profile.jsx'), { default: MiuStudentFields } = await import('../../public/assets/js/student-fields.js');
   HTMLDialogElement.prototype.showModal = function showModal() { this.open = true; };
   HTMLDialogElement.prototype.close = function close() { this.open = false; };
-  window.fetch = async () => reply({ name: 'ada lovelace', major: 'CS', email: 'ada@x' });
+  window.fetch = async () => reply({ name: 'ada lovelace', major: 'Architecture', email: 'ada@x' });
+  window.MiuStudentFields = MiuStudentFields;
   window.loadAccountPhoto = async () => ({ url: 'https://x.test/me.jpg' });
   let saved = null;
   window.saveStudentProfile = async profile => { saved = profile; return profile; };
   render(<Body />);
+  const major = $('#studentProfileMajorInput'); // a list, filled by client/entries/homepage-copy.jsx
+  MiuStudentFields.faculties.forEach(({ name }) => major.add(new Option(name, name)));
   const early = window.loadStudentProfileView();
   render(<StudentProfile />);
   await act(async () => { await early; });
@@ -342,9 +345,13 @@ test('student profile: a call before mount waits, then fills the panel; editing 
   expect($('#studentProfileEditor').open).toBe(true);
   const nameInput = $('#studentProfileForm input[name="name"]');
   expect(nameInput.value).toBe('ada lovelace');
+  expect(major.value, 'an older name of a major is chosen in the list').toBe('Faculty of Engineering Sciences & Arts');
+  major.value = '';
+  expect($('#studentProfileForm').checkValidity(), 'a major must be chosen').toBe(false);
+  major.value = 'Faculty of Pharmacy';
   nameInput.value = 'Ada L';
   await act(async () => { $('#studentProfileForm').requestSubmit(); });
-  expect(saved.name).toBe('Ada L');
+  expect([saved.name, saved.major]).toEqual(['Ada L', 'Faculty of Pharmacy']);
   expect($('#studentProfileStatus').textContent).toBe('Profile updated.');
   expect($('#studentProfileEditor').open).toBe(false);
 });
