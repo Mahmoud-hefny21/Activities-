@@ -89,8 +89,8 @@ async function studentAttendanceWorkbook(report, period = {}) {
   const details = [['Full name', 'MIU email', 'Phone', 'University ID', 'Event', 'Club', 'Type', 'Event date', 'Role', 'Checked in at (Cairo)', 'Checked out at (Cairo)', 'Time stayed', 'Review status']];
   for (const s of students) for (const e of s.events) details.push([s.name, s.email, s.phone, s.universityId, e.title, e.club, e.type, e.date, e.role, cairo(e.checkedInAt), cairo(e.checkedOutAt), e.stayed, e.status]);
   const detailSheet = formatSheet(book, details, 'Attendance details');
-  // Yellow "Time stayed" = checked in but never checked out, as in the event attendance sheet.
-  detailSheet.eachRow((row, n) => { if (n > 1 && row.getCell(12).value === 'Not checked out') row.getCell(12).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF3C4' } }; });
+  // Yellow "Time stayed" = never checked out, blue = left early (partial), as in the event attendance sheet.
+  detailSheet.eachRow((row, n) => { if (n > 1 && row.getCell(12).value === 'Not checked out') row.getCell(12).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF3C4' } }; else if (n > 1 && /\(partial/.test(row.getCell(12).value)) row.getCell(12).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFBBDEFB' } }; });
   book.views = [{ activeTab: 1 }];
   return book.xlsx.writeBuffer();
 }

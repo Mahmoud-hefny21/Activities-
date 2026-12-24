@@ -147,7 +147,7 @@ test('events with registration off admit anyone in their audience; registration 
   const d={...c,_id:'444444444444444444444444',email:'d@example.test'};f.store.rows.StudentAccount.push(d);
   await assert.rejects(f.issue(d,ref,'d-browser'),code('NOT_ELIGIBLE'));
 });
-test('check-out: its own QR, open from check-in until 1.5 hours after the end time, or the day end without one',async()=>{
+test('check-out: its own QR, open from check-in until 2 hours after the end time, or the day end without one',async()=>{
   const {checkoutWindow,timeStayed}=require('../services/attendance/event-attendance-context');
   const f=fixture();f.store.rows.Club[0].events[0].attendanceSettings={timeZone:'Africa/Cairo',endTime:'14:00'};
   const day={...f.event,attendanceSettings:{}};
@@ -165,14 +165,40 @@ test('check-out: its own QR, open from check-in until 1.5 hours after the end ti
   const qr=await f.issue();assert.equal(qr.attended,true);assert.equal(qr.available,true);assert.equal(qr.checkout,'open');
   f.setNow(localInstant(f.event.date,'13:25'));
   const done=await f.service.checkout(ref,admin,{token:(await f.issue()).token},{},{});
-  assert.equal(done.result,'checked_out');assert.equal(done.color,'green');assert.equal(done.savedToDatabase,true);assert.equal(done.stayed,'1 h 25 min');
+  assert.equal(done.result,'checked_out');assert.equal(done.color,'green');assert.equal(done.savedToDatabase,true);assert.equal(done.stayed,'1 h 25 min (partial, 70% of 2 h)');
   assert.equal(new Date(f.store.rows.AttendanceRecord[0].checkedOutAt).getTime(),f.now());
   const after=await f.issue();assert.equal(after.available,undefined);assert.match(after.message,/checked out/);
   const again=await f.service.checkout(ref,admin,{token:qr.token},{},{}).catch(error=>error);assert.ok(again.code==='EXPIRED_QR'||again.result==='already_checked_out');
   assert.equal((await f.service.overview(ref,admin,{},{})).checkedOutCount,1);
-  f.setNow(localInstant(f.event.date,'15:30'));await assert.rejects(out(ref,b),code('CHECKOUT_CLOSED'));// end 14:00 + 1.5 h
+  f.setNow(localInstant(f.event.date,'16:00'));await assert.rejects(out(ref,b),code('CHECKOUT_CLOSED'));// end 14:00 + 2 h
   assert.equal(timeStayed('2026-10-19T10:00:00Z','2026-10-19T10:45:00Z'),'45 min');assert.equal(timeStayed('2026-10-19T10:00:00Z',null),'');
   await assert.rejects(f.service.configure(ref,admin,{capacity:3}),code('END_TIME_REQUIRED'));
+});
+test('time stayed: full from the event end on, partial before it, and only time inside the event counts for the share',()=>{
+  const {stayed}=require('../services/attendance/event-attendance-context');
+  const at=time=>new Date(localInstant('2026-10-19',time)),of=(from,to,extra={},end='14:00')=>stayed({itemType:'event',eventDate:'2026-10-19',eventTime:'12:00',attendedAt:at(from),checkedOutAt:to?at(to):null,...extra},end);
+  assert.equal(of('12:00','12:30'),'30 min (partial, 25% of 2 h)');
+  assert.equal(of('11:40','13:00'),'1 h 20 min (partial, 50% of 2 h)');// 20 minutes before the start do not count
+  assert.equal(of('11:35','11:50'),'15 min (partial, 0% of 2 h)');
+  assert.equal(of('12:00','13:59'),'1 h 59 min (partial, 99% of 2 h)');
+  assert.equal(of('12:00','14:00'),'2 h (full)');assert.equal(of('13:30','15:00'),'1 h 30 min (full)');
+  assert.equal(of('13:30','14:00',{reverseAttendance:{autoCheckedOut:true}},'16:00'),'30 min (full)');// the end time was corrected later
+  assert.equal(of('12:00','12:30',{},''),'30 min');assert.equal(of('12:00','12:30',{itemType:'booth'}),'30 min');assert.equal(of('12:00',null),'');
+});
+test('two hours after the event end everyone still checked in is checked out once with full attendance',async()=>{
+  const {autoCheckOut}=require('../services/attendance/event-attendance-context');
+  const f=fixture(),end={timeZone:'Africa/Cairo',endTime:'14:00'};f.store.rows.Club[0].events[0].attendanceSettings=end;f.store.rows.UniversityContent[0].attendanceSettings=end;
+  const person=(email,extra)=>({_id:email,itemType:'event',clubId:1,eventRequestId:99,eventDate:'2026-10-19',eventTime:'12:00',email,attendedAt:new Date(localInstant('2026-10-19','12:10')),checkedOutAt:null,...extra});
+  const early=new Date(localInstant('2026-10-19','13:00'));
+  f.store.rows.AttendanceRecord=[person('stay',{reverseAttendance:{scannedBy:'staff@example.test'}}),person('early',{checkedOutAt:early}),person('miu',{clubId:0,eventRequestId:9}),
+    person('noend',{eventRequestId:100}),person('booth',{itemType:'booth'}),person('old',{eventDate:'2026-10-01'}),person('late',{attendedAt:new Date(localInstant('2026-10-19','14:20'))}),person('wrongend',{clubId:0,eventRequestId:9,eventTime:'15:00',eventDate:'2026-10-18'})];
+  const run=time=>autoCheckOut(f.deps,localInstant('2026-10-19',time)),out=email=>f.store.rows.AttendanceRecord.find(row=>row.email===email).checkedOutAt;
+  assert.equal(await run('15:59'),0);assert.equal(out('stay'),null);
+  assert.equal(await run('16:00'),3);assert.equal(await run('16:01'),0);
+  assert.equal(new Date(out('stay')).getTime(),localInstant('2026-10-19','14:00'));assert.equal(new Date(out('early')).getTime(),early.getTime());assert.ok(out('miu'));
+  assert.equal(new Date(out('late')).getTime(),localInstant('2026-10-19','14:20'),'never checked out before the check-in');
+  for(const email of ['noend','booth','old','wrongend'])assert.equal(out(email),null,email);
+  const stay=f.store.rows.AttendanceRecord[0];assert.deepEqual(stay.reverseAttendance,{scannedBy:'staff@example.test',autoCheckedOut:true});
 });
 test('"End attendance" stops new check-ins but people already inside can still check out',async()=>{
   const f=fixture();f.store.rows.Club[0].events[0].attendanceSettings={timeZone:'Africa/Cairo',endTime:'14:00'};

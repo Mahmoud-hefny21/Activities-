@@ -198,6 +198,13 @@ test('event sheets export scheduled times and requested identity columns without
   const missing = await request('/event-sheet.csv?clubId=1&period=all&eventKey=request:10&sheet=verified');
   assert.ok(missing.text.includes('"09:00","","event"'));
 });
+test('the event sheet says who attended in full and who left early, from the end time in the attendance settings', async t => {
+  const club = { id: 1, name: 'MUN', events: [{ requestId: 10, title: 'Opening', date: '2026-01-10', time: '18:00', attendanceSettings: { endTime: '20:00' } }] };
+  const person = (name, out, extra) => ({ clubId: 1, itemType: 'event', eventRequestId: 10, eventDate: '2026-01-10', eventTime: '18:00', name, email: `${name}@miuegypt.edu.eg`, attendedAt: new Date('2026-01-10T16:00:00Z'), checkedOutAt: new Date(out), ...extra });
+  const { request } = await harness(t, { Club: { find: () => q([club]) }, AttendanceRecord: { find: () => q([person('early', '2026-01-10T16:30:00Z'), person('auto', '2026-01-10T18:00:00Z', { reverseAttendance: { autoCheckedOut: true } })]) } });
+  const { text } = await request('/event-sheet.csv?clubId=1&period=all&eventKey=request:10&sheet=verified');
+  assert.ok(text.includes('"30 min (partial, 25% of 2 h)"'), text); assert.ok(text.includes('"2 h (full)"'), text);
+});
 test('legacy check-ins without itemType are exported, and empty attendance still downloads an empty sheet', async t => {
   let filter;
   const legacy = await harness(t, { AttendanceRecord: { find(value) { filter = value; return q([{ eventRequestId: 10, name: 'Legacy Attendee', email: 'legacy@miuegypt.edu.eg' }]); } } });

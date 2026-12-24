@@ -115,9 +115,14 @@ app.use((req, res, next) => { lastHttpActivityAt = Date.now(); next(); });
 // Scheduled content goes live on the first read after its time (timers do not run on an idle serverless instance).
 let scheduledPublishCheckAt = 0;
 // Club content approved for a later time, and MIU posts scheduled by MIU Events, go live here when due.
+// Attendance: everyone still checked in two hours after an event's end is checked out.
 async function publishDueScheduledContent() {
-  await dynamicWorkflowEngine.publishDue();
-  await scheduledUniversityPublisher().publishDue();
+  try {
+    await dynamicWorkflowEngine.publishDue();
+    await scheduledUniversityPublisher().publishDue();
+  } finally { // a post that cannot be published must not hold back attendance
+    await require('./services/attendance/event-attendance-context').autoCheckOut({ AttendanceRecord, Club, UniversityContent });
+  }
 }
 let universityPublisherForSchedule;
 const scheduledUniversityPublisher = () => (universityPublisherForSchedule ||= require('./services/content/university-content-admin').createUniversityPublisher(universityPublishingDeps));
@@ -4011,7 +4016,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
     const deviceHashes = attendanceDeviceHashes(req, res);
     const recordDeviceHash = deviceHashes[0];
     if (req.body?.action === 'checkout') {
-      // shortcut: the event-day check above also ends self check-out at midnight, even if end + 1.5 h runs later; revisit if events end near midnight.
+      // shortcut: the event-day check above also ends self check-out at midnight, even if end + 2 h runs later; revisit if events end near midnight.
       const out = await require('./services/attendance/attendance-participation').selfCheckOut(AttendanceRecord, { clubId: assignment.clubId, itemType: assignment.itemType, eventRequestId: assignment.eventRequestId }, email, deviceHashes, assignment.itemType === 'event' ? selected : null);
       return res.status(out.status).json(out.body);
     }

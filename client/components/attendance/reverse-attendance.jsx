@@ -328,7 +328,7 @@ function signal(color) {
   } catch { /* audio unavailable */ }
 }
 
-// The scanner works while check-in or check-out is open; check-out runs until 1.5 hours after the event end.
+// The scanner works while check-in or check-out is open; check-out runs until 2 hours after the event end.
 const scanOpen = w => w?.state === 'open' || w?.checkoutState === 'open';
 const scanClosesAt = w => Math.max(w?.state === 'open' ? w.endsAt || 0 : 0, w?.checkoutState === 'open' ? w.checkoutClosesAt || 0 : 0);
 
@@ -674,7 +674,7 @@ export function Scanner() {
             <h2>{"Capacity & attendance schedule"}</h2>{' '}
             <p>{settingsCollapsed
               ? [settings?.capacity === '' || settings?.capacity == null ? 'Unlimited' : `${settings.capacity} max`, settings?.timeZone || 'Africa/Cairo', settings?.endTime ? `Ends ${window.formatSiteTime?.(settings.endTime) || settings.endTime}` : ''].filter(Boolean).join(' · ')
-              : 'Lowering capacity keeps existing registrations. Check-out stays open 1.5 hours after the event end time.'}</p>
+              : 'Lowering capacity keeps existing registrations. Check-out stays open 2 hours after the event end time, then everyone left is checked out automatically.'}</p>
           </div>
           <button type="button" className="secondary-btn ra-settings-toggle" aria-expanded={!settingsCollapsed} onClick={() => setSettingsCollapsed(value => !value)}>
             {settingsCollapsed ? 'Edit' : 'Minimize'}

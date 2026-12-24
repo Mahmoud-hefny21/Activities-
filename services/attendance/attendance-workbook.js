@@ -14,7 +14,7 @@ function readableStatus(value) {
   if (!key) return '';
   return STATUS[key] || (key.charAt(0).toUpperCase() + key.slice(1)).replace(/_/g, ' ');
 }
-const FLAG = 'FFFFE0B2', GOOD = 'FFC8E6C9', WAIT = 'FFFFF3C4', BAD = 'FFFFCDD2';
+const FLAG = 'FFFFE0B2', GOOD = 'FFC8E6C9', WAIT = 'FFFFF3C4', BAD = 'FFFFCDD2', PART = 'FFBBDEFB';
 const fill = argb => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
 // Orange row when the phone check needs a look; coloured status cell (green / yellow / red).
 function colourAttendance(sheet, headings) {
@@ -22,6 +22,7 @@ function colourAttendance(sheet, headings) {
   sheet.eachRow((row, n) => {
     if (n === 1) return;
     if (stayed && row.getCell(stayed).value === 'Not checked out') row.getCell(stayed).fill = fill(WAIT);
+    if (stayed && /\(partial/.test(row.getCell(stayed).value)) row.getCell(stayed).fill = fill(PART);
     const check = phone ? String(row.getCell(phone).value || '') : '';
     if (check && check !== 'OK') row.eachCell({ includeEmpty: true }, cell => { cell.fill = fill(FLAG); });
     if (phone && check) row.getCell(phone).font = { name: 'Calibri', size: 11, bold: check !== 'OK', color: { argb: check === 'OK' ? 'FF2E7D32' : 'FFB45309' } };
@@ -61,6 +62,7 @@ async function attendanceWorkbook(rows, details = {}) {
     const stays = records.filter(row => value(row, 'Checked out at')).map(row => (new Date(value(row, 'Checked out at')) - new Date(value(row, 'Checked in at'))) / 60000).filter(minutes => minutes >= 0);
     const average = stays.length ? Math.round(stays.reduce((sum, minutes) => sum + minutes, 0) / stays.length) : 0;
     summary.push(['Checked out', stays.length, '']);
+    summary.push(['Partial attendance', records.filter(row => /\(partial/.test(value(row, 'Time stayed'))).length, 'Left before the event ended; counted as attendance. Blue "Time stayed" in the Attendance sheet.']);
     summary.push(['Not checked out', count('Time stayed', 'Not checked out'), 'Yellow "Time stayed" in the Attendance sheet.']);
     summary.push(['Average time stayed', stays.length ? timeStayed(new Date(0), new Date(average * 60000)) : 'No check-outs yet', '']);
   }

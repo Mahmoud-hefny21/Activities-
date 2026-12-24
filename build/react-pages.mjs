@@ -11,7 +11,7 @@ var __exportAll = (all, flags) => {
 	if (!(flags & 1)) __defProp(target, Symbol.toStringTag, { value: "Module" });
 	return flags & 2 ? target : Object.preventExtensions(target);
 };
-// node_modules/react/cjs/react.production.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react/cjs/react.production.js
 /**
 * @license React
 * react.production.js
@@ -397,7 +397,7 @@ var require_react_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// node_modules/react/cjs/react.development.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react/cjs/react.development.js
 /**
 * @license React
 * react.development.js
@@ -1176,12 +1176,12 @@ var require_react_development = /* @__PURE__ */ __commonJSMin(((exports, module)
 		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
 	})();
 }));
-// node_modules/react/index.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react/index.js
 var require_react = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_production();
 	else module.exports = require_react_development();
 }));
-// node_modules/react/cjs/react-jsx-runtime.production.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react/cjs/react-jsx-runtime.production.js
 /**
 * @license React
 * react-jsx-runtime.production.js
@@ -1215,7 +1215,7 @@ var require_react_jsx_runtime_production = /* @__PURE__ */ __commonJSMin(((expor
 	exports.jsx = jsxProd;
 	exports.jsxs = jsxProd;
 }));
-// node_modules/react/cjs/react-jsx-runtime.development.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react/cjs/react-jsx-runtime.development.js
 /**
 * @license React
 * react-jsx-runtime.development.js
@@ -1426,7 +1426,7 @@ var require_react_jsx_runtime_development = /* @__PURE__ */ __commonJSMin(((expo
 		};
 	})();
 }));
-// node_modules/react/jsx-runtime.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react/jsx-runtime.js
 var require_jsx_runtime = /* @__PURE__ */ __commonJSMin(((exports, module) => {
 	if (process.env.NODE_ENV === "production") module.exports = require_react_jsx_runtime_production();
 	else module.exports = require_react_jsx_runtime_development();
@@ -3051,7 +3051,7 @@ async function api$4(url, options = {}, failed = "Request failed.") {
 	});
 	return data;
 }
-// node_modules/react-dom/cjs/react-dom.production.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react-dom/cjs/react-dom.production.js
 /**
 * @license React
 * react-dom.production.js
@@ -3203,7 +3203,7 @@ var require_react_dom_production = /* @__PURE__ */ __commonJSMin(((exports) => {
 	};
 	exports.version = "19.3.1";
 }));
-// node_modules/react-dom/cjs/react-dom.development.js
+// ../../../../../../../../Desktop/last version of miu app/node_modules/react-dom/cjs/react-dom.development.js
 /**
 * @license React
 * react-dom.development.js
@@ -28042,7 +28042,7 @@ function Scanner() {
 							settings?.capacity === "" || settings?.capacity == null ? "Unlimited" : `${settings.capacity} max`,
 							settings?.timeZone || "Africa/Cairo",
 							settings?.endTime ? `Ends ${window.formatSiteTime?.(settings.endTime) || settings.endTime}` : ""
-						].filter(Boolean).join(" · ") : "Lowering capacity keeps existing registrations. Check-out stays open 1.5 hours after the event end time." })
+						].filter(Boolean).join(" · ") : "Lowering capacity keeps existing registrations. Check-out stays open 2 hours after the event end time, then everyone left is checked out automatically." })
 					] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						className: "secondary-btn ra-settings-toggle",
@@ -39666,13 +39666,13 @@ var info = [
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=500c9335d5",
+		"script": "/assets/react/pages/attendance-qr.js?v=1935e58759",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=1dd7da4b78",
+		"script": "/assets/react/pages/attendance-scanner.js?v=7685d01c45",
 		"preloads": [],
 		"spa": false
 	},
@@ -40002,8 +40002,8 @@ var bundles = {
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=647860b368",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=066345f291",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=d3ab429267",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=500c9335d5",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=1dd7da4b78",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=1935e58759",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=7685d01c45",
 	"pages/event-reports": "/assets/react/pages/event-reports.js?v=bcd5522758",
 	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=77390295e4",
 	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=d8d40210b4",

@@ -23,23 +23,24 @@ async function membershipSnapshot(email, { Club, Application }, session) {
 }
 
 // Self check-out for people who check themselves in: closes their own check-in for this activity,
-// from the same device. Events also need an open check-out window (start to end + 1.5 hours); booths have no
+// from the same device. Events also need an open check-out window (start to end + 2 hours); booths have no
 // times, so they follow the booth day that the caller has already checked.
 async function selfCheckOut(AttendanceRecord, activity, email, deviceHashes, event = null) {
-  const { checkoutWindow, timeStayed } = require('./event-attendance-context');
+  const { checkoutWindow, stayed: stayedText } = require('./event-attendance-context');
   if (event) {
     let window;
     try { window = checkoutWindow(event); } catch (error) { if (!error.status) throw error; window = { state: 'unavailable', message: error.message }; }
     if (window.state !== 'open') return { status: 409, body: { message: window.message } };
   }
+  const endTime = event?.attendanceSettings?.endTime;
   const record = await AttendanceRecord.findOne({ ...activity, email }).select('+deviceHash').lean();
   if (!record) return { status: 409, body: { message: 'Check in first. There is no check-in to close.' } };
   if (record.deviceHash && !deviceHashes.includes(record.deviceHash)) return { status: 409, body: { message: 'Check out from the same device you used to check in.' } };
-  if (record.checkedOutAt) return { status: 200, body: { savedToDatabase: true, alreadyCheckedOut: true, checkedOutAt: record.checkedOutAt, stayed: timeStayed(record.attendedAt, record.checkedOutAt), message: `You already checked out. Time at the event: ${timeStayed(record.attendedAt, record.checkedOutAt)}.` } };
+  if (record.checkedOutAt) return { status: 200, body: { savedToDatabase: true, alreadyCheckedOut: true, checkedOutAt: record.checkedOutAt, stayed: stayedText(record, endTime), message: `You already checked out. Time at the event: ${stayedText(record, endTime)}.` } };
   const checkedOutAt = new Date();
   const updated = await AttendanceRecord.updateOne({ _id: record._id, email, checkedOutAt: null }, { $set: { checkedOutAt } });
   if (updated.matchedCount !== 1) return { status: 409, body: { message: 'Your check-out changed at the same time. Refresh to see its status.' } };
-  const stayed = timeStayed(record.attendedAt, checkedOutAt);
+  const stayed = stayedText({ ...record, checkedOutAt }, endTime);
   return { status: 200, body: { savedToDatabase: true, checkedOutAt, stayed, message: `You checked out. Time at the event: ${stayed}.` } };
 }
 

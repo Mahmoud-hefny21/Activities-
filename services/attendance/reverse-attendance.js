@@ -1,6 +1,6 @@
 const crypto = require('node:crypto');
 let lastAuditId = 0;
-const { createEventContext, attendanceWindow, checkoutWindow, timeStayed, fail } = require('./event-attendance-context');
+const { createEventContext, attendanceWindow, checkoutWindow, stayed, fail } = require('./event-attendance-context');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
 const PERIOD = 15000, DEVICE_TTL = 30 * 86400000;
 function createAttendanceCipher(secret, clock = Date.now) {
@@ -74,7 +74,7 @@ function createReverseAttendance(deps) {
     }
     return items;
   }
-  // "End attendance" by the manager stops check-in only: check-out keeps its own window (end + 1.5 hours).
+  // "End attendance" by the manager stops check-in only: check-out keeps its own window (end + 2 hours).
   async function openWindow(ctx, session, forCheckout = false) {
     if (ctx.event.cancelled || ctx.event.status && !['published', 'approved'].includes(ctx.event.status)) fail(409, 'EVENT_CANCELLED', 'This event is cancelled or no longer published.');
     if (ctx.event.attendanceEnabled === false) fail(409, 'ATTENDANCE_DISABLED', 'Attendance is disabled for this event.');
@@ -111,7 +111,7 @@ function createReverseAttendance(deps) {
     if (existing) {
       // Checked in: from now on the student only gets a check-out QR, which the scanner refuses as a check-in.
       const out = checkoutWindow(ctx.event, clock()), done = { ...window, attended: true, attendedAt: existing.attendedAt, checkedOutAt: existing.checkedOutAt || null, checkout: out.state };
-      if (existing.checkedOutAt) return { ...done, message: `You checked out. Time at the event: ${timeStayed(existing.attendedAt, existing.checkedOutAt)}.` };
+      if (existing.checkedOutAt) return { ...done, message: `${existing.reverseAttendance?.autoCheckedOut ? 'You were checked out automatically after the event' : 'You checked out'}. Time at the event: ${stayed(existing, ctx.event.attendanceSettings?.endTime)}.` };
       if (out.state !== 'open') return { ...done, message: out.state === 'closed' ? 'Attendance has already been recorded. ' + out.message : 'Attendance has already been recorded.' };
       return pass('checkout', ctx, student, req, res, out.closesAt, done, 'You are checked in. When you leave, show this check-out QR to staff.');
     }
@@ -198,13 +198,13 @@ function createReverseAttendance(deps) {
       const existing = await AttendanceRecord.findOne({ ...filter, $or: [{ accountEventKey: `${ctx.key}:${student._id}` }, { email: student.email }] }).session(session).lean();
       if (!existing) return { ...identity, result: 'not_checked_in', color: 'red', savedToDatabase: false, message: 'This student has no check-in for this event, so there is nothing to check out.' };
       if (payload.purpose !== 'checkout') return { ...identity, result: 'checkin_qr', color: 'red', savedToDatabase: false, message: 'This is a check-in QR, so it cannot check anyone out. Ask the student to refresh and show the Check out QR.' };
-      const times = { attendedAt: existing.attendedAt, stayed: timeStayed(existing.attendedAt, existing.checkedOutAt) };
+      const times = { attendedAt: existing.attendedAt, stayed: stayed(existing, ctx.event.attendanceSettings?.endTime) };
       if (existing.checkedOutAt) return { ...identity, ...facts(existing), ...times, checkedOutAt: existing.checkedOutAt, result: 'already_checked_out', color: 'orange', savedToDatabase: false, message: 'Already checked out earlier. Nothing was changed.' };
       const checkedOutAt = new Date(clock());
       const updated = await AttendanceRecord.updateOne({ _id: existing._id, checkedOutAt: null }, { $set: { checkedOutAt } }, { session });
       if (updated.matchedCount !== 1) fail(409, 'CHECKOUT_CONFLICT', 'This check-out changed at the same time. Scan the QR again.');
       await audit(actor, 'attendance_checked_out', ctx, { accountId: String(student._id) }, session);
-      return { ...identity, ...facts(existing), attendedAt: existing.attendedAt, checkedOutAt, stayed: timeStayed(existing.attendedAt, checkedOutAt), result: 'checked_out', color: 'green', savedToDatabase: true, message: 'Check-out recorded successfully.' };
+      return { ...identity, ...facts(existing), attendedAt: existing.attendedAt, checkedOutAt, stayed: stayed({ ...existing, checkedOutAt }, ctx.event.attendanceSettings?.endTime), result: 'checked_out', color: 'green', savedToDatabase: true, message: 'Check-out recorded successfully.' };
     });
   }
   async function overview(ref, actor, req, res) {
@@ -222,8 +222,8 @@ function createReverseAttendance(deps) {
       const capacity = body.capacity;
       if (capacity !== null && (!Number.isSafeInteger(capacity) || capacity < 0 || capacity > 100000)) fail(422, 'INVALID_CAPACITY', 'Capacity must be a whole number from 0 to 100,000, or unlimited.');
       if (body.cancellationEnabled !== undefined && typeof body.cancellationEnabled !== 'boolean') fail(422, 'INVALID_SETTINGS', 'Choose whether registration cancellation is allowed.');
-      // Every event needs its end time: check-out stays open until 1.5 hours after it.
-      if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(body.endTime || '')) fail(422, 'END_TIME_REQUIRED', 'Set the event end time. Check-out stays open until 1.5 hours after it.');
+      // Every event needs its end time: check-out stays open until 2 hours after it, then everyone left is checked out.
+      if (!/^(?:[01]\d|2[0-3]):[0-5]\d$/.test(body.endTime || '')) fail(422, 'END_TIME_REQUIRED', 'Set the event end time. Check-out stays open until 2 hours after it.');
       const settings = { ...ctx.event.attendanceSettings, registrationCapacity: capacity, timeZone: body.timeZone || ctx.event.attendanceSettings?.timeZone || 'Africa/Cairo', endTime: body.endTime || '' };
       settings.cancellationEnabled = body.cancellationEnabled ?? ctx.event.attendanceSettings?.cancellationEnabled ?? ctx.event.cancellationEnabled ?? false;
       attendanceWindow({ ...ctx.event, attendanceSettings: settings }, clock());

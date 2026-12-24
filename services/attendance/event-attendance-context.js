@@ -20,14 +20,14 @@ function attendanceWindow(event, now = Date.now()) {
   if (ends <= start) fail(409, 'SCHEDULE_REQUIRED', 'Attendance end must be after the event start.');
   return { serverNow: now, startsAt: start, opensAt: opens, endsAt: ends, timeZone: zone, state: now < opens ? 'waiting' : now >= ends ? 'closed' : 'open' };
 }
-const CHECKOUT_GRACE = 90 * 60000;
-// Check-out is open for as long as check-in is, and until 1.5 hours after the event's end time.
+const CHECKOUT_GRACE = 2 * 3600000; // then autoCheckOut closes everyone who is still checked in
+// Check-out is open for as long as check-in is, and until 2 hours after the event's end time.
 // Without an end time both close when the event day ends.
 function checkoutWindow(event, now = Date.now()) {
   const { startsAt, opensAt, endsAt } = attendanceWindow(event, now), hasEnd = Boolean(event.attendanceSettings?.endTime);
   const closesAt = hasEnd ? endsAt + CHECKOUT_GRACE : endsAt;
   return { state: now < opensAt ? 'waiting' : now >= closesAt ? 'closed' : 'open', serverNow: now, startsAt, opensAt, endsAt, closesAt,
-    message: now < opensAt ? 'Check-out opens with check-in, 30 minutes before the event.' : now < closesAt ? '' : hasEnd ? 'Check-out closed 1.5 hours after the event ended.' : 'Check-out closed when the event day ended.' };
+    message: now < opensAt ? 'Check-out opens with check-in, 30 minutes before the event.' : now < closesAt ? '' : hasEnd ? 'Check-out closed 2 hours after the event ended.' : 'Check-out closed when the event day ended.' };
 }
 // "1 h 25 min" between check-in and check-out; empty until the person checks out.
 function timeStayed(attendedAt, checkedOutAt) {
@@ -35,9 +35,24 @@ function timeStayed(attendedAt, checkedOutAt) {
   if (!attendedAt || !checkedOutAt || !Number.isFinite(minutes) || minutes < 0) return '';
   return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
 }
+// "Time stayed" as every page and sheet shows it. When the event's end time is known it also says whether the
+// attendance is full (left at the end or later, or checked out automatically) or partial: "30 min (partial, 25% of 2 h)".
+// The share counts only time between the event's start and end; both still count as attendance.
+function stayed(record, endTime) {
+  const text = timeStayed(record.attendedAt, record.checkedOutAt);
+  if (!text || !endTime || record.itemType === 'booth') return text;
+  if (record.reverseAttendance?.autoCheckedOut) return `${text} (full)`;
+  let start, end;
+  try { start = localInstant(String(record.eventDate || ''), record.eventTime); end = localInstant(String(record.eventDate || ''), endTime); } catch { return text; }
+  const out = new Date(record.checkedOutAt).getTime();
+  if (end <= start) return text;
+  if (out >= end) return `${text} (full)`;
+  const inside = Math.max(0, out - Math.max(start, new Date(record.attendedAt).getTime()));
+  return `${text} (partial, ${Math.floor(inside / (end - start) * 100)}% of ${timeStayed(start, end)})`;
+}
 const cairoDay = (value = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(value);
 // Check-out state of one attendance record: 'checked_out', 'open' (still possible) or 'not_checked_out'
-// (the check-out time is over). Events with an end time close 1.5 h after it; booths and events
+// (the check-out time is over). Events with an end time close 2 h after it; booths and events
 // without one close when their day ends, like check-in.
 function checkoutStatus(record, endTime, now = Date.now()) {
   if (!record?.attendedAt) return '';
@@ -54,7 +69,7 @@ function checkoutStatus(record, endTime, now = Date.now()) {
 // The text the website and Excel show for "Time stayed".
 function stayLabel(record, endTime, now = Date.now()) {
   const status = checkoutStatus(record, endTime, now);
-  return status === 'checked_out' ? timeStayed(record.attendedAt, record.checkedOutAt) : status === 'not_checked_out' ? 'Not checked out' : status === 'open' ? 'Check-out open' : '';
+  return status === 'checked_out' ? stayed(record, endTime) : status === 'not_checked_out' ? 'Not checked out' : status === 'open' ? 'Check-out open' : '';
 }
 // Loads the end time of every event these records belong to: returns record => 'HH:MM' or ''.
 async function checkoutEndTimes(records, { Club, UniversityContent }) {
@@ -72,7 +87,29 @@ async function checkoutEndTimes(records, { Club, UniversityContent }) {
 // Adds checkoutStatus and timeStayed to records sent to the website.
 async function withCheckout(records, models, now = Date.now()) {
   const endOf = await checkoutEndTimes(records, models);
-  return records.map(record => ({ ...record, checkoutStatus: checkoutStatus(record, endOf(record), now), timeStayed: timeStayed(record.attendedAt, record.checkedOutAt) }));
+  return records.map(record => ({ ...record, checkoutStatus: checkoutStatus(record, endOf(record), now), timeStayed: stayed(record, endOf(record)) }));
+}
+// Two hours after an event's end time, everyone still checked in is checked out at that end time, with full attendance.
+// Runs with the scheduled posts (server.js). shortcut: looks back 7 days only, so older lists stay as they were reviewed.
+async function autoCheckOut({ AttendanceRecord, Club, UniversityContent }, now = Date.now()) {
+  const open = await AttendanceRecord.find({ itemType: 'event', checkedOutAt: null, eventDate: { $gte: cairoDay(new Date(now - 7 * 86400000)), $lte: cairoDay(new Date(now)) } })
+    .select('clubId itemType eventRequestId eventDate eventTime attendedAt').lean();
+  if (!open.length) return 0;
+  const endOf = await checkoutEndTimes(open, { Club, UniversityContent });
+  const events = new Map(open.map(record => [`${record.clubId}:${record.eventRequestId}:${record.eventDate}`, record]));
+  let closed = 0;
+  for (const record of events.values()) {
+    const { clubId, eventRequestId, eventDate, eventTime } = record;
+    let end;
+    try { end = localInstant(eventDate, endOf(record)); } catch { continue; } // no end time: nothing to count two hours from
+    if (now < end + CHECKOUT_GRACE || endOf(record) <= String(eventTime || '')) continue; // an end before the start is a wrong setting
+    // checkedOutAt: null again, so a check-out scanned at this moment is never overwritten.
+    const checkOut = async (who, at) => { closed += (await AttendanceRecord.updateMany({ ...who, checkedOutAt: null }, { $set: { checkedOutAt: at, 'reverseAttendance.autoCheckedOut': true } })).modifiedCount; };
+    await checkOut({ clubId, itemType: 'event', eventRequestId, eventDate, attendedAt: { $lte: new Date(end) } }, new Date(end));
+    // An organizer may check in after the end: never record a check-out before the check-in.
+    for (const late of open.filter(item => item.clubId === clubId && item.eventRequestId === eventRequestId && item.eventDate === eventDate && new Date(item.attendedAt) > end)) await checkOut({ _id: late._id }, new Date(late.attendedAt));
+  }
+  return closed;
 }
 function createEventContext({ Club, UniversityContent, Application, EventRegistration }) {
   async function resolve(ref, session, lock = false) {
@@ -109,4 +146,4 @@ function createEventContext({ Club, UniversityContent, Application, EventRegistr
   async function admitted(context, student, session) { return !requiresRegistration(context) || Boolean(await registration(context, student, session)); }
   return { resolve, eligible, registration, requiresRegistration, admitted };
 }
-module.exports = { createEventContext, attendanceWindow, checkoutWindow, timeStayed, checkoutStatus, stayLabel, checkoutEndTimes, withCheckout, localInstant, fail };
+module.exports = { createEventContext, attendanceWindow, checkoutWindow, timeStayed, stayed, autoCheckOut, checkoutStatus, stayLabel, checkoutEndTimes, withCheckout, localInstant, fail };

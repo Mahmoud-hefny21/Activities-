@@ -6,7 +6,7 @@ const { isItCommittee } = require('../clubs/committee-match');
 const { EventReport, period, eventsFor, statistics, fields } = require('./event-reports');
 
 // Check-out columns: when the person left and how long they stayed; "Not checked out" once the
-// check-out time is over (1.5 h after the event end), "Check-out open" before that.
+// check-out time is over (2 h after the event end), "Check-out open" before that.
 const stayRow = (record, endTime) => [record.checkedOutAt ? new Date(record.checkedOutAt).toISOString() : '',
   require('../attendance/event-attendance-context').stayLabel(record, endTime)];
 function csv(rows) {
@@ -156,7 +156,7 @@ function registerReportDownloads(app, deps) {
           : { attendanceAudience: { $in: ['members', null] } };
         const records = await AttendanceRecord.find({ clubId: event.clubId, eventRequestId: event.attendanceId, ...audienceFilter,
           ...(event.itemType === 'booth' ? { itemType: 'booth' } : { $or: [{ itemType: 'event' }, { itemType: { $exists: false } }] }) })
-          .select('name email universityId major itemType eventRequestId eventTitle eventDate attendedAt checkedOutAt approvalStatus approvalHistory note attendanceAudience membershipStatus memberClubNames eventParticipation reverseAttendance +deviceHash').lean();
+          .select('name email universityId major itemType eventRequestId eventTitle eventDate eventTime attendedAt checkedOutAt approvalStatus approvalHistory note attendanceAudience membershipStatus memberClubNames eventParticipation reverseAttendance +deviceHash').lean();
         people = records.filter(r => r.eventRequestId === event.attendanceId && (r.itemType || 'event') === event.itemType && (event.attendanceId > 0 || r.eventTitle === event.title && r.eventDate === event.date));
       }
       // An event with nobody registered or checked in still downloads: the sheet has its headings
@@ -168,11 +168,12 @@ function registerReportDownloads(app, deps) {
       const phones = await phonesByEmail(emails, students);
       const rows = [['Club', 'Event', 'Event date', 'From time', 'To time', 'Type', 'Full name', 'MIU ID', 'MIU email', 'Phone', 'Major', 'Membership', 'Member clubs', 'Event role', 'Sheet type', 'Checked in at', 'Checked out at', 'Time stayed', 'Approval status', 'Attendance category', 'Check-in verification', 'Scanned by', 'Phone check']];
       const phoneChecks = sheet === 'registered' ? new Map() : await require('../attendance/attendance-device-check').deviceChecks(AttendanceRecord, people);
+      const endTime = (await require('../attendance/event-attendance-context').checkoutEndTimes([{ clubId: event.clubId, itemType: event.itemType, eventRequestId: event.attendanceId }], { Club, UniversityContent }))({ clubId: event.clubId, itemType: event.itemType, eventRequestId: event.attendanceId });
       people.sort((a, b) => String(a.name).localeCompare(String(b.name)));
       for (const person of people) {
         const profile = profiles.get(String(person.email || '').trim().toLowerCase());
         const membership = person.membershipStatus === 'member' ? 'Member' : person.membershipStatus === 'non_member' ? 'Non-member' : '';
-        rows.push([event.clubName, event.title, event.date, event.startTime, event.endTime, event.itemType, profile?.name || person.name, displayMiuId(person.universityId || profile?.universityId, person.email), person.email, phones.get(String(person.email || '').trim().toLowerCase()) || '', person.major || profile?.major || '', membership, (person.memberClubNames || []).join('; '), sheet === 'registered' ? '' : require('../attendance/attendance-participation').eventRoleLabel(person), sheet === 'registered' ? 'Registered (not proof of attendance)' : 'Verified check-in', person.attendedAt ? new Date(person.attendedAt).toISOString() : '', ...(sheet === 'registered' ? ['', ''] : stayRow({ ...person, itemType: event.itemType, eventDate: person.eventDate || event.date }, event.scheduledEnd)), person.approvalStatus || '', sheet === 'registered' ? '' : require('../attendance/attendance-participation').attendanceCategory(person), sheet === 'registered' ? '' : require('../attendance/attendance-participation').checkInVerification(person), sheet === 'registered' ? '' : require('../attendance/attendance-participation').checkInScannedBy(person), phoneChecks.get(person) || '']);
+        rows.push([event.clubName, event.title, event.date, event.startTime, event.endTime, event.itemType, profile?.name || person.name, displayMiuId(person.universityId || profile?.universityId, person.email), person.email, phones.get(String(person.email || '').trim().toLowerCase()) || '', person.major || profile?.major || '', membership, (person.memberClubNames || []).join('; '), sheet === 'registered' ? '' : require('../attendance/attendance-participation').eventRoleLabel(person), sheet === 'registered' ? 'Registered (not proof of attendance)' : 'Verified check-in', person.attendedAt ? new Date(person.attendedAt).toISOString() : '', ...(sheet === 'registered' ? ['', ''] : stayRow({ ...person, itemType: event.itemType, eventDate: person.eventDate || event.date }, endTime)), person.approvalStatus || '', sheet === 'registered' ? '' : require('../attendance/attendance-participation').attendanceCategory(person), sheet === 'registered' ? '' : require('../attendance/attendance-participation').checkInVerification(person), sheet === 'registered' ? '' : require('../attendance/attendance-participation').checkInScannedBy(person), phoneChecks.get(person) || '']);
       }
       if (req.path.endsWith('.xlsx')) {
         const buffer = await require('../attendance/attendance-workbook').attendanceWorkbook(rows, { event, sheet, people, period: range, attendanceAudience: audience });
@@ -194,7 +195,7 @@ function registerReportDownloads(app, deps) {
     try {
       const { buildStudentAttendance, studentAttendanceWorkbook } = require('../attendance/student-attendance');
       const records = await AttendanceRecord.find(range ? { eventDate: { $gte: range.start, $lte: range.end } } : {})
-        .select('clubId itemType eventRequestId eventTitle eventDate name email universityId major attendedAt checkedOutAt approvalStatus eventParticipation').lean();
+        .select('clubId itemType eventRequestId eventTitle eventDate eventTime name email universityId major attendedAt checkedOutAt approvalStatus eventParticipation reverseAttendance').lean();
       const emails = [...new Set(records.map(r => String(r.email || '').trim().toLowerCase()).filter(Boolean))];
       const [clubs, students] = await Promise.all([
         Club.find({}).select('id name').lean(),

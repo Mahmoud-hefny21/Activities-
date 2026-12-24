@@ -117,17 +117,17 @@ function registerReverseAttendance(app, deps) {
   app.get('/api/reverse-attendance/my-attendance', requireStudentAuth, safe('student', async (req, res, student) => {
     const email = String(student.email || '').trim().toLowerCase();
     const [items, records] = await Promise.all([registeredEvents(student), AttendanceRecord
-      ? AttendanceRecord.find({ email }).select('clubId itemType eventRequestId eventTitle eventDate eventTime attendedAt checkedOutAt approvalStatus').sort({ attendedAt: -1 }).limit(500).lean()
+      ? AttendanceRecord.find({ email }).select('clubId itemType eventRequestId eventTitle eventDate eventTime attendedAt checkedOutAt approvalStatus reverseAttendance').sort({ attendedAt: -1 }).limit(500).lean()
       : []]);
     const key = (clubId, eventRequestId) => `${Number(clubId)}:${Number(eventRequestId)}`;
     const verified = new Map(records.filter(record => (record.itemType || 'event') === 'event').map(record => [key(record.clubId, record.eventRequestId), record]));
     const clubNames = new Map(items.map(item => [Number(item.clubId), item.logoLabel]));
     const missingClubIds = [...new Set(records.map(record => Number(record.clubId)).filter(id => id > 0 && !clubNames.has(id)))];
     if (missingClubIds.length) for (const club of await Club.find({ id: { $in: missingClubIds } }).select('id name').lean()) clubNames.set(Number(club.id), club.name);
-    const { checkoutEndTimes, checkoutStatus, timeStayed } = require('./event-attendance-context');
+    const { checkoutEndTimes, checkoutStatus, stayed } = require('./event-attendance-context');
     const endOf = await checkoutEndTimes(records, { Club, UniversityContent });
     const status = record => record ? { verified: true, attendedAt: record.attendedAt || null, checkedOutAt: record.checkedOutAt || null, approvalStatus: record.approvalStatus || '',
-      checkoutStatus: checkoutStatus(record, endOf(record)), timeStayed: timeStayed(record.attendedAt, record.checkedOutAt) } : { verified: false };
+      checkoutStatus: checkoutStatus(record, endOf(record)), timeStayed: stayed(record, endOf(record)) } : { verified: false };
     const registered = items.map(item => ({ ...item, attendance: status(verified.get(key(item.clubId, item.eventRequestId))) }));
     const registeredKeys = new Set(registered.map(item => key(item.clubId, item.eventRequestId)));
     const history = records.filter(record => !registeredKeys.has(key(record.clubId, record.eventRequestId))).map(record => ({

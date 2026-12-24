@@ -17,6 +17,7 @@ function attendanceStore(seed = {}) {
       exists: filter => query(() => !!find(filter)),
       countDocuments: filter => query(() => rows[name].filter(row => matches(row,filter)).length),
       updateOne: async (filter, operation) => { const i=rows[name].findIndex(row=>matches(row,filter)); if(i<0)return {matchedCount:0}; rows[name][i]=update(rows[name][i],operation);return {matchedCount:1}; },
+      updateMany: async (filter, operation) => { let modifiedCount=0; rows[name]=rows[name].map(row=>matches(row,filter)?(modifiedCount++,update(row,operation)):row);return {matchedCount:modifiedCount,modifiedCount}; },
       findOneAndUpdate: (filter,operation) => query(() => { const i=rows[name].findIndex(row=>matches(row,filter)); if(i<0)return null;rows[name][i]=update(rows[name][i],operation);return rows[name][i]; }),
       create: async values => {
         if(faults[name])throw new Error('Injected '+name+' failure');

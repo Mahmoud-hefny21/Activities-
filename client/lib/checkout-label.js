@@ -1,5 +1,5 @@
 // "Time stayed" text for one attendance record, from the server's checkoutStatus:
-// the time stayed once checked out, "Not checked out" once check-out time is over (1.5 h after the event end).
+// the time stayed once checked out, "Not checked out" once check-out time is over (2 h after the event end).
 export function stayText(record) {
   if (record?.checkoutStatus === 'checked_out') return record.timeStayed || 'Checked out';
   if (record?.checkoutStatus === 'not_checked_out') return 'Not checked out';
