@@ -1905,12 +1905,13 @@ html[data-theme="dark"] .student-attendance-status.is-verified { background: rgb
 .sa-status.ok { background: var(--success-bg); color: var(--success); }
 .sa-status.wait { background: var(--warning-bg); color: var(--warning); }
 .sa-more { justify-self: center; }
-@media (max-width: 900px) { .sa-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sa-filters { grid-template-columns: 1fr 1fr; } .sa-filters label:first-child, .sa-download { grid-column: 1 / -1; } }
+@media (max-width: 900px) { .sa-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .sa-filters { grid-template-columns: 1fr 1fr; } .sa-filters:not(.graduate-filters) label:first-child, .sa-download { grid-column: 1 / -1; } }
 @media (max-width: 480px) { .sa-row summary { grid-template-columns: 30px 1fr 74px; gap: 8px; padding: 10px; } .sa-count strong { font-size: 19px; } .sa-stat strong { font-size: 22px; } }
 .sa-more[hidden], .sa-levels:empty { display: none !important; }
 /* Graduate Students (client/components/graduates), on top of the student attendance styles above. */
 #graduateStudentsHost { margin-top: 18px; }
-.graduate-filters { grid-template-columns: 2fr 1fr; }
+.graduate-filters { grid-template-columns: 2fr 1fr; align-items: start; }
+@media (max-width: 640px) { .graduate-filters { grid-template-columns: minmax(0, 1fr); } }
 .graduate-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .graduate-choices { grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); }
 .graduate-choices .sa-stat { align-content: space-between; gap: 6px; font: inherit; text-align: start; cursor: pointer; }
@@ -1918,7 +1919,10 @@ html[data-theme="dark"] .student-attendance-status.is-verified { background: rgb
 .graduate-choices .sa-stat strong { font-size: 15px; line-height: 1.35; }
 .graduate-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 16px; }
 .graduate-days > :first-child { grid-column: 1 / -1; }
-.graduate-path { display: flex; flex-wrap: wrap; gap: 10px; }
+.graduate-path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-bottom: -8px; }
+.graduate-crumb { min-height: 28px; padding: 0; border: 0; background: none; color: var(--text-muted); font: inherit; font-size: 13px; font-weight: 600; text-align: start; cursor: pointer; }
+.graduate-crumb:hover { color: var(--text-main); text-decoration: underline; text-underline-offset: 3px; }
+.graduate-crumb + .graduate-crumb::before { content: "›"; display: inline-block; margin-inline-end: 8px; }
 .graduate-heading { margin: 6px 0 0; font-size: 15px; font-weight: 800; color: var(--text-main); }
 .graduate-lines { padding: 0; border: 0; }
 .graduate-lines li { align-items: center; padding: 10px 12px; }
@@ -1936,7 +1940,9 @@ html[data-theme="dark"] .student-attendance-status.is-verified { background: rgb
 .graduate-all { display: flex; align-items: center; gap: 12px; width: fit-content; font-size: 14px; font-weight: 700; color: var(--text-main); cursor: pointer; }
 .graduate-field { display: grid; gap: 5px; font-size: 12px; font-weight: 600; color: var(--text-muted); }
 .graduate-field :is(input, select, textarea) { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-panel); color: var(--text-main); font-size: 14px; }
-.certificate-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.certificate-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.certificate-actions > .primary-btn { margin-inline-start: auto; }
+@media (max-width: 640px) { .certificate-actions > button { flex: 1 1 auto; } }
 .certificate-setup { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 12px; align-items: end; }
 .certificate-notice { margin: 0; color: var(--text-main); font-size: 13px; font-weight: 600; }
 .certificate-error { margin: 0; color: var(--danger); font-size: 13px; font-weight: 600; }

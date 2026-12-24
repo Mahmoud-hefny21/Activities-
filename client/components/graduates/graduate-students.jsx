@@ -145,10 +145,10 @@ function ByMajorAndBatch({ ui, people, majors, describe, empty, goBack, onMove, 
     {major && <nav className="graduate-path" aria-label="Major and batch">
       {/* Not "Back": layout.js sends every button that starts with it to the previous page. */}
       {goBack && <ui.Button small icon="back" onClick={() => go(batch && major)}>Go back</ui.Button>}
-      <ui.Button small onClick={() => go()}>All majors</ui.Button>
-      {batch && <ui.Button small onClick={() => go(major)}>{`Batches of ${major}`}</ui.Button>}
+      <button type="button" className="graduate-crumb" onClick={() => go()}>All majors</button>
+      {batch && <button type="button" className="graduate-crumb" aria-label={`Batches of ${major}`} onClick={() => go(major)}>{major}</button>}
     </nav>}
-    <ui.Heading>{!major ? 'Choose a major' : !batch ? `${major}: choose a batch` : `${major}, ${batch === NO_BATCH ? batch : `batch ${batch}`}`}</ui.Heading>
+    <ui.Heading>{!major ? 'Choose a major' : !batch ? `${major}: choose a batch` : batch === NO_BATCH ? batch : `Batch ${batch}`}</ui.Heading>
     {!major ? <Choices label="Majors" items={choices(majors.map(item => item.name), people, majorOf)} describe={describe} onChoose={name => go(name)} />
       : !batch ? !batches.length && empty ? <p className="sa-note">{empty}</p> : <><p className="sa-note">The batch is the year students entered the university, from their MIU ID.</p>
         <Choices label="Batches" items={batches} describe={describe} onChoose={name => go(major, name)} /></>
