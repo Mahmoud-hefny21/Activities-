@@ -870,7 +870,7 @@ document.addEventListener('load', (event) => {
     'img.university-brand-image', '.event-photo-dialog img.is-logo',
     '#applicationClubLogo', '#clubDashboardLogo', '#presidentSidebarLogo',
     '.collab-logos img', '.collab-mark img', '.feed-club-list img', '.fq-result img', '.my-form-logo', '.student-club-card img',
-    '.supervisor-request-card > img', '#supervisorRequestDetailImage', 'img.ad-avatar:not(.is-photo)'
+    '.supervisor-request-card > img', '.about-logos img', '#supervisorRequestDetailImage', 'img.ad-avatar:not(.is-photo)'
   ].join(', ');
   const MARGIN = .1;
   const sources = new WeakMap();
@@ -910,7 +910,7 @@ document.addEventListener('load', (event) => {
         const scale = Math.min(1, 256 / Math.max(probe.naturalWidth, probe.naturalHeight));
         const w = canvas.width = Math.max(1, Math.round(probe.naturalWidth * scale));
         const h = canvas.height = Math.max(1, Math.round(probe.naturalHeight * scale));
-        const ctx = canvas.getContext('2d');
+        const ctx = canvas.getContext('2d', { willReadFrequently: true }); // read back at once: a GPU canvas stalls the page
         ctx.drawImage(probe, 0, 0, w, h);
         const pixels = ctx.getImageData(0, 0, w, h).data;
         const at = (x, y) => pixels.subarray((y * w + x) * 4, (y * w + x) * 4 + 4);
@@ -969,13 +969,15 @@ document.addEventListener('load', (event) => {
         if (!outer) return;
         let crop = full;
         let fill = outer;
+        // A badge's own colour, clearly apart from the upload's background: a cream background shaded a little is not one.
+        const badge = color => color[3] > 240 && !white(color) && distance(color, outer) >= 36;
         if (white(outer) || outer[3] < 32) {
           crop = bounds(full, outer) || full;
           const [left, top, right, bottom] = crop;
           const insetX = Math.floor((right - left) * .12);
           const insetY = Math.floor((bottom - top) * .12);
           const inner = uniform([left + insetX, top + insetY, right - insetX, bottom - insetY]);
-          if (inner && inner[3] > 240 && !white(inner)) fill = inner;
+          if (inner && badge(inner)) fill = inner;
 
           if (white(outer) && fill === outer) {
             // A badge with rounded edges can still have white corners after trimming.
@@ -983,8 +985,8 @@ document.addEventListener('load', (event) => {
             const midY = Math.round((top + bottom) / 2);
             const edges = [at(midX, top + insetY), at(midX, bottom - insetY),
               at(left + insetX, midY), at(right - insetX, midY)];
-            const gray = edges.find(color => color[3] > 240 && color[0] >= 85 &&
-              !white(color) && Math.max(...color.slice(0, 3)) - Math.min(...color.slice(0, 3)) < 20 &&
+            const gray = edges.find(color => badge(color) && color[0] >= 85 &&
+              Math.max(...color.slice(0, 3)) - Math.min(...color.slice(0, 3)) < 20 &&
               edges.filter(sample => distance(sample, color) < 24).length >= 3);
             if (gray) fill = gray;
           }
@@ -1040,7 +1042,7 @@ document.addEventListener('load', (event) => {
         const room = Math.round(margin * sourceX * outputScale);
         fitted.width = drawnWidth + room * 2;
         fitted.height = drawnHeight + room * 2;
-        const fittedContext = fitted.getContext('2d');
+        const fittedContext = fitted.getContext('2d', { willReadFrequently: true });
         fittedContext.imageSmoothingQuality = 'high';
         fittedContext.drawImage(probe, x1 * sourceX, y1 * sourceY, cropWidth, cropHeight,
           room, room, drawnWidth, drawnHeight);

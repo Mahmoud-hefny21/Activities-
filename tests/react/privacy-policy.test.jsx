@@ -19,11 +19,11 @@ test('shows the clubs’ live numbers, pictures and logos, and only the text whe
     { id: 1, name: 'IEEE', members: 1200, status: 'open', image: '/a.png',
       events: [{ title: 'Old', date: '2020-01-01', image: '/old.png' }, { title: 'Next', date: '2999-01-01', image: '/next.png' }, { title: 'No picture', date: '2999-01-02' }] }, { id: 2, name: 'MSP', members: 5, status: 'full', image: 'https://res.cloudinary.com/x/image/upload/v1/b.png' }] })));
   const { container, unmount } = render(<App />);
-  await waitFor(() => expect([...container.querySelectorAll('.miu-home-stat strong')].map(node => node.textContent)).toEqual(['2', '1,200+', '1', '2']));
+  await waitFor(() => expect([...container.querySelectorAll('.miu-home-stat strong')].map(node => node.textContent)).toEqual(['2', '1,200+', '101+']), { timeout: 4000 });
   expect(container.querySelector('.about-logos a').getAttribute('href')).toBe('/?club=1');
   expect([...container.querySelectorAll('.about-photos img')].map(node => node.getAttribute('src'))).toEqual(['/next.png', '/old.png']);
-  // Cloudinary logos get one square size; any other address stays as it is.
-  expect([...container.querySelectorAll('.about-logos img')].map(node => node.getAttribute('src'))).toEqual(['/a.png', expect.stringMatching(/\/upload\/e_trim.*\/v1\/b\.png$/)]);
+  // Cloudinary logos come in the cards' size; any other address stays as it is.
+  expect([...container.querySelectorAll('.about-logos img')].map(node => node.getAttribute('src'))).toEqual(['/a.png', expect.stringMatching(/\/upload\/f_auto,q_auto,w_320,c_limit\/v1\/b\.png$/)]);
   // A club added while the page is open appears by itself; a refresh that fails keeps what is shown.
   fetch.mockResolvedValueOnce({ ok: true, json: async () => [{ id: 1, name: 'IEEE', image: '/a.png' }, { id: 2, name: 'MSP', image: '/b.png' }, { id: 3, name: 'New Club', image: '/c.png' }] });
   await refresh();
