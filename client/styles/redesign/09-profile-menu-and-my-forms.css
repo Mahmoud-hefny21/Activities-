@@ -1164,8 +1164,8 @@ html body :is(#clubGrid .clubs-banner-media, .miu-featured-image, #clubDetail .d
   padding: 0 !important
 }
 
-/* Show featured club logos only once shared.js has fitted them, so the raw upload never flashes. */
-html body img.miu-featured-image:not([data-logo-ready]) {
+/* Show club logos only once shared.js has fitted them, so the raw upload never flashes. */
+html body :is(img.miu-featured-image, #clubGrid .club-image, #clubDetail .detail-logo):not([data-logo-ready]) {
   opacity: 0
 }
 

@@ -115,6 +115,7 @@
 }
 
 #clubDetail .detail-meta {
+  margin: 0;
   color: var(--text-muted);
   font-weight: 600
 }

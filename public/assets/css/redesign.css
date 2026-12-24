@@ -3199,6 +3199,7 @@ body.home-page:has(#clubView.active) .app-container {
 }
 
 #clubDetail .detail-meta {
+  margin: 0;
   color: var(--text-muted);
   font-weight: 600
 }
@@ -7703,8 +7704,8 @@ html body :is(#clubGrid .clubs-banner-media, .miu-featured-image, #clubDetail .d
   padding: 0 !important
 }
 
-/* Show featured club logos only once shared.js has fitted them, so the raw upload never flashes. */
-html body img.miu-featured-image:not([data-logo-ready]) {
+/* Show club logos only once shared.js has fitted them, so the raw upload never flashes. */
+html body :is(img.miu-featured-image, #clubGrid .club-image, #clubDetail .detail-logo):not([data-logo-ready]) {
   opacity: 0
 }
 
@@ -15611,4 +15612,16 @@ html[data-theme="dark"] body #attendanceQrDialog .attendance-self-checkin-who::b
 #myFormsView .student-checkin-banner .primary-btn.is-checkout {
   background: linear-gradient(135deg, #2563eb, #1e3a8a) !important;
   color: #fff !important;
+}
+/* The Clubs page keeps the room of its Back button and category row until the scripts draw them, so nothing moves down. */
+@media (min-width: 1025px) {
+  html.clubs-page main:has(> #homeView.active):not(:has(> .page-back-inline))::before {
+    content: "";
+    display: block;
+    height: 40px;
+  }
+}
+html.clubs-page #categoryChips:empty::before {
+  content: "";
+  height: 40px;
 }
