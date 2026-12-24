@@ -4,6 +4,10 @@
 fixes its data, then opens the site (`scripts/sync-database.cjs`). It does this once for each version and each database;
 if something could not be saved, the next start tries again. Check `.env` before you start.
 
+The university's deployment (`azure-pipelines.yml`) does not use `npm start`: its step "Update the database" runs
+`deploy-database.cjs`, which makes a backup and does the same work before the new version starts. It needs the secret
+variables `SQLSERVER_OPERATIONS_USER` and `SQLSERVER_OPERATIONS_PASSWORD` once.
+
 A site on Vercel does not run `npm start`. For its database, put that database in `.env` on a PC and start the site
 there once, or use the double-click file:
 

@@ -430,8 +430,8 @@ backup file and Azure (paused, untouched) remain intact.
 - **Backups**: SQL Server native backups of `MIU_Activities` replace the hourly Azure export.
   Disable the Windows scheduled task created by `install-backup-schedule.ps1` (it only fails now),
   or point it at the new database for an extra logical copy.
-- **Migrations**: future `database/migrations/*.sql` are applied by hand with the ops login, after
-  a backup, never by the pipeline or the runtime login. Order: backup → apply → `sql:validate` → deploy.
+- **Migrations**: the pipeline applies them with the ops login before the new version starts, after
+  a backup (`changed database script/deploy-database.cjs`). The runtime login never changes tables.
 - **Azure**: keep paused/untouched for 30 days as a fallback copy, then export a final `.bacpac`
   to MIU storage and delete the Azure database (stops any future charges).
 

@@ -59,11 +59,13 @@ MainSIS shell, no SisAuth keys. Users sign in with the site's own Google / admin
 verified table by table against `backup.verification.json`. Two logins:
 - `miu_activities_app`: the app's login (role `miu_runtime_v1`: read/write catalog tables,
   audit log insert-only, no schema rights). Goes in the pipeline as `SQLSERVER_USER/PASSWORD`.
-- `miu_activities_ops`: `db_owner`, for migrations and checks by hand. Never given to the pod.
+- `miu_activities_ops`: `db_owner`, for the pipeline's "Update the database" step and checks by hand. Never given to the pod.
 
 Pipeline secret variables: `SQLSERVER_HOST`, `SQLSERVER_DATABASE` (`MIU_Activities`),
-`SQLSERVER_USER`, `SQLSERVER_PASSWORD`; optional `SQLSERVER_PORT` (default 1433). Migrations
-are applied by hand, never by the pipeline. The pipeline variable `sqlCutoverApproved=true` writes
+`SQLSERVER_USER`, `SQLSERVER_PASSWORD`; optional `SQLSERVER_PORT` (default 1433). **Also required:**
+`SQLSERVER_OPERATIONS_USER` and `SQLSERVER_OPERATIONS_PASSWORD` (the `miu_activities_ops` login). Before the new version
+starts, the pipeline makes a backup and updates tables and data (`changed database script/deploy-database.cjs`). If that
+fails, the run stops and the running site stays as it was. The build agent must reach the SQL Server (port 1433). The pipeline variable `sqlCutoverApproved=true` writes
 `SQLSERVER_CUTOVER_APPROVED=true`; without it the app refuses to use the database in production. To use Azure instead, run with
 `databaseProvider=azuresql` and the `AZURE_SQL_*` variables.
 

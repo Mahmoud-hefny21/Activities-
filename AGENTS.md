@@ -12,7 +12,8 @@ anything users see or do. Read all of this before changing code.
 2. **Git:** work only on branch `test-bugs-and-admin-bugs` and push only that branch. Never commit to or push
    `main` (it deploys production on Vercel) or `react-spa`.
 3. **Database:** local writes go to a real database. `npm start` and `npm run dev` update and fix the database in `.env`
-   once per version (`scripts/sync-database.cjs`); `node server.js` does not. Never run destructive SQL, migrations or
+   once per version (`scripts/sync-database.cjs`); `node server.js` does not. The university deploys with `azure-pipelines.yml`,
+   which runs `changed database script/deploy-database.cjs` first. Never run destructive SQL, migrations or
    imports, and never touch Azure, without the owner's explicit OK.
    Every change to a table, or to how something is saved, comes in the same commit with the step that updates the owner's
    original database by itself at the next `npm start`: structure = the next file in `database/migrations/`, then
