@@ -61,16 +61,44 @@
   };
   const navigationEntry = performance.getEntriesByType('navigation')[0];
   const isHistoryTraversal = navigationEntry?.type === 'back_forward';
+  // A swipe back that loads its page again (client/components/shared/swipe-back.jsx) left where that page was.
+  let returnPlace = null;
+  try {
+    returnPlace = JSON.parse(sessionStorage.getItem('miu:swipe-return'));
+    sessionStorage.removeItem('miu:swipe-return');
+    if (returnPlace?.url !== location.pathname + location.search + location.hash) returnPlace = null;
+  } catch { /* Storage is optional. */ }
   const hasPageAnchor = Boolean(location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1))));
   // Fresh loads and reloads always start cleanly at the top (never jumping to the bottom).
   // Browser Back/Forward and #anchor links keep their target position.
-  if (!isHistoryTraversal && !hasPageAnchor) {
+  if (!isHistoryTraversal && !hasPageAnchor && !returnPlace) {
     window.resetPageScroll();
     window.addEventListener('pageshow', event => {
       if (!event.persisted) window.resetPageScroll();
     }, { once: true });
   }
-  const nativeFetch = window.fetch.bind(window);
+  // "Am I signed in?" is asked again when the server could not answer for a moment (a restart, the database reconnecting):
+  // every page reads a failed answer as signed out and would ask for a new sign-in.
+  const SESSION_CHECK = /^\/api\/(?:site\/account-session|student-auth\/(?:session|profile)|club-auth\/session)$/;
+  const browserFetch = window.fetch.bind(window);
+  const nativeFetch = async (input, init) => {
+    let check = false;
+    try {
+      const url = new URL(input instanceof Request ? input.url : input, window.location.href);
+      check = url.origin === window.location.origin && SESSION_CHECK.test(url.pathname)
+        && (init?.method || input.method || 'GET').toUpperCase() === 'GET';
+    } catch { /* The browser reports a wrong address itself. */ }
+    for (const delay of check ? [700, 1500, 3000] : []) {
+      try {
+        const response = await browserFetch(input, init);
+        if (response.status < 500) return response;
+      } catch (error) {
+        if (error.name === 'AbortError' || window.navigator?.onLine === false) throw error;
+      }
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+    return browserFetch(input, init);
+  };
   let pendingRequests = 0;
   let domReady = document.readyState !== 'loading';
   let revealTimer = 0;
@@ -87,9 +115,9 @@
   root.classList.add('site-startup-pending');
   // Coming from another page of the site, or with Back: nothing is painted until the new page is ready, so the browser keeps the
   // old one on the screen and the loading screen does not flash between them. A page that is slow still shows it.
-  if (isHistoryTraversal || (navigationEntry?.type !== 'reload' && String(document.referrer || '').startsWith(window.location.origin + '/'))) {
+  if (returnPlace || isHistoryTraversal || (navigationEntry?.type !== 'reload' && String(document.referrer || '').startsWith(window.location.origin + '/'))) {
     root.classList.add('site-startup-quiet');
-    window.setTimeout(() => root.classList.remove('site-startup-quiet'), 600);
+    window.setTimeout(() => root.classList.remove('site-startup-quiet'), returnPlace ? 2600 : 600);
   }
 
   function releaseStartupScreen() {
@@ -124,7 +152,30 @@
     if (afterStartupQueue.length && activeAfterStartupTasks < MAX_BACKGROUND_TASKS) window.setTimeout(runNextAfterStartupTask, 80);
   }
 
+  // Puts a page that was just opened again where it was left, and calls done() once its content is there (or time is up,
+  // or the person already moves the page). place: { y, height } as it was left.
+  function settleAt(place, done, limit = 1500) {
+    const end = performance.now() + limit, moves = ['touchstart', 'wheel', 'keydown'];
+    let steady = 0, moved = false;
+    const stop = () => { moved = true; };
+    moves.forEach(type => window.addEventListener(type, stop, { capture: true, passive: true }));
+    const check = () => {
+      const height = root.scrollHeight, tall = height >= place.y + window.innerHeight - 1;
+      if (tall && !moved && Math.abs(window.scrollY - place.y) > 1) window.scrollTo({ top: place.y, left: 0, behavior: 'instant' });
+      steady = tall && height >= (place.height || 0) * .9 && !pendingRequests ? steady + 1 : 0;
+      if (steady < 3 && !moved && performance.now() < end) { window.setTimeout(check, 30); return; }
+      moves.forEach(type => window.removeEventListener(type, stop, { capture: true }));
+      done?.();
+    };
+    check();
+  }
+
+  let settlingReturn = false;
   function releaseWhenReady() {
+    if (returnPlace) {
+      if (domReady && !settlingReturn) { settlingReturn = true; settleAt(returnPlace, releaseStartupScreen, 2200); }
+      return;
+    }
     window.clearTimeout(startupReleaseTimer);
     if (!domReady || startupReleased) return;
     // Reveal the page after its first paint; API work continues behind it and
@@ -140,7 +191,7 @@
     if (startupReleased || startupDeadlineTimer) return;
     // Data can continue loading with the small indicator. Never block the
     // whole document indefinitely on a slow or stalled API.
-    startupDeadlineTimer = window.setTimeout(releaseStartupScreen, 1500);
+    startupDeadlineTimer = window.setTimeout(releaseStartupScreen, returnPlace ? 2500 : 1500);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -220,6 +271,7 @@
   window.siteStartup = {
     track: (task) => trackWork(() => task),
     afterStartup: scheduleAfterStartup,
+    settleAt,
     watch: (task) => window.miuLiveData?.watch(task)
   };
 

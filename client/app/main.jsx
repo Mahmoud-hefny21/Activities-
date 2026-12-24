@@ -37,6 +37,12 @@ function Page({ page }) {
   return createPortal(<page.App key={pathname + search} standalone />, main);
 }
 
+// Where each page was left, for Back: the browser's own restore would glide there (the site scrolls smoothly) and stop
+// short while the page is still loading.
+const places = new Map();
+let shownKey = 'default';
+window.addEventListener('popstate', () => { document.documentElement.style.scrollBehavior = 'auto'; });
+
 // Runs after each in-app page change (not the first load): layout.js updates the active
 // header link, the Back target, the added Back button and the club quiz launcher.
 function Root() {
@@ -51,6 +57,10 @@ function Root() {
   }, [location, type]);
   useEffect(() => {
     const url = location.pathname + location.search + location.hash;
+    document.documentElement.style.scrollBehavior = '';
+    const place = type === 'POP' && previous.current !== null && !location.hash && places.get(location.key);
+    if (place?.y) window.siteStartup?.settleAt?.(place);
+    shownKey = location.key;
     if (previous.current !== null && previous.current !== url) {
       window.MiuLayout?.recordNavigation?.(previous.current, type === 'PUSH');
       window.MiuLayout?.routeChanged?.();
@@ -105,6 +115,7 @@ const router = createBrowserRouter([{
       // server allows it and the new one's code, stylesheets and scripts are ready.
       loader: async args => {
         window.miuKeepPage?.();
+        places.set(shownKey, { y: window.scrollY, height: document.documentElement.scrollHeight });
         await allowedByServer(args);
         const page = await pageFor(path, load);
         await prepareHead(page.head);

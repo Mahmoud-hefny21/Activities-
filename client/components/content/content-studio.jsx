@@ -528,11 +528,18 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
             </div>
           )}
           {' '}
-          <div className="panel">
-            <h2>{type === null && role === 'head' ? 'Assigned tasks' : listTitle}</h2>
-            {' '}
-            {summary ? <SummaryList items={items} render={cards} /> : cards()}
-          </div>
+          {summary || role === 'head' ? (
+            <div className="panel">
+              <h2>{type === null && role === 'head' ? 'Assigned tasks' : listTitle}</h2>
+              {' '}
+              {summary ? <SummaryList items={items} render={cards} /> : cards()}
+            </div>
+          ) : (
+            <details className="panel content-list-collapse">
+              <summary><h2>{listTitle}{Array.isArray(items) && items.length > 0 ? ` (${items.length})` : ''}</h2></summary>
+              {cards()}
+            </details>
+          )}
         </div>
         {typeof after === 'function' ? after(session.ready) : after}
       </section>

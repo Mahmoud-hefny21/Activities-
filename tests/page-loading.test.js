@@ -34,15 +34,16 @@ function loader(fetch, referrer = '') {
   };
   const window = {
     fetch, history: {}, addEventListener() {}, location: { href: 'https://example.test/', origin: 'https://example.test' },
+    innerHeight: 800, scrollY: 0, removeEventListener() {},
     setTimeout: (callback, delay = 0) => { timers.set(++nextTimer, { callback, at: now + delay }); return nextTimer; },
     clearTimeout: (id) => timers.delete(id),
-    requestAnimationFrame: (callback) => frames.push(callback), cancelAnimationFrame() {}, scrollTo() {}
+    requestAnimationFrame: (callback) => frames.push(callback), cancelAnimationFrame() {}, scrollTo({ top }) { window.scrollY = top; }
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/assets/js/site-loading.js'), 'utf8'),
     { window, document, Request, URL, Promise, setTimeout: window.setTimeout, clearTimeout: window.clearTimeout,
-      MutationObserver: class { observe() {} }, performance: { getEntriesByType: () => [{ type: 'navigate' }] }, location: { hash: '' }, decodeURIComponent });
+      MutationObserver: class { observe() {} }, performance: { now: () => now, getEntriesByType: () => [{ type: 'navigate' }] }, location: { hash: '' }, decodeURIComponent });
   return {
-    window, quiet: () => classes.has('site-startup-quiet'), pending: () => classes.has('site-startup-pending'),
+    window, root: document.documentElement, quiet: () => classes.has('site-startup-quiet'), pending: () => classes.has('site-startup-pending'),
     covers: () => elements.filter(e => e.className === 'site-startup-cover' && !e.removed).length,
     async settle(milliseconds = 200) {
       now += milliseconds;
@@ -55,6 +56,34 @@ function loader(fetch, referrer = '') {
     }
   };
 }
+
+test('a session check that the server could not answer is asked again, and nothing else is', async () => {
+  const asked = [];
+  const app = loader(async url => { asked.push(url); return { status: asked.length < 3 ? 503 : 200, ok: asked.length >= 3 }; });
+  const session = app.window.fetch('/api/site/account-session', { siteStartupNonBlocking: true });
+  await app.settle(0); await app.settle(700); await app.settle(1500);
+  assert.equal((await session).status, 200);
+  assert.equal(asked.length, 3);
+  const other = loader(async () => ({ status: 503, ok: false }));
+  assert.equal((await other.window.fetch('/api/clubs')).status, 503);
+});
+
+test('a page opened again goes to where it was left only when its content is there, and never waits for ever', async () => {
+  const app = loader(async () => ({ status: 200 }));
+  await app.settle(200);
+  let done = 0;
+  app.root.scrollHeight = 900;
+  app.window.siteStartup.settleAt({ y: 500, height: 1400 }, () => { done += 1; });
+  await app.settle(200);
+  assert.deepEqual([app.window.scrollY, done], [0, 0]);
+  app.root.scrollHeight = 1400;
+  for (let i = 0; i < 4; i++) await app.settle(40);
+  assert.deepEqual([app.window.scrollY, done], [500, 1]);
+  app.root.scrollHeight = 900;
+  app.window.siteStartup.settleAt({ y: 500, height: 1400 }, () => { done += 1; }, 300);
+  for (let i = 0; i < 12; i++) await app.settle(40);
+  assert.equal(done, 2);
+});
 
 test('the page appears after first paint while JSON continues loading', async () => {
   const body = deferred();

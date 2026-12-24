@@ -6,6 +6,7 @@ import { useLayoutEffect } from 'react';
 
 // How each page looked when it was left, for this tab only. A page only its owner sees (a dashboard, a student's forms)
 // is kept with the account it belongs to: it is shown to that account alone and dropped at sign-out (layout.js).
+// `by` is who was signed in when it was left: the header shows it, so a page left before signing in is not shown after.
 const KEPT = 'miu:swipe-pages';
 const PUBLIC = /^\/(?:index\.html|clubs\/?|pages\/(?:miu-hub|feed|events|event|sponsors|booths|help|privacy-policy)\.html)?$/;
 const NEVER = /(?:login|sign-in|reset-password|forgot-password)/i;
@@ -14,7 +15,7 @@ const account = () => window.__miuAccountSession?.email || '';
 const keptPages = () => { try { return JSON.parse(sessionStorage.getItem(KEPT)) || []; } catch { return []; } };
 const keptPage = () => {
   const url = window.miuPreviousPage?.();
-  return url ? keptPages().find(page => page.url === url && (!page.who || page.who === account())) : undefined;
+  return url ? keptPages().find(page => page.url === url && page.by === account()) : undefined;
 };
 function keepPage(url = address()) {
   const own = !PUBLIC.test(location.pathname) || document.querySelector('.view.active:not(#homeView, #clubView)');
@@ -26,7 +27,7 @@ function keepPage(url = address()) {
   // The fitted logos are large pictures inside the style; the plain file is enough here.
   body.querySelectorAll('img').forEach(img => { img.style.removeProperty('content'); img.dataset.logoReady = ''; });
   const page = {
-    url, who, y: window.scrollY, root: document.documentElement.className.replace(/\bsite-startup-\w+/g, ''),
+    url, who, by: account(), y: window.scrollY, height: document.documentElement.scrollHeight, root: document.documentElement.className.replace(/\bsite-startup-\w+/g, ''),
     head: [...document.querySelectorAll('link[rel="stylesheet"], style')].map(node => node.outerHTML).join(''), body: body.outerHTML
   };
   // The storage is small: when it is full the oldest pages go first.
@@ -47,32 +48,19 @@ function pageUnder() {
   document.body.append(under);
   const view = under.contentDocument;
   view.open();
-  view.write(`<!DOCTYPE html><html><head>${page.head}</head>${page.body}</html>`);
+  view.write(`<!DOCTYPE html><html><head>${page.head}<style>*,*::before,*::after{transition:none!important;animation-delay:0s!important;animation-duration:0s!important}</style></head>${page.body}</html>`);
   view.close();
   view.documentElement.className = page.root;
   view.documentElement.dataset.theme = document.documentElement.dataset.theme || '';
   const place = () => under.contentWindow?.scrollTo({ top: page.y, behavior: 'instant' });
   place();
-  under.contentWindow.addEventListener('load', place);
+  // On the frame, not inside it: nothing may run in there.
+  under.addEventListener('load', place);
   return under;
 }
 
-// A page that loads again after the swipe opens where it was left, like the copy that was just shown.
+// A page that loads again after the swipe opens where it was left, like the copy that was just shown (site-loading.js).
 const RETURN = 'miu:swipe-return';
-function returnToPlace(signal) {
-  let place = null;
-  try { place = JSON.parse(sessionStorage.getItem(RETURN)); sessionStorage.removeItem(RETURN); } catch { /* Storage is optional. */ }
-  if (!place?.y || place.url !== address()) return;
-  const until = performance.now() + 1500;
-  let touched = false;
-  document.addEventListener('touchstart', () => { touched = true; }, { once: true, passive: true, signal });
-  const settle = () => {
-    if (signal.aborted || touched) return;
-    if (document.documentElement.scrollHeight >= place.y + window.innerHeight) window.scrollTo({ top: place.y, behavior: 'instant' });
-    else if (performance.now() < until) requestAnimationFrame(settle);
-  };
-  requestAnimationFrame(settle);
-}
 
 function connectSwipeBack() {
   const touch = window.matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 0;
@@ -84,8 +72,6 @@ function connectSwipeBack() {
   const controller = new AbortController();
   const signal = controller.signal;
 
-  returnToPlace(signal);
-
   const EDGE = 28;             // gesture must start this close to the left edge
   const LOCK = 10;             // movement before deciding horizontal vs vertical
   const small = window.matchMedia('(max-width: 1024px)');
@@ -95,8 +81,18 @@ function connectSwipeBack() {
   let startX = 0, startY = 0, lastX = 0, lastTime = 0, velocity = 0, width = 1;
   let state = 'idle';          // idle → pending → dragging → settling
   let under = null, transition = null, motions = [], progress = 0;
+  let behind = 0, readyAt = 0; // the browser needs a moment for its picture: the page then catches up with the finger
 
   const move = part => { progress = part; motions.forEach(motion => { motion.currentTime = part * 1000; }); };
+  const CATCH_UP = 160;
+  const follow = () => {
+    if (state !== 'dragging') return;
+    const wanted = Math.max(0, Math.min(1, (lastX - startX) / width));
+    if (!motions.length) { behind = wanted; return; }
+    const left = Math.max(0, 1 - (performance.now() - readyAt) / CATCH_UP);
+    move(Math.max(0, wanted - behind * left ** 2));
+    if (left) requestAnimationFrame(follow);
+  };
   const begin = () => {
     if (!under) return;
     root.classList.add('swipe-back-active');
@@ -110,12 +106,34 @@ function connectSwipeBack() {
         return motion;
       };
       motions = [slide('old', 0, width), slide('new', width * -.25, 0)];
-      move(progress);
+      move(0); readyAt = performance.now();
+      requestAnimationFrame(follow);
     }).catch(() => {});
     current.finished.catch(() => {});
   };
   const showLive = () => { motions = []; progress = 0; transition?.skipTransition(); transition = null; root.classList.remove('swipe-back-active'); };
-  const reset = () => { under?.remove(); under = null; showLive(); state = 'idle'; };
+  // The copy is made while the page rests, so the first touch does not wait for it.
+  let ready = null, preparing = 0;
+  const wanted = () => `${keptPage()?.url} ${root.dataset.theme || ''}`;
+  const prepare = () => {
+    window.clearTimeout(preparing);
+    if (!document.startViewTransition || signal.aborted) return;
+    preparing = window.setTimeout(() => (window.requestIdleCallback || window.setTimeout)(() => {
+      if (state !== 'idle' || signal.aborted || !small.matches || !window.miuCanGoBack()) return;
+      const name = wanted();
+      if (ready?.name === name && ready.frame.isConnected) return;
+      ready?.frame.remove();
+      const frame = pageUnder();
+      ready = frame && { frame, name };
+    }), 700);
+  };
+  const takeReady = () => {
+    const made = ready?.name === wanted() && ready.frame.isConnected ? ready.frame : null;
+    if (!made) ready?.frame.remove();
+    ready = null;
+    return made || pageUnder();
+  };
+  const reset = () => { under?.remove(); under = null; showLive(); state = 'idle'; prepare(); };
   const settle = (to, done) => {
     if (!transition) { done(); return; }
     const from = progress, start = performance.now(), duration = 120 + 160 * Math.abs(to - from);
@@ -127,15 +145,22 @@ function connectSwipeBack() {
     };
     requestAnimationFrame(step);
   };
+  // The page was already shown by the copy, so its own fade-in must not play again.
+  const finishEntrance = () => document.getAnimations?.().forEach(motion => {
+    if (motion.effect?.target !== root && Number.isFinite(motion.effect?.getComputedTiming().endTime)) motion.finish();
+  });
   // The still copy stays on top until the real page is there.
   const leave = () => {
     const inPage = window.miuDashboardCanGoBack?.() || window.miuViewCanGoBack?.();
-    const arrived = () => requestAnimationFrame(() => requestAnimationFrame(reset));
+    const kept = under && keptPage();
+    const arrived = () => {
+      const settleAt = kept && window.siteStartup?.settleAt;
+      if (settleAt) settleAt(kept, () => { finishEntrance(); reset(); }); else requestAnimationFrame(() => requestAnimationFrame(reset));
+    };
     if (under) under.classList.add('is-shown');
     showLive();
     if (inPage) { window.miuGoBack(location.pathname); arrived(); return; }
-    const kept = keptPage();
-    if (kept) window.addEventListener('pagehide', () => sessionStorage.setItem(RETURN, JSON.stringify({ url: kept.url, y: kept.y })), { once: true, signal });
+    if (kept) window.addEventListener('pagehide', () => sessionStorage.setItem(RETURN, JSON.stringify({ url: kept.url, y: kept.y, height: kept.height })), { once: true, signal });
     const timer = window.setTimeout(reset, 4000);
     window.addEventListener(root.hasAttribute('data-spa') ? 'miu:route-change' : 'popstate', () => { window.clearTimeout(timer); arrived(); }, { once: true, signal });
     window.miuGoBack(location.pathname);
@@ -158,7 +183,7 @@ function connectSwipeBack() {
     if (point.clientX > EDGE || !window.miuCanGoBack() || blocked(event.target)) return;
     startX = lastX = point.clientX; startY = point.clientY; lastTime = event.timeStamp; velocity = 0;
     width = window.innerWidth; state = 'pending';
-    if (document.startViewTransition) under = pageUnder();
+    if (document.startViewTransition) under = takeReady();
   }, { passive: true, signal });
 
   document.addEventListener('touchmove', (event) => {
@@ -168,13 +193,15 @@ function connectSwipeBack() {
       if (Math.abs(dx) < LOCK && Math.abs(dy) < LOCK) return;
       // Mostly vertical, or moving left: this is a scroll, leave it alone.
       if (Math.abs(dy) > Math.abs(dx) || dx <= 0) { reset(); return; }
+      // The page already scrolls: the browser no longer lets go of this touch.
+      if (!event.cancelable) { reset(); return; }
       state = 'dragging'; begin();
     }
-    event.preventDefault();
+    if (event.cancelable) event.preventDefault();
     const now = event.timeStamp;
     if (now > lastTime) velocity = (point.clientX - lastX) / (now - lastTime);
     lastX = point.clientX; lastTime = now;
-    move(Math.max(0, Math.min(1, dx / width)));
+    follow();
   }, { passive: false, signal });
 
   const release = cancelled => {
@@ -191,11 +218,13 @@ function connectSwipeBack() {
   // the list (home-navigation.jsx) or another section of a dashboard (dashboard-navigation.js) through miuKeepPage.
   if (document.startViewTransition) {
     let here = location.pathname;
-    window.addEventListener('miu:route-change', () => { here = location.pathname; }, { signal });
+    window.addEventListener('miu:route-change', () => { here = location.pathname; prepare(); }, { signal });
+    prepare();
     window.miuKeepPage = url => {
       // After the browser's own Back the address is already the other page's.
       if (!small.matches || (root.hasAttribute('data-spa') && here !== location.pathname)) return;
       try { keepPage(url); } catch { /* Only the picture under a swipe is lost. */ }
+      prepare();
     };
     window.addEventListener('pagehide', () => window.miuKeepPage?.(), { signal });
     signal.addEventListener('abort', () => { delete window.miuKeepPage; });
@@ -205,6 +234,8 @@ function connectSwipeBack() {
 
   return () => {
     controller.abort();
+    window.clearTimeout(preparing);
+    ready?.frame.remove();
     reset();
   };
 }

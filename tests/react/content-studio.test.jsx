@@ -36,6 +36,21 @@ afterEach(cleanup);
 const settle = () => act(async () => { await new Promise(resolve => setTimeout(resolve, 20)); });
 const $ = selector => document.querySelector(selector);
 
+test('the list of a request form stays closed until its button is pressed; a head sees the assigned tasks at once', async () => {
+  render(<EventForm />);
+  await settle();
+  const list = $('details.content-list-collapse');
+  expect(list.open).toBe(false);
+  expect(list.querySelector('summary').textContent).toBe('Your events (2)');
+  expect(list.querySelector('#contentList').textContent).toContain('Expo');
+  cleanup();
+  session = { authenticated: true, club: { name: 'Robotics', role: 'head', hasAssignedContent: true } };
+  render(<EventForm />);
+  await settle();
+  expect($('details.content-list-collapse')).toBeNull();
+  expect($('#contentList')).not.toBeNull();
+});
+
 test('signed-out visitors see the sign-in message and no studio', async () => {
   session = { authenticated: false };
   render(<EventForm />);

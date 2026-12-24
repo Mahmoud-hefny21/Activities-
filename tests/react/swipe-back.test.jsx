@@ -45,7 +45,7 @@ const under = () => document.querySelector('.swipe-back-under');
 test('the page follows the finger over the page before it, and goes back past the threshold', async () => {
   const { motions } = stubTransition();
   vi.stubGlobal('miuPreviousPage', () => '/pages/events.html');
-  sessionStorage.setItem('miu:swipe-pages', JSON.stringify([{ url: '/pages/events.html', y: 0, root: '', head: '', body: '<body><h1>Events before</h1></body>' }]));
+  sessionStorage.setItem('miu:swipe-pages', JSON.stringify([{ url: '/pages/events.html', by: '', y: 0, root: '', head: '', body: '<body><h1>Events before</h1></body>' }]));
   const { container, back, gesture } = mountGesture();
   const target = container.querySelector('#homeView');
 
@@ -55,7 +55,7 @@ test('the page follows the finger over the page before it, and goes back past th
   expect(under().contentDocument.body.textContent).toBe('Events before');
   expect(document.documentElement.classList.contains('swipe-back-active')).toBe(true);
   await vi.waitFor(() => expect(motions.map(motion => motion.options.pseudoElement)).toEqual(['::view-transition-old(root)', '::view-transition-new(root)']));
-  expect(motions[0].currentTime).toBe(87.5);
+  await vi.waitFor(() => expect(motions[0].currentTime).toBe(87.5)); // It catches up with the finger.
   touch(target, 'touchend', 45, 85);
   await vi.waitFor(() => expect(under()).toBeNull());
   expect(document.documentElement.classList.contains('swipe-back-active')).toBe(false);
@@ -75,6 +75,43 @@ test('the page follows the finger over the page before it, and goes back past th
   touch(target, 'touchmove', 250, 85);
   touch(target, 'touchend', 250, 85);
   expect(back).toHaveBeenCalledOnce();
+});
+
+test('the copy stays until the page before is back in its place, and a page left before signing in is not shown after', async () => {
+  stubTransition();
+  let arrive;
+  const settleAt = vi.fn((place, done) => { arrive = done; });
+  vi.stubGlobal('siteStartup', { settleAt });
+  vi.stubGlobal('miuPreviousPage', () => '/pages/events.html');
+  sessionStorage.setItem('miu:swipe-pages', JSON.stringify([{ url: '/pages/events.html', by: '', y: 470, height: 1300, root: '', head: '', body: '<body>Sign In</body>' }]));
+  const { container, back } = mountGesture();
+  const target = container.querySelector('#homeView');
+  touch(target, 'touchstart', 10, 80);
+  touch(target, 'touchmove', 250, 85);
+  touch(target, 'touchend', 250, 85);
+  await vi.waitFor(() => expect(back).toHaveBeenCalledOnce());
+  window.dispatchEvent(new Event('popstate'));
+  expect(settleAt.mock.calls[0][0]).toMatchObject({ y: 470, height: 1300 });
+  expect(under()).not.toBeNull();
+  arrive();
+  expect(under()).toBeNull();
+
+  vi.stubGlobal('__miuAccountSession', { email: 'president@example.test' });
+  touch(target, 'touchstart', 10, 80);
+  expect(under()).toBeNull();
+  touch(target, 'touchend', 10, 80);
+});
+
+test('a touch the browser already scrolls with is left alone', () => {
+  const { container, back } = mountGesture();
+  const target = container.querySelector('#homeView');
+  touch(target, 'touchstart', 10, 80);
+  const move = Object.assign(new Event('touchmove', { bubbles: true, cancelable: false }), { touches: [{ clientX: 200, clientY: 85 }] });
+  const stop = vi.spyOn(move, 'preventDefault');
+  target.dispatchEvent(move);
+  touch(target, 'touchend', 200, 85);
+  expect(stop).not.toHaveBeenCalled();
+  expect(back).not.toHaveBeenCalled();
 });
 
 test('without a copy of the page before it nothing slides, and the gesture still goes back', () => {
