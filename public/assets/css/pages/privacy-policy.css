@@ -1,4 +1,5 @@
-/* The banner is the shared .miu-ref-hero (redesign/27-latest.css), the numbers are the home page's .miu-home-stats.
+/* Help & Contact (help.jsx) uses these styles too; help.css has only what it adds.
+   The banner is the shared .miu-ref-hero (redesign/27-latest.css), the numbers are the home page's .miu-home-stats.
    Sizes are in em, so the whole page grows with the screen like the banner does. */
 html body main.privacy-page { box-sizing: border-box; width: 100%; max-width: none; padding: 0 16px 48px; }
 .privacy-page :is([data-react-root], .privacy-content) { font-size: clamp(16px, .95vw, 34px); }
@@ -22,7 +23,10 @@ html body main.privacy-page { box-sizing: border-box; width: 100%; max-width: no
 .about-goals h3 svg { flex: none; box-sizing: border-box; width: 1.9em; height: 1.9em; padding: .4em; border-radius: 12px; background: rgb(255 255 255/.15); }
 /* The same sign again, large and faint, in the corner. */
 .about-goals > div > svg { position: absolute; right: -1.6em; bottom: -2em; width: 9em; height: 9em; color: #fff; opacity: .09; pointer-events: none; }
-.privacy-page .about-clubs .about-goals p { position: relative; margin-top: .75em; color: rgb(255 255 255/.92); font-size: 1.05em; }
+.privacy-page .about-clubs .about-goals p { position: relative; margin-top: .75em; color: rgb(255 255 255/.92) !important; font-size: 1.05em; }
+/* Dark mode: deeper reds with a fine edge, so they do not glare beside the navy cards. */
+:root[data-theme="dark"] .about-goals > div { background: linear-gradient(120deg, #2b0f18, #64202c); box-shadow: inset 0 0 0 1px rgb(255 255 255/.09); }
+:root[data-theme="dark"] .about-goals > div + div { background: linear-gradient(120deg, #471521, #6b3029); }
 .about-photos { display: grid; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; gap: .7em; margin-top: 1.4em; }
 .about-photos img { width: 100%; aspect-ratio: 3 / 2; max-height: 20em; border-radius: 18px; object-fit: cover; }
 
@@ -40,6 +44,9 @@ html body .privacy-page .about-numbers .miu-home-stat svg { flex: none; width: 1
 /* Shown once shared.js has fitted it, so the raw upload never flashes, and together with the numbers. */
 .about-logos img { transition: opacity .35s; }
 .about-logos img:not([data-logo-ready]), .about-numbers:not(.is-started) .about-logos img { opacity: 0; }
+/* Dark mode: the white tiles are a little softer, and the black ones keep an edge. */
+:root[data-theme="dark"] .about-logos img { box-shadow: 0 0 0 1px rgb(255 255 255/.12); filter: brightness(.9); }
+:root[data-theme="dark"] .about-logos a:is(:hover, :focus-visible) img { filter: none; }
 .about-logos strong { font-size: .92em; line-height: 1.25; }
 .about-logos span { color: var(--text-muted); font-size: .8em; }
 

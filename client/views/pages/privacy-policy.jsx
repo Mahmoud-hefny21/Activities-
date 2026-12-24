@@ -103,7 +103,7 @@ function CountUp({ value, more = false }) {
 // Small copies, quick to load and to fit: shared.js fits every logo into its square, as in Explore Clubs.
 const logoUrl = url => String(url || '').replace(/(\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d+\/)/, '$1f_auto,q_auto,w_320,c_limit/');
 
-const Icon = ({ children }) => (
+export const Icon = ({ children }) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 );
 // Why join a club.

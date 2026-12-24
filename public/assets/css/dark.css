@@ -392,7 +392,7 @@
 /* Readable accent text on dark surfaces (WCAG AA 4.5:1). */
 :root[data-theme="dark"] body .home-action, :root[data-theme="dark"] body .home-action:hover { background: #b42a33; color: #fff; }
 :root[data-theme="dark"] body .committee-label:not(.admin-eyebrow) { color: var(--miu-dark-accent); }
-:root[data-theme="dark"] body :is(.admin-eyebrow, .help-kicker, .help-eyebrow) { color: #ff8a92; }
+:root[data-theme="dark"] body .admin-eyebrow { color: #ff8a92; }
 
 /* Menus in dark mode: links and buttons share one neutral colour (links were turning pink);
    only the current page is highlighted. */
@@ -413,7 +413,7 @@ html[data-theme="dark"].site-startup-pending::after { background-image: url("/as
 
 /* Keep burgundy for filled controls. Use the lighter accent for foregrounds. */
 html[data-theme="dark"] body :is(
-  .help-link-card .help-arrow, .empty-state-icon, .avatar-box, .member-type-pill,
+  .empty-state-icon, .avatar-box, .member-type-pill,
   .member-directory-level, .event-participation-status, .collab-by a, .collab-answer.is-declined,
   .workflow-instruction, .workflow-step, .workflow-stage-order button[data-workflow-action^="remove"],
   .workflow-stages li.is-current, .workflow-history details > summary, .workflow-collapse-count,

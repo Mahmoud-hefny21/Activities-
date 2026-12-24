@@ -1,12 +1,33 @@
 // The page at /pages/help.html, served by Express (services/platform/react-pages.js) from this file.
+// It shares its look with About & Privacy (privacy-policy.css).
+import { icons } from '../../components/content/public-content.jsx';
 import { asset, SiteHead } from '../../components/shared/page-head.jsx';
+import { Icon } from './privacy-policy.jsx';
 export const htmlProps = { "lang": "en" };
 
 export const Head = () => (
   <SiteHead title="Help & Contact · MIU Activities" features={false}
     meta={<meta name="description" content="Help using the MIU Student Clubs website and ways to get support." />}
-    styles={['pages/help', 'modal-controls']} />
+    styles={['pages/privacy-policy', 'pages/help', 'modal-controls']} />
 );
+
+const LINKS = [
+  ['Find a Club', '/clubs', icons.people()],
+  ['My Forms', '/pages/applicant-login.html', icons.post()],
+  ['Events', '/pages/events.html', icons.calendar()],
+  ['MIU Hub', '/pages/miu-hub.html', icons.company()],
+  ['Reset Password', '/pages/forgot-password.html', <Icon><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></Icon>],
+  ['Privacy Policy', '/pages/privacy-policy.html#policy', <Icon><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z" /><path d="m9 12 2 2 4-4" /></Icon>]
+];
+
+const QUESTIONS = [
+  ['How do I join a club?', <>Open the club from <a href="/clubs">Explore Clubs</a> and press Apply while it is recruiting.</>],
+  ['Where is my application?', <>Your applications and their status are in <a href="/pages/applicant-login.html">My Forms</a>.</>],
+  ['No password email?', 'Check your email address and the spam folder, then ask your club’s president.'],
+  ['A question about an event or attendance?', <>See the details in <a href="/pages/events.html">Events</a>, or ask the club that runs it.</>]
+];
+
+const phone = <Icon><path d="M6.5 3.5h3l1.5 4.5-2 1.5a12 12 0 0 0 5.5 5.5l1.5-2 4.5 1.5v3a2 2 0 0 1-2.200 2A16.5 16.5 0 0 1 4.5 5.700a2 2 0 0 1 2-2.200Z" /></Icon>;
 
 export function Body() {
   return (
@@ -14,138 +35,32 @@ export function Body() {
       <div className="page-shell">
         <div id="site-header"></div>
         {' '}
-        <main className="app-container help-page">
-          <header className="help-hero">
-            <p className="help-eyebrow">MIU STUDENT CLUBS</p>
-            {' '}
-            <h1>How can we help?</h1>
-            {' '}
-            {' '}
-            <a className="primary-btn help-hero-button" href="/#clubGrid">
-              Explore clubs
+        <main className="app-container privacy-page help-page">
+          <header className="miu-ref-hero">
+            <div className="miu-ref-hero-copy">
+              <span className="admin-eyebrow">Answers and ways to reach us</span>
               {' '}
-              <span aria-hidden="true">→</span>
-            </a>
+              <h1 className="miu-ref-hero-title">Help &amp; <em>Contact</em></h1>
+            </div>
           </header>
           {' '}
-          <section className="help-section" aria-labelledby="quick-links-title">
-            <div className="help-section-heading">
-              <span className="help-kicker">QUICK LINKS</span>
-              {' '}
-              <h2 id="quick-links-title">Go straight to what you need</h2>
-            </div>
-            {' '}
-            <div className="help-link-grid">
-              <a className="help-link-card" href="/#clubGrid">
-                <span className="help-link-icon" aria-hidden="true">01</span>
-                <span>
-                  <strong>Find a club</strong>
-                </span>
-                <span className="help-arrow" aria-hidden="true">↗</span>
-              </a>
-              {' '}
-              <a className="help-link-card" href="/pages/applicant-login.html">
-                <span className="help-link-icon" aria-hidden="true">02</span>
-                <span>
-                  <strong>My Forms</strong>
-                </span>
-                <span className="help-arrow" aria-hidden="true">↗</span>
-              </a>
-              {' '}
-              <a className="help-link-card" href="/pages/events.html">
-                <span className="help-link-icon" aria-hidden="true">03</span>
-                <span>
-                  <strong>Events</strong>
-                </span>
-                <span className="help-arrow" aria-hidden="true">↗</span>
-              </a>
-              {' '}
-              <a className="help-link-card" href="/pages/forgot-password.html">
-                <span className="help-link-icon" aria-hidden="true">04</span>
-                <span>
-                  <strong>Reset a password</strong>
-                </span>
-                <span className="help-arrow" aria-hidden="true">↗</span>
-              </a>
+          <section className="about-clubs">
+            <nav className="about-intro" aria-labelledby="helpLinksTitle">
+              <h2 id="helpLinksTitle">Quick Links</h2>
+              <ul className="about-why">{LINKS.map(([label, href, icon]) => <li key={href}><a href={href}>{icon}{label}</a></li>)}</ul>
+            </nav>
+            <div className="about-goals">
+              <div><h3>{phone}Contact MIU</h3><p>Misr International University hotline.</p><a href="tel:19648">Call 19648</a>{phone}</div>
+              <div><h3>{icons.people()}Your Club</h3><p>For applications, events and attendance.</p><a href="/clubs">Explore Clubs</a>{icons.people()}</div>
             </div>
           </section>
           {' '}
-          <div className="help-lower-grid">
-            <section className="help-faq help-panel" aria-labelledby="faq-title">
-              <div className="help-section-heading">
-                <span className="help-kicker">COMMON QUESTIONS</span>
-                {' '}
-                <h2 id="faq-title">Frequently asked</h2>
-              </div>
-              {' '}
-              <details>
-                <summary>{"Where do I find a club's application requirements?"}</summary>
-                {' '}
-                <p>
-                  Open the club from the
-                  {' '}
-                  <a href="/#clubGrid">clubs page</a>
-                  . The club details show its current status, requirements, and application form when applications are available.
-                </p>
-              </details>
-              {' '}
-              <details>
-                <summary>How do I check or edit an application I already submitted?</summary>
-                {' '}
-                <p>
-                  Go to
-                  {' '}
-                  <a href="/pages/applicant-login.html">My Forms</a>
-                  {' '}
-                  and use the access details provided when you applied. Available actions depend on that application.
-                </p>
-              </details>
-              {' '}
-              <details>
-                <summary>I did not receive a password recovery email. What should I do?</summary>
-                {' '}
-                <p>
-                  {"Check your email address and spam folder. If the recovery email still doesn't arrive, contact your club's leadership."}
-                </p>
-              </details>
-              {' '}
-              <details>
-                <summary>Where can I ask about an event or my attendance?</summary>
-                {' '}
-                <p>
-                  Check event details on the
-                  {' '}
-                  <a href="/pages/events.html">events page</a>
-                  , or reach out to the organizing club for attendance updates.
-                </p>
-              </details>
-            </section>
-            {' '}
-            <aside className="help-contact help-panel" aria-labelledby="contact-title">
-              <span className="help-contact-mark" aria-hidden="true">?</span>
-              {' '}
-              <span className="help-kicker">NEED MORE HELP?</span>
-              {' '}
-              <h2 id="contact-title">Contact the right team</h2>
-              {' '}
-              <p>
-                Contact the organizing club directly for application, event, or attendance questions. Never share your account password.
-              </p>
-              {' '}
-              <div className="help-contact-note">
-                <strong>Website support contact</strong>
-                <span>
-                  Ask your club.
-                </span>
-              </div>
-              {' '}
-              <a className="help-policy-link" href="/pages/privacy-policy.html">
-                Read the Privacy Policy
-                {' '}
-                <span aria-hidden="true">→</span>
-              </a>
-            </aside>
-          </div>
+          <section className="privacy-content" aria-labelledby="faqTitle">
+            <h2 id="faqTitle">Common Questions</h2>
+            <div className="privacy-sections">
+              {QUESTIONS.map(([question, answer]) => <section key={question}><h3>{question}</h3><p>{answer}</p></section>)}
+            </div>
+          </section>
         </main>
       </div>
       {' '}
