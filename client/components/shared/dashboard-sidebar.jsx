@@ -12,7 +12,8 @@ function connectDashboardSidebar() {
   const panelStorageKey = `miu-dashboard-panel:${scope}`;
   const panelMetaKey = `miu-dashboard-panel-meta:${scope}`;
   const navigationEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
-  const isReloadNavigation = navigationEntry?.type === 'reload' || (!navigationEntry && window.performance?.navigation?.type === 1);
+  // Coming back from another page opens the section that was left, like a refresh.
+  const isReloadNavigation = ['reload', 'back_forward'].includes(navigationEntry?.type) || (!navigationEntry && window.performance?.navigation?.type === 1);
   const seen = new Map();
   const current = new Map();
   const syncSucceeded = new Set();

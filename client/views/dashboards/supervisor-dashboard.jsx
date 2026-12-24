@@ -623,7 +623,7 @@ export function App() {
     document.addEventListener('visibilitychange', onVisible);
     const startup = initialize().then(() => {
       const navEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
-      const isReload = navEntry?.type === 'reload' || (!navEntry && window.performance?.navigation?.type === 1);
+      const isReload = ['reload', 'back_forward'].includes(navEntry?.type) || (!navEntry && window.performance?.navigation?.type === 1);
       if (!isReload) return;
       let savedPanel = '';
       try { savedPanel = localStorage.getItem('miu-dashboard-panel:supervisor') || ''; } catch {}

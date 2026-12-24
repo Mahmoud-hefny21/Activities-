@@ -154,7 +154,7 @@ export async function openClubPortal(initialSession = null) {
     toggleInterviewFormBtn.setAttribute('aria-expanded', 'false');
     toggleInterviewFormBtn.textContent = 'Manage interview questions';
     const navigationEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
-    const isReloadNavigation = navigationEntry?.type === 'reload' || (!navigationEntry && window.performance?.navigation?.type === 1);
+    const isReloadNavigation = ['reload', 'back_forward'].includes(navigationEntry?.type) || (!navigationEntry && window.performance?.navigation?.type === 1);
     const allowed = allowedSections(club);
     let savedSection = '';
     if (isReloadNavigation) {
@@ -239,6 +239,12 @@ export function setPresidentDashboardSection(sectionId) {
   if (sectionId === 'clubRegistrationsPanel') loadClubEventRegistrations();
 }
 
+// Opened by the user from a card: through its sidebar link, so Back and the highlighted section know about it.
+export function openPresidentDashboardSection(sectionId) {
+  const link = document.querySelector(`#presidentSidebar [data-dashboard-section="${sectionId}"]`);
+  if (link) link.click(); else setPresidentDashboardSection(sectionId);
+}
+
 let clubRegistrationsLoadVersion = 0;
 export async function loadClubEventRegistrations() {
   const message = document.getElementById('clubRegistrationsMessage');
@@ -301,11 +307,11 @@ export function initializeClubPortal() {
 
   // Overview quick actions that open a dashboard section.
   document.querySelectorAll('[data-quick-section]').forEach((button) => button.addEventListener('click', () => {
-    if (['president', 'vice_president', 'head'].includes(state.clubAccount?.role)) setPresidentDashboardSection(button.dataset.quickSection);
+    if (['president', 'vice_president', 'head'].includes(state.clubAccount?.role)) openPresidentDashboardSection(button.dataset.quickSection);
   }));
 
   document.getElementById('presidentOverviewApplicantsBtn')?.addEventListener('click', () => {
-    if (['president', 'vice_president', 'head'].includes(state.clubAccount?.role)) setPresidentDashboardSection('presidentApplicantsPanel');
+    if (['president', 'vice_president', 'head'].includes(state.clubAccount?.role)) openPresidentDashboardSection('presidentApplicantsPanel');
     else document.getElementById('applicationsList')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 

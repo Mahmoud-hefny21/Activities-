@@ -77,6 +77,8 @@
     const saved = JSON.parse(sessionStorage.getItem('miu:page-navigation') || 'null');
     if (Array.isArray(saved?.stack)) navStack = saved.stack.map(safePrevious).filter(Boolean).slice(-30);
     if (saved?.current === current) previous = safePrevious(saved.previous) || previous;
+    // Opened with the browser's Back: the page before this one, never the page just left.
+    else if (window.performance?.getEntriesByType?.('navigation')?.[0]?.type === 'back_forward') previous = navStack.at(-1) || previous;
     else previous = previous || (saved?.current ? safePrevious(saved.current) : '');
     if (previous && navStack[navStack.length - 1] !== previous) navStack.push(previous);
     navStack = navStack.slice(-30);
@@ -247,7 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const spa = document.documentElement.hasAttribute('data-spa');
   const floatingBackRouteChanged = initFloatingBack();
 
-  const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261224keep1'; document.head.append(navigationScript);
+  const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261225back2'; document.head.append(navigationScript);
   const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261225back1';
   const drawerScript = document.createElement('script'); drawerScript.type = 'module'; drawerScript.src = '/assets/react/mobile-drawers.js?v=20261207drawer1';
   let drawerStarted = false;

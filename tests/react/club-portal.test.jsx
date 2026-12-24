@@ -2,7 +2,7 @@ import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
-import { initializeClubPortal, loadClubEventRegistrations, openClubPortal, setPresidentDashboardSection } from '../../client/components/club-dashboard/club-portal.jsx';
+import { initializeClubPortal, loadClubEventRegistrations, openClubPortal, openPresidentDashboardSection, setPresidentDashboardSection } from '../../client/components/club-dashboard/club-portal.jsx';
 
 afterEach(() => {
   cleanup();
@@ -21,6 +21,14 @@ test('old speaker link opens the invitation inside the single requests panel', (
   expect(requests.querySelector('#speakerInviteDashboardPanel').open).toBe(true);
   expect(requests.querySelector('#generateSpeakerInvite')).toBeTruthy();
   expect(container.querySelectorAll('[data-dashboard-section^="speaker"]')).toHaveLength(1);
+});
+
+test('a card opens its section through the sidebar link, so Back can record it', () => {
+  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
+  const clicked = vi.fn(event => event.preventDefault());
+  container.querySelector('#presidentSidebar').addEventListener('click', clicked);
+  openPresidentDashboardSection('presidentApplicantsPanel');
+  expect(clicked.mock.calls[0][0].target.dataset.dashboardSection).toBe('presidentApplicantsPanel');
 });
 
 test('entry permit presets sit outside the two-column picker and update the time', async () => {

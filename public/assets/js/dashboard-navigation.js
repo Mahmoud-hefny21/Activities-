@@ -5,7 +5,7 @@
   let saved = { current: null, stack: [] };
   try { saved = JSON.parse(sessionStorage.getItem(key)) || saved; } catch {}
   if (!Array.isArray(saved.stack)) saved.stack = [];
-  const modalTriggers = new Set(['openMemberManagerBtn', 'openAttendanceManagerBtn', 'openEntryPermitDialogBtn']);
+  const modalTriggers = new Set(['openMemberManagerBtn', 'openAttendanceManagerBtn', 'openEntryPermitDialogBtn', 'openClubRequestHistoryBtn']);
   const isModalItem = item => Boolean(item && item.attribute === 'id' && modalTriggers.has(item.value));
   if (isModalItem(saved.current)) { saved.current = null; }
   saved.stack = saved.stack.filter(item => !isModalItem(item));
@@ -24,7 +24,11 @@
   const find = item => item && [...document.querySelectorAll(sidebar)].flatMap(nav => [...nav.querySelectorAll('a, button')])
     .find(element => element.getAttribute(item.attribute) === item.value && element.getClientRects().length && !element.disabled);
   const persist = () => { try { sessionStorage.setItem(key, JSON.stringify(saved)); } catch {} };
-  const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  // Coming back from another page opens the section that was left, like a refresh.
+  const type = performance.getEntriesByType('navigation')[0]?.type;
+  const reload = type === 'reload' || type === 'back_forward';
+  // Left through a sidebar link: opening that link again would leave once more.
+  if (type === 'back_forward') while (saved.current?.attribute === 'href') saved.current = saved.stack.pop() || null;
   // A click made before this script loaded was missed by the listener below, but it is still the user's choice.
   let restoring = Boolean(reload && saved.current && !window.navigator?.userActivation?.hasBeenActive);
   let replaying = false;
@@ -32,13 +36,14 @@
   document.addEventListener('click', event => {
     const target = event.target.closest('a, button');
     // Section buttons, tabs, overview cards and the phone bar pass the click on to a sidebar tool: that is a user's choice too.
-    if (event.isTrusted && target?.closest('.staff-section-link, .staff-tabs, .overview-stat-card, .staff-todo, .bottom-bar-item:not([aria-haspopup])')) restoring = false;
+    if (event.isTrusted && target?.closest('.staff-section-link, .staff-tabs, .overview-stat-card, .staff-todo, .president-todo-action, [data-quick-section], #presidentOverviewApplicantsBtn, .bottom-bar-item:not([aria-haspopup])')) restoring = false;
     if (!target?.closest(sidebar) || replaying) return;
     if (restoring && !event.isTrusted) return;
+    // Before a popup's button takes the highlight: the section under it is where Back leads.
+    if (!saved.current) saved.current = descriptor(target.closest(sidebar).querySelector('.is-active, .active, [aria-current="page"]'));
     const next = descriptor(target); if (!next) return;
     // A real user selection takes precedence over pending restoration.
     if (event.isTrusted) restoring = false;
-    if (!saved.current) saved.current = descriptor(target.closest(sidebar).querySelector('.is-active, .active, [aria-current="page"]'));
     if (!equal(next, saved.current)) {
       if (saved.current) { window.miuKeepPage?.(section(saved.current)); saved.stack.push(saved.current); }
       saved.stack = saved.stack.slice(-40); saved.current = next; persist();

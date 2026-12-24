@@ -14,12 +14,12 @@ function fixture(reload = false, stored = null, clickedEarly = false) {
   }));
   const window = { navigator: { userActivation: { hasBeenActive: clickedEarly } } };
   vm.runInNewContext(fs.readFileSync(require.resolve('../public/assets/js/dashboard-navigation.js'), 'utf8'), {
-    window, location: { pathname: '/dashboard' }, performance: { getEntriesByType: () => [{ type: reload ? 'reload' : 'navigate' }] },
+    window, location: { pathname: '/dashboard' }, performance: { getEntriesByType: () => [{ type: reload === true ? 'reload' : reload || 'navigate' }] },
     sessionStorage: { getItem: () => value, setItem: (key, text) => value = text },
     document: { querySelectorAll: () => [nav], documentElement: { classList: { contains: () => false } }, addEventListener: (name, callback) => listener = callback },
     setInterval: callback => { timer = callback; return 1; }, clearInterval() {}, Date
   });
-  return { window, clicked, stored: () => value, tick: () => timer?.(), press: element => listener({ target: { closest: () => element }, isTrusted: true }), choose: index => listener({ target: { closest: () => controls[index] }, isTrusted: true }) };
+  return { window, clicked, stored: () => value, tick: () => timer?.(), popup: id => listener({ target: { closest: () => ({ id, tagName: 'BUTTON', matches: () => false, hasAttribute: () => false, closest: () => nav }) }, isTrusted: true }), press: element => listener({ target: { closest: () => element }, isTrusted: true }), choose: index => listener({ target: { closest: () => controls[index] }, isTrusted: true }) };
 }
 test('Back traverses previously selected dashboard sections in order', () => {
   const f = fixture(); f.choose(1); f.choose(2);
@@ -83,4 +83,18 @@ test('a section is kept for the swipe back as it is left, and named again when B
   f.choose(1); f.choose(2);
   assert.deepEqual(kept, ['/dashboard#section:data-panel=overview', '/dashboard#section:data-panel=events']);
   assert.equal(f.window.miuDashboardPrevious(), kept[1]);
+});
+test('coming back from another page opens the section that was left, never the link that led away', () => {
+  const f = fixture(); f.choose(1);
+  const back = fixture('back_forward', f.stored()); back.tick();
+  assert.deepEqual(back.clicked, ['events']);
+  assert.equal(back.window.miuDashboardGoBack(), true); assert.deepEqual(back.clicked, ['events', 'overview']);
+  const events = { attribute: 'data-panel', value: 'events' }, link = { attribute: 'href', value: '/pages/workflow.html' };
+  const left = fixture('back_forward', JSON.stringify({ current: link, stack: [events] })); left.tick();
+  assert.deepEqual(left.clicked, ['events']);
+});
+test('a popup opened first does not lose the section under it', () => {
+  const f = fixture();
+  f.popup('openClubRequestHistoryBtn'); f.choose(1);
+  assert.equal(f.window.miuDashboardGoBack(), true); assert.deepEqual(f.clicked, ['overview']);
 });
