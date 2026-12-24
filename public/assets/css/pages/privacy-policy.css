@@ -14,7 +14,7 @@ html body main.privacy-page { box-sizing: border-box; width: 100%; max-width: no
 .about-intro { padding: 1.4em 1.25em; border: 1px solid var(--border-color); border-radius: 22px; background: var(--bg-panel); }
 .about-why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6em; margin-top: 1.1em !important; }
 .about-why li { display: flex; align-items: center; gap: .65em; padding: .55em .65em; border-radius: 14px; background: var(--bg-soft); color: var(--text-main); font-size: .9em; font-weight: 700; line-height: 1.25; }
-.about-why svg { flex: none; box-sizing: border-box; width: 2.2em; height: 2.2em; padding: .5em; border-radius: 10px; background: rgb(168 32 47/.12); color: var(--primary-700); }
+.about-why svg { flex: none; box-sizing: border-box; width: 2.2em; height: 2.2em; padding: .45em; border-radius: 10px; background: rgb(168 32 47/.12); color: var(--primary-700); }
 /* The dark red of the club cards in Explore Clubs. */
 .about-goals { display: grid; gap: .9em; }
 .about-goals > div { position: relative; display: grid; align-content: center; overflow: hidden; padding: 1.5em 1.4em; border-radius: 22px; background: linear-gradient(120deg, #43131f, #8a2836); }

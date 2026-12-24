@@ -11,13 +11,14 @@ export const Head = () => (
     styles={['pages/privacy-policy', 'pages/help', 'modal-controls']} />
 );
 
+// The same signs as the header and the menu.
 const LINKS = [
-  ['Find a Club', '/clubs', icons.people()],
-  ['My Forms', '/pages/applicant-login.html', icons.post()],
-  ['Events', '/pages/events.html', icons.calendar()],
-  ['MIU Hub', '/pages/miu-hub.html', icons.company()],
-  ['Feed', '/pages/feed.html', <Icon><path d="M5 19h.01M5 12a7 7 0 0 1 7 7M5 5a14 14 0 0 1 14 14" /></Icon>],
-  ['Privacy Policy', '/pages/privacy-policy.html#policy', <Icon><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6Z" /><path d="m9 12 2 2 4-4" /></Icon>]
+  ['Find a Club', '/clubs', <Icon><circle cx="9" cy="8" r="3" /><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6" /></Icon>],
+  ['My Forms', '/pages/applicant-login.html', <Icon><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8Z" /><path d="M14 3v5h5M9 13h6M9 17h6" /></Icon>],
+  ['Events', '/pages/events.html', <Icon><path d="M4 5h16v14H4zM8 3v4M16 3v4M4 9h16" /><path d="m9 14 2 2 4-4" /></Icon>],
+  ['MIU Hub', '/pages/miu-hub.html', <Icon><path d="M3 10 12 4l9 6M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21h18" /></Icon>],
+  ['Feed', '/pages/feed.html', <Icon><rect width="18" height="18" x="3" y="3" rx="2" /><rect width="5" height="5" x="7" y="7" rx="1" /><path d="M15 8h2M15 11h2M7 16h10" /></Icon>],
+  ['Privacy Policy', '/pages/privacy-policy.html#policy', <Icon><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6Z" /><path d="m9 12 2 2 4-4" /></Icon>]
 ];
 
 const QUESTIONS = [
