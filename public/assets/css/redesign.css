@@ -4388,10 +4388,6 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline {
     background: linear-gradient(90deg, #fdf3f2 0, #fdf3f2 54%, rgb(253 243 242/.72) 62%, rgb(253 243 242/0) 80%) !important
   }
 
-  :root[data-theme=dark] .miu-ref-hero:not(.miu-hero-wide)::after {
-    background: linear-gradient(90deg, #0b1220 0, #0b1220 54%, rgb(11 18 32/.7) 62%, rgb(11 18 32/0) 80%) !important
-  }
-
   .miu-ref-hero:not(.miu-hero-wide) {
     box-sizing: border-box;
     width: calc(100vw - 24px);
@@ -7003,7 +6999,11 @@ html body #myFormsView .portal-profile .portal-heading {
   padding: 26px 28px !important;
   border: 1px solid #f1dcdc !important;
   border-radius: 22px !important;
-  background: linear-gradient(90deg, #fdf3f2 38%, rgba(253, 243, 242, .6) 60%, rgba(253, 243, 242, 0) 80%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right center/cover no-repeat !important
+  /* The same photo and fade as the page headers; the dark theme only changes the wash. */
+  --profile-wash: 251 238 237;
+  --profile-mid: .8;
+  --profile-low: .3;
+  background: linear-gradient(90deg, rgb(var(--profile-wash)) 36%, rgb(var(--profile-wash)/var(--profile-mid)) 45%, rgb(var(--profile-wash)/var(--profile-low)) 56%, rgb(var(--profile-wash)/0) 68%) border-box, url(https://res.cloudinary.com/dksecydgj/image/upload/c_scale,w_2400/e_sharpen:85/q_92/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp) right 30%/auto 300% no-repeat, rgb(var(--profile-wash)) !important
 }
 
 html body #myFormsView .portal-profile .portal-heading h2 {
@@ -7058,7 +7058,9 @@ html body #myFormsView .portal-profile-actions {
 
 :root[data-theme=dark] body #myFormsView .portal-profile .portal-heading {
   border-color: rgba(255, 255, 255, .1) !important;
-  background: linear-gradient(90deg, #1a1220 38%, rgba(26, 18, 32, .65) 60%, rgba(26, 18, 32, .1) 85%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right center/cover no-repeat !important
+  --profile-wash: 11 18 32;
+  --profile-mid: .58;
+  --profile-low: .14
 }
 
 :root[data-theme=dark] body #myFormsView .portal-profile .portal-heading h2 {
@@ -7073,11 +7075,8 @@ html body #myFormsView .portal-profile-actions {
   html body #myFormsView .portal-profile .portal-heading {
     min-height: 126px !important;
     padding: 18px 18px 46px !important;
-    background: linear-gradient(90deg, rgb(253 243 242) 48%, rgb(253 243 242 / .9) 62%, rgb(253 243 242 / .55) 76%, rgb(253 243 242 / .12) 92%, rgb(253 243 242 / 0) 100%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp) right -24px center/auto 150px no-repeat, #fdf3f2 !important
-  }
-
-  :root[data-theme=dark] body #myFormsView .portal-profile .portal-heading {
-    background: linear-gradient(90deg, rgb(26 18 32) 48%, rgb(26 18 32 / .9) 62%, rgb(26 18 32 / .55) 76%, rgb(26 18 32 / .12) 92%, rgb(26 18 32 / 0) 100%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp) right -24px center/auto 150px no-repeat, #1a1220 !important
+    background-size: auto, auto 100% !important;
+    background-position: 0 0, right -40px center !important
   }
 
   html body #myFormsView .portal-profile .portal-heading > div {
@@ -7111,7 +7110,17 @@ html body #myFormsView .portal-profile-actions {
   html body #myFormsView, html body #myFormsView .student-dashboard-layout, html body #myFormsView .student-dashboard-section {
     max-width: none !important
   }
+}
 
+@media (min-width:641px) and (max-width:1024px) {
+  html body #myFormsView .portal-profile .portal-heading {
+    background-size: auto, auto 240% !important;
+    background-position: 0 0, right -110px top 20% !important
+  }
+}
+
+/* Up to 1024px the sidebar is a drawer (mobile-sidebars.css), so the page keeps the whole width. */
+@media (min-width:1025px) {
   html body #myFormsView .student-dashboard-layout {
     grid-template-columns: var(--dashboard-sidebar-width) minmax(0, 1fr) !important;
     gap: 20px !important;
@@ -15702,6 +15711,9 @@ html body main:is(:has(> .miu-ref-hero), :has(> .events-page > .miu-ref-hero)),
 html.clubs-page body main.app-container:has(> #homeView.active) { padding-top: 0 !important; }
 html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) {
   --hero-wash: 251 238 237;
+  /* How much of the wash is left where the photo comes in: a dark wash hides more of it than a light one, so it is thinner. */
+  --hero-mid: .8;
+  --hero-low: .3;
   --hero-gutter: 23px;
   box-sizing: border-box;
   display: flex;
@@ -15717,7 +15729,7 @@ html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .club
   border-radius: 0 0 34px !important;
   background: rgb(var(--hero-wash)) !important;
 }
-:root[data-theme=dark] body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) { --hero-wash: 11 18 32; }
+:root[data-theme=dark] body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) { --hero-wash: 11 18 32; --hero-mid: .58; --hero-low: .14; }
 html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero)::before {
   inset: 0 0 0 30% !important;
   background: url("https://res.cloudinary.com/dksecydgj/image/upload/c_limit,w_1440/e_sharpen:60/q_92/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 30% 40% / cover no-repeat !important;
@@ -15725,7 +15737,7 @@ html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .club
   mask-image: linear-gradient(90deg, transparent 0, #000 20%) !important;
 }
 html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero)::after {
-  background: linear-gradient(90deg, rgb(var(--hero-wash)) 36%, rgb(var(--hero-wash)/.8) 45%, rgb(var(--hero-wash)/.3) 56%, rgb(var(--hero-wash)/0) 68%) !important;
+  background: linear-gradient(90deg, rgb(var(--hero-wash)) 36%, rgb(var(--hero-wash)/var(--hero-mid)) 45%, rgb(var(--hero-wash)/var(--hero-low)) 56%, rgb(var(--hero-wash)/0) 68%) !important;
 }
 html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .miu-ref-hero-copy {
   display: flex !important;
@@ -15783,7 +15795,7 @@ html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .club
     mask-image: none !important;
   }
   html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero)::after {
-    background: linear-gradient(90deg, rgb(var(--hero-wash)) 38%, rgb(var(--hero-wash)/.6) 48%, rgb(var(--hero-wash)/0) 62%) !important;
+    background: linear-gradient(90deg, rgb(var(--hero-wash)) 38%, rgb(var(--hero-wash)/calc(var(--hero-mid)*.75)) 48%, rgb(var(--hero-wash)/0) 62%) !important;
   }
   html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .miu-ref-hero-title { font-size: clamp(35px, 3.5vw, 84px) !important; }
   html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .admin-eyebrow {

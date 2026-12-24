@@ -675,11 +675,11 @@
    --------------------------------------------------------------------------- */
 :root[data-theme="dark"] #homeView > .miu-home-hero { background: var(--bg-main) !important; }
 :root[data-theme="dark"] #homeView > .miu-home-hero::after {
-  background: linear-gradient(90deg, #0b1220 30%, rgb(11 18 32 / .86) 40%, rgb(11 18 32 / .3) 56%, rgb(11 18 32 / .06) 72%) !important;
+  background: linear-gradient(90deg, #0b1220 38%, rgb(11 18 32/.44) 48%, rgb(11 18 32/0) 62%) !important;
 }
 @media (max-width: 740px) {
   :root[data-theme="dark"] #homeView > .miu-home-hero::after {
-    background: linear-gradient(90deg, #0b1220 36%, rgb(11 18 32 / .78) 45%, rgb(11 18 32 / .3) 56%, rgb(11 18 32 / .06) 70%) !important;
+    background: linear-gradient(90deg, #0b1220 36%, rgb(11 18 32/.58) 45%, rgb(11 18 32/.14) 56%, rgb(11 18 32/0) 68%) !important;
   }
 }
 :root[data-theme="dark"] body #homeView .today-events-viewport .today-event-chip {

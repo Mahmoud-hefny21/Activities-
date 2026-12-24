@@ -22,7 +22,7 @@
   --ad-bad-line: #7a3a3a;
   --ad-off: #b3bbd0;
   --ad-off-soft: #22334b;
-  --ad-wash: 39 26 34;
+  --ad-wash: 39 26 34; --ad-veil: .78; /* a dark wash hides more of the photo than a light one */
   --ad-bar: var(--bg-panel);
   --ad-float: var(--shadow-xl);
 }
@@ -52,7 +52,7 @@
   --ad-bad-line: #f1b8bd;
   --ad-off: #505973;
   --ad-off-soft: #ebedf3;
-  --ad-wash: 255 244 243;
+  --ad-wash: 255 244 243; --ad-veil: 1;
   --ad-bar: rgb(253 248 246 / .88);
   --ad-float: 0 24px 44px -16px rgb(110 18 34 / .26), 0 2px 8px rgb(110 18 34 / .06);
   --ad-head: radial-gradient(120% 140% at 100% 0, rgb(255 255 255 / .12), transparent 55%), linear-gradient(110deg, #341824, #722237);
@@ -140,7 +140,7 @@
   /* ---------- Page ---------- */
   .ad-main { width: auto; max-width: none; min-width: 0; margin: 0; padding: 0; }
   /* The banner of the website's dashboards: campus photo behind a wash, words on the left. */
-  .ad-page-head, .ad-hero { border: 1px solid var(--ad-line); border-radius: 22px; background: linear-gradient(90deg, rgb(var(--ad-wash)) 34%, rgb(var(--ad-wash) / .92) 56%, rgb(var(--ad-wash) / .3)), var(--ad-campus) 50% 56% / cover; box-shadow: var(--miu-card-shadow); }
+  .ad-page-head, .ad-hero { border: 1px solid var(--ad-line); border-radius: 22px; background: linear-gradient(90deg, rgb(var(--ad-wash)) 34%, rgb(var(--ad-wash) / calc(.92 * var(--ad-veil))) 56%, rgb(var(--ad-wash) / calc(.3 * var(--ad-veil)))), var(--ad-campus) 50% 56% / cover; box-shadow: var(--miu-card-shadow); }
   .ad-page-head { display: flex; align-items: center; gap: 10px; min-height: 76px; box-sizing: border-box; margin-bottom: 14px; padding: 12px 20px; }
   .ad-page-head h1 { color: var(--ad-ink); font: 850 24px/1.25 var(--ad-font); letter-spacing: -.02em; text-wrap: balance; }
   .ad-page-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; padding-left: 16px; }
@@ -657,7 +657,7 @@
     .ad-page-actions { flex: 1 1 100%; justify-content: stretch; margin: 4px 0 0; padding: 0; }
     .ad-page-actions > * { flex: 1; }
     .ad-page-actions:empty { display: none; }
-    .ad-page-head, .ad-hero { background: linear-gradient(90deg, rgb(var(--ad-wash)) 40%, rgb(var(--ad-wash) / .9) 74%, rgb(var(--ad-wash) / .55)), var(--ad-campus) 50% 56% / cover; }
+    .ad-page-head, .ad-hero { background: linear-gradient(90deg, rgb(var(--ad-wash)) 40%, rgb(var(--ad-wash) / calc(.9 * var(--ad-veil))) 74%, rgb(var(--ad-wash) / calc(.55 * var(--ad-veil)))), var(--ad-campus) 50% 56% / cover; }
     .ad-hero { padding: 20px 18px; }
     .ad-hero h1 { font-size: 24px; }
     .ad-quick, .ad-quick:has(> :nth-child(6)), .ad-stats, .ad-stats:has(> :nth-child(6)) { grid-template-columns: 1fr 1fr; gap: 10px; }

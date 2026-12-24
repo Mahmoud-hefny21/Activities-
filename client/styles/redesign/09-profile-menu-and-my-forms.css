@@ -450,7 +450,11 @@ html body #myFormsView .portal-profile .portal-heading {
   padding: 26px 28px !important;
   border: 1px solid #f1dcdc !important;
   border-radius: 22px !important;
-  background: linear-gradient(90deg, #fdf3f2 38%, rgba(253, 243, 242, .6) 60%, rgba(253, 243, 242, 0) 80%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right center/cover no-repeat !important
+  /* The same photo and fade as the page headers; the dark theme only changes the wash. */
+  --profile-wash: 251 238 237;
+  --profile-mid: .8;
+  --profile-low: .3;
+  background: linear-gradient(90deg, rgb(var(--profile-wash)) 36%, rgb(var(--profile-wash)/var(--profile-mid)) 45%, rgb(var(--profile-wash)/var(--profile-low)) 56%, rgb(var(--profile-wash)/0) 68%) border-box, url(https://res.cloudinary.com/dksecydgj/image/upload/c_scale,w_2400/e_sharpen:85/q_92/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp) right 30%/auto 300% no-repeat, rgb(var(--profile-wash)) !important
 }
 
 html body #myFormsView .portal-profile .portal-heading h2 {
@@ -505,7 +509,9 @@ html body #myFormsView .portal-profile-actions {
 
 :root[data-theme=dark] body #myFormsView .portal-profile .portal-heading {
   border-color: rgba(255, 255, 255, .1) !important;
-  background: linear-gradient(90deg, #1a1220 38%, rgba(26, 18, 32, .65) 60%, rgba(26, 18, 32, .1) 85%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right center/cover no-repeat !important
+  --profile-wash: 11 18 32;
+  --profile-mid: .58;
+  --profile-low: .14
 }
 
 :root[data-theme=dark] body #myFormsView .portal-profile .portal-heading h2 {
@@ -520,11 +526,8 @@ html body #myFormsView .portal-profile-actions {
   html body #myFormsView .portal-profile .portal-heading {
     min-height: 126px !important;
     padding: 18px 18px 46px !important;
-    background: linear-gradient(90deg, rgb(253 243 242) 48%, rgb(253 243 242 / .9) 62%, rgb(253 243 242 / .55) 76%, rgb(253 243 242 / .12) 92%, rgb(253 243 242 / 0) 100%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp) right -24px center/auto 150px no-repeat, #fdf3f2 !important
-  }
-
-  :root[data-theme=dark] body #myFormsView .portal-profile .portal-heading {
-    background: linear-gradient(90deg, rgb(26 18 32) 48%, rgb(26 18 32 / .9) 62%, rgb(26 18 32 / .55) 76%, rgb(26 18 32 / .12) 92%, rgb(26 18 32 / 0) 100%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp) right -24px center/auto 150px no-repeat, #1a1220 !important
+    background-size: auto, auto 100% !important;
+    background-position: 0 0, right -40px center !important
   }
 
   html body #myFormsView .portal-profile .portal-heading > div {
@@ -558,7 +561,17 @@ html body #myFormsView .portal-profile-actions {
   html body #myFormsView, html body #myFormsView .student-dashboard-layout, html body #myFormsView .student-dashboard-section {
     max-width: none !important
   }
+}
 
+@media (min-width:641px) and (max-width:1024px) {
+  html body #myFormsView .portal-profile .portal-heading {
+    background-size: auto, auto 240% !important;
+    background-position: 0 0, right -110px top 20% !important
+  }
+}
+
+/* Up to 1024px the sidebar is a drawer (mobile-sidebars.css), so the page keeps the whole width. */
+@media (min-width:1025px) {
   html body #myFormsView .student-dashboard-layout {
     grid-template-columns: var(--dashboard-sidebar-width) minmax(0, 1fr) !important;
     gap: 20px !important;

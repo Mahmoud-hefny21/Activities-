@@ -246,10 +246,6 @@
     background: linear-gradient(90deg, #fdf3f2 0, #fdf3f2 54%, rgb(253 243 242/.72) 62%, rgb(253 243 242/0) 80%) !important
   }
 
-  :root[data-theme=dark] .miu-ref-hero:not(.miu-hero-wide)::after {
-    background: linear-gradient(90deg, #0b1220 0, #0b1220 54%, rgb(11 18 32/.7) 62%, rgb(11 18 32/0) 80%) !important
-  }
-
   .miu-ref-hero:not(.miu-hero-wide) {
     box-sizing: border-box;
     width: calc(100vw - 24px);

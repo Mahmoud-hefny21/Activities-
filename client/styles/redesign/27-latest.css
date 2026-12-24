@@ -192,6 +192,9 @@ html body main:is(:has(> .miu-ref-hero), :has(> .events-page > .miu-ref-hero)),
 html.clubs-page body main.app-container:has(> #homeView.active) { padding-top: 0 !important; }
 html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) {
   --hero-wash: 251 238 237;
+  /* How much of the wash is left where the photo comes in: a dark wash hides more of it than a light one, so it is thinner. */
+  --hero-mid: .8;
+  --hero-low: .3;
   --hero-gutter: 23px;
   box-sizing: border-box;
   display: flex;
@@ -207,7 +210,7 @@ html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .club
   border-radius: 0 0 34px !important;
   background: rgb(var(--hero-wash)) !important;
 }
-:root[data-theme=dark] body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) { --hero-wash: 11 18 32; }
+:root[data-theme=dark] body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) { --hero-wash: 11 18 32; --hero-mid: .58; --hero-low: .14; }
 html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero)::before {
   inset: 0 0 0 30% !important;
   background: url("https://res.cloudinary.com/dksecydgj/image/upload/c_limit,w_1440/e_sharpen:60/q_92/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 30% 40% / cover no-repeat !important;
@@ -215,7 +218,7 @@ html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .club
   mask-image: linear-gradient(90deg, transparent 0, #000 20%) !important;
 }
 html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero)::after {
-  background: linear-gradient(90deg, rgb(var(--hero-wash)) 36%, rgb(var(--hero-wash)/.8) 45%, rgb(var(--hero-wash)/.3) 56%, rgb(var(--hero-wash)/0) 68%) !important;
+  background: linear-gradient(90deg, rgb(var(--hero-wash)) 36%, rgb(var(--hero-wash)/var(--hero-mid)) 45%, rgb(var(--hero-wash)/var(--hero-low)) 56%, rgb(var(--hero-wash)/0) 68%) !important;
 }
 html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .miu-ref-hero-copy {
   display: flex !important;
@@ -273,7 +276,7 @@ html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .club
     mask-image: none !important;
   }
   html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero)::after {
-    background: linear-gradient(90deg, rgb(var(--hero-wash)) 38%, rgb(var(--hero-wash)/.6) 48%, rgb(var(--hero-wash)/0) 62%) !important;
+    background: linear-gradient(90deg, rgb(var(--hero-wash)) 38%, rgb(var(--hero-wash)/calc(var(--hero-mid)*.75)) 48%, rgb(var(--hero-wash)/0) 62%) !important;
   }
   html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .miu-ref-hero-title { font-size: clamp(35px, 3.5vw, 84px) !important; }
   html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .admin-eyebrow {
