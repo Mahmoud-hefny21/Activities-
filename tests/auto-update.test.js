@@ -10,7 +10,7 @@ const { install, uninstall, HOOKS } = require('../changed database script/auto-u
 test('git runs the update after every way of taking the branch, and it can be turned off', t => {
   const home = fs.mkdtempSync(path.join(os.tmpdir(), 'miu-update-')), theirs = path.join(home, 'github'), copy = path.join(home, 'copy');
   t.after(() => fs.rmSync(home, { recursive: true, force: true }));
-  const env = { ...process.env, GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_SYSTEM: os.devNull, GIT_EDITOR: 'true' };
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: path.join(home, 'none'), GIT_CONFIG_SYSTEM: path.join(home, 'none'), GIT_EDITOR: 'true' };
   const git = (cwd, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@x.test', ...args], { cwd, env, encoding: 'utf8', stdio: 'pipe' });
   const commit = (cwd, file, text) => { fs.writeFileSync(path.join(cwd, file), text); git(cwd, 'add', '.'); git(cwd, 'commit', '-qm', text); };
   const log = path.join(home, 'log'), runs = () => { const lines = fs.existsSync(log) ? fs.readFileSync(log, 'utf8').length : 0; fs.rmSync(log, { force: true }); return lines; };
