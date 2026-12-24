@@ -81,3 +81,17 @@ test('only photos of test accounts are taken for leftovers, never those of a per
   for (const email of ['claude.test@miu.local', 'claude-test-pr@miu.local', 'qa.test.student@miuegypt.edu.eg']) assert.equal(isTestEmail(email), true, email);
   for (const email of ['claude2401234@miuegypt.edu.eg', 'claude.tester@miuegypt.edu.eg', 'qasem2401234@miuegypt.edu.eg', 'mun@clubs.miu.local', 'admin@example.com']) assert.equal(isTestEmail(email), false, email);
 });
+
+test('test leftovers: one database request at a time, and an account that still exists keeps its photo', async () => {
+  const { removeTestLeftovers } = require('../changed database script/remove-test-leftovers.cjs');
+  let busy = false; const deleted = {};
+  const run = async value => { assert.equal(busy, false, 'a transaction has one connection'); busy = true; await new Promise(setImmediate); busy = false; return value; };
+  const model = (name, rows) => ({
+    find: () => { const chain = { select: () => chain, session: () => chain, lean: () => run(rows) }; return chain; },
+    countDocuments: () => ({ session: () => run(1) }), deleteMany: filter => { deleted[name] = filter; return run(); } });
+  await removeTestLeftovers({ StudentFeedback: model('feedback', []), CirclePass: model('pass', []), UniversityContent: model('miu', [{ id: 1796601552385117 }]),
+    AccountPhoto: model('photo', [{ email: 'claude.test@miu.local' }, { email: 'claude.test.pr@miu.local' }, { email: 'person@miuegypt.edu.eg' }]),
+    StudentAccount: model('student', []), ClubAccount: model('club', [{ email: 'claude.test.pr@miu.local' }]), session: {} });
+  assert.deepEqual(deleted.photo.email.$in, ['claude.test@miu.local']);
+  assert.ok(!deleted.pass.eventKey.$in.includes('miu:0:1796601552385117') && deleted.pass.eventKey.$in.length === 2);
+});

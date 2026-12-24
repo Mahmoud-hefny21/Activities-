@@ -95,7 +95,7 @@ test('direct email worker sends external mail, excludes notification-only messag
   await f.engine.sendMessage(admin, payload);
   for (let i = 0; i < 30 && f.notifications.rows[0].emailStatus !== 'sent'; i++) await new Promise(resolve => setTimeout(resolve, 5));
   assert.equal(f.notifications.rows[0].emailStatus, 'sent');
-  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'external@example.test'); assert.equal(sent[0].text, 'Hello\n\nExternal message\n\nMIU Activities'); assert.doesNotMatch(sent[0].html, /<a /);
+  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'external@example.test'); assert.equal(sent[0].text, 'Hello\n\nExternal message\n\nKind regards,\nMIU Activities Team\nMisr International University'); assert.doesNotMatch(sent[0].html, /<a /);
   await f.engine.sendMessage(admin, { ...payload, requestId: crypto.randomUUID(), email: owner.email, channel: 'notification' });
   await f.engine.deliver(); assert.equal(sent.length, 1);
   assert.ok(f.AuditLog.rows.some(row => row.action === 'workflow_email_sent'));
@@ -131,6 +131,8 @@ test('a request sends a push for every step, and an email only when it is reject
   mail[0].nextAttemptAt = new Date();
   await f.engine.deliver();
   assert.equal(sent.length, 1);
+  assert.equal(sent[0].subject, 'MIU Activities: Request Not Approved');
+  assert.match(sent[0].text, /^Request Not Approved\n\nDear Sir or Madam,\n\nWe regret to inform you that your request “Walk <b>&<\/b> talk” has not been approved\.\n\nReviewer’s comment:\nReview instructions\n/);
   assert.match(sent[0].html, /Walk &lt;b&gt;&amp;&lt;\/b&gt; talk/);
   assert.match(sent[0].html, /href="https:\/\/example\.test\/pages\/workflow\.html\?kind=content&amp;id=1"[^>]*>Open the request</);
 });
@@ -139,6 +141,7 @@ test('a requester without a staff account gets the final answer by email', async
   assert.ok(f.notifications.rows.every(item => item.emailStatus === null));
   await f.engine.decide('content', 9, actor('supervisor'), { revision: row.toObject().workflow.revision, action: 'request_changes', comment: 'Fix it', fields: ['title'] });
   assert.deepEqual(f.notifications.rows.filter(item => item.emailStatus !== null).map(item => item.recipientEmail), ['guest@example.test']);
+  assert.match(f.notifications.rows.find(item => item.emailStatus !== null).delivery.email.message, /^Your request “Post” requires changes before it can be approved\.\n\nPlease correct: Title\.\n\nReviewer’s comment:\nFix it$/);
 });
 
 test('direct message endpoints restrict sending to same-origin admins and keep recipient inboxes private', async t => {

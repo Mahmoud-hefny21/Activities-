@@ -2716,9 +2716,9 @@ async function emailAcceptedApplication(application) {
   try {
     if (!await claimOneSignalDispatch(eventKey, key => NotificationDispatch.create({ eventKey: key, status: 'sending' }))) return;
     const club = await Club.findOne({ id: application.clubId }).select('name').lean();
-    const title = `You are accepted in ${club?.name || 'the club'}`;
+    const title = 'Application Accepted', name = String(application.studentName || '').trim();
     const sent = await transporter.sendMail({ from: process.env.EMAIL_FROM, to: application.email, subject: `MIU Activities: ${title}`, ...emailContent({
-      title, message: 'Congratulations! Your application was accepted.', button: { label: 'View my application', url: new URL('/?myForms=1', baseUrl).toString() } }) });
+      title, greeting: `Dear ${name || 'Student'},`, message: `Congratulations. We are pleased to inform you that your application to join ${club?.name || 'the club'} has been accepted.`, button: { label: 'View my application', url: new URL('/?myForms=1', baseUrl).toString() } }) });
     await NotificationDispatch.updateOne({ eventKey }, { $set: { status: 'sent', providerMessageId: sent.messageId || '' } });
   } catch (error) {
     await NotificationDispatch.updateOne({ eventKey }, { $set: { status: 'failed', errorCode: 'EMAIL_FAILED' } }).catch(() => {});
@@ -7606,9 +7606,9 @@ async function limitPasswordResetRequests(req, res, next) {
   }
 }
 
-const passwordResetEmail = url => ({ subject: 'Reset your MIU Activities password', ...emailContent({
-  title: 'Reset your password', message: 'Choose a new password for your MIU Activities account.', button: { label: 'Choose a new password', url },
-  note: 'The link works once, for 20 minutes. If you did not ask for it, ignore this email.' }) });
+const passwordResetEmail = url => ({ subject: 'MIU Activities: Password Reset Request', ...emailContent({
+  title: 'Password Reset Request', message: 'We received a request to reset the password of your MIU Activities account. Please use the link below to choose a new password.', button: { label: 'Choose a new password', url },
+  note: 'This link can be used once and expires in 20 minutes. If you did not make this request, please disregard this email.' }) });
 
 // Saves a new reset link for a club or dashboard account and emails it. `mail(url)` gives the subject, text and html.
 // The link is taken back when the email cannot be sent.

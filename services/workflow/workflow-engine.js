@@ -9,6 +9,17 @@ const { emailContent } = require('../platform/email-template');
 const EMAIL_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
 const ACTION_WORDS = { approve: 'Approved', reject: 'Rejected', request_changes: 'Changes requested', comment: 'New comment', forward: 'Forwarded', assign: 'Reviewers assigned',
   remove_media: 'Photo or video removed', resubmitted: 'Sent again with corrections', reviewer_availability_updated: 'Reviewers updated' };
+// The formal words of a request's email; the site and the push keep the short ones.
+function requestEmail(record, comment, selected) {
+  const name = `“${record.title || record.speakerName}”`;
+  const [title, message] = {
+    rejected: ['Request Not Approved', `We regret to inform you that your request ${name} has not been approved.`],
+    approved: ['Request Approved', `We are pleased to inform you that your request ${name} has been approved.${record.status === 'published' ? ' It is now published on the website.'
+      : record.status === 'scheduled' && !record.publishAt ? ' It will be published once the report of the previous event is approved.' : ''}`],
+    changes_requested: ['Changes Required', `Your request ${name} requires changes before it can be approved.${selected ? `\n\nPlease correct: ${selected}.` : ''}`]
+  }[record.workflow.state];
+  return { title, message: message + (comment ? `\n\nReviewer’s comment:\n${comment}` : '') };
+}
 const pending = role => ({ supervisor: 'pending_supervisor', english: 'pending_english', security: 'pending_security', dean: 'pending_dean', president: 'pending_club', head: 'pending_club' }[role] || 'pending_pr');
 function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, publish, validatePatch, transport, afterCommit = async () => {}, unpublish = async () => {}, afterRemove = async () => {}, owesEventReport = async () => false, env = process.env,
   definitions = WorkflowDefinition, notifications = WorkflowNotification, customRoles = null, push = async () => {}, adminEmail = () => env.ADMIN_EMAIL || '' }) {
@@ -130,7 +141,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
       const created = record.createdAt ? new Date(record.createdAt).getTime() : '';
       const eventKey = crypto.createHash('sha256').update(`${kind}:${ref}:${created}:${record.workflow.revision}:${email}`).digest('hex');
       await notifications.create([{ eventKey, recipientEmail: email, kind, requestRef: ref, title, link, message: summary + (event.comment ? '\n' + event.comment : ''),
-        ...(byEmail(email) ? {} : { delivery: { channel: 'notification' } }),
+        delivery: byEmail(email) ? { email: requestEmail(record, event.comment, selected) } : { channel: 'notification' },
         emailStatus: !byEmail(email) ? null : transport() && env.EMAIL_FROM && (env.SITE_URL || env.ONESIGNAL_SITE_URL || env.APP_BASE_URL) ? 'pending' : 'unconfigured' }], { session });
     }
   }
@@ -444,7 +455,8 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
           continue;
         }
         try {
-          const delivery = await sender.sendMail({ from: env.EMAIL_FROM, to: job.recipientEmail, subject: 'MIU Activities: ' + job.title, ...emailContent({ title: job.title, message: job.message,
+          const content = job.delivery?.email || { title: job.title, message: job.message, ...(job.kind === 'message' ? { greeting: '' } : {}) };
+          const delivery = await sender.sendMail({ from: env.EMAIL_FROM, to: job.recipientEmail, subject: 'MIU Activities: ' + content.title, ...emailContent({ ...content,
             button: job.kind === 'message' && job.delivery?.channel === 'email' ? null : { label: ['message', 'configuration'].includes(job.kind) ? 'Open MIU Activities' : 'Open the request', url: new URL(job.link, origin).toString() } }), messageId: `<workflow-${job.eventKey}@miu-clubs.local>` });
           if (delivery.rejected?.length || Array.isArray(delivery.accepted) && !delivery.accepted.length) throw new Error('EMAIL_REJECTED');
           await transaction(async session => {
