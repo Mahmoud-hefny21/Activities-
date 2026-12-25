@@ -472,6 +472,15 @@ function Detail({ data, version, onBack, onOpenPhoto, onSaved }) {
   );
 }
 
+// The report open inside a dashboard, so that a refresh opens it again; report-dashboard-panels.mjs clears it when the
+// section is left. (The page of its own has the report in its address.)
+const OPEN = 'miu:open-event-report';
+const remember = report => { try { if (report) sessionStorage.setItem(OPEN, JSON.stringify(report)); else sessionStorage.removeItem(OPEN); } catch { /* Storage is optional. */ } };
+const openBeforeRefresh = () => {
+  if (performance.getEntriesByType?.('navigation')?.[0]?.type !== 'reload') return null;
+  try { return JSON.parse(sessionStorage.getItem(OPEN)); } catch { return null; }
+};
+
 export function App({ standalone = true } = {}) {
   const [status, setStatusState] = useState({ text: LOADING_REPORTS, error: false });
   const [view, setView] = useState(null);
@@ -483,48 +492,65 @@ export function App({ standalone = true } = {}) {
   // Clears the status only while it still says "loading": a save message stays visible.
   const clearLoading = loading => setStatusState(current => current.text === loading ? { text: '', error: false } : current);
 
+  // Tells Back, the swipe and the phone's Back that one report is open over the list (layout.js).
+  function setInnerView(open) {
+    window.miuInnerView = open && (!standalone || history.state?.per) ? { url: listAddress(), back: closeDetail } : null;
+  }
+  const listAddress = () => location.pathname + (standalone ? '' : '#event-reports');
+  function closeDetail() {
+    if (standalone) { history.back(); return; }
+    remember(null);
+    void showOverview();
+  }
+
   async function loadDetail(clubId, eventKey) {
+    const version = ++versionRef.current;
+    setInnerView(true);
     setStatus(LOADING_REPORT);
     try {
       const data = await api(`/reports/${encodeURIComponent(clubId)}/${encodeURIComponent(eventKey)}`);
+      if (version !== versionRef.current) return;
       clearLoading(LOADING_REPORT);
-      setView({ kind: 'detail', data, version: ++versionRef.current });
+      setView({ kind: 'detail', data, version });
       window.scrollTo({ top: 0, behavior: 'instant' });
-    } catch (error) { setStatus(error.message, true); }
+    } catch (error) { if (version === versionRef.current) setStatus(error.message, true); }
   }
 
+  // Coming back from a report: the list as it was at once, then with the decisions made in the report.
   async function showOverview() {
-    if (!overviewRef.current) {
-      try { overviewRef.current = await api('/overview'); }
-      catch (error) {
-        setStatus(error.status === 401 ? 'Sign in with your club or staff account to see post-event reports.' : error.message, true);
-        return;
-      }
+    const version = ++versionRef.current;
+    const show = () => setView({ kind: 'overview', data: overviewRef.current, version });
+    setInnerView(false);
+    clearLoading(LOADING_REPORT);
+    if (overviewRef.current) show();
+    try { overviewRef.current = await api('/overview'); }
+    catch (error) {
+      if (version === versionRef.current) setStatus(error.status === 401 ? 'Sign in with your club or staff account to see post-event reports.' : error.message, true);
+      return;
     }
+    if (version !== versionRef.current) return;
     clearLoading(LOADING_REPORTS);
-    setView({ kind: 'overview', data: overviewRef.current, version: ++versionRef.current });
+    show();
   }
 
   async function route() {
     const params = new URLSearchParams(location.search);
-    const club = params.get('club'), event = params.get('event');
+    const [club, event] = standalone ? [params.get('club'), params.get('event')] : openBeforeRefresh() || [];
     if (club && event) {
       if (!overviewRef.current) { try { overviewRef.current = await api('/overview'); } catch { /* the detail view reports its own errors */ } }
       await loadDetail(club, event);
-    } else {
-      overviewRef.current = null; // refresh after decisions made in the detail view
-      await showOverview();
-    }
+    } else await showOverview();
   }
 
   useEffect(() => {
     void route();
-    if (!standalone) return undefined;
-    window.addEventListener('popstate', route);
-    return () => window.removeEventListener('popstate', route);
+    if (standalone) window.addEventListener('popstate', route);
+    return () => { window.removeEventListener('popstate', route); window.miuInnerView = null; };
   }, [standalone]);
 
   function openDetail(clubId, eventKey) {
+    window.miuKeepPage?.(listAddress());
+    if (!standalone) remember([clubId, eventKey]);
     if (standalone) {
       const url = new URL(location.href);
       url.searchParams.set('club', clubId);
@@ -565,8 +591,8 @@ export function App({ standalone = true } = {}) {
         {view?.kind === 'detail' && (
           <Detail data={view.data} version={view.version} onOpenPhoto={openPhoto}
             onBack={() => {
-              if (standalone) { history.pushState({}, '', location.pathname); void route(); }
-              else { overviewRef.current = null; void showOverview(); }
+              if (standalone && !history.state?.per) { history.pushState({}, '', location.pathname); void route(); }
+              else closeDetail();
             }}
             onSaved={message => saved(message, view.data)} />
         )}

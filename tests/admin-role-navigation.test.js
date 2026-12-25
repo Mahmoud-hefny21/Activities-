@@ -50,13 +50,14 @@ test('Software Development team receives the full admin guard even without globa
   assert.equal(statusCode, 503);
 });
 
-function navigation(referrer, stored = null, type = 'navigate') {
+function navigation(referrer, stored = null, type = 'navigate', inner = () => null) {
   const code = fs.readFileSync(require.resolve('../public/assets/js/layout.js'), 'utf8').split('window.formatSiteTime')[0];
   const calls = [];
   const location = { origin: 'https://clubs.example', href: 'https://clubs.example/current', pathname: '/current', search: '', hash: '', assign: value => calls.push(value) };
   const context = { URL, location, window: { performance: { getEntriesByType: () => [{ type }] } }, history: { length: 4, back: () => calls.push('history-back') },
     document: { referrer, addEventListener() {} }, sessionStorage: { getItem: () => JSON.stringify(stored), setItem() {} } };
   vm.runInNewContext(code, context);
+  context.window.miuInnerView = inner(calls);
   context.window.miuGoBack('/fallback');
   return calls;
 }
@@ -73,6 +74,8 @@ test('Back returns to same-site context and excludes external or login pages', (
   assert.deepEqual(navigation('https://clubs.example/dashboard', { signedOut: true }), ['/fallback']);
   assert.deepEqual(navigation('', { current: '/current', previous: '/events' }), ['/events']);
   assert.deepEqual(navigation(''), ['/fallback']);
+  // One report open over its list: Back closes it and leaves the page alone.
+  assert.deepEqual(navigation('https://clubs.example/events', null, 'navigate', calls => ({ url: '/list', back: () => calls.push('list') })), ['list']);
   // After the browser's Back: never forward again to the page just left.
   assert.deepEqual(navigation('', { current: '/left', stack: ['/current'] }, 'back_forward'), ['/fallback']);
   assert.deepEqual(navigation('', { current: '/left', stack: ['/events', '/current'] }, 'back_forward'), ['/events']);

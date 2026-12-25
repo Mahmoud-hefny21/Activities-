@@ -115,10 +115,13 @@
   };
   const go = url => (window.miuNavigate ? window.miuNavigate(url) : location.assign(url));
   // True only when Back leads to a real earlier page (or dashboard section), never to a fallback page.
-  window.miuCanGoBack = () => Boolean(window.miuDashboardCanGoBack?.() || window.miuViewCanGoBack?.() || previous);
-  window.miuPreviousPage = () => (window.miuDashboardCanGoBack?.() ? window.miuDashboardPrevious?.() || ''
+  // miuInnerView: something opened inside the page or section (one report of the list). Back closes it first.
+  // { url: the name its swipe picture is kept under, back() }
+  window.miuCanGoBack = () => Boolean(window.miuInnerView || window.miuDashboardCanGoBack?.() || window.miuViewCanGoBack?.() || previous);
+  window.miuPreviousPage = () => (window.miuInnerView ? window.miuInnerView.url : window.miuDashboardCanGoBack?.() ? window.miuDashboardPrevious?.() || ''
     : window.miuViewCanGoBack?.() ? location.pathname + location.search + location.hash : previous);
   window.miuGoBack = (fallback = '/') => {
+    if (window.miuInnerView) { window.miuInnerView.back(); return; }
     if (window.miuDashboardGoBack?.() || window.miuViewGoBack?.()) return;
     if (previous) {
       // A report closed from the sidebar leaves one entry of its own (client/lib/report-dashboard-panels.mjs).
@@ -144,6 +147,7 @@
     if (!control || control.hasAttribute('data-fq-back') || (!control.hasAttribute('data-history-back') && !/^(?:[←‹«]\s*)?(?:Back|Exit)(?:\b|$)/i.test(control.textContent.trim()))) return;
     if (control.closest('.recovery-card') || /(?:forgot-password|reset-password)/.test(location.pathname)) return;
     event.preventDefault(); event.stopImmediatePropagation();
+    if (control.closest('.report-panel-back')) window.miuInnerView = null; // It says "Back to dashboard".
     window.miuGoBack(control.getAttribute('href') || '/');
   }, true);
 })();
@@ -269,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let barStarted = false;
   const bottomBarScript = document.createElement('script'); bottomBarScript.type = 'module'; bottomBarScript.src = '/assets/react/bottom-bar.js?v=20261207bar3';
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.
-  const swipeBackScript = document.createElement('script'); swipeBackScript.type = 'module'; swipeBackScript.src = '/assets/react/swipe-back.js?v=20261225back2';
+  const swipeBackScript = document.createElement('script'); swipeBackScript.type = 'module'; swipeBackScript.src = '/assets/react/swipe-back.js?v=20261225back4';
   const startBottomBar = () => { if (barStarted) return; barStarted = true; document.head.append(bottomBarScript); document.head.append(swipeBackScript); };
   drawerScript.addEventListener('load', startBottomBar, { once: true });
   drawerScript.addEventListener('error', startBottomBar, { once: true });

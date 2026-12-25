@@ -159,9 +159,11 @@ export function connectReportDashboardPanels() {
   }
   // JS assets are revalidated on every request (services/platform/static-assets.js), so a fixed ?v= is safe.
   const loadReportDownloads = () => ensureScript('mountReportDownloads', '/assets/react/pages/report-downloads.js?v=20261206react2', 'preloadedReportDownloads', 'module');
+  const closeInnerView = () => { window.miuInnerView = null; try { sessionStorage.removeItem('miu:open-event-report'); } catch { /* Storage is optional. */ } };
   function deactivate() {
     revision++;
     saveReportMode('');
+    closeInnerView();
     panel.hidden = true; panel.classList.add('hidden');
     if (supervisor) supervisor.hidden = false;
     if (adminTabs && previousAdminTab) {
@@ -194,6 +196,8 @@ export function connectReportDashboardPanels() {
     const passed = leftOver && !event.state?.miuDashboardInline;
     if (passed) leftOver = false;
     if (passed && panel.hidden) { if (!window.miuDashboardGoBack?.()) history.back(); return; }
+    // The phone's own Back with one report open goes to the list of reports.
+    if (!panel.hidden && window.miuInnerView) { history.pushState({ miuDashboardInline: true }, ''); window.miuInnerView.back(); return; }
     if (event.state?.miuDashboardInline || !panel.hidden) deactivate();
   }, listenerOptions);
   document.addEventListener('click', async event => {
@@ -232,6 +236,8 @@ export function connectReportDashboardPanels() {
     if (!history.state?.miuDashboardInline) history.pushState({ miuDashboardInline: true }, '', `${location.pathname}${location.search}`);
     leftOver = false;
     saveReportMode(mode);
+    // After a refresh the page itself opens this section again, with the report that was open in it.
+    if (event.isTrusted || !isPostEventReports) closeInnerView(); else window.miuInnerView = null;
     if (president) window.setPresidentDashboardSection?.('reportInlinePanel');
     else if (supervisor) {
       supervisor.hidden = true;

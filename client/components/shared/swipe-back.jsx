@@ -155,7 +155,7 @@ function connectSwipeBack() {
   });
   // The still copy stays on top until the real page is there.
   const leave = () => {
-    const inPage = window.miuDashboardCanGoBack?.() || window.miuViewCanGoBack?.();
+    const inPage = window.miuInnerView || window.miuDashboardCanGoBack?.() || window.miuViewCanGoBack?.();
     const kept = under && keptPage();
     const arrived = () => {
       const settleAt = kept && window.siteStartup?.settleAt;

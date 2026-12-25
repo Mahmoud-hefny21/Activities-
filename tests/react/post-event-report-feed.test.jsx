@@ -65,3 +65,35 @@ it('reviewers see the post before approving it', async () => {
   expect(screen.getByLabelText('Post video 1').getAttribute('src')).toBe(video.url);
   expect(screen.queryByRole('radio')).toBeNull();
 });
+
+// Inside a dashboard: Back and the swipe go from one report to the list, and a refresh opens the same report again.
+it('inside a dashboard, one report is a step of its own over the list', async () => {
+  const listed = { ...detail.event, clubId: 1 };
+  const base = fetch.getMockImplementation();
+  fetch.mockImplementation(async (url, options) => { const response = await base(url, options); return url.endsWith('/overview') ? answer({ ...await response.json(), events: [listed] }) : response; });
+  history.replaceState({}, '', '/club-dashboard');
+  const keep = vi.fn(); vi.stubGlobal('miuKeepPage', keep);
+  const first = render(<App standalone={false} />);
+  const open = async () => fireEvent.click((await screen.findByText('Finished event')).closest('li').querySelector('button, a'));
+  await open();
+  await screen.findByRole('button', { name: 'Submit report' });
+  expect(keep).toHaveBeenCalledWith('/club-dashboard#event-reports');
+  expect(window.miuInnerView.url).toBe('/club-dashboard#event-reports');
+  window.miuInnerView.back();
+  await waitFor(() => expect(screen.queryByRole('button', { name: 'Submit report' })).toBeNull());
+  expect(window.miuInnerView).toBeNull();
+  await open();
+  await screen.findByRole('button', { name: 'Submit report' });
+  first.unmount();
+  expect(window.miuInnerView).toBeNull();
+  // Opened again by a click: the list. After a refresh: the same report.
+  const again = render(<App standalone={false} />);
+  await screen.findByText('Finished event');
+  expect(screen.queryByRole('button', { name: 'Submit report' })).toBeNull();
+  again.unmount();
+  vi.spyOn(performance, 'getEntriesByType').mockReturnValue([{ type: 'reload' }]);
+  render(<App standalone={false} />);
+  await screen.findByRole('button', { name: 'Submit report' });
+  expect(window.miuInnerView.url).toBe('/club-dashboard#event-reports');
+  sessionStorage.clear(); vi.restoreAllMocks();
+});
