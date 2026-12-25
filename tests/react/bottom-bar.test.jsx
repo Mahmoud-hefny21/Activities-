@@ -90,3 +90,19 @@ test('the bar returns to the bottom when the iPhone keyboard leaves the page shi
     input.remove();
   } finally { vi.useRealTimers(); }
 });
+
+test('a page that is left closes its menu at once, so Back never finds it open', () => {
+  const { bar } = mount(<Home />, '/');
+  const trigger = bar.querySelector('[data-site-menu]'), menu = document.getElementById('bottomBarMenu');
+  fireEvent.click(trigger);
+  expect(menu.hidden).toBe(false);
+  window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: 'leaving' }));
+  expect(menu.hidden).toBe(true);
+  expect(trigger.getAttribute('aria-expanded')).toBe('false');
+  // A link in the menu leaves the page too.
+  fireEvent.click(trigger);
+  const link = menu.querySelector('a[href="/clubs"]');
+  link.addEventListener('click', event => event.preventDefault());
+  fireEvent.click(link);
+  expect(menu.hidden).toBe(true);
+});

@@ -58,7 +58,7 @@ anything users see or do. Read all of this before changing code.
   "End attendance" pressed during the event is its real end for both. A login from the last day never stops a
   check-in; it is written next to it (`loginNote` in `reverse-attendance.js`). The student's QR page asks `/qr/status` whether it was read.
 - An event run by several clubs has one attendance list, saved under the club that owns the event. Clubs that accepted (`collaboratorIds`)
-  scan into it, send their own members, and read and download it: `sharedEvents`, `takesPart` and `mayShow` in `services/content/collaboration.js`.
+  scan into it, send their own members, and read and download it, and the people registered for it; nothing else of another club: `sharedEvents`, `takesPart` and `mayShow` in `services/content/collaboration.js`.
   Every new place that shows attendance must go through `mayShow`, or it shows the owner's other lists too. "End attendance", capacity and
   times are the owner's: president, vice president, IT head (`isItCommittee` knows the committee's other names) or a head given Attendance.
 - There is one attendance scanner, `client/components/attendance/scanner.jsx`, for the scanner page and the admin tool. `reverse-attendance.jsx`

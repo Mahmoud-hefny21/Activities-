@@ -242,7 +242,8 @@ export function initializeBottomBar() {
     head.querySelector('button').addEventListener('click', () => closeSiteMenu(true));
     return head;
   };
-  const closeSiteMenu = (restoreFocus = false) => {
+  // `now` leaves out the closing movement: the page is being left, and must not be found again with its menu showing.
+  const closeSiteMenu = (restoreFocus = false, now = false) => {
     cancelAnimationFrame(menuFrame);
     clearTimeout(hideMenuTimer);
     siteMenu.classList.remove('is-open');
@@ -250,10 +251,11 @@ export function initializeBottomBar() {
     siteMenuTrigger?.setAttribute('aria-expanded', 'false');
     siteMenuTrigger?.classList.remove('is-active');
     if (restoreFocus) siteMenuTrigger?.focus({ preventScroll: true });
-    hideMenuTimer = setTimeout(() => {
+    const hide = () => {
       siteMenu.hidden = true;
       if (rebuildAfterMenu) { rebuildAfterMenu = false; build(); place(); }
-    }, 240);
+    };
+    if (now) hide(); else hideMenuTimer = setTimeout(hide, 240);
   };
   function positionSiteMenu() {
     const trigger = siteMenuTrigger.getBoundingClientRect();
@@ -282,7 +284,7 @@ export function initializeBottomBar() {
   };
   // Only one menu open at a time (see layout.js): close this one when another opens, and announce when it opens.
   const announceMenuOpen = () => window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: 'bottom-bar' }));
-  window.addEventListener('miu:menu-open', (event) => { if (event.detail !== 'bottom-bar' && !siteMenu.hidden) closeSiteMenu(); }, { signal });
+  window.addEventListener('miu:menu-open', (event) => { if (event.detail !== 'bottom-bar' && !siteMenu.hidden) closeSiteMenu(false, event.detail === 'leaving'); }, { signal });
   small.addEventListener('change', event => { if (!event.matches && !siteMenu.hidden) closeSiteMenu(); }, { signal });
   window.addEventListener('resize', () => {
     if (siteMenuTrigger?.getAttribute('aria-expanded') === 'true') positionSiteMenu();
@@ -295,7 +297,7 @@ export function initializeBottomBar() {
       el.className = 'bottom-bar-menu-item';
       if (href) { el.href = href; if (location.pathname === href.split('#')[0] && !href.includes('#')) el.setAttribute('aria-current', 'page'); } else el.type = 'button';
       el.innerHTML = `${svg(icon)}<span>${label}</span>`;
-      el.addEventListener('click', () => { closeSiteMenu(); onClick?.(); });
+      el.addEventListener('click', () => { closeSiteMenu(false, Boolean(href)); onClick?.(); });
       return el;
     };
     const askAi = document.querySelector('#navLinks a[href="/pages/ask-ai.html"]');

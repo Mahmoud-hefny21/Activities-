@@ -4401,19 +4401,22 @@ app.get('/api/club/event-registrations', requireClubAuth, async (req, res) => {
   }
   try {
     if (!requireLiveDatabase(res)) return;
-    const [club, records] = await Promise.all([
-      Club.findOne({ id: req.clubAccount.clubId, archivedAt: null }).select('id events').lean(),
-      EventRegistration.find({ clubId: req.clubAccount.clubId }).sort({ createdAt: -1 }).lean()
+    // The club's own events, and the ones it runs together with other clubs: those have one list for all of them.
+    const ownId = Number(req.clubAccount.clubId), shared = await collaboration.sharedEvents(Club, [ownId]);
+    const ids = [ownId, ...shared.keys()];
+    const [clubs, records] = await Promise.all([
+      Club.find({ id: { $in: ids }, archivedAt: null }).select('id name events').lean(),
+      EventRegistration.find({ clubId: { $in: ids } }).sort({ createdAt: -1 }).lean()
     ]);
-    if (!club) return res.status(404).json({ message: 'Club not found.' });
+    if (!clubs.some(club => club.id === ownId)) return res.status(404).json({ message: 'Club not found.' });
+    clubs.sort((a, b) => Number(b.id === ownId) - Number(a.id === ownId));
     const { eventsFor } = require('./services/reports/event-reports');
-    const keyedEvents = eventsFor(club);
-    const events = (Array.isArray(club.events) ? club.events : []).flatMap((event, eventIndex) => {
+    const eventsOf = (club, keyedEvents = eventsFor(club)) => (Array.isArray(club.events) ? club.events : []).flatMap((event, eventIndex) => {
       const title = cleanText(event?.title, 140);
-      if (!title) return [];
+      if (!title || !collaboration.mayShow(shared, club.id, 'event', event.requestId)) return [];
       const requestId = Number(event.requestId) > 0 ? Number(event.requestId) : null;
       const keyed = keyedEvents[eventIndex];
-      const registrations = records.filter(record => record.eventIndex === eventIndex && record.eventTitle === title
+      const registrations = records.filter(record => record.clubId === club.id && record.eventIndex === eventIndex && record.eventTitle === title
         && (requestId ? (record.eventRequestId === requestId || record.eventRequestId == null) : record.eventRequestId == null));
       return [{
         clubId: club.id,
@@ -4424,11 +4427,12 @@ app.get('/api/club/event-registrations', requireClubAuth, async (req, res) => {
         date: cleanText(event.date, 80),
         time: cleanText(event.time, 40),
         location: cleanText(event.location, 160),
+        ...(shared.has(club.id) ? { clubName: club.name } : {}),
         registrations: registrations.map(record => ({ name: record.name, email: record.email, registeredAt: record.createdAt }))
       }];
     });
     res.setHeader('Cache-Control', 'no-store');
-    res.json(events);
+    res.json(clubs.flatMap(club => eventsOf(club)));
   } catch (error) {
     console.error('Database operation failed:', error.name);
     res.status(503).json({ message: 'The data store is temporarily unavailable.' });

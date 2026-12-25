@@ -21,7 +21,7 @@ function formatRegistrationTime(value) {
 
 function formatEventMeta(event) {
   const timeText = event.time ? (window.formatSiteTime?.(event.time) || event.time) : '';
-  return [event.date, timeText, event.location].filter(Boolean).join(' \u00b7 ') || 'Date and location not set';
+  return [event.date, timeText, event.location, event.clubName].filter(Boolean).join(' \u00b7 ') || 'Date and location not set';
 }
 
 function sheetUrl(event, sheet) {

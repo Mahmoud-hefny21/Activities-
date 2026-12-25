@@ -260,6 +260,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // The bottom bar and dashboard drawer listen for the same 'miu:menu-open' event.
   const announceMenuOpen = (name) => window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: name }));
   const onOtherMenuOpen = (name, close) => window.addEventListener('miu:menu-open', (event) => { if (event.detail !== name) close(); });
+  // A page that is left closes its menus at once, so Back and the swipe never return to an open one.
+  window.addEventListener('pagehide', () => announceMenuOpen('leaving'));
   window.MiuUI.initModalControls();
   // Pages of the React app (<html data-spa>) render the header and footer themselves and call
   // MiuLayout.routeChanged() after each in-app page change.
@@ -271,9 +273,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const drawerScript = document.createElement('script'); drawerScript.type = 'module'; drawerScript.src = '/assets/react/mobile-drawers.js?v=20261207drawer1';
   let drawerStarted = false;
   let barStarted = false;
-  const bottomBarScript = document.createElement('script'); bottomBarScript.type = 'module'; bottomBarScript.src = '/assets/react/bottom-bar.js?v=20261225bar4';
+  const bottomBarScript = document.createElement('script'); bottomBarScript.type = 'module'; bottomBarScript.src = '/assets/react/bottom-bar.js?v=20261225bar5';
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.
-  const swipeBackScript = document.createElement('script'); swipeBackScript.type = 'module'; swipeBackScript.src = '/assets/react/swipe-back.js?v=20261225back6';
+  const swipeBackScript = document.createElement('script'); swipeBackScript.type = 'module'; swipeBackScript.src = '/assets/react/swipe-back.js?v=20261225back7';
   const startBottomBar = () => { if (barStarted) return; barStarted = true; document.head.append(bottomBarScript); document.head.append(swipeBackScript); };
   drawerScript.addEventListener('load', startBottomBar, { once: true });
   drawerScript.addEventListener('error', startBottomBar, { once: true });
@@ -510,6 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!response.ok) throw new Error(result.message || 'Could not switch dashboards.');
         const target = new URL(result.redirect, window.location.origin);
         if (target.origin !== window.location.origin || !target.pathname.startsWith('/')) throw new Error('This dashboard link is not valid.');
+        closeStudentProfileMenu();
         window.location.assign(`${target.pathname}${target.search}${target.hash}`);
       } catch (error) {
         if (dashboardSwitchStatus) dashboardSwitchStatus.textContent = error.message;

@@ -206,3 +206,15 @@ test('goes back over a field nobody types in, and in a dashboard section that is
   touch(field, 'touchend', 600, 85);
   await vi.waitFor(() => expect(back).toHaveBeenCalled());
 });
+
+test('the picture of a page never shows a menu that was open when it was left', () => {
+  stubTransition();
+  const { container } = mountGesture();
+  const menu = container.appendChild(Object.assign(document.createElement('div'), { className: 'open-menu' }));
+  const close = event => { if (event.detail !== 'bottom-bar') menu.hidden = true; };
+  window.addEventListener('miu:menu-open', close);
+  window.history.replaceState({}, '', '/clubs');
+  window.miuKeepPage();
+  window.removeEventListener('miu:menu-open', close);
+  expect(JSON.parse(sessionStorage.getItem('miu:swipe-pages'))[0].body).toContain('class="open-menu" hidden');
+});

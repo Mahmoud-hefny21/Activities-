@@ -236,6 +236,7 @@ function connectSwipeBack() {
     window.miuKeepPage = url => {
       // After the browser's own Back the address is already the other page's.
       if (!small.matches || (root.hasAttribute('data-spa') && here !== location.pathname)) return;
+      window.dispatchEvent(new CustomEvent('miu:menu-open', { detail: 'leaving' })); // Open menus are not part of the picture.
       try { keepPage(url); } catch { /* Only the picture under a swipe is lost. */ }
       prepare();
     };
