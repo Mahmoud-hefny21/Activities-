@@ -1,7 +1,7 @@
 // Numbers and records of the admin dashboard: feedback, club and event performance, quiz points, visitors, data and activity.
 import { useMemo, useState } from 'react';
-import { count, dateTime, eventDay, isChange, number, plain, readLog, roleLabel, shortDate, smallImage, timeAgo, valueText } from '../../lib/admin-api.mjs';
-import { Button, DataList, Details, Dialog, Empty, Loaded, Meter, Notice, RowTitle, Segmented, Stats, Status, STATUS_LABELS, useAddress, useData } from './admin-ui.jsx';
+import { confirmAction, count, dateTime, eventDay, number, plain, readChanges, request, roleLabel, send, shortDate, smallImage, timeAgo, toast, toastError, valueText } from '../../lib/admin-api.mjs';
+import { Button, DataList, Details, Dialog, Empty, Loaded, Meter, Notice, PageActions, RowTitle, Segmented, Stats, Status, STATUS_LABELS, useAddress, useData } from './admin-ui.jsx';
 
 const CLUBS = '/api/clubs?media=links', percent = (part, total) => total ? Math.round(part / total * 100) : 0;
 const outOfFive = value => `${Number(value).toFixed(1)} of 5`;
@@ -107,26 +107,52 @@ export function ActivityLog() {
   const [address, setAddress] = useAddress({ by: 'everyone' }), developer = address.by === 'developers';
   return <><div className="ad-toolbar"><Segmented label="Changes by" value={address.by} options={PEOPLE} onChange={by => setAddress({ by })} /></div><Log key={address.by} developer={developer} /></>;
 }
+// Each record that was changed, with the value before and after. A private field has neither.
+const HOW = { added: 'Added', edited: 'Edited', removed: 'Removed' };
+function Edits({ edits, more }) {
+  return <>{edits.map((edit, index) => <section key={index}>
+    <div className="ad-section-head is-spaced"><h2>{HOW[edit.how]}: {edit.name || edit.kind}</h2><p>{[edit.name && edit.kind, edit.club].filter(Boolean).join(', ')}</p></div>
+    {edit.fields.length > 0 && <ul className="ad-edits">{edit.fields.map((change, row) => <li key={row}><strong>{change.field}</strong>
+      {!Object.hasOwn(change, 'to') ? <span>Changed</span> : <>{edit.how !== 'added' && <span className="is-before">{edit.how === 'edited' && <small>Before</small>}{valueText(change.from)}</span>}{edit.how !== 'removed' && <span>{edit.how === 'edited' && <small>After</small>}{valueText(change.to)}</span>}</>}</li>)}</ul>}
+    {edit.more > 0 && <p className="ad-quiet">and {count(edit.more, 'more field')}</p>}
+  </section>)}{more > 0 && <p className="ad-quiet is-spaced">and {count(more, 'more record')}</p>}</>;
+}
+const AT_ONCE = 1000;
 // The server filters by developer, so their list reaches further back than the newest 1,000 of everyone.
 function Log({ developer }) {
-  const source = useData(`${AUDIT}?limit=1000${developer ? '&actorRole=software_development' : ''}`, 'all-activity-log'), custom = useData('/api/admin/custom-roles', 'custom-roles');
-  const [open, setOpen] = useState(null);
+  const source = useData(`${AUDIT}?limit=${AT_ONCE}${developer ? '&actorRole=software_development' : ''}`, 'all-activity-log'), custom = useData('/api/admin/custom-roles', 'custom-roles');
+  const [open, setOpen] = useState(null), [older, setOlder] = useState(null), [loading, setLoading] = useState(false);
   const names = useMemo(() => Object.fromEntries((custom.data?.roles || []).map(role => [role.key, role.name])), [custom.data]);
-  const rows = useMemo(() => (source.data?.logs || []).map((entry, id) => ({ ...readLog(entry), id, change: isChange(entry), role: roleLabel(entry.actorRole, names) })), [source.data, names]);
+  const newest = source.data?.logs || [], url = `${AUDIT}?limit=${AT_ONCE}${developer ? '&actorRole=software_development' : ''}`;
+  const showAll = async () => {
+    setLoading(true);
+    try {
+      const all = [];
+      for (let part = newest; part.length === AT_ONCE;) all.push(...(part = (await request(`${url}&skip=${AT_ONCE + all.length}`)).logs));
+      setOlder(all);
+    } catch (error) { toastError(error); }
+    setLoading(false);
+  };
+  const clear = async () => {
+    if (!await confirmAction({ title: 'Clear the whole activity log?', message: 'Every record is deleted for everyone. This cannot be undone.', confirm: 'Clear all', danger: true })) return;
+    try { await send('DELETE', AUDIT); setOlder(null); await source.reload(); toast('Activity log cleared'); } catch (error) { toastError(error); }
+  };
+  const rows = useMemo(() => readChanges([...newest, ...(older || []).filter(entry => !newest.some(item => item.id === entry.id))]).map((entry, id) => ({ ...entry, id, role: roleLabel(entry.actorRole, names) })), [source.data, older, names]);
   const Result = ({ entry }) => <Status tone={entry.result === 'Not recorded' ? 'off' : entry.failed ? 'bad' : 'good'}>{entry.result}</Status>;
   return <Loaded sources={[source]}>{() => <>
-    <DataList rows={rows} noun={['record']} searchLabel="Search what, who or record number" search={entry => [entry.title, entry.actorEmail, entry.role, entry.targetId]} onOpen={setOpen} note={rows.length >= 1000 && 'The newest 1,000 are shown.'}
-      columns={[{ key: 'title', label: 'What happened', sort: entry => entry.title, cell: entry => <RowTitle title={entry.title} onClick={() => setOpen(entry)} /> }, { key: 'who', label: 'Who', sort: entry => entry.actorEmail, cell: entry => <RowTitle title={entry.actorEmail || 'Unknown account'} note={entry.role} /> },
-        { key: 'result', label: 'Result', sort: entry => entry.result, cell: entry => <Result entry={entry} /> }, { key: 'time', label: 'When', sort: entry => Date.parse(entry.timestamp) || 0, cell: entry => <time dateTime={entry.timestamp} title={dateTime(entry.timestamp)}>{timeAgo(entry.timestamp)}</time> }]}
-      filters={[{ key: 'show', label: 'Show', tabs: true, initial: 'changes', options: [{ value: 'changes', label: 'Changes' }, { value: 'visits', label: 'Sign-ins' }], test: (entry, value) => entry.change === (value === 'changes') },
-        { key: 'result', label: 'Result', all: 'Any result', options: [{ value: 'saved', label: 'Saved' }, { value: 'failed', label: 'Not saved' }], test: (entry, value) => Boolean(entry.failed) === (value === 'failed') },
+    <PageActions><Button kind="danger" icon="trash" onClick={() => void clear()}>Clear all</Button></PageActions>
+    <DataList rows={rows} pageSize={20} noun={['change']} searchLabel="Search what or who" search={entry => [entry.title, entry.targetName, entry.actorEmail, entry.role, entry.targetId]} onOpen={setOpen} note={!older && newest.length >= AT_ONCE && <>Only the newest are shown. <button type="button" className="ad-link" disabled={loading} onClick={() => void showAll()}>{loading ? 'Loading…' : 'Show all'}</button></>} actions={entry => <Button small aria-label={`Details: ${entry.title}`} onClick={() => setOpen(entry)}>Details</Button>}
+      columns={[{ key: 'title', label: 'What happened', sort: entry => entry.title, cell: entry => <RowTitle title={entry.title} note={entry.targetName} onClick={() => setOpen(entry)} /> }, { key: 'who', label: 'Who', sort: entry => entry.actorEmail, cell: entry => <RowTitle title={entry.actorEmail || 'Unknown account'} note={entry.role} /> },
+        { key: 'result', label: 'Result', sort: entry => entry.result, cell: entry => <Result entry={entry} /> }, { key: 'time', label: 'When', sort: entry => Date.parse(entry.timestamp) || 0, cell: entry => <RowTitle title={<time dateTime={entry.timestamp}>{timeAgo(entry.timestamp)}</time>} note={dateTime(entry.timestamp)} /> }]}
+      filters={[{ key: 'result', label: 'Result', all: 'Any result', options: [{ value: 'saved', label: 'Saved' }, { value: 'failed', label: 'Not saved' }], test: (entry, value) => Boolean(entry.failed) === (value === 'failed') },
         ...(developer ? [] : [{ key: 'role', label: 'Role', all: 'All roles', options: [...new Set(rows.map(entry => entry.role))].sort((a, b) => a.localeCompare(b)).map(value => ({ value, label: value })), test: (entry, value) => entry.role === value }])]}
       empty={<Empty icon="history" title="Nothing recorded yet">Every change appears here.</Empty>} />
     {open && <Dialog side title={open.title} note={dateTime(open.timestamp)} onClose={() => setOpen(null)}>
-      <Details items={[['Who', open.actorEmail || 'Unknown account'], ['Role', open.role], ['Result', open.result], ['Record', open.targetId]]} />
+      <Details items={[['Who', open.actorEmail || 'Unknown account'], ['Role', open.role], ['When', dateTime(open.timestamp)], ['Result', open.result], ['Record', open.edits ? '' : open.targetId]]} />
+      {open.edits ? <Edits edits={open.edits} more={open.more} /> : <>
       <div className="ad-section-head is-spaced"><h2>What was sent</h2></div>
-      {open.changes?.length ? <Details items={open.changes.map(change => [plain(change.field), Object.hasOwn(change, 'value') ? valueText(change.value) : 'Changed'])} /> : <p className="ad-quiet">{open.changes ? 'Nothing was typed in for this action.' : 'This older record has no details.'}</p>}
-      <p className="ad-quiet is-spaced">Private fields are not recorded.</p>
+      {open.changes?.length ? <Details items={open.changes.map(change => [plain(change.field), Object.hasOwn(change, 'value') ? valueText(change.value) : 'Changed'])} /> : <p className="ad-quiet">{open.changes ? 'Nothing was typed in for this action.' : 'This older record has no details.'}</p>}</>}
+      <p className="ad-quiet is-spaced">Private values are not recorded.</p>
     </Dialog>}
   </>}</Loaded>;
 }

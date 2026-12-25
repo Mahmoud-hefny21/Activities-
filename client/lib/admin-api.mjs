@@ -125,6 +125,7 @@ export function actionName(action, changes = []) {
   if (/\/members\/import/.test(route)) return 'Imported club members';
   if (/\/applications$/.test(route) && method === 'POST') return 'Sent an application';
   if (/\/applications\/[^/]+\/status/.test(route)) return 'Decided an application';
+  if (/security\/audit/.test(route)) return 'Cleared the activity log';
   const subject = TOPICS.find(([pattern]) => pattern.test(route))?.[1];
   if (/\/clubs\/import/.test(route)) return /undo/.test(route) ? 'Undid a club import' : 'Imported clubs from Excel';
   if (!subject) {
@@ -134,16 +135,27 @@ export function actionName(action, changes = []) {
   if (method === 'DELETE') return `Removed ${subject}`;
   return /\/(?:club-heads|club\/heads|club\/committees|university-content|custom-roles|graduates|graduates\/[^/]+\/certificates)$/.test(route) && method === 'POST' ? `Added ${subject}` : `Edited ${subject}`;
 }
-export const isChange = entry => !OWN.some(([pattern]) => pattern.test(String(entry.action || '').toLowerCase()));
+// A student who edits their profile or comments did change something; signing in or a like did not.
+export const isChange = entry => { const action = String(entry.action || '').toLowerCase(); return /student-auth\/profile|\/comments(?:\/[^/]+)?$/.test(action) || !OWN.some(([pattern]) => pattern.test(action)); };
+const HOW = { added: 'Added ', removed: 'Removed ' };
 // An audit row with its details read once.
 export function readLog(entry) {
   let details = {};
   try { details = JSON.parse(entry.details || '{}') || {}; } catch { /* Older rows hold plain text. */ }
   const changes = Array.isArray(details.changes) ? details.changes : null;
   const failed = details.outcome && details.outcome !== 'success';
-  return { ...entry, changes, failed, title: actionName(entry.action, changes || []),
-    result: !details.outcome ? 'Not recorded' : !failed ? 'Saved' : details.status === 403 ? 'Not saved: no permission' : details.status === 401 ? 'Not saved: signed out'
+  // A service's own row ("workflow_approve") is written together with the change, so it was saved.
+  const service = !/^(?:GET|POST|PUT|PATCH|DELETE)\s/.test(entry.action || '');
+  const title = actionName(details.own?.action || entry.action, changes || []);
+  return { ...entry, changes, failed, edits: details.edits, more: details.more, own: details.own?.id, title: HOW[details.edits?.[0]?.how] ? title.replace(/^Edited /, HOW[details.edits[0].how]) : title,
+    result: !details.outcome ? service ? 'Saved' : 'Not recorded' : !failed ? 'Saved' : details.status === 403 ? 'Not saved: no permission' : details.status === 401 ? 'Not saved: signed out'
       : details.status >= 500 ? 'Not saved: server error' : 'Not saved: rejected' };
+}
+
+// The rows of the log: only edits, and an action that wrote two rows is shown once.
+export function readChanges(logs) {
+  const rows = logs.filter(isChange).map(readLog), twice = new Set(rows.map(row => row.own).filter(Boolean));
+  return rows.filter(row => !twice.has(row.id) && !(row.edits && !row.edits.length && !row.own && !/security\/audit/.test(row.action)));
 }
 
 // The home page shows open clubs first (pinned ones on top), then opening soon, full and closed.

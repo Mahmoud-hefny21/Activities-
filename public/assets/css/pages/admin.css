@@ -180,6 +180,13 @@
   .ad-details { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
   .ad-details > div { padding: 9px 13px 10px; border: 1px solid var(--ad-line); border-radius: 12px; background: var(--ad-hover); }
   .ad-details dt { color: var(--ad-accent-text); font: 750 10.5px/1.6 var(--ad-font); letter-spacing: .06em; text-transform: uppercase; }
+  .ad-edits { margin: 0; padding: 0; list-style: none; border: 1px solid var(--ad-line); border-radius: 12px; }
+  .ad-edits li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; padding: 11px 13px; }
+  .ad-edits li + li { border-top: 1px solid var(--ad-line); }
+  .ad-edits strong { grid-column: 1 / -1; font-size: 13.5px; }
+  .ad-edits span { color: var(--ad-ink); overflow-wrap: anywhere; white-space: pre-line; }
+  .ad-edits small { display: block; color: var(--ad-ink-3); font-size: 12px; }
+  .ad-edits .is-before { color: var(--ad-ink-3); }
   .ad-details dd { color: var(--ad-ink); font-weight: 600; overflow-wrap: anywhere; white-space: pre-line; }
 
   /* ---------- Overview ---------- */

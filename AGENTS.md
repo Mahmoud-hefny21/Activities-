@@ -22,7 +22,7 @@ anything users see or do. Read all of this before changing code.
    What the university edited or added in its database is never replaced or deleted: `fix-club-data.cjs --auto` (deployment, `npm start`) only fills in what is empty and prints the rest.
    (exceptions the owner asked for, only with the full `--apply` command: the six test events in `remove-test-club-events.cjs`, the notifications from
    before 2026-12-21 in `remove-old-notifications.cjs`, and `remove-test-leftovers.cjs`; and by itself, also on a deployment: `remove-temporary-and-passwords.cjs`, which deletes expired rows, the passwords staff chose and old administrator sign-ins, and
-   `reset-test-numbers.cjs`, which once deletes the views, ratings and quiz results from before 2026-12-26).
+   `reset-test-numbers.cjs`, which once deletes the views, ratings, quiz results and logged sign-ins from before 2026-12-26).
 4. **Never commit** `.env*` or `database-backup/`. Views are counted in the database (`services/content/view-counts.js`).
 5. Do not re-add `.html` files. Pages are React files rendered by the server.
 6. Work in small slices. Test each slice and commit it before starting the next one.
@@ -65,6 +65,8 @@ anything users see or do. Read all of this before changing code.
   scan into it, send their own members, and read and download it, and the people registered for it; nothing else of another club: `sharedEvents`, `takesPart` and `mayShow` in `services/content/collaboration.js`.
   Every new place that shows attendance must go through `mayShow`, or it shows the owner's other lists too. "End attendance", capacity and
   times are the owner's: president, vice president, IT head (`isItCommittee` knows the committee's other names) or a head given Attendance.
+- Activity log (Admin): only edits. Every write in `database/models.js` is noted while a request runs (`database/change-log.js`), and `services/security/security-audit.js` saves
+  field, before and after. A new model that people edit goes into `KINDS` there, a private field into `PRIVATE`. "Clear all" keeps the rows the site reads again (`NEEDED` in `security-center.js`).
 - There is one attendance scanner, `client/components/attendance/scanner.jsx`, for the scanner page and the admin tool. `reverse-attendance.jsx`
   next to it is the student's QR page and what both share.
 - Emails: only for what matters most (decided by the owner on 2026-12-24): a student accepted in a club, a rejected request, a new password, a certificate

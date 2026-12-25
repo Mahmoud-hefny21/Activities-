@@ -160,7 +160,8 @@ app.use('/api', (req, res, next) => {
 });
 app.use(express.urlencoded({ extended: true }));
 app.use('/api', require('./services/security/security-audit').auditMiddleware({
-  model: AuditLog, ready: () => dbReady, ip: getVisitorIpAddress, adminEmail: getConfiguredAdminEmail
+  model: AuditLog, ready: () => dbReady, ip: getVisitorIpAddress, adminEmail: getConfiguredAdminEmail,
+  clubNames: async ids => new Map((await Club.find({ id: { $in: ids } }).select('id name').lean()).map(club => [Number(club.id), club.name]))
 }));
 app.use('/api', require('./services/security/public-abuse-limits').publicAbuseLimits({
   model: PasswordRecoveryRateLimit, ready: () => dbReady, ip: getVisitorIpAddress, secret: () => sessionSecret

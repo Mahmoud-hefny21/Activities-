@@ -137,7 +137,7 @@ test('a deployment only fills in what is empty: what the university typed stays'
 test('with --auto only the filling jobs and what the owner made automatic are saved', () => {
   const source = require('node:fs').readFileSync(require.resolve('../changed database script/fix-club-data.cjs'), 'utf8');
   const jobs = source.slice(source.indexOf('const jobs = ['), source.indexOf('let left = 0'));
-  assert.deepEqual([...jobs.matchAll(/session => (\w+)\([^\n]*(?:\n(?! *(?:\[|\.\.\.))[^\n]*)*/g)].filter(([text]) => /\), true\]/.test(text)).map(match => match[1]), ['fillClub', 'fixStudents', 'fixAttendance', 'addSignedCertificate', 'removePasswords', 'resetTestNumbers', 'removeExpired']);
+  assert.deepEqual([...jobs.matchAll(/session => (\w+)\([^\n]*(?:\n(?! *(?:\[|\.\.\.))[^\n]*)*/g)].filter(([text]) => /\), true\]/.test(text)).map(match => match[1]), ['fillClub', 'fixStudents', 'fixAttendance', 'addSignedCertificate', 'removePasswords', 'resetTestNumbers', 'removeOldVisits', 'removeExpired']);
   assert.match(source, /const saves = apply && \(safe \|\| !auto\)/);
 });
 

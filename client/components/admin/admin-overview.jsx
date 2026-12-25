@@ -1,6 +1,6 @@
 // The admin overview: find anything, what needs a decision, the numbers, and what happened last.
 import { useEffect, useState } from 'react';
-import { CLUB_GAPS, clubGaps, count, eventDay, isChange, isStaff, number, readLog, shortDate, timeAgo } from '../../lib/admin-api.mjs';
+import { CLUB_GAPS, clubGaps, count, eventDay, isStaff, number, readChanges, shortDate, timeAgo } from '../../lib/admin-api.mjs';
 import { Button, Empty, Icon, Loading, Notice, Panel, Stats, STATUS_LABELS, useData } from './admin-ui.jsx';
 
 const ACTIONS = [['/admin/clubs?club=new', 'plus', 'Add a club'], ['/admin/publishing', 'megaphone', 'Publish'], ['/admin/staff?email=new', 'userPlus', 'Give access'],
@@ -45,7 +45,7 @@ function Registration({ clubs }) {
 function Recent({ logs }) {
   // Four saves of the same thing by the same person read as one line.
   const rows = [];
-  for (const entry of logs.filter(isChange).map(readLog)) {
+  for (const entry of readChanges(logs)) {
     if (entry.failed) continue;
     const last = rows.at(-1);
     if (last?.title === entry.title && last.actorEmail === entry.actorEmail) last.times += 1; else rows.push({ ...entry, times: 1 });

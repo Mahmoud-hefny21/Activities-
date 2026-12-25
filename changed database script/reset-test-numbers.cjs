@@ -1,6 +1,7 @@
 // The owner asked on 2026-12-25 to delete the numbers that building and testing the website left behind: the page views of
 // clubs and events, the ratings, and the quiz results with their points. fix-club-data.cjs runs this by itself, also with --auto.
 // The date is fixed: what was counted or saved after it is real and is never deleted. Votes in polls stay.
+const { VISITS, list } = require('../services/security/security-center');
 const BEFORE = new Date('2026-12-26T00:00:00Z');
 
 async function resetTestNumbers({ SiteSetting, StudentFeedback, QuizSubmission, UniversityContent, session }) {
@@ -21,4 +22,10 @@ async function resetTestNumbers({ SiteSetting, StudentFeedback, QuizSubmission, 
   return { fixed, ask: [] };
 }
 
-module.exports = { BEFORE, resetTestNumbers };
+// Also asked for on 2026-12-25: the activity log is for edits. The sign-ins and opened dashboards from before the same date go; every edit stays.
+async function removeOldVisits({ request, session }) {
+  const count = (await request(session).query(`DELETE FROM [dbo].[AuditLog] WHERE [action] IN (${list(VISITS)}) AND [timestamp] < '${BEFORE.toISOString().slice(0, 23)}'; SELECT @@ROWCOUNT AS n;`)).recordset[0].n;
+  return { fixed: count ? [`${count} sign-ins and opened dashboards are deleted`] : [], ask: [] };
+}
+
+module.exports = { BEFORE, resetTestNumbers, removeOldVisits };

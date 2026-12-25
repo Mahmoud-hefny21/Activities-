@@ -3,6 +3,7 @@ const runtime = require('./runtime');
 const { describe, identifier } = require('./schema');
 const { compile } = require('./query');
 const values = require('./values');
+const changes = require('./change-log');
 const registry = new Map();
 function selectionMap(selection) {
   return typeof selection === 'string' ? Object.fromEntries(selection.split(/\s+/).filter(Boolean).map(k => [k.replace(/^[-+]/, ''), k.startsWith('-') ? 0 : 1])) : selection;
@@ -153,6 +154,7 @@ async function create(spec, input, session) {
     await doc.validate();
     const data = doc.toObject({ depopulate: true, flattenMaps: true });
     await write(spec, data, 0, active, true);
+    changes.note(spec.name, null, data);
     return attach(spec, spec.model.hydrate(data), 0, session);
   });
 }
@@ -183,6 +185,7 @@ async function mutate(spec, method, filter, operation, options, session) {
       if (inserted) continue;
       if (deleting) {
         const result = await runtime.request(active).input('id', String(row.data._id)).query(`DELETE FROM ${spec.table} WHERE [_id] = @id;`);
+        changes.note(spec.name, row.data, null);
         changed += result.rowsAffected[0]; continue;
       }
       let data = values.update(row.data, operation);
@@ -194,7 +197,7 @@ async function mutate(spec, method, filter, operation, options, session) {
       // to fields actually present; ordinary updates do not retrofit defaults.
       for (const key of Object.keys(data)) if (Object.hasOwn(casted, key)) data[key] = casted[key];
       if (values.equal(data, row.data)) continue;
-      await write(spec, data, row.version, active, false); row.data = data; row.version++; changed++;
+      await write(spec, data, row.version, active, false); changes.note(spec.name, row.data, data); row.data = data; row.version++; changed++;
     }
     if (method === 'findOneAndDelete') return original || null;
     if (method === 'findOneAndUpdate') return inserted && !options.new && options.returnDocument !== 'after' ? null : options.new || options.returnDocument === 'after' ? found[0] || null : original || null;

@@ -54,10 +54,14 @@ it('ranks quiz points, lists who is online and survives an unavailable security 
 
 it('lists changes first and shows what was sent, never as markup', async () => {
   const log = (action, details, more = {}) => ({ action, actorEmail: 'boss@miuegypt.edu.eg', actorRole: 'admin', timestamp: '2026-12-01T10:00:00Z', details: JSON.stringify(details), ...more });
-  const { calls } = await openAdmin('all-activity-log', { '/api/admin/custom-roles': { roles: [] }, '/api/admin/security/audit': { logs: [log('PUT /api/admin/homepage', { outcome: 'success', changes: [{ field: 'title', value: '<b>Hi</b>' }] }), log('POST /api/admin/login', { outcome: 'success' }), log('PATCH /api/admin/clubs/3', { outcome: 'denied-or-failed', status: 403 })] } }, <ActivityLog />);
+  const { calls } = await openAdmin('all-activity-log', { '/api/admin/custom-roles': { roles: [] }, '/api/admin/security/audit': { logs: [log('PUT /api/admin/homepage', { outcome: 'success', changes: [{ field: 'title', value: '<b>Hi</b>' }] }), log('POST /api/admin/login', { outcome: 'success' }), log('PATCH /api/admin/clubs/3', { outcome: 'denied-or-failed', status: 403 }),
+    log('PATCH /api/admin/clubs/4', { outcome: 'success', edits: [{ kind: 'Club', name: 'Rawi', how: 'edited', fields: [{ field: 'Seats', from: 10, to: 25 }, { field: 'Image' }] }] }, { targetName: 'Rawi' }), log('PUT /api/admin/x', { outcome: 'success', edits: [] }),
+    log('workflow_approve', { revision: 2 }, { id: 7 }), log('POST /api/committee/requests/:id/action', { outcome: 'success', own: { id: 7, action: 'workflow_approve' }, edits: [{ kind: 'Club request', name: 'Trip', how: 'edited', fields: [] }] }, { targetName: 'Trip' })] } }, <ActivityLog />);
   expect(calls.some(call => call.url === '/api/admin/security/audit?limit=1000')).toBe(true);
   expect(screen.queryByText('Signed in')).toBeNull();
-  expect(text(row('Edited club information'))).toContain('Not saved: no permission');
+  expect(screen.getAllByText('Not saved: no permission')).toHaveLength(1);
+  expect(screen.getAllByText('Approved a request')).toHaveLength(1);
+  expect(document.querySelectorAll('tbody tr')).toHaveLength(4);
   await press('Edited the homepage text');
   expect(text(within(dialog()).getByText('title').parentElement)).toBe('title<b>Hi</b>');
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Developers' }))); await settle();

@@ -11,7 +11,7 @@ test('activity log returns the newest 400 by default and filters developer-only 
   const AuditLog = {
     find(value) {
       filter = value;
-      const selectedRows = rows.filter(row => row.action !== value?.action?.$ne && (!value?.actorRole || row.actorRole === value.actorRole));
+      const selectedRows = rows.filter(row => !value?.action?.$nin?.includes(row.action) && (!value?.actorRole || row.actorRole === value.actorRole));
       const query = {
         select() { return this; }, sort() { return this; }, limit(value) { appliedLimit = value; return this; },
         lean: async () => selectedRows
@@ -28,11 +28,12 @@ test('activity log returns the newest 400 by default and filters developer-only 
 
   const response = await fetch(`${base}/api/admin/security/audit?actorRole=software_development`);
   assert.equal(response.status, 200);
-  assert.deepEqual(filter, { action: { $ne: 'club_import_undo_state' }, actorRole: 'software_development' });
+  assert.equal(filter.actorRole, 'software_development');
+  assert.ok(['club_import_undo_state', 'POST /api/auth/login', 'POST /api/club-auth/switch-dashboard'].every(action => filter.action.$nin.includes(action)), 'signing in and opening a dashboard are not edits');
   assert.equal((await response.json()).logs.length, 67, 'the developer view must include every developer record');
   const allResponse = await fetch(`${base}/api/admin/security/audit`);
   assert.equal(allResponse.status, 200);
-  assert.deepEqual(filter, { action: { $ne: 'club_import_undo_state' } });
+  assert.equal(filter.actorRole, undefined);
   assert.equal((await allResponse.json()).logs.length, 135, 'the all-activity endpoint must include every role');
   assert.equal(appliedLimit, 400, 'the default view is the newest 400 entries');
   const recentResponse = await fetch(`${base}/api/admin/security/audit?limit=50`);
