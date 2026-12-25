@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
-import { ArchivedClubs, ClubOrder, Clubs } from '../../client/components/admin/admin-clubs.jsx';
+import { ArchivedClubs, ClubOrder, Clubs, setClubStatus } from '../../client/components/admin/admin-clubs.jsx';
 import { Committees } from '../../client/components/admin/admin-committees.jsx';
 import { Questions } from '../../client/components/admin/admin-questions.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
@@ -88,6 +88,18 @@ it('saves the order of cards after every move, inside its own group', async () =
   await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Move A down' }))); await settle();
   expect(writes()[0]).toMatchObject({ method: 'PUT', body: { ids: [2, 1, 3] } });
   expect(screen.getByRole('button', { name: 'Move C up' }).disabled).toBe(true);
+  await act(async () => fireEvent.change(screen.getByLabelText('Place of A'), { target: { value: '0' } })); await settle();
+  expect(writes()[1].body.ids).toEqual([1, 2, 3]);
+  expect(screen.getByLabelText('Registration of C').value).toBe('closed');
+  await act(async () => fireEvent.click(screen.getByRole('button', { name: /^Closed/ }))); await settle();
+  expect(screen.queryByLabelText('Place of A')).toBeNull();
+  expect(screen.getByLabelText('Place of C')).not.toBeNull();
+});
+
+it('opens several clubs from the last to the first, so they keep their order on the home page', async () => {
+  const { writes } = await openAdmin('clubs', { ...answers, '/api/admin/dashboard-clubs/': details }, <Clubs />);
+  await act(async () => { await setClubStatus([club(4, 'D', { status: 'closed' }), club(5, 'E', { status: 'full' }), club(6, 'F', { status: 'closed' })], 'open'); });
+  expect(writes().map(call => call.url)).toEqual(['/api/admin/clubs/6', '/api/admin/clubs/4', '/api/admin/clubs/5']);
 });
 
 it('opens, fills or closes one committee at a time and can undo it', async () => {
@@ -97,6 +109,17 @@ it('opens, fills or closes one committee at a time and can undo it', async () =>
   expect(writes()[0]).toMatchObject({ url: '/api/admin/clubs/1/committee-availability', body: { committees: [{ committee: 'HR', status: 'full' }] } });
   await act(async () => window.showSavedToast.mock.calls.at(-1)[0].onUndo());
   expect(writes()[1].body.committees).toEqual([{ committee: 'HR', status: 'open' }]);
+});
+
+it('shows the open committees of a closed club as closed, and keeps their own setting', async () => {
+  const both = { ...answers, '/api/admin/clubs/2/committee-availability': [{ committee: 'PR', status: 'open' }] };
+  const { host } = await openAdmin('committees', both, <Committees />);
+  const pr = screen.getByLabelText('Registration of PR in Rawi');
+  expect([pr.dataset.status, pr.value, pr.selectedOptions[0].textContent]).toEqual(['closed', 'open', 'Opens with club']);
+  expect(screen.getByLabelText('Registration of HR in Tuners').dataset.status).toBe('open');
+  await act(async () => fireEvent.click(within(host.querySelector('.ad-segmented')).getByRole('button', { name: /^Closed/ }))); await settle();
+  expect(screen.queryByLabelText('Registration of HR in Tuners')).toBeNull();
+  expect(screen.getByLabelText('Registration of PR in Rawi')).not.toBeNull();
 });
 
 it('keeps the committee of every question and checks choices before saving', async () => {

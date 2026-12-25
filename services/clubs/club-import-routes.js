@@ -139,6 +139,15 @@ function registerClubImport(app, {
           if (entry.before) {
             const restored = await Club.findOneAndUpdate({ id: entry.id }, { $set: entry.before }, { new: true, runValidators: true, session }).lean();
             if (!restored) throw Object.assign(new Error(`Could not restore ${entry.before.name}.`), { status: 409 });
+            // Whoever joined the members list only because of the sheet leaves it again.
+            if (entry.joined?.length) {
+              const club = await Club.findOne({ id: entry.id }).select('members memberRoster').session(session);
+              const roster = Array.from(club.memberRoster).filter(member => !entry.joined.includes(member.email));
+              club.members = Math.max(0, club.members - (club.memberRoster.length - roster.length));
+              club.memberRoster = roster;
+              await club.save({ session });
+              Object.assign(restored, await Club.findOne({ id: entry.id }).session(session).lean());
+            }
             restoredClubs.push(restored);
           } else {
             const result = await Club.deleteOne({ id: entry.id }, { session });
@@ -274,6 +283,7 @@ function registerClubImport(app, {
       const session = await persistence.startSession();
       try {
         session.startTransaction();
+        let newPlace = Math.min(0, ...currentClubs.map(club => Number(club.sortOrder) || 0)) - 1; // first on the home page, as in home-order.js
         let nextId = (Math.max(0, ...currentClubs.map(club => Number(club.id) || 0))) + 1;
         for (const row of normalized) {
           let club = findClubByImportName(row.name);
@@ -297,6 +307,7 @@ function registerClubImport(app, {
             club = await makeClub(payload, null, nextId, row.image);
             if (!club) throw Object.assign(new Error(`Complete the new-club details for ${row.name}.`), { status: 400 });
             club.applicationCycleStartedAt = new Date();
+            club.sortOrder = newPlace--;
             Object.assign(club, mergeDetails({}, row.details));
             club.createdAt = new Date(); club.updatedAt = club.createdAt;
             const [createdClub] = await Club.create([club], { session });
@@ -348,6 +359,8 @@ function registerClubImport(app, {
         for (const entry of undoClubs) {
           if (!await syncClubBadges({ Club, Application, StudentAccount, session, clubId: entry.id, people })) continue;
           const saved = await Club.findOne({ id: entry.id }).session(session).lean();
+          const listed = new Set((currentClubs.find(club => club.id === entry.id)?.memberRoster || []).map(member => member.email));
+          entry.joined = saved.memberRoster.map(member => member.email).filter(email => !listed.has(email));
           entry.after = clubImportUndoFields(saved);
           entry.afterFingerprint = clubImportUndoService.fingerprint(entry.after);
           importedClubs[importedClubs.findIndex(club => club.id === entry.id)] = saved;
@@ -387,7 +400,8 @@ function registerClubImport(app, {
         try {
           const priorSnapshot = clubImportUndoService.open(priorUndo.details, getSessionSecret());
           const supersededImageIds = new Set(priorSnapshot.clubs.map(entry => entry.before?.imagePublicId).filter(Boolean));
-          const currentImageIds = new Set(normalized.map(row => row.image?.publicId).filter(Boolean));
+          // A club the earlier import did not give a new logo, or whose import was undone, still uses the "before" one.
+          const currentImageIds = new Set((await Club.find({}).select('imagePublicId').lean()).map(club => club.imagePublicId));
           if (cloudinaryConfigured) await Promise.all([...supersededImageIds].filter(id => !currentImageIds.has(id))
             .map(id => cloudinary.uploader.destroy(id, { resource_type: 'image' }).catch(() => null)));
         } catch (error) { console.error('Superseded club images could not be removed:', error.name); }

@@ -3,6 +3,8 @@ import { confirmAction, count, matches, request, runAll, send, smallImage } from
 import { Avatar, Button, Empty, Icon, Loaded, Menu, Notice, Segmented, STATUS_LABELS, useAddress, useData } from './admin-ui.jsx';
 
 export const committeesUrl = clubId => `/api/admin/clubs/${encodeURIComponent(clubId)}/committee-availability`;
+// A club that is not open takes no applications, whatever its committees say: they count and show as closed.
+const shownStatus = row => row.status === 'open' && row.club.status !== 'open' ? 'closed' : row.status;
 const options = ['open', 'full', 'closed'].map(value => ({ value, label: STATUS_LABELS[value] }));
 async function loadCommittees() {
   const clubs = await request('/api/clubs?media=links');
@@ -30,7 +32,7 @@ function CommitteeCards({ clubs, rows, source }) {
     window.showSavedToast?.({ title: `${name}: ${label}`, variant: 'success', undoLabel: 'Undo', undoneTitle: `${name}: changed back`, onUndo: async () => { show(before); if ((await save(before)).length) await source.reload(); } });
   };
   const found = rows.filter(row => (!view.club || String(row.club.id) === view.club) && (!view.q || matches(view.q, row.committee, row.club.name)));
-  const shown = found.filter(row => !view.status || row.status === view.status);
+  const shown = found.filter(row => !view.status || shownStatus(row) === view.status);
   const changeAll = async status => { if (await confirmAction({ title: `Set ${count(shown.length, 'committee')} to ${STATUS_LABELS[status].toLowerCase()}?`, message: 'Every committee on this page changes.', confirm: 'Change all', danger: status !== 'open' })) await change(shown, status); };
   const menu = onPick => options.map(({ value, label }) => ({ label: `Set all to ${label.toLowerCase()}`, onClick: () => void onPick(value) }));
   if (!rows.length) return <Empty icon="door" title="No committees yet" action={<Button href="/admin/heads?email=new">Add a committee head</Button>}>Add a head first.</Empty>;
@@ -38,7 +40,7 @@ function CommitteeCards({ clubs, rows, source }) {
     {empty.length > 0 && <Notice tone="warn" action={<Button small href={`/admin/heads?email=new&club=${empty[0].id}`}>Add a head</Button>}>{empty.map(club => club.name).join(', ')} {empty.length === 1 ? 'has' : 'have'} no committees yet.</Notice>}
     <div className="ad-toolbar">
       <div className="ad-search"><Icon name="search" /><input type="search" aria-label="Search committees or clubs" placeholder="Search committees or clubs" value={view.q} onChange={event => setView({ q: event.target.value })} /></div>
-      <Segmented label="Registration" value={view.status} onChange={status => setView({ status })} options={[{ value: '', label: 'All', count: found.length }, ...options.map(option => ({ ...option, count: found.filter(row => row.status === option.value).length }))]} />
+      <Segmented label="Registration" value={view.status} onChange={status => setView({ status })} options={[{ value: '', label: 'All', count: found.length }, ...options.map(option => ({ ...option, count: found.filter(row => shownStatus(row) === option.value).length }))]} />
       <select aria-label="Club" value={view.club} onChange={event => setView({ club: event.target.value })}><option value="">All clubs</option>{clubs.filter(club => club.total).map(club => <option key={club.id} value={String(club.id)}>{club.name}</option>)}</select>
       {shown.length > 1 && <Menu kind="" icon="door" label="Change all" items={menu(changeAll)}>Change all</Menu>}
     </div>
@@ -46,7 +48,7 @@ function CommitteeCards({ clubs, rows, source }) {
     <div className="ad-cards">{clubs.map(club => ({ club, own: shown.filter(row => row.club.id === club.id) })).filter(card => card.own.length).map(({ club, own }) => <section key={club.id} className="ad-card">
       <header><Avatar name={club.name} src={club.image && smallImage(club.image, 96)} /><h2><a href={`/admin/clubs?club=${club.id}`}>{club.name}</a>{club.status !== 'open' && <small>Club is {STATUS_LABELS[club.status]?.toLowerCase()}</small>}</h2>
         <Menu label={`More for ${club.name}`} items={menu(status => change(own, status))} /></header>
-      <ul>{own.map(row => <li key={row.id}><span>{row.committee}</span><select className="ad-state" data-native-select="true" data-status={row.status} aria-label={`Registration of ${row.committee} in ${club.name}`} value={row.status} onChange={event => void change([row], event.target.value)}>
-        {options.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}</select></li>)}</ul></section>)}</div>
+      <ul>{own.map(row => <li key={row.id}><span>{row.committee}</span><select className="ad-state" data-native-select="true" data-status={shownStatus(row)} aria-label={`Registration of ${row.committee} in ${club.name}`} value={row.status} onChange={event => void change([row], event.target.value)}>
+        {options.map(({ value, label }) => <option key={value} value={value}>{value === 'open' && club.status !== 'open' ? 'Opens with club' : label}</option>)}</select></li>)}</ul></section>)}</div>
   </>;
 }

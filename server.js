@@ -25,6 +25,7 @@ const cloudinary = new Proxy({}, {
   }
 });
 const { getCloudinaryCredentials } = require('./services/platform/cloudinary-config');
+const { topOfHomePage } = require('./services/clubs/home-order');
 const { verifyPublicCloudinaryImage, verifyCloudinaryUploadResponse } = require('./services/platform/cloudinary-image-validation');
 const { validateFeedMedia, validateFeedMediaList, MAX_FEED_VIDEO_BYTES, FEED_MEDIA_FOLDER } = require('./services/content/feed-video');
 const { verifyGoogleStudentCredential, decideGoogleAccount, decideGoogleLink, googleCsrfMatches, safeReturnPath } = require('./services/accounts/google-auth');
@@ -3129,6 +3130,7 @@ app.patch('/api/club/status', requireClubAuth, async (req, res) => {
     const statusUpdate = { status };
     if (status === 'open' && currentClub.status !== 'open') {
       statusUpdate.applicationCycleStartedAt = new Date();
+      statusUpdate.sortOrder = await topOfHomePage(Club);
     }
     const saved = await Club.findOneAndUpdate(
       { id: clubId, archivedAt: null, status: currentClub.status },
@@ -3143,6 +3145,7 @@ app.patch('/api/club/status', requireClubAuth, async (req, res) => {
     if (clubIndex >= 0) clubs[clubIndex] = {
       ...clubs[clubIndex],
       status: saved.status,
+      ...(statusUpdate.sortOrder ? { sortOrder: statusUpdate.sortOrder } : {}),
       applicationCycleStartedAt: saved.applicationCycleStartedAt
     };
     res.setHeader('Cache-Control', 'no-store');
@@ -3159,10 +3162,10 @@ function syncStudentToClubs(before, saved) {
   return require('./services/accounts/student-profile-sync').syncRostersFromStudent({ Club, Application, persistence, clubs, applications }, before, { ...before, ...saved });
 }
 
-// Someone signed in, or got a new club: the president, vice presidents and heads are in their club's members list, and every club they are in
-// has the details of their profile. A failure is only logged, so it never stops the sign-in.
+// Someone signed in, or got a new club: the president, vice presidents and heads are in their club's members list, and what their clubs
+// do not know about them is filled in from their profile. A failure is only logged, so it never stops the sign-in.
 // googleName: only for a staff account whose person has no student account; it fills a blank name.
-async function syncPersonToClubs(emailValue, { staff = null, googleName = '', newAccount = false } = {}) {
+async function syncPersonToClubs(emailValue, { staff = null, googleName = '' } = {}) {
   const email = String(emailValue || '').trim().toLowerCase();
   try {
     const roles = require('./services/staff/staff-google-auth').staffRoleAssignments(staff);
@@ -3179,8 +3182,7 @@ async function syncPersonToClubs(emailValue, { staff = null, googleName = '', ne
     let account = await StudentAccount.findOne({ email }).lean();
     if (account) account = await hydrateStudentProfile(account);
     const profile = account || { email, name: personNameCase(cleanText(googleName, 160)) };
-    // A name that only came from Google does not replace the one a club wrote.
-    await require('./services/accounts/student-profile-sync').syncRostersFromStudent({ Club, Application, persistence, clubs, applications }, profile, profile, { signIn: Boolean(account) && !newAccount });
+    await require('./services/accounts/student-profile-sync').syncRostersFromStudent({ Club, Application, persistence, clubs, applications }, profile, profile);
   } catch (error) {
     console.error('A person was not brought up to date in their clubs:', error.name);
   }
@@ -7238,7 +7240,7 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
     if (!await clearLoginSourceFailures(req, res)) return;
     account = await require('./services/accounts/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application);
     await recordSuccessfulSignIn('student', account.email);
-    await syncPersonToClubs(account.email, { newAccount: decision.action === 'create' });
+    await syncPersonToClubs(account.email);
     await reverseAttendanceService.bindDevice(account, req, res);
     setStudentSessionCookie(req, res, account);
     res.append('Set-Cookie', `miu_club=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
@@ -8470,7 +8472,7 @@ async function createClub(req, res) {
     if (!club) {
       return res.status(400).json({ message: 'Complete the required fields and upload a valid image.' });
     }
-    if (club.status === 'open') club.applicationCycleStartedAt = new Date();
+    if (club.status === 'open') Object.assign(club, { applicationCycleStartedAt: new Date(), sortOrder: await topOfHomePage(Club) });
     const savedAccounts = [];
     const session = await persistence.startSession();
     try {
@@ -8563,6 +8565,7 @@ app.patch('/api/admin/clubs/:id', async (req, res) => {
     }
     updatedClub.applicationCycleStartedAt = updatedClub.status === 'open' && previousClub.status !== 'open'
       ? new Date() : previousClub.applicationCycleStartedAt || null;
+    if (updatedClub.status === 'open' && previousClub.status !== 'open') updatedClub.sortOrder = await topOfHomePage(Club);
     // This form does not edit these. Writing back what was read would lose a member added meanwhile.
     const { memberRoster, members, applicants, committeeAvailability, ...edited } = updatedClub;
     const savedClub = await Club.findOneAndUpdate({ id: clubId, status: previousClub.status }, { $set: edited },

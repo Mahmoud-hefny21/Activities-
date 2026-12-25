@@ -1,7 +1,7 @@
 // Clubs of the admin dashboard: the list, the editor, the archive and the order on the home page.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CLUB_GAPS, clubGaps, clubLeaders, confirmAction, homeOrder, isPinned, mailName, mayOpen, number, openDashboard, orderGroup, runAll, saveClub, send, shortDate, smallImage, toast, toastError } from '../../lib/admin-api.mjs';
-import { Avatar, Button, DataList, Dialog, Empty, Field, Icon, Loaded, Menu, MiuEmail, PageActions, Panel, RowTitle, STATUS_LABELS, useAddress, useData, useSave } from './admin-ui.jsx';
+import { Avatar, Button, DataList, Dialog, Empty, Field, Icon, Loaded, Menu, MiuEmail, PageActions, Panel, RowTitle, Segmented, STATUS_LABELS, useAddress, useData, useSave } from './admin-ui.jsx';
 
 const CLUBS = '/api/clubs?media=links', STATUSES = ['open', 'opening-soon', 'full', 'closed'];
 const statusOptions = STATUSES.map(value => ({ value, label: STATUS_LABELS[value] }));
@@ -10,6 +10,8 @@ const clubImage = club => club.image ? smallImage(club.image, 96) : '';
 export async function setClubStatus(clubs, status) {
   const changing = clubs.filter(club => club.status !== status);
   if (!changing.length || (status === 'open' && !await mayOpen(changing))) return false;
+  // Each club that opens goes first on the home page, so the last one is opened first and they keep their order.
+  if (status === 'open') changing.splice(0, changing.length, ...homeOrder(changing).reverse());
   await runAll(changing, club => saveClub(club.id, { status }), changing.length === 1 ? `${changing[0].name}: ${STATUS_LABELS[status].toLowerCase()}` : `${changing.length} clubs set to ${STATUS_LABELS[status].toLowerCase()}`);
   return true;
 }
@@ -63,7 +65,7 @@ export function Clubs() {
       <DataList rows={homeOrder(list)} columns={columns} noun={['club']} searchLabel="Search clubs" search={club => [club.name, club.category, club.tagline, ...Object.values(leaders[club.id] || {}).flat()]}
         filters={[{ key: 'status', label: 'Registration', tabs: true, options: statusOptions, test: (club, value) => club.status === value },
           { key: 'needs', label: 'Missing', all: 'What is missing?', options: Object.entries(CLUB_GAPS).map(([value, label]) => ({ value, label })), test: (club, value) => gaps[value]?.(club) }]}
-        actions={actions} onOpen={open} note={<a className="ad-link" href="/admin/homepage">Change the home page order</a>}
+        actions={actions} onOpen={open}
         bulk={(chosen, clear) => <><Menu kind="" icon="door" label="Set registration" items={statusOptions.map(({ value, label }) => ({ label, onClick: () => change(async () => { const done = await setClubStatus(chosen, value); if (done) clear(); return done; }) }))}>Set registration</Menu>
           <Button small icon="archive" onClick={() => void archiveClubs(chosen, reload).then(done => done && clear())}>Archive</Button></>} />
       {address.club && <ClubEditor key={address.club} id={address.club} clubs={list} leaders={leaders} onClose={() => setAddress({ club: '' })} onSaved={reload} />}
@@ -150,7 +152,8 @@ export function ClubOrder() {
   return <Loaded sources={[clubs]}>{list => <OrderList list={homeOrder(list)} setData={clubs.setData} reload={clubs.reload} />}</Loaded>;
 }
 function OrderList({ list, setData, reload }) {
-  const [state, setState] = useState(''), [dragged, setDragged] = useState(null);
+  const [view, setView] = useAddress({ status: '' });
+  const [state, setState] = useState(''), [dragged, setDragged] = useState(null), [over, setOver] = useState(null);
   const saving = useRef(Promise.resolve()), latest = useRef(0);
   // Every move is saved at once, in order; the last answer decides what the line below the title says.
   const save = ordered => {
@@ -165,15 +168,19 @@ function OrderList({ list, setData, reload }) {
     if (from < 0 || to < 0 || from === to || orderGroup(club) !== orderGroup(target)) return;
     const next = [...list]; next.splice(from, 1); next.splice(to, 0, club); save(next);
   };
-  const groups = [...new Set(list.map(orderGroup))];
-  return <>
-    <div className="ad-section-head"><div><h2>Order of the club cards</h2><p role="status">{state || 'Drag or use the arrows. Pinned and open clubs come first.'}</p></div></div>
+  const change = async (club, status) => { try { await saving.current; if (await setClubStatus([club], status)) await reload(); } catch (error) { toastError(error); } };
+  const groups = [...new Set(list.filter(club => !view.status || club.status === view.status).map(orderGroup))], stop = () => { setDragged(null); setOver(null); };
+  return <div className="ad-order-page">
+    <PageActions><Button icon="external" href="/">View home page</Button></PageActions>
+    <div className="ad-section-head"><div><h2>Club cards</h2><p role="status">{state || 'Drag a club, or choose its number. A club that opens goes first.'}</p></div></div>
+    <div className="ad-toolbar"><Segmented label="Registration" value={view.status} onChange={status => setView({ status })} options={[{ value: '', label: 'All' }, ...statusOptions].map(option => ({ ...option, count: list.filter(club => !option.value || club.status === option.value).length }))} /></div>
+    {!groups.length && <Empty title="No clubs here" />}
     {groups.map(group => { const members = list.filter(club => orderGroup(club) === group); return <Panel key={group} title={groupName(group)} note={`${members.length} ${members.length === 1 ? 'club' : 'clubs'}`}>
-      <ol className="ad-order">{members.map((club, index) => <li key={club.id} draggable={members.length > 1} data-dragged={dragged === club || undefined} onDragStart={event => { event.dataTransfer.effectAllowed = 'move'; setDragged(club); }} onDragEnd={() => setDragged(null)}
-        onDragOver={event => { if (dragged && orderGroup(dragged) === group) event.preventDefault(); }} onDrop={event => { event.preventDefault(); if (dragged) shift(dragged, club); setDragged(null); }}>
-        <Icon name="grip" /><b>{index + 1}</b><RowTitle avatar title={club.name} image={clubImage(club)} />
+      <ol className="ad-order">{members.map((club, index) => <li key={club.id} draggable={members.length > 1} data-dragged={dragged === club || undefined} data-over={over === club && dragged && dragged !== club ? (members.indexOf(dragged) < index ? 'after' : 'before') : undefined} onDragStart={event => { event.dataTransfer.effectAllowed = 'move'; setDragged(club); }} onDragEnd={stop}
+        onDragOver={event => { if (dragged && orderGroup(dragged) === group) { event.preventDefault(); setOver(club); } }} onDrop={event => { event.preventDefault(); if (dragged) shift(dragged, club); stop(); }}>
+        <Icon name="grip" /><select data-native-select="true" aria-label={`Place of ${club.name}`} value={index} disabled={members.length < 2} onChange={event => shift(club, members[event.target.value])}>{members.map((_, place) => <option key={place} value={place}>{place + 1}</option>)}</select><RowTitle avatar title={club.name} image={clubImage(club)} note={`${club.category} · ${number(club.members)} ${Number(club.members) === 1 ? 'member' : 'members'}`} />
+        <StatusSelect club={club} onChange={status => void change(club, status)} />
         <span><Button kind="quiet" small icon="up" aria-label={`Move ${club.name} up`} title="Move up" disabled={index === 0} onClick={() => shift(club, members[index - 1])} />
-          <Button kind="quiet" small icon="down" aria-label={`Move ${club.name} down`} title="Move down" disabled={index === members.length - 1} onClick={() => shift(club, members[index + 1])} />
-          <Menu label={`More for ${club.name}`} items={[{ label: 'Move to the top', icon: 'up', disabled: index === 0, onClick: () => shift(club, members[0]) }, { label: 'Move to the end', icon: 'down', disabled: index === members.length - 1, onClick: () => shift(club, members.at(-1)) }]} /></span></li>)}</ol></Panel>; })}
-  </>;
+          <Button kind="quiet" small icon="down" aria-label={`Move ${club.name} down`} title="Move down" disabled={index === members.length - 1} onClick={() => shift(club, members[index + 1])} /></span></li>)}</ol></Panel>; })}
+  </div>;
 }

@@ -189,6 +189,7 @@ test('club import creates clubs, verifies images, and saves both MIU dashboard r
   assert.equal(harness.state.clubs.length, 1);
   assert.equal(harness.state.clubs[0].name, 'New Club');
   assert.equal(harness.state.clubs[0].imagePublicId, image(1).publicId);
+  assert.equal(harness.state.clubs[0].sortOrder, -1);
   assert.equal(harness.state.accounts.find(account => account.role === 'president').email, 'president@miuegypt.edu.eg');
   assert.equal(harness.state.accounts.find(account => account.role === 'vice_president').email, 'vice@miuegypt.edu.eg');
 });
@@ -317,6 +318,20 @@ test('the president and vice president of a newly imported club are in its membe
   const undone = await harness.undoImport(imported.body.importId);
   assert.equal(undone.statusCode, 200, JSON.stringify(undone.body));
   assert.equal(harness.state.clubs.length, 0);
+});
+
+test('undo takes the president of the sheet out of the members list of a club that existed, and the next import keeps logos in use', async () => {
+  const member = { id: 'm1', name: 'Old Member', email: 'old@miuegypt.edu.eg', position: 'Member', committee: 'HR' };
+  const harness = createImportHarness({ clubs: [{ id: 4, name: 'Old Club', description: 'Saved', image: 'x', imagePublicId: 'live-logo', members: 1, memberRoster: [member], archivedAt: null }] });
+  const sheet = [{ name: 'Old Club', description: 'Workbook', presidentName: 'New President', presidentEmail: 'president@miuegypt.edu.eg' }];
+  const imported = await harness.importBatch(sheet);
+  assert.equal(imported.statusCode, 200, JSON.stringify(imported.body));
+  assert.deepEqual([harness.state.clubs[0].members, harness.state.clubs[0].memberRoster.length], [2, 2]);
+  const undone = await harness.undoImport(imported.body.importId);
+  assert.equal(undone.statusCode, 200, JSON.stringify(undone.body));
+  assert.deepEqual([harness.state.clubs[0].members, harness.state.clubs[0].memberRoster], [1, [member]]);
+  assert.equal((await harness.importBatch(sheet)).statusCode, 200);
+  assert.deepEqual(harness.state.imagesDeleted, []);
 });
 
 test('undo removes a newly imported club when no activity was added afterward', async () => {

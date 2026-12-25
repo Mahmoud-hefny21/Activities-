@@ -8,6 +8,7 @@ const native = {
   '': () => import('../components/admin/admin-overview.jsx').then(module => module.Overview),
   clubs: () => import('../components/admin/admin-clubs.jsx').then(module => module.Clubs),
   archives: () => import('../components/admin/admin-clubs.jsx').then(module => module.ArchivedClubs),
+  'club-order': () => import('../components/admin/admin-clubs.jsx').then(module => module.ClubOrder),
   committees: () => import('../components/admin/admin-committees.jsx').then(module => module.Committees),
   'application-forms': () => import('../components/admin/admin-questions.jsx').then(module => module.Questions),
   applications: () => import('../components/admin/admin-applications.jsx').then(module => module.Applications),

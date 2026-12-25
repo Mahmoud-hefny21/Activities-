@@ -164,14 +164,14 @@ test('a saved profile reaches every club of the student: changed values replace,
     find: () => ({ select: () => ({ lean: async () => [{ id: 1 }, { id: 2 }] }) }),
     findOne: ({ id }) => ({ select: () => ({ session: async () => ({ memberRoster: rosters[id], save: async () => { saves += 1; } }) }) })
   };
-  const Application = { updateMany: async (filter, update) => { applied = { filter, set: update.$set }; } };
+  const Application = { find: () => ({ select: () => ({ lean: async () => [{ id: 5, studentName: 'Student Name', major: applications[0].major, phone: '0109' }] }) }), updateOne: async (filter, update) => { applied = { filter, set: update.$set }; } };
   const persistence = { startSession: async () => ({ withTransaction: work => work(), endSession: async () => {} }) };
-  const clubs = [{ id: 1, memberRoster: [] }], applications = [{ email, status: 'accepted', major: '' }, { email, status: 'pending', major: '' }];
+  const clubs = [{ id: 1, memberRoster: [] }], applications = [{ id: 5, email, status: 'accepted', major: '' }, { id: 6, email, status: 'pending', major: '' }];
   const stores = { Club, Application, persistence, clubs, applications }, before = { email, name: 'Student Name', major: '', phone: '0109' };
   await syncRostersFromStudent(stores, before, { ...before, major: 'computer science' });
   assert.deepEqual(rosters[1], [{ email, name: 'Student Name', major: 'Faculty of Computer Science', phone: '0100', position: 'Member', committee: 'PR' }, other]);
   assert.deepEqual(rosters[2], [{ email, name: 'Student Name', major: 'Faculty of Computer Science', phone: '0109', position: 'Head of HR', committee: 'HR' }]);
-  assert.deepEqual(applied, { filter: { email, status: 'accepted' }, set: { major: 'Faculty of Computer Science' } });
+  assert.deepEqual(applied, { filter: { id: 5, email, status: 'accepted' }, set: { major: 'Faculty of Computer Science' } });
   assert.equal(clubs[0].memberRoster, rosters[1]);
   assert.deepEqual(applications.map(item => item.major), ['Faculty of Computer Science', '']);
   // Saving again without a change writes nothing, and a cleared value never empties a club's list.
@@ -180,22 +180,19 @@ test('a saved profile reaches every club of the student: changed values replace,
   assert.deepEqual([saves, applied, rosters[1][0].major], [0, null, 'Faculty of Computer Science']);
 });
 
-test('signing in brings every club up to date with the profile, and never shortens a full name', async () => {
+test('signing in only fills what a club does not know: a correction written in the members list stays', async () => {
   const email = 'maria2306564@miuegypt.edu.eg', profile = { email, name: 'Maria Adel', major: 'Pharmacy', phone: '0111' };
-  const rosters = { 1: [{ email, name: 'maria2306564', major: '', phone: '0100' }], 2: [{ email, name: 'Maria Adel Samir', major: 'Faculty of Pharmacy', phone: '0111' }] };
+  const rosters = { 1: [{ email, name: 'maria2306564', major: '', phone: '0100' }], 2: [{ email, name: 'Maria Adel Samir', major: 'Faculty of Dentistry', phone: '0111' }] };
   const saved = [], updates = [];
   const Club = {
     find: () => ({ select: () => ({ lean: async () => [1, 2].map(id => ({ id, memberRoster: rosters[id] })) }) }),
     findOne: ({ id }) => ({ select: () => ({ session: async () => ({ memberRoster: rosters[id], save: async () => { saved.push(id); } }) }) })
   };
-  const Application = { find: () => ({ select: () => ({ lean: async () => [{ id: 7, studentName: 'M. Adel', major: 'Faculty of Pharmacy', phone: '0111' }] }) }), updateOne: async (filter, change) => { updates.push([filter.id, change.$set]); } };
+  const Application = { find: () => ({ select: () => ({ lean: async () => [{ id: 7, studentName: 'M. Adel', major: 'Faculty of Dentistry', phone: '' }] }) }), updateOne: async (filter, change) => { updates.push([filter.id, change.$set]); } };
   const persistence = { startSession: async () => ({ withTransaction: work => work(), endSession: async () => {} }) };
-  const sync = signIn => syncRostersFromStudent({ Club, Application, persistence }, profile, profile, { signIn });
-  await sync(false);
-  assert.deepEqual(rosters[1], [{ email, name: 'Maria Adel', major: 'Faculty of Pharmacy', phone: '0100' }], 'only what was missing');
-  await sync(true);
-  assert.equal(rosters[1][0].phone, '0111');
-  assert.equal(rosters[2][0].name, 'Maria Adel Samir');
-  assert.deepEqual(saved, [1, 1]);
-  assert.deepEqual(updates, [[7, { studentName: 'Maria Adel' }]]);
+  await syncRostersFromStudent({ Club, Application, persistence }, profile, profile);
+  assert.deepEqual(rosters[1], [{ email, name: 'Maria Adel', major: 'Faculty of Pharmacy', phone: '0100' }]);
+  assert.deepEqual(rosters[2], [{ email, name: 'Maria Adel Samir', major: 'Faculty of Dentistry', phone: '0111' }]);
+  assert.deepEqual(saved, [1]);
+  assert.deepEqual(updates, [[7, { phone: '0111' }]]);
 });

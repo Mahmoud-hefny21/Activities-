@@ -12,6 +12,8 @@ const pageRows = [
     ['application-forms', 'Application questions', 'club form fields answers'],
     ['archives', 'Archived clubs', 'restore archive deleted'],
     ['excel-review', 'Import clubs', 'excel sheet upload logos presidents undo']]],
+  ['home-order', 'Home page order', 'home', 'Manage', [
+    ['club-order', 'Home page order', 'arrange sort club cards position first top']]],
   ['members', 'Members', 'addressBook', 'Manage', [
     ['members', 'All members', 'member directory rosters profiles phone'],
     ['member-import', 'Import members', 'excel sheet upload roster']]],
@@ -26,7 +28,7 @@ const pageRows = [
   ['website', 'Publishing', 'megaphone', 'Manage', [
     ['publishing', 'Publish', 'university events announcements polls evaluations news'],
     ['website-content', 'Published content', 'club events news booths sponsors updates'],
-    ['homepage', 'Home page', 'welcome title introduction club card order']]],
+    ['homepage', 'Welcome text', 'home page homepage title introduction']]],
   ['attendance', 'Attendance', 'calendarCheck', 'Manage', [
     ['secure-attendance', 'Scanner & capacity', 'scan qr check in event capacity'],
     ['miu-attendance', 'Event teams', 'ushers university attendance teams faculty advisor'],
@@ -52,7 +54,7 @@ const pages = pageRows.map(([key, title, symbol, section, rows]) => ({ key, titl
 Object.defineProperty(tools, 'pages', { value: pages });
 // Tools that became part of another one: their old addresses still work.
 Object.defineProperty(tools, 'moved', { value: {
-  recovery: 'account-passwords', profile: 'admin-settings', 'club-order': 'homepage', attendance: 'reports', 'open-attendance': 'reports?audience=all_students',
+  recovery: 'account-passwords', profile: 'admin-settings', attendance: 'reports', 'open-attendance': 'reports?audience=all_students',
   'developer-activity-log': 'all-activity-log?by=developers'
 } });
 

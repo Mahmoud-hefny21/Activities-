@@ -11,7 +11,7 @@ const dependencies = {
   'club-analytics': ['Club', 'Application', 'SiteSetting'], 'event-analytics': ['Club', 'EventRegistration', 'StudentInterest', 'AttendanceRecord', 'SiteSetting'],
   'account-passwords': ['ClubAccount'], 'admin-settings': ['AccountPhoto', 'AdminAuthState', 'ClubAccount'],
   'website-content': ['Club', 'UniversityContent'],
-  clubs: ['Club'], archives: ['Club'], 'excel-review': ['Club', 'ClubAccount'], 'member-import': ['Club'], homepage: ['SiteSetting'], applications: ['Application', 'Club'],
+  clubs: ['Club'], 'club-order': ['Club'], archives: ['Club'], 'excel-review': ['Club', 'ClubAccount'], 'member-import': ['Club'], homepage: ['SiteSetting'], applications: ['Application', 'Club'],
   heads: ['ClubAccount', 'Club'], members: ['Club', 'Application'],
   graduates: ['Graduate', 'GraduateCertificate', 'CertificateTemplate', 'AttendanceRecord', 'StudentAccount'], staff: ['ClubAccount', 'Club', 'AdminAuthState'],
   supervisors: ['ClubAccount', 'Club'], publishing: ['UniversityContent'],
