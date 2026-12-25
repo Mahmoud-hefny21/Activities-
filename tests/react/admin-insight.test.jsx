@@ -64,6 +64,4 @@ it('lists changes first and shows what was sent, never as markup', async () => {
   expect(document.querySelectorAll('tbody tr')).toHaveLength(4);
   await press('Edited the homepage text');
   expect(text(within(dialog()).getByText('title').parentElement)).toBe('title<b>Hi</b>');
-  await act(async () => fireEvent.click(screen.getByRole('button', { name: 'Developers' }))); await settle();
-  expect(calls.at(-1).url + calls.at(-2).url).toContain('/api/admin/security/audit?limit=1000&actorRole=software_development');
 });

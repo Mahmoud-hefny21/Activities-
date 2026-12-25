@@ -56,7 +56,7 @@ Object.defineProperty(tools, 'pages', { value: pages });
 // Tools that became part of another one: their old addresses still work.
 Object.defineProperty(tools, 'moved', { value: {
   recovery: 'account-passwords', profile: 'admin-settings', attendance: 'reports', 'open-attendance': 'reports?audience=all_students',
-  'developer-activity-log': 'all-activity-log?by=developers'
+  'developer-activity-log': 'all-activity-log?role=Software+Development'
 } });
 
 export default tools;

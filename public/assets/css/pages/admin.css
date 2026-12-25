@@ -184,6 +184,7 @@
   .ad-edits li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 14px; padding: 11px 13px; }
   .ad-edits li + li { border-top: 1px solid var(--ad-line); }
   .ad-edits strong { grid-column: 1 / -1; font-size: 13.5px; }
+  .ad-edits li:not(:has(small)) > strong { grid-column: auto; }
   .ad-edits span { color: var(--ad-ink); overflow-wrap: anywhere; white-space: pre-line; }
   .ad-edits small { display: block; color: var(--ad-ink-3); font-size: 12px; }
   .ad-edits .is-before { color: var(--ad-ink-3); }
@@ -706,6 +707,9 @@
     .ad-table td[data-label]:not(.is-main)::before { content: attr(data-label); flex: none; color: var(--ad-ink-3); font-size: 13px; }
     .ad-table td.is-main { min-width: 0; justify-content: flex-start; min-height: 38px; margin-bottom: 2px; padding-right: 38px; text-align: left; }
     .ad-table td:empty { display: none; }
+    .ad-table td:not(.is-main) .ad-row-name { width: 100%; text-align: right; }
+    .ad-table tr:has(> .ad-actions > .ad-btn) td.is-main { padding-right: 92px; }
+    .ad-details:has(+ section .ad-edits) { grid-template-columns: 1fr 1fr; }
     .ad-table td.ad-actions { position: absolute; right: 8px; top: 10px; width: auto; }
     .ad-table tr:has(.ad-check) td.is-main { padding-left: 32px; }
     .ad-table td.ad-check { position: absolute; left: 14px; top: 14px; width: auto; height: 38px; }

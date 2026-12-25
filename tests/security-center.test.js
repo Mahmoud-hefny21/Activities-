@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const express = require('express');
 const { registerSecurityCenter } = require('../services/security/security-center');
 
-test('activity log returns the newest 400 by default and filters developer-only entries', async t => {
+test('activity log returns the newest 400 by default, without the sign-ins', async t => {
   let filter;
   let appliedLimit = null;
   const rows = Array.from({ length: 135 }, (_, index) => ({ actorRole: index % 2 ? 'software_development' : 'president', action: `PATCH /api/admin/clubs/${index}` }));
@@ -26,19 +26,13 @@ test('activity log returns the newest 400 by default and filters developer-only 
   await new Promise(resolve => server.once('listening', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
 
-  const response = await fetch(`${base}/api/admin/security/audit?actorRole=software_development`);
-  assert.equal(response.status, 200);
-  assert.equal(filter.actorRole, 'software_development');
-  assert.ok(['club_import_undo_state', 'POST /api/auth/login', 'POST /api/club-auth/switch-dashboard'].every(action => filter.action.$nin.includes(action)), 'signing in and opening a dashboard are not edits');
-  assert.equal((await response.json()).logs.length, 67, 'the developer view must include every developer record');
   const allResponse = await fetch(`${base}/api/admin/security/audit`);
   assert.equal(allResponse.status, 200);
-  assert.equal(filter.actorRole, undefined);
+  assert.ok(['club_import_undo_state', 'POST /api/auth/login', 'POST /api/club-auth/switch-dashboard'].every(action => filter.action.$nin.includes(action)), 'signing in and opening a dashboard are not edits');
   assert.equal((await allResponse.json()).logs.length, 135, 'the all-activity endpoint must include every role');
   assert.equal(appliedLimit, 400, 'the default view is the newest 400 entries');
   const recentResponse = await fetch(`${base}/api/admin/security/audit?limit=50`);
   assert.equal(recentResponse.status, 200);
   assert.equal(appliedLimit, 50, 'summary panels can request a bounded recent window');
-  assert.equal((await fetch(`${base}/api/admin/security/audit?actorRole=president`)).status, 400);
   assert.equal((await fetch(`${base}/api/admin/security/audit?limit=5000`)).status, 400);
 });

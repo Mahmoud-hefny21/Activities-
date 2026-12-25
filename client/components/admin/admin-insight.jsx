@@ -102,11 +102,6 @@ export function DataStatus() {
     <Stats label="Saved records" items={(data.sections || []).map(section => ({ label: section.title, value: section.count == null ? '–' : number(section.count), note: section.detail }))} />
   </>}</Loaded>;
 }
-const PEOPLE = [{ value: 'everyone', label: 'Everyone' }, { value: 'developers', label: 'Developers' }];
-export function ActivityLog() {
-  const [address, setAddress] = useAddress({ by: 'everyone' }), developer = address.by === 'developers';
-  return <><div className="ad-toolbar"><Segmented label="Changes by" value={address.by} options={PEOPLE} onChange={by => setAddress({ by })} /></div><Log key={address.by} developer={developer} /></>;
-}
 // Each record that was changed, with the value before and after. A private field has neither.
 const HOW = { added: 'Added', edited: 'Edited', removed: 'Removed' };
 function Edits({ edits, more }) {
@@ -117,13 +112,12 @@ function Edits({ edits, more }) {
     {edit.more > 0 && <p className="ad-quiet">and {count(edit.more, 'more field')}</p>}
   </section>)}{more > 0 && <p className="ad-quiet is-spaced">and {count(more, 'more record')}</p>}</>;
 }
-const AT_ONCE = 1000;
-// The server filters by developer, so their list reaches further back than the newest 1,000 of everyone.
-function Log({ developer }) {
-  const source = useData(`${AUDIT}?limit=${AT_ONCE}${developer ? '&actorRole=software_development' : ''}`, 'all-activity-log'), custom = useData('/api/admin/custom-roles', 'custom-roles');
+const AT_ONCE = 1000, url = `${AUDIT}?limit=${AT_ONCE}`;
+export function ActivityLog() {
+  const source = useData(url, 'all-activity-log'), custom = useData('/api/admin/custom-roles', 'custom-roles');
   const [open, setOpen] = useState(null), [older, setOlder] = useState(null), [loading, setLoading] = useState(false);
   const names = useMemo(() => Object.fromEntries((custom.data?.roles || []).map(role => [role.key, role.name])), [custom.data]);
-  const newest = source.data?.logs || [], url = `${AUDIT}?limit=${AT_ONCE}${developer ? '&actorRole=software_development' : ''}`;
+  const newest = source.data?.logs || [];
   const showAll = async () => {
     setLoading(true);
     try {
@@ -145,7 +139,7 @@ function Log({ developer }) {
       columns={[{ key: 'title', label: 'What happened', sort: entry => entry.title, cell: entry => <RowTitle title={entry.title} note={entry.targetName} onClick={() => setOpen(entry)} /> }, { key: 'who', label: 'Who', sort: entry => entry.actorEmail, cell: entry => <RowTitle title={entry.actorEmail || 'Unknown account'} note={entry.role} /> },
         { key: 'result', label: 'Result', sort: entry => entry.result, cell: entry => <Result entry={entry} /> }, { key: 'time', label: 'When', sort: entry => Date.parse(entry.timestamp) || 0, cell: entry => <RowTitle title={<time dateTime={entry.timestamp}>{timeAgo(entry.timestamp)}</time>} note={dateTime(entry.timestamp)} /> }]}
       filters={[{ key: 'result', label: 'Result', all: 'Any result', options: [{ value: 'saved', label: 'Saved' }, { value: 'failed', label: 'Not saved' }], test: (entry, value) => Boolean(entry.failed) === (value === 'failed') },
-        ...(developer ? [] : [{ key: 'role', label: 'Role', all: 'All roles', options: [...new Set(rows.map(entry => entry.role))].sort((a, b) => a.localeCompare(b)).map(value => ({ value, label: value })), test: (entry, value) => entry.role === value }])]}
+        { key: 'role', label: 'Role', all: 'All roles', options: [...new Set(rows.map(entry => entry.role))].sort((a, b) => a.localeCompare(b)).map(value => ({ value, label: value })), test: (entry, value) => entry.role === value }]}
       empty={<Empty icon="history" title="Nothing recorded yet">Every change appears here.</Empty>} />
     {open && <Dialog side title={open.title} note={dateTime(open.timestamp)} onClose={() => setOpen(null)}>
       <Details items={[['Who', open.actorEmail || 'Unknown account'], ['Role', open.role], ['When', dateTime(open.timestamp)], ['Result', open.result], ['Record', open.edits ? '' : open.targetId]]} />
