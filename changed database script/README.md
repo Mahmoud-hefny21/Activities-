@@ -23,6 +23,12 @@ there once, or use the double-click file:
 It can be run again at any time, and when everything is
 right it changes nothing.
 
+# Update the database and check that everything is linked
+
+`npm run db:check` does the same update as `npm start` on the database in `.env`, then checks the links: members, applications,
+staff, requests, speakers and check-ins. `npm run db:check -- --look` only checks and changes nothing. **WRONG** or **NOT CHECKED** is
+a problem; **LOOK** is something for a person to decide.
+
 # The database updates by itself when the branch is taken
 
 For a computer or server that takes the branch with git, and does not use the pipeline. Once, in the project folder there:
