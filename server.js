@@ -8520,7 +8520,9 @@ app.patch('/api/admin/clubs/:id', async (req, res) => {
     }
     updatedClub.applicationCycleStartedAt = updatedClub.status === 'open' && previousClub.status !== 'open'
       ? new Date() : previousClub.applicationCycleStartedAt || null;
-    const savedClub = await Club.findOneAndUpdate({ id: clubId, status: previousClub.status }, { $set: updatedClub },
+    // This form does not edit these. Writing back what was read would lose a member added meanwhile.
+    const { memberRoster, members, applicants, committeeAvailability, ...edited } = updatedClub;
+    const savedClub = await Club.findOneAndUpdate({ id: clubId, status: previousClub.status }, { $set: edited },
       { new: true });
     if (!savedClub) return res.status(409).json({ message: 'Club status changed. Refresh and try again.' });
     clubs[clubIndex] = updatedClub;
