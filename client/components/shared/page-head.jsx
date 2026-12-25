@@ -2,7 +2,7 @@
 // To ship a changed stylesheet or classic script, bump its version here once: every page follows.
 
 const VERSIONS = {
-  '/assets/css/base.css': '20261225members1',
+  '/assets/css/base.css': '20261225hold1',
   '/assets/css/content-pagination.css': '20261202undo1',
   '/assets/css/dark.css': '20261225clean1',
   '/assets/css/event-modal.css': '20261225clean1',
