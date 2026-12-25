@@ -63,7 +63,14 @@ function navigation(referrer, stored = null, type = 'navigate') {
 test('Back returns to same-site context and excludes external or login pages', () => {
   assert.deepEqual(navigation('https://clubs.example/events'), ['history-back']);
   assert.deepEqual(navigation('https://outside.example/'), ['/fallback']);
-  assert.deepEqual(navigation('https://clubs.example/pages/applicant-login.html', { current: '/events' }), ['/events']);
+  assert.deepEqual(navigation('https://clubs.example/pages/applicant-login.html', { current: '/pages/applicant-login.html', stack: ['/events'] }), ['/events']);
+  // The browser restored the sign-in page from memory and it left again: never to the dashboard just left.
+  assert.deepEqual(navigation('https://clubs.example/pages/applicant-login.html', { current: '/dashboard', stack: ['/events'] }), ['/events']);
+  assert.deepEqual(navigation('https://clubs.example/pages/applicant-login.html', { current: '/dashboard', stack: [] }), ['/fallback']);
+  // Back opened this page as a new one: the next Back goes further, not to the page it came from.
+  assert.deepEqual(navigation('https://clubs.example/dashboard', { returning: '/current', stack: ['/events'] }), ['/events']);
+  assert.deepEqual(navigation('https://clubs.example/dashboard', { returning: '/current', stack: [] }), ['/fallback']);
+  assert.deepEqual(navigation('https://clubs.example/dashboard', { signedOut: true }), ['/fallback']);
   assert.deepEqual(navigation('', { current: '/current', previous: '/events' }), ['/events']);
   assert.deepEqual(navigation(''), ['/fallback']);
   // After the browser's Back: never forward again to the page just left.

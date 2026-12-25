@@ -72,11 +72,15 @@ function connectSwipeBack() {
   const controller = new AbortController();
   const signal = controller.signal;
 
-  const EDGE = 28;             // gesture must start this close to the left edge
+  const EDGE = 28;             // from here the picture is taken at the first touch
   const LOCK = 10;             // movement before deciding horizontal vs vertical
   const small = window.matchMedia('(max-width: 1024px)');
   const page = document.body;
   const root = document.documentElement;
+  // One gesture only: Chrome's own swipe back would show its dimmed picture instead of this one. It starts anywhere on the
+  // page, so this one does too (Android keeps the edge for itself); the installed iPhone app starts at the edge.
+  const start = iOS ? EDGE : Infinity;
+  root.classList.add('swipe-back-ready');
 
   let startX = 0, startY = 0, lastX = 0, lastTime = 0, velocity = 0, width = 1;
   let state = 'idle';          // idle → pending → dragging → settling
@@ -111,7 +115,7 @@ function connectSwipeBack() {
     }).catch(() => {});
     current.finished.catch(() => {});
   };
-  const showLive = () => { motions = []; progress = 0; transition?.skipTransition(); transition = null; root.classList.remove('swipe-back-active'); };
+  const showLive = () => { transition?.skipTransition(); transition = null; motions.forEach(motion => motion.cancel()); motions = []; progress = 0; root.classList.remove('swipe-back-active'); };
   // The copy is made while the page rests, so the first touch does not wait for it.
   let ready = null, preparing = 0;
   const wanted = () => `${keptPage()?.url} ${root.dataset.theme || ''}`;
@@ -170,8 +174,9 @@ function connectSwipeBack() {
   const blocked = (target) => {
     if (document.querySelector('dialog[open], .drawer-open, .bottom-bar-menu:not([hidden]), .event-modal:not(.hidden)')) return true;
     if (target.closest('input, textarea, select, [contenteditable="true"], [data-no-swipe-back], .leaflet-container, canvas, video')) return true;
-    // Horizontal scrollers (chips, carousels, galleries) keep their own swipe; cheap checks first.
+    // Horizontal scrollers (chips, carousels, galleries) keep their own swipe, and so does a slider that moves with the finger.
     for (let el = target; el && el !== page; el = el.parentElement) {
+      if (/^(none|pan-y|pan-up|pan-down)/.test(getComputedStyle(el).touchAction)) return true;
       if (el.scrollWidth > el.clientWidth + 1 && el.scrollLeft > 0 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return true;
     }
     return false;
@@ -180,14 +185,16 @@ function connectSwipeBack() {
   document.addEventListener('touchstart', (event) => {
     if (state !== 'idle' || event.touches.length !== 1 || !small.matches) return;
     const point = event.touches[0];
-    if (point.clientX > EDGE || !window.miuCanGoBack() || blocked(event.target)) return;
+    if (point.clientX > start || !window.miuCanGoBack() || blocked(event.target)) return;
     startX = lastX = point.clientX; startY = point.clientY; lastTime = event.timeStamp; velocity = 0;
     width = window.innerWidth; state = 'pending';
-    if (document.startViewTransition) under = takeReady();
+    if (document.startViewTransition && startX <= EDGE) under = takeReady();
   }, { passive: true, signal });
 
   document.addEventListener('touchmove', (event) => {
     if (state !== 'pending' && state !== 'dragging') return;
+    // A second finger, or a part of the page that moves with the finger itself.
+    if (state === 'pending' && (event.touches.length > 1 || event.defaultPrevented)) { reset(); return; }
     const point = event.touches[0], dx = point.clientX - startX, dy = point.clientY - startY;
     if (state === 'pending') {
       if (Math.abs(dx) < LOCK && Math.abs(dy) < LOCK) return;
@@ -195,6 +202,7 @@ function connectSwipeBack() {
       if (Math.abs(dy) > Math.abs(dx) || dx <= 0) { reset(); return; }
       // The page already scrolls: the browser no longer lets go of this touch.
       if (!event.cancelable) { reset(); return; }
+      if (document.startViewTransition) under ||= takeReady();
       state = 'dragging'; begin();
     }
     if (event.cancelable) event.preventDefault();
@@ -234,6 +242,7 @@ function connectSwipeBack() {
 
   return () => {
     controller.abort();
+    root.classList.remove('swipe-back-ready');
     window.clearTimeout(preparing);
     ready?.frame.remove();
     reset();

@@ -37,7 +37,7 @@ function touch(target, type, x, y) {
 function stubTransition() {
   const skip = vi.fn(), motions = [];
   document.startViewTransition = vi.fn(update => { update(); return { ready: Promise.resolve(), finished: Promise.resolve(), skipTransition: skip }; });
-  document.documentElement.animate = vi.fn((frames, options) => { const motion = { pause: vi.fn(), currentTime: 0, frames, options }; motions.push(motion); return motion; });
+  document.documentElement.animate = vi.fn((frames, options) => { const motion = { pause: vi.fn(), cancel: vi.fn(), currentTime: 0, frames, options }; motions.push(motion); return motion; });
   return { skip, motions };
 }
 const under = () => document.querySelector('.swipe-back-under');
@@ -100,6 +100,25 @@ test('the copy stays until the page before is back in its place, and a page left
   touch(target, 'touchstart', 10, 80);
   expect(under()).toBeNull();
   touch(target, 'touchend', 10, 80);
+});
+
+test('it starts anywhere on the page as the only swipe, but not on a slider, with two fingers, or where the page handles the move', () => {
+  const { container, back, gesture } = mountGesture();
+  expect(document.documentElement.classList.contains('swipe-back-ready')).toBe(true);
+  const target = container.querySelector('#homeView'), slider = target.appendChild(document.createElement('div'));
+  slider.style.touchAction = 'pan-y';
+  const drag = from => { touch(from, 'touchstart', 150, 80); touch(from, 'touchmove', 390, 85); touch(from, 'touchend', 390, 85); };
+  drag(slider);
+  target.addEventListener('touchmove', event => event.preventDefault(), { once: true });
+  drag(target);
+  touch(target, 'touchstart', 150, 80);
+  target.dispatchEvent(Object.assign(new Event('touchmove', { bubbles: true, cancelable: true }), { touches: [{ clientX: 390, clientY: 85 }, { clientX: 20, clientY: 85 }] }));
+  touch(target, 'touchend', 390, 85);
+  expect(back).not.toHaveBeenCalled();
+  drag(target);
+  expect(back).toHaveBeenCalledOnce();
+  gesture.unmount();
+  expect(document.documentElement.classList.contains('swipe-back-ready')).toBe(false);
 });
 
 test('a touch the browser already scrolls with is left alone', () => {

@@ -437,6 +437,7 @@
 @media (max-width: 1024px) { :is(.quiz-launcher-circle, .quiz-launcher-bubble) { transition: bottom .45s cubic-bezier(.22, .8, .25, 1); } }
 
 /* Swipe back: the page's picture follows the finger, over a still copy of the page before it. */
+html.swipe-back-ready, html.swipe-back-ready body { overscroll-behavior-x: none; }
 .swipe-back-under { position: fixed; inset: 0; z-index: 2147483000; width: 100%; height: 100%; border: 0; background: var(--bg-main, #fff); visibility: hidden; pointer-events: none; }
 .swipe-back-under.is-shown { visibility: visible; }
 html.swipe-back-active::view-transition-old(root) { z-index: 1; opacity: 1; box-shadow: -10px 0 28px rgb(15 23 42/.25); }

@@ -72,13 +72,19 @@
   };
   let previous = document.referrer ? safePrevious(document.referrer) : '';
   let navStack = [];
+  let returning = ''; // The address Back is opening as a new page, when the browser's history does not have it next.
   try {
     const current = location.pathname + location.search + location.hash;
     const saved = JSON.parse(sessionStorage.getItem('miu:page-navigation') || 'null');
     if (Array.isArray(saved?.stack)) navStack = saved.stack.map(safePrevious).filter(Boolean).slice(-30);
-    if (saved?.current === current) previous = safePrevious(saved.previous) || previous;
+    // Through the sign-in page: Back leads to the page before it, never to the one just left.
+    const signIn = /(?:login|sign-in)/i.test(document.referrer.split('?')[0]);
+    if (saved?.signedOut) previous = '';
+    else if (saved?.returning === current) previous = navStack.at(-1) || '';
+    else if (saved?.current === current) previous = safePrevious(saved.previous) || previous;
     // Opened with the browser's Back: the page before this one, never the page just left.
     else if (window.performance?.getEntriesByType?.('navigation')?.[0]?.type === 'back_forward') previous = navStack.at(-1) || previous;
+    else if (signIn) previous = navStack.at(-1) || '';
     else previous = previous || (saved?.current ? safePrevious(saved.current) : '');
     if (previous && navStack[navStack.length - 1] !== previous) navStack.push(previous);
     navStack = navStack.slice(-30);
@@ -91,7 +97,7 @@
   window.MiuLayout.recordNavigation = (from, viaPush) => {
     const current = location.pathname + location.search + location.hash;
     const fromSafe = safePrevious(from);
-    if (viaPush) {
+    if (viaPush && returning !== current) {
       if (fromSafe && navStack[navStack.length - 1] !== fromSafe) navStack.push(fromSafe);
       navStack = navStack.slice(-30);
       previous = fromSafe;
@@ -100,8 +106,9 @@
       // Returning via browser history (POP): step the stack back instead of pointing forward to the page just left.
       while (navStack.length && navStack[navStack.length - 1] === current) navStack.pop();
       previous = navStack.length ? navStack[navStack.length - 1] : '';
-      previousIsHistoryEntry = Boolean(previous && history.length > 1);
+      previousIsHistoryEntry = Boolean(previous && history.length > 1 && !returning);
     }
+    returning = '';
     try {
       sessionStorage.setItem('miu:page-navigation', JSON.stringify({ current, previous, stack: navStack }));
     } catch { /* Private browsing can disable storage. */ }
@@ -115,7 +122,12 @@
     if (window.miuDashboardGoBack?.() || window.miuViewGoBack?.()) return;
     if (previous) {
       if (previousIsHistoryEntry && history.length > 1) history.back();
-      else go(previous);
+      else {
+        // Opened as a new page, but it is still a step back: without this the two pages would lead to each other for ever.
+        returning = previous;
+        try { sessionStorage.setItem('miu:page-navigation', JSON.stringify({ returning, stack: navStack.filter((url, index) => index < navStack.length - 1 || url !== previous) })); } catch { /* Storage is optional. */ }
+        go(previous);
+      }
     } else go(fallback);
   };
   if (typeof document.querySelectorAll === 'function' && !/(?:forgot-password|reset-password)/.test(location.pathname)) {
@@ -250,13 +262,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const floatingBackRouteChanged = initFloatingBack();
 
   const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261225back2'; document.head.append(navigationScript);
-  const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261225back1';
+  const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261225back2';
   const drawerScript = document.createElement('script'); drawerScript.type = 'module'; drawerScript.src = '/assets/react/mobile-drawers.js?v=20261207drawer1';
   let drawerStarted = false;
   let barStarted = false;
   const bottomBarScript = document.createElement('script'); bottomBarScript.type = 'module'; bottomBarScript.src = '/assets/react/bottom-bar.js?v=20261207bar3';
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.
-  const swipeBackScript = document.createElement('script'); swipeBackScript.type = 'module'; swipeBackScript.src = '/assets/react/swipe-back.js?v=20261225back1';
+  const swipeBackScript = document.createElement('script'); swipeBackScript.type = 'module'; swipeBackScript.src = '/assets/react/swipe-back.js?v=20261225back2';
   const startBottomBar = () => { if (barStarted) return; barStarted = true; document.head.append(bottomBarScript); document.head.append(swipeBackScript); };
   drawerScript.addEventListener('load', startBottomBar, { once: true });
   drawerScript.addEventListener('error', startBottomBar, { once: true });
@@ -779,6 +791,8 @@ document.addEventListener('DOMContentLoaded', () => {
         sessionStorage.removeItem('miu-last-app-view'); sessionStorage.removeItem('miu:swipe-pages');
         closeStudentProfileMenu();
         await window.refreshHeaderAccountState?.();
+        // Back never leads into the account that was left.
+        try { sessionStorage.setItem('miu:page-navigation', '{"signedOut":true}'); } catch (_) {}
         window.location.replace('/');
       } catch (error) {
         window.alert(error.message || 'Could not sign out right now. Please try again.');
