@@ -137,7 +137,7 @@ test('a deployment only fills in what is empty: what the university typed stays'
 test('with --auto only the filling jobs and what the owner made automatic are saved', () => {
   const source = require('node:fs').readFileSync(require.resolve('../changed database script/fix-club-data.cjs'), 'utf8');
   const jobs = source.slice(source.indexOf('const jobs = ['), source.indexOf('let left = 0'));
-  assert.deepEqual([...jobs.matchAll(/session => (\w+)\([^\n]*(?:\n(?! *(?:\[|\.\.\.))[^\n]*)*/g)].filter(([text]) => /\), true\]/.test(text)).map(match => match[1]), ['fillClub', 'fixStudents', 'fixAttendance', 'addSignedCertificate', 'removePasswords', 'fixTaglines', 'resetTestNumbers', 'removeOldVisits', 'removeExpired']);
+  assert.deepEqual([...jobs.matchAll(/session => (\w+)\([^\n]*(?:\n(?! *(?:\[|\.\.\.))[^\n]*)*/g)].filter(([text]) => /\), true\]/.test(text)).map(match => match[1]), ['fillClub', 'fixStudents', 'fixAttendance', 'addSignedCertificate', 'removePasswords', 'fixTaglines', 'fixTexts', 'resetTestNumbers', 'removeOldVisits', 'removeExpired']);
   assert.match(source, /const saves = apply && \(safe \|\| !auto\)/);
 });
 
@@ -162,6 +162,19 @@ test('only a wrong tagline that is still there word for word is corrected, once'
   assert.equal((await fixTaglines({ Club })).fixed.length, 2);
   assert.deepEqual(rows.map(row => row.tagline), [TAGLINES[0][2], 'Written by the university', TAGLINES[5][2]]);
   assert.deepEqual((await fixTaglines({ Club })).fixed, []);
+});
+
+test('a club text with a mistake is corrected once, and only while it is still there word for word', async () => {
+  const { TEXTS, fixTexts } = require('../changed database script/fix-club-texts.cjs');
+  for (const fields of Object.values(TEXTS)) for (const [field, [old, better]] of Object.entries(fields)) {
+    assert.ok(old !== better && old === old.replace(/\s+/g, ' ').trim(), old);
+    if (field === 'tagline') assert.ok(better.length <= 140);
+  }
+  const rows = [{ id: 7, name: 'Tuners', committee: 'Tunners Club', tagline: 'Written by the club' }, { id: 10, name: 'Gamers Legacy', description: TEXTS['Gamers Legacy'].description[0].replace('do We', 'do\nWe') }, { id: 99, name: 'New club', tagline: 'Charity club' }];
+  const Club = { find: () => ({ select: () => ({ session: () => ({ lean: async () => rows }) }) }), updateOne: async ({ id }, { $set }) => Object.assign(rows.find(row => row.id === id), $set) };
+  assert.equal((await fixTexts({ Club })).fixed.length, 2);
+  assert.deepEqual([rows[0].committee, rows[0].tagline, rows[1].description, rows[2].tagline], ['Tuners Club', 'Written by the club', TEXTS['Gamers Legacy'].description[1], 'Charity club']);
+  assert.deepEqual((await fixTexts({ Club })).fixed, []);
 });
 
 test('numbers from testing go once: views, ratings and quiz results of before the date, never a poll vote or a later one', async () => {

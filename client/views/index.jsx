@@ -840,6 +840,7 @@ export function Body() {
                     {' '}
                     <h2 id="clubDashboardName">Club dashboard</h2>
                     {' '}
+                    <p className="club-dashboard-facts"><span id="clubDashboardStatus" className="club-dashboard-status"></span><span id="clubDashboardMembers"></span></p>
                   </div>
                 </div>
                 {' '}

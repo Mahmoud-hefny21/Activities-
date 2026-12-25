@@ -347,3 +347,19 @@ html body #headDashboardView > .committee-card:has(#presidentOverviewPanel.hidde
   html body #headDashboardView > .committee-card > .committee-top.has-club-cover::before { filter: blur(10px) saturate(1.1) !important; opacity: .55 !important; transform: scale(1.15) !important; }
   html body #headDashboardView > .committee-card > .committee-top.has-club-cover.has-club-cover::after { background: linear-gradient(180deg, rgb(20 12 24 / .35) 0, rgb(60 14 30 / .82) 55%, #5e1424 100%) !important; }
 }
+
+/* What the club is, under its name: open or closed, and its members. */
+html body #headDashboardView .committee-top .club-dashboard-facts { margin: 5px 0 0; font-size: .86rem; line-height: 1.45; }
+#headDashboardView .club-dashboard-facts { display: flex; align-items: baseline; gap: 10px; font-weight: 600; }
+#headDashboardView .club-dashboard-facts .club-dashboard-status { flex: none; color: var(--text-main); font-weight: 750; }
+#headDashboardView .club-dashboard-facts .club-dashboard-status::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #b7791f; }
+#headDashboardView .club-dashboard-facts .club-dashboard-status[data-status="open"]::before { background: #1f9d55; }
+#headDashboardView .club-dashboard-facts .club-dashboard-status[data-status="closed"]::before { background: #c0392b; }
+@media (max-width: 960px) { #headDashboardView .club-dashboard-facts .club-dashboard-status { color: #fff; } }
+@media (min-width: 961px) {
+  html body #headDashboardView > .committee-card > .committee-top.has-club-cover #clubDashboardLogo { width: 92px !important; height: 92px !important; flex-basis: 92px !important; }
+  html body #headDashboardView > .committee-card > .committee-top.has-club-cover .club-dashboard-identity { gap: 20px; max-width: 49% !important; }
+  html body #headDashboardView > .committee-card > .committee-top.has-club-cover .top-actions { margin-left: 0 !important; padding-left: 133px !important; }
+  html body #headDashboardView > .committee-card > .committee-top.has-club-cover .club-dashboard-identity > div { padding-left: 20px; border-left: 1px solid color-mix(in srgb, var(--primary-700, #8e1b2c) 45%, transparent); }
+  html body #headDashboardView > .committee-card > .committee-top.has-club-cover #clubDashboardName { margin: 2px 0 0; font-size: clamp(1.45rem, 2.1vw, 1.9rem) !important; font-weight: 850; line-height: 1.12; }
+}

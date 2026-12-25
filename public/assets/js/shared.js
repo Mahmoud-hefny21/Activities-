@@ -883,6 +883,18 @@ document.addEventListener('load', (event) => {
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
 })();
 
+// Selecting text in a popup and letting go outside it is not a click outside: the popup stays open.
+(() => {
+  if (typeof window.addEventListener !== 'function') return;
+  let pressed = null;
+  window.addEventListener('pointerdown', event => { pressed = event.target; }, true);
+  window.addEventListener('click', event => {
+    const popup = event.target;
+    if (pressed instanceof Node && pressed !== popup && popup.matches?.('dialog, [role="dialog"]') && popup.contains(pressed)) event.stopImmediatePropagation();
+    pressed = null;
+  }, true);
+})();
+
 // Every club logo on the site goes through here, so all of them, and any club added later, look the same:
 // the artwork is trimmed, gets the same margin on every side, and its own background colour fills the tile.
 // A new place that shows a club logo only needs its selector in `tiles` (and in the rule in 27-latest.css).

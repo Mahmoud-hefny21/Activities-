@@ -33,6 +33,7 @@ function StaffBrand({ name, note = 'Approval Dashboard' }) {
 export function StaffBanner({ title, note, children }) {
   return (
     <div className="committee-top">
+      <span className="staff-banner-line" aria-hidden="true"></span>
       <div className="club-dashboard-identity">
         <span className="club-dashboard-logo"><img src={MIU_SEAL} alt="" /></span>
         <div>

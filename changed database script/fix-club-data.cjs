@@ -20,6 +20,7 @@ const { removeTestEvents } = require('./remove-test-club-events.cjs');
 const { removeOldNotifications } = require('./remove-old-notifications.cjs');
 const { removeTestLeftovers } = require('./remove-test-leftovers.cjs');
 const { fixTaglines } = require('./fix-taglines.cjs');
+const { fixTexts } = require('./fix-club-texts.cjs');
 const { resetTestNumbers, removeOldVisits } = require('./reset-test-numbers.cjs');
 const { fixWrongDetails, removePasswords, removeExpired } = require('./remove-temporary-and-passwords.cjs');
 const { joinLeaders } = require('./add-leaders-to-members.cjs');
@@ -456,6 +457,7 @@ async function main() {
     ['Wrong details', session => fixWrongDetails({ Club, StudentAccount, session })],
     ['Sign-in', session => removePasswords({ ClubAccount, AdminAuthState, session }), true],
     ['Taglines', session => fixTaglines({ Club, session }), true],
+    ['Club texts', session => fixTexts({ Club, session }), true],
     ['Test numbers', session => resetTestNumbers({ SiteSetting, StudentFeedback, QuizSubmission, UniversityContent, session }), true],
     ['Activity log', session => removeOldVisits({ request, session }), true],
     ['Expired rows', session => removeExpired({ request, session }), true]];

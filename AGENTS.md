@@ -19,7 +19,7 @@ anything users see or do. Read all of this before changing code.
    Every change to a table, or to how something is saved, comes in the same commit with the step that updates the owner's
    original database by itself at the next `npm start`: structure = the next file in `database/migrations/`, then
    `node scripts/build-original-sync.cjs`; data = `changed database script/fix-club-data.cjs`. These only add and edit, never delete.
-   What the university edited or added in its database is never replaced or deleted: `fix-club-data.cjs --auto` (deployment, `npm start`) only fills in what is empty, corrects ten taglines whose wrong text is still there (`fix-taglines.cjs`), and prints the rest.
+   What the university edited or added in its database is never replaced or deleted: `fix-club-data.cjs --auto` (deployment, `npm start`) only fills in what is empty, corrects ten taglines whose wrong text is still there (`fix-taglines.cjs`) and the grammar of the clubs' texts (`fix-club-texts.cjs`), and prints the rest.
    (exceptions the owner asked for, only with the full `--apply` command: the six test events in `remove-test-club-events.cjs`, the notifications from
    before 2026-12-21 in `remove-old-notifications.cjs`, and `remove-test-leftovers.cjs`; and by itself, also on a deployment: `remove-temporary-and-passwords.cjs`, which deletes expired rows, the passwords staff chose and old administrator sign-ins, and
    `reset-test-numbers.cjs`, which once deletes the views, ratings, quiz results and logged sign-ins from before 2026-12-26).

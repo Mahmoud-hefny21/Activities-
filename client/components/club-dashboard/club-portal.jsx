@@ -27,6 +27,14 @@ function renderClubPortalError(message) {
   mountInHost(views.authLoading, <ClubPortalError message={message} retry={() => openClubPortal()} />);
 }
 
+// "Open" beside its dot, also after the president changes it.
+export function showClubStatus(status) {
+  const dot = document.getElementById('clubDashboardStatus');
+  if (!dot) return;
+  dot.dataset.status = status || 'open';
+  dot.textContent = { 'opening-soon': 'Opening Soon', full: 'Full', closed: 'Closed' }[status] || 'Open';
+}
+
 // What this person sees on the dashboard: their name plate, tiles, tools and menu lines. Drawn when it opens, and again
 // in place when the president changes a head's permissions.
 function showClubAccess(club) {
@@ -42,6 +50,9 @@ function showClubAccess(club) {
   clubDashboardName.textContent = club.name;
   clubDashboardLogo.src = club.image;
   clubDashboardLogo.alt = `${club.name} logo`;
+  showClubStatus(club.status);
+  const members = Number(club.members) || 0, membersLine = document.getElementById('clubDashboardMembers');
+  if (membersLine) membersLine.textContent = `${members} ${members === 1 ? 'member' : 'members'}`;
   // One dashboard for everyone in the club; a committee head sees only their own committee and tools.
   const dashboardTitle = { president: 'President Dashboard', vice_president: 'Vice President Dashboard' }[club.role] || `${club.committee} Committee`;
   document.getElementById('clubDashboardRoleLabel').textContent = dashboardTitle.toUpperCase();

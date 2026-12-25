@@ -191,6 +191,7 @@ first `npm start` of a version:
 - the numbers building and testing the website left behind go once (`reset-test-numbers.cjs`): page views are back to 0, and ratings and
   quiz results from before 2026-12-26 are deleted. Votes in polls stay, and so does everything after that date
 - ten taglines that were wrong or cut off are corrected (`fix-taglines.cjs`), only where the old text is still there word for word
+- the grammar, spelling and punctuation of the clubs' own texts are corrected (`fix-club-texts.cjs`), under the same rule
 - the sign-ins and opened dashboards from before 2026-12-26 leave the activity log (same file); every edit stays
 
 Only the full command also gives two neighbours in a club's list their own phone numbers when they have each other's, and one club the

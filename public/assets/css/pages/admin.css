@@ -639,9 +639,10 @@
   .v2-excel-row-state:is([data-state="invalid"], [data-state="failed"], [data-state="not_imported"]) { background: var(--ad-bad-soft); color: var(--ad-bad); }
   .v2-excel-row-state[data-state="unconfirmed"] { background: var(--ad-warn-soft); color: var(--ad-warn); }
 
+  /* Six buttons: one row, or two rows of three; never one alone. */
+  @media (max-width: 1440px) { .ad-quick:has(> :nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
   @media (max-width: 1280px) {
     .ad-columns { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-    :is(.ad-stats, .ad-quick):has(> :nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media (max-width: 900px) {
     .ad-directory { grid-template-columns: minmax(0, 1fr); }

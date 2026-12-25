@@ -2971,7 +2971,7 @@ app.get('/api/club-auth/session', async (req, res) => {
   const club = account && clubs.find((item) => item.id === account.clubId);
   try {
     // The name, logo and status may have been changed on another server instance.
-    if (club) Object.assign(club, toApiRecord(await Club.findOne({ id: club.id }).select('id name image status').lean() || {}));
+    if (club) Object.assign(club, toApiRecord(await Club.findOne({ id: club.id }).select('id name image status members').lean() || {}));
   } catch (error) {
     console.error('Club refresh failed:', error.name);
   }
@@ -2985,6 +2985,7 @@ app.get('/api/club-auth/session', async (req, res) => {
       name: club.name,
       image: club.image,
       status: club.status,
+      members: club.members,
       role: account.role,
       committee: account.committee || '',
       hasAssignedContent,

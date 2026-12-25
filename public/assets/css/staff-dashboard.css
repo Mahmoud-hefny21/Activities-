@@ -33,6 +33,10 @@ html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top::a
 }
 /* The pink curve beside the photo */
 html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top::before { left: calc(52% - 22px) !important; z-index: -2 !important; background: linear-gradient(165deg, #f7dadf 0%, #e9aab3 55%, #d9808e 100%) !important; }
+/* The burgundy line between the two, as on a club's page */
+.approval-dashboard .committee-top > .staff-banner-line { position: absolute; z-index: -1; inset: 0 0 0 calc(52% - 9px); clip-path: ellipse(100% 150% at 100% 100%); background: linear-gradient(180deg, #b0263a, #7d1426); pointer-events: none; }
+@media (min-width: 961px) { .approval-dashboard .committee-top .club-dashboard-identity > div { padding-left: 18px; border-left: 1px solid color-mix(in srgb, var(--primary-700, #8e1b2c) 45%, transparent); } }
+@media (max-width: 960px) { .approval-dashboard .committee-top > .staff-banner-line { display: none; } }
 html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .club-dashboard-identity { position: relative !important; z-index: 1 !important; max-width: 50% !important; }
 .approval-dashboard .committee-top .club-dashboard-identity > div { min-width: 0; overflow-wrap: anywhere; }
 .approval-dashboard .committee-top .club-dashboard-logo { box-sizing: border-box; flex: 0 0 72px; width: 72px; height: 72px; padding: 6px; border-radius: 18px; background: #fff; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .45); }
@@ -511,6 +515,10 @@ html body.staff-dashboard:not(#_a) :is(.committee-overview-stats, .supervisor-su
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
+}
+/* Six cards: two rows of three, not four and two. */
+@media (min-width: 961px) {
+  html body.staff-dashboard:not(#_a) :is(.committee-overview-stats, .supervisor-summary):has(> :nth-child(6 of .overview-stat-card:not(.hidden, [hidden]))):not(:has(> :nth-child(7 of .overview-stat-card:not(.hidden, [hidden])))) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
 }
 html body.staff-dashboard h2 + .committee-overview-stats { margin-top: 0; }
 /* MIU Events: its button stays under the number cards, as in the page. */

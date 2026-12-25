@@ -2,6 +2,7 @@ import { scrollToPageStart } from '../../lib/page-scroll.mjs';
 import { mountInHost } from '../../lib/mount.jsx';
 import { clubCan } from '../../lib/club-access.js';
 import { HomeLoadError } from './home-load-error.jsx';
+import { showClubStatus } from '../club-dashboard/club-portal.jsx';
 
 export async function deleteApplication(appId) {
   const response = await fetch(`/api/applications/${appId}`, { method: 'DELETE' });
@@ -334,6 +335,7 @@ export function initializeHomeNavigation() {
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.savedToDatabase !== true) throw new Error(result.message || 'Could not save club status.');
       state.clubAccount.status = result.status;
+      showClubStatus(result.status);
       const club = state.clubs.find((item) => Number(item.id) === Number(result.clubId));
       if (club) {
         club.status = result.status;

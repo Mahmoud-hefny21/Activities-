@@ -145,12 +145,14 @@ test('a committee head sees only their own tiles: president tools and Content St
       vi.stubGlobal(id, document.getElementById(id));
     }
     const image = club.image || '/logo.png';
-    await act(() => openClubPortal({ authenticated: true, club: { id: 2, name: 'MUNAL', image, ...club } }).catch(() => {}));
+    await act(() => openClubPortal({ authenticated: true, club: { id: 2, name: 'MUNAL', image, status: 'opening-soon', members: 2, ...club } }).catch(() => {}));
     const hero = document.querySelector('#headDashboardView > .committee-card > .committee-top');
     expect(hero.style.getPropertyValue('--club-flag')).toContain(new URL(image, location.href).href);
     expect(hero.querySelector('#clubDashboardLogo').getAttribute('src')).toBe(image);
     expect(hero.classList.contains('has-club-cover')).toBe(true); // the whole logo in the banner, as on the club's page
     expect(hero.querySelector('.club-profile-cover.is-logo').src).toContain(new URL(image, location.href).pathname);
+    expect(document.getElementById('clubDashboardMembers').textContent).toBe('2 members');
+    expect(document.getElementById('clubDashboardStatus').textContent).toBe('Opening Soon');
     const tile = text => [...document.querySelectorAll('.president-quick-card')].find(card => card.textContent.includes(text));
     return name => tile(name).classList.contains('hidden');
   };
