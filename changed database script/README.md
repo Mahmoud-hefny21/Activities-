@@ -178,6 +178,16 @@ records of pushes from before 2026-12-21 (`remove-old-notifications.cjs`; the re
 two "TEST" ratings, the passes of those test events, the photo records of test accounts and two old club logins that no longer exist, IEEE's sample
 hackathon (an event and a post, kept if anyone registered) and a speaker link made by a test account (`remove-test-leftovers.cjs`).
 
+As the owner asked on 2026-12-25 (`remove-temporary-and-passwords.cjs`), the full command also:
+
+- gives two neighbours in a club's list their own phone numbers when they have each other's, and one club the major that the
+  account and at least three other clubs have. It does this only when all their other clubs agree
+- removes the passwords staff chose: everyone signs in with Google. The accounts and roles stay. Old administrator sign-ins are
+  deleted; the administrator in `.env` is not touched, and without one there nothing is deleted
+- deletes expired rows: visits, sign-in attempts, password request limits, old attendance QR codes and old links of phones to accounts. Attendance stays
+
+Make a backup before the full command.
+
 Everything else it only edits: events, posts, booths, sponsors, requests, members and attendance all stay.
 Nobody is removed and nobody loses a role. Each club is saved
 completely or not at all, and running it again finds nothing to do.

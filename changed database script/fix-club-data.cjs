@@ -19,6 +19,7 @@ const structure = require('./database-structure.cjs');
 const { removeTestEvents } = require('./remove-test-club-events.cjs');
 const { removeOldNotifications } = require('./remove-old-notifications.cjs');
 const { removeTestLeftovers } = require('./remove-test-leftovers.cjs');
+const { fixWrongDetails, removePasswords, removeExpired } = require('./remove-temporary-and-passwords.cjs');
 const { addSignedCertificate } = require('./add-signed-certificate.cjs');
 const { connect, request } = require('../database/runtime');
 
@@ -407,7 +408,7 @@ async function main() {
   // A new connection: the SQL above leaves settings behind (NOCOUNT) that make every save look like a conflict.
   await persistence.disconnect();
   await persistence.connect();
-  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceAssignment, AttendanceSession, EventRegistration, UniversityContent, NotificationDispatch, ContentRequest, SpeakerInvite } = require('../models');
+  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceAssignment, AttendanceSession, EventRegistration, UniversityContent, NotificationDispatch, ContentRequest, SpeakerInvite, AdminAuthState } = require('../models');
   const { AccountPhoto } = require('../services/accounts/account-photo');
   const { StudentFeedback } = require('../services/content/student-feedback');
   const { CirclePass } = require('../services/attendance/circle-pass-model');
@@ -446,7 +447,10 @@ async function main() {
     ['Test events', session => removeTestEvents({ Club, UniversityContent, EventRegistration, AttendanceRecord, AttendanceSession, session })],
     ['Notifications', session => removeOldNotifications({ WorkflowNotification, NotificationDispatch, session })],
     ['Test leftovers', session => removeTestLeftovers({ StudentFeedback, CirclePass, UniversityContent, AccountPhoto, StudentAccount, ClubAccount,
-      ContentRequest, SpeakerInvite, EventRegistration, AttendanceRecord, session })]];
+      ContentRequest, SpeakerInvite, EventRegistration, AttendanceRecord, session })],
+    ['Wrong details', session => fixWrongDetails({ Club, StudentAccount, session })],
+    ['Sign-in', session => removePasswords({ ClubAccount, AdminAuthState, session })],
+    ['Expired rows', session => removeExpired({ request, session })]];
   let left = 0;
   for (const [name, work, safe] of jobs) {
     const saves = apply && (safe || !auto);
