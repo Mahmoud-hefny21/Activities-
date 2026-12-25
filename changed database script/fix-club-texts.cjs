@@ -1,16 +1,21 @@
 // The clubs' own words with their grammar, spelling and punctuation corrected; what they say is the same.
+// Two were about another club and say the right thing now: what ACPC asks for (programming, not healthcare) and the full name of CDC (a dental charity club, not career development).
 // Asked for by the owner on 2026-12-25. Part of fix-club-data.cjs, also with --auto. Only the exact old text is replaced: one that someone wrote since stays.
 // Runs after fix-taglines.cjs, so some old taglines here are the ones it wrote.
 const TEXTS = {
   'Utopia': { description: ['Ushering and crowd controlling', 'Ushering and crowd control.'] },
   'MIU-MUNAL': { category: ['Public Speaking,Leadership,Community Development,', 'Public Speaking, Leadership, Community Development'] },
-  'CDC': { category: ['Charitable, dental focused club', 'Charitable, Dental-Focused Club'] },
+  'CDC': { committee: ['Career Development Club', 'CDC Club'], category: ['Charitable, dental focused club', 'Charitable, Dental-Focused Club'] },
   'DIMAS': {
     category: ['Awareness, medical, drug information', 'Awareness, Medical, Drug Information'],
     description: ['Awareness and Charity', 'A student club for medical awareness, drug information, and charity.']
   },
   'IEEE MIU SB': { description: ['Technical Club', 'A technical student club for engineering and technology.'] },
-  'ACPC': { tagline: ['Problem solving and competitive programming', 'Empowering minds through coding, competition, and collaboration.'] },
+  'ACPC': {
+    tagline: ['Problem solving and competitive programming', 'Empowering minds through coding, competition, and collaboration.'],
+    requirements: ['Passion for healthcare, teamwork, communication skills, responsibility, commitment, leadership, and willingness to learn.',
+      'Passion for programming, teamwork, communication skills, responsibility, commitment, leadership, and willingness to learn.']
+  },
   'Tuners': {
     committee: ['Tunners Club', 'Tuners Club'],
     tagline: ['MIU Official Music Club', 'MIU’s official music club'],
