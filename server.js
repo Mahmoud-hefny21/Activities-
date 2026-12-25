@@ -7304,8 +7304,9 @@ app.put('/api/student-auth/profile', requireStudentAuth, async (req, res) => {
   const profile = {
     name: personNameCase(cleanText(submittedProfile.name, 160)) || req.studentAccount.name,
     universityId: studentFields.resolveMiuId(submittedProfile.universityId, req.studentAccount.email),
-    major: studentFields.facultyName(submittedProfile.major) || cleanText(submittedProfile.major, 120),
-    phone: cleanText(submittedProfile.phone, 40)
+    // A field the request does not name keeps what is saved; an empty one clears it.
+    major: submittedProfile.major === undefined ? req.studentAccount.major || '' : studentFields.facultyName(submittedProfile.major) || cleanText(submittedProfile.major, 120),
+    phone: submittedProfile.phone === undefined ? req.studentAccount.phone || '' : cleanText(submittedProfile.phone, 40)
   };
   if (profile.universityId === null) return res.status(422).json({ message: studentFields.MIU_ID_HINT });
   try {
@@ -9211,6 +9212,12 @@ app.get('/attendance', (req, res) => sendPage(res, '/attendance.html'));
 app.get('/assets/vendor/exceljs.min.js', (req, res) => res.sendFile(path.join(__dirname, 'node_modules', 'exceljs', 'dist', 'exceljs.min.js')));
 // Pages are React (client/views), rendered by services/platform/react-pages.js; public/ holds assets only.
 app.use(servePages);
+// Pictures that moved to Cloudinary: saved events, posts and requests still name the old address.
+const { LEGACY_IMAGES } = require('./services/platform/legacy-images');
+app.get(Object.keys(LEGACY_IMAGES), (req, res, next) => {
+  const moved = LEGACY_IMAGES[req.path.toLowerCase()];
+  if (moved) res.redirect(301, moved); else next();
+});
 app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders: require('./services/platform/static-assets').staticAssetHeaders
 }));

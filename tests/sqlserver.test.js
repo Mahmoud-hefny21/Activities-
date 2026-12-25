@@ -72,6 +72,9 @@ test('SQL predicates bind attacker-controlled values and reject identifier/opera
   assert.throws(() => compile(spec('StudentAccount'), { 'email]; DROP': 'x' }), /field path/);
   assert.throws(() => compile(spec('StudentAccount'), { email: { $regex: '.*' } }), /Unsupported/);
   assert.throws(() => compile(spec('StudentAccount'), { __proto__: null, constructor: 'x' }), /field path/);
+  // Neither may become a condition that is true for every row.
+  assert.throws(() => compile(spec('StudentAccount'), { email: /^qa/ }), /Unsupported/);
+  assert.throws(() => compile(spec('StudentAccount'), { email: {} }), /Unsupported/);
 });
 test('query compilation preserves null/missing checks, trailing-space equality and nested role scopes', () => {
   assert.match(compile(spec('Club'), { archivedAt: null }).text, /IS NULL/);

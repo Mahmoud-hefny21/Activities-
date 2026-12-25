@@ -67,6 +67,8 @@ function compile(spec, filter = {}) {
         if (Array.isArray(rule)) throw new Error('Exact array filters require an explicit repository operation.');
         return scalarMatch(rule);
       }
+      // Without an operator the condition would be true for every row, and a delete would empty the table.
+      if (rule instanceof RegExp || !Object.keys(rule).length) throw new Error(`Unsupported SQL predicate for ${path}`);
       return Object.entries(rule).map(([op, value]) => {
         if (op === '$eq') return scalarMatch(value);
         if (op === '$ne') return value == null && !arrayPath ? `${scalar} IS NOT NULL` : `NOT (${scalarMatch(value)})${!arrayPath && value != null ? ` OR ${scalar} IS NULL` : ''}`;
