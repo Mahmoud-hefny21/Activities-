@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import tools from '../../lib/admin-dashboard-tools.mjs';
-import { confirmAction, matches, openDashboard, request, roleLabel, send, smallImage, toastError } from '../../lib/admin-api.mjs';
+import { confirmAction, isStaff, matches, openDashboard, request, roleLabel, send, smallImage, toastError } from '../../lib/admin-api.mjs';
 import { Avatar, Button, ConfirmHost, Dialog, Icon, isEdited } from './admin-ui.jsx';
 
 const $ = id => document.getElementById(id);
@@ -62,7 +62,7 @@ function Palette({ onClose, openAs }) {
     const actions = [
       ['add-club', 'plus', 'Add a club', 'Create a new club page', go('/admin/clubs?club=new')],
       ['add-head', 'crown', 'Add a committee head', 'Give an account a committee', go('/admin/heads?email=new')],
-      ['add-staff', 'userPlus', 'Give someone dashboard access', 'Add or change a staff account', go('/admin/staff?email=new')],
+      ['add-staff', 'userPlus', 'Give someone dashboard access', 'Staff or a club leader', go('/admin/staff?email=new')],
       ['open-as', 'switch', 'Open a dashboard as another role', 'President, Dean, PR, any club or committee', openAs],
       ['password', 'key', 'Reset someone’s password', 'Send a reset link to their email', go('/admin/account-passwords')],
       ['members-excel', 'download', 'Download all club members', 'Excel, one sheet per club', go('/api/admin/club-members.xlsx')],
@@ -82,14 +82,14 @@ function Palette({ onClose, openAs }) {
     }
     for (const account of found.accounts) {
       const person = people.get(account.email) || { name: account.email.split('@')[0], email: account.email, places: [] };
-      person.places.unshift(...new Set((account.assignments?.length ? account.assignments : [account]).map(item => roleLabel(item.role)))); person.staff = true; people.set(account.email, person);
+      person.places.unshift(...new Set((account.assignments?.length ? account.assignments : [account]).map(item => roleLabel(item.role)))); person.page = isStaff(account) ? 'staff' : 'club-leaders'; people.set(account.email, person);
     }
     return [
       { title: 'Tools', items: tools.filter(item => matches(query, item.title, item.pageTitle, item.words)).slice(0, 8).map(item => tool(item.id)) },
       { title: 'Actions', items: actions.filter(item => matches(query, item.title, item.note)).slice(0, 4) },
       { title: 'Clubs', items: found.clubs.filter(club => matches(query, club.name, club.category)).slice(0, 6).map(club => ({ key: 'club-' + club.id, title: club.name, note: club.category, image: club.image ? smallImage(club.image, 96) : '', run: go('/admin/clubs?club=' + club.id) })) },
       { title: 'People', items: [...people.values()].filter(person => matches(query, person.name, person.email)).slice(0, 8).map(person => ({ key: 'person-' + (person.email || person.name), title: person.name, image: '',
-        note: [person.email, ...new Set(person.places)].filter(Boolean).slice(0, 4).join(', '), run: go(person.staff ? '/admin/staff?email=' + encodeURIComponent(person.email) : '/admin/members?q=' + encodeURIComponent(person.email || person.name)) })) }
+        note: [person.email, ...new Set(person.places)].filter(Boolean).slice(0, 4).join(', '), run: go(person.page ? `/admin/${person.page}?email=` + encodeURIComponent(person.email) : '/admin/members?q=' + encodeURIComponent(person.email || person.name)) })) }
     ];
   }, [query, found]);
   return <Chooser label="Find anything" placeholder="Find a tool, club or person" groups={groups} query={query} onQuery={setQuery} onClose={onClose}>Nothing matches “{query}”. Try part of a name or an email.</Chooser>;

@@ -207,13 +207,13 @@
   .ad-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .ad-stats:has(> :nth-child(6)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .ad-stats > * {
-    position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: center; column-gap: 14px;
+    position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; column-gap: 14px;
     padding: 16px 18px; border-radius: 18px; color: var(--ad-ink); text-decoration: none;
     transition: border-color .15s, transform .15s, box-shadow .15s;
   }
   .ad-stats > :not(:has(.ad-icon)) { grid-template-columns: minmax(0, 1fr); }
   .ad-stats a:hover { border-color: color-mix(in srgb, var(--ad-accent-text) 45%, transparent); transform: translateY(-2px); box-shadow: 0 14px 26px -18px rgb(110 18 34 / .42); }
-  .ad-stats .ad-icon { grid-row: 1 / span 3; align-self: center; box-sizing: content-box; width: 20px; height: 20px; padding: 12px; border: 1px solid color-mix(in srgb, var(--ad-accent-text) 12%, transparent); border-radius: 14px; background: var(--ad-hover); color: var(--ad-icon); }
+  .ad-stats .ad-icon { grid-row: 1 / span 3; align-self: start; box-sizing: content-box; width: 20px; height: 20px; padding: 12px; border: 1px solid color-mix(in srgb, var(--ad-accent-text) 12%, transparent); border-radius: 14px; background: var(--ad-hover); color: var(--ad-icon); }
   .ad-stats strong { font-size: 24px; font-weight: 850; line-height: 1.15; letter-spacing: -.025em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
   .ad-stats span { margin-top: 2px; color: var(--ad-ink-2); font-size: 13px; font-weight: 600; }
   .ad-stats small { color: var(--ad-ink-3); font-size: 12.5px; }

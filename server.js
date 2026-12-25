@@ -314,8 +314,6 @@ const clubsFile = path.join(dataDirectory, 'clubs.json');
 const homepageFile = path.join(dataDirectory, 'homepage.json');
 const adminCredentialsFile = path.join(dataDirectory, 'admin.json');
 const clubAccountsFile = path.join(dataDirectory, 'club-accounts.json');
-const clubViewsFile = path.join(dataDirectory, 'club-views.json');
-const eventViewsFile = path.join(dataDirectory, 'event-views.json');
 const picsDirectory = path.join(__dirname, 'public', 'assets', 'img', 'pics');
 
 fs.mkdirSync(dataDirectory, { recursive: true });
@@ -395,8 +393,7 @@ let homepageSettings = readJsonFile(homepageFile, {
   subtitle: 'Explore all clubs and apply to the ones that match your interests.'
 });
 let adminCredentials = readJsonFile(adminCredentialsFile, null);
-const viewCounts = require('./services/content/view-counts').createViewCounts({ SiteSetting,
-  oldCounts: { clubs: readJsonFile(clubViewsFile, {}), events: readJsonFile(eventViewsFile, {}) } });
+const viewCounts = require('./services/content/view-counts').createViewCounts({ SiteSetting });
 let sessionSecret = process.env.ADMIN_SESSION_SECRET || adminCredentials?.sessionSecret || crypto.randomBytes(32).toString('hex');
 if (httpSecurity.production(process.env) && (!process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_SESSION_SECRET.length < 32)) {
   throw new Error('Production requires an explicit ADMIN_SESSION_SECRET of at least 32 characters. Configure it before deploying.');
@@ -1287,7 +1284,7 @@ async function requireStudentAuth(req, res, next) {
       // A staff session signed in with a password has no verified student identity; say so instead of
       // a generic "sign in", which reads as a login loop to someone who is already signed in.
       if (await getClubAccountFromRequest(req, res)) return res.status(401).json({ code: 'STUDENT_SESSION_REQUIRED',
-        message: 'This is a staff account. Sign in with your student Google account.' });
+        message: 'Sign in with your student Google account.' });
       return res.status(401).json({ message: 'Sign in with your verified MIU account to check in.' });
     }
     await reverseAttendanceService.bindDevice(account, req, res);

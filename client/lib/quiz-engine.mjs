@@ -76,6 +76,13 @@ function userTags(answers) {
   return tags;
 }
 
+// Equal clubs take turns: the order depends on the answers, so no club is always first, and the server and the browser agree.
+const turn = (club, answers) => {
+  let hash = 0;
+  for (const letter of QUESTIONS.map(q => answers[q.id]).join() + club.id) hash = Math.imul(hash ^ letter.charCodeAt(0), 16777619) >>> 0;
+  return Math.imul(hash ^ hash >>> 15, 2246822519) >>> 0;
+};
+
 // Top clubs for these answers; closed clubs are left out. The club picked in the last question comes first.
 function recommend(clubs, answers, count = 3) {
   const tags = userTags(answers), picked = String(answers.q10 || '').replace('q10-', '');
@@ -85,7 +92,7 @@ function recommend(clubs, answers, count = 3) {
     const isPicked = picked !== '' && String(club.id) === picked;
     return { club, isPicked, score: reasons.reduce((sum, [, value]) => sum + value, 0),
       reasons: reasons.length ? reasons.slice(0, 2).map(([tag]) => TAGS[tag]?.label || ownInterest(club).label) : [ownInterest(club).label] };
-  }).filter(row => row.score > 0 || row.isPicked).sort((a, b) => b.isPicked - a.isPicked || b.score - a.score || Number(b.club.id) - Number(a.club.id));
+  }).filter(row => row.score > 0 || row.isPicked).sort((a, b) => b.isPicked - a.isPicked || b.score - a.score || turn(b.club, answers) - turn(a.club, answers) || Number(b.club.id) - Number(a.club.id));
   const best = Math.max(...rows.map(row => row.score), 0);
   if (rows[0]?.isPicked) rows[0].score = best || 1;
   const top = rows[0]?.score || 1;

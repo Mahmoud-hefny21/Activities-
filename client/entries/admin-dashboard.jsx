@@ -16,6 +16,7 @@ const native = {
   members: () => import('../components/admin/admin-people.jsx').then(module => module.Members),
   graduates: () => import('../components/admin/admin-graduates.jsx').then(module => module.Graduates),
   staff: () => import('../components/admin/admin-people.jsx').then(module => module.Staff),
+  'club-leaders': () => import('../components/admin/admin-people.jsx').then(module => module.ClubLeaders),
   supervisors: () => import('../components/admin/admin-people.jsx').then(module => module.Advisors),
   homepage: () => import('../components/admin/admin-website.jsx').then(module => module.Homepage),
   'website-content': () => import('../components/admin/admin-website.jsx').then(module => module.WebsiteContent),

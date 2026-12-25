@@ -21,9 +21,9 @@ anything users see or do. Read all of this before changing code.
    `node scripts/build-original-sync.cjs`; data = `changed database script/fix-club-data.cjs`. These only add and edit, never delete.
    What the university edited or added in its database is never replaced or deleted: `fix-club-data.cjs --auto` (deployment, `npm start`) only fills in what is empty and prints the rest.
    (exceptions the owner asked for, only with the full `--apply` command: the six test events in `remove-test-club-events.cjs`, the notifications from
-   before 2026-12-21 in `remove-old-notifications.cjs`, and `remove-test-leftovers.cjs`; and by itself, also on a deployment: `remove-temporary-and-passwords.cjs`, which deletes expired rows, the passwords staff chose and old administrator sign-ins).
-4. **Never commit** `.env*` or `database-backup/`. Views are counted in the database (`services/content/view-counts.js`);
-   `data/club-views.json` and `data/event-views.json` are only the numbers it starts from.
+   before 2026-12-21 in `remove-old-notifications.cjs`, and `remove-test-leftovers.cjs`; and by itself, also on a deployment: `remove-temporary-and-passwords.cjs`, which deletes expired rows, the passwords staff chose and old administrator sign-ins, and
+   `reset-test-numbers.cjs`, which once deletes the views, ratings and quiz results from before 2026-12-26).
+4. **Never commit** `.env*` or `database-backup/`. Views are counted in the database (`services/content/view-counts.js`).
 5. Do not re-add `.html` files. Pages are React files rendered by the server.
 6. Work in small slices. Test each slice and commit it before starting the next one.
 
@@ -53,6 +53,7 @@ anything users see or do. Read all of this before changing code.
 - Who is in a club: the list inside each club (`memberRoster`) and accepted applications are what the site writes. The `ClubMember` table (migration 023) links them to the
   club, the student account and the application, and the database's own triggers keep it right: never write to it. `database/query.js` finds a person's clubs in it;
   without the table it reads the lists as before. The view `ClubMemberSource` lists what a club wrote differently from the student account.
+- Presidents, vice presidents, heads and ushers are students, never staff: in Admin they are under "Club leaders", and "Staff accounts" counts only the university's people (`isStaff` in `client/lib/admin-api.mjs`).
 - Whoever gets a role in a club (head, co-head, vice president, president) is in its members list: `openBadges().set` adds them (`services/clubs/new-member.js`).
   At every sign-in `syncPersonToClubs` (`server.js`) adds a leader who is still missing and fills in
   what their clubs do not know from the profile. It never replaces what a club or the university wrote; only an edit by the student does.

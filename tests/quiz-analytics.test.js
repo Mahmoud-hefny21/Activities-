@@ -62,6 +62,17 @@ test('quiz has 10 short questions and recommends the 3 best open clubs', () => {
   assert.ok(top.every(row => row.club.status !== 'closed'));
   assert.ok(top[0].reasons.includes('technology'));
 });
+test('two equal clubs share the points: neither is always first', () => {
+  const twins = [{ id: 7, name: 'Choir', category: 'music', status: 'open' }, { id: 8, name: 'Tuners', category: 'music', status: 'open' }, { id: 9, name: 'Coders', category: 'programming', status: 'open' }];
+  const wins = { 7: 0, 8: 0 };
+  for (let i = 0; i < 200; i++) {
+    const given = Object.fromEntries(engine.QUESTIONS.map((q, index) => [q.id, q.options[Math.floor(i / 3 ** index) % q.options.length].id]));
+    const sent = { ...given, q1: 'q1-performance', q10: '' }, order = engine.recommend(twins, sent).map(row => row.club.id).filter(id => id !== 9);
+    assert.deepEqual(engine.recommend([...twins].reverse(), sent).map(row => row.club.id).filter(id => id !== 9), order, 'the order of the list does not matter');
+    wins[order[0]]++;
+  }
+  assert.ok(Math.min(wins[7], wins[8]) > 70, JSON.stringify(wins));
+});
 test('totals are private, start at zero, include new clubs and use current names', async () => {
   const f = fixture();
   assert.equal((await f.call('GET', '/api/admin/quiz-points')).statusCode, 401);

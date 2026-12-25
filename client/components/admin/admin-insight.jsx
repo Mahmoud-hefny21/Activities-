@@ -46,7 +46,7 @@ export function ClubPerformance() {
       return { ...club, state: club.archivedAt ? 'archived' : club.status, applied: own.length, accepted, rate: percent(accepted, own.length), views: seen.find(item => Number(item.clubId) === Number(club.id))?.views || 0 }; });
     const most = Math.max(1, ...rows.map(club => club.views)), accepted = sent.filter(item => item.status === 'accepted').length;
     return <>
-      <Stats items={[{ icon: 'eye', label: 'Club page views', value: number(rows.reduce((sum, club) => sum + club.views, 0)) }, { icon: 'clipboard', label: 'Applications', value: number(sent.length), href: '/admin/applications' }, { icon: 'check', label: 'Accepted', value: `${percent(accepted, sent.length)}%`, note: `${number(accepted)} of ${number(sent.length)}` },
+      <Stats items={[{ icon: 'eye', label: 'Club page views', value: number(rows.reduce((sum, club) => sum + club.views, 0)) }, { icon: 'clipboard', label: 'Applications', value: number(sent.length), href: '/admin/applications' }, { icon: 'check', label: `Accepted (${number(accepted)} of ${number(sent.length)})`, value: `${percent(accepted, sent.length)}%` },
         { icon: 'door', label: 'Full or closed clubs', value: number(active.filter(club => ['full', 'closed'].includes(club.status)).length) }, { icon: 'archive', label: 'Archived clubs', value: number(old.length), href: '/admin/archives' }]} />
       <DataList rows={rows} noun={['club']} searchLabel="Search clubs" search={club => [club.name, club.category]} sort="-views"
         columns={[{ key: 'name', label: 'Club', sort: club => club.name, cell: club => <RowTitle avatar title={club.name} image={club.image && smallImage(club.image, 96)} note={club.category} href={club.archivedAt ? undefined : `/admin/clubs?club=${club.id}`} /> },
@@ -73,7 +73,7 @@ export function EventPerformance() {
 export function QuizPoints() {
   const source = useData('/api/admin/quiz-points', 'quiz-points');
   return <Loaded sources={[source]}>{({ totalSubmissions, clubs }) => { const most = Math.max(1, ...clubs.map(club => club.points)), ranked = [...clubs].sort((a, b) => b.points - a.points).map((club, index) => ({ ...club, id: club.clubId, rank: index + 1 })); return <>
-    <Stats items={[{ icon: 'users', label: 'Accounts counted', value: number(totalSubmissions), note: 'Each account counts once' }, { icon: 'star', label: 'Points given', value: number(clubs.reduce((sum, club) => sum + club.points, 0)) }, { icon: 'crown', label: 'Leading club', value: ranked[0]?.points ? ranked[0].name : '–' }]} />
+    <Stats items={[{ icon: 'users', label: 'Accounts counted', value: number(totalSubmissions) }, { icon: 'star', label: 'Points given', value: number(clubs.reduce((sum, club) => sum + club.points, 0)) }, { icon: 'crown', label: 'Leading club', value: ranked[0]?.points ? ranked[0].name : '–' }]} />
     {!totalSubmissions && <Notice>No quiz results yet.</Notice>}
     <DataList rows={ranked} noun={['club']} searchLabel="Search clubs" search={club => [club.name]}
       columns={[{ key: 'rank', label: 'Place', sort: club => club.rank, cell: club => club.rank }, { key: 'name', label: 'Club', sort: club => club.name, cell: club => <RowTitle title={club.name} /> }, { key: 'points', label: 'Points', sort: club => club.points, cell: club => <Meter value={club.points} max={most} label={number(club.points)} /> }]} />
@@ -82,7 +82,7 @@ export function QuizPoints() {
 export function Visitors() {
   const source = useData('/api/admin/visitor-analytics', 'analytics');
   return <Loaded sources={[source]}>{data => { const minutes = data.activeWindowMinutes ?? 5; return <>
-    <Stats items={[{ icon: 'eye', label: 'On the website now', value: number(data.activeVisitors), note: `In the last ${minutes} minutes` }, { icon: 'userCheck', label: 'Signed in now', value: number(data.activeSignedInAccounts) }, { icon: 'users', label: 'Guests now', value: number(data.activeGuestVisitors) },
+    <Stats items={[{ icon: 'eye', label: 'On the website now', value: number(data.activeVisitors) }, { icon: 'userCheck', label: 'Signed in now', value: number(data.activeSignedInAccounts) }, { icon: 'users', label: 'Guests now', value: number(data.activeGuestVisitors) },
       { icon: 'globe', label: 'Visitors in total', value: data.uniqueVisitors == null ? '–' : number(data.uniqueVisitors) }, { icon: 'database', label: 'IP addresses in total', value: data.uniqueIpAddresses == null ? '–' : number(data.uniqueIpAddresses) }]} />
     <DataList rows={(data.activePeople || []).map((person, index) => ({ ...person, id: person.deviceCode || index }))} noun={['person online', 'people online']} searchLabel="Search who is online" search={person => [person.name, person.email, person.label, person.deviceName, person.browserName, person.ipAddress, person.deviceCode]}
       columns={[{ key: 'name', label: 'Person', sort: person => person.name || person.email || person.label, cell: person => <RowTitle avatar title={person.name || person.email || 'Visitor'} note={person.name && person.email} /> }, { key: 'label', label: 'Account', sort: person => person.label, cell: person => person.label },

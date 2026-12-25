@@ -1,6 +1,6 @@
 // The admin overview: find anything, what needs a decision, the numbers, and what happened last.
 import { useEffect, useState } from 'react';
-import { CLUB_GAPS, clubGaps, count, eventDay, isChange, number, readLog, shortDate, timeAgo } from '../../lib/admin-api.mjs';
+import { CLUB_GAPS, clubGaps, count, eventDay, isChange, isStaff, number, readLog, shortDate, timeAgo } from '../../lib/admin-api.mjs';
 import { Button, Empty, Icon, Loading, Notice, Panel, Stats, STATUS_LABELS, useData } from './admin-ui.jsx';
 
 const ACTIONS = [['/admin/clubs?club=new', 'plus', 'Add a club'], ['/admin/publishing', 'megaphone', 'Publish'], ['/admin/staff?email=new', 'userPlus', 'Give access'],
@@ -90,7 +90,7 @@ export function Overview() {
         { icon: 'users', label: 'Active clubs', value: number(clubs.data.length), href: '/admin/clubs' },
         { icon: 'addressBook', label: 'Club members', value: number(clubs.data.reduce((sum, club) => sum + Number(club.members || 0), 0)), href: '/admin/members' },
         { icon: 'clipboard', label: 'Applications', value: number(applications.data.length), href: '/admin/applications' },
-        { icon: 'shield', label: 'Staff accounts', value: staff.data ? number(staff.data.accounts.length) : '–', href: '/admin/staff' },
+        { icon: 'shield', label: 'Staff accounts', value: staff.data ? number(staff.data.accounts.filter(isStaff).length) : '–', href: '/admin/staff' },
         { icon: 'calendar', label: 'Upcoming events', value: number(events.filter(event => event.day >= today).length), href: '/admin/website-content?type=events' },
         { icon: 'cap', label: 'Students checked in', value: attendance.data ? number(attendance.data.totals?.students) : '–', href: '/admin/student-attendance' }
       ]} />

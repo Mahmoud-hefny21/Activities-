@@ -4,7 +4,7 @@
 // Trial run (saves nothing):  node "changed database script/fix-club-data.cjs"
 // Save:                       node "changed database script/fix-club-data.cjs" --apply --database <name>
 // Every deployment, "npm start" and fix-club-data.cmd run it with --auto, on the database in .env. Decided by the owner on 2026-12-25: --auto never
-// replaces or deletes what is saved there, except expired rows, chosen staff passwords and old administrator sign-ins (remove-temporary-and-passwords.cjs, the owner asked for that). It fills in what is empty; the rest is only printed ("LEFT AS IT IS") for a person to decide. Uses the site's own .env database settings. Nobody is removed and nobody loses a role. A second run finds nothing to do.
+// replaces or deletes what is saved there, except expired rows, chosen staff passwords and old administrator sign-ins (remove-temporary-and-passwords.cjs) and the numbers of testing before 2026-12-26 (reset-test-numbers.cjs); the owner asked for both. It fills in what is empty; the rest is only printed ("LEFT AS IT IS") for a person to decide. Uses the site's own .env database settings. Nobody is removed and nobody loses a role. A second run finds nothing to do.
 // The trial run makes the same changes in a transaction and rolls them back, so what it prints is what --apply saves.
 const path = require('node:path');
 const { committeeKey, sameCommittee, withoutHeadTitle } = require('../services/clubs/committee-match');
@@ -19,6 +19,7 @@ const structure = require('./database-structure.cjs');
 const { removeTestEvents } = require('./remove-test-club-events.cjs');
 const { removeOldNotifications } = require('./remove-old-notifications.cjs');
 const { removeTestLeftovers } = require('./remove-test-leftovers.cjs');
+const { resetTestNumbers } = require('./reset-test-numbers.cjs');
 const { fixWrongDetails, removePasswords, removeExpired } = require('./remove-temporary-and-passwords.cjs');
 const { joinLeaders } = require('./add-leaders-to-members.cjs');
 const { addSignedCertificate } = require('./add-signed-certificate.cjs');
@@ -410,7 +411,8 @@ async function main() {
   // A new connection: the SQL above leaves settings behind (NOCOUNT) that make every save look like a conflict.
   await persistence.disconnect();
   await persistence.connect();
-  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceAssignment, AttendanceSession, EventRegistration, UniversityContent, NotificationDispatch, ContentRequest, SpeakerInvite, AdminAuthState } = require('../models');
+  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceAssignment, AttendanceSession, EventRegistration, UniversityContent, NotificationDispatch, ContentRequest, SpeakerInvite, AdminAuthState, SiteSetting } = require('../models');
+  const { QuizSubmission } = require('../services/clubs/quiz-analytics');
   const { AccountPhoto } = require('../services/accounts/account-photo');
   const { StudentFeedback } = require('../services/content/student-feedback');
   const { CirclePass } = require('../services/attendance/circle-pass-model');
@@ -452,6 +454,7 @@ async function main() {
       ContentRequest, SpeakerInvite, EventRegistration, AttendanceRecord, session })],
     ['Wrong details', session => fixWrongDetails({ Club, StudentAccount, session })],
     ['Sign-in', session => removePasswords({ ClubAccount, AdminAuthState, session }), true],
+    ['Test numbers', session => resetTestNumbers({ SiteSetting, StudentFeedback, QuizSubmission, UniversityContent, session }), true],
     ['Expired rows', session => removeExpired({ request, session }), true]];
   let left = 0;
   for (const [name, work, safe] of jobs) {
@@ -474,7 +477,7 @@ async function main() {
   }
   if (!auto) for (const line of joinedNames) console.log(`Names: ${line}`);
   for (const line of checkStaff(accounts, allClubs)) { console.log(`Staff: PLEASE CHECK: ${line}`); questions += 1; }
-  console.log(`\nChecked ${clubs.length} clubs, ${clubs.reduce((sum, club) => sum + (club.memberRoster || []).length, 0)} memberships, ${students.length} student accounts, ${accounts.length} staff accounts.`);
+  console.log(`\nChecked ${clubs.length} clubs, ${clubs.reduce((sum, club) => sum + (club.memberRoster || []).length, 0)} memberships, ${students.length} student accounts, ${accounts.length} accounts with a role.`);
   console.log(`${database}: ${fixes} ${apply ? 'fixed' : 'to fix (trial run, nothing saved)'}, ${left} left as they are, ${questions} for you to check, ${failures} failed`);
   process.exit(failures ? 1 : 0);
 }

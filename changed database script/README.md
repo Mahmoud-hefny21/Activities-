@@ -188,6 +188,8 @@ first `npm start` of a version:
   deleted; the administrator in `.env` is not touched, and without one there nothing is deleted
 - expired rows are deleted: visits, sign-in attempts, password request limits, old attendance QR codes and old links of phones to
   accounts. Attendance stays
+- the numbers building and testing the website left behind go once (`reset-test-numbers.cjs`): page views are back to 0, and ratings and
+  quiz results from before 2026-12-26 are deleted. Votes in polls stay, and so does everything after that date
 
 Only the full command also gives two neighbours in a club's list their own phone numbers when they have each other's, and one club the
 major that the account and at least three other clubs have, when all their other clubs agree. A deployment prints these for the university.

@@ -19,7 +19,7 @@ it('lists clubs in home page order and shows who is missing', async () => {
   const { host } = await openAdmin('clubs', answers, <Clubs />);
   expect([...host.querySelectorAll('.ad-row-name')].map(text)).toEqual(['ACPC', 'Tuners', 'Rawi']);
   expect(text(row('Tuners'))).toContain('lead');
-  expect(within(row('Rawi')).getByText('Add a President').getAttribute('href')).toBe('/admin/staff?email=new&club=2&role=president');
+  expect(within(row('Rawi')).getByText('Add a President').getAttribute('href')).toBe('/admin/club-leaders?email=new&club=2&role=president');
 });
 
 it('changes one status without losing the other details, and asks before it opens a club', async () => {

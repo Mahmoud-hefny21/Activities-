@@ -103,6 +103,16 @@ it('adds a role to someone who already has an account instead of replacing the o
   expect(writes()[0].body.assignments.map(item => [item.role, item.assignedClubIds])).toEqual([['head', [1]], ['supervisor', [1, 9]], ['president', [2]]]);
 });
 
+it('lists club leaders apart from staff', async () => {
+  const people = { ...answers, '/api/admin/staff-accounts': { ...answers['/api/admin/staff-accounts'], accounts: [...accounts, { email: mail('adam'), updatedAt: '2026-12-01', assignments: [{ role: 'president', clubId: 2, assignedClubIds: [] }] }] } };
+  const staff = await openAdmin('staff', people, <Staff />);
+  expect(text(staff.host.querySelector('tbody'))).not.toContain('Adam Said');
+  closeAdmin();
+  const leaders = await openAdmin('club-leaders', people, <Staff leaders />);
+  expect(text(leaders.host.querySelector('tbody'))).toContain('Adam Said');
+  expect([...leaders.host.querySelectorAll('tbody tr')]).toHaveLength(2);
+});
+
 it('protects administrators when accounts are removed together', async () => {
   const { writes } = await openAdmin('staff', answers, <Staff />);
   fireEvent.click(screen.getByLabelText('Select all 2 staff accounts'));

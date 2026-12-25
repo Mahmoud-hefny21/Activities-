@@ -137,7 +137,7 @@ test('a deployment only fills in what is empty: what the university typed stays'
 test('with --auto only the filling jobs and what the owner made automatic are saved', () => {
   const source = require('node:fs').readFileSync(require.resolve('../changed database script/fix-club-data.cjs'), 'utf8');
   const jobs = source.slice(source.indexOf('const jobs = ['), source.indexOf('let left = 0'));
-  assert.deepEqual([...jobs.matchAll(/session => (\w+)\([^\n]*(?:\n(?! *(?:\[|\.\.\.))[^\n]*)*/g)].filter(([text]) => /\), true\]/.test(text)).map(match => match[1]), ['fillClub', 'fixStudents', 'fixAttendance', 'addSignedCertificate', 'removePasswords', 'removeExpired']);
+  assert.deepEqual([...jobs.matchAll(/session => (\w+)\([^\n]*(?:\n(?! *(?:\[|\.\.\.))[^\n]*)*/g)].filter(([text]) => /\), true\]/.test(text)).map(match => match[1]), ['fillClub', 'fixStudents', 'fixAttendance', 'addSignedCertificate', 'removePasswords', 'resetTestNumbers', 'removeExpired']);
   assert.match(source, /const saves = apply && \(safe \|\| !auto\)/);
 });
 
@@ -152,4 +152,23 @@ test('a deployment adds the leaders who are missing from the members list, but n
   const { fixed } = await fillClub({ ...models, session: {}, clubId: 1 });
   assert.deepEqual(club.memberRoster.map(item => [item.email, item.position]), [[mail('in'), 'Head of PR'], [mail('media'), 'Head of Media']]);
   assert.match(fixed[0], /media@miuegypt\.edu\.eg: is in the members list now, as Head of Media/);
+});
+
+test('numbers from testing go once: views, ratings and quiz results of before the date, never a poll vote or a later one', async () => {
+  const { BEFORE, resetTestNumbers } = require('../changed database script/reset-test-numbers.cjs');
+  const old = new Date(BEFORE - 1), later = new Date(+BEFORE + 1), session = {};
+  const kept = (row, filter) => !(row.updatedAt < filter.updatedAt.$lt && !(filter.targetKey?.$nin || []).includes(row.targetKey));
+  const table = rows => ({ get rows() { return rows; }, countDocuments: filter => ({ session: async () => rows.filter(row => !kept(row, filter)).length }), deleteMany: async filter => { rows = rows.filter(row => kept(row, filter)); } });
+  const StudentFeedback = table([{ id: 1, targetKey: 'club', updatedAt: old }, { id: 2, targetKey: 'poll', updatedAt: old }, { id: 3, targetKey: 'club', updatedAt: later }]), QuizSubmission = table([{ id: 1, updatedAt: old }, { id: 2, updatedAt: later }]);
+  let record = { key: 'view-counts', createdAt: old, views: { clubs: { _1: 177 }, events: { _2_0: 3 } } };
+  const SiteSetting = { findOne: () => ({ session: () => ({ lean: async () => record }) }), updateOne: async (filter, change) => { record = { ...record, ...change.$set }; } };
+  const UniversityContent = { find: () => ({ select: () => ({ session: () => ({ lean: async () => [{ _id: 'poll' }] }) }) }) };
+  const run = async () => (await resetTestNumbers({ SiteSetting, StudentFeedback, QuizSubmission, UniversityContent, session })).fixed;
+  assert.deepEqual(await run(), ['177 club and 3 event page views are back to 0', '1 ratings deleted', '1 quiz results with their points deleted']);
+  assert.deepEqual([StudentFeedback.rows.map(row => row.id), QuizSubmission.rows.map(row => row.id)], [[2, 3], [2]]);
+  record.views.clubs._1 = 5; // real visitors after it
+  assert.deepEqual(await run(), []);
+  assert.equal(record.views.clubs._1, 5);
+  record = { key: 'view-counts', createdAt: later, views: { clubs: { _1: 9 } } }; // a database that started counting later
+  assert.deepEqual(await run(), []);
 });

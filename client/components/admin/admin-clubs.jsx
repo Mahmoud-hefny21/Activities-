@@ -39,8 +39,8 @@ export function Clubs() {
   const gaps = useMemo(() => clubGaps(staff.data?.accounts), [staff.data]);
   const person = (club, role, label) => {
     const [email, ...others] = leaders[club.id]?.[role] || [];
-    if (email) return <a className="ad-quiet-link" href={`/admin/staff?email=${encodeURIComponent(email)}`} title={[email, ...others].join('\n')}>{mailName(email)}{others.length > 0 && ` +${others.length}`}</a>;
-    return staff.data ? <a className="ad-missing" href={`/admin/${role === 'supervisor' ? 'supervisors' : 'staff'}?email=new&club=${club.id}${role === 'supervisor' ? '' : '&role=' + role}`}>Add {label}</a> : '';
+    if (email) return <a className="ad-quiet-link" href={`/admin/${role === 'supervisor' ? 'staff' : 'club-leaders'}?email=${encodeURIComponent(email)}`} title={[email, ...others].join('\n')}>{mailName(email)}{others.length > 0 && ` +${others.length}`}</a>;
+    return staff.data ? <a className="ad-missing" href={`/admin/${role === 'supervisor' ? 'supervisors' : 'club-leaders'}?email=new&club=${club.id}${role === 'supervisor' ? '' : '&role=' + role}`}>Add {label}</a> : '';
   };
   const columns = [
     { key: 'name', label: 'Club', sort: club => club.name, text: club => club.name, cell: club => <RowTitle avatar title={club.name} image={clubImage(club)} note={isPinned(club) ? `${club.category}, pinned on the home page` : club.category} onClick={() => open(club)} /> },
@@ -130,7 +130,7 @@ function ClubEditor({ id, clubs, leaders, onClose, onSaved }) {
         <Field optional label="President’s MIU email"><MiuEmail name="clubLoginEmail" required={false} /></Field>
         <Field optional label="Faculty Advisor’s MIU email"><MiuEmail name="supervisorEmail" required={false} /></Field></>
         : <><h3>Who runs it</h3><ul className="ad-lines is-wide">{[['president', 'President'], ['vice_president', 'Vice President'], ['supervisor', 'Faculty Advisor']].map(([role, label]) => <li key={role}><div><strong>{(people[role] || []).join(', ') || 'Nobody yet'}</strong><span>{label}</span></div>
-          <Button small href={people[role] ? `/admin/staff?email=${encodeURIComponent(people[role][0])}` : `/admin/staff?email=new&club=${id}&role=${role}`}>{people[role] ? 'Change' : 'Add'}</Button></li>)}</ul></>}
+          <Button small href={`/admin/${role === 'supervisor' ? 'staff' : 'club-leaders'}?email=${people[role] ? encodeURIComponent(people[role][0]) : `new&club=${id}&role=${role}`}`}>{people[role] ? 'Change' : 'Add'}</Button></li>)}</ul></>}
     </form>}</Loaded>
   </Dialog>;
 }

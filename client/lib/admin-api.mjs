@@ -171,6 +171,10 @@ export function clubGaps(accounts = []) {
   return { president: club => !presidents.has(Number(club.id)), advisor: club => !advisors.has(Number(club.id)), members: club => !Number(club.members), logo: club => !club.image };
 }
 // Who leads each club: { clubId: { president: [emails], vice_president: [emails], supervisor: [emails] } }.
+// A President, Vice President or committee head is a student with a role in a club, not staff.
+export const isClubRole = role => ['president', 'vice_president', 'head'].includes(role);
+export const isStaff = account => (account.assignments || []).some(item => !isClubRole(item.role));
+export const isLeader = account => (account.assignments || []).some(item => isClubRole(item.role));
 export function clubLeaders(accounts = []) {
   const leaders = {};
   for (const account of accounts) for (const item of account.assignments || []) {
