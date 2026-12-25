@@ -6,7 +6,7 @@ const read = file => fs.readFileSync(path.join(dir, file), 'utf8').replace(/\r\n
 
 // 008 supersedes 004 (replaying 004 rejects existing custom roles).
 // 017 permanently erases legacy ages, so it is intentionally separate.
-const steps = [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22];
+const steps = [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23];
 
 function migration(file) {
   const sql = read(file).replace(/^(?:SET XACT_ABORT ON;|SET QUOTED_IDENTIFIER ON;|BEGIN TRANSACTION;|COMMIT TRANSACTION;|GO)\n?/gm, '').trim();
@@ -50,7 +50,7 @@ function requiredColumns() {
 
 function generate() {
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
-  if (files.length !== 22 || files.some((f, i) => Number(f.slice(0, 3)) !== i + 1)) throw Error('Review migration list');
+  if (files.length !== 23 || files.some((f, i) => Number(f.slice(0, 3)) !== i + 1)) throw Error('Review migration list');
   const batches = steps.map(n => {
     const file = files[n - 1];
     return `  PRINT N'${file}';

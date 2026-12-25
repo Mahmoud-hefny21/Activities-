@@ -6,7 +6,7 @@ const Mixed = documents.Schema.Types.Mixed;
 
 const graduateSchema = new documents.Schema({
   email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 },
-  studentAccountId: { type: documents.Schema.Types.ObjectId, default: null, index: true },
+  studentAccountId: { type: documents.Schema.Types.ObjectId, ref: 'StudentAccount', default: null, index: true },
   name: { type: String, required: true, trim: true, maxlength: 160 },
   universityId: { type: String, default: '', trim: true, maxlength: 40 },
   major: { type: String, default: '', trim: true, maxlength: 120 },
@@ -30,7 +30,7 @@ const certificateFileSchema = new documents.Schema({
 
 const certificateTemplateSchema = new documents.Schema({
   fileName: { type: String, required: true, trim: true, maxlength: 200 },
-  fileId: { type: documents.Schema.Types.ObjectId, required: true },
+  fileId: { type: documents.Schema.Types.ObjectId, ref: 'CertificateFile', required: true },
   active: { type: Boolean, default: false },
   uploadedBy: { type: String, default: '', maxlength: 254 },
   page: { type: Mixed, default: {} }, // { width, height } in points
@@ -40,8 +40,8 @@ const certificateTemplateSchema = new documents.Schema({
 
 // Everything printed on one certificate, as it was on the day it was issued.
 const graduateCertificateSchema = new documents.Schema({
-  graduateId: { type: documents.Schema.Types.ObjectId, required: true, index: true },
-  fileId: { type: documents.Schema.Types.ObjectId, required: true },
+  graduateId: { type: documents.Schema.Types.ObjectId, ref: 'Graduate', required: true, index: true },
+  fileId: { type: documents.Schema.Types.ObjectId, ref: 'CertificateFile', required: true },
   templateName: { type: String, default: '', maxlength: 200 },
   studentName: { type: String, required: true, maxlength: 160 },
   activityCount: { type: Number, required: true },

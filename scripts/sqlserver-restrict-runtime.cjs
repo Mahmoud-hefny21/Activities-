@@ -33,7 +33,8 @@ IF DATABASE_PRINCIPAL_ID(N'miu_runtime_v1') IS NULL CREATE ROLE [miu_runtime_v1]
 ALTER ROLE [miu_runtime_v1] ADD MEMBER ${identifier(login)};
 ${catalog().map(spec => `GRANT ${spec.name === 'AuditLog' ? 'SELECT, INSERT' : 'SELECT, INSERT, UPDATE, DELETE'} ON OBJECT::${spec.table} TO [miu_runtime_v1];`).join('\n')}
 GRANT SELECT ON OBJECT::[dbo].[PlatformDatabaseState] TO [miu_runtime_v1];
-GRANT SELECT ON OBJECT::[dbo].[PlatformPublicRevision] TO [miu_runtime_v1];`);
+GRANT SELECT ON OBJECT::[dbo].[PlatformPublicRevision] TO [miu_runtime_v1];
+GRANT SELECT ON OBJECT::[dbo].[ClubMember] TO [miu_runtime_v1];`);
     await transaction.commit(); committed = true;
     candidate = await new sql.ConnectionPool({ ...config, user: login, password }).connect();
     const after = await privileges(candidate);

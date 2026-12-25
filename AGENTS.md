@@ -48,6 +48,9 @@ anything users see or do. Read all of this before changing code.
 - Clubs: a president or vice president adds and removes committees (`services/clubs/club-committees.js`, saved in the club's
   `committeeAvailability` with `created`) and gives a head extra tools (`services/clubs/head-permissions.js`; the names and groups
   are in `head-permissions.json`, which the popup reads too). The browser asks through `client/lib/club-access.js`.
+- Who is in a club: the list inside each club (`memberRoster`) and accepted applications are what the site writes. The `ClubMember` table (migration 023) links them to the
+  club, the student account and the application, and the database's own triggers keep it right: never write to it. `database/query.js` finds a person's clubs in it;
+  without the table it reads the lists as before. The view `ClubMemberSource` lists what a club wrote differently from the student account.
 - Attendance: two hours after an event's end time, `autoCheckOut` (`services/attendance/event-attendance-context.js`, run with the scheduled
   posts in `server.js`) checks out everyone still inside, with full attendance. `stayed()` there writes "(full)" or "(partial, …)" for every page and sheet.
   "End attendance" pressed during the event is its real end for both. A login from the last day never stops a

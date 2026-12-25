@@ -398,3 +398,16 @@ test('reconciliation cannot pass with untrusted constraints or a failed engine v
   } });
   await assert.rejects(verifyTarget({ ...audit, specs: [spec('StudentAccount')], counts: { StudentAccount: 0 } }), { number: 547 });
 });
+
+test('members are found in the linked table when the database has it, and in the lists when it does not', t => {
+  t.after(() => { runtime.connection.clubMembers = false; });
+  const text = filter => compile(spec('Club'), filter);
+  assert.match(text({ 'memberRoster.email': 'a@miuegypt.edu.eg' }).text, /OPENJSON/);
+  runtime.connection.clubMembers = true;
+  const one = text({ 'memberRoster.email': ' A@miuegypt.edu.eg' });
+  assert.match(one.text, /\[id\] IN \(SELECT \[clubId\] FROM \[dbo\]\.\[ClubMember\] WHERE \[memberId\] IS NOT NULL/);
+  assert.deepEqual(one.parameters.map(p => p.value), ['a@miuegypt.edu.eg']);
+  assert.match(text({ 'memberRoster.email': { $ne: 'a@b.c' } }).text, /NOT \(.*ClubMember/);
+  assert.equal(text({ 'memberRoster.email': { $in: ['a@b.c', 'd@e.f'] } }).parameters.length, 2);
+  for (const filter of [{ 'memberRoster.email': { $in: [] } }, { 'memberRoster.id': 'x' }, { 'memberRoster.email': { $exists: true } }]) assert.doesNotMatch(text(filter).text, /ClubMember/);
+});

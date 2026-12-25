@@ -477,7 +477,7 @@ const attendanceRecordSchema = new documents.Schema({
     role: { type: String, enum: ['attendee', 'organizer', 'usher', 'president', 'vice_president', 'head'] }
   },
   // The student's permanent account: their history stays complete whatever club, role or name they have later.
-  studentAccountId: { type: documents.Schema.Types.ObjectId, default: null },
+  studentAccountId: { type: documents.Schema.Types.ObjectId, ref: 'StudentAccount', default: null },
   universityId: { type: String, default: '', trim: true, maxlength: 40 },
   major: { type: String, default: '', trim: true, maxlength: 120 },
   attendanceAudience: { type: String, enum: ['members', 'all_students'], default: 'members', index: true },

@@ -2,6 +2,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { catalog } = require('../database/catalog');
 const { createTable, foreignKeys } = require('../database/schema');
+// The table of club members has no model: its migration is also its definition.
+const clubMembers = () => fs.readFileSync(path.join(__dirname, '../database/migrations/023-club-members.sql'), 'utf8').replace(/\r\n/g, '\n')
+  .replace(/^(?:--.*|SET .*|BEGIN TRANSACTION;|COMMIT TRANSACTION;)\n/gm, '').trim();
 function schemaSql() {
   const specs = catalog();
   return `-- University Clubs SQL Server schema v1. Generated from declared schemas.
@@ -36,6 +39,7 @@ CREATE TABLE [dbo].[PlatformMigrationItem] (
 ${specs.map(createTable).join('\n\n')}
 ${foreignKeys(specs).join('\n')}
 ${require('../database/public-revisions').notificationSchemaSql()}
+${clubMembers()}
 COMMIT TRANSACTION;
 `;
 }

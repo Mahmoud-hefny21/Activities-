@@ -75,3 +75,49 @@ test('real SQL: public revisions change with writes and roll back with the same 
     assert.deepEqual((await runtime.request().query(select)).recordset[0], before);
   } finally { await session.abortTransaction(); await runtime.disconnect(); }
 });
+
+test('real SQL: the club members table follows the member list, accepted applications and accounts', {
+  skip: process.env.SQLSERVER_INTEGRATION_TESTS !== 'true' ? 'Requires an explicitly configured isolated SQL Server test database.' : false
+}, async () => {
+  assert.notEqual(process.env.NODE_ENV, 'production');
+  const prefix = require('../database/config').sqlPrefix();
+  assert.equal(process.env[`${prefix}_MIGRATION_TARGET_DATABASE`], process.env[`${prefix}_DATABASE`]);
+  await runtime.connect({ readiness: false });
+  const { Club, Application, StudentAccount } = Object.fromEntries(catalog().map(s => [s.name, bindModel(s.model)]));
+  const suffix = crypto.randomBytes(6).toString('hex'), listed = `listed-${suffix}@example.test`, applied = `applied-${suffix}@example.test`, id = 900000000 + crypto.randomInt(99999999);
+  const session = new runtime.Session();
+  await session.begin();
+  const members = async () => (await runtime.request(session).input('id', id).query('SELECT * FROM [dbo].[ClubMember] WHERE [clubId] = @id ORDER BY [email];')).recordset;
+  try {
+    const text = Object.fromEntries(['committee', 'category', 'tagline', 'image', 'description', 'requirements'].map(key => [key, 'Test']));
+    await Club.create([{ id, name: `Members ${suffix}`, ...text, memberRoster: [{ memberType: 'new', id: 'm1', name: 'Typed Name', email: listed, phone: '0999', committee: 'PR', position: 'Member' }] }], { session });
+    let [row, ...others] = await members();
+    assert.deepEqual([row.email, row.memberId, row.committee, row.position, row.studentAccountId, others.length], [listed, 'm1', 'PR', 'Member', null, 0]);
+    assert.equal((await Club.find({ 'memberRoster.email': listed }).select('id').session(session).lean())[0].id, id);
+
+    const [student] = await StudentAccount.create([{ email: listed, name: 'Account Name', universityId: '2400012', phone: '0111' }], { session });
+    [row] = await members();
+    assert.equal(row.studentAccountId, String(student._id));
+
+    const [application] = await Application.create([{ id: id + 1, clubId: id, studentName: 'Applied Student', email: applied, universityId: '2400013', major: 'Law', phone: '0122', committee: 'HR', status: 'pending' }], { session });
+    assert.equal((await members()).length, 1);
+    await Application.updateOne({ _id: application._id }, { $set: { status: 'accepted' } }, { session });
+    row = (await members()).find(item => item.email === applied);
+    assert.deepEqual([row.applicationId, row.memberId, row.committee], [String(application._id), null, 'HR']);
+    assert.equal(await Club.exists({ 'memberRoster.email': applied }).session(session), null, 'an accepted application is not on the list itself');
+
+    await Club.updateOne({ id }, { $push: { memberRoster: { id: 'm2', memberType: 'new', position: 'Member', name: 'Applied Student', email: applied, committee: 'IT' } } }, { session });
+    row = (await members()).find(item => item.email === applied);
+    assert.deepEqual([row.applicationId, row.memberId, row.committee], [String(application._id), 'm2', 'IT']);
+    const differs = async () => (await runtime.request(session).input('id', id).query('SELECT [differs] FROM [dbo].[ClubMemberSource] WHERE [clubId] = @id AND [differs] IS NOT NULL;')).recordset.map(item => JSON.parse(item.differs));
+    assert.deepEqual((await differs())[0], { name: 'Typed Name', phone: '0999' });
+
+    const { memberRoster } = await Club.findOne({ id }).session(session).lean();
+    await Club.updateOne({ id }, { $set: { memberRoster: memberRoster.map(member => ({ ...member, committee: member.id === 'm1' ? 'pr' : member.committee })) } }, { session });
+    assert.equal((await members()).find(item => item.email === listed).committee, 'pr', 'a change of letter case counts');
+    await Club.updateOne({ id }, { $set: { memberRoster: [] } }, { session });
+    assert.deepEqual((await members()).map(item => [item.email, item.memberId]), [[applied, null]]);
+    await Application.deleteOne({ _id: application._id }, { session });
+    assert.deepEqual(await members(), []);
+  } finally { await session.abortTransaction(); await runtime.disconnect(); }
+});

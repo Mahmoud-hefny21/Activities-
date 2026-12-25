@@ -1,5 +1,6 @@
 const { identifier, literal } = require('./schema');
 const { parts } = require('./values');
+const { connection } = require('./runtime');
 // Predicates run on SQL Server; values are always bound parameters.
 function compile(spec, filter = {}) {
   const parameters = []; let serial = 0;
@@ -18,6 +19,11 @@ function compile(spec, filter = {}) {
         // "Not equal" on a list means that no item matches, so an empty list passes too.
         const [op, ...others] = Object.keys(rule ?? {}), opposite = { $ne: '$eq', $nin: '$in' }[op];
         if (opposite && !others.length) return `NOT (${walk({ [path]: { [opposite]: rule[op] } }, root, top)})`;
+        // Who is in a club: the linked table answers without opening the member list of every club.
+        if (connection.clubMembers && spec.name === 'Club' && path === 'memberRoster.email') {
+          const emails = [rule?.$eq ?? rule?.$in ?? rule].flat();
+          if (emails.length && emails.every(email => typeof email === 'string') && (typeof rule === 'string' || !others.length)) return `[id] IN (SELECT [clubId] FROM [dbo].[ClubMember] WHERE [memberId] IS NOT NULL AND [email] IN (${emails.map(email => bind(email.trim().toLowerCase())).join(', ')}))`;
+        }
         const alias = `j${serial++}`;
         return `EXISTS (SELECT 1 FROM OPENJSON(${root}, ${literal('$."' + parent + '"')}) ${alias} WHERE ${walk({ [rest.join('.')]: rule }, `${alias}.[value]`, false)})`;
       }

@@ -3,7 +3,8 @@ const { sqlConfig, sqlPrefix } = require('./config');
 const context = new AsyncLocalStorage();
 let pool, connecting, sql, readinessValidated = false;
 let poolFailureLogged = false;
-const connection = { readyState: 0 };
+// clubMembers: this database has the ClubMember table (migration 023) and this login may read it.
+const connection = { readyState: 0, clubMembers: false };
 async function verifyReadiness(candidate) {
   const ready = await candidate.request().query("SELECT [version], [validatedAt] FROM [dbo].[PlatformDatabaseState] WHERE [id] = 1;");
   if (ready.recordset[0]?.version !== 1 || !ready.recordset[0]?.validatedAt) throw new Error('SQL database has not passed migration validation. Run the documented staging migration first.');
@@ -34,6 +35,7 @@ async function attemptConnect(readiness) {
     if (result.recordset[0]?.level < 130) throw new Error('SQL Server database compatibility level must be at least 130.');
     if (readiness) await verifyReadiness(candidate);
     readinessValidated = readiness;
+    connection.clubMembers = (await candidate.request().query("SELECT HAS_PERMS_BY_NAME(N'dbo.ClubMember', N'OBJECT', N'SELECT') AS allowed;")).recordset[0]?.allowed === 1;
     pool = candidate; connection.readyState = 1; poolFailureLogged = false; return pool;
   } catch (error) { await candidate.close().catch(() => {}); readinessValidated = false; connection.readyState = 0; throw error; }
 }
