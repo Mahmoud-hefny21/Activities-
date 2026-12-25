@@ -18,7 +18,6 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  flex-wrap: wrap;
   gap: 12px;
   margin: 0 0 18px;
   padding: clamp(18px, 3vw, 26px) clamp(18px, 3vw, 24px);
@@ -633,6 +632,7 @@
     padding: 16px;
     border-radius: 16px;
   }
+  .ra-scanner-heading h1 { font-size: 1.2rem; }
   .ra-scanner-capture .reverse-attendance-actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -656,3 +656,21 @@
     font-size: .82rem;
   }
 }
+main.reverse-attendance-page[data-reverse-attendance="scanner"] { padding-inline: clamp(16px, 3vw, 28px) !important; }
+main.reverse-attendance-page > .page-back-inline { margin-bottom: 14px; }
+/* On the burgundy banner the button is light glass in both themes. */
+.ra-refresh { flex: none; min-height: 42px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, .4); border-radius: 999px; color: #fff; background: rgba(255, 255, 255, .14); font: inherit; font-weight: 700; cursor: pointer; }
+.ra-refresh:hover { background: rgba(255, 255, 255, .24); }
+/* The chosen event: when it is, and its three numbers. */
+.ra-event-numbers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 0; }
+.ra-event-numbers > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; padding: 10px 6px; border-radius: 12px; text-align: center; background: rgba(142, 27, 44, .07); }
+.ra-event-numbers dt { color: var(--text-muted); font-size: .76rem; font-weight: 650; }
+.ra-event-numbers dd { margin: 0; color: var(--text-main); font-size: 1.2rem; font-weight: 800; line-height: 1.2; }
+:root[data-theme="dark"] .ra-event-numbers > div { background: rgba(255, 255, 255, .06); }
+/* Nothing to scan: a short card, and the sheet behind it ends right after it. */
+main.reverse-attendance-page:has(> .is-empty) { flex: 0 0 auto !important; height: auto !important; min-height: 0 !important; }
+main.reverse-attendance-page > .is-empty { gap: 14px; margin: 0; padding-block: 34px; border: 0; box-shadow: none; }
+main.reverse-attendance-page > .is-empty::before { display: none; }
+main.reverse-attendance-page > .is-empty .ra-student-empty-icon { width: 72px; height: 72px; border-radius: 50%; background: var(--bg-panel); box-shadow: 0 0 0 8px rgba(142, 27, 44, .06); }
+main.reverse-attendance-page > .is-empty .ra-student-empty-icon svg { width: 32px; height: 32px; }
+main.reverse-attendance-page > .is-empty [data-ra-status] { margin-top: 8px !important; color: var(--text-main); font-size: 1.05rem !important; font-weight: 800; }

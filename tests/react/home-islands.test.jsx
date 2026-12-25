@@ -98,7 +98,7 @@ test('entry permit dialog: one row on open, add/remove rows, submit sends the ro
   await act(async () => { form.requestSubmit(); });
   await settle();
   expect(sent).toEqual({ url: '/api/club/content/entry_permit', body: { title: 'Gear', date: '2026-12-20', time: '', location: 'Gate 1', permitItems: [{ quantity: 3, number: 'B2', details: 'Speakers' }], submit: true } });
-  expect($('#dashboardEntryPermitFeedback').textContent).toBe('Entry permit submitted to PR. You can follow its progress in Approval checkpoints.');
+  expect($('#dashboardEntryPermitFeedback').textContent).toBe('Entry permit submitted to Public Relations. You can follow its progress in Approval checkpoints.');
   expect(events).toBe(1);
   expect(form.elements.title.value).toBe('');
   expect(rows().length).toBe(1);
@@ -252,7 +252,7 @@ test('event attendance dialog: options, activities, records filter and ending at
   expect([...$('#attendanceRecordsActivityFilter').options].map(option => option.textContent)).toEqual(['All event and booth history', 'Booth · Chess · Stand · 2026-12-06 · 10:00', 'Event · Old talk · 2026-12-01']);
   expect(document.querySelectorAll('#attendanceRecordsList tbody tr').length).toBe(2);
   expect($('#attendanceRecordsList tbody tr td:nth-child(13)').textContent).toBe('Not checked out');
-  expect($('#attendanceRecordsList tbody tr td:nth-child(14)').textContent).toBe('Waiting for PR');
+  expect($('#attendanceRecordsList tbody tr td:nth-child(14)').textContent).toBe('Waiting for Public Relations');
   const filter = $('#attendanceRecordsActivityFilter');
   filter.value = '4:event:3';
   await act(async () => { filter.dispatchEvent(new Event('change')); });

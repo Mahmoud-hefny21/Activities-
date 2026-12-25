@@ -81,7 +81,7 @@ test('custom reviewers are limited by live role permissions, club scope, request
   const key = 'custom_review'; const role = { ...body(), key };
   const actor = { email: 'reviewer@miuegypt.edu.eg', assignments: [{ role: key, assignedClubIds: [1] }], customRoles: [role] };
   const config = P.defaults('event'); config.stages[0].roles = [key]; config.stages[0].permissions = { [key]: ['approve', 'request_changes', 'history', 'view_all'] };
-  assert.throws(() => P.validateDefinition(config, 'event'), /eligible roles/);
+  assert.throws(() => P.validateDefinition(config, 'event'), /Choose who reviews/);
   P.validateDefinition(config, 'event', [role]);
   const record = { clubId: 1, type: 'event', workflow: { definition: config, stageId: 'supervisor', state: 'review', ownerEmail: 'another@miuegypt.edu.eg' } };
   assert.equal(P.authorize(actor, record, 'approve').role, key);
@@ -156,7 +156,7 @@ test('workflow validation says why a custom role cannot be used in a stage', () 
   assert.throws(use({ ...base, modules: ['notifications'] }), /Activities team does not have the request inbox turned on/);
   assert.throws(use({ ...base, requestTypes: ['feed'] }), /Activities team is not set up for event requests/);
   assert.throws(use({ ...base, permissions: ['history'] }), /Activities team cannot receive approve in "Faculty Advisor" because the role does not allow it/);
-  assert.throws(() => P.validateDefinition(config, 'event', []), /eligible roles for supervisor\. A custom role used in this stage no longer exists/);
+  assert.throws(() => P.validateDefinition(config, 'event', []), /Choose who reviews "Faculty Advisor"\. A custom role used in this stage no longer exists/);
   assert.doesNotThrow(use(base));
 });
 

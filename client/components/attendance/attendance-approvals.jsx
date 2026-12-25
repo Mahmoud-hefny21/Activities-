@@ -30,7 +30,7 @@ const request = (url, options) => api(url, options, 'Could not load attendance r
 // yet, but never approves (SSO approval is final).
 const EDIT_STAGES = ['pending_pr', 'pending_sso', 'pending_dean'];
 const DEAN_VIEW = 'pending_dean';
-const STATUS = { pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO', approved: 'SSO approved', rejected: 'Rejected' };
+const STATUS = { pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for Public Relations', pending_sso: 'Waiting for Student Support Office', approved: 'Student Support Office approved', rejected: 'Rejected' };
 const reviewUrl = (review, path) => {
   const part = value => encodeURIComponent(String(value));
   return `/api/committee/attendance-reviews/${part(review.clubId)}/${part(review.itemType)}/${part(review.eventRequestId)}/${path}?audience=${part(review.attendanceAudience || 'members')}`;
@@ -74,8 +74,8 @@ function ReviewCard({ review, stage, decide, edit }) {
         <div className="attendance-review-heading-copy">
           <h3>{`${review.itemType === 'booth' ? 'Booth' : 'Event'} · ${title}`}</h3>
           <p className="attendance-review-meta">{[review.clubName, review.attendanceAudience === 'all_students' ? 'Open student attendance' : 'Club member attendance', review.eventDate, window.formatSiteTime(review.eventTime), attendees(review.records.length)].filter(Boolean).join(' · ')}</p>
-          {stage === 'pending_pr' && <span className="attendance-review-processing">Processing · PR review</span>}
-          {stage === DEAN_VIEW && <span className="attendance-review-processing">{STATUS[review.status] || 'Waiting for PR'}</span>}
+          {stage === 'pending_pr' && <span className="attendance-review-processing">Processing · Public Relations review</span>}
+          {stage === DEAN_VIEW && <span className="attendance-review-processing">{STATUS[review.status] || 'Waiting for Public Relations'}</span>}
         </div>
       </div>
       <div className="attendance-review-notes">
@@ -196,7 +196,7 @@ export function AttendanceApprovals() {
       window.dashboardUnread?.activate('attendanceApprovals');
       window.dashboardPanels?.show('attendanceReviewDialog');
       if (s.authorized) loadReviews();
-      else say('Sign in with an authorized PR, SSO, or Dean account to review attendance.', true);
+      else say('Sign in with an authorized Public Relations, Student Support Office, or Dean account to review attendance.', true);
     };
     const onRefresh = () => { s.cached = null; s.loadedAt = 0; loadReviews(); };
     const onDashboardRefresh = () => { s.cached = null; s.loadedAt = 0; if (dialog?.open) loadReviews(); else refreshBadge(); };

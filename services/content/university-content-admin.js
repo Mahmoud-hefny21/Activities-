@@ -132,7 +132,7 @@ function registerUniversityContentAdmin(app, deps, basePath, { canWrite = () => 
   const publisher = deps.publisher || createUniversityPublisher(deps);
   // Keep the timestamps: the dashboard sends updatedAt back so edits can detect a newer change.
   const output = record => ({ ...toApiRecord(record), createdAt: record.createdAt, updatedAt: record.updatedAt, publishAt: record.publishAt || null, organization: publisherFor(record) });
-  const denyWrite = (req, res) => { if (canWrite(req)) return false; res.status(403).json({ message: 'Only MIU Events accounts can publish, edit or remove official MIU content.' }); return true; };
+  const denyWrite = (req, res) => { if (canWrite(req)) return false; res.status(403).json({ message: 'Only University Events accounts can publish, edit or remove official MIU content.' }); return true; };
   app.get(basePath, async (req, res) => {
     try {
       if (!databaseReady()) return res.status(503).json({ message: 'MIU event storage is temporarily unavailable.' });
@@ -147,7 +147,7 @@ function registerUniversityContentAdmin(app, deps, basePath, { canWrite = () => 
     const id = Number(req.params.id);
     if (method === 'put' && (!Number.isSafeInteger(id) || id < 1)) return res.status(400).json({ message: 'Choose a valid MIU post.' });
     try {
-      const result = method === 'post' ? await publisher.create(req.body, deps.actorEmail?.(req) || req.clubAccount?.email || 'MIU Events', req.get('Idempotency-Key'))
+      const result = method === 'post' ? await publisher.create(req.body, deps.actorEmail?.(req) || req.clubAccount?.email || 'University Events', req.get('Idempotency-Key'))
         : { record: await publisher.update(id, req.body), created: false };
       res.setHeader('Cache-Control', 'no-store'); res.status(result.created ? 201 : 200).json(output(result.record));
     } catch (error) {

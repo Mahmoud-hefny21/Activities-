@@ -357,43 +357,6 @@ html:has(.nav-profile-backdrop:not([hidden])) {
 
 /* President dashboard: use the full content rail and keep its panels in natural rows. */
 @media (min-width: 1025px) {
-  :root body.custom-role-page main.app-container.committee-dashboard-layout {
-    box-sizing: border-box !important;
-    display: grid !important;
-    grid-template-columns: var(--dashboard-sidebar-width, 224px) minmax(0, 1fr) !important;
-    align-content: start !important;
-    align-items: start !important;
-    width: min(100%, 1680px) !important;
-    max-width: 1680px !important;
-    min-height: 0 !important;
-    margin: 0 auto !important;
-    padding: 0 clamp(18px, 2.5vw, 40px) 0 0 !important;
-    column-gap: 22px !important;
-    position: relative !important;
-  }
-  /* layout.js adds a Back control to pages without one. Keep it out of the
-     dashboard grid so it cannot create a first row above the sidebar/card. */
-  :root body.custom-role-page main.app-container.committee-dashboard-layout > .page-back-inline {
-    position: absolute !important;
-    inset-block-start: 0 !important;
-    inset-inline-start: 0 !important;
-    z-index: 2 !important;
-    margin: 0 !important;
-  }
-  :root body.custom-role-page main.app-container.committee-dashboard-layout > .committee-sidebar {
-    grid-column: 1 !important;
-    grid-row: 1 !important;
-    align-self: stretch !important;
-    margin: 0 !important;
-  }
-  :root body.custom-role-page main.app-container.committee-dashboard-layout > .committee-card {
-    grid-column: 2 !important;
-    grid-row: 1 !important;
-    align-self: start !important;
-    margin: 24px 0 40px !important;
-    min-width: 0 !important;
-  }
-
   html body #headDashboardView.active > .committee-card:has(#presidentDashboardLayout.is-president) {
     display: grid !important;
     grid-template-columns: var(--dashboard-sidebar-width, 224px) minmax(0, 1fr) !important;

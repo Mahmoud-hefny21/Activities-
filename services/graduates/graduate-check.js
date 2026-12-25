@@ -10,7 +10,7 @@ async function graduatedAmong(Graduate, emails, session) {
   return new Set((await query.lean()).filter(graduate => !graduate.undoneAt).map(graduate => graduate.email));
 }
 
-const graduateMessage = email => `${email} is marked as graduated, so they cannot be in a club or have a club role. The Admin, PR or Dean can undo the graduation in Graduate Students.`;
+const graduateMessage = email => `${email} is marked as graduated, so they cannot be in a club or have a club role. The Admin, Public Relations or Dean can undo the graduation in Graduate Students.`;
 
 async function refuseGraduates(Graduate, emails, session) {
   const [email] = await graduatedAmong(Graduate, emails, session);

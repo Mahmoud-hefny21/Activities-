@@ -1,6 +1,7 @@
 // Request workflows: the approval board, a request's detail and review form, and notifications.
 // Used by /pages/workflow.html (client/views/pages/workflow.jsx), the custom-role dashboard and the admin
 // dashboard (admin-approvals.jsx, which also holds the stuck requests and the stages editor).
+import ROLE_NAMES from '../../../services/staff/role-names.json';
 import { CollaboratorStatuses } from '../content/collaboration.jsx';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { toWebp } from '../../lib/webp.js';
@@ -26,9 +27,9 @@ export async function deleteRequest({ kind, id, title, type, revision }) {
   return true;
 }
 
-const roleLabels = { admin: 'Admin', software_development: 'Developer', president: 'President', vice_president: 'Vice President', head: 'Committee Head', supervisor: 'Faculty Advisor', pr: 'PR', english: 'English', security: 'Security', sso: 'SSO', dean: 'Dean', miu_events: 'MIU Events' };
+const roleLabels = { ...ROLE_NAMES };
 export const roleName = role => roleLabels[role] || (String(role).startsWith('custom_') ? 'Custom role' : role);
-export const actionLabels = { approve: 'Approve', reject: 'Reject', request_changes: 'Request corrections', comment: 'Add comments', forward: 'Escalate', assign: 'Assign reviewers', history: 'View history', view_all: 'View all in scope' };
+export const actionLabels = { approve: 'Approve', reject: 'Reject', request_changes: 'Request corrections', comment: 'Add comments', forward: 'Escalate', assign: 'Assign reviewers', history: 'View history', view_all: 'See every request' };
 // Readable labels so people never see internal codes like "changes_requested" or "pr".
 const stateLabels = { new: 'New', review: 'Awaiting review', changes_requested: 'Needs corrections', resubmitted: 'Resubmitted', approved: 'Approved', rejected: 'Rejected', published: 'Published' };
 const stateLabel = state => stateLabels[state] || plainWords(state);
@@ -60,7 +61,7 @@ function Checks({ items, selected, onChange, name }) {
 }
 
 // reload: a function the parent may call to refresh this list (the admin's message panel does).
-export function Notifications({ admin = false, reloadRef, onReady, wrap = true }) {
+export function Notifications({ admin = false, reloadRef, onReady, wrap = true, open = false }) {
   const [items, setItems] = useState(null);
   const [failures, setFailures] = useState({});
   const [busy, setBusy] = useState('');
@@ -76,7 +77,7 @@ export function Notifications({ admin = false, reloadRef, onReady, wrap = true }
   const unreadCount = Array.isArray(items) ? items.filter(item => !item.readAt).length : 0;
   const totalCount = Array.isArray(items) ? items.length : 0;
   const content = (
-    <details className="workflow-notifications-collapse">
+    <details className="workflow-notifications-collapse" open={open}>
       <summary>
         <span className="workflow-collapse-title">
           <h2>Notifications and delivery</h2>

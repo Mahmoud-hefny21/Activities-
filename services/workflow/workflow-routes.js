@@ -1,8 +1,6 @@
 const P = require('./workflow-policy');
 const { isCustomRole } = require('../staff/staff-role-keys');
-const displayStageName = stage => stage?.id === 'supervisor' && /^(?:club )?supervisor$/i.test(stage.name)
-  ? 'Faculty Advisor' : stage?.name;
-const displayStages = stages => stages.map(stage => ({ ...stage, name: displayStageName(stage) }));
+const displayStages = stages => stages.map(stage => ({ ...stage, name: P.stageName(stage) }));
 // A request's workflow carries the stages directly; a saved definition row keeps them in `config`.
 const displayDefinition = definition => definition.config
   ? { ...definition, config: { ...definition.config, stages: displayStages(definition.config.stages) } }
@@ -91,7 +89,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
     const custom = engine.customRoles ? await engine.customRoles.find().lean() : [];
     const usable = custom.filter(role => role.enabled && role.modules.includes('requests'));
     const labels = await roleLabels(definitions.flatMap(definition => definition.config.stages.flatMap(stage => stage.roles)));
-    res.json({ definitions: definitions.map(displayDefinition), roles: [...P.roles, ...usable.map(role => role.key)], roleLabels: { supervisor: 'Faculty Advisor', ...labels, ...Object.fromEntries(custom.map(role => [role.key, role.enabled ? role.name : role.name + ' (disabled)'])) }, rolePermissions: Object.fromEntries(custom.map(role => [role.key, role.permissions])), roleTypes: Object.fromEntries(custom.map(role => [role.key, role.requestTypes])), actions: P.actions, fields: Object.fromEntries(P.types.map(type => [type, P.descriptors(type)])) });
+    res.json({ definitions: definitions.map(displayDefinition), roles: [...P.roles, ...usable.map(role => role.key)], roleLabels: { ...labels, ...Object.fromEntries(custom.map(role => [role.key, role.enabled ? role.name : role.name + ' (disabled)'])) }, rolePermissions: Object.fromEntries(custom.map(role => [role.key, role.permissions])), roleTypes: Object.fromEntries(custom.map(role => [role.key, role.requestTypes])), actions: P.actions, fields: Object.fromEntries(P.types.map(type => [type, P.descriptors(type)])) });
   }));
   app.put('/api/admin/workflows/:type', requireAdmin, safe(async (req, res, actor) => res.json(displayDefinition(await engine.saveDefinition(req.params.type, actor, req.body)))));
   app.get('/api/admin/workflows/blocked', requireAdmin, safe(async (req, res, actor) => {
@@ -107,7 +105,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
         const stage = row.workflow.definition.stages.find(item => item.id === row.workflow.stageId);
         const id = String(kind === 'content' ? row.id : row._id);
         items.push({ key: `${kind}:${id}:${row.workflow.stageId}:${row.workflow.blocked.since || ''}`, kind, id, title: row.title || row.proposedTopic || row.speakerName,
-          clubName: row.clubName, type: row.workflow.definition.type || row.type || 'speaker', stage: displayStageName(stage) || row.workflow.stageId,
+          clubName: row.clubName, type: row.workflow.definition.type || row.type || 'speaker', stage: P.stageName(stage) || row.workflow.stageId,
           blocked: row.workflow.blocked, updatedAt: row.updatedAt });
       }
     }
@@ -131,7 +129,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
       for (const row of rows) {
         if (!P.mayView(actor, row)) continue;
         clubs.set(String(row.clubId), row.clubName || 'Unnamed club');
-        for (const stage of row.workflow.definition.stages) if (!stages.has(stage.id)) stages.set(stage.id, displayStageName(stage));
+        for (const stage of row.workflow.definition.stages) if (!stages.has(stage.id)) stages.set(stage.id, P.stageName(stage));
         if ((!req.query.state || (req.query.state === 'new' ? row.workflow.history.length === 1 : req.query.state === 'resubmitted' ? row.workflow.state === 'review' && row.workflow.history.some(event => event.action === 'resubmitted') : row.workflow.state === req.query.state))
         && (!req.query.type || (row.workflow.definition.type || row.type || 'speaker') === req.query.type)
         && (!req.query.clubId || Number(row.clubId) === Number(req.query.clubId))
@@ -139,7 +137,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
         && (!req.query.reviewer || reviewsRecord(actor, row) && row.workflow.assignedEmails?.includes(req.query.reviewer))) {
         const stage = row.workflow.definition.stages.find(item => item.id === row.workflow.stageId);
         all.push({ kind, id: String(kind === 'content' ? row.id : row._id), title: (row.format === 'story' ? 'Story · ' : '') + (row.title || row.proposedTopic), type: row.type || 'speaker', clubName: row.clubName,
-          state: row.workflow.state, stage: displayStageName(stage) || 'Completed', roles: stage?.roles || [], assignedEmails: reviewsRecord(actor, row) ? row.workflow.assignedEmails || [] : [], updatedAt: row.updatedAt,
+          state: row.workflow.state, stage: P.stageName(stage) || 'Completed', roles: stage?.roles || [], assignedEmails: reviewsRecord(actor, row) ? row.workflow.assignedEmails || [] : [], updatedAt: row.updatedAt,
           resubmitted: row.workflow.history.some(event => event.action === 'resubmitted'), revision: row.workflow.revision, canDelete: P.mayDelete(actor, row) });
         }
       }

@@ -1,6 +1,6 @@
 import { act, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
-import { Requests, Stages } from '../../client/components/admin/admin-approvals.jsx';
+import { Requests, Stages, tidyStages } from '../../client/components/admin/admin-approvals.jsx';
 import { Board } from '../../client/components/staff/workflow.jsx';
 import { closeAdmin, openAdmin, settle, text } from './admin-page.jsx';
 
@@ -22,14 +22,14 @@ afterEach(closeAdmin);
 test('the workflow editor shows a disabled role by name and lets the stage drop it', async () => {
   const { container, writes } = await openAdmin('workflows', { '/api/admin/workflows': admin, 'PUT /api/admin/workflows/event': body => ({ ...admin.definitions[0], version: 5, config: body.config }) }, <Stages />);
   const get = selector => container.querySelector(selector);
-  expect(get('[data-reviewer-summary]').textContent).toBe('Review team (disabled), PR');
+  expect(get('[data-reviewer-summary]').textContent).toBe('Review team (disabled), Public Relations');
   const box = get('input[name="roles"][value="custom_gone"]');
   expect(box.checked).toBe(true);
   expect(box.parentElement.textContent).toBe('Review team (disabled)');
   expect(get('[data-permission-role="custom_gone"] legend').textContent).toBe('Review team (disabled) can');
   expect(container.querySelectorAll('[data-permission-role="custom_gone"] input[type="checkbox"]')).toHaveLength(2);
   fireEvent.click(box);
-  expect(get('[data-reviewer-summary]').textContent).toBe('PR');
+  expect(get('[data-reviewer-summary]').textContent).toBe('Public Relations');
   expect(get('input[name="roles"][value="custom_gone"]')).toBeNull();
   expect(get('[data-permission-role="custom_gone"]')).toBeNull();
   await act(async () => { fireEvent.submit(get('form')); });
@@ -37,7 +37,7 @@ test('the workflow editor shows a disabled role by name and lets the stage drop 
   expect(writes()[0].body.version).toBe(4);
   expect(writes()[0].body.config.stages[0].roles).toEqual(['pr']);
   expect(get('.ad-savebar')).toBeNull();
-  expect(get('[data-reviewer-summary]').textContent).toBe('PR');
+  expect(get('[data-reviewer-summary]').textContent).toBe('Public Relations');
 });
 
 test('the approval board names custom roles and never prints an internal role key', async () => {
@@ -69,4 +69,25 @@ test('stuck requests come first, name what is missing and tell the sidebar', asy
   expect(host.querySelector('a[href="/admin/staff?email=new&role=dean"]')).not.toBeNull();
   expect(host.querySelector('a[href="/pages/workflow.html?kind=content&id=7"]')).not.toBeNull();
   expect(heard.mock.calls[0][0].detail).toMatchObject({ total: 1, keys: ['k'] });
+});
+
+test('moving, turning off or removing a stage leaves nothing the server refuses', () => {
+  const make = (id, next, more = {}) => ({ id, next, enabled: true, resubmit: id, editableFields: ['title'], escalationTargets: [], ...more });
+  const [first, second, last] = tidyStages([make('a', 'b', { resubmit: 'gone', escalationTargets: ['b', 'c', 'gone'] }), make('b', 'c', { enabled: false }), make('c', '', { resubmit: 'b', escalationTargets: ['a'], reviewFields: ['date'] })]);
+  expect([first.resubmit, first.escalationTargets]).toEqual(['a', ['c']]);
+  expect(second.resubmit).toBe('b');
+  expect([last.resubmit, last.escalationTargets, last.editableFields]).toEqual(['c', [], []]);
+});
+
+test('a role added to a stage can review at once, and a stage that forwards by itself asks for no corrections', async () => {
+  const two = { ...admin, actions: ['approve', 'reject', 'request_changes', 'comment'], definitions: [{ ...admin.definitions[0], config: { ...admin.definitions[0].config, stages: [{ ...stage, roles: ['pr'], next: 'dean', permissions: { pr: ['approve', 'request_changes'] } }, { ...stage, id: 'dean', name: 'Dean', roles: ['pr'], resubmit: 'dean' }] } }] };
+  const { container, writes } = await openAdmin('workflows', { '/api/admin/workflows': two, 'PUT /api/admin/workflows/event': body => ({ ...two.definitions[0], version: 5, config: body.config }) }, <Stages />);
+  const box = selector => container.querySelector('[data-stage="supervisor"] ' + selector);
+  fireEvent.click(box('input[name="roles"][value="dean"]'));
+  fireEvent.click(box('input[name="automatic"]'));
+  await act(async () => { fireEvent.submit(container.querySelector('form')); });
+  await settle();
+  const saved = writes()[0].body.config.stages[0];
+  expect(saved.permissions.dean).toContain('approve');
+  expect([saved.automatic, saved.editableFields, Object.values(saved.permissions).flat().includes('request_changes')]).toEqual([true, [], false]);
 });

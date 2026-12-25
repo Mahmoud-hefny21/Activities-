@@ -138,7 +138,7 @@ function registerReportDownloads(app, deps) {
   router.get(['/events', '/event-sheet.csv', '/event-sheet.xlsx'], async (req, res) => {
     if (!['president', 'supervisor', 'pr', 'sso', 'dean', 'admin', 'software_development', 'miu_events'].includes(req.downloadAccount.role)
       || req.downloadAccount.granted?.attendance === false) return res.status(403).json({ message: 'Attendance sheet access denied.' });
-    if (req.downloadAccount.role === 'miu_events' && req.query.clubId !== '0') return res.status(403).json({ message: 'MIU Events accounts can download MIU event attendance only.' });
+    if (req.downloadAccount.role === 'miu_events' && req.query.clubId !== '0') return res.status(403).json({ message: 'University Events accounts can download MIU event attendance only.' });
     const audience = req.query.audience === 'all_students' ? 'all_students' : 'members';
     if (req.query.audience !== undefined && !['members', 'all_students'].includes(req.query.audience)) return res.status(400).json({ message: 'Choose a valid attendance sheet.' });
     const allDates = req.query.period === 'all' && req.query.start === undefined && req.query.end === undefined && req.query.year === undefined;
@@ -212,7 +212,7 @@ function registerReportDownloads(app, deps) {
   });
   // How many events each student actually attended (admin and PR only). Optional ?start=&end= or ?year=.
   router.get(['/student-attendance', '/student-attendance.xlsx'], async (req, res) => {
-    if (!['admin', 'pr'].includes(req.downloadAccount.role)) return res.status(403).json({ message: 'Only the admin and PR can view student attendance.' });
+    if (!['admin', 'pr'].includes(req.downloadAccount.role)) return res.status(403).json({ message: 'Only the admin and Public Relations can view student attendance.' });
     const filtered = req.query.year !== undefined || req.query.start !== undefined || req.query.end !== undefined;
     const range = filtered ? boundaries(req.query) : null;
     if (filtered && !range) return res.status(400).json({ message: 'Choose a valid year or start and end dates.' });
@@ -241,7 +241,7 @@ function registerReportDownloads(app, deps) {
   // Every event of every club and MIU with who attended, one sheet for each event (Graduate Students page of the Admin, PR
   // and Dean). Optional ?start= and ?end=. Rejected check-ins are left out.
   router.get('/all-events.xlsx', async (req, res) => {
-    if (!['admin', 'software_development', 'pr', 'dean'].includes(req.downloadAccount.role)) return res.status(403).json({ message: 'Only the Admin, PR and Dean can download all events.' });
+    if (!['admin', 'software_development', 'pr', 'dean'].includes(req.downloadAccount.role)) return res.status(403).json({ message: 'Only the Admin, Public Relations and Dean can download all events.' });
     const { start, end } = req.query;
     if (start !== undefined && !period(start, start) || end !== undefined && !period(end, end) || start && end && start > end) return res.status(400).json({ message: 'Choose a valid first and last day.' });
     try {
@@ -280,7 +280,7 @@ function registerReportDownloads(app, deps) {
     const range = boundaries(req.query);
     if (!range) return res.status(400).json({ message: 'Choose a valid calendar year or explicit start/end dates.' });
     const clubId = req.query.clubId;
-    if (account.role === 'miu_events' && clubId !== '0') return res.status(403).json({ message: 'MIU Events accounts can download MIU event data only.' });
+    if (account.role === 'miu_events' && clubId !== '0') return res.status(403).json({ message: 'University Events accounts can download MIU event data only.' });
     if (clubId !== undefined && (typeof clubId !== 'string' || clubId !== 'all' && (!/^\d+$/.test(clubId) || !Number.isSafeInteger(Number(clubId)) || Number(clubId) < 0))) return res.status(400).json({ message: 'Invalid club selection.' });
     try {
       const shared = kind === 'attendance' ? await sharedWith(account, clubId) : new Map();

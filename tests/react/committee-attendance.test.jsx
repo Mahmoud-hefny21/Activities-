@@ -72,9 +72,9 @@ test('attendance history: grouped by activity, searchable, and the reviewer\'s s
   const titles = () => [...document.querySelectorAll('#committeeAttendanceRecords .attendance-activity-card h3')].map(node => node.textContent);
   expect(titles()).toEqual(['Gallery', 'Open day']); // same date: by club name
   const [art, first] = document.querySelectorAll('#committeeAttendanceRecords .attendance-activity-card');
-  expect(art.querySelector('.attendance-activity-status').textContent).toBe('SSO approved');
+  expect(art.querySelector('.attendance-activity-status').textContent).toBe('Student Support Office approved');
   expect(art.querySelector('.attendance-activity-approve')).toBeNull();
-  expect(first.querySelector('.attendance-activity-status').textContent).toBe('Waiting for SSO');
+  expect(first.querySelector('.attendance-activity-status').textContent).toBe('Waiting for Student Support Office');
   expect(first.querySelector('.attendance-activity-approve')).not.toBeNull();
   fireEvent.input($('#committeeAttendanceSearch'), { target: { value: 'ali' } });
   expect(titles()).toEqual(['Gallery']);
@@ -119,7 +119,7 @@ test('the Dean edits lists until SSO approves them, and has no approve, reject o
   await act(async () => { fireEvent.click($('#openAttendanceReviewBtn')); });
   await settle();
   const card = $('[data-attendance-review-list] .attendance-review-card');
-  expect(card.querySelector('.attendance-review-processing').textContent).toBe('Waiting for SSO');
+  expect(card.querySelector('.attendance-review-processing').textContent).toBe('Waiting for Student Support Office');
   expect(card.querySelector('.attendance-review-approve')).toBeNull();
   expect(card.querySelector('.attendance-review-note-field:not(input)')).toBeNull();
   fireEvent.input(card.querySelector('.attendance-review-add input'), { target: { value: 'sara@x.test' } });

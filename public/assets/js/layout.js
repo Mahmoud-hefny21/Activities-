@@ -417,6 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const accountInitial = (account = currentHeaderSession) => Array.from(String(account?.email || '').trim() || String(account?.name || '').trim())[0]?.toUpperCase() || 'A';
     const renderAccountPhoto = (photo) => {
       if (accountPhotoDeleteButton) accountPhotoDeleteButton.hidden = !photo?.url;
+      if (accountPhotoButton) accountPhotoButton.textContent = photo?.url ? 'Change photo' : 'Add photo';
       // The header circle shows the photo too (falls back to the letter / person icon).
       const headerInitial = document.querySelector('#headerStudentProfileTrigger .nav-profile-initial');
       if (headerInitial) {
@@ -607,12 +608,12 @@ document.addEventListener('DOMContentLoaded', () => {
             pr: { label: 'Public Relations', href: '/dashboards/pr-dashboard.html' },
             english: { label: 'English Dashboard', href: '/dashboards/english-dashboard.html' },
             security: { label: 'Security Dashboard', href: '/dashboards/security-dashboard.html' },
-            sso: { label: 'SSO Dashboard', href: '/dashboards/sso-dashboard.html' },
+            sso: { label: 'Student Support Office Dashboard', href: '/dashboards/sso-dashboard.html' },
             supervisor: { label: 'Faculty Advisor Dashboard', href: '/dashboards/supervisor-dashboard.html' },
             dean: { label: 'Dean Dashboard', href: '/dashboards/dean-dashboard.html' },
             software_development: { label: 'Admin Dashboard', href: '/admin' },
-            miu_events: { label: 'MIU Events Dashboard', href: '/dashboards/miu-events-dashboard.html' },
-            student: { label: 'My Dashboard', href: '/?myForms=1' }
+            miu_events: { label: 'University Events Dashboard', href: '/dashboards/miu-events-dashboard.html' },
+            student: { label: 'My Profile', href: '/?myForms=1' }
           };
           for (const choice of session.dashboards || []) {
             if (!/^custom_[a-z_]{1,30}$/.test(choice.role)) continue;
@@ -654,10 +655,8 @@ document.addEventListener('DOMContentLoaded', () => {
           const personalQrLink = document.getElementById('headerPersonalAttendanceLink');
           if (personalQrLink) personalQrLink.hidden = !hasStudentDashboard;
           const scannerLink = document.getElementById('headerAttendanceScannerLink');
-          // Only the account in use counts (not other dashboards it could switch to): a student sees the scanner
-          // only after accepting an attendance task (checked below), staff only in a role that takes attendance.
-          const scannerRoles = [{ role: session.type === 'admin' ? 'admin' : session.type === 'student' ? 'student' : session.role, committee: session.committee }];
-          if (scannerLink) scannerLink.hidden = !isAuthenticated || !scannerRoles.some(choice => ['admin','software_development','president','vice_president','supervisor','pr','sso','dean','miu_events'].includes(choice.role) || choice.role === 'head' && /(^|[^a-z])it([^a-z]|$)|information technology/i.test(choice.committee || ''));
+          // The server says whether the role in use takes attendance; a student sees the scanner only after accepting a task.
+          if (scannerLink) scannerLink.hidden = !session?.canScan;
           const studentDashboardHref = '/?myForms=1';
           if (studentProfileLink) studentProfileLink.href = hasStudentDashboard ? studentDashboardHref + '&section=profile' : account?.href || '/pages/applicant-login.html';
           if (studentProfileMenu) studentProfileMenu.hidden = !isAuthenticated;
@@ -665,8 +664,9 @@ document.addEventListener('DOMContentLoaded', () => {
           if (studentSignoutBtn) studentSignoutBtn.hidden = !isAuthenticated;
           if (accountDashboardLink && account) {
             accountDashboardLink.href = hasStudentDashboard ? studentDashboardHref : account.href;
-            accountDashboardLink.textContent = hasStudentDashboard ? 'Student dashboard' : account.label;
-            accountDashboardLink.title = hasStudentDashboard ? 'Student dashboard and forms' : account.label;
+            accountDashboardLink.textContent = hasStudentDashboard ? destinations.student.label : account.label;
+            accountDashboardLink.title = accountDashboardLink.textContent;
+            accountDashboardLink.dataset.role = hasStudentDashboard ? 'student' : session.type === 'admin' ? 'admin' : session.role || '';
             accountDashboardLink.hidden = false;
           }
           if (dashboardChoiceList) {
@@ -690,7 +690,8 @@ document.addEventListener('DOMContentLoaded', () => {
               button.type = 'button';
               button.className = 'nav-profile-item nav-profile-dashboard-option';
               button.setAttribute('role', 'menuitem');
-              const shortLabels = { president: 'President', vice_president: 'Vice President', head: 'Committee Head', software_development: 'Developer', miu_events: 'MIU Events', pr: 'PR', sso: 'SSO', dean: 'Dean', english: 'English', security: 'Security', supervisor: 'Advisor' };
+              button.dataset.role = choice.role;
+              const shortLabels = { president: 'President', vice_president: 'Vice President', head: 'Committee Head', software_development: 'Software Development', miu_events: 'University Events', pr: 'Public Relations', sso: 'Student Support Office', dean: 'Dean', english: 'English Department', security: 'Security Office', supervisor: 'Faculty Advisor' };
               const scopeLabels = [choice.clubName, choice.committee].filter(Boolean);
               const inGroup = grouped && choice.clubName && clubRoles.includes(choice.role);
               button.textContent = [shortLabels[choice.role] || (/^custom_/i.test(choice.label || '') ? 'Custom dashboard' : choice.label), ...(inGroup ? [choice.committee] : scopeLabels)].filter(Boolean).join(' · ');
@@ -826,7 +827,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (spa) startHeader();
   else {
-    inject('site-header', '/components/site-header.html?v=20261202saved1');
+    inject('site-header', '/components/site-header.html?v=20261226photo1');
     inject('site-footer', '/components/site-footer.html?v=20261202saved1');
   }
   const workflowShortcuts = document.createElement('script');

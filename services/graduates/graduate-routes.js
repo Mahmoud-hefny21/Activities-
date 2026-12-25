@@ -21,7 +21,7 @@ function registerGraduates(app, deps) {
       if (!databaseReady()) return res.status(503).json({ message: 'Graduate students are temporarily unavailable.' });
       const account = await getAccount(req, res);
       if (!STAFF.includes(account?.role) && !await isAdmin(req, res)) {
-        return account ? res.status(403).json({ message: 'Only the Admin, PR and Dean can open graduate students.' }) : res.status(401).json({ message: 'Sign in to open graduate students.' });
+        return account ? res.status(403).json({ message: 'Only the Admin, Public Relations and Dean can open graduate students.' }) : res.status(401).json({ message: 'Sign in to open graduate students.' });
       }
       if (req.method !== 'GET' && !sameOrigin(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
       req.graduatesActor = req.securityActor?.email || account?.email || '';

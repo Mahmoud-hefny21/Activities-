@@ -9,7 +9,7 @@ export const Head = () => <ApprovalHead title="Student Support Office" meta={<me
 
 export function Body() {
   return (
-    <ApprovalPage heading="SSO dashboard" scope="sso" label="SSO dashboard" brand="SSO"
+    <ApprovalPage heading="Student Support Office dashboard" scope="sso" label="Student Support Office dashboard" brand="Student Support Office"
       menu={<>
         <MenuStart overview="ssoOverviewPanel" />
         <h3>ATTENDANCE</h3>
@@ -17,13 +17,13 @@ export function Body() {
         <MenuItem id="openCommitteeAttendanceBtn" panel="committeeAttendanceDialog" badge="eventAttendance">All attendance history</MenuItem>
       </>}
       dialogs={<>
-        <AttendanceReviewDialog label="PR APPROVED" title="Pending SSO review" note="Final approval" />
+        <AttendanceReviewDialog label="PUBLIC RELATIONS APPROVED" title="Lists to approve" note="Final approval" />
         <CommitteeAttendancePanel />
       </>}>
       <section className="committee-card sso-content">
         <StaffBanner title="Student Support Office" note="Final attendance check" />
         <OverviewPanel id="ssoOverviewPanel">
-          <NumberCard label="Pending SSO reviews" note="Open attendance approval queue" count="attendanceApprovals" id="overviewReviewsBtn" />
+          <NumberCard label="Lists to approve" note="Open attendance approval queue" count="attendanceApprovals" id="overviewReviewsBtn" />
           <NumberCard label="Attendance history" note="View check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
         </OverviewPanel>
       </section>

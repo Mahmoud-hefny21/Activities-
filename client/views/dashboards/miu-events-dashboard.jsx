@@ -12,14 +12,14 @@ export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "miu-events-dashboard-page staff-dashboard approval-dashboard" };
 
 export const Head = () => (
-  <StaffHead title="MIU Events Dashboard" live meta={<meta name="theme-color" content="#101827" />}
+  <StaffHead title="University Events Dashboard" live meta={<meta name="theme-color" content="#101827" />}
     styles={['modal-controls', 'pages/event-reports', 'pages/miu-events-dashboard', 'story-share-card']}
     scripts={['cloudinary-upload', 'story-share-card', 'story-layout-editor']} />
 );
 
 export function Body() {
   return (
-    <ApprovalPage heading="MIU Events dashboard" scope="miu_events" label="MIU Events dashboard" brand="MIU Events" brandNote="Events Dashboard"
+    <ApprovalPage heading="University Events dashboard" scope="miu_events" label="University Events dashboard" brand="University Events" brandNote="Events Dashboard"
       menu={<>
         <MenuStart title="MIU EVENTS" overview="miuEventsOverview" />
         <h3>EVENT MANAGEMENT</h3>
@@ -29,7 +29,7 @@ export function Body() {
         <MenuItem href="/pages/miu-attendance.html">Take MIU event attendance</MenuItem>
       </>}>
       <section id="committee-overview" className="committee-card miu-events-dashboard-content">
-        <StaffBanner title="MIU Events" note="University events and announcements." />
+        <StaffBanner title="University Events" note="University events and announcements." />
         <OverviewPanel id="miuEventsOverview" columns="4"
           after={<p className="miu-events-overview-actions"><a className="secondary-btn" href="/pages/miu-hub.html">Open MIU Hub</a></p>}>
           <NumberCard label="Published updates" note="All events and announcements" count={{ id: 'miuEventsCount', children: '' }} panel="miuEventsPanel" />
@@ -260,7 +260,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
             <textarea id="universityOptions" required={fields.interaction === 'poll'} />
           </label>
           {' '}
-          <p className="publisher-help">Admin and PR only</p>
+          <p className="publisher-help">Admin and Public Relations only</p>
           {' '}
           <div className="form-row" id="universityEventFields" hidden={!isEvent}>
             <label htmlFor="universityPostDate">

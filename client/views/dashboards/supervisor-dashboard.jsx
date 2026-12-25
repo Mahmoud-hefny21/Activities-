@@ -9,6 +9,7 @@ import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/spe
 import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
 import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, StaffBanner } from '../../components/shared/staff-dashboard.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
+import ROLE_NAMES from '../../../services/staff/role-names.json';
 import { el, plainWords as plain } from '../../lib/helpers.js';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
@@ -178,7 +179,7 @@ function AttendanceDecision({ path, miu = false, audience, dataProps, label, pla
   return (
     <form {...dataProps} onSubmit={submit}>
       <label>{label}<textarea name="comment" maxLength="500" placeholder={placeholder}></textarea></label>
-      <div className="supervisor-decision-actions"><button className="primary-btn" name="action" value="approve" disabled={busy}>Approve and send to PR</button><button className="secondary-btn" name="action" value="reject" disabled={busy}>Reject</button></div>
+      <div className="supervisor-decision-actions"><button className="primary-btn" name="action" value="approve" disabled={busy}>Approve and send to Public Relations</button><button className="secondary-btn" name="action" value="reject" disabled={busy}>Reject</button></div>
       <span role="status" aria-live="polite">{status}</span>
     </form>
   );
@@ -393,8 +394,8 @@ function RequestDetails({ item }) {
   );
 }
 
-const HISTORY_ROLES = { club: 'Club', supervisor: 'Faculty Advisor', pr: 'PR Committee', english: 'English Committee', security: 'Security Office', dean: 'Dean', system: 'Workflow' };
-const HISTORY_ACTIONS = { submitted: 'Submitted', resubmitted: 'Resubmitted', approve: 'Approved', reject: 'Rejected', request_edit: 'Requested changes', comment: 'Comment', deleted: 'Deleted', returned_to_pr: 'Returned to PR', returned_to_english: 'Returned to English', returned_to_security: 'Returned to Security' };
+const HISTORY_ROLES = { ...ROLE_NAMES, club: 'Club', system: 'Workflow' };
+const HISTORY_ACTIONS = { submitted: 'Submitted', resubmitted: 'Resubmitted', approve: 'Approved', reject: 'Rejected', request_edit: 'Requested changes', comment: 'Comment', deleted: 'Deleted', returned_to_pr: 'Returned to Public Relations', returned_to_english: 'Returned to English Department', returned_to_security: 'Returned to Security Office' };
 function RequestHistory({ item }) {
   const events = Array.isArray(item.workflowHistory) ? [...item.workflowHistory] : [];
   if (!events.length && item.submittedAt) {

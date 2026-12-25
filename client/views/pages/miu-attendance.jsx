@@ -105,7 +105,7 @@ export function App({ standalone, onReady }) {
     <section className="committee-card miu-attendance-card">
       {standalone && <a className="secondary-btn" href="/admin" data-history-back>← Back</a>}
       <h1>MIU event attendance</h1>
-      <a className="secondary-btn" href="/pages/attendance-scanner.html">Open attendance scanner &amp; capacity</a>
+      <a className="secondary-btn" href="/pages/attendance-scanner.html">Open attendance scanner</a>
       <p className="miu-attendance-lead">Advisors approve, ushers scan.</p>
       <form id="miuAttendanceForm" className="miu-attendance-form" onSubmit={assign}>
         <label>MIU event

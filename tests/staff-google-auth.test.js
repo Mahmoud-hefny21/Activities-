@@ -196,7 +196,7 @@ test('a club sign-in exposes the student dashboard only when a matching student 
   const end = source.indexOf("app.get('/api/notifications/config',", start);
   let handler;
   const staff = { email: identity.email, role: 'president', clubId: 8, committee: '' };
-  const context = { reverseAttendanceService: { bindDevice: async () => {} },
+  const context = { reverseAttendanceService: { bindDevice: async () => {} }, pageAccess: require('../services/staff/page-access'),
     app: { get: (_path, callback) => { handler = callback; } },
     getStudentAccountFromRequest: async () => null,
     getClubAccountFromRequest: async () => staff,
@@ -269,7 +269,7 @@ test('the dashboard menu provides a separate Advisor destination for each assign
   const choices = JSON.parse(vm.runInNewContext(source.slice(start, end) +
     '; JSON.stringify(getStaffDashboardOptions(account));', context));
   assert.deepEqual(choices.map(({ label, clubName, href }) => [label, clubName, href]), [
-    ['Advisor', 'MIU-MUNAL', '/dashboards/supervisor-dashboard.html?club=2'],
-    ['Advisor', 'IHEPC', '/dashboards/supervisor-dashboard.html?club=11']
+    ['Faculty Advisor', 'MIU-MUNAL', '/dashboards/supervisor-dashboard.html?club=2'],
+    ['Faculty Advisor', 'IHEPC', '/dashboards/supervisor-dashboard.html?club=11']
   ]);
 });

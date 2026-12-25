@@ -60,6 +60,7 @@ function harness() {
     }
   };
   context.loadAdminAuthState = async () => context.adminAuthState;
+  context.pageAccess = require('../services/staff/page-access');
   vm.createContext(context);
   vm.runInContext(slice('function createAdminSession()', 'function setAdminSessionCookie('), context);
   vm.runInContext(slice('function createClubSession(account', 'function setClubSessionCookie'), context);
@@ -337,14 +338,14 @@ test('guard families admit the administrator acting as their role', async t => {
   const speakerReq = { ...as({ role: 'head', clubId: 1, committee: 'IT' }), query: {}, body: {} }; let speaker = false;
   await guard(speakerReq, { setHeader() {} }, () => { speaker = true; });
   assert.equal(speaker, true); assert.equal(speakerReq.speakerRequester.email, ADMIN);
-  // Faculty Advisor, event reports, custom role dashboards and MIU Events writes over HTTP.
+  // Faculty Advisor, event reports, custom role dashboards and University Events writes over HTTP.
   const app = express(); app.use(express.json());
   app.use((req, _res, next) => { req.headers.cookie = req.get('x-cookie'); next(); });
   require('../services/staff/supervisor-dashboard').registerSupervisorDashboard(app, { getAccount: (req, res) => getAccount(req, res), databaseReady: () => true,
     Club: { find: filter => chain(filter.id.$in.map(id => ({ id, name: 'Club ' + id }))) } });
   require('../services/reports/event-reports').registerEventReports(app, { getAccount: (req, res) => getAccount(req, res), databaseReady: () => true, sameOrigin: () => true,
     Club: { find: () => chain([{ id: 1, name: 'Alpha' }]) } });
-  require('../services/staff/custom-staff-role-routes').registerCustomStaffRoleRoutes(app, { service: {}, actorFor: (req, res) => getAccount(req, res),
+  require('../services/staff/custom-staff-role-routes').registerCustomStaffRoleRoutes(app, { service: { stagesOf: async () => [] }, actorFor: (req, res) => getAccount(req, res),
     requireAdmin: (_req, res) => res.status(403).end(), ready: async () => true, sameOrigin: () => true, root: require('node:path').resolve(__dirname, '..') });
   const server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve));
   t.after(() => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }));
@@ -355,7 +356,7 @@ test('guard families admit the administrator acting as their role', async t => {
   assert.equal((await get('/api/event-reports/clubs', as({ role: 'president', clubId: 1 }))).status, 200);
   const custom = await get('/api/custom-dashboard/custom_activities', as({ role: 'custom_activities' }));
   assert.equal(custom.status, 200); assert.equal((await custom.json()).email, ADMIN);
-  // MIU Events content: the administrator may publish.
+  // University Events content: the administrator may publish.
   let canWrite;
   const admin = require('../services/content/university-content-admin');
   const original = admin.registerUniversityContentAdmin;

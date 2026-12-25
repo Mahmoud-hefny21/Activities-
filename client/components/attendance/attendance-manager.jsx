@@ -12,9 +12,9 @@ import { confirmAction } from '../shared/site-dialog.jsx';
 const formatDate = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString(); };
 const formatTime = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : window.formatSiteTime(date); };
 const approvalLabel = status => ({
-  pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO',
-  approved: 'SSO approved · Internal', rejected: 'Rejected'
-})[status] || 'Waiting for PR';
+  pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for Public Relations', pending_sso: 'Waiting for Student Support Office',
+  approved: 'Student Support Office approved · Internal', rejected: 'Rejected'
+})[status] || 'Waiting for Public Relations';
 const activityKey = activity => `${activity.clubId}:${activity.itemType || 'event'}:${activity.eventRequestId}`;
 const optionValue = activity => `${activity.clubId}:${activity.itemType}:${activity.eventRequestId}`;
 // This club's own activities, and the events it runs together with other clubs.
@@ -61,7 +61,7 @@ function RecordsTable({ records }) {
           return (
             <tr key={index}>
               {values.map((value, cell) => <td key={cell}>{value || '—'}</td>)}
-              <td><span className="attendance-approval-status">{record.approvalStatus === 'pending_pr' && record.attendanceEnded ? 'Processing · PR review' : approvalLabel(record.approvalStatus)}</span></td>
+              <td><span className="attendance-approval-status">{record.approvalStatus === 'pending_pr' && record.attendanceEnded ? 'Processing · Public Relations review' : approvalLabel(record.approvalStatus)}</span></td>
               <td>{record.note || '—'}</td>
             </tr>
           );

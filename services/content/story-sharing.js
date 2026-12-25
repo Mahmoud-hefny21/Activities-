@@ -134,7 +134,7 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
   });
   app.post('/api/miu-events/stories', async (req, res) => {
     if (!guard(req, res)) return;
-    if (!miuWriter(req)) return res.status(403).json({ message: 'Only MIU Events accounts can post MIU stories.' });
+    if (!miuWriter(req)) return res.status(403).json({ message: 'Only University Events accounts can post MIU stories.' });
     try {
       const caption = typeof req.body?.caption === 'string' ? req.body.caption.trim().slice(0, 140) : '';
       const story = { id: newId(), title: caption, publishedAt: new Date(), postedBy: req.clubAccount.email || '' };
@@ -158,7 +158,7 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
   });
   app.delete('/api/miu-events/stories/:id', async (req, res) => {
     if (!guard(req, res)) return;
-    if (!miuWriter(req)) return res.status(403).json({ message: 'Only MIU Events accounts can remove MIU stories.' });
+    if (!miuWriter(req)) return res.status(403).json({ message: 'Only University Events accounts can remove MIU stories.' });
     try {
       const record = await miuRecord();
       const before = record?.stories?.length || 0;

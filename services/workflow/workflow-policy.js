@@ -1,4 +1,5 @@
 const { isDeepStrictEqual } = require('node:util');
+const ROLE_NAMES = require('../staff/role-names.json');
 const roles = ['admin', 'software_development', 'president', 'vice_president', 'head', 'supervisor', 'pr', 'english', 'security', 'sso', 'dean', 'miu_events'];
 const types = ['event', 'feed', 'sponsor', 'booth', 'entry_permit', 'year_plan', 'speaker', 'speaker_miu', 'speaker_public'];
 const actions = ['approve', 'reject', 'request_changes', 'comment', 'forward', 'assign', 'history', 'view_all'];
@@ -34,15 +35,15 @@ const problemText = { disabled: () => 'is disabled', inbox: () => 'does not have
 function validateDefinition(input, type, customRoles = []) {
   if (!types.includes(type)) fail(400, 'Unknown request type.');
   if (!input || !Array.isArray(input.stages) || !input.stages.length || input.stages.length > 20) fail(422, 'Add between 1 and 20 stages.');
-  const stages = input.stages.map(raw => {
+  const stages = input.stages.map((raw, index) => {
     const id = clean(raw.id, 40);
     if (!/^[a-z][a-z0-9_-]{0,39}$/.test(id)) fail(422, 'Stage IDs must be stable lowercase identifiers.');
     const name = clean(raw.name, 100);
-    if (!name || !Array.isArray(raw.roles) || !raw.roles.length) fail(422, `Choose a name and eligible roles for ${id}.`);
+    if (!name || !Array.isArray(raw.roles) || !raw.roles.length) fail(422, `Stage ${index + 1} needs a name and at least one reviewer.`);
     for (const role of raw.roles) {
       if (roles.includes(role)) continue;
       const custom = customRoles.find(item => item.key === role);
-      if (!custom) fail(422, `Choose a name and eligible roles for ${id}.${require('../staff/staff-role-keys').isCustomRole(role) ? ' A custom role used in this stage no longer exists.' : ''}`);
+      if (!custom) fail(422, `Choose who reviews "${name}".${require('../staff/staff-role-keys').isCustomRole(role) ? ' A custom role used in this stage no longer exists.' : ''}`);
       const [problem] = customRoleProblems(custom, type);
       if (problem) fail(422, `${custom.name} ${problemText[problem](type)}, so it cannot review "${name}". Remove it from this stage, or update the role first.`);
     }
@@ -54,15 +55,15 @@ function validateDefinition(input, type, customRoles = []) {
       const custom = customRoles.find(item => item.key === role), beyond = custom ? allowed.filter(action => !custom.permissions.includes(action)) : [];
       if (beyond.length) fail(422, `${custom.name} cannot receive ${beyond.map(action => action.replace(/_/g, ' ')).join(', ')} in "${name}" because the role does not allow it. Remove it from the stage, or add it to the role.`);
       permissions[role] = [...new Set(allowed)];
-      if (raw.approvalRule === 'all_roles' && !allowed.includes('approve')) fail(422, `Role ${role} needs approval permission in ${name}.`);
+      if (raw.approvalRule === 'all_roles' && !allowed.includes('approve')) fail(422, `${custom?.name || ROLE_NAMES[role]} must be allowed to approve in ${name}, because every role has to approve there.`);
     }
     if (!raw.automatic && !Object.values(permissions).some(allowed => allowed.includes('approve'))) fail(422, `Assign approval permission to at least one role in ${name}.`);
     const editableFields = raw.editableFields;
     const reviewFields = raw.reviewFields || Object.keys(fields[type]);
     if (!Array.isArray(reviewFields) || !reviewFields.length || reviewFields.some(field => !Object.hasOwn(fields[type], field))) fail(422, `Choose valid inspectable fields for ${name}.`);
     if (!Array.isArray(editableFields) || editableFields.some(field => !Object.hasOwn(fields[type], field))) fail(422, `Choose valid revision fields for ${name}.`);
-    if (editableFields.some(field => !reviewFields.includes(field))) fail(422, 'Revision fields must also be inspectable by the stage.');
-    if (Object.values(permissions).some(list => list.includes('request_changes')) && !editableFields.length) fail(422, `${name} needs at least one eligible revision field.`);
+    if (editableFields.some(field => !reviewFields.includes(field))) fail(422, `Reviewers in ${name} must see the fields they can send back for corrections.`);
+    if (Object.values(permissions).some(list => list.includes('request_changes')) && !editableFields.length) fail(422, `${name} can request corrections, so choose at least one field that can be corrected.`);
     return { id, name, roles: [...new Set(raw.roles)], reviewFields: [...new Set(reviewFields)], enabled: raw.enabled !== false, next: clean(raw.next, 40), resubmit: clean(raw.resubmit || id, 40),
       approvalRule: raw.approvalRule, permissions, editableFields: [...new Set(editableFields)], commentOnApprove: raw.commentOnApprove === true,
       automatic: raw.automatic === true, requireAllRevisions: raw.requireAllRevisions !== false,
@@ -74,15 +75,15 @@ function validateDefinition(input, type, customRoles = []) {
   if (!byId.has(start)) fail(422, 'Choose a valid starting stage.');
   for (const stage of stages) {
     if (stage.next && !byId.has(stage.next) || !byId.has(stage.resubmit) || stage.enabled && !byId.get(stage.resubmit).enabled) fail(422, `Invalid next or revision stage for ${stage.name}.`);
-    if (stage.automatic && stage.enabled && (stage.editableFields.length || !stage.next)) fail(422, 'Automatic stages must forward to another stage without approval or revision fields.');
+    if (stage.automatic && stage.enabled && (stage.editableFields.length || !stage.next)) fail(422, `${stage.name} moves on by itself, so it needs a stage after it and no fields to correct.`);
     for (const target of stage.escalationTargets) if (!byId.has(target) || !byId.get(target).enabled || target === stage.id) fail(422, 'Escalation must target another enabled stage.');
     const seen = new Set(); let next = stage;
-    while (next) { if (seen.has(next.id)) fail(422, 'Forward routing contains a cycle.'); seen.add(next.id); next = byId.get(next.next); }
+    while (next) { if (seen.has(next.id)) fail(422, `${stage.name} leads back to itself. Choose a later stage after it.`); seen.add(next.id); next = byId.get(next.next); }
   }
   const reachable = new Set(); let cursor = byId.get(start);
   while (cursor) { reachable.add(cursor.id); cursor = byId.get(cursor.next); }
-  for (const stage of stages) if (stage.enabled && !reachable.has(stage.id)) fail(422, `Stage ${stage.name} is inaccessible from the starting stage.`);
-  if (!stages.some(stage => stage.enabled && !stage.automatic)) fail(422, 'Keep at least one explicit approval stage.');
+  for (const stage of stages) if (stage.enabled && !reachable.has(stage.id)) fail(422, `No stage leads to ${stage.name}. Choose it after another stage, turn it off or remove it.`);
+  if (!stages.some(stage => stage.enabled && !stage.automatic)) fail(422, 'Keep at least one stage on where somebody approves.');
   for (const stage of stages) for (const target of stage.escalationTargets) {
     let next = byId.get(stage.next), found = false;
     while (next) { if (next.id === target) found = true; next = byId.get(next.next); }
@@ -91,16 +92,22 @@ function validateDefinition(input, type, customRoles = []) {
   return { type, name: clean(input.name, 120) || type, start, enabled: input.enabled !== false, stages };
 }
 function defaults(type) {
-  const order = type === 'entry_permit' ? [['supervisor', 'Faculty Advisor'], ['pr', 'PR review'], ['security', 'Security'], ['pr_final', 'PR final approval']]
+  const order = type === 'entry_permit' ? [['supervisor', 'Faculty Advisor'], ['pr', 'Public Relations review'], ['security', 'Security Office'], ['pr_final', 'Public Relations final approval']]
     : type === 'speaker_miu' ? [['dean', 'Dean']]
       : type === 'speaker_public' ? [['president', 'Club review'], ['supervisor', 'Faculty Advisor'], ['dean', 'Dean']]
     : type === 'speaker' ? [['supervisor', 'Faculty Advisor'], ['dean', 'Dean']]
-      : [['supervisor', 'Faculty Advisor'], ['pr', 'PR'], ['english', 'English'], ['dean', 'Dean']];
+      : [['supervisor', 'Faculty Advisor'], ['pr', 'Public Relations'], ['english', 'English Department'], ['dean', 'Dean']];
   return validateDefinition({ name: `${type.replace('_', ' ')} approval`, enabled: true, start: order[0][0], stages: order.map(([id, name], index) => {
     const role = id === 'pr_final' ? 'pr' : id;
     return { id, name, enabled: true, roles: [role], next: order[index + 1]?.[0] || '', resubmit: id, approvalRule: 'any',
       permissions: { [role]: ['approve', 'reject', 'request_changes', 'comment', 'forward', 'assign', 'history', 'view_all'] }, editableFields: Object.keys(fields[type]) };
   }) }, type);
+}
+// The names the first version gave its own stages; a name the administrator typed stays.
+const OLD_STAGE_NAMES = { supervisor: /^(?:club )?supervisor$/i, pr: /^PR$/, english: /^English$/, security: /^Security$/ };
+function stageName(stage) {
+  if (OLD_STAGE_NAMES[stage?.id]?.test(stage.name)) return ROLE_NAMES[stage.id];
+  return stage?.name?.replace(/^PR (review|final approval)$/, `${ROLE_NAMES.pr} $1`);
 }
 function assignments(actor) { return actor?.assignments?.length ? actor.assignments : actor ? [actor] : []; }
 function sameEmail(left, right) { return String(left || '').trim().toLowerCase() === String(right || '').trim().toLowerCase(); }
@@ -191,4 +198,4 @@ function revisionPatch(record, patch) {
   if (!Object.entries(result).some(([key, value]) => !isDeepStrictEqual(value, record[key]))) fail(422, 'Change at least one requested field before resubmitting.');
   return result;
 }
-module.exports = { roles, types, actions, fields, descriptors, validateDefinition, customRoleProblems, defaults, assignments, scoped, permitted, owner, eligibleRoles, mayView, mayDelete, clubMayTakeBack, authorize, visibleFields, revisionPatch, WorkflowError, fail, clone, clean };
+module.exports = { roles, types, actions, fields, descriptors, validateDefinition, customRoleProblems, defaults, assignments, scoped, permitted, owner, eligibleRoles, mayView, mayDelete, clubMayTakeBack, authorize, visibleFields, revisionPatch, stageName, WorkflowError, fail, clone, clean };

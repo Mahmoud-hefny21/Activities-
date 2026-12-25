@@ -384,7 +384,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 
 @media (min-width: 1025px) {
   :root body.home-page:has(#myFormsView.active) main.app-container {
-    margin: 0 !important;
+    margin: 0 auto !important;
     padding: 0 clamp(16px, 3vw, 40px) 0 0 !important;
   }
   #myFormsView.active {

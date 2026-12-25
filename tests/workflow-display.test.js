@@ -2,9 +2,9 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { displayDefinition } = require('../services/workflow/workflow-routes');
 
-test('displayDefinition renames the supervisor stage in a request workflow', () => {
+test('displayDefinition gives the first version’s stages today’s names in a request workflow', () => {
   const shown = displayDefinition({ stages: [{ id: 'supervisor', name: 'Supervisor' }, { id: 'pr', name: 'PR' }] });
-  assert.deepStrictEqual(shown.stages.map(stage => stage.name), ['Faculty Advisor', 'PR']);
+  assert.deepStrictEqual(shown.stages.map(stage => stage.name), ['Faculty Advisor', 'Public Relations']);
 });
 
 test('displayDefinition accepts a saved definition row (stages under config)', () => {

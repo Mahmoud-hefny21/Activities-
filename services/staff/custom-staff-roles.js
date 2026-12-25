@@ -45,7 +45,7 @@ function createCustomRoleService({ database, ClubAccount, Club, AuditLog, roles 
   async function stageUses(session) {
     const rows = await definitions.find().session(session).lean();
     return rows.flatMap(row => (row.config?.stages || []).flatMap(stage => (stage.roles || []).filter(isCustomRole).map(role => ({
-      roleKey: role, type: row.type, workflow: row.config.name || row.type, stageId: stage.id, stage: stage.name, permissions: stage.permissions?.[role] || []
+      roleKey: role, type: row.type, workflow: row.config.name || row.type, stageId: stage.id, stage: P.stageName(stage), permissions: stage.permissions?.[role] || []
     }))));
   }
   const whereText = use => `"${use.stage}" in ${use.workflow}`;
@@ -144,6 +144,7 @@ function createCustomRoleService({ database, ClubAccount, Club, AuditLog, roles 
       return { key, deleted: true };
     });
   }
-  return { list, save, remove, roles };
+  const stagesOf = async key => (await stageUses(null)).filter(use => use.roleKey === key).map(({ type, stage }) => ({ type, stage }));
+  return { list, save, remove, stagesOf, roles };
 }
 module.exports = { validateRole, createCustomRoleService, modules };

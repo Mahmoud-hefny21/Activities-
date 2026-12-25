@@ -755,7 +755,8 @@
 #homeView .miu-campus-banner {
   --campus-wash: 251 233 232;
   --campus-dim: 0;
-  --campus-reach: 130%;
+  /* As on the page heroes: plain behind the words, then the whole building with its flags and sign. */
+  --campus-fade: linear-gradient(90deg, rgb(var(--campus-wash)) 36%, rgb(var(--campus-wash) / .82) 41%, rgb(var(--campus-wash) / .42) 48%, rgb(var(--campus-wash) / .12) 56%, rgb(var(--campus-wash) / 0) 64%);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -769,16 +770,15 @@
   min-width: 0;
   aspect-ratio: 5 / 1;
   min-height: 170px;
-  max-height: 240px;
+  max-height: clamp(240px, 15vw, 340px);
   margin: 17px 0 20px;
   padding: 12px clamp(16px, 4vw, 44px);
   border: 1px solid #efcdd0;
   border-radius: 20px;
   background:
-    linear-gradient(90deg, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash)) 14%, rgb(var(--campus-wash) / 0) 34%),
-    radial-gradient(var(--campus-reach) 120% at 0% 50%, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash) / .92) 30%, rgb(var(--campus-wash) / .55) 55%, rgb(var(--campus-wash) / .15) 80%, rgb(var(--campus-wash) / 0) 100%),
+    var(--campus-fade),
     linear-gradient(rgb(11 18 32 / var(--campus-dim)), rgb(11 18 32 / var(--campus-dim))),
-    url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") right 42% / cover no-repeat,
+    url("https://res.cloudinary.com/dksecydgj/image/upload/c_scale,w_2400/e_sharpen:85/q_92/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") right 26% / 76% auto no-repeat,
     rgb(var(--campus-wash));
   background-origin: border-box;
   box-shadow: var(--miu-card-shadow);
@@ -800,7 +800,9 @@
 
 @media (max-width: 740px) {
   #homeView .miu-campus-banner {
-    --campus-reach: 98%;
+    --campus-fade:
+      linear-gradient(90deg, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash)) 14%, rgb(var(--campus-wash) / 0) 34%),
+      radial-gradient(98% 120% at 0% 50%, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash) / .92) 30%, rgb(var(--campus-wash) / .55) 55%, rgb(var(--campus-wash) / .15) 80%, rgb(var(--campus-wash) / 0) 100%);
     justify-content: space-between;
     gap: 10px;
     aspect-ratio: 9 / 5;
@@ -809,6 +811,7 @@
     padding: 18px 20px;
     /* Photo always covers (never scaled by height alone); keep the building in view. */
     background-position: 0 0, 0 0, 0 0, 30% 40%, 0 0;
+    background-size: auto, auto, auto, cover, auto;
   }
   #homeView .miu-banner-heading { flex: 1 1 0%; align-self: center; max-width: 62%; }
   #homeView .miu-banner-heading span { font-size: 1.55rem; line-height: 1.04; letter-spacing: -.04em; }

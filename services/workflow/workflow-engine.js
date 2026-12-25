@@ -139,7 +139,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     const ref = String(kind === 'content' ? record.id : record._id);
     const selected = record.workflow.revisionFields?.map(id => P.fields[record.type || 'speaker'][id]?.[0] || id).join(', ');
     const title = `${record.clubName || 'MIU'}: ${record.title || record.speakerName}`, link = `/pages/workflow.html?kind=${kind}&id=${encodeURIComponent(ref)}`;
-    const summary = `${ACTION_WORDS[event.action] || event.action}.${record.workflow.state === 'review' && stage ? ` Waiting for ${stage.name}.` : record.status === 'published' ? ' It is live on the website.' : ''}${record.status === 'scheduled' && !record.publishAt ? ' It goes live on the website after the report of the previous event is approved.' : ''}${selected ? ' Please correct: ' + selected + '.' : ''}`;
+    const summary = `${ACTION_WORDS[event.action] || event.action}.${record.workflow.state === 'review' && stage ? ` Waiting for ${P.stageName(stage)}.` : record.status === 'published' ? ' It is live on the website.' : ''}${record.status === 'scheduled' && !record.publishAt ? ' It goes live on the website after the report of the previous event is approved.' : ''}${selected ? ' Please correct: ' + selected + '.' : ''}`;
     const pushTo = [...recipients].filter(email => email && email !== by);
     // Without the reviewer's comment: that is private, and a push shows on a locked phone.
     if (pushTo.length) session.pushes.push({ eventKey: `${kind}:${ref}:${record.createdAt ? new Date(record.createdAt).getTime() : ''}:${record.workflow.revision}`, title, message: summary, link, emails: pushTo });

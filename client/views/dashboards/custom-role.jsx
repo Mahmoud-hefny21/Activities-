@@ -1,118 +1,75 @@
-// The page at /dashboards/custom-role.html, served by Express (services/platform/react-pages.js) from this file.
+// The page at /dashboards/custom-role.html, served by Express (services/platform/react-pages.js) from this file:
+// the dashboard of a role the administrator made, in the approval team's design. ?role=key says which one.
 import { useEffect, useState } from 'react';
-import { api as requestJson } from '../../lib/helpers.js';
+import { createPortal } from 'react-dom';
+import { api as requestJson, el } from '../../lib/helpers.js';
 import { Board, Notifications } from '../../components/staff/workflow.jsx';
-import { asset, CoreScripts, CoreStyles, SiteFont } from '../../components/shared/page-head.jsx';
+import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, NumberCard, OverviewPanel, ReviewCard } from '../../components/shared/staff-dashboard.jsx';
 export const htmlProps = { "lang": "en" };
-export const bodyProps = { "className": "custom-role-page staff-dashboard" };
+export const bodyProps = approvalBodyProps;
 
-export function Head() {
-  return (
-    <>
-      <meta charSet="utf-8" />
-      <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-      <title>{"Staff dashboard · MIU Activities"}</title>
-      <SiteFont />
-      <CoreScripts />
-      <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <CoreStyles />
-      <link rel="stylesheet" href={asset('/assets/css/pages/approval-dashboard.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/workflow.css')} />
-      <script src={asset('/assets/js/theme.js')} defer></script>
-      <script src={asset('/assets/js/layout.js')} defer></script>
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
-      <script defer src={asset('/assets/js/pwa-register.js')}></script>
-      <link rel="stylesheet" href={asset('/assets/css/pages/club-dashboard-ref.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/sidebar-clean.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/staff-dashboard.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/dashboard-hero.css')} />
-    </>
-  );
-}
+export const Head = () => <ApprovalHead title="Staff Dashboard" styles={['pages/workflow']} />;
 
 export function Body() {
   return (
-    <>
-      <div id="site-header"></div>
-      <main className="app-container committee-dashboard-layout" data-react-root></main>
-      <div id="site-footer"></div>
-    </>
+    <ApprovalPage heading="Staff dashboard" scope="custom" label="Staff dashboard" brand="MIU Staff" brandNote="Staff Dashboard"
+      menu={<>
+        <MenuStart />
+        <MenuItem id="customRequestsLink" panel="customRequestsPanel" badge="requests" hidden>Approval requests</MenuItem>
+        <MenuItem id="customNotificationsLink" panel="customNotificationsPanel" badge="notifications" hidden>Notifications</MenuItem>
+      </>}>
+      <ReviewCard title="Your dashboard" note="Loading…">
+        <OverviewPanel columns="2">
+          <NumberCard label="Waiting for you" note="Open the requests" count="requests" panel="customRequestsPanel" hidden />
+          <NumberCard label="All requests" note="Every request you can see" count={{ id: 'customRequestsTotal' }} panel="customRequestsPanel" hidden />
+        </OverviewPanel>
+        <section id="customRequestsPanel" className="committee-inline-panel" hidden></section>
+        <section id="customNotificationsPanel" className="committee-inline-panel" hidden></section>
+      </ReviewCard>
+    </ApprovalPage>
   );
 }
 
-// React logic: renders into <main data-react-root>. The role (?role=key) decides which workflow
-// tools (approval requests, notifications) this staff member sees.
-const LABELS = { requests: 'Approval requests', notifications: 'Notifications' };
-const HELP = { requests: 'Review requests and requested corrections', notifications: 'Open your workflow updates' };
-
 const api = url => requestJson(url, {}, 'Dashboard access could not be confirmed.');
+const PANELS = { requests: ['customRequestsLink', 'customRequestsPanel'], notifications: ['customNotificationsLink', 'customNotificationsPanel'] };
 
 export function App() {
   const [role, setRole] = useState(null);
-  const [total, setTotal] = useState(null);
-  const [feedback, setFeedback] = useState('Loading your assigned tools…');
-  const [panel, setPanel] = useState('overview');
-  const [opened, setOpened] = useState(() => new Set());
 
   useEffect(() => {
     let live = true;
+    const say = text => { const line = el('sessionMessage'); if (line) line.textContent = text; };
     (async () => {
       const data = await api('/api/custom-dashboard/' + encodeURIComponent(new URLSearchParams(location.search).get('role')));
       if (!live) return;
       document.title = data.name + ' · MIU Activities';
+      el('committeeTitle').textContent = data.name;
+      document.querySelector('.club-dashboard-subtitle').textContent = data.description || 'Staff dashboard';
+      document.querySelector('.president-sidebar-brand strong').textContent = data.name;
+      for (const [name, [link, panel]] of Object.entries(PANELS)) {
+        const shown = data.modules.includes(name);
+        el(link).hidden = !shown;
+        document.querySelectorAll(`.overview-stat-card[data-dashboard-panel="${panel}"]`).forEach(card => { card.hidden = !shown; });
+        // A refresh opens the panel that was open, which may belong to a role with other tools.
+        if (!shown && !el(panel).hidden) window.dashboardPanels?.showOverview();
+      }
       setRole(data);
-      if (data.modules.includes('requests')) { const listing = await api('/api/workflow/requests'); if (live) setTotal(listing.total); }
-      if (live) setFeedback('');
-    })().catch(error => { if (live) setFeedback(error.message); });
+      if (!data.modules.includes('requests')) return;
+      if (!data.stages.length) say('No approval stage uses this role yet, so no requests arrive.');
+      const [waiting, all] = await Promise.all([api('/api/workflow/requests?state=review'), api('/api/workflow/requests')]);
+      if (!live) return;
+      // shortcut: counts the first 50 requests under review; a count from the server is needed past that.
+      window.dashboardUnread?.update('requests', waiting.items.filter(item => item.roles.includes(data.key)).map(item => item.kind + item.id));
+      el('customRequestsTotal').textContent = all.total;
+    })().catch(error => { if (live) say(error.message); });
     return () => { live = false; };
   }, []);
 
-  const modules = role?.modules || [];
-  const show = name => {
-    if (name !== 'overview' && !modules.includes(name)) return;
-    setPanel(name);
-    setFeedback('');
-    if (name !== 'overview') setOpened(current => new Set(current).add(name));
-  };
-  const link = name => ({ 'data-role-panel': name, onClick: () => show(name), ...(panel === name ? { 'aria-current': 'page' } : {}) });
+  if (!role) return null;
   return (
     <>
-      <h1 className="visually-hidden">Staff dashboard</h1>
-      {' '}
-      <aside className="committee-sidebar" aria-label="Staff dashboard navigation">
-        <h2>DASHBOARD</h2>
-        <button className={'committee-sidebar-link' + (panel === 'overview' ? ' is-active' : '')} type="button" {...link('overview')}>
-          Overview
-        </button>
-        <div id="customRoleNavigation">
-          {modules.map(name => <button key={name} type="button" className={'committee-sidebar-link' + (panel === name ? ' is-active' : '')} {...link(name)}>{LABELS[name]}</button>)}
-        </div>
-        <a className="committee-sidebar-link" href="/">View website</a>
-      </aside>
-      {' '}
-      <section className="committee-card">
-        <div className="committee-top miu-ref-hero miu-campus-dashboard-hero">
-          <div className="miu-ref-hero-copy">
-            <span className="committee-label admin-eyebrow">STAFF DASHBOARD</span>
-            <h1 id="customRoleTitle" className="miu-ref-hero-title">{role ? role.name : 'Your dashboard'}</h1>
-            <p id="customRoleDescription" className="miu-ref-hero-sub">{role?.description}</p>
-          </div>
-        </div>
-        <p id="customRoleFeedback" role="status">{feedback}</p>
-        {' '}
-        <section id="customOverviewPanel" hidden={panel !== 'overview'}>
-          <h2>Overview</h2>
-          <p id="customRoleScope" className="workflow-note">{role && (role.scope === 'global' ? 'All clubs' : 'Your clubs')}</p>
-          <div id="customRoleStats" className="committee-overview-stats overview-grid-4">
-            {total !== null && <article className="overview-stat-card"><span>Accessible requests</span><strong>{total}</strong></article>}
-            {total !== null || !modules.includes('requests') ? modules.map(name => <button key={name} type="button" className={'overview-stat-card' + (panel === name ? ' is-active' : '')} {...link(name)}><span>{LABELS[name]}</span><small>{HELP[name]}</small></button>) : null}
-          </div>
-        </section>
-        {' '}
-        <section id="customRequestsPanel" hidden={panel !== 'requests'}>{opened.has('requests') && <Board context={{ modules: role.modules, types: role.types, embedNotifications: false }} />}</section>
-        <section id="customNotificationsPanel" hidden={panel !== 'notifications'}>{opened.has('notifications') && <Notifications wrap={false} />}</section>
-      </section>
+      {role.modules.includes('requests') && createPortal(<Board context={{ modules: role.modules, types: role.types, embedNotifications: false }} />, el('customRequestsPanel'))}
+      {role.modules.includes('notifications') && createPortal(<Notifications open />, el('customNotificationsPanel'))}
     </>
   );
 }

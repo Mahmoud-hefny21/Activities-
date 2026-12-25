@@ -22,7 +22,7 @@ anything users see or do. Read all of this before changing code.
    What the university edited or added in its database is never replaced or deleted: `fix-club-data.cjs --auto` (deployment, `npm start`) only fills in what is empty, corrects ten taglines whose wrong text is still there (`fix-taglines.cjs`) and the grammar of the clubs' texts (`fix-club-texts.cjs`), and prints the rest.
    (exceptions the owner asked for, only with the full `--apply` command: the six test events in `remove-test-club-events.cjs`, the notifications from
    before 2026-12-21 in `remove-old-notifications.cjs`, and `remove-test-leftovers.cjs`; and by itself, also on a deployment: `remove-temporary-and-passwords.cjs`, which deletes expired rows, the passwords staff chose and old administrator sign-ins, and
-   `reset-test-numbers.cjs`, which once deletes the views, ratings, quiz results and logged sign-ins from before 2026-12-26).
+   `reset-test-numbers.cjs`, which once deletes the views, ratings, quiz results and logged sign-ins from before 2026-12-26, and `remove-test-role.cjs`, which deletes one test staff role).
 4. **Never commit** `.env*` or `database-backup/`. Views are counted in the database (`services/content/view-counts.js`).
 5. Do not re-add `.html` files. Pages are React files rendered by the server.
 6. Work in small slices. Test each slice and commit it before starting the next one.
@@ -67,6 +67,9 @@ anything users see or do. Read all of this before changing code.
   times are the owner's: president, vice president, IT head (`isItCommittee` knows the committee's other names) or a head given Attendance.
 - Activity log (Admin): edits, and one row for each real sign-in and sign-out. Every write in `database/models.js` is noted while a request runs (`database/change-log.js`), and `services/security/security-audit.js` saves
   field, before and after. A new model that people edit goes into `KINDS` there. Every value is shown to the administrator except passwords and anonymous answers. "Clear all" keeps the rows the site reads again (`NEEDED` in `security-center.js`).
+- Role names on every page, sheet and message come from `services/staff/role-names.json`; `stageName` (`services/workflow/workflow-policy.js`) shows today's name for a stage saved with an old one.
+  The dashboard of a role added in Admin is `client/views/dashboards/custom-role.jsx`, in the same design as the approval team's.
+- The scanner page opens for roles that take attendance and for whoever accepted a task (`mayScanAnEvent` in `server.js`); each sees only their own events, the administrator all.
 - There is one attendance scanner, `client/components/attendance/scanner.jsx`, for the scanner page and the admin tool. `reverse-attendance.jsx`
   next to it is the student's QR page and what both share.
 - Emails: only for what matters most (decided by the owner on 2026-12-24): a student accepted in a club, a rejected request, a new password, a certificate

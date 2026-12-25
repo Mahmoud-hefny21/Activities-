@@ -245,10 +245,14 @@ html[data-theme="dark"] body .nav-profile-dropdown #headerAccountPhotoDeleteButt
 html[data-theme="dark"] body .nav-profile-dropdown :is(.nav-profile-dashboard-option, #headerAccountDashboardLink) {
   --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='7' height='9' rx='1.5'/%3E%3Crect x='14' y='3' width='7' height='5' rx='1.5'/%3E%3Crect x='14' y='12' width='7' height='9' rx='1.5'/%3E%3Crect x='3' y='16' width='7' height='5' rx='1.5'/%3E%3C/svg%3E");
 }
+
+html[data-theme="dark"] body .nav-profile-dropdown [data-role=student]:is(.nav-profile-dashboard-option, #headerAccountDashboardLink) {
+  --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 21a8 8 0 0 1 16 0'/%3E%3C/svg%3E")
+}
 html[data-theme="dark"] body .nav-profile-dropdown #headerStudentFormsLink {
   --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5' y='3' width='14' height='18' rx='2'/%3E%3Cpath d='M8 8h8M8 12h8M8 16h5'/%3E%3C/svg%3E");
 }
-html[data-theme="dark"] body .nav-profile-dropdown :is(#headerPersonalAttendanceLink, #headerAttendanceScannerLink, #headerAttendanceUsherTaskLink) {
+html[data-theme="dark"] body .nav-profile-dropdown #headerAttendanceUsherTaskLink {
   --menu-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f4a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10'/%3E%3C/svg%3E");
 }
 html[data-theme="dark"] body .nav-profile-dropdown #headerNotificationToggle {

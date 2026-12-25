@@ -137,7 +137,7 @@ test('a deployment only fills in what is empty: what the university typed stays'
 test('with --auto only the filling jobs and what the owner made automatic are saved', () => {
   const source = require('node:fs').readFileSync(require.resolve('../changed database script/fix-club-data.cjs'), 'utf8');
   const jobs = source.slice(source.indexOf('const jobs = ['), source.indexOf('let left = 0'));
-  assert.deepEqual([...jobs.matchAll(/session => (\w+)\([^\n]*(?:\n(?! *(?:\[|\.\.\.))[^\n]*)*/g)].filter(([text]) => /\), true\]/.test(text)).map(match => match[1]), ['fillClub', 'fixStudents', 'fixAttendance', 'addSignedCertificate', 'removePasswords', 'fixTaglines', 'fixTexts', 'resetTestNumbers', 'removeOldVisits', 'removeExpired']);
+  assert.deepEqual([...jobs.matchAll(/session => (\w+)\([^\n]*(?:\n(?! *(?:\[|\.\.\.))[^\n]*)*/g)].filter(([text]) => /\), true\]/.test(text)).map(match => match[1]), ['fillClub', 'fixStudents', 'fixAttendance', 'addSignedCertificate', 'removePasswords', 'fixTaglines', 'fixTexts', 'resetTestNumbers', 'removeTestRole', 'removeOldVisits', 'removeExpired']);
   assert.match(source, /const saves = apply && \(safe \|\| !auto\)/);
 });
 
@@ -194,4 +194,19 @@ test('numbers from testing go once: views, ratings and quiz results of before th
   assert.equal(record.views.clubs._1, 5);
   record = { key: 'view-counts', createdAt: later, views: { clubs: { _1: 9 } } }; // a database that started counting later
   assert.deepEqual(await run(), []);
+});
+
+test('the test role goes with its dashboard, and its holder keeps the other roles', async () => {
+  const { KEY, removeTestRole } = require('../changed database script/remove-test-role.cjs');
+  const run = async (role, account, stages = []) => {
+    const query = value => ({ select() { return this; }, session() { return this; }, lean: async () => value }), done = [];
+    const models = { CustomStaffRole: { findOne: () => query(role), deleteOne: async () => done.push('role') }, WorkflowDefinition: { find: () => query([{ config: { stages } }]) },
+      ClubAccount: { find: () => query([account]), updateOne: async (_filter, { $set }) => done.push($set.roleAssignments.map(item => item.role)) } };
+    return { ...await removeTestRole({ ...models, session: null }), done };
+  };
+  const holder = { _id: 1, email: 'x', role: 'dean', roleAssignments: [{ role: 'dean' }, { role: KEY }] };
+  assert.deepEqual((await run({ key: KEY }, holder)).done, [['dean'], 'role']);
+  assert.deepEqual((await run(null, holder)).done, []);
+  assert.deepEqual((await run({ key: KEY }, holder, [{ roles: [KEY] }])).done, []);
+  assert.deepEqual((await run({ key: KEY }, { ...holder, role: KEY })).done, []);
 });

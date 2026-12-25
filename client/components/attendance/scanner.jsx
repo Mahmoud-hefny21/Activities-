@@ -3,7 +3,7 @@
 // Change it here and it changes for all of them. Styles: public/assets/css/pages/reverse-attendance.css.
 import { useEffect, useRef, useState } from 'react';
 import { decodeMiuCircleCode } from '../../../circle-code/circle-decoder.js';
-import { attendanceLabel, api, write, attendanceError, parseRef, endpointFor, useAttendanceEvents, useLifecycle } from './reverse-attendance.jsx';
+import { eventWhen, api, write, attendanceError, parseRef, endpointFor, useAttendanceEvents, useLifecycle } from './reverse-attendance.jsx';
 
 export function decodeFrame(pixels) {
   const { data, width, height } = pixels;
@@ -110,7 +110,7 @@ const scanClosesAt = w => Math.max(w?.state === 'open' ? w.endsAt || 0 : 0, w?.c
 
 export function Scanner() {
   const [mode, setMode] = useState('in');
-  const [details, setDetails] = useState('');
+  const [details, setDetails] = useState(null);
   const [result, setResult] = useState(null);
   const [resultVersion, setResultVersion] = useState(0);
   const [verifyVisible, setVerifyVisible] = useState(false);
@@ -163,12 +163,13 @@ export function Scanner() {
       s.window = value;
       s.serverOffset = value.serverNow - Date.now();
       setStatus(value.message || (value.state === 'waiting'
-        ? `Scanning opens ${new Date(value.opensAt).toLocaleString()}.`
+        ? `Scanning opens ${new Date(value.opensAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.`
         : value.state === 'open' ? 'Ready to scan.' + (value.checkoutState === 'unavailable' && value.checkoutMessage ? ' ' + value.checkoutMessage : '') : value.checkoutState === 'open'
           ? `Check-in is closed. Check-out is open until ${new Date(value.checkoutClosesAt).toLocaleString([], { timeStyle: 'short' })}.`
           : 'Attendance is closed for this event.'));
       if (value.state !== 'open' && value.checkoutState === 'open' && s.mode === 'in') { s.mode = 'out'; setMode('out'); }
-      setDetails(`${attendanceLabel({ title: value.title, source: value.eventType === 'miu' ? 'miu' : 'club', logoLabel: value.clubName || value.logoLabel, date: value.date, time: value.time })} · ${value.registrationCount} registered / ${value.registrationCapacity ?? 'unlimited'} places · ${value.attendanceCount} attended · ${value.checkedOutCount ?? 0} checked out`);
+      setDetails({ when: eventWhen({ source: value.eventType === 'miu' ? 'miu' : 'club', logoLabel: value.clubName || value.logoLabel, date: value.date, time: value.time }),
+        numbers: [['Registered', value.registrationCount + (value.registrationCapacity == null ? '' : ' / ' + value.registrationCapacity)], ['Attended', value.attendanceCount], ['Checked out', value.checkedOutCount ?? 0]] });
       setCamera(current => ({ ...current, buttonDisabled: !scanOpen(value) }));
       setSettings(value.canManageCapacity ? {
         key: Date.now(), capacity: value.registrationCapacity ?? '', timeZone: value.settings?.timeZone || 'Africa/Cairo',
@@ -330,7 +331,7 @@ export function Scanner() {
 
   function clearEvent() {
     s.window = null; stopCamera();
-    setDetails(''); setResult(null); setVerifyVisible(false); setNextVisible(false); setSettings(null); setSettingsCollapsed(false); s.verificationToken = null;
+    setDetails(null); setResult(null); setVerifyVisible(false); setNextVisible(false); setSettings(null); setSettingsCollapsed(false); s.verificationToken = null;
   }
   onChange.current = {
     reset: () => { s.window = null; stopCamera(); },
@@ -374,6 +375,7 @@ export function Scanner() {
     setStatus(s.stream ? 'Ready for the next student.' : 'Open the scanner for the next student.');
   }
 
+  const nothing = !events.hasEvents && !result; // the scanner comes only with an event: until then a card says what is happening
   return (
     <>
       <header className="ra-scanner-heading">
@@ -381,15 +383,22 @@ export function Scanner() {
           <span className="ra-hero-eyebrow">EVENT ATTENDANCE</span>
           <h1>Attendance Scanner</h1>
         </div>
-        <button type="button" className="secondary-btn" data-ra-refresh="" disabled={events.refreshing}
-          onClick={() => void events.loadEvents()}>Refresh events</button>
+        <button type="button" className="ra-refresh" data-ra-refresh="" disabled={events.refreshing}
+          onClick={() => void events.loadEvents()}>Refresh</button>
       </header>{' '}
-      <section className="ra-scanner-event" aria-label="Assigned event">
+      {nothing && <section className="ra-scanner-capture ra-student-pass-card is-empty">
+        <span className="ra-student-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10" /></svg></span>
+        {events.statusLine}
+      </section>}
+      <section className="ra-scanner-event" aria-label="Assigned event" hidden={nothing}>
         <label htmlFor="scannerEvent">Assigned event</label>{' '}
         {events.eventSelect({ id: 'scannerEvent' }, 'Loading assigned events…')}{' '}
-        <p data-ra-details="" hidden={!details}>{details}</p>
+        {details && <div data-ra-details="">
+          <p>{details.when}</p>
+          <dl className="ra-event-numbers">{details.numbers.map(([label, number]) => <div key={label}><dt>{label}</dt><dd>{number}</dd></div>)}</dl>
+        </div>}
       </section>{' '}
-      <section className="ra-scanner-capture" aria-label="Scan attendance" data-scan-mode={mode}>
+      <section className="ra-scanner-capture" aria-label="Scan attendance" data-scan-mode={mode} hidden={nothing}>
         <div className="miu-listing-nav ra-mode-switch" role="group" aria-label="Scan mode">
           {[['in', 'Check in'], ['out', 'Check out']].map(([value, label]) => (
             <button key={value} type="button" aria-pressed={mode === value} onClick={() => {
@@ -434,7 +443,7 @@ export function Scanner() {
           </label>{' '}
           <button className="primary-btn" type="submit">Confirm verified attendance</button>
         </form>{' '}
-        <div hidden={Boolean(result)}>{events.statusLine}</div>{' '}
+        <div hidden={Boolean(result)}>{!nothing && events.statusLine}</div>{' '}
         <div className="reverse-attendance-actions">
           <button type="button" className="primary-btn" data-ra-camera="" hidden={camera.open} disabled={camera.buttonDisabled} onClick={openCamera}>Open scanner</button>{' '}
           <button type="button" className="secondary-btn" data-ra-close="" hidden={camera.closeHidden} onClick={stopCamera}>Close camera</button>

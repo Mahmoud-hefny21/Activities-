@@ -50,7 +50,7 @@ test('an admin session does not block a custom dashboard the same person selecte
   const custom = { email: 'student@miuegypt.edu.eg', role, assignments: [assignment], customRoles: [{ key: role, enabled: true, name: 'Team', modules: [] }], admin: false };
   registerCustomStaffRoleRoutes(app, {
     sendHttpErrorPage: (res, status) => { res.statusCode = status; },
-    service: {}, engine: {}, ready: async () => true, sameOrigin: () => true, requireAdmin: () => {},
+    service: { stagesOf: async () => [] }, engine: {}, ready: async () => true, sameOrigin: () => true, requireAdmin: () => {},
     actorFor: async () => ({ admin: true, email: custom.email, assignments: [{ role: 'admin' }] }),
     dashboardActorFor: async () => custom
   });

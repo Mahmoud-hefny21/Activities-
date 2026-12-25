@@ -41,6 +41,7 @@ function RoleEditor({ role, data, people, onClose, onSaved }) {
   const touch = () => { form.current.dataset.miuDirty = 'true'; };
   const change = patch => { touch(); setValues(current => ({ ...current, ...patch })); };
   const edit = (id, patch) => { touch(); setMembers(list => list.map(member => member.id === id ? { ...member, ...patch } : member)); };
+  const stagesText = role.usedBy?.map(use => `“${use.stage}” (${NAMES[use.type] || use.workflow})`).join(', ');
   const clubs = data.clubs.map(club => ({ id: Number(club.id), name: club.name }));
   const submit = event => save(async element => {
     const { name, description, scope, enabled, modules } = values;
@@ -50,19 +51,24 @@ function RoleEditor({ role, data, people, onClose, onSaved }) {
     onClose(); void onSaved();
     toast(`${name} saved`, role.key || !review ? {} : { actionLabel: 'Add it to an approval stage', href: '/admin/workflows' });
   }, event);
-  // Only a role with no staff and no approval stage can go; the server refuses any other with the reason.
+  // A role that an approval stage uses cannot go; its staff lose it first, in a save of its own.
   const remove = async () => {
-    if (!await confirmAction({ title: `Delete the role “${role.name}”?`, message: 'Its dashboard is deleted too. This cannot be undone.', confirm: 'Delete', danger: true })) return;
-    await save(async () => { await send('DELETE', `${ROLES}/${role.key}`, { version: role.version }); form.current.dataset.miuDirty = 'false'; onClose(); void onSaved(); toast(`${role.name} deleted`); });
+    if (role.usedBy?.length) { await save(async () => { throw new Error(`Take it out of ${stagesText} first.`); }); return; }
+    if (!await confirmAction({ title: `Delete the role “${role.name}”?`, message: `Its dashboard is deleted too${role.members.length ? `, and ${count(role.members.length, 'person', 'people')} will lose it` : ''}. This cannot be undone.`, confirm: 'Delete', danger: true })) return;
+    await save(async () => {
+      let { version } = role;
+      if (role.members.length) { const { name, description, scope, enabled, modules, requestTypes, permissions } = role; version = (await send('PUT', `${ROLES}/${role.key}`, { version, name, description, scope, enabled, modules, requestTypes, permissions, members: [] })).version; }
+      await send('DELETE', `${ROLES}/${role.key}`, { version }); form.current.dataset.miuDirty = 'false'; onClose(); void onSaved(); toast(`${role.name} deleted`); });
   };
   return <Dialog side wide title={role.key ? role.name : 'Add a role'} onClose={onClose} footer={<>{error && <p className="ad-error" role="alert">{error}</p>}
     {role.key && <Button kind="danger" icon="trash" className="is-start" disabled={busy} onClick={remove}>Delete</Button>}<Button data-close>Cancel</Button><Button kind="primary" type="submit" form="roleForm" busy={busy}>{role.key ? 'Save role' : 'Add role'}</Button></>}>
     <form id="roleForm" ref={form} className="ad-form" autoComplete="off" onSubmit={submit}>
-      {role.usedBy?.length > 0 && <Notice>Used in {role.usedBy.map(use => `“${use.stage}” (${use.workflow})`).join(', ')}. Take it out of those stages before you turn it off or remove what they need.</Notice>}
+      {role.usedBy?.length > 0 && <Notice>Used in {stagesText}. <a href="/admin/workflows">Take it out of there</a> before you turn it off or remove what they need.</Notice>}
+      {role.key && role.modules.includes('requests') && !role.usedBy?.length && <Notice>Not in any approval stage yet, so no request reaches it. <a href="/admin/workflows">Add it to a stage</a></Notice>}
       <Field label="Name"><input name="name" maxLength="80" required value={values.name} autoFocus={!role.key} placeholder="Activities Review Team" onChange={event => change({ name: event.target.value })} /></Field>
       <Field label="Clubs"><select name="scope" value={values.scope} onChange={event => change({ scope: event.target.value })}><option value="clubs">Chosen for each person</option><option value="global">All clubs</option></select></Field>
-      <Field wide optional label="Description"><input name="description" maxLength="300" value={values.description} onChange={event => change({ description: event.target.value })} /></Field>
-      <label className="ad-toggle is-wide"><input name="enabled" type="checkbox" checked={values.enabled} onChange={event => change({ enabled: event.target.checked })} /><span>Active</span></label>
+      <Field optional label="Description"><input name="description" maxLength="300" value={values.description} onChange={event => change({ description: event.target.value })} /></Field>
+      <label className="ad-toggle"><input name="enabled" type="checkbox" checked={values.enabled} onChange={event => change({ enabled: event.target.checked })} /><span>Active</span></label>
       <Checks label="The dashboard shows" name="modules" items={named(data.modules)} value={values.modules} onChange={modules => change({ modules })} />
       {review && <><Checks label="Request types" name="requestTypes" items={named(data.types)} value={values.requestTypes} onChange={requestTypes => change({ requestTypes })} />
         <Checks label="They can" name="permissions" items={named(data.permissions)} value={values.permissions} onChange={permissions => change({ permissions })} /></>}

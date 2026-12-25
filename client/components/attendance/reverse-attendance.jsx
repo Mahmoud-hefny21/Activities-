@@ -4,12 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { api as requestJson } from '../../lib/helpers.js';
 
 // Official event label: "Event title — Club · Wed, 22 Oct 2026 · 6:00 PM".
-export function attendanceLabel(event) {
+export const attendanceLabel = event => `${event.title} — ${eventWhen(event)}`;
+// The same without the title, for under the list that already shows it.
+export function eventWhen(event) {
   const organizer = event.source === 'miu' ? 'Misr International University' : (event.logoLabel || 'Club event');
   let day = 'Date not set';
   if (/^\d{4}-\d{2}-\d{2}$/.test(event.date || '')) day = new Date(event.date + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   const time = event.time ? (window.formatSiteTime?.(event.time) || event.time) : 'Time not set';
-  return `${event.title} — ${organizer} · ${day} · ${time}`;
+  return `${organizer} · ${day} · ${time}`;
 }
 
 export const api = (url, options = {}) => requestJson(url, { ...options, headers: { 'Content-Type': 'application/json', ...options.headers } },
@@ -86,7 +88,7 @@ export function useAttendanceEvents({ student, onChange }) {
       select(matching ? matching.value : options[0]?.value || '');
       if (!options.length) {
         await onChange.current.change();
-        setStatus(student ? 'No registered events yet.' : 'No events are assigned to your account.');
+        setStatus(student ? 'No registered events yet.' : data.all ? 'There are no events yet.' : 'No events are assigned to your account.');
         return;
       }
       setSelectDisabled(false);

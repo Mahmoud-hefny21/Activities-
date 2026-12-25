@@ -39,7 +39,7 @@ function registerCustomStaffRoleRoutes(app, { sendHttpErrorPage, service, actorF
   app.get('/api/custom-dashboard/:key', safe(async (req, res, actor) => {
     const role = assigned(actor, req.params.key);
     res.json({ key: role.key, name: role.name, description: role.description, modules: role.modules, permissions: role.permissions,
-      types: role.requestTypes, scope: role.scope, dashboardUrl: customDashboardUrl(role.key), email: actor.email });
+      types: role.requestTypes, scope: role.scope, stages: await service.stagesOf(role.key), dashboardUrl: customDashboardUrl(role.key), email: actor.email });
   }, true));
 }
 module.exports = { registerCustomStaffRoleRoutes };

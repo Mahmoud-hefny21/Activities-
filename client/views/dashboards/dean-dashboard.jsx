@@ -35,7 +35,7 @@ export function Body() {
       </>}
       dialogs={<>
         <RequestDialog>
-          <button id="returnToPrBtn" className="return-review" type="button" hidden>Send back to PR</button>
+          <button id="returnToPrBtn" className="return-review" type="button" hidden>Send back to Public Relations</button>
           <button id="returnToEnglishBtn" className="return-review" type="button" hidden>
             Send back to English
           </button>
@@ -71,7 +71,7 @@ export function Body() {
             </section>
           </div>
         </dialog>
-        <AttendanceReviewDialog title="Attendance lists" note="Approval flow: PR → SSO (final)." />
+        <AttendanceReviewDialog title="Attendance lists" note="Approval flow: Public Relations → Student Support Office (final)." />
         <CommitteeAttendancePanel />
       </>}>
       <ReviewCard title="Dean Dashboard" note="Final decision on club requests.">
@@ -79,7 +79,7 @@ export function Body() {
           <NumberCard label="Requests awaiting decision" note="Open final review queue" count="requests" panel="pendingRequestsSection" />
           <NumberCard label="Entry permits" note="View only" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />
           <NumberCard label="Event attendance" note="View check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
-          <NumberCard label="Attendance lists" note="Lists before SSO approval" count="attendanceApprovals" id="overviewReviewsBtn" />
+          <NumberCard label="Attendance lists" note="Lists before Student Support Office approval" count="attendanceApprovals" id="overviewReviewsBtn" />
         </OverviewPanel>
         <RequestsPanel />
         <StudentFeedbackPanel />

@@ -30,7 +30,7 @@ function createContentRequestNotifier({ ClubAccount, NotificationDispatch, env =
         assigned: 'has an updated task assignment'
       };
       const action = actions[event.action] || 'has a workflow update';
-      const reviewerLabels = { pr: 'PR', english: 'the English Department', security: 'Security', dean: 'the Dean', supervisor: 'the Faculty Advisor', sso: 'SSO' };
+      const reviewerLabels = require('../staff/role-names.json');
       // Separate groups have different destinations; never put private review comments in push content.
       await Promise.all([...new Set(accounts.map(account => account.role))].map(async role => {
         const key = `content-workflow:${record._id}:${event._id || record.workflowHistory.length}:${role}`;

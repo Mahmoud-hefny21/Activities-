@@ -101,11 +101,11 @@ test('Dean: deleting from All Requests reloads the real list; Review All Edits c
   await settle();
   expect($('#reviewHistoryTitle').textContent).toBe('Review All Edits · Old fair');
   const entry = $('#reviewHistoryList .review-history-entry');
-  expect(entry.querySelector('h3').textContent).toBe('PR Committee Approved the requestDone');
+  expect(entry.querySelector('h3').textContent).toBe('Public Relations Approved the requestDone');
   await act(async () => { fireEvent.click(entry.querySelector('.review-committee-links button')); });
   expect(entry.classList.contains('focused-review')).toBe(true);
   expect($('#historyReturnPanel').hidden).toBe(false);
-  expect($('#submitHistoryReturnBtn').textContent).toBe('Send back to PR');
+  expect($('#submitHistoryReturnBtn').textContent).toBe('Send back to Public Relations');
   fireEvent.input($('#historyReturnComment'), { target: { value: 'Check again' } });
   expect($('#submitHistoryReturnBtn').disabled).toBe(false);
   await act(async () => { fireEvent.click($('#submitHistoryReturnBtn')); });

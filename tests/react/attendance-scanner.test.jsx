@@ -45,7 +45,7 @@ test('after check-in closes, check-out stays open: the scanner switches to Check
   expect(checkIn.textContent).toBe('Check in');
   expect(checkOut.getAttribute('aria-pressed')).toBe('true');
   expect($('[data-ra-camera]').disabled).toBe(false);
-  expect($('[data-ra-details]').textContent).toContain('2 attended · 1 checked out');
+  expect([...document.querySelectorAll('.ra-event-numbers > div')].map(box => box.textContent)).toEqual(['Registered3', 'Attended2', 'Checked out1']);
   expect(document.body.textContent).toMatch(/Check-in is closed\. Check-out is open until/);
   await act(async () => { checkIn.click(); });
   expect(checkIn.getAttribute('aria-pressed')).toBe('true');

@@ -178,13 +178,15 @@ export function Body() {
                   {' '}
                 </a>
                 {' '}
-                <button className="nav-profile-item" id="headerAccountPhotoButton" type="button" role="menuitem">
-                  Add / change photo
-                </button>
-                {' '}
-                <button className="nav-profile-item" id="headerAccountPhotoDeleteButton" type="button" role="menuitem" hidden>
-                  Delete photo
-                </button>
+                <div className="nav-profile-photo" role="none">
+                  <button className="nav-profile-item" id="headerAccountPhotoButton" type="button" role="menuitem">
+                    Add photo
+                  </button>
+                  {' '}
+                  <button className="nav-profile-item" id="headerAccountPhotoDeleteButton" type="button" role="menuitem" hidden>
+                    Delete photo
+                  </button>
+                </div>
                 {' '}
                 <input id="headerAccountPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" hidden />
                 {' '}
@@ -211,7 +213,7 @@ export function Body() {
                 </a>
                 {' '}
                 <a className="nav-profile-item" id="headerAttendanceScannerLink" href="/pages/attendance-scanner.html" role="menuitem" hidden>
-                  {"Attendance scanner & capacity"}
+                  Attendance scanner
                 </a>
                 {' '}
                 <a className="nav-profile-item" id="headerAttendanceUsherTaskLink" href="/pages/my-attendance-task.html" role="menuitem" hidden>

@@ -34,7 +34,7 @@ export function App() {
   const picker = id => () => openPicker(document.getElementById(id));
   return (
     <ContentStudio type="entry_permit" pageTitle="Entry Permit" label="ENTRY PERMIT" formTitle="New Entry Permit" listTitle="Your Entry Permits"
-      formNote={<><p className="meta">PR → Security → PR</p>{' '}</>} feedbackProps={{ role: 'status', 'aria-live': 'polite' }}
+      formNote={<><p className="meta">Public Relations → Security Office → Public Relations</p>{' '}</>} feedbackProps={{ role: 'status', 'aria-live': 'polite' }}
       collect={collect} fill={fill} reset={reset}>
       <label htmlFor="titleInput">Request title</label>
       {' '}

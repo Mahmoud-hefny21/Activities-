@@ -19,6 +19,8 @@ const ROLE_DASHBOARDS = {
   '/pages/event-reports.html': role => anyOf('president', 'vice_president', 'supervisor')(role) || given('events')(role),
   '/pages/post-event-reports.html': role => anyOf('president', 'vice_president', 'supervisor', 'pr', 'english', 'dean')(role) || isMediaHead(role) || given('events')(role),
   '/pages/report-downloads.html': role => anyOf('president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events')(role) || isItHead(role) || given('events', 'attendance')(role),
+  // Everyone else who scans was given one event: the server looks up that task (mayScanAnEvent in server.js).
+  '/pages/attendance-scanner.html': role => anyOf('software_development', 'president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events')(role) || isItHead(role) || given('attendance')(role),
   // Club content forms: the club's president, vice president and committee heads (each API narrows it further).
   '/pages/club-content.html': anyOf('president', 'vice_president', 'head'),
   '/pages/event-form.html': anyOf('president', 'vice_president', 'head'),

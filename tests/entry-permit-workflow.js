@@ -44,7 +44,7 @@ assert.equal(canAccess('english', 'event'), true);
 for (const type of ['application', 'attendance', 'entry_permit']) assert.equal(canAccess('english', type), false);
 
 assert.match(serverSource, /const attendanceApprovalStages = \{ pr: 'pending_pr', sso: 'pending_sso', dean: 'pending_dean' \}/);
-assert.match(serverSource, /if \(!stage\) return res\.status\(403\)\.json\(\{ message: 'Attendance review is available to PR, SSO, and Dean accounts\.' \}\)/);
+assert.match(serverSource, /if \(!stage\) return res\.status\(403\)\.json\(\{ message: 'Attendance review is available to Public Relations, Student Support Office, and Dean accounts\.' \}\)/);
 assert.match(serverSource, /\/\/ Attendance history stays inside the leader's own club[^\n]*\n[^\n]*\n\s+const shared = await collaboration\.sharedEvents\(Club, \[req\.clubAccount\.clubId\]\);\n\s+const filter = \{ \$or: \[\{ clubId: req\.clubAccount\.clubId \},/);
 
 const clubPublishingFields = serverSource.match(/const contentClubField = \{[^}]+\}/)?.[0] || '';
@@ -71,10 +71,10 @@ assert.ok(reviewDialog.includes('<h3>People and items requested</h3>'), 'Reviewe
 
 const securityPage = pageHtml('/dashboards/security-dashboard.html');
 assert.ok(securityPage.includes('Security Office'));
-assert.ok(securityPage.includes('Approve &amp; Send back to PR'));
+assert.ok(securityPage.includes('Approve &amp; Send back to Public Relations'));
 const attendanceDashboard = fs.readFileSync(path.join(root, 'client/components/attendance/attendance-manager.jsx'), 'utf8');
-assert.ok(attendanceDashboard.includes('SSO approved · Internal'));
+assert.ok(attendanceDashboard.includes('Student Support Office approved · Internal'));
 // Attendance: PR -> SSO, and SSO's approval is final.
 assert.ok(serverSource.includes("update.$set = { approvalStatus: role === 'pr' ? 'pending_sso' : 'approved' }"));
-assert.ok(serverSource.includes("if (role === 'dean') return res.status(403).json({ message: 'Attendance approval ends with SSO."), 'The Dean edits attendance lists but never approves them.');
+assert.ok(serverSource.includes("if (role === 'dean') return res.status(403).json({ message: 'Attendance approval ends with Student Support Office."), 'The Dean edits attendance lists but never approves them.');
 console.log('Workflow checks passed: public content retains PR → English → Dean; Entry Permits follow PR → Security Office → PR final approval and remain read-only for the Dean; attendance approvals remain internal.');

@@ -31,9 +31,9 @@ test('club workflow checkpoints preserve permit routes, attendance, history and 
 
   await act(() => loadClubReviewNotifications());
   expect(panel.classList.contains('hidden')).toBe(false);
-  expect(track.querySelector('.approval-request-state').textContent).toBe('Waiting for PR final approval');
-  expect(track.querySelector('.is-current [aria-label]').getAttribute('aria-label')).toBe('PR final approval');
-  expect(history.querySelector('.is-attendance .approval-request-state').textContent).toContain('Waiting for SSO');
+  expect(track.querySelector('.approval-request-state').textContent).toBe('Waiting for Public Relations final approval');
+  expect(track.querySelector('.is-current [aria-label]').getAttribute('aria-label')).toBe('Public Relations final approval');
+  expect(history.querySelector('.is-attendance .approval-request-state').textContent).toContain('Waiting for Student Support Office');
   expect([...history.querySelectorAll('h3')].map(node => node.textContent)).toEqual(['In progress \u00b7 2', 'History \u00b7 1']);
   expect(get('approvalCheckpointMoreBtn').textContent).toBe('All requests \u00b7 3');
 

@@ -8,7 +8,7 @@ import { whenReady } from '../../lib/when-ready.js';
 import { checkoutLine } from '../../lib/checkout-label.js';
 import { plural } from '../../lib/helpers.js';
 
-const LABELS = { pending_pr: 'Waiting for PR', pending_sso: 'Waiting for SSO', approved: 'SSO approved', rejected: 'Rejected' };
+const LABELS = { pending_pr: 'Waiting for Public Relations', pending_sso: 'Waiting for Student Support Office', approved: 'Student Support Office approved', rejected: 'Rejected' };
 const STAGES = { pr: 'pending_pr', sso: 'pending_sso' };
 const FRESH_MS = 25_000;
 // Run after the page's deferred scripts (the dashboard sidebar component defines dashboardPanels / dashboardUnread / dashboardSync).
@@ -98,7 +98,7 @@ function ActivityCard({ group, role, decide }) {
           group.attendanceAudience === 'all_students' ? 'Open student attendance' : 'Club member attendance', window.formatSiteTime(group.eventTime), plural(count, 'check-in')].filter(Boolean).join(' · ')}</p>
       </div>
       <span className={`attendance-activity-status${status === 'approved' ? ' is-approved' : status === 'rejected' ? ' is-rejected' : ' is-pending'}`}>
-        {status === 'pending_pr' && group.attendanceEnded ? 'Processing · PR review' : status === 'mixed' ? 'Mixed review stages' : LABELS[status] || 'Waiting for PR'}
+        {status === 'pending_pr' && group.attendanceEnded ? 'Processing · Public Relations review' : status === 'mixed' ? 'Mixed review stages' : LABELS[status] || 'Waiting for Public Relations'}
       </span>
       {group.notes.length > 0 && (
         <div className="attendance-activity-notes">

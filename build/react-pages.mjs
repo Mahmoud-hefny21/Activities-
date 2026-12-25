@@ -1444,23 +1444,23 @@ var VERSIONS = {
 	"/assets/css/mobile-sidebars.css": "20261226still1",
 	"/assets/css/modal-controls.css": "20261225clean1",
 	"/assets/css/offline.css": "20261216webp1",
-	"/assets/css/pages/admin.css": "20261226still1",
+	"/assets/css/pages/admin.css": "20261226names1",
 	"/assets/css/pages/admin-login.css": "20261202undo1",
 	"/assets/css/pages/applicant-login.css": "20261207ui1",
-	"/assets/css/staff-dashboard.css": "20261225line1",
-	"/assets/css/pages/approval-dashboard.css": "20261225clean1",
+	"/assets/css/staff-dashboard.css": "20261226names1",
+	"/assets/css/pages/approval-dashboard.css": "20261226names1",
 	"/assets/css/pages/ask-ai.css": "20261225clean1",
 	"/assets/css/pages/attendance.css": "20261225clean1",
 	"/assets/css/pages/club-content.css": "20261225clean1",
-	"/assets/css/pages/club-dashboard-ref.css": "20261225clean1",
+	"/assets/css/pages/club-dashboard-ref.css": "20261226names1",
 	"/assets/css/pages/content-form.css": "20261225clean1",
-	"/assets/css/pages/dashboard-hero.css": "20261225clean1",
+	"/assets/css/pages/dashboard-hero.css": "20261226names1",
 	"/assets/css/pages/error-page.css": "20261226still1",
 	"/assets/css/pages/event-reports.css": "20261225filters1",
 	"/assets/css/pages/events.css": "20261225clean1",
 	"/assets/css/pages/feed.css": "20261225clean1",
 	"/assets/css/pages/help.css": "20261224help1",
-	"/assets/css/pages/home-sections.css": "20261225clean1",
+	"/assets/css/pages/home-sections.css": "20261226names1",
 	"/assets/css/pages/home.css": "20261225clean1",
 	"/assets/css/pages/miu-events-dashboard.css": "20261225clean1",
 	"/assets/css/pages/miu-hub.css": "20261225clean1",
@@ -1469,12 +1469,12 @@ var VERSIONS = {
 	"/assets/css/pages/post-event-reports.css": "20261221dean1",
 	"/assets/css/pages/privacy-policy.css": "20261226still1",
 	"/assets/css/pages/public-listings.css": "20261225clean1",
-	"/assets/css/pages/reverse-attendance.css": "20261225clean1",
+	"/assets/css/pages/reverse-attendance.css": "20261226names1",
 	"/assets/css/pages/saved.css": "20261223saved1",
 	"/assets/css/pages/speaker-requests.css": "20261225clean1",
 	"/assets/css/pages/supervisor-dashboard.css": "20261225clean1",
 	"/assets/css/pages/workflow.css": "20261225filters1",
-	"/assets/css/redesign.css": "20261226still1",
+	"/assets/css/redesign.css": "20261226names1",
 	"/assets/css/responsive.css": "20261225filters1",
 	"/assets/css/sidebar-clean.css": "20261223tidy1",
 	"/assets/css/site-polish.css": "20261225clean1",
@@ -1487,13 +1487,13 @@ var VERSIONS = {
 	"/assets/js/feed-media.js": "20261120done1",
 	"/assets/js/google-signin-button.js": "20261201pill2",
 	"/assets/js/inline-actions.js": "20261226clean1",
-	"/assets/js/layout.js": "20261225menu1",
+	"/assets/js/layout.js": "20261226names1",
 	"/assets/js/offline-theme.js": "20261226still1",
 	"/assets/js/public-live-data.js": "20261207local1",
 	"/assets/js/pwa-register.js": "20261223tidy1",
 	"/assets/js/saved-content.js": "20261207confirm1",
 	"/assets/js/search-text.js": "20261202search1",
-	"/assets/js/shared.js": "20261226still1",
+	"/assets/js/shared.js": "20261226names1",
 	"/assets/js/site-loading.js": "20261226still1",
 	"/assets/js/story-layout-editor.js": "20261202sharemenu",
 	"/assets/js/story-share-card.js": "20261202sharemenu",
@@ -2867,21 +2867,27 @@ function Body$42() {
 											]
 										}),
 										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											className: "nav-profile-item",
-											id: "headerAccountPhotoButton",
-											type: "button",
-											role: "menuitem",
-											children: "Add / change photo"
-										}),
-										" ",
-										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											className: "nav-profile-item",
-											id: "headerAccountPhotoDeleteButton",
-											type: "button",
-											role: "menuitem",
-											hidden: true,
-											children: "Delete photo"
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "nav-profile-photo",
+											role: "none",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													className: "nav-profile-item",
+													id: "headerAccountPhotoButton",
+													type: "button",
+													role: "menuitem",
+													children: "Add photo"
+												}),
+												" ",
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+													className: "nav-profile-item",
+													id: "headerAccountPhotoDeleteButton",
+													type: "button",
+													role: "menuitem",
+													hidden: true,
+													children: "Delete photo"
+												})
+											]
 										}),
 										" ",
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -2952,7 +2958,7 @@ function Body$42() {
 											href: "/pages/attendance-scanner.html",
 											role: "menuitem",
 											hidden: true,
-											children: "Attendance scanner & capacity"
+											children: "Attendance scanner"
 										}),
 										" ",
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
@@ -2997,47 +3003,6 @@ function Body$42() {
 			]
 		})
 	}) });
-}
-// client/lib/helpers.js
-var el = (id) => document.getElementById(id);
-var text$1 = (value) => String(value ?? "");
-var plainWords = (value) => (window.MiuUI?.plainWords || ((words) => String(words || "").replaceAll("_", " ")))(value);
-var plural$2 = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
-var image = (value, width) => (window.miuImage || String)(value, width);
-async function api$4(url, options = {}, failed = "Request failed.") {
-	const response = await fetch(url, {
-		cache: "no-store",
-		...options
-	});
-	const data = await response.json().catch(() => ({}));
-	if (!response.ok) throw Object.assign(new Error(data.message || failed), {
-		status: response.status,
-		code: data.code
-	});
-	return data;
-}
-function activeComment(item) {
-	if (item.status !== "changes_requested") return null;
-	const all = Array.isArray(item.commentHistory) ? item.commentHistory : [];
-	const role = item.editRequestedBy || all.at(-1)?.role || (item.type === "entry_permit" ? [
-		"security",
-		"pr",
-		"english"
-	] : ["english", "pr"]).find((name) => item.comments?.[name]);
-	const history = all.filter((entry) => entry.role === role);
-	if (history.length) {
-		const latest = [...history].reverse().find((entry) => !entry.deletedAt);
-		return latest?.text ? {
-			role,
-			text: latest.text
-		} : null;
-	}
-	if (item.hiddenCommentRoles?.includes(role)) return null;
-	const text = String(item.comments?.[role] || "").split("\n").filter(Boolean).at(-1);
-	return text ? {
-		role,
-		text
-	} : null;
 }
 // node_modules/react-dom/cjs/react-dom.production.js
 /**
@@ -3379,7 +3344,7 @@ var require_react_dom_development = /* @__PURE__ */ __commonJSMin(((exports) => 
 		"undefined" !== typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ && "function" === typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop && __REACT_DEVTOOLS_GLOBAL_HOOK__.registerInternalModuleStop(Error());
 	})();
 }));
-// client/lib/publish-time.js
+// client/lib/helpers.js
 var import_react_dom = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	function checkDCE() {
 		if (typeof __REACT_DEVTOOLS_GLOBAL_HOOK__ === "undefined" || typeof __REACT_DEVTOOLS_GLOBAL_HOOK__.checkDCE !== "function") return;
@@ -3395,6 +3360,61 @@ var import_react_dom = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 		module.exports = require_react_dom_production();
 	} else module.exports = require_react_dom_development();
 })))();
+var el = (id) => document.getElementById(id);
+var text$1 = (value) => String(value ?? "");
+var plainWords = (value) => (window.MiuUI?.plainWords || ((words) => String(words || "").replaceAll("_", " ")))(value);
+var plural$2 = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+var image = (value, width) => (window.miuImage || String)(value, width);
+async function api$4(url, options = {}, failed = "Request failed.") {
+	const response = await fetch(url, {
+		cache: "no-store",
+		...options
+	});
+	const data = await response.json().catch(() => ({}));
+	if (!response.ok) throw Object.assign(new Error(data.message || failed), {
+		status: response.status,
+		code: data.code
+	});
+	return data;
+}
+function activeComment(item) {
+	if (item.status !== "changes_requested") return null;
+	const all = Array.isArray(item.commentHistory) ? item.commentHistory : [];
+	const role = item.editRequestedBy || all.at(-1)?.role || (item.type === "entry_permit" ? [
+		"security",
+		"pr",
+		"english"
+	] : ["english", "pr"]).find((name) => item.comments?.[name]);
+	const history = all.filter((entry) => entry.role === role);
+	if (history.length) {
+		const latest = [...history].reverse().find((entry) => !entry.deletedAt);
+		return latest?.text ? {
+			role,
+			text: latest.text
+		} : null;
+	}
+	if (item.hiddenCommentRoles?.includes(role)) return null;
+	const text = String(item.comments?.[role] || "").split("\n").filter(Boolean).at(-1);
+	return text ? {
+		role,
+		text
+	} : null;
+}
+var role_names_default = {
+	admin: "Administrator",
+	software_development: "Software Development",
+	president: "President",
+	vice_president: "Vice President",
+	head: "Committee Head",
+	supervisor: "Faculty Advisor",
+	pr: "Public Relations",
+	english: "English Department",
+	security: "Security Office",
+	sso: "Student Support Office",
+	dean: "Dean",
+	miu_events: "University Events"
+};
+// client/lib/publish-time.js
 var localInputValue = (date) => (/* @__PURE__ */ new Date(date.getTime() - date.getTimezoneOffset() * 6e4)).toISOString().slice(0, 16);
 var publishTime = (value) => new Date(value).toLocaleString(void 0, {
 	dateStyle: "medium",
@@ -3927,20 +3947,7 @@ async function deleteRequest({ kind, id, title, type, revision }) {
 	if ((await request$5(`/api/workflow/requests/${kind}/${encodeURIComponent(id)}?revision=${revision}`, { method: "DELETE" })).deleted !== true) throw new Error("Could not confirm the request was deleted. Refresh before retrying.");
 	return true;
 }
-var roleLabels = {
-	admin: "Admin",
-	software_development: "Developer",
-	president: "President",
-	vice_president: "Vice President",
-	head: "Committee Head",
-	supervisor: "Faculty Advisor",
-	pr: "PR",
-	english: "English",
-	security: "Security",
-	sso: "SSO",
-	dean: "Dean",
-	miu_events: "MIU Events"
-};
+var roleLabels = { ...role_names_default };
 var roleName = (role) => roleLabels[role] || (String(role).startsWith("custom_") ? "Custom role" : role);
 var stateLabels = {
 	new: "New",
@@ -4028,7 +4035,7 @@ function Checks({ items, selected, onChange, name }) {
 		})
 	});
 }
-function Notifications({ admin = false, reloadRef, onReady, wrap = true }) {
+function Notifications({ admin = false, reloadRef, onReady, wrap = true, open = false }) {
 	const [items, setItems] = (0, import_react.useState)(null);
 	const [failures, setFailures] = (0, import_react.useState)({});
 	const [busy, setBusy] = (0, import_react.useState)("");
@@ -4066,6 +4073,7 @@ function Notifications({ admin = false, reloadRef, onReady, wrap = true }) {
 	const totalCount = Array.isArray(items) ? items.length : 0;
 	const content = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
 		className: "workflow-notifications-collapse",
+		open,
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 			className: "workflow-collapse-title",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Notifications and delivery" }), items && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -5171,6 +5179,252 @@ function Detail$3({ kind, id, onReady, onError }) {
 		}))
 	}, state.version);
 }
+// client/components/shared/staff-dashboard.jsx
+var approvalBodyProps = { className: "staff-dashboard approval-dashboard" };
+function StaffHead({ title, ...rest }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
+		title: `${title} · MIU Activities`,
+		late: [
+			"pages/club-dashboard-ref",
+			"sidebar-clean",
+			"staff-dashboard"
+		],
+		...rest
+	});
+}
+function ApprovalHead({ styles = [], scripts = [], ...rest }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffHead, {
+		...rest,
+		scripts: ["feed-media", ...scripts],
+		styles: [
+			"pages/approval-dashboard",
+			"modal-controls",
+			"pages/event-reports",
+			...styles
+		]
+	});
+}
+function StaffBrand({ name, note = "Approval Dashboard" }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "president-sidebar-brand",
+		"aria-hidden": "true",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+			src: MIU_SEAL,
+			alt: ""
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: note })] })]
+	});
+}
+function StaffBanner({ title, note, children }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "committee-top",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			className: "staff-banner-line",
+			"aria-hidden": "true"
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+			className: "club-dashboard-identity",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "club-dashboard-logo",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+					src: MIU_SEAL,
+					alt: ""
+				})
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+					id: "committeeTitle",
+					children: title
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+					className: "club-dashboard-subtitle",
+					children: note
+				}),
+				children,
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "top-actions",
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+							className: "secondary-btn",
+							href: "/",
+							children: "Home"
+						}),
+						" ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+							className: "secondary-btn",
+							href: "/",
+							"data-history-back": "",
+							children: "Back"
+						})
+					]
+				})
+			] })]
+		})]
+	});
+}
+function ApprovalScripts() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
+			src: asset("/assets/js/layout.js"),
+			defer: true
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
+			src: asset("/assets/js/theme.js"),
+			defer: true
+		}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:report-dashboard-panels" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
+	] });
+}
+var Unread = ({ name }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+	className: "sidebar-unread-badge",
+	"data-unread-badge": name,
+	hidden: true
+});
+function MenuItem({ panel, badge, active = false, children, ...rest }) {
+	const Tag = rest.href ? "a" : "button";
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tag, {
+		className: "committee-sidebar-link" + (active ? " is-active" : ""),
+		"data-dashboard-panel": panel,
+		type: rest.href ? void 0 : "button",
+		...rest,
+		children: [children, badge && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [" ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Unread, { name: badge })] })]
+	});
+}
+function MenuStart({ title = "DASHBOARD", overview = "committeeOverviewPanel", requests }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: title }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuItem, {
+			href: "#" + overview,
+			panel: overview,
+			active: true,
+			children: "Overview"
+		}),
+		requests && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuItem, {
+			href: "#pendingRequestsSection",
+			panel: "pendingRequestsSection",
+			badge: "requests",
+			children: requests
+		})
+	] });
+}
+function NumberCard({ label, note, count, panel, ...rest }) {
+	const counter = {
+		children: "—",
+		...typeof count === "string" ? { "data-overview-count": count } : count
+	};
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+		className: "overview-stat-card",
+		type: "button",
+		"data-dashboard-panel": panel,
+		...rest,
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: label }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { ...counter }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: note })
+		]
+	});
+}
+function OverviewPanel({ id = "committeeOverviewPanel", columns, after, children }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		id,
+		className: "committee-overview-panel",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Overview" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "committee-overview-stats" + (columns ? " overview-grid-" + columns : ""),
+				children
+			}),
+			after
+		]
+	});
+}
+function RequestsPanel({ title = "Pending requests" }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		id: "pendingRequestsSection",
+		className: "committee-requests-section",
+		hidden: true,
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: title }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "requestsList" })]
+	});
+}
+function StudentFeedbackPanel() {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		id: "studentFeedbackPanel",
+		className: "committee-inline-panel student-feedback-inline-panel",
+		hidden: true,
+		"aria-labelledby": "studentFeedbackTitle",
+		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
+			className: "student-feedback-inline-header",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "committee-label",
+				children: "STUDENT FEEDBACK"
+			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+				id: "studentFeedbackTitle",
+				children: "Club ratings & MIU results"
+			})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				id: "refreshStudentFeedbackBtn",
+				className: "secondary-btn",
+				type: "button",
+				children: "Refresh results"
+			})]
+		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			id: "studentFeedbackResults",
+			className: "feedback-results student-feedback-results",
+			"aria-live": "polite",
+			children: "Loading feedback…"
+		})]
+	});
+}
+function ApprovalPage({ heading, scope, label, brand, brandNote, menu, dialogs, children }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
+			className: "app-container committee-dashboard-layout",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
+					className: "visually-hidden",
+					children: heading
+				}),
+				" ",
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+					className: "committee-sidebar",
+					"data-unread-scope": scope,
+					"aria-label": `${label} navigation`,
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffBrand, {
+						name: brand,
+						note: brandNote
+					}), menu]
+				}),
+				" ",
+				children
+			]
+		}),
+		" ",
+		dialogs,
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			"data-react-root": true,
+			hidden: true
+		}),
+		" ",
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalScripts, {})
+	] });
+}
+function ReviewCard$1({ title, note, children }) {
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		id: "committee-overview",
+		className: "committee-card",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffBanner, {
+				title,
+				note
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { id: "sessionMessage" }),
+			" ",
+			children
+		]
+	});
+}
 // client/views/dashboards/custom-role.jsx
 var custom_role_exports = /* @__PURE__ */ __exportAll({
 	App: () => App$38,
@@ -5180,232 +5434,117 @@ var custom_role_exports = /* @__PURE__ */ __exportAll({
 	htmlProps: () => htmlProps$41
 });
 var htmlProps$41 = { "lang": "en" };
-var bodyProps$11 = { "className": "custom-role-page staff-dashboard" };
-function Head$41() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", { charSet: "utf-8" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
-			name: "viewport",
-			content: "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: "Staff dashboard · MIU Activities" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteFont, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreScripts, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: asset("/assets/js/inline-actions.js"),
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CoreStyles, {}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/pages/approval-dashboard.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/pages/workflow.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: asset("/assets/js/theme.js"),
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: asset("/assets/js/layout.js"),
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/site-polish.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/redesign.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			defer: true,
-			src: asset("/assets/js/pwa-register.js")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/pages/club-dashboard-ref.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/sidebar-clean.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/staff-dashboard.css")
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("link", {
-			rel: "stylesheet",
-			href: asset("/assets/css/pages/dashboard-hero.css")
-		})
-	] });
-}
+var bodyProps$11 = approvalBodyProps;
+var Head$41 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalHead, {
+	title: "Staff Dashboard",
+	styles: ["pages/workflow"]
+});
 function Body$41() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-			className: "app-container committee-dashboard-layout",
-			"data-react-root": true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" })
-	] });
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalPage, {
+		heading: "Staff dashboard",
+		scope: "custom",
+		label: "Staff dashboard",
+		brand: "MIU Staff",
+		brandNote: "Staff Dashboard",
+		menu: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuStart, {}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuItem, {
+				id: "customRequestsLink",
+				panel: "customRequestsPanel",
+				badge: "requests",
+				hidden: true,
+				children: "Approval requests"
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuItem, {
+				id: "customNotificationsLink",
+				panel: "customNotificationsPanel",
+				badge: "notifications",
+				hidden: true,
+				children: "Notifications"
+			})
+		] }),
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ReviewCard$1, {
+			title: "Your dashboard",
+			note: "Loading…",
+			children: [
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(OverviewPanel, {
+					columns: "2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumberCard, {
+						label: "Waiting for you",
+						note: "Open the requests",
+						count: "requests",
+						panel: "customRequestsPanel",
+						hidden: true
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumberCard, {
+						label: "All requests",
+						note: "Every request you can see",
+						count: { id: "customRequestsTotal" },
+						panel: "customRequestsPanel",
+						hidden: true
+					})]
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+					id: "customRequestsPanel",
+					className: "committee-inline-panel",
+					hidden: true
+				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
+					id: "customNotificationsPanel",
+					className: "committee-inline-panel",
+					hidden: true
+				})
+			]
+		})
+	});
 }
-var LABELS$1 = {
-	requests: "Approval requests",
-	notifications: "Notifications"
-};
-var HELP = {
-	requests: "Review requests and requested corrections",
-	notifications: "Open your workflow updates"
-};
 var api$3 = (url) => api$4(url, {}, "Dashboard access could not be confirmed.");
+var PANELS = {
+	requests: ["customRequestsLink", "customRequestsPanel"],
+	notifications: ["customNotificationsLink", "customNotificationsPanel"]
+};
 function App$38() {
 	const [role, setRole] = (0, import_react.useState)(null);
-	const [total, setTotal] = (0, import_react.useState)(null);
-	const [feedback, setFeedback] = (0, import_react.useState)("Loading your assigned tools…");
-	const [panel, setPanel] = (0, import_react.useState)("overview");
-	const [opened, setOpened] = (0, import_react.useState)(() => /* @__PURE__ */ new Set());
 	(0, import_react.useEffect)(() => {
 		let live = true;
+		const say = (text) => {
+			const line = el("sessionMessage");
+			if (line) line.textContent = text;
+		};
 		(async () => {
 			const data = await api$3("/api/custom-dashboard/" + encodeURIComponent(new URLSearchParams(location.search).get("role")));
 			if (!live) return;
 			document.title = data.name + " · MIU Activities";
-			setRole(data);
-			if (data.modules.includes("requests")) {
-				const listing = await api$3("/api/workflow/requests");
-				if (live) setTotal(listing.total);
+			el("committeeTitle").textContent = data.name;
+			document.querySelector(".club-dashboard-subtitle").textContent = data.description || "Staff dashboard";
+			document.querySelector(".president-sidebar-brand strong").textContent = data.name;
+			for (const [name, [link, panel]] of Object.entries(PANELS)) {
+				const shown = data.modules.includes(name);
+				el(link).hidden = !shown;
+				document.querySelectorAll(`.overview-stat-card[data-dashboard-panel="${panel}"]`).forEach((card) => {
+					card.hidden = !shown;
+				});
+				if (!shown && !el(panel).hidden) window.dashboardPanels?.showOverview();
 			}
-			if (live) setFeedback("");
+			setRole(data);
+			if (!data.modules.includes("requests")) return;
+			if (!data.stages.length) say("No approval stage uses this role yet, so no requests arrive.");
+			const [waiting, all] = await Promise.all([api$3("/api/workflow/requests?state=review"), api$3("/api/workflow/requests")]);
+			if (!live) return;
+			window.dashboardUnread?.update("requests", waiting.items.filter((item) => item.roles.includes(data.key)).map((item) => item.kind + item.id));
+			el("customRequestsTotal").textContent = all.total;
 		})().catch((error) => {
-			if (live) setFeedback(error.message);
+			if (live) say(error.message);
 		});
 		return () => {
 			live = false;
 		};
 	}, []);
-	const modules = role?.modules || [];
-	const show = (name) => {
-		if (name !== "overview" && !modules.includes(name)) return;
-		setPanel(name);
-		setFeedback("");
-		if (name !== "overview") setOpened((current) => new Set(current).add(name));
-	};
-	const link = (name) => ({
-		"data-role-panel": name,
-		onClick: () => show(name),
-		...panel === name ? { "aria-current": "page" } : {}
-	});
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-			className: "visually-hidden",
-			children: "Staff dashboard"
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-			className: "committee-sidebar",
-			"aria-label": "Staff dashboard navigation",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "DASHBOARD" }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					className: "committee-sidebar-link" + (panel === "overview" ? " is-active" : ""),
-					type: "button",
-					...link("overview"),
-					children: "Overview"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					id: "customRoleNavigation",
-					children: modules.map((name) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						className: "committee-sidebar-link" + (panel === name ? " is-active" : ""),
-						...link(name),
-						children: LABELS$1[name]
-					}, name))
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-					className: "committee-sidebar-link",
-					href: "/",
-					children: "View website"
-				})
-			]
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-			className: "committee-card",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "committee-top miu-ref-hero miu-campus-dashboard-hero",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "miu-ref-hero-copy",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-								className: "committee-label admin-eyebrow",
-								children: "STAFF DASHBOARD"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-								id: "customRoleTitle",
-								className: "miu-ref-hero-title",
-								children: role ? role.name : "Your dashboard"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-								id: "customRoleDescription",
-								className: "miu-ref-hero-sub",
-								children: role?.description
-							})
-						]
-					})
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					id: "customRoleFeedback",
-					role: "status",
-					children: feedback
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-					id: "customOverviewPanel",
-					hidden: panel !== "overview",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Overview" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							id: "customRoleScope",
-							className: "workflow-note",
-							children: role && (role.scope === "global" ? "All clubs" : "Your clubs")
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							id: "customRoleStats",
-							className: "committee-overview-stats overview-grid-4",
-							children: [total !== null && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
-								className: "overview-stat-card",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Accessible requests" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: total })]
-							}), total !== null || !modules.includes("requests") ? modules.map((name) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								className: "overview-stat-card" + (panel === name ? " is-active" : ""),
-								...link(name),
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: LABELS$1[name] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: HELP[name] })]
-							}, name)) : null]
-						})
-					]
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-					id: "customRequestsPanel",
-					hidden: panel !== "requests",
-					children: opened.has("requests") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Board, { context: {
-						modules: role.modules,
-						types: role.types,
-						embedNotifications: false
-					} })
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
-					id: "customNotificationsPanel",
-					hidden: panel !== "notifications",
-					children: opened.has("notifications") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notifications, { wrap: false })
-				})
-			]
-		})
-	] });
+	if (!role) return null;
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [role.modules.includes("requests") && (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Board, { context: {
+		modules: role.modules,
+		types: role.types,
+		embedNotifications: false
+	} }), el("customRequestsPanel")), role.modules.includes("notifications") && (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Notifications, { open: true }), el("customNotificationsPanel"))] });
 }
 // client/lib/when-ready.js
 var whenReady = (start) => {
@@ -5431,9 +5570,9 @@ function checkoutLine(record) {
 }
 // client/components/attendance/committee-attendance.jsx
 var LABELS = {
-	pending_pr: "Waiting for PR",
-	pending_sso: "Waiting for SSO",
-	approved: "SSO approved",
+	pending_pr: "Waiting for Public Relations",
+	pending_sso: "Waiting for Student Support Office",
+	approved: "Student Support Office approved",
 	rejected: "Rejected"
 };
 var STAGES$1 = {
@@ -5578,7 +5717,7 @@ function ActivityCard$1({ group, role, decide }) {
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 				className: `attendance-activity-status${status === "approved" ? " is-approved" : status === "rejected" ? " is-rejected" : " is-pending"}`,
-				children: status === "pending_pr" && group.attendanceEnded ? "Processing · PR review" : status === "mixed" ? "Mixed review stages" : LABELS[status] || "Waiting for PR"
+				children: status === "pending_pr" && group.attendanceEnded ? "Processing · Public Relations review" : status === "mixed" ? "Mixed review stages" : LABELS[status] || "Waiting for Public Relations"
 			}),
 			group.notes.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "attendance-activity-notes",
@@ -5874,9 +6013,9 @@ var EDIT_STAGES = [
 var DEAN_VIEW = "pending_dean";
 var STATUS$1 = {
 	pending_supervisor: "Waiting for Faculty Advisor",
-	pending_pr: "Waiting for PR",
-	pending_sso: "Waiting for SSO",
-	approved: "SSO approved",
+	pending_pr: "Waiting for Public Relations",
+	pending_sso: "Waiting for Student Support Office",
+	approved: "Student Support Office approved",
 	rejected: "Rejected"
 };
 var reviewUrl = (review, path) => {
@@ -5910,7 +6049,7 @@ function people(records, onRemove) {
 	});
 	return list;
 }
-function ReviewCard$1({ review, stage, decide, edit }) {
+function ReviewCard({ review, stage, decide, edit }) {
 	const [busy, setBusy] = (0, import_react.useState)(false);
 	const noteRef = (0, import_react.useRef)(null);
 	const emailRef = (0, import_react.useRef)(null);
@@ -5943,11 +6082,11 @@ function ReviewCard$1({ review, stage, decide, edit }) {
 						}),
 						stage === "pending_pr" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "attendance-review-processing",
-							children: "Processing · PR review"
+							children: "Processing · Public Relations review"
 						}),
 						stage === DEAN_VIEW && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "attendance-review-processing",
-							children: STATUS$1[review.status] || "Waiting for PR"
+							children: STATUS$1[review.status] || "Waiting for Public Relations"
 						})
 					]
 				})]
@@ -6165,7 +6304,7 @@ function AttendanceApprovals() {
 			window.dashboardUnread?.activate("attendanceApprovals");
 			window.dashboardPanels?.show("attendanceReviewDialog");
 			if (s.authorized) loadReviews();
-			else say("Sign in with an authorized PR, SSO, or Dean account to review attendance.", true);
+			else say("Sign in with an authorized Public Relations, Student Support Office, or Dean account to review attendance.", true);
 		};
 		const onRefresh = () => {
 			s.cached = null;
@@ -6216,7 +6355,7 @@ function AttendanceApprovals() {
 		};
 	}, []);
 	if (!list || !shown) return null;
-	return (0, import_react_dom.createPortal)(shown.reviews.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Fragment, { children: shown.reviews.map((review, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReviewCard$1, {
+	return (0, import_react_dom.createPortal)(shown.reviews.length ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_react.Fragment, { children: shown.reviews.map((review, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ReviewCard, {
 		review,
 		stage: shown.stage,
 		decide,
@@ -6479,29 +6618,18 @@ var CLOSED = /* @__PURE__ */ new Set([
 	"scheduled",
 	"deleted"
 ]);
-var COMMITTEES = {
-	pr: "Public Relations",
-	english: "English Department",
-	security: "Security Office",
-	dean: "Dean"
-};
 var STAGE_OF = {
 	pr: "pending_pr",
 	english: "pending_english",
 	security: "pending_security",
 	dean: "pending_dean"
 };
-var RESTART_NAME = {
-	pr: "PR ",
-	english: "English ",
-	security: "Security "
-};
 var FRESH_MS$1 = 25e3;
 var STATUS_LABELS = {
 	draft: "Draft",
 	pending_supervisor: "Waiting for Faculty Advisor",
-	pending_pr: "Waiting for PR",
-	pending_english: "Waiting for English",
+	pending_pr: "Waiting for Public Relations",
+	pending_english: "Waiting for English Department",
 	pending_security: "Waiting for Security Office",
 	pending_dean: "Waiting for Dean",
 	changes_requested: "Changes requested",
@@ -6514,8 +6642,8 @@ var STATUS_LABELS = {
 var TIMELINE_STATUS = {
 	draft: "Draft",
 	pending_supervisor: "Under Faculty Advisor review",
-	pending_pr: "Under PR Review",
-	pending_english: "Under English Review",
+	pending_pr: "Under Public Relations Review",
+	pending_english: "Under English Department Review",
 	pending_security: "Under Security Office Review",
 	pending_dean: "Under Dean Review",
 	changes_requested: "Edit Requested",
@@ -6531,8 +6659,8 @@ var ACTIONS = {
 	reject: "Rejected the request",
 	request_edit: "Requested edits",
 	restarted_review: "Restarted review",
-	returned_to_pr: "Returned the request to PR review",
-	returned_to_english: "Returned the request to English review",
+	returned_to_pr: "Returned the request to Public Relations review",
+	returned_to_english: "Returned the request to English Department review",
 	returned_to_security: "Returned the permit to the Security Office",
 	comment: "Added a comment",
 	comment_deleted: "Deleted a comment",
@@ -6723,8 +6851,8 @@ function QueueCard({ item, r }) {
 							color: "#92400e"
 						},
 						children: `Dean's note for ${{
-							pr: "PR",
-							english: "English",
+							pr: "Public Relations",
+							english: "English Department",
 							security: "Security Office"
 						}[role] || "committee"}: ${returned.comment}`
 					})
@@ -6833,7 +6961,7 @@ function StatusCard({ item, r }) {
 							margin: "7px 0 0",
 							whiteSpace: "pre-wrap"
 						},
-						children: `${COMMITTEES[active.role] || "Review team"}: ${active.text}`
+						children: `${role_names_default[active.role] || "Review team"}: ${active.text}`
 					})
 				]
 			}),
@@ -6864,7 +6992,7 @@ function StatusCard({ item, r }) {
 						type: "button",
 						className: "reopen-review",
 						onClick: (event) => r.restartReview(item, comment.current.value, false, event.currentTarget),
-						children: `Restart ${RESTART_NAME[role] || ""}Review`
+						children: `Restart ${role_names_default[role] || ""} review`
 					})] }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 						type: "button",
@@ -7028,7 +7156,7 @@ function RequestDetails$1({ open, r }) {
 					whiteSpace: "pre-wrap"
 				},
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: `${COMMITTEES[active.role] || "Committee"}: ` }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: `${role_names_default[active.role] || "Committee"}: ` }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						style: { flex: "1" },
 						children: active.text
@@ -7118,7 +7246,7 @@ function RequestDetails$1({ open, r }) {
 						const approved = hasCurrentApproval(item, committee);
 						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "committee-approval-row",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: COMMITTEES[committee] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: role_names_default[committee] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 								className: approved ? "is-approved" : "is-pending",
 								children: approved ? "Approved" : "Not approved yet"
 							})]
@@ -7135,10 +7263,7 @@ function RequestDetails$1({ open, r }) {
 						className: "committee-timeline-empty",
 						children: "No history yet."
 					}), timeline.map((event, index) => {
-						const actor = {
-							club: "Club",
-							...COMMITTEES
-						}[event.role] || event.role;
+						const actor = HISTORY_ROLES$2[event.role] || event.role;
 						const stamp = event.createdAt ? new Date(event.createdAt) : null;
 						const valid = stamp && !Number.isNaN(stamp.getTime());
 						const action = plainWords(event.action || "");
@@ -7168,12 +7293,8 @@ function RequestDetails$1({ open, r }) {
 	] });
 }
 var HISTORY_ROLES$2 = {
-	supervisor: "Faculty Advisor",
+	...role_names_default,
 	club: "Club",
-	pr: "PR Committee",
-	english: "English Committee",
-	security: "Security Office",
-	dean: "Religion Committee (Dean)",
 	system: "Workflow"
 };
 function ReviewHistory({ item, focus, r }) {
@@ -7217,7 +7338,7 @@ function ReviewHistory({ item, focus, r }) {
 		const moment = event.createdAt ? new Date(event.createdAt) : null;
 		const valid = moment && !Number.isNaN(moment.getTime());
 		const approve = event.action === "approve";
-		const badge = event.action === "request_edit" ? "Request Edit" : event.action === "returned_to_pr" ? "Returned to PR" : event.action === "returned_to_english" ? "Returned to English" : event.action === "returned_to_security" ? "Returned to Security Office" : event.action === "reject" ? "Rejected" : event.action === "deleted" ? "Deleted" : event.action === "resubmitted" ? "Resubmitted" : "Comment";
+		const badge = event.action === "request_edit" ? "Request Edit" : event.action === "returned_to_pr" ? "Returned to Public Relations" : event.action === "returned_to_english" ? "Returned to English Department" : event.action === "returned_to_security" ? "Returned to Security Office" : event.action === "reject" ? "Rejected" : event.action === "deleted" ? "Deleted" : event.action === "resubmitted" ? "Resubmitted" : "Comment";
 		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
 			className: `review-history-entry ${key}${focus && event.role === focus ? " focused-review" : ""}`,
 			"data-role": event.role || "",
@@ -7236,12 +7357,12 @@ function ReviewHistory({ item, focus, r }) {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: `Time: ${valid ? window.formatSiteTime(moment) : "Not recorded"}` }),
 				approve && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "review-committee-links",
-					children: (item.type === "entry_permit" ? [] : [["pr", "Review PR"], ["english", "Review English"]]).map(([target, label]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+					children: (item.type === "entry_permit" ? [] : ["pr", "english"]).map((target) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						disabled: !returnable,
-						title: returnable ? `Return the request to ${label.replace("Review ", "")} with a comment` : "Available after the request reaches Dean review",
+						title: returnable ? `Return the request to ${role_names_default[target]} with a comment` : "Available after the request reaches Dean review",
 						onClick: () => r.openHistoryReturn(target),
-						children: label
+						children: `Send back to ${role_names_default[target]}`
 					}, target))
 				})
 			]
@@ -7342,13 +7463,13 @@ function CommitteeReview() {
 				"english",
 				"security",
 				"dean"
-			].includes(data.club.role)) return fail("This dashboard is for PR, English Department, Security Office, or the Dean.", "Access denied");
+			].includes(data.club.role)) return fail("This dashboard is for Public Relations, English Department, Security Office, or the Dean.", "Access denied");
 			st.role = data.club.role;
 			st.clubId = String(data.club.id || "");
 			restoreCache();
 			const directory = el("prMemberDirectoryBtn");
 			if (directory) directory.hidden = st.role !== "pr";
-			el("committeeTitle").textContent = st.role === "dean" ? "Dean Dashboard" : COMMITTEES[st.role];
+			el("committeeTitle").textContent = st.role === "dean" ? "Dean Dashboard" : role_names_default[st.role];
 			el("requestChangesBtn").hidden = ![
 				"pr",
 				"english",
@@ -7536,7 +7657,7 @@ function CommitteeReview() {
 		const canReturn = role === "dean" && item.type !== "entry_permit" && ["pending_dean", "published"].includes(item.status);
 		const approve = el("dialogApproveBtn");
 		approve.hidden = statusContext;
-		if (item.type === "entry_permit" && role === "security") approve.textContent = "Approve & Send back to PR";
+		if (item.type === "entry_permit" && role === "security") approve.textContent = "Approve & Send back to Public Relations";
 		else if (item.type === "entry_permit" && role === "pr") approve.textContent = [...item.workflowHistory || []].reverse().find((event) => event.role === "security" && [
 			"approve",
 			"request_edit",
@@ -7554,7 +7675,7 @@ function CommitteeReview() {
 		changes.textContent = "Request Edit";
 		changes.dataset.dialogAction = "request_edit";
 		el("reopenRequestBtn").hidden = !canRestart;
-		el("reopenRequestBtn").textContent = `Restart ${RESTART_NAME[role] || ""}Review`;
+		el("reopenRequestBtn").textContent = `Restart ${role_names_default[role] || ""} review`;
 		const remove = el("deleteRequestBtn");
 		if (remove) {
 			remove.hidden = role !== "dean" || item.type === "entry_permit" || item.status === "deleted";
@@ -7808,7 +7929,7 @@ function CommitteeReview() {
 			behavior: "smooth",
 			block: "center"
 		});
-		const name = target === "pr" ? "PR" : target === "security" ? "Security Office" : "English";
+		const name = role_names_default[target];
 		const available = [
 			"pending_dean",
 			"published",
@@ -8585,6 +8706,7 @@ var shortDate$1 = (value) => parsed(value)?.toLocaleDateString("en-GB", {
 	month: "short",
 	year: "numeric"
 }) || "";
+({ ...role_names_default });
 // client/views/pages/report-downloads.jsx
 var report_downloads_exports = /* @__PURE__ */ __exportAll({
 	App: () => App$37,
@@ -11238,7 +11360,7 @@ var optionsFor = (interaction, options) => (interaction === "poll" ? options : R
 	value: interaction === "poll" ? index : index + 1,
 	label: option
 }));
-var privacyNote = (kind) => kind === "club" ? "Visible to Admin, PR & Dean only" : "Visible to Admin & PR only";
+var privacyNote = (kind) => kind === "club" ? "Visible to Admin, Public Relations & Dean only" : "Visible to Admin & Public Relations only";
 async function submitFeedbackForm(form) {
 	const response = await fetch(`/api/feedback/${form.dataset.feedbackKind}/${form.dataset.feedbackId}`, {
 		method: "PUT",
@@ -11600,252 +11722,6 @@ function FeedbackReview() {
 		version
 	}), target);
 }
-// client/components/shared/staff-dashboard.jsx
-var approvalBodyProps = { className: "staff-dashboard approval-dashboard" };
-function StaffHead({ title, ...rest }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
-		title: `${title} · MIU Activities`,
-		late: [
-			"pages/club-dashboard-ref",
-			"sidebar-clean",
-			"staff-dashboard"
-		],
-		...rest
-	});
-}
-function ApprovalHead({ styles = [], scripts = [], ...rest }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffHead, {
-		...rest,
-		scripts: ["feed-media", ...scripts],
-		styles: [
-			"pages/approval-dashboard",
-			"modal-controls",
-			"pages/event-reports",
-			...styles
-		]
-	});
-}
-function StaffBrand({ name, note = "Approval Dashboard" }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "president-sidebar-brand",
-		"aria-hidden": "true",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-			src: MIU_SEAL,
-			alt: ""
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: note })] })]
-	});
-}
-function StaffBanner({ title, note, children }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "committee-top",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-			className: "staff-banner-line",
-			"aria-hidden": "true"
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "club-dashboard-identity",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "club-dashboard-logo",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
-					src: MIU_SEAL,
-					alt: ""
-				})
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					id: "committeeTitle",
-					children: title
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "club-dashboard-subtitle",
-					children: note
-				}),
-				children,
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "top-actions",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-							className: "secondary-btn",
-							href: "/",
-							children: "Home"
-						}),
-						" ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
-							className: "secondary-btn",
-							href: "/",
-							"data-history-back": "",
-							children: "Back"
-						})
-					]
-				})
-			] })]
-		})]
-	});
-}
-function ApprovalScripts() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:dashboard-sidebar" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: asset("/assets/js/layout.js"),
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("script", {
-			src: asset("/assets/js/theme.js"),
-			defer: true
-		}),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:report-dashboard-panels" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Slot$1, { name: "BUNDLE:staff-overview-card" })
-	] });
-}
-var Unread = ({ name }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-	className: "sidebar-unread-badge",
-	"data-unread-badge": name,
-	hidden: true
-});
-function MenuItem({ panel, badge, active = false, children, ...rest }) {
-	const Tag = rest.href ? "a" : "button";
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Tag, {
-		className: "committee-sidebar-link" + (active ? " is-active" : ""),
-		"data-dashboard-panel": panel,
-		type: rest.href ? void 0 : "button",
-		...rest,
-		children: [children, badge && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [" ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Unread, { name: badge })] })]
-	});
-}
-function MenuStart({ title = "DASHBOARD", overview = "committeeOverviewPanel", requests }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: title }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuItem, {
-			href: "#" + overview,
-			panel: overview,
-			active: true,
-			children: "Overview"
-		}),
-		requests && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuItem, {
-			href: "#pendingRequestsSection",
-			panel: "pendingRequestsSection",
-			badge: "requests",
-			children: requests
-		})
-	] });
-}
-function NumberCard({ label, note, count, panel, ...rest }) {
-	const counter = {
-		children: "—",
-		...typeof count === "string" ? { "data-overview-count": count } : count
-	};
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-		className: "overview-stat-card",
-		type: "button",
-		"data-dashboard-panel": panel,
-		...rest,
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: label }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { ...counter }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: note })
-		]
-	});
-}
-function OverviewPanel({ id = "committeeOverviewPanel", columns, after, children }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		id,
-		className: "committee-overview-panel",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Overview" }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-				className: "committee-overview-stats" + (columns ? " overview-grid-" + columns : ""),
-				children
-			}),
-			after
-		]
-	});
-}
-function RequestsPanel({ title = "Pending requests" }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		id: "pendingRequestsSection",
-		className: "committee-requests-section",
-		hidden: true,
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: title }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "requestsList" })]
-	});
-}
-function StudentFeedbackPanel() {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		id: "studentFeedbackPanel",
-		className: "committee-inline-panel student-feedback-inline-panel",
-		hidden: true,
-		"aria-labelledby": "studentFeedbackTitle",
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-			className: "student-feedback-inline-header",
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "committee-label",
-				children: "STUDENT FEEDBACK"
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-				id: "studentFeedbackTitle",
-				children: "Club ratings & MIU results"
-			})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-				id: "refreshStudentFeedbackBtn",
-				className: "secondary-btn",
-				type: "button",
-				children: "Refresh results"
-			})]
-		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			id: "studentFeedbackResults",
-			className: "feedback-results student-feedback-results",
-			"aria-live": "polite",
-			children: "Loading feedback…"
-		})]
-	});
-}
-function ApprovalPage({ heading, scope, label, brand, brandNote, menu, dialogs, children }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-header" }),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("main", {
-			className: "app-container committee-dashboard-layout",
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-					className: "visually-hidden",
-					children: heading
-				}),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
-					className: "committee-sidebar",
-					"data-unread-scope": scope,
-					"aria-label": `${label} navigation`,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffBrand, {
-						name: brand,
-						note: brandNote
-					}), menu]
-				}),
-				" ",
-				children
-			]
-		}),
-		" ",
-		dialogs,
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-			"data-react-root": true,
-			hidden: true
-		}),
-		" ",
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { id: "site-footer" }),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalScripts, {})
-	] });
-}
-function ReviewCard({ title, note, children }) {
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
-		id: "committee-overview",
-		className: "committee-card",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffBanner, {
-				title,
-				note
-			}),
-			" ",
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { id: "sessionMessage" }),
-			" ",
-			children
-		]
-	});
-}
 // client/views/dashboards/dean-dashboard.jsx
 var dean_dashboard_exports = /* @__PURE__ */ __exportAll({
 	App: () => App$36,
@@ -11934,7 +11810,7 @@ function Body$39() {
 					className: "return-review",
 					type: "button",
 					hidden: true,
-					children: "Send back to PR"
+					children: "Send back to Public Relations"
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					id: "returnToEnglishBtn",
@@ -12027,11 +11903,11 @@ function Body$39() {
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceReviewDialog, {
 				title: "Attendance lists",
-				note: "Approval flow: PR → SSO (final)."
+				note: "Approval flow: Public Relations → Student Support Office (final)."
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeAttendancePanel, {})
 		] }),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ReviewCard, {
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ReviewCard$1, {
 			title: "Dean Dashboard",
 			note: "Final decision on club requests.",
 			children: [
@@ -12058,7 +11934,7 @@ function Body$39() {
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumberCard, {
 							label: "Attendance lists",
-							note: "Lists before SSO approval",
+							note: "Lists before Student Support Office approval",
 							count: "attendanceApprovals",
 							id: "overviewReviewsBtn"
 						})
@@ -12218,7 +12094,7 @@ function Body$38() {
 				title: "All Requests"
 			})
 		] }),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ReviewCard, {
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ReviewCard$1, {
 			title: "English Department",
 			note: "Language review",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(OverviewPanel, {
@@ -13404,7 +13280,7 @@ var miu_events_dashboard_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$37 = { "lang": "en" };
 var bodyProps$8 = { "className": "miu-events-dashboard-page staff-dashboard approval-dashboard" };
 var Head$37 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffHead, {
-	title: "MIU Events Dashboard",
+	title: "University Events Dashboard",
 	live: true,
 	meta: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 		name: "theme-color",
@@ -13424,10 +13300,10 @@ var Head$37 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffHead, {
 });
 function Body$37() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalPage, {
-		heading: "MIU Events dashboard",
+		heading: "University Events dashboard",
 		scope: "miu_events",
-		label: "MIU Events dashboard",
-		brand: "MIU Events",
+		label: "University Events dashboard",
+		brand: "University Events",
 		brandNote: "Events Dashboard",
 		menu: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuStart, {
@@ -13456,7 +13332,7 @@ function Body$37() {
 			className: "committee-card miu-events-dashboard-content",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffBanner, {
-					title: "MIU Events",
+					title: "University Events",
 					note: "University events and announcements."
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(OverviewPanel, {
@@ -13931,7 +13807,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 						" ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							className: "publisher-help",
-							children: "Admin and PR only"
+							children: "Admin and Public Relations only"
 						}),
 						" ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -14932,7 +14808,7 @@ function Body$36() {
 			})
 		] }),
 		dialogs: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequestDialog$1, { restart: "Restart PR Review" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequestDialog$1, { restart: "Restart Public Relations Review" }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttachmentPreviewDialog, {}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusOverviewDialog, {}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
@@ -14947,7 +14823,7 @@ function Body$36() {
 							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 									className: "admin-eyebrow",
-									children: "PR DASHBOARD"
+									children: "PUBLIC RELATIONS"
 								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 									id: "memberDirectoryTitle",
@@ -14996,7 +14872,7 @@ function Body$36() {
 				note: "After the event day"
 			})
 		] }),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ReviewCard, {
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ReviewCard$1, {
 			title: "Public Relations",
 			note: "Requests and attendance",
 			children: [
@@ -15112,8 +14988,8 @@ function Body$35() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequestDialog$1, {
 				label: "ENTRY PERMIT DETAILS",
 				imageAlt: "Entry Permit request image",
-				approve: "Approve & Send back to PR",
-				restart: "Restart Security Review"
+				approve: "Approve & Send back to Public Relations",
+				restart: "Restart Security Office review"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttachmentPreviewDialog, { alt: "Entry Permit attachment" }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusOverviewDialog, {
@@ -15121,7 +14997,7 @@ function Body$35() {
 				title: "All Entry Permits"
 			})
 		] }),
-		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ReviewCard, {
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ReviewCard$1, {
 			title: "Security Office",
 			note: "Entry permits",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(OverviewPanel, {
@@ -15158,10 +15034,10 @@ var Head$34 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalHead, {
 });
 function Body$34() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ApprovalPage, {
-		heading: "SSO dashboard",
+		heading: "Student Support Office dashboard",
 		scope: "sso",
-		label: "SSO dashboard",
-		brand: "SSO",
+		label: "Student Support Office dashboard",
+		brand: "Student Support Office",
 		menu: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuStart, { overview: "ssoOverviewPanel" }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "ATTENDANCE" }),
@@ -15179,8 +15055,8 @@ function Body$34() {
 			})
 		] }),
 		dialogs: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceReviewDialog, {
-			label: "PR APPROVED",
-			title: "Pending SSO review",
+			label: "PUBLIC RELATIONS APPROVED",
+			title: "Lists to approve",
 			note: "Final approval"
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CommitteeAttendancePanel, {})] }),
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
@@ -15191,7 +15067,7 @@ function Body$34() {
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(OverviewPanel, {
 				id: "ssoOverviewPanel",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumberCard, {
-					label: "Pending SSO reviews",
+					label: "Lists to approve",
 					note: "Open attendance approval queue",
 					count: "attendanceApprovals",
 					id: "overviewReviewsBtn"
@@ -15841,7 +15717,7 @@ function AttendanceDecision({ path, miu = false, audience, dataProps, label, pla
 					name: "action",
 					value: "approve",
 					disabled: busy,
-					children: "Approve and send to PR"
+					children: "Approve and send to Public Relations"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					className: "secondary-btn",
 					name: "action",
@@ -16299,12 +16175,8 @@ function RequestDetails({ item }) {
 	] });
 }
 var HISTORY_ROLES$1 = {
+	...role_names_default,
 	club: "Club",
-	supervisor: "Faculty Advisor",
-	pr: "PR Committee",
-	english: "English Committee",
-	security: "Security Office",
-	dean: "Dean",
 	system: "Workflow"
 };
 var HISTORY_ACTIONS = {
@@ -16315,9 +16187,9 @@ var HISTORY_ACTIONS = {
 	request_edit: "Requested changes",
 	comment: "Comment",
 	deleted: "Deleted",
-	returned_to_pr: "Returned to PR",
-	returned_to_english: "Returned to English",
-	returned_to_security: "Returned to Security"
+	returned_to_pr: "Returned to Public Relations",
+	returned_to_english: "Returned to English Department",
+	returned_to_security: "Returned to Security Office"
 };
 function RequestHistory({ item }) {
 	const events = Array.isArray(item.workflowHistory) ? [...item.workflowHistory] : [];
@@ -16783,11 +16655,11 @@ var formatTime$1 = (value) => {
 };
 var approvalLabel = (status) => ({
 	pending_supervisor: "Waiting for Faculty Advisor",
-	pending_pr: "Waiting for PR",
-	pending_sso: "Waiting for SSO",
-	approved: "SSO approved · Internal",
+	pending_pr: "Waiting for Public Relations",
+	pending_sso: "Waiting for Student Support Office",
+	approved: "Student Support Office approved · Internal",
 	rejected: "Rejected"
-})[status] || "Waiting for PR";
+})[status] || "Waiting for Public Relations";
 var activityKey = (activity) => `${activity.clubId}:${activity.itemType || "event"}:${activity.eventRequestId}`;
 var optionValue = (activity) => `${activity.clubId}:${activity.itemType}:${activity.eventRequestId}`;
 var isOurs = (activity, clubId) => activity.shared || String(activity.clubId) === String(clubId);
@@ -16904,7 +16776,7 @@ function RecordsTable({ records }) {
 				values.map((value, cell) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: value || "—" }, cell)),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					className: "attendance-approval-status",
-					children: record.approvalStatus === "pending_pr" && record.attendanceEnded ? "Processing · PR review" : approvalLabel(record.approvalStatus)
+					children: record.approvalStatus === "pending_pr" && record.attendanceEnded ? "Processing · Public Relations review" : approvalLabel(record.approvalStatus)
 				}) }),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", { children: record.note || "—" })
 			] }, index);
@@ -21024,7 +20896,7 @@ function EntryPermitDialog() {
 				if (!response.ok) throw new Error(result.message || "Could not submit this permit.");
 				form.reset();
 				setRows([blankRow()]);
-				feedback.textContent = "Entry permit submitted to PR. You can follow its progress in Approval checkpoints.";
+				feedback.textContent = "Entry permit submitted to Public Relations. You can follow its progress in Approval checkpoints.";
 				window.dispatchEvent(new CustomEvent("club:entry-permit-submitted", { detail: result }));
 			} catch (error) {
 				feedback.textContent = error.message || "Could not submit this permit.";
@@ -23031,7 +22903,7 @@ function Body$32() {
 															children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 																src: MIU_LOGO,
 																alt: ""
-															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "My Dashboard" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "MIU Activities" })] })]
+															}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "MIU Activities" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: "Student account" })] })]
 														}),
 														" ",
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -27256,7 +27128,7 @@ function Body$32() {
 											id: "submitEntryPermitBtn",
 											className: "primary-btn",
 											type: "submit",
-											children: "Submit to PR"
+											children: "Submit to Public Relations"
 										})]
 									})
 								]
@@ -29072,7 +28944,8 @@ function App$26() {
 	] });
 }
 // client/components/attendance/reverse-attendance.jsx
-function attendanceLabel(event) {
+var attendanceLabel = (event) => `${event.title} — ${eventWhen(event)}`;
+function eventWhen(event) {
 	const organizer = event.source === "miu" ? "Misr International University" : event.logoLabel || "Club event";
 	let day = "Date not set";
 	if (/^\d{4}-\d{2}-\d{2}$/.test(event.date || "")) day = (/* @__PURE__ */ new Date(event.date + "T12:00:00")).toLocaleDateString("en-GB", {
@@ -29082,7 +28955,7 @@ function attendanceLabel(event) {
 		year: "numeric"
 	});
 	const time = event.time ? window.formatSiteTime?.(event.time) || event.time : "Time not set";
-	return `${event.title} — ${organizer} · ${day} · ${time}`;
+	return `${organizer} · ${day} · ${time}`;
 }
 var api$2 = (url, options = {}) => api$4(url, {
 	...options,
@@ -29196,7 +29069,7 @@ function useAttendanceEvents({ student, onChange }) {
 			select(matching ? matching.value : options[0]?.value || "");
 			if (!options.length) {
 				await onChange.current.change();
-				setStatus(student ? "No registered events yet." : "No events are assigned to your account.");
+				setStatus(student ? "No registered events yet." : data.all ? "There are no events yet." : "No events are assigned to your account.");
 				return;
 			}
 			setSelectDisabled(false);
@@ -30162,7 +30035,7 @@ var scanOpen = (w) => w?.state === "open" || w?.checkoutState === "open";
 var scanClosesAt = (w) => Math.max(w?.state === "open" ? w.endsAt || 0 : 0, w?.checkoutState === "open" ? w.checkoutClosesAt || 0 : 0);
 function Scanner() {
 	const [mode, setMode] = (0, import_react.useState)("in");
-	const [details, setDetails] = (0, import_react.useState)("");
+	const [details, setDetails] = (0, import_react.useState)(null);
 	const [result, setResult] = (0, import_react.useState)(null);
 	const [resultVersion, setResultVersion] = (0, import_react.useState)(0);
 	const [verifyVisible, setVerifyVisible] = (0, import_react.useState)(false);
@@ -30241,18 +30114,27 @@ function Scanner() {
 			if (ticket !== live.current.generation) return;
 			s.window = value;
 			s.serverOffset = value.serverNow - Date.now();
-			setStatus(value.message || (value.state === "waiting" ? `Scanning opens ${new Date(value.opensAt).toLocaleString()}.` : value.state === "open" ? "Ready to scan." + (value.checkoutState === "unavailable" && value.checkoutMessage ? " " + value.checkoutMessage : "") : value.checkoutState === "open" ? `Check-in is closed. Check-out is open until ${new Date(value.checkoutClosesAt).toLocaleString([], { timeStyle: "short" })}.` : "Attendance is closed for this event."));
+			setStatus(value.message || (value.state === "waiting" ? `Scanning opens ${new Date(value.opensAt).toLocaleString([], {
+				dateStyle: "medium",
+				timeStyle: "short"
+			})}.` : value.state === "open" ? "Ready to scan." + (value.checkoutState === "unavailable" && value.checkoutMessage ? " " + value.checkoutMessage : "") : value.checkoutState === "open" ? `Check-in is closed. Check-out is open until ${new Date(value.checkoutClosesAt).toLocaleString([], { timeStyle: "short" })}.` : "Attendance is closed for this event."));
 			if (value.state !== "open" && value.checkoutState === "open" && s.mode === "in") {
 				s.mode = "out";
 				setMode("out");
 			}
-			setDetails(`${attendanceLabel({
-				title: value.title,
-				source: value.eventType === "miu" ? "miu" : "club",
-				logoLabel: value.clubName || value.logoLabel,
-				date: value.date,
-				time: value.time
-			})} · ${value.registrationCount} registered / ${value.registrationCapacity ?? "unlimited"} places · ${value.attendanceCount} attended · ${value.checkedOutCount ?? 0} checked out`);
+			setDetails({
+				when: eventWhen({
+					source: value.eventType === "miu" ? "miu" : "club",
+					logoLabel: value.clubName || value.logoLabel,
+					date: value.date,
+					time: value.time
+				}),
+				numbers: [
+					["Registered", value.registrationCount + (value.registrationCapacity == null ? "" : " / " + value.registrationCapacity)],
+					["Attended", value.attendanceCount],
+					["Checked out", value.checkedOutCount ?? 0]
+				]
+			});
 			setCamera((current) => ({
 				...current,
 				buttonDisabled: !scanOpen(value)
@@ -30483,7 +30365,7 @@ function Scanner() {
 	function clearEvent() {
 		s.window = null;
 		stopCamera();
-		setDetails("");
+		setDetails(null);
 		setResult(null);
 		setVerifyVisible(false);
 		setNextVisible(false);
@@ -30562,6 +30444,7 @@ function Scanner() {
 		setNextVisible(false);
 		setStatus(s.stream ? "Ready for the next student." : "Open the scanner for the next student.");
 	}
+	const nothing = !events.hasEvents && !result;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
 			className: "ra-scanner-heading",
@@ -30570,17 +30453,36 @@ function Scanner() {
 				children: "EVENT ATTENDANCE"
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", { children: "Attendance Scanner" })] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 				type: "button",
-				className: "secondary-btn",
+				className: "ra-refresh",
 				"data-ra-refresh": "",
 				disabled: events.refreshing,
 				onClick: () => void events.loadEvents(),
-				children: "Refresh events"
+				children: "Refresh"
 			})]
 		}),
 		" ",
+		nothing && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+			className: "ra-scanner-capture ra-student-pass-card is-empty",
+			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+				className: "ra-student-empty-icon",
+				"aria-hidden": "true",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+					viewBox: "0 0 24 24",
+					width: "28",
+					height: "28",
+					fill: "none",
+					stroke: "currentColor",
+					strokeWidth: "1.8",
+					strokeLinecap: "round",
+					strokeLinejoin: "round",
+					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10" })
+				})
+			}), events.statusLine]
+		}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 			className: "ra-scanner-event",
 			"aria-label": "Assigned event",
+			hidden: nothing,
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 					htmlFor: "scannerEvent",
@@ -30589,10 +30491,12 @@ function Scanner() {
 				" ",
 				events.eventSelect({ id: "scannerEvent" }, "Loading assigned events…"),
 				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				details && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					"data-ra-details": "",
-					hidden: !details,
-					children: details
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: details.when }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dl", {
+						className: "ra-event-numbers",
+						children: details.numbers.map(([label, number]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: number })] }, label))
+					})]
 				})
 			]
 		}),
@@ -30601,6 +30505,7 @@ function Scanner() {
 			className: "ra-scanner-capture",
 			"aria-label": "Scan attendance",
 			"data-scan-mode": mode,
+			hidden: nothing,
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					className: "miu-listing-nav ra-mode-switch",
@@ -30754,7 +30659,7 @@ function Scanner() {
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 					hidden: Boolean(result),
-					children: events.statusLine
+					children: !nothing && events.statusLine
 				}),
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -32638,7 +32543,7 @@ function App$20() {
 		listTitle: "Your Entry Permits",
 		formNote: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 			className: "meta",
-			children: "PR → Security → PR"
+			children: "Public Relations → Security Office → Public Relations"
 		}), " "] }),
 		feedbackProps: {
 			role: "status",
@@ -37515,7 +37420,7 @@ function App$10({ standalone, onReady }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 				className: "secondary-btn",
 				href: "/pages/attendance-scanner.html",
-				children: "Open attendance scanner & capacity"
+				children: "Open attendance scanner"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "miu-attendance-lead",
@@ -38510,13 +38415,10 @@ var HISTORY_LABELS = {
 	changes_requested: "Changes requested"
 };
 var HISTORY_ROLES = {
+	...role_names_default,
 	president: "Club President",
 	vice_president: "Club Vice President",
-	head: "Head of Media",
-	supervisor: "Faculty Advisor",
-	pr: "PR",
-	english: "English",
-	dean: "Dean"
+	head: "Head of Media"
 };
 var LOADING_REPORTS = "Loading reports…";
 var LOADING_REPORT = "Loading report…";
@@ -41714,7 +41616,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=9c59c9b280",
+		"script": "/assets/react/attendance.js?v=1bf41a9492",
 		"preloads": [],
 		"spa": false
 	},
@@ -41738,67 +41640,55 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
-		"preloads": [
-			"/assets/react/chunks/client-BqV-FI-Z.js",
-			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/custom-role-BnNPrLuU.js",
-			"/assets/react/chunks/filter-button-D7pFF0vK.js",
-			"/assets/react/chunks/helpers-CL69N9NK.js",
-			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/publish-time-yrBdwl5o.js",
-			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/webp-CBBmVoVu.js",
-			"/assets/react/chunks/workflow-n9Jg93q7.js"
-		],
-		"spa": true
+		"script": "/assets/react/dashboards/custom-role.js?v=17f7261b2c",
+		"preloads": [],
+		"spa": false
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=23f7ee7c9c",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=7e19993c6e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=56682f997b",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=fa1d81b628",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=c0751095da",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=bd05f3bf77",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=f696f3734e",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=5b99fa9a51",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=56682f997b",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=fa1d81b628",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=277d4ec907",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=49491ecd8f",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=2ad4235d94",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=259fba5f42",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=8e7dde95b0",
+		"script": "/assets/react/index.js?v=13a7e49e19",
 		"preloads": [],
 		"spa": false
 	},
@@ -41810,346 +41700,346 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=ef6a1520bb",
+		"script": "/assets/react/pages/admin-login.js?v=900ed515d2",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=ec6cbc5082",
+		"script": "/assets/react/pages/applicant-login.js?v=29dfaf0bec",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=a40bee56e3",
+		"script": "/assets/react/pages/ask-ai.js?v=4eefd6c814",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=716f89cf97",
+		"script": "/assets/react/pages/attendance-qr.js?v=452eda7da1",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=3a09d3190a",
+		"script": "/assets/react/pages/attendance-scanner.js?v=88eba46f7a",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
-			"/assets/react/chunks/booth-form-Dq0jqA-z.js",
+			"/assets/react/chunks/booth-form-DUi457pL.js",
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-CNRr3zWa.js",
+			"/assets/react/chunks/content-studio-Cx_oLiuy.js",
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js",
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
-			"/assets/react/chunks/booths-m14iboLX.js",
+			"/assets/react/chunks/booths-DS55hu8t.js",
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js"
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/club-content-CKRUAtOi.js",
+			"/assets/react/chunks/club-content-EoLSQktI.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-CNRr3zWa.js",
+			"/assets/react/chunks/content-studio-Cx_oLiuy.js",
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js",
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-CNRr3zWa.js",
-			"/assets/react/chunks/entry-permit-form-P0t4X56h.js",
+			"/assets/react/chunks/content-studio-Cx_oLiuy.js",
+			"/assets/react/chunks/entry-permit-form-Bru89KWn.js",
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js",
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-CNRr3zWa.js",
-			"/assets/react/chunks/event-form-C9wsXynf.js",
+			"/assets/react/chunks/content-studio-Cx_oLiuy.js",
+			"/assets/react/chunks/event-form-DZrthJRf.js",
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js",
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/event-Cp__aXJs.js",
+			"/assets/react/chunks/event-HWkDWjyx.js",
 			"/assets/react/chunks/event-registration-CUwDskhY.js",
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/saved-toast-CcWRKZ-Q.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js"
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/events-B7Q7MT49.js",
+			"/assets/react/chunks/events-bZq-jFDn.js",
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js"
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-CNRr3zWa.js",
-			"/assets/react/chunks/feed-form-CF4YM3Qi.js",
+			"/assets/react/chunks/content-studio-Cx_oLiuy.js",
+			"/assets/react/chunks/feed-form-8frwEj4R.js",
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/story-share-panel-yFDg7vCp.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js",
+			"/assets/react/chunks/story-share-panel-ymd9A0e7.js",
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/feed-CVxl9f1W.js",
+			"/assets/react/chunks/feed-_ToschWB.js",
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js"
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=4a788c414e",
+		"script": "/assets/react/pages/forgot-password.js?v=99b4647f48",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/help.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
-			"/assets/react/chunks/help-07FBrRMT.js",
+			"/assets/react/chunks/help-BquM_-Jz.js",
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/privacy-policy-Ch0oJc9W.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js"
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/privacy-policy-HeTR8G4Z.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-BTB3-KQ_.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js"
+			"/assets/react/chunks/miu-hub-BtMxz81Q.js",
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/my-attendance-task-BXTqHsQB.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js"
+			"/assets/react/chunks/my-attendance-task-DIWrfpO7.js",
+			"/assets/react/chunks/page-head-BonVZr5F.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=444801a401",
+		"script": "/assets/react/pages/post-event-reports.js?v=c5edba9284",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/privacy-policy.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/privacy-policy-Ch0oJc9W.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js"
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/privacy-policy-HeTR8G4Z.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=ab70539e70",
+		"script": "/assets/react/pages/report-downloads.js?v=3c4c0ed39b",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=15c2481dd3",
+		"script": "/assets/react/pages/reset-password.js?v=bd8782736a",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
-			"/assets/react/chunks/saved-C9aPSIFW.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js"
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
+			"/assets/react/chunks/saved-Cb11InEg.js",
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-CNRr3zWa.js",
+			"/assets/react/chunks/content-studio-Cx_oLiuy.js",
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
 			"/assets/react/chunks/publish-time-yrBdwl5o.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/sponsor-form-DC9aeaeP.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js",
+			"/assets/react/chunks/sponsor-form-q6kMAOeY.js",
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js",
 			"/assets/react/chunks/webp-CBBmVoVu.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=18759edb5d",
+		"script": "/assets/react/app.js?v=d3c88788ef",
 		"preloads": [
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-CL69N9NK.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-DyL6g5Cv.js",
-			"/assets/react/chunks/public-content-zx0C1sJp.js",
-			"/assets/react/chunks/sponsors-DRGDj-vT.js",
-			"/assets/react/chunks/student-feedback-B4VUICOT.js"
+			"/assets/react/chunks/page-head-BonVZr5F.js",
+			"/assets/react/chunks/public-content-BgtYQzxT.js",
+			"/assets/react/chunks/sponsors-nWowCTwM.js",
+			"/assets/react/chunks/student-feedback-ChDbzRrG.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=31f1c9cc12",
+		"script": "/assets/react/pages/workflow.js?v=e942b9b15b",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=cf57090915",
+		"script": "/assets/react/speaker-intake.js?v=c0088ced2e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=2366c06b70",
+		"script": "/assets/react/speaker-request.js?v=0ea939b280",
 		"preloads": [],
 		"spa": false
 	},
@@ -42167,41 +42057,42 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=9c59c9b280",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=23f7ee7c9c",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=56682f997b",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=c0751095da",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=f696f3734e",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=56682f997b",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=277d4ec907",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=2ad4235d94",
-	"index": "/assets/react/index.js?v=8e7dde95b0",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=ef6a1520bb",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=ec6cbc5082",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=a40bee56e3",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=716f89cf97",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=3a09d3190a",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=04579b5210",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=4a788c414e",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=69de16bf7e",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=444801a401",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=ab70539e70",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=15c2481dd3",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=31f1c9cc12",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=cf57090915",
-	"speaker-request": "/assets/react/speaker-request.js?v=2366c06b70",
+	"attendance": "/assets/react/attendance.js?v=1bf41a9492",
+	"dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=17f7261b2c",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=7e19993c6e",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=fa1d81b628",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=bd05f3bf77",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=5b99fa9a51",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=fa1d81b628",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=49491ecd8f",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=259fba5f42",
+	"index": "/assets/react/index.js?v=13a7e49e19",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=900ed515d2",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=29dfaf0bec",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=4eefd6c814",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=452eda7da1",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=88eba46f7a",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=e1ed865310",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=99b4647f48",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=4e939cfafc",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=c5edba9284",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=3c4c0ed39b",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=bd8782736a",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=e942b9b15b",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=c0088ced2e",
+	"speaker-request": "/assets/react/speaker-request.js?v=0ea939b280",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=6266a3a1ea",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=803d28df30",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=dc415d6a59",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=dcaa09752a",
 	"event-modal": "/assets/react/event-modal.js?v=14313ad8e9",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=570d626c12",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=094514a210",
 	"mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
 	"quiz": "/assets/react/quiz.js?v=4852f6536c",
-	"report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=6d43cea1b3",
-	"staff-overview-card": "/assets/react/staff-overview-card.js?v=5cf18dd04c",
-	"student-feedback": "/assets/react/student-feedback.js?v=17664b48f6",
+	"report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=c920a8a262",
+	"staff-overview-card": "/assets/react/staff-overview-card.js?v=f999a995f0",
+	"student-feedback": "/assets/react/student-feedback.js?v=7045fc1a77",
 	"swipe-back": "/assets/react/swipe-back.js?v=067283538a"
 };
 var modules = [

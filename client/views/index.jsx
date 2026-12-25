@@ -352,8 +352,8 @@ export function Body() {
                   <div className="student-sidebar-brand" aria-hidden="true">
                     <img src={MIU_LOGO} alt="" />
                     <span>
-                      <strong>My Dashboard</strong>
-                      <small>MIU Activities</small>
+                      <strong>MIU Activities</strong>
+                      <small>Student account</small>
                     </span>
                   </div>
                   {' '}
@@ -2147,7 +2147,7 @@ export function Body() {
               {' '}
               <div className="entry-permit-form-footer">
                 <p id="dashboardEntryPermitFeedback" role="status" aria-live="polite"></p>
-                <button id="submitEntryPermitBtn" className="primary-btn" type="submit">Submit to PR</button>
+                <button id="submitEntryPermitBtn" className="primary-btn" type="submit">Submit to Public Relations</button>
               </div>
             </form>
           </div>

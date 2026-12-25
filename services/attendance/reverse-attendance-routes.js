@@ -150,7 +150,7 @@ function registerReverseAttendance(app, deps) {
         title: event.title, date: event.date, time: event.time, logo: require('../content/faculties').MIU_LOGO, logoLabel: 'MIU'
       }))
     ].filter(event => event.title && Number.isSafeInteger(event.eventRequestId) && event.eventRequestId > 0);
-    res.json({ items: await service.listManagedEvents(candidates, actor, req, res) });
+    res.json({ items: await service.listManagedEvents(candidates, actor, req, res), all: actor.admin === true });
   }));
 }
 module.exports = { registerReverseAttendance };

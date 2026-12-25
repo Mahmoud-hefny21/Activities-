@@ -1,13 +1,14 @@
 import { mountInHost } from '../../lib/mount.jsx';
+import ROLE_NAMES from '../../../services/staff/role-names.json';
 
 function ApprovalRequest({ request }) {
   const isEntryPermit = request.type === 'entry_permit';
   const labels = isEntryPermit
-    ? ['Submitted', 'Faculty Advisor review', 'PR review', 'Security review', 'PR final approval', 'Dean view only']
-    : ['Submitted', 'Faculty Advisor review', 'PR review', 'English review', 'Dean review', 'Published'];
+    ? ['Submitted', 'Faculty Advisor review', 'Public Relations review', 'Security Office review', 'Public Relations final approval', 'Dean view only']
+    : ['Submitted', 'Faculty Advisor review', 'Public Relations review', 'English Department review', 'Dean review', 'Published'];
   const compactLabels = isEntryPermit
-    ? ['Submit', 'Supv.', 'PR', 'Sec.', 'PR final', 'Dean']
-    : ['Submit', 'Supv.', 'PR', 'Eng.', 'Dean', 'Live'];
+    ? ['Submit', 'Advisor', 'PR', 'Security', 'PR final', 'Dean']
+    : ['Submit', 'Advisor', 'PR', 'English', 'Dean', 'Live'];
   const stageByRole = { club: 0, supervisor: 1, pr: 2, english: 3, security: 3, dean: 4 };
   const statusIndex = isEntryPermit
     ? { draft: -1, pending_supervisor: 1, pending_security: 3, pending_dean: 4, approved: 5 }
@@ -24,18 +25,17 @@ function ApprovalRequest({ request }) {
   const terminalClass = ['rejected', 'deleted'].includes(status) ? 'is-failed' : '';
   if (terminalClass) currentIndex = stageByRole[lastEvent?.role] ?? 4;
 
-  const roleLabels = { supervisor: 'Faculty Advisor', pr: 'PR', english: 'English Department', security: 'Security Office', dean: 'Dean' };
   const stateClass = `approval-request-state${terminalClass ? ' is-failed' : ['approved', 'published', 'scheduled'].includes(status) ? ' is-approved' : status.startsWith('pending_') || status === 'changes_requested' ? ' is-pending' : ''}`;
   const stateText = isEntryPermit
-    ? status === 'approved' ? 'Approved by PR · Internal · Dean view only'
-      : status === 'pending_pr' ? entryPermitFinalReview ? 'Waiting for PR final approval' : 'Waiting for PR review'
+    ? status === 'approved' ? 'Approved by Public Relations · Internal · Dean view only'
+      : status === 'pending_pr' ? entryPermitFinalReview ? 'Waiting for Public Relations final approval' : 'Waiting for Public Relations review'
         : status === 'pending_security' ? 'Waiting for Security Office'
-          : status === 'rejected' ? `Rejected by ${roleLabels[lastEvent?.role] || 'review team'}`
-            : status === 'changes_requested' ? `Changes requested by ${roleLabels[request.editRequestedBy] || 'review team'}`
+          : status === 'rejected' ? `Rejected by ${ROLE_NAMES[lastEvent?.role] || 'review team'}`
+            : status === 'changes_requested' ? `Changes requested by ${ROLE_NAMES[request.editRequestedBy] || 'review team'}`
               : (window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(status)
     : status === 'changes_requested'
-      ? `Changes requested · ${roleLabels[request.editRequestedBy] || 'review team'}`
-      : status === 'rejected' ? `Rejected by ${roleLabels[lastEvent?.role] || 'review team'}`
+      ? `Changes requested · ${ROLE_NAMES[request.editRequestedBy] || 'review team'}`
+      : status === 'rejected' ? `Rejected by ${ROLE_NAMES[lastEvent?.role] || 'review team'}`
         : status === 'approved' ? 'Approved · Internal only' : status === 'scheduled' ? request.publishAt ? 'Approved & Scheduled' : 'Approved · waiting for the previous event report' : (window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(status);
   const approved = ['approved', 'published', 'scheduled'].includes(status);
   return <article className={`approval-request-checkpoint${isEntryPermit ? ' is-entry-permit' : ''}${approved ? ' is-approved' : ''}${terminalClass ? ' ' + terminalClass : ''}`}>
@@ -123,19 +123,19 @@ function groupAttendanceApprovalRecords(records) {
 
 function AttendanceApproval({ review }) {
   // PR -> SSO: SSO's approval is final.
-  const labels = ['Club check-ins', 'Faculty Advisor review', 'PR review', 'SSO approval', 'Approved'];
-  const roles = { pending_supervisor: 'Faculty Advisor', pending_pr: 'PR', pending_sso: 'SSO' };
+  const labels = ['Club check-ins', 'Faculty Advisor review', 'Public Relations review', 'Student Support Office approval', 'Approved'];
+  const roles = { pending_supervisor: ROLE_NAMES.supervisor, pending_pr: ROLE_NAMES.pr, pending_sso: ROLE_NAMES.sso };
   const index = { pending_supervisor: 1, pending_pr: 2, pending_sso: 3, approved: 4 }[review.status] ?? 1;
   const isApproved = review.status === 'approved';
   const waitingCount = review.stageCounts[review.status] || 0;
   const stateText = isApproved
-    ? 'Approved by SSO'
+    ? 'Approved by Student Support Office'
     : `Waiting for ${roles[review.status]} · ${waitingCount} check-in${waitingCount === 1 ? '' : 's'}`;
   const date = review.eventDate ? new Date(`${review.eventDate}T00:00:00`) : null;
   const dateLabel = date && !Number.isNaN(date.getTime())
     ? new Intl.DateTimeFormat('en-US', { dateStyle: 'medium' }).format(date)
     : review.eventDate;
-  const stageNames = { pending_supervisor: 'Faculty Advisor', pending_pr: 'PR', pending_sso: 'SSO', approved: 'approved' };
+  const stageNames = { ...roles, approved: 'approved' };
   const stageSummary = ATTENDANCE_STAGES
     .filter((status) => review.stageCounts[status])
     .map((status) => `${review.stageCounts[status]} ${stageNames[status]}`)

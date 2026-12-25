@@ -150,6 +150,22 @@ const Checks = ({ items, selected, onChange, name, label }) => <fieldset classNa
   <input type="checkbox" name={name} value={id} checked={selected.includes(id)} onChange={event => onChange(event.target.checked ? [...selected, id] : selected.filter(item => item !== id))} /><span>{text}</span></label>)}</fieldset>;
 const Toggle = ({ label, ...props }) => <label className="ad-toggle"><input type="checkbox" {...props} /><span>{label}</span></label>;
 
+// Moving, turning off or removing a stage leaves no link that the server would refuse.
+export function tidyStages(stages) {
+  const byId = new Map(stages.map(stage => [stage.id, stage]));
+  return stages.map(stage => {
+    const later = laterStages(stage, byId).map(item => item.id);
+    return { ...stage, resubmit: !byId.has(stage.resubmit) || stage.enabled && !byId.get(stage.resubmit).enabled ? stage.id : stage.resubmit,
+      escalationTargets: (stage.escalationTargets || []).filter(id => later.includes(id)),
+      editableFields: stage.editableFields.filter(id => !stage.reviewFields || stage.reviewFields.includes(id)) };
+  });
+}
+function laterStages(stage, byId) {
+  const later = [];
+  for (let next = byId.get(stage.next); next && next !== stage && !later.includes(next); next = byId.get(next.next)) later.push(next);
+  return later.filter(item => item.enabled);
+}
+
 const loadStages = () => request('/api/admin/workflows'); // this request also learns the names of custom roles
 export function Stages() {
   const source = useData(loadStages, 'workflows');
@@ -161,13 +177,13 @@ function StagesEditor({ data, onSaved }) {
   const [draft, setDraft] = useState(null); // only while something is changed: live updates keep it
   const [open, setOpen] = useState(''), form = useRef(null), { busy, error, save } = useSave();
   const saved = data.definitions.find(item => item.type === type), row = draft || saved, { config } = row;
-  const change = patch => { form.current.dataset.miuDirty = 'true'; setDraft({ ...row, config: { ...config, ...patch } }); };
+  const change = patch => { form.current.dataset.miuDirty = 'true'; setDraft({ ...row, config: { ...config, ...patch, ...(patch.stages && { stages: tidyStages(patch.stages) }) } }); };
   const discard = () => { form.current.dataset.miuDirty = 'false'; setDraft(null); };
   const editStage = (id, patch) => change({ stages: config.stages.map(stage => stage.id === id ? { ...stage, ...patch } : stage) });
   // A new order makes every stage hand over to the one below it.
   const arrange = stages => change({ stages: stages.map((stage, index) => ({ ...stage, next: stages[index + 1]?.id || '' })), start: stages[0]?.id || '' });
   const shift = (index, by) => { const stages = [...config.stages]; stages.splice(index + by, 0, ...stages.splice(index, 1)); arrange(stages); };
-  const remove = ({ id }) => arrange(config.stages.filter(stage => stage.id !== id).map(stage => ({ ...stage, resubmit: stage.resubmit === id ? stage.id : stage.resubmit, escalationTargets: (stage.escalationTargets || []).filter(target => target !== id) })));
+  const remove = ({ id }) => arrange(config.stages.filter(stage => stage.id !== id));
   const add = () => {
     const id = 'stage_' + Date.now().toString(36), last = config.stages.at(-1);
     change({ stages: [...config.stages.map(stage => stage === last && !stage.next ? { ...stage, next: id } : stage), { id, name: 'New review stage', roles: ['pr'], enabled: true, next: '', resubmit: id, approvalRule: 'any', permissions: { pr: [...DEFAULT_PERMISSIONS] }, editableFields: data.fields[type].map(field => field.id), escalationTargets: [] }] });
@@ -204,8 +220,13 @@ function Stage({ stage, index, config, data, type, saved, open, onOpen, onChange
   const setRoles = chosen => {
     const added = chosen.find(role => !stage.roles.includes(role));
     // A role newly added to this stage starts with that role's default permissions.
-    onChange({ roles: chosen, ...(added && data.rolePermissions?.[added] && !saved?.roles.includes(added) && { permissions: { ...stage.permissions, [added]: permissions.filter(item => data.rolePermissions[added].includes(item.id)).map(item => item.id) } }) });
+    onChange({ roles: chosen, ...(added && !saved?.roles.includes(added) && { permissions: { ...stage.permissions, [added]: data.rolePermissions?.[added] ? permissions.filter(item => data.rolePermissions[added].includes(item.id)).map(item => item.id) : [...DEFAULT_PERMISSIONS] } }) });
   };
+  // A stage that moves on by itself has nobody to send a request back; turning that off gives the corrections back.
+  const setAutomatic = automatic => onChange({ automatic, editableFields: automatic ? [] : stage.reviewFields || fields.map(field => field.id),
+    permissions: Object.fromEntries(Object.entries(stage.permissions).map(([role, list]) => [role, automatic ? list.filter(id => id !== 'request_changes')
+      : !data.rolePermissions?.[role] || data.rolePermissions[role].includes('request_changes') ? [...new Set([...list, 'request_changes'])] : list])) });
+  const later = laterStages(stage, new Map(config.stages.map(item => [item.id, item])));
   return <li data-stage={stage.id} data-open={open || undefined}>
     <header><b>{index + 1}</b>
       <button type="button" className="ad-stage-name" aria-expanded={open} aria-controls={body} onClick={onOpen}><strong>{stage.name || 'Untitled stage'}</strong><small data-reviewer-summary="" hidden={reviewers === stage.name}>{reviewers}</small></button>
@@ -221,12 +242,12 @@ function Stage({ stage, index, config, data, type, saved, open, onOpen, onChange
       <Field label="After corrections"><select name="resubmit" value={stage.resubmit} onChange={event => onChange({ resubmit: event.target.value })}>{config.stages.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
       <details className="ad-more is-wide"><summary>More options</summary><div className="ad-form is-single">
         <div className="ad-toggles"><Toggle label="Approval needs a comment" name="commentOnApprove" checked={Boolean(stage.commentOnApprove)} onChange={event => onChange({ commentOnApprove: event.target.checked })} />
-          <Toggle label="Forward automatically" name="automatic" checked={Boolean(stage.automatic)} onChange={event => onChange({ automatic: event.target.checked })} />
+          <Toggle label="Forward automatically" name="automatic" checked={Boolean(stage.automatic)} disabled={!stage.next && !stage.automatic} title={stage.next ? undefined : 'Only a stage with another one after it'} onChange={event => setAutomatic(event.target.checked)} />
           <Toggle label="Every correction must be made" name="requireAllRevisions" checked={stage.requireAllRevisions !== false} onChange={event => onChange({ requireAllRevisions: event.target.checked })} /></div>
         {stage.roles.map(role => <div key={role} data-permission-role={role}><Checks label={`${roleName(role)} can`} items={permissions.filter(item => !data.rolePermissions?.[role] || data.rolePermissions[role].includes(item.id))} selected={stage.permissions[role] || []} name={'permissions-' + role} onChange={list => onChange({ permissions: { ...stage.permissions, [role]: list } })} /></div>)}
         <Checks label="Reviewers see" items={fields} selected={stage.reviewFields || fields.map(field => field.id)} name="reviewFields" onChange={reviewFields => onChange({ reviewFields })} />
         <Checks label="Can be sent back for corrections" items={fields} selected={stage.editableFields} name="editableFields" onChange={editableFields => onChange({ editableFields })} />
-        {others.length > 0 && <Checks label="Can escalate to" items={others.map(item => ({ id: item.id, label: item.name }))} selected={stage.escalationTargets || []} name="escalationTargets" onChange={escalationTargets => onChange({ escalationTargets })} />}
+        {later.length > 0 && <Checks label="Can escalate to" items={later.map(item => ({ id: item.id, label: item.name }))} selected={stage.escalationTargets || []} name="escalationTargets" onChange={escalationTargets => onChange({ escalationTargets })} />}
       </div></details>
     </div>
   </li>;

@@ -3,6 +3,7 @@
 // the dashboard content, and each page has its own dialog buttons (the Dean's return / delete buttons).
 // React draws the request queue (#requestsList), the status list (#statusOverviewList), the request details
 // (#requestDetails) and the review history (#reviewHistoryList); the frame buttons are set as before.
+import ROLE_NAMES from '../../../services/staff/role-names.json';
 import { confirmAction } from '../shared/site-dialog.jsx';
 import { deleteRequest } from './workflow.jsx';
 import { CollaboratorStatuses } from '../content/collaboration.jsx';
@@ -14,24 +15,22 @@ import { activeComment, el, plainWords as plain } from '../../lib/helpers.js';
 const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year Plan' };
 const ITEM_LABELS = { event: 'event', feed: 'feed post', sponsor: 'sponsor request', booth: 'booth request', entry_permit: 'Entry Permit', year_plan: 'year plan' };
 const CLOSED = new Set(['draft', 'approved', 'rejected', 'published', 'scheduled', 'deleted']);
-const COMMITTEES = { pr: 'Public Relations', english: 'English Department', security: 'Security Office', dean: 'Dean' };
 const STAGE_OF = { pr: 'pending_pr', english: 'pending_english', security: 'pending_security', dean: 'pending_dean' };
-const RESTART_NAME = { pr: 'PR ', english: 'English ', security: 'Security ' };
 const FRESH_MS = 25_000;
 const STATUS_LABELS = {
-  draft: 'Draft', pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for PR', pending_english: 'Waiting for English',
+  draft: 'Draft', pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for Public Relations', pending_english: 'Waiting for English Department',
   pending_security: 'Waiting for Security Office', pending_dean: 'Waiting for Dean', changes_requested: 'Changes requested', rejected: 'Rejected',
   published: 'Published · Dean approved', scheduled: 'Approved & Scheduled', approved: 'Approved · Internal', deleted: 'Deleted'
 };
 const TIMELINE_STATUS = {
-  draft: 'Draft', pending_supervisor: 'Under Faculty Advisor review', pending_pr: 'Under PR Review', pending_english: 'Under English Review',
+  draft: 'Draft', pending_supervisor: 'Under Faculty Advisor review', pending_pr: 'Under Public Relations Review', pending_english: 'Under English Department Review',
   pending_security: 'Under Security Office Review', pending_dean: 'Under Dean Review', changes_requested: 'Edit Requested', rejected: 'Rejected',
   published: 'Approved / Published', scheduled: 'Approved & Scheduled', approved: 'Approved · Internal only'
 };
 const ACTIONS = {
   submitted: 'Submitted the request', resubmitted: 'Resubmitted the request', approve: 'Approved the request', reject: 'Rejected the request',
-  request_edit: 'Requested edits', restarted_review: 'Restarted review', returned_to_pr: 'Returned the request to PR review',
-  returned_to_english: 'Returned the request to English review', returned_to_security: 'Returned the permit to the Security Office',
+  request_edit: 'Requested edits', restarted_review: 'Restarted review', returned_to_pr: 'Returned the request to Public Relations review',
+  returned_to_english: 'Returned the request to English Department review', returned_to_security: 'Returned the permit to the Security Office',
   comment: 'Added a comment', comment_deleted: 'Deleted a comment', deleted: 'Deleted the request'
 };
 const isActive = item => !CLOSED.has(item?.status);
@@ -115,7 +114,7 @@ function QueueCard({ item, r }) {
         <strong>{item.title || 'Untitled request'}</strong><div className="req-meta">{listMeta(item)}</div>
         {item.publishAt && <div className="req-meta content-publish-time">{`Requested publication: ${new Date(item.publishAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`}</div>}
         <CollaboratorStatuses collaborators={item.collaborators} />
-        {returned?.comment && <div className="status-overview-meta" style={{ whiteSpace: 'pre-wrap', color: '#92400e' }}>{`Dean's note for ${{ pr: 'PR', english: 'English', security: 'Security Office' }[role] || 'committee'}: ${returned.comment}`}</div>}
+        {returned?.comment && <div className="status-overview-meta" style={{ whiteSpace: 'pre-wrap', color: '#92400e' }}>{`Dean's note for ${{ pr: 'Public Relations', english: 'English Department', security: 'Security Office' }[role] || 'committee'}: ${returned.comment}`}</div>}
       </div>
       {item.clubNotice && <details className="content-review-update"><summary title="Open the full review update">Review update</summary><p>{window.MiuUI.facultyAdvisorText(item.clubNotice)}</p></details>}
       <div className="req-actions">
@@ -148,7 +147,7 @@ function StatusCard({ item, r }) {
       <div style={{ flex: '1' }}>
         <strong>{item.title || 'Untitled request'}</strong><div className="status-overview-meta">{listMeta(item)}</div>
         <span className={`status-overview-pill ${item.status || ''}`}>{STATUS_LABELS[item.status] || formatStatus(item.status)}</span>
-        {active && <p className="status-overview-meta" style={{ margin: '7px 0 0', whiteSpace: 'pre-wrap' }}>{`${COMMITTEES[active.role] || 'Review team'}: ${active.text}`}</p>}
+        {active && <p className="status-overview-meta" style={{ margin: '7px 0 0', whiteSpace: 'pre-wrap' }}>{`${ROLE_NAMES[active.role] || 'Review team'}: ${active.text}`}</p>}
       </div>
       <div className="req-actions">
         {item.workflow ? <WorkflowActions item={item} source="status" busy={busy} comment={comment} r={{ ...r, act: (it, action, options) => r.act(it, action, { ...options, setBusy }) }} /> : (canReview || canRestart) && (
@@ -156,7 +155,7 @@ function StatusCard({ item, r }) {
             <input placeholder="Comment (optional)" data-comment={item.id} ref={comment} />
             {canReview ? (
               <Decisions role={role} busy={busy} run={run} />
-            ) : <button type="button" className="reopen-review" onClick={event => r.restartReview(item, comment.current.value, false, event.currentTarget)}>{`Restart ${RESTART_NAME[role] || ''}Review`}</button>}
+            ) : <button type="button" className="reopen-review" onClick={event => r.restartReview(item, comment.current.value, false, event.currentTarget)}>{`Restart ${ROLE_NAMES[role] || ''} review`}</button>}
           </>
         )}
         <button type="button" className="view-details" disabled={busy} onClick={() => (item.workflow ? r.openDetails(item, 'status') : r.loadStatusDetails(item.id))}>{EYE}<span>View Details</span></button>
@@ -211,7 +210,7 @@ function RequestDetails({ open, r }) {
         <section className="detail-item detail-wide comment-history">
           <h3>Active comment</h3>
           <p style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '10px', marginBottom: '8px', whiteSpace: 'pre-wrap' }}>
-            <strong>{`${COMMITTEES[active.role] || 'Committee'}: `}</strong><span style={{ flex: '1' }}>{active.text}</span>
+            <strong>{`${ROLE_NAMES[active.role] || 'Committee'}: `}</strong><span style={{ flex: '1' }}>{active.text}</span>
             {role === active.role && <button type="button" className="mini-btn" style={{ flex: '0 0 auto', padding: '5px 10px', border: '1px solid #c9222a', borderRadius: '999px', background: '#fff', color: '#a51c22', fontWeight: 700, cursor: 'pointer' }} onClick={() => r.deleteOwnComment(item)}>Delete</button>}
           </p>
         </section>
@@ -230,14 +229,14 @@ function RequestDetails({ open, r }) {
           <div className="committee-approval-list">
             {(item.type === 'entry_permit' ? ['pr', 'security', 'dean'] : ['pr', 'english', 'dean']).map(committee => {
               const approved = hasCurrentApproval(item, committee);
-              return <div key={committee} className="committee-approval-row"><span>{COMMITTEES[committee]}</span><strong className={approved ? 'is-approved' : 'is-pending'}>{approved ? 'Approved' : 'Not approved yet'}</strong></div>;
+              return <div key={committee} className="committee-approval-row"><span>{ROLE_NAMES[committee]}</span><strong className={approved ? 'is-approved' : 'is-pending'}>{approved ? 'Approved' : 'Not approved yet'}</strong></div>;
             })}
           </div>
           <h3 className="committee-timeline-heading">Timeline</h3>
           <div className="committee-workflow-timeline">
             {!timeline.length && <p className="committee-timeline-empty">No history yet.</p>}
             {timeline.map((event, index) => {
-              const actor = ({ club: 'Club', ...COMMITTEES })[event.role] || event.role;
+              const actor = HISTORY_ROLES[event.role] || event.role;
               const stamp = event.createdAt ? new Date(event.createdAt) : null;
               const valid = stamp && !Number.isNaN(stamp.getTime());
               const action = plain(event.action || '');
@@ -256,7 +255,7 @@ function RequestDetails({ open, r }) {
   );
 }
 
-const HISTORY_ROLES = { supervisor: 'Faculty Advisor', club: 'Club', pr: 'PR Committee', english: 'English Committee', security: 'Security Office', dean: 'Religion Committee (Dean)', system: 'Workflow' };
+const HISTORY_ROLES = { ...ROLE_NAMES, club: 'Club', system: 'Workflow' };
 function ReviewHistory({ item, focus, r }) {
   const events = Array.isArray(item.workflowHistory) ? [...item.workflowHistory] : [];
   if (!events.length && item.submittedAt) {
@@ -274,7 +273,7 @@ function ReviewHistory({ item, focus, r }) {
     const moment = event.createdAt ? new Date(event.createdAt) : null;
     const valid = moment && !Number.isNaN(moment.getTime());
     const approve = event.action === 'approve';
-    const badge = event.action === 'request_edit' ? 'Request Edit' : event.action === 'returned_to_pr' ? 'Returned to PR' : event.action === 'returned_to_english' ? 'Returned to English' : event.action === 'returned_to_security' ? 'Returned to Security Office' : event.action === 'reject' ? 'Rejected' : event.action === 'deleted' ? 'Deleted' : event.action === 'resubmitted' ? 'Resubmitted' : 'Comment';
+    const badge = event.action === 'request_edit' ? 'Request Edit' : event.action === 'returned_to_pr' ? 'Returned to Public Relations' : event.action === 'returned_to_english' ? 'Returned to English Department' : event.action === 'returned_to_security' ? 'Returned to Security Office' : event.action === 'reject' ? 'Rejected' : event.action === 'deleted' ? 'Deleted' : event.action === 'resubmitted' ? 'Resubmitted' : 'Comment';
     return (
       <article key={index} className={`review-history-entry ${key}${focus && event.role === focus ? ' focused-review' : ''}`} data-role={event.role || ''}>
         <h3>{`${role} ${displayAction(event.action)}`}{approve ? <span className="review-history-badge">Done</span> : <span className={`review-history-badge ${key}`}>{badge}</span>}</h3>
@@ -285,8 +284,8 @@ function ReviewHistory({ item, focus, r }) {
         <p>{`Time: ${valid ? window.formatSiteTime(moment) : 'Not recorded'}`}</p>
         {approve && (
           <div className="review-committee-links">
-            {(item.type === 'entry_permit' ? [] : [['pr', 'Review PR'], ['english', 'Review English']]).map(([target, label]) => (
-              <button key={target} type="button" disabled={!returnable} title={returnable ? `Return the request to ${label.replace('Review ', '')} with a comment` : 'Available after the request reaches Dean review'} onClick={() => r.openHistoryReturn(target)}>{label}</button>
+            {(item.type === 'entry_permit' ? [] : ['pr', 'english']).map(target => (
+              <button key={target} type="button" disabled={!returnable} title={returnable ? `Return the request to ${ROLE_NAMES[target]} with a comment` : 'Available after the request reaches Dean review'} onClick={() => r.openHistoryReturn(target)}>{`Send back to ${ROLE_NAMES[target]}`}</button>
             ))}
           </div>
         )}
@@ -336,12 +335,12 @@ export function CommitteeReview() {
     try {
       const data = await (await fetch('/api/club-auth/session')).json();
       if (!data.authenticated || !data.club) return fail('Please sign in with a committee account.', 'Sign in required');
-      if (!['pr', 'english', 'security', 'dean'].includes(data.club.role)) return fail('This dashboard is for PR, English Department, Security Office, or the Dean.', 'Access denied');
+      if (!['pr', 'english', 'security', 'dean'].includes(data.club.role)) return fail('This dashboard is for Public Relations, English Department, Security Office, or the Dean.', 'Access denied');
       st.role = data.club.role; st.clubId = String(data.club.id || '');
       restoreCache();
       const directory = el('prMemberDirectoryBtn');
       if (directory) directory.hidden = st.role !== 'pr';
-      el('committeeTitle').textContent = st.role === 'dean' ? 'Dean Dashboard' : COMMITTEES[st.role];
+      el('committeeTitle').textContent = st.role === 'dean' ? 'Dean Dashboard' : ROLE_NAMES[st.role];
       el('requestChangesBtn').hidden = !['pr', 'english', 'security'].includes(st.role);
       return true;
     } catch { return fail('Could not check your session.', 'Could not check session'); }
@@ -487,7 +486,7 @@ export function CommitteeReview() {
     const canReturn = role === 'dean' && item.type !== 'entry_permit' && ['pending_dean', 'published'].includes(item.status);
     const approve = el('dialogApproveBtn');
     approve.hidden = statusContext;
-    if (item.type === 'entry_permit' && role === 'security') approve.textContent = 'Approve & Send back to PR';
+    if (item.type === 'entry_permit' && role === 'security') approve.textContent = 'Approve & Send back to Public Relations';
     else if (item.type === 'entry_permit' && role === 'pr') {
       const security = [...(item.workflowHistory || [])].reverse().find(event => event.role === 'security' && ['approve', 'request_edit', 'reject', 'restarted_review'].includes(event.action));
       approve.textContent = security?.action === 'approve' ? 'Final approve · Send to Dean view' : 'Approve & Send to Security';
@@ -497,7 +496,7 @@ export function CommitteeReview() {
     changes.hidden = statusContext || !['pr', 'english', 'security'].includes(role);
     changes.textContent = 'Request Edit'; changes.dataset.dialogAction = 'request_edit';
     el('reopenRequestBtn').hidden = !canRestart;
-    el('reopenRequestBtn').textContent = `Restart ${RESTART_NAME[role] || ''}Review`;
+    el('reopenRequestBtn').textContent = `Restart ${ROLE_NAMES[role] || ''} review`;
     const remove = el('deleteRequestBtn');
     if (remove) { remove.hidden = role !== 'dean' || item.type === 'entry_permit' || item.status === 'deleted'; remove.textContent = `Delete ${typeLabel(item.type)}`; }
     const toPr = el('returnToPrBtn'), toEnglish = el('returnToEnglishBtn'), toSecurity = el('returnToSecurityBtn');
@@ -653,7 +652,7 @@ export function CommitteeReview() {
     st.historyTarget = target;
     flushSync(() => setHistory(current => (current?.item ? { ...current, focus: target } : current)));
     el('reviewHistoryList').querySelector(`.review-history-entry[data-role="${target}"]`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    const name = target === 'pr' ? 'PR' : target === 'security' ? 'Security Office' : 'English';
+    const name = ROLE_NAMES[target];
     const available = ['pending_dean', 'published', 'approved'].includes(st.historyItem?.status);
     el('historyReturnTitle').textContent = `Return request to ${name}`;
     el('historyReturnHelp').textContent = available ? `Write the required note for ${name}. The committee will see it; the club will only be notified that the request was returned.` : 'The request can be returned after it reaches Dean review.';

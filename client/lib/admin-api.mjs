@@ -1,4 +1,5 @@
 // Requests and readable words for the admin dashboard (client/components/admin-*.jsx).
+import ROLE_NAMES from '../../services/staff/role-names.json' with { type: 'json' };
 export async function request(url, options = {}) {
   const send = () => fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options,
     headers: { 'Content-Type': 'application/json', ...options.headers } });
@@ -75,9 +76,7 @@ export const safeUrl = value => /^(https?:\/\/|\/(?!\/)|data:image\/(?:png|jpeg|
 export const safeDocument = value => /^(?:https:\/\/|\/(?!\/)|data:application\/(?:pdf|msword|vnd\.ms-powerpoint|vnd\.openxmlformats-officedocument\.(?:wordprocessingml\.document|presentationml\.presentation));base64,)/i.test(String(value || '')) ? value : '';
 export const smallImage = (url, width) => (window.miuImage || String)(url, width);
 
-export const ROLE_LABELS = { admin: 'Administrator', software_development: 'Software Development', president: 'President', vice_president: 'Vice President',
-  head: 'Committee Head', supervisor: 'Faculty Advisor', student: 'Student', dean: 'Dean', miu_events: 'MIU Events', pr: 'PR',
-  english: 'English Department', security: 'Security Office', sso: 'SSO' };
+export const ROLE_LABELS = { ...ROLE_NAMES, student: 'Student' };
 // `names` holds the custom roles, so a record shows "Media team" and never "custom_ctekxmlepzvdhdfa".
 export function roleLabel(role, names = {}) {
   const key = String(role || '');

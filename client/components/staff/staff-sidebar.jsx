@@ -16,6 +16,7 @@ const ICONS = {
   link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>',
   events: '<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/>',
   cap: '<path d="m2 9 10-5 10 5-10 5L2 9Zm4 2.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'
 };
 // Icon by the link's label.
@@ -29,6 +30,7 @@ const RULES = [
   [/graduate students/i, 'cap'],
   [/^events$/i, 'events'],
   [/registrations/i, 'sheet'],
+  [/^notifications/i, 'bell'],
   [/feedback/i, 'feedback'],
   [/open event attendance|miu event attendance/i, 'globe'],
   [/attendance sheets|download attendance/i, 'sheet'],

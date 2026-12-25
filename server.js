@@ -35,6 +35,8 @@ const { getVisitorIpAddress } = require('./services/security/visitor-network');
 const { allowAttempt } = require('./services/security/attempt-limit');
 const { parseInteraction, registerFeedbackRoutes } = require('./services/content/student-feedback');
 const { emailContent } = require('./services/platform/email-template');
+const ROLE_NAMES = require('./services/staff/role-names.json');
+const pageAccess = require('./services/staff/page-access');
 const { OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush } = require('./services/platform/onesignal');
 const {
   Club,
@@ -287,7 +289,7 @@ app.post('/api/uploads/cloudinary-signature', async (req, res) => {
       if (!account || !(contentTypesFor(account).length || await headHasAssignedContent(account))) return res.status(403).json({ message: 'Club president or assigned committee head access is required to upload feed media.' });
     } else if (purpose === 'university') {
       const account = await getClubAccountFromRequest(req, res);
-      if (account?.role !== 'miu_events' && !await isAdminSessionValid(req, res)) return res.status(401).json({ message: 'MIU Events dashboard access is required.' });
+      if (account?.role !== 'miu_events' && !await isAdminSessionValid(req, res)) return res.status(401).json({ message: 'University Events dashboard access is required.' });
     } else if (purpose === 'eventReport') {
       const account = await getClubAccountFromRequest(req, res);
       if (!canManageClubContent(account) && !headPermissions.headCan(account, 'events')) return res.status(403).json({ message: 'Only the club president, vice president or Head of Media uploads event report photos.' });
@@ -680,11 +682,11 @@ async function requireMiuEventsDashboard(req, res, next) {
     const account = await getClubAccountFromRequest(req, res);
     if (account?.role === 'miu_events') { req.clubAccount = account; return next(); }
     if (account?.role === 'software_development' || await isAdminSessionValid(req, res)) { req.clubAccount = account || null; req.isSiteAdmin = true; return next(); }
-    const message = account ? 'MIU Events dashboard access is not assigned to this account.' : 'Sign in with an assigned MIU Events account.';
-    return deny(account ? 403 : 401, account ? 'MIU Events dashboard access denied' : 'MIU Events dashboard sign-in required', message);
+    const message = account ? 'University Events dashboard access is not assigned to this account.' : 'Sign in with an assigned University Events account.';
+    return deny(account ? 403 : 401, account ? 'University Events dashboard access denied' : 'University Events dashboard sign-in required', message);
   } catch (error) {
     console.error('MIU Events session validation failed:', error.name);
-    return deny(503, 'MIU Events dashboard unavailable', 'MIU Events dashboard access is temporarily unavailable.');
+    return deny(503, 'University Events dashboard unavailable', 'University Events dashboard access is temporarily unavailable.');
   }
 }
 
@@ -892,7 +894,7 @@ function getStaffDashboardOptions(account) {
       ? [...new Set(assignedClubIds.filter(id => Number.isSafeInteger(id) && id > 0))] : [];
     if (advisorClubs.length) {
       return advisorClubs.map(id => ({
-        role, clubId: id, committee, label: 'Advisor', href: `${href}?club=${id}`, clubName: clubName(id)
+        role, clubId: id, committee, label: STAFF_ROLE_LABELS.supervisor, href: `${href}?club=${id}`, clubName: clubName(id)
       }));
     }
     return [{
@@ -1128,8 +1130,7 @@ async function identifySiteVisitor(req, res = null) {
     const clubAccount = await getClubAccountFromRequest(req, res);
     if (clubAccount) {
       const club = clubs.find((item) => Number(item.id) === Number(clubAccount.clubId));
-    const roleLabels = { president: 'Club president', vice_president: 'Club vice president', head: 'Committee head', supervisor: 'Faculty Advisor', pr: 'PR', english: 'English', security: 'Security Office', sso: 'SSO', dean: 'Dean', miu_events: 'MIU Events' };
-      const role = roleLabels[clubAccount.role] || 'Club account';
+      const role = ROLE_NAMES[clubAccount.role] || 'Club account';
       return {
         accountType: 'club', accountEmail: clubAccount.email,
         accountName: club?.name || 'Club account',
@@ -1347,19 +1348,24 @@ app.use((req, res, next) => {
   if (req.path === '/pages/attendance-qr.html') return res.redirect(302, '/pages/applicant-login.html?redirect=' + encodeURIComponent(req.originalUrl));
   return sendHttpErrorPage(res, 401, 'Sign in required', 'Sign in with your MIU account to open this page.');
 });
+// Members and ushers who accepted to take one event's attendance, and the supervisor chosen for a university event.
+async function mayScanAnEvent(email) {
+  return Boolean(email && (await AttendanceAssignment.exists({ memberEmail: email, status: 'accepted' })
+    || await AttendanceSession.exists({ sourceType: 'miu', active: true, $or: [{ assignedMemberEmail: email, assignedMemberAccepted: true }, { assignedSupervisorEmail: email }] })));
+}
 // A signed-in account opens only the staff pages of roles it holds: typing another role's page address
 // (another dashboard, the content forms, the report pages) shows "access denied" instead of the page.
 app.use(async (req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return next();
-  const access = require('./services/staff/page-access');
-  if (!access.pageRule(req.path, req.query)) return next();
+  if (!pageAccess.pageRule(req.path, req.query)) return next();
   req.allowDashboardFallback = true;
   try {
     if (await adminIdentityFromRequest(req, res) || await isAdminSessionValid(req, res)) return next();
     const account = await getClubAccountFromRequest(req, res);
     const { staffRoleAssignments } = require('./services/staff/staff-google-auth');
-    const roles = access.heldRoles(account, account ? staffRoleAssignments(account) : []);
-    if (access.canOpenPage(req.path, req.query, roles)) return next();
+    const roles = pageAccess.heldRoles(account, account ? staffRoleAssignments(account) : []);
+    if (pageAccess.canOpenPage(req.path, req.query, roles)) return next();
+    if (req.path === '/pages/attendance-scanner.html' && await mayScanAnEvent((account || await getStudentAccountFromRequest(req, res))?.email)) return next();
     res.setHeader('Cache-Control', 'no-store');
     if (!account && !/(?:^|;\s*)miu_student=[^;]+/.test(req.headers.cookie || '')) {
       return sendHttpErrorPage(res, 401, 'Sign in required', 'Sign in with your MIU account to open this page.');
@@ -2641,8 +2647,8 @@ app.get('/api/site/account-session', async (req, res) => {
         ? await ClubAccount.findOne({ email: configuredEmail }).lean()
         : null;
       return res.json({ authenticated: true, type: staff?.role === 'software_development' ? 'club' : 'admin', role: staff?.role === 'software_development' ? staff.role : 'admin',
-        name: staff?.role === 'software_development' ? 'Software Development team' : 'Administrator', email: staff?.role === 'software_development' ? staff.email : getConfiguredAdminEmail() || '',
-        hasStudentDashboard: true,
+        name: staff?.role === 'software_development' ? ROLE_NAMES.software_development : 'Administrator', email: staff?.role === 'software_development' ? staff.email : getConfiguredAdminEmail() || '',
+        hasStudentDashboard: true, canScan: true,
         dashboards: typeof adminDashboardChoices === 'function'
           ? await adminDashboardChoices({ kind: staff?.role === 'software_development' ? 'staff' : 'admin' })
           : staff ? getStaffDashboardOptions(staff) : [] });
@@ -2658,6 +2664,7 @@ app.get('/api/site/account-session', async (req, res) => {
         clubId: clubAccount.clubId,
         committee: clubAccount.committee || '',
         email: clubAccount.email || '',
+        canScan: pageAccess.canOpenPage('/pages/attendance-scanner.html', {}, pageAccess.heldRoles(clubAccount)),
         hasStudentDashboard: Boolean(admin || await StudentAccount.exists({ email: clubAccount.email }).catch(() => null)),
         name: clubAccount.customRoles?.find(role => role.key === clubAccount.role)?.name || (['pr', 'english', 'security', 'sso', 'dean'].includes(clubAccount.role)
           ? `${committeeRoleLabels[clubAccount.role] || clubAccount.role} Dashboard`
@@ -2961,7 +2968,7 @@ app.get('/api/club-auth/session', async (req, res) => {
     return res.status(503).json({ message: 'Club access is temporarily unavailable.' });
   }
   if (account && ['pr', 'english', 'security', 'sso', 'dean', 'supervisor', 'miu_events', 'software_development'].includes(account.role)) {
-    const dashboardName = account.role === 'miu_events' ? 'MIU Events' : account.role === 'software_development' ? 'Software Development team' : account.role.toUpperCase();
+    const dashboardName = ROLE_NAMES[account.role];
     return res.json({
       configured: clubAccounts.length > 0,
       authenticated: true,
@@ -3222,7 +3229,8 @@ require('./services/attendance/reverse-attendance-routes').registerReverseAttend
   service: reverseAttendanceService, requireStudentAuth, Club, UniversityContent, EventRegistration, AttendanceRecord, AttendanceActivityClosure,
   CirclePass: require('./services/attendance/circle-pass-model').CirclePass,
   ready: () => dbReady, sameOrigin: isSameOriginRequest,
-  actorFor: async (req, res) => { const staff = await getClubAccountFromRequest(req, res); if (staff) return staff; if (await isAdminSessionValid(req, res)) return { admin: true, role: 'admin', email: adminAuthState?.email || getConfiguredAdminEmail() }; return getStudentAccountFromRequest(req, res); }
+  // The administrator takes attendance for every event, whichever dashboard is open.
+  actorFor: async (req, res) => { const admin = await adminIdentityFromRequest(req, res); if (admin) return { admin: true, role: 'admin', email: admin.email || getConfiguredAdminEmail() }; const staff = await getClubAccountFromRequest(req, res); if (staff) return staff; return getStudentAccountFromRequest(req, res); }
 });
 // All MIU event registrations require a signed-in student identity so name, email and ID
 // come directly from the student's verified profile without manual form entry.
@@ -3353,7 +3361,7 @@ app.post('/api/club/attendance-events/:clubId/:itemType/:eventRequestId/end', re
 app.post('/api/miu/attendance-events/:eventRequestId/end', requireAttendanceSessionManager, async (req, res) => {
   const account = req.clubAccount;
   const eventRequestId = Number(req.params.eventRequestId);
-  if (!['pr', 'sso', 'dean', 'miu_events', 'admin', 'software_development'].includes(account.role)) return res.status(403).json({ message: 'MIU attendance can be managed by PR, SSO, Dean, the MIU Events team, or the global administrator.' });
+  if (!['pr', 'sso', 'dean', 'miu_events', 'admin', 'software_development'].includes(account.role)) return res.status(403).json({ message: 'MIU attendance can be managed by Public Relations, Student Support Office, Dean, the University Events team, or the global administrator.' });
   if (!Number.isSafeInteger(eventRequestId) || eventRequestId <= 0) return res.status(400).json({ message: 'Choose a valid MIU event.' });
   try {
     if (!requireLiveDatabase(res)) return;
@@ -3929,12 +3937,12 @@ app.post('/api/club/attendance-qr-challenge', requireAttendanceSessionManager, a
     if (!requireLiveDatabase(res)) return;
     const session = await AttendanceSession.findOne({ tokenHash: attendanceTokenHash(token), active: true }).select('clubId sourceType itemType eventRequestId eventDate').lean();
     if (!session) return res.status(404).json({ message: 'This attendance session has expired.' });
-    if (req.clubAccount.role === 'miu_events' && session.sourceType !== 'miu') return res.status(403).json({ message: 'MIU Events accounts can only create QR codes for university events.' });
+    if (req.clubAccount.role === 'miu_events' && session.sourceType !== 'miu') return res.status(403).json({ message: 'University Events accounts can only create QR codes for university events.' });
     if (!isActivityScheduledToday(session.eventDate)) return res.status(410).json({ message: 'This attendance QR has expired because the event day is over.' });
     if (await isAttendanceActivityManuallyEnded(session.clubId, session.itemType || 'event', session.eventRequestId)) {
       return res.status(410).json({ message: 'Attendance has ended for this event or booth.' });
     }
-    if (session.sourceType === 'miu' && !isMiuReviewer) return res.status(403).json({ message: 'Only PR, SSO, Dean, or the global administrator may manage an MIU attendance session.' });
+    if (session.sourceType === 'miu' && !isMiuReviewer) return res.status(403).json({ message: 'Only Public Relations, Student Support Office, Dean, or the global administrator may manage an MIU attendance session.' });
     if (session.sourceType !== 'miu' && isMiuReviewer) return res.status(403).json({ message: 'This account can only manage MIU attendance sessions.' });
     if (['president', 'vice_president', 'head'].includes(req.clubAccount.role) && Number(session.clubId) !== Number(req.clubAccount.clubId)) {
       return res.status(403).json({ message: 'You can only create QR codes for your own club.' });
@@ -4122,7 +4130,7 @@ app.get('/api/club/attendance-records', requireClubAuth, async (req, res) => {
 
 function requireInstitutionAttendanceHistory(req, res) {
   if (!['pr', 'sso', 'dean'].includes(req.clubAccount?.role)) {
-    res.status(403).json({ message: 'Attendance history is available to PR, SSO, and Dean accounts.' });
+    res.status(403).json({ message: 'Attendance history is available to Public Relations, Student Support Office, and Dean accounts.' });
     return false;
   }
   return true;
@@ -5739,12 +5747,12 @@ function requireCommitteeRole(req, res, next) {
 }
 
 const attendanceApprovalStages = { pr: 'pending_pr', sso: 'pending_sso', dean: 'pending_dean' };
-const attendanceApprovalNames = { pr: 'PR', sso: 'SSO', dean: 'Dean' };
+const attendanceApprovalNames = ROLE_NAMES;
 
 app.get('/api/committee/attendance-reviews', requireClubAuth, async (req, res) => {
   const role = req.clubAccount?.role;
   const stage = attendanceApprovalStages[role];
-  if (!stage) return res.status(403).json({ message: 'Attendance review is available to PR, SSO, and Dean accounts.' });
+  if (!stage) return res.status(403).json({ message: 'Attendance review is available to Public Relations, Student Support Office, and Dean accounts.' });
   try {
     if (!requireLiveDatabase(res)) return;
     // The Dean does not approve attendance (SSO approval is final) but sees and edits every list SSO has not approved yet.
@@ -5797,8 +5805,8 @@ app.get('/api/committee/attendance-reviews', requireClubAuth, async (req, res) =
 app.post('/api/committee/attendance-reviews/:clubId/:itemType/:eventRequestId/approve', requireClubAuth, async (req, res) => {
   const role = req.clubAccount?.role;
   const stage = attendanceApprovalStages[role];
-  if (!stage) return res.status(403).json({ message: 'Attendance review is available to PR, SSO, and Dean accounts.' });
-  if (role === 'dean') return res.status(403).json({ message: 'Attendance approval ends with SSO. The Dean can add or remove people but does not approve lists.' });
+  if (!stage) return res.status(403).json({ message: 'Attendance review is available to Public Relations, Student Support Office, and Dean accounts.' });
+  if (role === 'dean') return res.status(403).json({ message: 'Attendance approval ends with Student Support Office. The Dean can add or remove people but does not approve lists.' });
   const clubId = Number(req.params.clubId);
   const eventRequestId = Number(req.params.eventRequestId);
   const itemType = req.params.itemType;
@@ -5853,7 +5861,7 @@ const deanEditableAttendance = { $or: [{ approvalStatus: { $in: ['pending_superv
 function attendanceListTarget(req, res) {
   const role = req.clubAccount?.role;
   const stage = { pr: 'pending_pr', sso: 'pending_sso', dean: 'any' }[role];
-  if (!stage) { res.status(403).json({ message: 'Only PR, SSO and the Dean can change an attendance list.' }); return null; }
+  if (!stage) { res.status(403).json({ message: 'Only Public Relations, Student Support Office and the Dean can change an attendance list.' }); return null; }
   const clubId = Number(req.params.clubId), eventRequestId = Number(req.params.eventRequestId), itemType = req.params.itemType;
   if (!Number.isSafeInteger(clubId) || !Number.isSafeInteger(eventRequestId) || !['event', 'booth'].includes(itemType)) {
     res.status(400).json({ message: 'Choose a valid event or booth review.' }); return null;
@@ -5870,7 +5878,7 @@ function attendanceListTarget(req, res) {
 // Loads the list waiting for this reviewer; answers 409 itself when it cannot be changed.
 async function editableAttendanceList(target, res) {
   const list = await AttendanceRecord.find(target.listFilter).lean();
-  if (!list.length) { res.status(409).json({ message: target.role === 'dean' ? 'SSO already approved or rejected this list, so it cannot be changed.' : `This list is not waiting for ${attendanceApprovalNames[target.role]} approval, so it cannot be changed.` }); return null; }
+  if (!list.length) { res.status(409).json({ message: target.role === 'dean' ? 'Student Support Office already approved or rejected this list, so it cannot be changed.' : `This list is not waiting for ${attendanceApprovalNames[target.role]} approval, so it cannot be changed.` }); return null; }
   const closureMap = await attendanceClosureMapFor(list);
   if (list.some(record => !isAttendanceActivityEnded(record.eventDate) && !closureMap.has(attendanceActivityKey(record)))) {
     res.status(409).json({ message: 'The club must end attendance before this list can be changed.' }); return null;
@@ -5939,11 +5947,11 @@ app.post('/api/committee/attendance-reviews/:clubId/:itemType/:eventRequestId/pe
 });
 
 app.get('/api/committee/club-members.xlsx', requireClubAuth, (req, res, next) => (req.clubAccount?.role === 'pr'
-  ? next() : res.status(403).json({ message: 'Only PR can download member rosters across clubs.' })), sendAllClubMembersWorkbook);
+  ? next() : res.status(403).json({ message: 'Only Public Relations can download member rosters across clubs.' })), sendAllClubMembersWorkbook);
 
 app.get('/api/committee/club-members', requireClubAuth, async (req, res) => {
   if (req.clubAccount?.role !== 'pr') {
-    return res.status(403).json({ message: 'Only PR can view member rosters across clubs.' });
+    return res.status(403).json({ message: 'Only Public Relations can view member rosters across clubs.' });
   }
   try {
     res.setHeader('Cache-Control', 'no-store');
@@ -5955,7 +5963,7 @@ app.get('/api/committee/club-members', requireClubAuth, async (req, res) => {
 });
 
 const committeeStage = { supervisor: 'pending_supervisor', pr: 'pending_pr', english: 'pending_english', security: 'pending_security', dean: 'pending_dean' };
-const committeeRoleLabels = { pr: 'Public Relations', english: 'English Department', security: 'Security Office', dean: 'Dean' };
+const committeeRoleLabels = ROLE_NAMES;
 
 const { canCommitteeAccess: committeeCanAccessRequest, shapeCommitteeWorkflowRequest } = require('./services/workflow/committee-workflow');
 
@@ -6826,9 +6834,9 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
       return res.status(400).json({ message: record.type === 'sponsor' ? 'This sponsor cannot be published without a company logo.' : 'This content cannot be published without an image.' });
     }
     if (record.type === 'entry_permit' && req.clubAccount.role === 'dean') {
-      return res.status(403).json({ message: 'The Dean can view Entry Permits but cannot approve or change them. PR has final approval.' });
+      return res.status(403).json({ message: 'The Dean can view Entry Permits but cannot approve or change them. Public Relations has final approval.' });
     }
-    if (action === 'delete' && !['pr', 'dean'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Only PR or the Dean can delete a request.' });
+    if (action === 'delete' && !['pr', 'dean'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Only Public Relations or the Dean can delete a request.' });
     if (action !== 'comment' && action !== 'delete' && record.status !== expected) return res.status(409).json({ message: 'This request is not waiting for your review.' });
     if (action === 'request_edit' && !['pr', 'english', 'security'].includes(req.clubAccount.role)) {
       return res.status(403).json({ message: 'This account cannot request edits.' });
@@ -6868,11 +6876,11 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
     }
     if (action === 'approve' && req.clubAccount.role === 'pr' && record.type !== 'entry_permit') {
       record.clubNotice = skipEnglish
-        ? `PR approved the ${contentSingularLabel(record.type)} and returned it directly to the Dean.`
-        : `PR approved the ${contentSingularLabel(record.type)} and sent it to the English Department.`;
+        ? `Public Relations approved the ${contentSingularLabel(record.type)} and returned it directly to the Dean.`
+        : `Public Relations approved the ${contentSingularLabel(record.type)} and sent it to the English Department.`;
     }
     if (action === 'approve' && req.clubAccount.role === 'english') record.clubNotice = `English Department approved the ${contentSingularLabel(record.type)} and sent it to the Dean.`;
-    if (action === 'approve' && req.clubAccount.role === 'security' && record.type === 'entry_permit') record.clubNotice = 'Security Office approved the Entry Permit and sent it back to PR for final approval.';
+    if (action === 'approve' && req.clubAccount.role === 'security' && record.type === 'entry_permit') record.clubNotice = 'Security Office approved the Entry Permit and sent it back to Public Relations for final approval.';
     if (action === 'approve' && req.clubAccount.role === 'dean' && record.type !== 'entry_permit') record.clubNotice = waitsForReport
       ? 'Dean approved the event. It goes live after the report of your previous event is approved.'
       : waitsForSchedule
@@ -8163,7 +8171,7 @@ app.get('/api/admin/system/data-status', async (req, res) => {
         { title: 'Club members', count: (namedMemberProfiles[0]?.count || 0) + acceptedMemberProfiles, detail: `${(memberTotals[0]?.total || 0) + acceptedMemberProfiles} total members across club rosters, including accepted applicants`, methods: 'GET /api/admin/club-members · GET/POST /api/club/members (club login required)' },
         { title: 'Applications', count: Object.values(countMap(applicationsByStatus)).reduce((sum, value) => sum + value, 0), detail: Object.entries(countMap(applicationsByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'No applications', methods: 'GET /api/admin/applications · POST /api/applications · PATCH status · DELETE application' },
         { title: 'Events, booths, posts, and sponsors', count: Object.values(embeddedContent).reduce((sum, value) => sum + value, 0), detail: `Events ${embeddedContent.events} · booths ${embeddedContent.booths} · posts ${embeddedContent.posts} · sponsors ${embeddedContent.sponsors}; ${Object.values(countMap(contentByType)).reduce((sum, value) => sum + value, 0)} workflow requests`, methods: 'GET /api/clubs · GET/POST /api/club/content · POST event/feed/sponsor/booth · PUT/DELETE content item' },
-        { title: 'Content approval workflow', count: Object.values(countMap(contentByStatus)).reduce((sum, value) => sum + value, 0), detail: Object.entries(countMap(contentByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'No requests', methods: 'GET /api/committee/requests · POST /api/committee/requests/:id/action · Entry Permits: PR → Security Office → Dean; other content: PR → English → Dean' },
+        { title: 'Content approval workflow', count: Object.values(countMap(contentByStatus)).reduce((sum, value) => sum + value, 0), detail: Object.entries(countMap(contentByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'No requests', methods: 'GET /api/committee/requests · POST /api/committee/requests/:id/action · Entry Permits: Public Relations → Security Office → Dean; other content: Public Relations → English → Dean' },
         { title: 'Event attendance', count: await AttendanceRecord.countDocuments(), detail: `${attendanceSessions} QR sessions · ${eventRegistrations} event registrations · ${Object.entries(countMap(attendanceByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'no review records'}`, methods: 'GET /api/club/attendance-events · POST /api/club/attendance-sessions · POST /api/attendance/:token · GET attendance records/reviews · POST approval' },
         { title: 'Accounts and sign-in', count: clubAccounts + studentAccounts + adminAccounts, detail: `${clubAccounts} club/committee · ${studentAccounts} student · ${adminAccounts} admin accounts`, methods: 'POST /api/admin/login · POST /api/auth/login · POST /api/student-auth/google · session checks' },
         { title: 'Security and recovery', count: studentEmailCodes + passwordResetTokens + loginAttempts, detail: `${studentEmailCodes} verification codes · ${passwordResetTokens} reset tokens · ${loginAttempts} login protection records`, methods: 'POST /api/password-reset/request · POST /api/password-reset/confirm · email verification · login rate limits' },

@@ -1,6 +1,5 @@
-/* Student / custom-role / student-attendance dashboard hero: same layout as the home hero (copy left, campus photo right). */
+/* Student / student-attendance dashboard hero: same layout as the home hero (copy left, campus photo right). */
 #myFormsView .miu-campus-dashboard-hero,
-.custom-role-page .miu-campus-dashboard-hero,
 .reverse-attendance-page .miu-campus-dashboard-hero {
   --campus-hero-surface: #fdf1ef;
   box-sizing: border-box;
@@ -14,31 +13,27 @@
 }
 
 :root[data-theme="dark"] #myFormsView .miu-campus-dashboard-hero,
-:root[data-theme="dark"] .custom-role-page .miu-campus-dashboard-hero,
 :root[data-theme="dark"] .reverse-attendance-page .miu-campus-dashboard-hero {
   --campus-hero-surface: #191215;
 }
 
 #myFormsView .miu-campus-dashboard-hero::before,
-.custom-role-page .miu-campus-dashboard-hero::before,
 .reverse-attendance-page .miu-campus-dashboard-hero::before {
   display: block !important;
   inset: 0 0 0 30%;
-  background: url('https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp') center 56% / cover no-repeat;
+  background: url('https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp') center 26% / cover no-repeat;
   clip-path: none !important;
   mask-image: none;
   -webkit-mask-image: none;
 }
 
 #myFormsView .miu-campus-dashboard-hero::after,
-.custom-role-page .miu-campus-dashboard-hero::after,
 .reverse-attendance-page .miu-campus-dashboard-hero::after {
   display: block !important;
   background: linear-gradient(90deg, var(--campus-hero-surface) 34%, color-mix(in srgb, var(--campus-hero-surface) 90%, transparent) 42%, color-mix(in srgb, var(--campus-hero-surface) 40%, transparent) 58%, transparent 76%) !important;
 }
 
 #myFormsView .miu-campus-dashboard-hero .miu-ref-hero-copy,
-.custom-role-page .miu-campus-dashboard-hero .miu-ref-hero-copy,
 .reverse-attendance-page .miu-campus-dashboard-hero .miu-ref-hero-copy {
   width: min(100%, 48ch);
   max-width: 50%;
@@ -48,27 +43,23 @@
 
 @media (max-width: 740px) {
   #myFormsView .miu-campus-dashboard-hero,
-  .custom-role-page .miu-campus-dashboard-hero,
   .reverse-attendance-page .miu-campus-dashboard-hero {
     min-height: 190px;
     padding: 20px 18px;
   }
 
   #myFormsView .miu-campus-dashboard-hero::before,
-  .custom-role-page .miu-campus-dashboard-hero::before,
   .reverse-attendance-page .miu-campus-dashboard-hero::before {
     inset: 0 0 0 22%;
     background-position: 45% 60%;
   }
 
   #myFormsView .miu-campus-dashboard-hero::after,
-  .custom-role-page .miu-campus-dashboard-hero::after,
   .reverse-attendance-page .miu-campus-dashboard-hero::after {
     background: linear-gradient(88deg, var(--campus-hero-surface) 26%, color-mix(in srgb, var(--campus-hero-surface) 92%, transparent) 42%, color-mix(in srgb, var(--campus-hero-surface) 30%, transparent) 66%, transparent 84%) !important;
   }
 
   #myFormsView .miu-campus-dashboard-hero .miu-ref-hero-copy,
-  .custom-role-page .miu-campus-dashboard-hero .miu-ref-hero-copy,
   .reverse-attendance-page .miu-campus-dashboard-hero .miu-ref-hero-copy {
     width: auto;
     max-width: 64%;
@@ -76,7 +67,6 @@
   }
 
   #myFormsView .miu-campus-dashboard-hero .miu-ref-hero-title,
-  .custom-role-page .miu-campus-dashboard-hero .miu-ref-hero-title,
   .reverse-attendance-page .miu-campus-dashboard-hero .miu-ref-hero-title {
     font-size: clamp(1.15rem, 5.4vw, 1.5rem) !important;
     overflow-wrap: break-word;

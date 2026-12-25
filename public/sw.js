@@ -3,7 +3,7 @@ const OFFLINE_URL = '/offline.html';
 const MAIN_PAGES = ['/', '/index.html', '/pages/feed.html', '/pages/events.html', '/pages/sponsors.html', '/pages/booths.html'];
 const PRECACHE_URLS = [
   ...MAIN_PAGES.filter(url => url !== '/index.html'),
-  '/components/site-header.html?v=20261130brand2',
+  '/components/site-header.html?v=20261226photo1',
   '/components/site-footer.html?v=20261130foot2',
   OFFLINE_URL,
   '/assets/css/offline.css?v=20261216webp1',
@@ -16,7 +16,7 @@ const PRECACHE_URLS = [
   '/assets/css/features.css?v=20261225clean1',
   '/assets/js/site-loading.js',
   '/assets/js/theme.js?v=20261225clean1',
-  '/assets/js/layout.js?v=20261225menu1',
+  '/assets/js/layout.js?v=20261226names1',
   '/assets/js/offline-theme.js?v=20261226still1',
   '/assets/js/inline-actions.js?v=20261226clean1',
   '/assets/img/brand/miu-logo-dark.webp?v=20261202small1'

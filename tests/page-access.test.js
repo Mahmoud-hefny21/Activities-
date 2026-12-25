@@ -42,8 +42,18 @@ test('a person with several roles opens each of their own dashboards; custom das
 
 test('the server checks every staff page before serving it', () => {
   const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r\n/g, '\n');
-  const guard = server.indexOf("const access = require('./services/staff/page-access');");
+  const guard = server.indexOf('if (!pageAccess.pageRule(');
   assert.ok(guard > 0);
   assert.ok(guard < server.indexOf('app.use(servePages)') || server.indexOf('app.use(servePages)') < 0);
   assert.match(server.slice(guard, guard + 1400), /sendHttpErrorPage\(res, 403, 'Access denied'/);
+});
+
+test('the scanner opens for the roles that take attendance, and for nobody else by role', () => {
+  const page = '/pages/attendance-scanner.html';
+  for (const role of ['president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events', 'software_development']) assert.equal(canOpenPage(page, {}, as(role)), true, role);
+  for (const role of ['english', 'security', 'custom_media']) assert.equal(canOpenPage(page, {}, as(role)), false, role);
+  assert.equal(canOpenPage(page, {}, as('head', 'IT')), true);
+  assert.equal(canOpenPage(page, {}, as('head', 'HR')), false);
+  assert.equal(canOpenPage(page, {}, heldRoles({ role: 'head', clubId: 1, committee: 'HR', permissions: ['attendance'], roleAssignments: [{ role: 'head', clubId: 1, committee: 'HR', permissions: ['attendance'] }] })), true, 'a head given Attendance');
+  assert.equal(canOpenPage(page, {}, []), false, 'a student without a task');
 });

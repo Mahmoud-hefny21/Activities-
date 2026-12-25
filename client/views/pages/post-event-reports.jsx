@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api as requestJson } from '../../lib/helpers.js';
 import { toWebp } from '../../lib/webp.js';
+import ROLE_NAMES from '../../../services/staff/role-names.json';
 import { asset, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
@@ -35,7 +36,7 @@ const STATUS_CLASS = {
 };
 const CHIPS = [['missing', 'Missing'], ['draft', 'Drafts'], ['pending_dean', 'Pending Dean'], ['changes_requested', 'Changes Requested'], ['approved', 'Fully Approved']];
 const HISTORY_LABELS = { draft_saved: 'Draft saved', submitted: 'Submitted', resubmitted: 'Resubmitted', approved: 'Approved', changes_requested: 'Changes requested' };
-const HISTORY_ROLES = { president: 'Club President', vice_president: 'Club Vice President', head: 'Head of Media', supervisor: 'Faculty Advisor', pr: 'PR', english: 'English', dean: 'Dean' };
+const HISTORY_ROLES = { ...ROLE_NAMES, president: 'Club President', vice_president: 'Club Vice President', head: 'Head of Media' };
 const LOADING_REPORTS = 'Loading reports…';
 const LOADING_REPORT = 'Loading report…';
 

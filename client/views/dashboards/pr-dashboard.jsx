@@ -32,14 +32,14 @@ export function Body() {
         <MenuItem href="/pages/post-event-reports.html">Post-event reports</MenuItem>
       </>}
       dialogs={<>
-        <RequestDialog restart="Restart PR Review" />
+        <RequestDialog restart="Restart Public Relations Review" />
         <AttachmentPreviewDialog />
         <StatusOverviewDialog />
         <dialog id="memberDirectoryDialog" className="member-directory-dialog" aria-labelledby="memberDirectoryTitle">
           <div className="member-directory-inner">
             <header className="member-directory-header">
               <div>
-                <span className="admin-eyebrow">PR DASHBOARD</span>
+                <span className="admin-eyebrow">PUBLIC RELATIONS</span>
                 <h2 id="memberDirectoryTitle">Club member directory</h2>
                 <p id="memberDirectoryDescription"></p>
               </div>

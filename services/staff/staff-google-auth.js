@@ -8,9 +8,7 @@ const STAFF_ROUTES = {
   security: '/dashboards/security-dashboard.html', sso: '/dashboards/sso-dashboard.html', dean: '/dashboards/dean-dashboard.html'
 };
 
-const STAFF_ROLE_LABELS = { president: 'Club President', vice_president: 'Club Vice President', head: 'Committee Head', supervisor: 'Faculty Advisor',
-  pr: 'PR', english: 'English Department', security: 'Security Office', sso: 'SSO', dean: 'Dean',
-  software_development: 'Software Development team', miu_events: 'MIU Events' };
+const STAFF_ROLE_LABELS = { ...require('./role-names.json'), president: 'Club President', vice_president: 'Club Vice President' };
 const staffRoute = role => Object.hasOwn(STAFF_ROUTES, role) ? STAFF_ROUTES[role] : isCustomRole(role) ? customDashboardUrl(role) : null;
 
 function staffRoleAssignments(account) {

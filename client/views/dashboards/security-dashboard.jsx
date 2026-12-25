@@ -15,7 +15,7 @@ export function Body() {
         <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog" badge="entryPermits">All requests</MenuItem>
       </>}
       dialogs={<>
-        <RequestDialog label="ENTRY PERMIT DETAILS" imageAlt="Entry Permit request image" approve="Approve & Send back to PR" restart="Restart Security Review" />
+        <RequestDialog label="ENTRY PERMIT DETAILS" imageAlt="Entry Permit request image" approve="Approve & Send back to Public Relations" restart="Restart Security Office review" />
         <AttachmentPreviewDialog alt="Entry Permit attachment" />
         <StatusOverviewDialog label="ENTRY PERMIT TRACKING" title="All Entry Permits" />
       </>}>

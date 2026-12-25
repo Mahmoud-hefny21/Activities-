@@ -37,12 +37,20 @@ it('sends the version, leaves out what no longer counts and keeps the form when 
   expect(get('[name="scope"]').value).toBe('global');
 });
 
-it('asks before deleting, sends the version and shows why the server refuses', async () => {
-  const { writes } = await open({ [URL]: { ...base, roles: [role] }, [`DELETE ${URL}/custom_review`]: new Error('1 staff member is still assigned.') }, 'custom_review');
+it('asks before deleting, takes the staff out first and shows why the server refuses', async () => {
+  const { writes } = await open({ [URL]: { ...base, roles: [role] }, [`PUT ${URL}/custom_review`]: { version: 4 }, [`DELETE ${URL}/custom_review`]: new Error('It is still used in approval stages.') }, 'custom_review');
   window.miuConfirmAction.mockResolvedValueOnce(false);
   await click(screen.getByRole('button', { name: 'Delete' }));
   expect(writes()).toHaveLength(0);
   await click(screen.getByRole('button', { name: 'Delete' }));
-  expect(writes()[0].body).toEqual({ version: 3 });
-  expect(text(screen.getByRole('alert'))).toContain('still assigned');
+  expect(writes()[0].body).toMatchObject({ version: 3, name: role.name, members: [] });
+  expect(writes()[1].body).toEqual({ version: 4 });
+  expect(text(screen.getByRole('alert'))).toContain('still used');
+});
+
+it('a role in an approval stage is not deleted, and one in no stage says so', async () => {
+  const { writes } = await open({ [URL]: { ...base, roles: [{ ...role, usedBy: [{ type: 'event', workflow: 'event approval', stage: 'Dean' }] }] } }, 'custom_review');
+  await click(screen.getByRole('button', { name: 'Delete' }));
+  expect(writes()).toHaveLength(0);
+  expect(text(screen.getByRole('alert'))).toContain('“Dean” (Events)');
 });

@@ -48,7 +48,7 @@ export function EntryPermitDialog() {
         if (!response.ok) throw new Error(result.message || 'Could not submit this permit.');
         form.reset();
         setRows([blankRow()]);
-        feedback.textContent = 'Entry permit submitted to PR. You can follow its progress in Approval checkpoints.';
+        feedback.textContent = 'Entry permit submitted to Public Relations. You can follow its progress in Approval checkpoints.';
         window.dispatchEvent(new CustomEvent('club:entry-permit-submitted', { detail: result }));
       } catch (error) {
         feedback.textContent = error.message || 'Could not submit this permit.';
