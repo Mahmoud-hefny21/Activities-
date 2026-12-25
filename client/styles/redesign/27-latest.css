@@ -363,3 +363,16 @@ html body #headDashboardView .committee-top .club-dashboard-facts { margin: 5px 
   html body #headDashboardView > .committee-card > .committee-top.has-club-cover .club-dashboard-identity > div { padding-left: 20px; border-left: 1px solid color-mix(in srgb, var(--primary-700, #8e1b2c) 45%, transparent); }
   html body #headDashboardView > .committee-card > .committee-top.has-club-cover #clubDashboardName { margin: 2px 0 0; font-size: clamp(1.45rem, 2.1vw, 1.9rem) !important; font-weight: 850; line-height: 1.12; }
 }
+
+/* The three buttons of a club's page: one text, one icon size, all in the middle. */
+html body #clubDetail .club-detail-actions > button > svg { flex: none; width: 15px; height: 15px; }
+@media (max-width: 640px) {
+  html body #clubDetail .club-detail-hero > .club-detail-actions { grid-template-columns: auto 1fr 1fr !important; }
+  html body #clubDetail .club-detail-hero > .club-detail-actions > button { min-height: 42px !important; padding: 0 12px !important; border-radius: 14px !important; font-size: 12px !important; line-height: 16px !important; gap: 6px !important; }
+  html body #clubDetail .club-detail-hero > .club-detail-actions > .club-detail-apply:not(:disabled) { padding-inline: 18px !important; }
+}
+@media (max-width: 360px) {
+  html body #clubDetail .club-detail-hero > .club-detail-actions > button { padding-inline: 8px !important; font-size: 11px !important; gap: 4px !important; }
+}
+@media (max-width: 1500px) { html body #clubDetail .club-detail-actions .club-rate-button .detail-label-extra { display: none !important; } }
+@media (max-width: 640px) { html body #clubDetail .club-detail-actions > .club-detail-apply:disabled { opacity: .75 !important; } }
