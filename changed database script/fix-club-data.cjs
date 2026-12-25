@@ -4,7 +4,7 @@
 // Trial run (saves nothing):  node "changed database script/fix-club-data.cjs"
 // Save:                       node "changed database script/fix-club-data.cjs" --apply --database <name>
 // Every deployment, "npm start" and fix-club-data.cmd run it with --auto, on the database in .env. Decided by the owner on 2026-12-25: --auto never
-// replaces or deletes what is saved there. It fills in what is empty; the rest is only printed ("LEFT AS IT IS") for a person to decide. Uses the site's own .env database settings. Nobody is removed and nobody loses a role. A second run finds nothing to do.
+// replaces or deletes what is saved there, except expired rows, chosen staff passwords and old administrator sign-ins (remove-temporary-and-passwords.cjs, the owner asked for that). It fills in what is empty; the rest is only printed ("LEFT AS IT IS") for a person to decide. Uses the site's own .env database settings. Nobody is removed and nobody loses a role. A second run finds nothing to do.
 // The trial run makes the same changes in a transaction and rolls them back, so what it prints is what --apply saves.
 const path = require('node:path');
 const { committeeKey, sameCommittee, withoutHeadTitle } = require('../services/clubs/committee-match');
@@ -449,8 +449,8 @@ async function main() {
     ['Test leftovers', session => removeTestLeftovers({ StudentFeedback, CirclePass, UniversityContent, AccountPhoto, StudentAccount, ClubAccount,
       ContentRequest, SpeakerInvite, EventRegistration, AttendanceRecord, session })],
     ['Wrong details', session => fixWrongDetails({ Club, StudentAccount, session })],
-    ['Sign-in', session => removePasswords({ ClubAccount, AdminAuthState, session })],
-    ['Expired rows', session => removeExpired({ request, session })]];
+    ['Sign-in', session => removePasswords({ ClubAccount, AdminAuthState, session }), true],
+    ['Expired rows', session => removeExpired({ request, session }), true]];
   let left = 0;
   for (const [name, work, safe] of jobs) {
     const saves = apply && (safe || !auto);

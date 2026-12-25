@@ -21,7 +21,7 @@ anything users see or do. Read all of this before changing code.
    `node scripts/build-original-sync.cjs`; data = `changed database script/fix-club-data.cjs`. These only add and edit, never delete.
    What the university edited or added in its database is never replaced or deleted: `fix-club-data.cjs --auto` (deployment, `npm start`) only fills in what is empty and prints the rest.
    (exceptions the owner asked for, only with the full `--apply` command: the six test events in `remove-test-club-events.cjs`, the notifications from
-   before 2026-12-21 in `remove-old-notifications.cjs`, and `remove-test-leftovers.cjs`).
+   before 2026-12-21 in `remove-old-notifications.cjs`, and `remove-test-leftovers.cjs`; and by itself, also on a deployment: `remove-temporary-and-passwords.cjs`, which deletes expired rows, the passwords staff chose and old administrator sign-ins).
 4. **Never commit** `.env*` or `database-backup/`. Views are counted in the database (`services/content/view-counts.js`);
    `data/club-views.json` and `data/event-views.json` are only the numbers it starts from.
 5. Do not re-add `.html` files. Pages are React files rendered by the server.

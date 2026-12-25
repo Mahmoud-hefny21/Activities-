@@ -1,5 +1,5 @@
-// What the owner asked for on 2026-12-25. Part of fix-club-data.cjs: only its full command (--apply) saves this; a deployment
-// and `npm start` only print it.
+// What the owner asked for on 2026-12-25. Part of fix-club-data.cjs. The passwords and the expired rows are automatic: every
+// deployment and the first `npm start` of a version do them too. Wrong details are only printed there, for the university to decide.
 const crypto = require('node:crypto');
 const { ttlTargets } = require('../scripts/sqlserver-operations.cjs');
 

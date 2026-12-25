@@ -130,7 +130,8 @@ and a second run does nothing. Photos kept on Cloudinary are not affected (the d
 **On a deployment, at `npm start` and with the double-click file it never replaces or deletes what is saved** (decided by the owner on
 2026-12-25, because the university works in its own database). There it only fills in missing names, IDs, majors and phone
 numbers, corrects the saved number of members, links check-ins to their student and role, approves attendance that waited for the
-Dean, and adds the signed certificate when it was never there. Everything else in the list below is printed as "LEFT AS IT IS" and
+Dean, and adds the signed certificate when it was never there. It also removes staff
+passwords and expired rows (below). Everything else in the list below is printed as "LEFT AS IT IS" and
 saved only by the full command, `--apply --database <name>`. Nothing copies records from one database to another.
 
 **fix-club-data.cjs** checks every member, student account, staff account and active club, and makes the saved data agree
@@ -178,15 +179,18 @@ records of pushes from before 2026-12-21 (`remove-old-notifications.cjs`; the re
 two "TEST" ratings, the passes of those test events, the photo records of test accounts and two old club logins that no longer exist, IEEE's sample
 hackathon (an event and a post, kept if anyone registered) and a speaker link made by a test account (`remove-test-leftovers.cjs`).
 
-As the owner asked on 2026-12-25 (`remove-temporary-and-passwords.cjs`), the full command also:
+As the owner asked on 2026-12-25 (`remove-temporary-and-passwords.cjs`), this happens by itself too, on every deployment and at the
+first `npm start` of a version:
 
-- gives two neighbours in a club's list their own phone numbers when they have each other's, and one club the major that the
-  account and at least three other clubs have. It does this only when all their other clubs agree
-- removes the passwords staff chose: everyone signs in with Google. The accounts and roles stay. Old administrator sign-ins are
+- the passwords staff chose are removed: everyone signs in with Google. The accounts and roles stay. Old administrator sign-ins are
   deleted; the administrator in `.env` is not touched, and without one there nothing is deleted
-- deletes expired rows: visits, sign-in attempts, password request limits, old attendance QR codes and old links of phones to accounts. Attendance stays
+- expired rows are deleted: visits, sign-in attempts, password request limits, old attendance QR codes and old links of phones to
+  accounts. Attendance stays
 
-Make a backup before the full command.
+Only the full command also gives two neighbours in a club's list their own phone numbers when they have each other's, and one club the
+major that the account and at least three other clubs have, when all their other clubs agree. A deployment prints these for the university.
+
+A deployment makes its backup first when the tables change. Before the full command, make one yourself.
 
 Everything else it only edits: events, posts, booths, sponsors, requests, members and attendance all stay.
 Nobody is removed and nobody loses a role. Each club is saved
