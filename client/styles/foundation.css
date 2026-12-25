@@ -195,8 +195,12 @@ html.site-startup-quiet body { opacity: 0; }
 ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-old(root) { opacity: 0; }
 html.site-startup-quiet::view-transition-old(root) { opacity: 1; animation: site-page-hold 3s linear; }
-/* Not in Safari's engine: holding the picture crashed the page there. It shows the plain background, as above. */
-@supports (-webkit-hyphens: none) { html.site-startup-quiet::view-transition-old(root) { animation: none; } }
+/* Not in Safari's engine: holding the picture crashed the page there. site-loading.js shows the new page sooner instead. */
+@supports (-webkit-hyphens: none) {
+  @view-transition { navigation: none; }
+  /* The height it has once the bottom bar is there: the footer must not show at the top before the content does. */
+  @media (max-width: 1024px) { html[data-spa] main[data-react-root] { min-height: calc(100dvh - 48px); } }
+}
 html.site-startup-quiet::view-transition-new(root) { opacity: 0; }
 @keyframes site-page-hold { from, to { opacity: 1; } }
 @keyframes startup-ring-spin {

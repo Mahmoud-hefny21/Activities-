@@ -14,7 +14,7 @@ const deferred = () => {
   return { promise, resolve, reject };
 };
 
-function loader(fetch, referrer = '') {
+function loader(fetch, referrer = '', { safari = false } = {}) {
   const classes = new Set();
   const timers = new Map();
   const frames = [];
@@ -25,15 +25,15 @@ function loader(fetch, referrer = '') {
     add: value => classes.add(value), remove: value => classes.delete(value), contains: value => classes.has(value)
   };
   const document = {
-    referrer, documentElement: { classList }, readyState: 'complete',
-    body: { append() {} }, addEventListener() {}, getElementById: () => null, querySelector: () => null,
+    referrer, documentElement: { classList }, readyState: safari ? 'loading' : 'complete',
+    body: { append() {} }, addEventListener: (type, run) => { if (type === 'DOMContentLoaded') document.built = run; }, getElementById: () => null, querySelector: () => null,
     createElement: () => {
       const element = { classList: { toggle() {}, remove() {} }, setAttribute() {}, remove() { this.removed = true; } };
       elements.push(element); return element;
     }
   };
   const window = {
-    fetch, history: {}, addEventListener() {}, location: { href: 'https://example.test/', origin: 'https://example.test' },
+    fetch, history: {}, CSS: { supports: name => safari && name === '-webkit-hyphens' }, addEventListener() {}, location: { href: 'https://example.test/', origin: 'https://example.test' },
     innerHeight: 800, scrollY: 0, removeEventListener() {},
     setTimeout: (callback, delay = 0) => { timers.set(++nextTimer, { callback, at: now + delay }); return nextTimer; },
     clearTimeout: (id) => timers.delete(id),
@@ -43,7 +43,7 @@ function loader(fetch, referrer = '') {
     { window, document, Request, URL, Promise, setTimeout: window.setTimeout, clearTimeout: window.clearTimeout,
       MutationObserver: class { observe() {} }, performance: { now: () => now, getEntriesByType: () => [{ type: 'navigate' }] }, location: { hash: '' }, decodeURIComponent });
   return {
-    window, root: document.documentElement, quiet: () => classes.has('site-startup-quiet'), pending: () => classes.has('site-startup-pending'),
+    window, built: () => document.built(), root: document.documentElement, quiet: () => classes.has('site-startup-quiet'), pending: () => classes.has('site-startup-pending'),
     covers: () => elements.filter(e => e.className === 'site-startup-cover' && !e.removed).length,
     async settle(milliseconds = 200) {
       now += milliseconds;
@@ -105,6 +105,14 @@ test('the loading screen stays away between two pages of the site, and shows on 
   await inside.settle();
   assert.equal(inside.quiet() || inside.pending(), false);
   for (const referrer of ['', 'https://example.test.other.com/']) assert.equal(loader(async () => new Response('{}'), referrer).quiet(), false);
+});
+
+test("Safari's engine cannot hold the old page, so the new one shows as soon as it is built", () => {
+  const app = loader(async () => new Response('{}'), 'https://example.test/pages/help.html', { safari: true });
+  assert.equal(app.quiet(), true);
+  app.built();
+  assert.equal(app.quiet() || app.pending(), false);
+  assert.equal(app.covers(), 0);
 });
 
 test('slow dashboard rendering does not hold the startup cover over the page', async () => {

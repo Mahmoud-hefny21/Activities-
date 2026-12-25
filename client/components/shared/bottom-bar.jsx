@@ -383,19 +383,22 @@ export function initializeBottomBar() {
   // The home page switches between views (home, club dashboard); rebuild when that happens.
   let rebuildTimer;
   let rebuildAfterMenu = false;
-  const navigationObserver = new MutationObserver(() => {
-    if (rebuildTimer) return;
-    rebuildTimer = setTimeout(() => {
-      rebuildTimer = undefined;
-      // Dashboards refresh their content every few seconds; rebuilding now would close an open menu.
-      // Wait until the menu is closed, then rebuild once.
-      if (siteMenu.classList.contains('is-open')) { rebuildAfterMenu = true; return; }
-      const kind = bar.dataset.kind;
-      build();
-      if (kind !== bar.dataset.kind) show();
-      place();
-    }, 300);
-  });
+  const rebuild = () => {
+    clearTimeout(rebuildTimer);
+    rebuildTimer = undefined;
+    // Dashboards refresh their content every few seconds; rebuilding now would close an open menu.
+    // Wait until the menu is closed, then rebuild once.
+    if (siteMenu.classList.contains('is-open')) { rebuildAfterMenu = true; return; }
+    const kind = bar.dataset.kind;
+    build();
+    if (kind !== bar.dataset.kind) show();
+    place();
+  };
+  const navigationObserver = new MutationObserver(() => { rebuildTimer ||= setTimeout(rebuild, 300); });
+  // Another page: at once, or the button of the page just left stays lit for a moment. The route event comes from inside
+  // React's own work, so that one waits until it is done.
+  window.addEventListener('miu:route-change', () => queueMicrotask(() => { if (!signal.aborted) rebuild(); }), { signal });
+  window.addEventListener('miu:swipe-arrived', rebuild, { signal });
   navigationObserver.observe(document.querySelector('main') || document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'hidden'] });
 
   // Keep the bottom bar anchored at the bottom (never move inline to the top);

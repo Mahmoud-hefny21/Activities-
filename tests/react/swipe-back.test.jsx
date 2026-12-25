@@ -93,13 +93,28 @@ test('the copy stays until the page before is back in its place, and a page left
   window.dispatchEvent(new Event('popstate'));
   expect(settleAt.mock.calls[0][0]).toMatchObject({ y: 470, height: 1300 });
   expect(under()).not.toBeNull();
+  const bar = vi.fn(() => expect(under()).not.toBeNull()); // The bottom bar changes while the copy still covers it.
+  window.addEventListener('miu:swipe-arrived', bar, { once: true });
   arrive();
+  expect(bar).toHaveBeenCalledOnce();
   expect(under()).toBeNull();
 
   vi.stubGlobal('__miuAccountSession', { email: 'president@example.test' });
   touch(target, 'touchstart', 10, 80);
   expect(under()).toBeNull();
   touch(target, 'touchend', 10, 80);
+});
+
+test('a sign-in or password page has no swipe back', () => {
+  for (const path of ['/pages/applicant-login.html', '/admin/login', '/pages/forgot-password.html']) {
+    history.replaceState(null, '', path);
+    const { container, back, gesture } = mountGesture();
+    const target = container.querySelector('#homeView');
+    for (const [type, x] of [['touchstart', 10], ['touchmove', 390], ['touchend', 390]]) touch(target, type, x, 80);
+    expect(back).not.toHaveBeenCalled();
+    gesture.unmount();
+  }
+  history.replaceState(null, '', '/');
 });
 
 test('it starts anywhere on the page as the only swipe, but not on a slider, with two fingers, or where the page handles the move', () => {

@@ -2,7 +2,7 @@
 // To ship a changed stylesheet or classic script, bump its version here once: every page follows.
 
 const VERSIONS = {
-  '/assets/css/base.css': '20261225hold1',
+  '/assets/css/base.css': '20261225hold2',
   '/assets/css/content-pagination.css': '20261202undo1',
   '/assets/css/dark.css': '20261225clean1',
   '/assets/css/event-modal.css': '20261225clean1',
@@ -60,7 +60,7 @@ const VERSIONS = {
   '/assets/js/saved-content.js': '20261207confirm1',
   '/assets/js/search-text.js': '20261202search1',
   '/assets/js/shared.js': '20261225top1',
-  '/assets/js/site-loading.js': '20261225back1',
+  '/assets/js/site-loading.js': '20261225quick1',
   '/assets/js/story-layout-editor.js': '20261202sharemenu',
   '/assets/js/story-share-card.js': '20261202sharemenu',
   '/assets/js/student-fields.js': '20261224majors1',

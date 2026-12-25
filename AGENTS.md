@@ -40,7 +40,7 @@ anything users see or do. Read all of this before changing code.
 - `npm run build:react` compiles the pages into `build/react-pages.mjs` (server rendering) and the
   client bundles into `public/assets/react/`. The server renders every page ONCE at startup:
   **restart the server after every build** or it serves stale HTML.
-- `client/app/` is the SPA router (`routes.js` lists in-app pages). Between two other pages of the site there is no loading screen: the browser keeps the old page until the new one is ready (`site-startup-quiet` in `site-loading.js` and `foundation.css`). `client/components/` holds
+- `client/app/` is the SPA router (`routes.js` lists in-app pages). Between two other pages of the site there is no loading screen: the browser keeps the old page until the new one is ready (`site-startup-quiet` in `site-loading.js` and `foundation.css`). Safari's engine crashes when it holds that picture: there the new page shows as soon as it is built. `client/components/` holds
   the React components by feature: admin, applications, attendance, clubs, club-dashboard, content, home, staff,
   student, and shared (page head, navigation, small parts every page uses).
 - `client/lib/` holds code without its own markup that several features share (`helpers.js` for the small helpers, `mount.jsx`, `when-ready.js`, `brand.js` for the
@@ -148,7 +148,7 @@ shared, and `client/entries/homepage-copy.jsx` mounts the components. `clubs-pag
 **Remaining classic scripts** (`public/assets/js/`):
 - `layout.js` (header menus per role, nav, back button, drawers, bottom bar hookup, push client) and
   `shared.js` (MiuUI helpers) are the two large ones. The dashboards' sidebar, panels and unread badges, the
-  bottom bar, swipe back, the drawers, the calendar popup, the quiz and the install welcome are React
+  bottom bar, swipe back, the drawers, the calendar popup and the quiz are React
   (`client/entries/`).
 - The admin dashboard is done: `client/entries/admin-dashboard.jsx` mounts every tool, `public/assets/css/pages/admin.css`
   is its only own stylesheet. Only the two Excel imports are still classic scripts (`pages/admin-*-import.js`).

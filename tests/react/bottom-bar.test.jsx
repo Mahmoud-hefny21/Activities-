@@ -47,6 +47,18 @@ test('the home bar keeps the same actions and leaves destinations already in it 
   await waitFor(() => expect(menu.hidden).toBe(true));
 });
 
+test('the button of the open page is lit at once after a page change or a swipe back', async () => {
+  const { bar } = mount(<main />, '/pages/miu-hub.html');
+  const lit = () => bar.querySelector('a[aria-current="page"]').textContent;
+  expect(lit()).toBe('MIU Hub');
+  history.replaceState(null, '', '/pages/events.html');
+  act(() => { window.dispatchEvent(new Event('miu:swipe-arrived')); });
+  expect(lit()).toBe('Events');
+  history.replaceState(null, '', '/pages/feed.html');
+  await act(async () => { window.dispatchEvent(new CustomEvent('miu:route-change')); });
+  expect(lit()).toBe('Feed');
+});
+
 test('dashboard navigation mirrors sidebar clicks, badge changes and active state', async () => {
   const { container, bar } = mount(<EnglishDashboard />, '/dashboards/english-dashboard.html');
   expect(bar.dataset.kind).toBe('dashboard');

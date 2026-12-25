@@ -112,6 +112,9 @@
   let activeAfterStartupTasks = 0;
   const MAX_BACKGROUND_TASKS = 4;
 
+  // Safari's engine cannot hold the old page (foundation.css): there the new one shows as soon as it is built.
+  const cannotHold = Boolean(window.CSS?.supports?.('-webkit-hyphens', 'none'));
+
   root.classList.add('site-startup-pending');
   // Coming from another page of the site, or with Back: nothing is painted until the new page is ready, so the browser keeps the
   // old one on the screen and the loading screen does not flash between them. A page that is slow still shows it.
@@ -172,7 +175,7 @@
 
   let settlingReturn = false;
   function releaseWhenReady() {
-    if (returnPlace) {
+    if (returnPlace && !startupReleased) {
       if (domReady && !settlingReturn) { settlingReturn = true; settleAt(returnPlace, releaseStartupScreen, 2200); }
       return;
     }
@@ -196,6 +199,10 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     domReady = true;
+    if (cannotHold && root.classList.contains('site-startup-quiet')) {
+      releaseStartupScreen();
+      if (returnPlace) settleAt(returnPlace, null, 2200);
+    }
     ensureIndicators();
     armStartupDeadline();
     releaseWhenReady();

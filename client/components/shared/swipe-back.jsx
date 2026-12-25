@@ -81,6 +81,7 @@ function connectSwipeBack() {
   // page, so this one does too (Android keeps the edge for itself); the installed iPhone app starts at the edge.
   const start = iOS ? EDGE : Infinity;
   root.classList.add('swipe-back-ready');
+  if (NEVER.test(location.pathname)) return () => root.classList.remove('swipe-back-ready'); // No going back from a sign-in page.
 
   let startX = 0, startY = 0, lastX = 0, lastTime = 0, velocity = 0, width = 1;
   let state = 'idle';          // idle → pending → dragging → settling
@@ -159,7 +160,9 @@ function connectSwipeBack() {
     const kept = under && keptPage();
     const arrived = () => {
       const settleAt = kept && window.siteStartup?.settleAt;
-      if (settleAt) settleAt(kept, () => { finishEntrance(); reset(); }); else requestAnimationFrame(() => requestAnimationFrame(reset));
+      // The bottom bar follows the page before the copy goes (bottom-bar.jsx).
+      const show = () => { window.dispatchEvent(new Event('miu:swipe-arrived')); reset(); };
+      if (settleAt) settleAt(kept, () => { finishEntrance(); show(); }); else requestAnimationFrame(() => requestAnimationFrame(show));
     };
     if (under) under.classList.add('is-shown');
     showLive();

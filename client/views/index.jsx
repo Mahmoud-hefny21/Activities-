@@ -41,7 +41,6 @@ export function Head() {
       <script src={asset('/assets/js/student-fields.js')}></script>
       <script src={asset('/assets/js/shared.js')}></script>
       <script src={asset('/assets/js/search-text.js')}></script>
-      <Slot name="BUNDLE:install-welcome" />
       <meta charSet="UTF-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <script src={asset('/assets/js/site-loading.js')}></script>
