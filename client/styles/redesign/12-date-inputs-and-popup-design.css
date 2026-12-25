@@ -117,12 +117,6 @@ html[data-theme="dark"] .miu-dt-chip.is-active {
 }
 
 /* Unified popup design across Event, Booth, and Sponsor popups (.booth-sheet). */
-html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head {
-  grid-template-columns: 64px minmax(0, 1fr) !important;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 60px 16px 16px !important;
-}
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-logo {
   width: 64px !important;
   height: 64px !important;
@@ -161,13 +155,6 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-status {
   padding: 3px 10px 3px 8px;
   font-size: 0.7rem;
 }
-html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet .booth-sheet-close {
-  border-radius: 50% !important;
-}
-html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts {
-  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr) !important;
-  gap: 8px !important;
-}
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts > div {
   padding: 10px 11px;
   gap: 9px;
@@ -181,25 +168,12 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts .boo
 }
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts dt {
   font-size: 0.65rem;
-  letter-spacing: 0.06em;
 }
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts dd {
   font-size: 0.84rem;
   font-weight: 750;
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts > div:last-child:nth-child(odd) dd {
-  white-space: normal;
 }
 @media (max-width: 640px) {
-  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head {
-    grid-template-columns: 56px minmax(0, 1fr) !important;
-    gap: 12px;
-    padding: 14px 54px 14px 14px !important;
-  }
   html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-logo {
     width: 56px !important;
     height: 56px !important;

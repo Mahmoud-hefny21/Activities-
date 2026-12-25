@@ -58,7 +58,7 @@ async function countOtherSoftwareDevelopmentAccounts(ClubAccount, email) {
   ] });
 }
 
-function registerStaffAccountAdmin(app, { ClubAccount, Club, Graduate, databaseReady, sameOrigin, refreshAccount, removeAccount = () => {}, isAdminEmail = () => false, syncBadges = async () => {} }) {
+function registerStaffAccountAdmin(app, { ClubAccount, Club, Graduate, databaseReady, sameOrigin, refreshAccount, removeAccount = () => {}, syncBadges = async () => {} }) {
   // The roles are already saved when the badges follow, so a failure here is told, not undone.
   const badgeProblem = (email, before, after) => syncBadges(email, before, after).then(() => '', error => {
     console.error('Member badge sync failed:', error.name);

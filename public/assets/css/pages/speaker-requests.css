@@ -3,7 +3,7 @@
 .speaker-shell h1 { margin: 4px 0 8px; }
 .speaker-shell h2 { margin: 0 0 12px; }
 .speaker-shell p { margin-top: 6px; }
-.speaker-panel { min-width: 0; padding: 20px; border: 1px solid var(--border-color, #e4e7ec); border-radius: 18px; background: var(--bg-panel, #fff); color: var(--text-main, #182230); }
+.speaker-panel { padding: 20px; border: 1px solid var(--border-color, #e4e7ec); border-radius: 18px; background: var(--bg-panel, #fff); color: var(--text-main, #182230); }
 .speaker-panel form { display: grid; gap: 14px; }
 .speaker-panel label { display: grid; gap: 7px; font-weight: 600; }
 .speaker-panel input, .speaker-panel textarea, .speaker-panel select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border-color, #cbd5e1); border-radius: 12px; background: var(--bg-panel, #fff); color: var(--text-main, #182230); font: inherit; }
@@ -30,9 +30,9 @@
 .speaker-request-card button, .speaker-request-card a { margin-top: 9px; }
 .speaker-invite-result { display: grid; gap: 12px; margin-top: 16px; }
 .speaker-invite-result label { display: grid; gap: 7px; font-weight: 600; }
-.speaker-invite-result input { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--border-color, #cbd5e1); border-radius: 12px; background: var(--bg-panel, #fff); color: var(--text-main, #182230); font: inherit; }
+.speaker-invite-result input { min-height: 44px; padding: 10px 12px; border: 1px solid var(--border-color, #cbd5e1); border-radius: 12px; background: var(--bg-panel, #fff); color: var(--text-main, #182230); font: inherit; }
 .speaker-invite-club-select { display: grid; min-width: min(100%, 320px); gap: 7px; font-weight: 600; }
-.speaker-invite-club-select select { min-height: 44px; padding: 9px 12px; border: 1px solid var(--border-color, #cbd5e1); border-radius: 12px; background: var(--bg-panel, #fff); color: var(--text-main, #182230); font: inherit; }
+.speaker-invite-club-select select { padding: 9px 12px; border: 1px solid var(--border-color, #cbd5e1); background: var(--bg-panel, #fff); font: inherit; }
 .speaker-dashboard-panel { margin: 0; }
 .speaker-dashboard-content { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(280px, .9fr); gap: 18px; margin-top: 18px; align-items: start; }
 .speaker-dashboard-panel > .speaker-panel { margin-top: 16px; }
@@ -95,8 +95,6 @@
 .speaker-request-card[hidden] { display: none !important; }
 :root[data-theme="dark"] .speaker-panel { border-color: #3b3b3b; }
 :root[data-theme="dark"] .speaker-request-card { border-color: #414141; }
-:root[data-theme="dark"] .speaker-status.pending_club { background: #493b1b; color: #fde68a; }
-:root[data-theme="dark"] .speaker-status.pending_dean { background: #1e3a5f; color: #bfdbfe; }
 :root[data-theme="dark"] .speaker-invite-qr { border-color: #414141; }
 :root[data-theme="dark"] .speaker-shell hr { border-color: #414141; }
 :root[data-theme="dark"] .speaker-panel,
@@ -120,10 +118,8 @@
 @media (max-width: 640px) { .speaker-public-footer-bottom { align-items: flex-start; flex-direction: column; justify-content: center; gap: 6px; padding: 12px 0; } .speaker-public-credit { text-align: left; } }
 @media (max-width: 520px) { .speaker-public-header .topbar-container { height: 64px; } .speaker-public-header .brand-logo { height: 36px; } .speaker-public-brand-copy { font-size: .82rem; } .speaker-public-footer { padding: 20px 16px 16px; } .speaker-public-footer-brand { gap: 12px; } .speaker-public-footer-brand-copy strong { font-size: .9rem; } }
 @media (max-width: 420px) {
-  .speaker-page { padding: 14px 8px 30px; }
   .speaker-shell, .speaker-intake-page .speaker-shell { padding: 14px 11px; }
   .speaker-panel, .speaker-intake-page .speaker-panel { padding: 13px; }
-  .speaker-form-actions > *, .speaker-request-card :is(button, a) { max-width: 100%; }
   .speaker-invite-qr { min-width: 0; width: min(100%, 212px); min-height: 0; aspect-ratio: 1; margin-inline: auto; justify-self: center; }
   .speaker-public-header .topbar-container { padding-inline: 10px; }
   .speaker-public-brand { gap: 8px; }
@@ -159,7 +155,6 @@
   .speaker-panel { border-radius: 14px; }
   .speaker-shell h1 { font-size: clamp(1.5rem, 7vw, 2rem); line-height: 1.15; overflow-wrap: anywhere; }
   .speaker-panel h2 { font-size: 1.15rem; line-height: 1.3; }
-  .speaker-panel :is(input, textarea, select) { font-size: 16px; }
   .speaker-form-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .speaker-form-actions > *,
   .speaker-form-actions button,

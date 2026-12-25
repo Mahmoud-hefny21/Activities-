@@ -81,10 +81,6 @@
   display: none !important;
 }
 
-:root[data-theme="dark"] .nav-link {
-  color: var(--slate-300);
-}
-
 .nav-link svg {
   width: 18px;
   height: 18px;
@@ -96,20 +92,10 @@
   color: var(--primary-700);
 }
 
-:root[data-theme="dark"] .nav-link:hover {
-  background-color: var(--slate-800);
-  color: var(--primary-200);
-}
-
 .nav-link.active {
   background-color: var(--primary-50);
   color: var(--primary-800);
   font-weight: 700;
-}
-
-:root[data-theme="dark"] .nav-link.active {
-  background-color: rgba(185, 28, 28, 0.2);
-  color: #fca5a5;
 }
 
 .nav-right {
@@ -153,8 +139,6 @@
   gap: 8px;
   min-height: 44px;
   padding: 10px 16px;
-  border-radius: var(--radius-md);
-  background: var(--primary-800);
   color: #ffffff !important;
   font-weight: 700;
   font-size: 0.88rem;
@@ -170,7 +154,6 @@
 }
 
 .nav-signin-btn:hover {
-  background: var(--primary-700);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(185, 28, 28, 0.3);
 }
@@ -199,20 +182,7 @@
   top: calc(var(--sticky-site-header-height, 72px) + 8px);
   left: max(16px, env(safe-area-inset-left));
   z-index: 40;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 7px 14px;
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
-  background: var(--bg-panel);
-  color: var(--text-main);
   box-shadow: 0 8px 24px rgba(15, 23, 42, .18);
-  font: inherit;
-  font-size: .82rem;
-  font-weight: 650;
-  cursor: pointer;
 }
 
 .floating-back-control[hidden] { display: none; }
@@ -220,7 +190,7 @@
 .floating-back-control:hover { border-color: var(--primary-700); background: var(--primary-50); color: var(--primary-800); }
 .floating-back-control:focus-visible { outline: 3px solid var(--primary-700); outline-offset: 3px; }
 /* Back button added at the top of pages that have none of their own. */
-.page-back-inline { display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 40px; margin: 0 0 12px; padding: 8px 16px; border-radius: 999px; font-weight: 650; }
+.page-back-inline { margin: 0 0 12px; }
 /* Phones and tablets have Back in the bottom bar; hidden here too, because the bar's own stylesheet arrives later. */
 @media (max-width: 1024px) { body.has-bottom-bar .page-back-inline { display: none !important; } }
 main > .page-back-inline { grid-column: 1 / -1; justify-self: start; align-self: start; margin-bottom: 0; }

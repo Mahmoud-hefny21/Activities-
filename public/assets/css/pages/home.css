@@ -7,7 +7,7 @@
       .admin-login-panel .field-group label, .club-login-panel .field-group label { margin-bottom: 5px; }
       .admin-login-panel .field-group input, .club-login-panel .field-group input { min-height: 44px; padding: 10px 14px; }
       #adminLoginForm { text-align: left; }
-      #adminLoginForm .primary-btn, #unifiedLoginForm .primary-btn { width: 100%; min-height: 44px; padding: 10px 12px; font-size: .95rem; border-radius: var(--radius-md); }
+      #adminLoginForm .primary-btn, #unifiedLoginForm .primary-btn { width: 100%; min-height: 44px; padding: 10px 12px; font-size: .95rem; }
       .admin-google-signin { margin-top: 11px; }
 
       .admin-google-signin .admin-feedback { margin: 8px 0 0; font-size: .86rem; }
@@ -17,7 +17,7 @@
       .login-foot-link { background: none; border: none; padding: 0; color: var(--primary-700); font-weight: 700; cursor: pointer; font-size: .9rem; }
       .login-foot-link:hover { text-decoration: underline; }
       .admin-feedback { margin-top: 14px; text-align: center; }
-      .content-type-badge { display: inline-block; margin: 4px 0 0; padding: 2px 9px; border-radius: 999px; font-size: .64rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
+      .content-type-badge { display: inline-block; margin: 4px 0 0; padding: 2px 9px; font-size: .64rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; }
       .content-type-badge.event { background: #dbeafe; color: #1d4ed8; }
       .content-type-badge.feed { background: #ede9fe; color: #6d28d9; }
       .content-type-badge.sponsor { background: #fef3c7; color: #92400e; }
@@ -38,12 +38,9 @@
 
 /* Bring the approval timeline higher without changing its scale. */
 @media (max-width: 640px) {
-  #headDashboardView > .committee-card { padding-top: 12px; }
-  #headDashboardView .committee-top { gap: 10px; margin-bottom: 8px; padding-bottom: 8px; }
-  #headDashboardView .club-dashboard-identity { gap: 10px; }
   #headDashboardView .club-dashboard-identity > div { min-width: 0; }
-  #headDashboardView .club-dashboard-logo { width: 48px; height: 48px; flex-basis: 48px; }
-  #headDashboardView .committee-label { font-size: .62rem; line-height: 1.4; letter-spacing: .05em; }
+  #headDashboardView .club-dashboard-logo { flex-basis: 48px; }
+  #headDashboardView .committee-label { line-height: 1.4; }
   #headDashboardView .club-dashboard-identity h2 { margin-top: 2px; font-size: 1.2rem; line-height: 1.25; }
   /* Back and Approval requests side by side; Content Studio, the main action, spans the row. */
   
@@ -52,14 +49,7 @@
   /* The bottom bar hides Back on phones, so Approval requests takes the whole row instead of leaving a gap. */
   body.has-bottom-bar #headDashboardView .committee-top .top-actions > #workflowDashboardShortcut { grid-column: 1 / -1; }
   /* Beats the site-wide compact-pill rule (features.css, flex !important) so this grid actually applies here. */
-  #headDashboardView .committee-top .top-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    display: grid !important;
-    width: 100% !important;
-    margin-left: 0;
-  }
-  #headDashboardView .committee-top .top-actions > :is(a, button) { width: 100% !important; flex: none !important; justify-content: center; border-radius: 12px; }
+  #headDashboardView .committee-top .top-actions > :is(a, button) { flex: none !important; }
   #headDashboardView .committee-top .top-actions > :is(#openContentStudioBtn, #backHomeBtn) {
     width: 100%;
     min-width: 0;
@@ -74,18 +64,7 @@
 
 #applicationView .app-form-card { position: relative; }
 #applicationView .app-form-card > .application-exit {
-  position: sticky;
-  z-index: 2;
-  top: 18px;
-  float: right;
-  margin: -6px 0 -44px 8px;
   background: color-mix(in srgb, var(--bg-panel) 78%, transparent);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-
-@media (max-width: 640px) {
-  #applicationView .app-form-card > .application-exit { top: 12px; right: 12px; }
 }
 
 /* Keep the featured event readable and balanced across viewport sizes. */
@@ -107,10 +86,6 @@
    from the viewport while the grid is being populated. */
 #homeView #clubGrid { min-height: 240px; }
 #homeView #searchFilterSection { min-height: 54px; box-sizing: border-box; }
-
-@keyframes events-heading-caret {
-  50% { opacity: 0; }
-}
 
 #homeView .event-slide {
   gap: 14px;
@@ -194,26 +169,18 @@
   #homeView > .events-slideshow {
     margin-top: 10px;
     margin-bottom: 12px;
-    box-sizing: border-box;
-    overflow: hidden;
   }
   #homeView .events-slideshow-track {
     touch-action: pan-y;
   }
   #homeView .event-slide {
-    box-sizing: border-box;
     width: 100%;
-    height: auto;
-    min-height: 0;
-    max-height: none;
     min-width: 0;
-    overflow: visible;
     gap: 9px;
   }
   #homeView .event-slide img { width: 54px !important; height: 54px !important; flex-basis: 54px; }
   #homeView .event-slide-copy {
     flex: 1 1 0;
-    min-width: 0;
     justify-items: start;
     align-items: start;
     grid-template-columns: minmax(0, 1fr);
@@ -236,7 +203,6 @@
     white-space: nowrap;
   }
   #homeView .event-slide-copy h3 {
-    overflow: hidden;
     font-size: .92rem;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -257,11 +223,8 @@
     -webkit-box-orient: vertical;
   }
   #homeView .event-slide-copy .event-attendance-status {
-    align-self: center;
     font-size: .72rem;
-    white-space: nowrap;
   }
-  #homeView .event-slide-copy .event-slide-cta { justify-self: end; }
 }
 
 /* Keep the featured carousel stable as its slides auto-advance between items

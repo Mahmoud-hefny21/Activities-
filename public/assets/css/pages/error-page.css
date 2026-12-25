@@ -131,7 +131,6 @@ h1 { margin: 0 0 10px; font-size: clamp(1.45rem, 5vw, 1.9rem); line-height: 1.2;
 :root[data-theme="dark"] body { background: radial-gradient(ellipse at 50% 38%, rgba(223, 89, 97, .11), transparent 42%), #0b1220; }
 :root[data-theme="dark"] .error-card { background: #111b2b; border-color: var(--error-border); }
 :root[data-theme="dark"] .error-brand { color: #edf2f8; }
-:root[data-theme="dark"] .error-logo { background: #fff; }
 :root[data-theme="dark"] .error-code { background: #271b2a; border-color: #55303b; }
 :root[data-theme="dark"] .error-detail { color: #d9e2ee; }
 :root[data-theme="dark"] .back-action, :root[data-theme="dark"] .retry-action { background: #172438; color: #edf2f8; }

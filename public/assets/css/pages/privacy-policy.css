@@ -56,8 +56,6 @@ html body .privacy-page .about-numbers .miu-home-stat svg { flex: none; width: 1
 .privacy-content .primary-btn { flex: none; font-size: .95em; white-space: nowrap; text-decoration: none; }
 .privacy-sections { display: grid; gap: .8em; margin-top: 1.4em; }
 .privacy-sections section { padding: 1em 1.1em; border-radius: 16px; background: var(--bg-soft); }
-:root[data-theme="dark"] .privacy-content .primary-btn { color: #fff; }
-
 @media (min-width: 600px) {
   .privacy-content header { display: flex; align-items: center; justify-content: space-between; gap: 2em; }
   .privacy-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); }

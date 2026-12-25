@@ -38,7 +38,7 @@
   box-shadow: 0 24px 50px -18px rgb(0 0 0 / .65);
   transform: rotate(-1.5deg);
 }
-.feed-story-share-card img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.feed-story-share-card img { display: block; width: 100%; aspect-ratio: 1; }
 .feed-story-share-copy { display: grid; gap: 4px; padding: 14px 16px 16px; overflow-wrap: anywhere; }
 .feed-story-share-copy span { justify-self: start; padding: 3px 10px; border-radius: 999px; background: #fbeff0; color: #8e1b2c; font-size: .7rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .feed-story-share-copy h3 { margin: 4px 0 0; color: #1b2340 !important; font-size: 1.1rem; line-height: 1.3; }

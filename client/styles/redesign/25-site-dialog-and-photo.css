@@ -273,7 +273,6 @@ html[data-theme="dark"] body dialog.site-dialog .site-dialog-point {
   }
   html body dialog.site-dialog .head-permissions-list {
     grid-template-columns: 1fr;
-    gap: 8px;
   }
   html body dialog.site-dialog .site-dialog-footer {
     display: grid;

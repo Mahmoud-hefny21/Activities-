@@ -3,11 +3,11 @@
       .panel { background: #fff; border: 1px solid #f0d7d7; border-radius: 18px; padding: 18px; }
       .panel h2 { margin: 0 0 12px; font-size: 1.05rem; }
       .content-list { flex-direction: column; }
-      .content-card { box-sizing: border-box; min-width: 0; display: flex; }
+      .content-card { box-sizing: border-box; display: flex; }
       .content-card img { width: 70px; height: 70px; flex: 0 0 70px; object-fit: cover; border-radius: 12px; }
       .content-card-body { box-sizing: border-box; flex: 1 1 0; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
       .content-card .meta { min-width: 0; font-size: .8rem; line-height: 1.5; color: #6b7280; overflow-wrap: anywhere; word-break: normal; }
-      .status-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 800; text-transform: uppercase; }
+      .status-badge { display: inline-block; padding: 2px 8px; font-size: .7rem; font-weight: 800; text-transform: uppercase; }
       .status-draft { background: #f3f4f6; color: #374151; }
       .status-pending_pr, .status-pending_english, .status-pending_dean { background: #fff1d5; color: #92400e; }
       .status-changes_requested { background: #fde8e8; color: #b71c1c; }
@@ -17,8 +17,6 @@
       :root[data-theme="dark"] body .status-scheduled { background: rgba(56, 189, 248, .18); color: #7dd3fc; }
       .content-review-update { margin-top: 8px; padding: 9px 11px; border: 1px solid #f1d39a; border-left: 3px solid #d97706; border-radius: 10px; background: #fff7e6; color: #78350f; font-size: .85rem; overflow-wrap: anywhere; }
       .content-review-update strong { color: #92400e; }
-      :root[data-theme="dark"] body .content-review-update { border-color: rgba(255, 210, 121, .24); border-left-color: #f0b648; background: rgba(217, 119, 6, .12); color: #e5edf7; }
-      :root[data-theme="dark"] body .content-review-update strong { color: #ffd279; }
       body.embed .app-container { max-width: 100%; margin: 0; padding: 0; }
       body.embed #site-header,
       body.embed #site-footer,
@@ -27,15 +25,14 @@
       body.embed .page-shell { padding: 0; }
       .mini-btn { padding: 4px 10px; border-radius: 999px; border: 1px solid #ddd; background: #fff; font-weight: 700; cursor: pointer; font-size: .75rem; }
       .content-task-assignment { box-sizing: border-box; grid-template-columns: minmax(0, 1fr); width: 100%; min-width: 0; color: #4b5563; font-weight: 700; overflow-wrap: normal; word-break: normal; }
-      .content-task-assignment select { box-sizing: border-box; max-width: 100%; padding: 7px 10px; border: 1px solid #d8e0ea; border-radius: 9px; background: #fff; color: #172033; font: inherit; font-weight: 600; }
+      .content-task-assignment select { box-sizing: border-box; padding: 7px 10px; border: 1px solid #d8e0ea; background: #fff; font: inherit; font-weight: 600; }
       .content-task-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; margin-top: 6px; }
       .content-task-actions > :is(button, a) { box-sizing: border-box; width: 100%; min-width: 0; min-height: 42px; padding: 8px 10px; text-align: center; overflow-wrap: anywhere; }
       .content-task-actions > .content-task-assignment { grid-column: 1 / -1; }
       .content-task-actions > button[data-delete] { grid-column: 1 / -1; }
-      :root[data-theme="dark"] body .content-task-assignment { color: var(--text-muted); }
-      :root[data-theme="dark"] body .content-task-assignment select { border-color: var(--border-color); background: var(--bg-soft); color: var(--text-main); }
+      :root[data-theme="dark"] body .content-task-assignment select { background: var(--bg-soft); }
       .content-form-assignment { display: grid; gap: 6px; margin-top: 14px; color: #172033; font-size: .9rem; font-weight: 700; }
-      .content-form-assignment select { box-sizing: border-box; width: 100%; min-height: 42px; padding: 8px 11px; border: 1px solid #d8e0ea; border-radius: 10px; background: #fff; color: #172033; font: inherit; font-weight: 600; }
+      .content-form-assignment select { box-sizing: border-box; width: 100%; padding: 8px 11px; border: 1px solid #d8e0ea; background: #fff; font: inherit; font-weight: 600; }
       .type-badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .68rem; font-weight: 800; text-transform: uppercase; margin-right: 8px; }
       .type-event { background: #dbeafe; color: #1d4ed8; }
       .type-feed { background: #ede9fe; color: #6d28d9; }
@@ -43,7 +40,6 @@
       .type-booth { background: #d1fae5; color: #065f46; }
       .content-card-type { width: 70px; height: 70px; flex: 0 0 70px; border-radius: 12px; background: #f3f4f6; color: #6b7280; font-size: .66rem; font-weight: 800; display: flex; align-items: center; justify-content: center; text-transform: uppercase; letter-spacing: .04em; text-align: center; }
       @media (max-width: 640px) {
-        .content-card { gap: 9px; padding: 10px; }
         .content-card > img, .content-card > .content-card-type { width: 56px; height: 56px; flex-basis: 56px; }
         .content-card-body { width: calc(100% - 65px); }
         .content-task-actions { min-width: 0; }
@@ -90,7 +86,7 @@
 .content-task-actions { display: flex !important; flex-wrap: wrap; align-items: center; gap: 8px; }
 .content-task-actions > .mini-btn { flex: 0 0 auto !important; width: auto !important; min-width: 84px; min-height: 36px; padding: 6px 14px; }
 .content-task-assignment { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-left: auto; font-size: .8rem; }
-.content-task-assignment select { width: auto !important; min-width: 160px; min-height: 36px; }
+.content-task-assignment select { width: auto !important; min-width: 160px; }
 .content-task-assignment:has(select:disabled) { display: none; }
 @media (max-width: 600px) {
   .content-task-actions > .mini-btn { flex: 1 1 0 !important; }
@@ -101,7 +97,7 @@
 
 /* ===== "Your content" items: title and status on one row, type and date below, actions last ===== */
 .content-list { display: grid; }
-.content-card { border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-panel); transition: border-color .15s ease, box-shadow .15s ease; }
+.content-card { border: 1px solid var(--border-color); background: var(--bg-panel); transition: border-color .15s ease, box-shadow .15s ease; }
 .content-card:hover { border-color: var(--primary-100); box-shadow: var(--shadow-sm); }
 /* The grey type box repeats the type badge, so it is hidden; real images stay as a small thumbnail. */
 .content-card > .content-card-type { display: none; }
@@ -112,14 +108,9 @@
 .content-card-body > .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--text-muted); }
 .content-card-body > .meta .type-badge { margin-right: 0; }
 .content-card .status-badge { padding: 3px 10px; font-size: .68rem; letter-spacing: .03em; white-space: nowrap; }
-.content-card .content-review-update { margin-top: 2px; }
 .content-card .content-task-actions { border-top: 1px solid var(--border-color); }
 .content-card .content-task-actions:empty { display: none !important; }
 :root[data-theme="dark"] .content-card { border-color: var(--border-color); }
-@media (max-width: 600px) {
-  .content-card { padding: 12px; }
-  .content-card-body > strong { font-size: .95rem; }
-}
 @media (max-width: 600px) {
   .content-card .content-task-actions > .mini-btn { min-width: 0; padding-inline: 8px; }
 }
@@ -146,7 +137,7 @@
   .content-card .content-task-actions { grid-column: 2; grid-row: 2 / span 2; align-self: center; justify-self: end; justify-content: flex-end; margin: 0; padding: 0; border-top: 0; }
   .content-card .content-task-actions > .mini-btn { min-width: 0; min-height: 32px; padding: 4px 12px; }
   .content-card .content-task-assignment { margin-left: 0; }
-  .content-card .content-task-assignment select { min-width: 140px; min-height: 32px; }
+  .content-card .content-task-assignment select { min-width: 140px; }
   .content-card-body > .meta { grid-column: 1; }
   .content-card .content-review-update:not([open]) { grid-column: 1; }
 }

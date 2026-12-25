@@ -28,7 +28,7 @@
 .workflow-locked { color: var(--text-muted); font-size: .78rem; }
 .workflow-instruction { color: var(--primary-700); white-space: pre-wrap; font-size: .9rem; }
 :root[data-theme=dark] .workflow-instruction { color: #fca5a5; }
-.workflow-row { flex-wrap: wrap; border-bottom: 1px solid var(--border-color); }
+.workflow-row { flex-wrap: wrap; }
 .workflow-message-body { white-space: pre-wrap; overflow-wrap: anywhere; }
 .workflow-row > div:first-child { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 .workflow-history li { padding: 14px 0; border-bottom: 1px solid var(--border-color); }

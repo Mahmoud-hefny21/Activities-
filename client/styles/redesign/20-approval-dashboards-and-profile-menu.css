@@ -1,26 +1,4 @@
 /* --- Approval team dashboards (PR, Dean, English, Security): clean 2-col card actions & unified Request Details modal --- */
-.staff-dashboard :is(.status-overview-item, .request-card) .req-actions {
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 8px !important;
-  margin-top: 12px !important;
-  padding-top: 12px !important;
-  border-top: 1px solid var(--miu-line, var(--border-color));
-}
-.staff-dashboard :is(.status-overview-item, .request-card) .req-actions > button {
-  width: 100% !important;
-  min-width: 0 !important;
-  min-height: 40px !important;
-  margin: 0 !important;
-  justify-content: center;
-  border-radius: 999px !important;
-  font-size: 0.84rem !important;
-  font-weight: 750 !important;
-}
-.staff-dashboard :is(.status-overview-item, .request-card) .req-actions > button:last-child:nth-child(odd) {
-  grid-column: 1 / -1 !important;
-}
-
 dialog#requestDialog {
   width: min(680px, calc(100vw - 24px)) !important;
   max-height: calc(100dvh - 28px) !important;

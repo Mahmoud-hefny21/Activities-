@@ -190,7 +190,6 @@ html.clubs-page #clubGrid .clubs-banner-media .club-image, html.clubs-page #club
 }
 
 html.clubs-page #clubGrid .clubs-banner-media .club-image.club-image-contain {
-  padding: 0;
   object-fit: contain !important
 }
 
@@ -361,7 +360,6 @@ html.clubs-page #clubGrid .clubs-banner-apply-btn {
 }
 
 html.clubs-page #clubGrid .clubs-banner-apply-btn:hover {
-  background: #fff;
   transform: translateX(1px)
 }
 
@@ -382,7 +380,6 @@ html.clubs-page #clubGrid .clubs-banner-apply-btn:hover {
   }
 
   html.clubs-page .clubs-ref-chips {
-    flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
     padding-bottom: 4px

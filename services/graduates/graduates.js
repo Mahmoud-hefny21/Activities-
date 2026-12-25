@@ -40,7 +40,6 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
     const endOf = details ? await checkoutEndTimes(records, { Club, UniversityContent, AttendanceActivityClosure }) : undefined;
     return { records, students: buildStudentAttendance(records, names, new Map(), endOf).students };
   }
-  const clubNames = async () => new Map((await Club.find({}).select('id name').lean()).map(club => [club.id, club.name]));
 
   async function list() {
     const graduates = active(await Graduate.find({}).sort({ graduatedAt: -1 }).lean());

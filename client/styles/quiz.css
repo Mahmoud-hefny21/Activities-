@@ -10,7 +10,6 @@ html.quiz-scroll-lock {
 /* Compact floating launcher with a rotating petal icon. */
 .quiz-launcher {
   position: fixed;
-  z-index: 900;
 }
 
 :root {
@@ -254,5 +253,4 @@ html.quiz-scroll-lock .quiz-launcher-circle,
 
 /* Utility classes that replace inline style attributes (keeps the pages free of inline styles). */
 .u-end-note { text-align: right; margin-top: 10px; }
-.u-gap-below { margin: 0 0 12px; }
 .u-gap-above { margin-top: 10px; }

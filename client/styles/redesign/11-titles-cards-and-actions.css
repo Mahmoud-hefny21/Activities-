@@ -80,7 +80,7 @@ html body :is(#headDashboardView .president-quick-title, #headDashboardView .pre
 .miu-hub-circle-btn:hover:not(:disabled) { transform: translateX(2px); filter: brightness(1.08); }
 .miu-hub-circle-btn:focus-visible { outline: 3px solid rgba(155, 28, 44, .35); outline-offset: 2px; }
 .miu-hub-publisher { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.miu-hub-publisher img { width: 30px; height: 30px; flex: 0 0 30px; padding: 2px; border: 1px solid var(--border-color); border-radius: 50%; background: #fff; object-fit: contain; }
+.miu-hub-publisher img { width: 30px; height: 30px; flex: 0 0 30px; padding: 2px; border: 1px solid var(--border-color); border-radius: 50%; }
 .miu-hub-publisher div { display: grid; min-width: 0; gap: 1px; overflow-wrap: anywhere; }
 .miu-hub-publisher strong { color: var(--text-main); font-size: .76rem; line-height: 1.2; }
 .miu-hub-publisher span { color: var(--text-muted); font-size: .68rem; line-height: 1.2; }
@@ -99,13 +99,11 @@ html body :is(#headDashboardView .president-quick-title, #headDashboardView .pre
   margin: -6px -8px -6px auto;
   padding: 0;
   border: 0;
-  background: none;
   color: #a8202f;
   cursor: pointer;
 }
 .miu-save-btn svg { width: 26px; height: 26px; }
 .miu-save-btn[aria-pressed="true"] svg { fill: currentColor; }
-.miu-save-btn:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; border-radius: 10px; }
 :root[data-theme="dark"] .miu-save-btn { color: var(--miu-dark-accent); }
 
 /* Phones: filter pills are text only and a little narrower, so a row of four fits without scrolling. */
@@ -291,9 +289,6 @@ html body .status-overview-list .req-actions > input {
 }
 html body .status-overview-sort,
 html body .miu-events-sort {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
   width: fit-content;
   max-width: 100%;
   min-height: 36px;

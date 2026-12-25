@@ -78,7 +78,6 @@
 }
 .miu-hub-type-pill.is-announcement { color: var(--miu-burgundy, #8e1b2c); }
 .miu-hub-media { display: block; width: 100%; min-width: 0; }
-.miu-hub-cover > .miu-hub-media { object-fit: cover; }
 .miu-hub-cover .feed-video-preview img { width: 100%; height: 100%; object-fit: cover; }
 .miu-hub-upcoming { position: absolute; top: 12px; right: 12px; z-index: 2; padding: 5px 10px; border-radius: 999px; background: var(--miu-grad); color: #fff; font-size: .7rem; font-weight: 750; pointer-events: none; }
 .miu-hub-meta { margin: 0; color: var(--text-muted); font-size: .74rem; line-height: 1.3; overflow-wrap: anywhere; }
@@ -181,9 +180,7 @@
 /* The cover image fills the cover box; its own size never changes the box (keeps the 3:1 / phone thumbnail ratio). */
 .miu-hub-cover > .miu-hub-media { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Organizer logos used as a card cover (no event photo): show the whole logo, never cropped. */
-.miu-hub-cover img.university-brand-image { box-sizing: border-box; object-fit: contain; padding: 10px; background: #fff; }
-:root[data-theme="dark"] .miu-hub-cover img.university-brand-image { background: #fff; }
-
+.miu-hub-cover img.university-brand-image { box-sizing: border-box; padding: 10px; }
 /* No outline frame around the cards (light or dark); the shadow separates them from the page. */
 :root[data-theme="dark"] .miu-hub-page .miu-hub-card { border: 0; box-shadow: 0 8px 22px -14px rgb(0 0 0 / .7); }
 
@@ -192,7 +189,7 @@
 html body .miu-hub-cover.has-logo-fill > img.university-brand-image {
   position: absolute; inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%);
   width: auto !important; max-width: calc(100% - 24px); height: calc(100% - 24px) !important;
-  padding: 0 !important; background: transparent !important; object-fit: contain;
+  padding: 0 !important; background: transparent !important;
   -webkit-mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);
   -webkit-mask-composite: source-in;
   mask: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent), linear-gradient(transparent, #000 12%, #000 88%, transparent);

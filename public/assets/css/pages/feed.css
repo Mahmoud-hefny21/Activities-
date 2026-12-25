@@ -15,15 +15,10 @@
   .feed-post-card { padding: 14px; }
   .feed-post-card .feed-timeline-title { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 }
-:root[data-theme="dark"] body .feed-post-card { border-color: var(--border-color); }
-
 .app-container.social-feed-page {
   box-sizing: border-box;
   width: 100%;
-  max-width: 734px;
-  padding-inline: clamp(12px, 3.5vw, 28px);
 }
-.social-feed-page #communityFeedList { grid-template-columns: minmax(0, 1fr); }
 .social-feed-page .community-feed-toolbar { align-items: center; flex-wrap: wrap; overflow: visible; padding-bottom: 2px; }
 .feed-filter-menu { position: relative; }
 .feed-filter-menu summary {
@@ -161,9 +156,7 @@
 
 .feed-discussion, .feed-gallery-dialog {
   box-sizing: border-box;
-  width: min(560px, calc(100% - 24px));
   max-height: calc(100dvh - 28px);
-  padding: 15px;
   overflow-y: auto;
   border: 1px solid var(--border-color);
   background: var(--bg-panel);
@@ -187,7 +180,7 @@
 .feed-comment button.is-danger { color: var(--danger); }
 .feed-comment button.is-primary { padding: 0 12px; border-radius: 999px; background: var(--miu-burgundy, #8e1b2c); color: #fff; }
 .feed-comment button:disabled { opacity: .6; cursor: progress; }
-.feed-comment-editor textarea { width: 100%; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-panel); color: var(--text-main); font: inherit; resize: vertical; }
+.feed-comment-editor textarea { width: 100%; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--border-color); background: var(--bg-panel); font: inherit; resize: vertical; }
 .feed-comment-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 6px; padding: 6px 10px; border-radius: 10px; background: var(--danger-bg); color: var(--text-main); font-size: .78rem; }
 #feedMoreComments { margin-block: 8px; }
 #feedMoreComments[hidden] { display: none !important; }
@@ -233,9 +226,9 @@
 .feed-emoji-row button { flex: 1; min-height: 36px; border: 0; border-radius: 10px; background: transparent; font-size: 1.3rem; line-height: 1; cursor: pointer; }
 .feed-emoji-row button:hover { background: var(--bg-soft); }
 .feed-comment-form:not([hidden]) { align-items: center; gap: 0; margin-top: 8px; padding: 4px 6px 4px 14px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-panel); }
-.feed-comment-form textarea { min-height: 38px; max-height: 120px; padding: 9px 0; border: 0; border-radius: 0; background: transparent; color: var(--text-main); resize: none; outline: none; }
+.feed-comment-form textarea { min-height: 38px; max-height: 120px; padding: 9px 0; border: 0; background: transparent; resize: none; outline: none; }
 .feed-comment-form:focus-within { border-color: var(--miu-burgundy, #8e1b2c); }
-.feed-comment-form .primary-btn { min-height: 34px; padding: 4px 12px; border: 0; background: none; box-shadow: none; color: var(--miu-burgundy, #8e1b2c); font-weight: 800; }
+.feed-comment-form .primary-btn { min-height: 34px; padding: 4px 12px; box-shadow: none; font-weight: 800; }
 :root[data-theme="dark"] .feed-comment-form .primary-btn { background: none !important; color: var(--miu-dark-accent) !important; }
 
 /* Compact timeline previews. The full post dialog has its own copy of the list id. */
@@ -401,13 +394,13 @@ html body #feedPostViewBody > #communityFeedList { display: block !important; wi
 .feed-story-logo { box-sizing: border-box; display: grid; place-items: center; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; border-radius: 50%; background: #fff; color: #8e1b2c; }
 .feed-story-ring .feed-story-logo { width: 100%; height: 100%; border: 2px solid var(--bg-page, #fff); padding: 5px; font-size: 1.4rem; }
 :root[data-theme="dark"] .feed-story-ring .feed-story-logo { border-color: #0b1220; }
-.feed-story-logo img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: contain; }
+.feed-story-logo img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; }
 .feed-story-bubble.is-seen .feed-story-ring { background: var(--border-color, #d6d9e0); }
 .feed-story-name { max-width: 76px; overflow: hidden; font-size: .72rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
 .feed-story-bubble:focus-visible .feed-story-ring { outline: 2px solid var(--miu-burgundy, #8e1b2c); outline-offset: 2px; }
 
 /* Story viewer: full screen on phones, a tall 9:16 card on larger screens. */
-.feed-story-viewer { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: #000; color: #fff; }
+.feed-story-viewer { width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; color: #fff; }
 .feed-story-viewer::backdrop { background: rgb(5 6 10 / .92); }
 .feed-story-stage { position: relative; width: 100%; height: 100%; margin: 0 auto; overflow: hidden; background: #111; touch-action: pan-x; user-select: none; transition: background .35s ease; }
 .feed-story-media { position: absolute; inset: 0; display: grid; place-items: center; }
@@ -435,8 +428,8 @@ html body .feed-story-viewer button:focus-visible { outline: 2px solid #fff; out
 /* Shared post / event / booth / sponsor in a story: the item's card on the MIU colours. */
 .feed-story-share { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 18px; padding: 80px 26px 90px; background: radial-gradient(120% 80% at 20% 10%, #a8202f, #4a1422 60%, #22090f); }
 /* Smaller posts on wide screens: 4 per row (3 from 900px, 2 from 600px, 1 on phones as before). */
-@media (min-width: 1280px) { html body .social-feed-page #communityFeedList:not([data-post-view]) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 18px; } }
-html body .feed-story-share-card img { width: 100%; height: auto; max-height: 46dvh; aspect-ratio: 1; object-fit: cover; }
+@media (min-width: 1280px) { html body .social-feed-page #communityFeedList:not([data-post-view]) { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; } }
+html body .feed-story-share-card img { width: 100%; height: auto; max-height: 46dvh; aspect-ratio: 1; }
 .feed-story-stage:focus { outline: none; }
 
 /* Story footer like Instagram: "Send a comment…" box, heart, comments and share. */
@@ -501,7 +494,6 @@ html body #communityFeedList dialog.feed-clubs-dialog {
   box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28) !important;
 }
 html body #communityFeedList dialog.feed-clubs-dialog::backdrop {
-  background: rgba(8, 13, 22, 0.56);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 }

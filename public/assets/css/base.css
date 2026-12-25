@@ -18,13 +18,10 @@ input, textarea, [contenteditable="true"], [contenteditable=""], [contenteditabl
   --primary-700: #b91c1c;
   --primary-800: #991b1b;
   --primary-900: #7f1d1d;
-  --primary-950: #450a0a;
 
   /* Accent Gold / Amber */
-  --accent-50: #fffbeb;
   --accent-100: #fef3c7;
   --accent-500: #f59e0b;
-  --accent-600: #d97706;
   --accent-700: #b45309;
 
   /* Neutral Slate */
@@ -35,7 +32,6 @@ input, textarea, [contenteditable="true"], [contenteditable=""], [contenteditabl
   --slate-400: #94a3b8;
   --slate-500: #64748b;
   --slate-600: #475569;
-  --slate-700: #334155;
   --slate-800: #1e293b;
   --slate-900: #0f172a;
 
@@ -66,10 +62,8 @@ input, textarea, [contenteditable="true"], [contenteditable=""], [contenteditabl
 
   --info: #0284c7;
   --info-bg: #f0f9ff;
-  --info-border: #bae6fd;
 
   /* Border Radii */
-  --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
   --radius-xl: 20px;
@@ -117,7 +111,6 @@ html {
   --slate-400: #737373;
   --slate-500: #a3a3a3;
   --slate-600: #d1d1d1;
-  --slate-700: #383838;
   --slate-800: #292929;
   --slate-900: #111111;
   --bg-main: #111111;
@@ -239,7 +232,7 @@ html.auth-route-pending #homeView { display: none; }
 html.auth-route-pending #authLoadingView { display: grid; }
 .auth-loading-view { min-height: 42vh; place-content: center; justify-items: center; gap: 12px; color: var(--text-muted); }
 .auth-loading-view p { margin: 0; }
-.auth-loading-spinner { width: 30px; height: 30px; border: 3px solid var(--border-color); border-top-color: var(--primary-600); border-radius: 50%; animation: auth-loading-spin .75s linear infinite; }
+.auth-loading-spinner { width: 30px; height: 30px; border: 3px solid var(--border-color); border-radius: 50%; animation: auth-loading-spin .75s linear infinite; }
 @keyframes auth-loading-spin { to { transform: rotate(360deg); } }
 
 .site-loading-indicator { position: fixed; z-index: 2000; }
@@ -537,10 +530,6 @@ dialog :is(h1, h2, h3)[tabindex="-1"][autofocus]:focus {
   display: none !important;
 }
 
-:root[data-theme="dark"] .nav-link {
-  color: var(--slate-300);
-}
-
 .nav-link svg {
   width: 18px;
   height: 18px;
@@ -552,20 +541,10 @@ dialog :is(h1, h2, h3)[tabindex="-1"][autofocus]:focus {
   color: var(--primary-700);
 }
 
-:root[data-theme="dark"] .nav-link:hover {
-  background-color: var(--slate-800);
-  color: var(--primary-200);
-}
-
 .nav-link.active {
   background-color: var(--primary-50);
   color: var(--primary-800);
   font-weight: 700;
-}
-
-:root[data-theme="dark"] .nav-link.active {
-  background-color: rgba(185, 28, 28, 0.2);
-  color: #fca5a5;
 }
 
 .nav-right {
@@ -609,8 +588,6 @@ dialog :is(h1, h2, h3)[tabindex="-1"][autofocus]:focus {
   gap: 8px;
   min-height: 44px;
   padding: 10px 16px;
-  border-radius: var(--radius-md);
-  background: var(--primary-800);
   color: #ffffff !important;
   font-weight: 700;
   font-size: 0.88rem;
@@ -626,7 +603,6 @@ dialog :is(h1, h2, h3)[tabindex="-1"][autofocus]:focus {
 }
 
 .nav-signin-btn:hover {
-  background: var(--primary-700);
   transform: translateY(-1px);
   box-shadow: 0 6px 16px rgba(185, 28, 28, 0.3);
 }
@@ -655,20 +631,7 @@ dialog :is(h1, h2, h3)[tabindex="-1"][autofocus]:focus {
   top: calc(var(--sticky-site-header-height, 72px) + 8px);
   left: max(16px, env(safe-area-inset-left));
   z-index: 40;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 40px;
-  padding: 7px 14px;
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
-  background: var(--bg-panel);
-  color: var(--text-main);
   box-shadow: 0 8px 24px rgba(15, 23, 42, .18);
-  font: inherit;
-  font-size: .82rem;
-  font-weight: 650;
-  cursor: pointer;
 }
 
 .floating-back-control[hidden] { display: none; }
@@ -676,7 +639,7 @@ dialog :is(h1, h2, h3)[tabindex="-1"][autofocus]:focus {
 .floating-back-control:hover { border-color: var(--primary-700); background: var(--primary-50); color: var(--primary-800); }
 .floating-back-control:focus-visible { outline: 3px solid var(--primary-700); outline-offset: 3px; }
 /* Back button added at the top of pages that have none of their own. */
-.page-back-inline { display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 40px; margin: 0 0 12px; padding: 8px 16px; border-radius: 999px; font-weight: 650; }
+.page-back-inline { margin: 0 0 12px; }
 /* Phones and tablets have Back in the bottom bar; hidden here too, because the bar's own stylesheet arrives later. */
 @media (max-width: 1024px) { body.has-bottom-bar .page-back-inline { display: none !important; } }
 main > .page-back-inline { grid-column: 1 / -1; justify-self: start; align-self: start; margin-bottom: 0; }
@@ -750,11 +713,7 @@ body .page-back-control::before { content: none !important; display: none !impor
     width: fit-content !important;
     min-width: 0 !important;
     max-width: calc(100vw - 24px);
-    min-height: 44px !important;
-    padding: 7px 12px !important;
-    border-radius: 999px;
     background: var(--bg-panel);
-    box-shadow: 0 5px 16px rgba(15, 23, 42, .16);
     font-size: .78rem;
     line-height: 1.2;
     white-space: nowrap;
@@ -1151,17 +1110,11 @@ button:disabled,
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  background: var(--bg-panel);
 }
 
-.committee-head-details { display: grid; min-width: 0; gap: 4px; }
+.committee-head-details { display: grid; min-width: 0; }
 .committee-head-details strong { color: var(--text-main); }
 .committee-head-details span { overflow-wrap: anywhere; color: var(--text-muted); }
-.committee-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .committee-head-empty { margin: 0; padding: 14px; color: var(--text-muted); }
 
 .committee-availability-settings {
@@ -1195,13 +1148,6 @@ button:disabled,
 .interview-form-panel .president-form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); }
 .interview-form-panel .president-form-actions .primary-btn { min-height: 38px; padding: 8px 14px; font-size: .82rem; }
 .interview-form-panel .admin-feedback { margin: 0 auto 0 0; font-size: .8rem; }
-
-@media (max-width: 480px) {
-  
-
-  
-
-}
 
 .form-row {
   display: grid;
@@ -1258,12 +1204,7 @@ button:disabled,
 
 .review-applicant-photo {
   display: block;
-  width: 112px;
-  height: 112px;
   max-width: 100%;
-  margin: 0 auto 16px;
-  border-radius: 50%;
-  object-fit: cover;
 }
 
 .club-login-miu-logo {
@@ -1344,7 +1285,6 @@ button:disabled,
   width: 100%;
   box-sizing: border-box;
   padding: 10px;
-  border-radius: var(--radius-md);
   color: var(--text-main);
   font-size: .9rem;
   font-weight: 700;
@@ -1492,10 +1432,8 @@ button:disabled,
 .approval-checkpoint-more-inner { display: flex; height: 100%; max-height: 100%; box-sizing: border-box; flex-direction: column; overflow: hidden; padding: 20px; }
 .approval-checkpoint-more-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
 .approval-checkpoint-more-header h2 { margin: 3px 0; font-size: 1.2rem; }
-.approval-checkpoint-more-intro { margin: 5px 0 0; color: var(--text-muted); font-size: .85rem; }
-.approval-checkpoint-more-list { display: grid; flex: 1 1 auto; gap: 10px; min-height: 0; max-height: none; margin-top: 12px; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-.approval-checkpoint-history-heading { grid-column: 1 / -1; margin: 8px 0 0; padding: 9px 2px 2px; border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: .8rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
-.approval-checkpoint-history-heading:first-child { margin-top: 0; }
+.approval-checkpoint-more-list { display: grid; flex: 1 1 auto; gap: 10px; min-height: 0; max-height: none; margin-top: 12px; overflow: auto; overscroll-behavior: contain; }
+.approval-checkpoint-history-heading { grid-column: 1 / -1; padding: 9px 2px 2px; border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: .8rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
 :root[data-theme="dark"] .approval-checkpoint-more-dialog { color-scheme: dark; }
 .member-manager-dialog {
   width: min(860px, calc(100% - 28px));
@@ -1684,7 +1622,6 @@ button:disabled,
 .application-card .badge {
   flex: 0 0 auto;
   padding: 6px 12px;
-  border-radius: 999px;
   background: #fef3c7;
   color: #d97706;
   font-size: .82rem;
@@ -1747,9 +1684,8 @@ button:disabled,
 .applicant-filter-bar input, .applicant-filter-bar select { min-height: 44px; }
 
 #reviewModal.modal { align-items: center; overflow-y: auto; }
-#reviewModal .modal-card { width: min(900px, 100%); max-width: 900px; max-height: min(90dvh, 900px); overflow: auto; overscroll-behavior: contain; padding: 24px clamp(18px, 3vw, 32px); scrollbar-gutter: stable; }
-#reviewModal .modal-header { position: sticky; top: -24px; z-index: 5; margin: -24px 0 18px; padding: 17px 0 13px; background: var(--bg-panel); }
-#reviewModal .modal-header h3 { color: var(--text-main); font-size: 1.25rem; }
+#reviewModal .modal-card { max-height: min(90dvh, 900px); overflow: auto; overscroll-behavior: contain; }
+#reviewModal .modal-header { z-index: 5; }
 #reviewModal .close-btn { flex: 0 0 38px; width: 38px; height: 38px; font-size: 1.25rem; }
 .review-applicant-summary { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 16px; margin: 0 0 18px; padding: 14px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-soft); }
 .review-applicant-summary .form-row { min-width: 0; gap: 12px; }
@@ -1775,7 +1711,6 @@ button:disabled,
 .review-answer { padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-soft); }
 .review-answer strong { color: var(--text-main); font-size: .84rem; }
 .review-answer p { margin: 6px 0 0; color: var(--text-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
-#reviewModal .modal-actions { position: sticky; bottom: -24px; z-index: 4; margin: 16px 0 -24px; padding: 14px 0 18px; background: var(--bg-panel); }
 #reviewModal .modal-actions .action-btn { min-width: 104px; }
 
 @media (max-width: 560px) {
@@ -1923,7 +1858,6 @@ button:disabled,
 .club-card {
   background-color: var(--bg-panel);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-xl);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -2117,7 +2051,6 @@ button:disabled,
   width: 56px;
   height: 56px;
   margin: 0 auto 16px;
-  color: var(--slate-400);
 }
 
 .empty-state h3 {
@@ -2383,7 +2316,6 @@ html.quiz-scroll-lock {
 /* Compact floating launcher with a rotating petal icon. */
 .quiz-launcher {
   position: fixed;
-  z-index: 900;
 }
 
 :root {
@@ -2627,7 +2559,6 @@ html.quiz-scroll-lock .quiz-launcher-circle,
 
 /* Utility classes that replace inline style attributes (keeps the pages free of inline styles). */
 .u-end-note { text-align: right; margin-top: 10px; }
-.u-gap-below { margin: 0 0 12px; }
 .u-gap-above { margin-top: 10px; }
 /* Multi-club collaboration: Add Collaborators picker, invitation answers and "In collaboration with" attribution. */
 .collab-picker { position: relative; border: 1px solid var(--border-color); border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; background: var(--bg-panel); min-width: 0; }

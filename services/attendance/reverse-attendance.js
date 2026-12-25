@@ -186,7 +186,7 @@ function createReverseAttendance(deps) {
   async function scan(ref, actor, body, req, res) {
     const seen = {};
     return answered(seen, () => transaction(async session => {
-      const ctx = await context.resolve(ref, session, true), access = await permission(ctx, actor, req, res, session);
+      const ctx = await context.resolve(ref, session), access = await permission(ctx, actor, req, res, session);
       const window = await openWindow(ctx, session);
       if (window.state !== 'open') fail(window.state === 'waiting' ? 409 : 410, window.state === 'waiting' ? 'ATTENDANCE_NOT_OPEN' : 'ATTENDANCE_CLOSED', window.state === 'waiting' ? 'Attendance opens 30 minutes before the event.' : 'The attendance window has closed.');
       const verifying = Boolean(body.verificationToken), payload = cipher.open(verifying ? body.verificationToken : body.token, verifying ? 'verify' : ['attendance', 'checkout'], ctx.key);
@@ -234,7 +234,7 @@ function createReverseAttendance(deps) {
   async function checkout(ref, actor, body, req, res) {
     const seen = {};
     return answered(seen, () => transaction(async session => {
-      const ctx = await context.resolve(ref, session, true);
+      const ctx = await context.resolve(ref, session);
       await permission(ctx, actor, req, res, session);
       await openWindow(ctx, session, true);
       const out = checkoutWindow(ctx.event, clock());
@@ -270,7 +270,7 @@ function createReverseAttendance(deps) {
   }
   async function configure(ref, actor, body) {
     return transaction(async session => {
-      const ctx = await context.resolve(ref, session, true);
+      const ctx = await context.resolve(ref, session);
       if (!manager(ctx, actor)) fail(403, 'CAPACITY_FORBIDDEN', 'You cannot change capacity for this event.');
       const capacity = body.capacity;
       if (capacity !== null && (!Number.isSafeInteger(capacity) || capacity < 0 || capacity > 100000)) fail(422, 'INVALID_CAPACITY', 'Capacity must be a whole number from 0 to 100,000, or unlimited.');

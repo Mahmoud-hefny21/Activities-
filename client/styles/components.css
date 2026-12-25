@@ -156,17 +156,11 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-lg);
-  background: var(--bg-panel);
 }
 
-.committee-head-details { display: grid; min-width: 0; gap: 4px; }
+.committee-head-details { display: grid; min-width: 0; }
 .committee-head-details strong { color: var(--text-main); }
 .committee-head-details span { overflow-wrap: anywhere; color: var(--text-muted); }
-.committee-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .committee-head-empty { margin: 0; padding: 14px; color: var(--text-muted); }
 
 .committee-availability-settings {
@@ -200,13 +194,6 @@
 .interview-form-panel .president-form-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border-color); }
 .interview-form-panel .president-form-actions .primary-btn { min-height: 38px; padding: 8px 14px; font-size: .82rem; }
 .interview-form-panel .admin-feedback { margin: 0 auto 0 0; font-size: .8rem; }
-
-@media (max-width: 480px) {
-  
-
-  
-
-}
 
 .form-row {
   display: grid;
@@ -263,12 +250,7 @@
 
 .review-applicant-photo {
   display: block;
-  width: 112px;
-  height: 112px;
   max-width: 100%;
-  margin: 0 auto 16px;
-  border-radius: 50%;
-  object-fit: cover;
 }
 
 .club-login-miu-logo {
@@ -349,7 +331,6 @@
   width: 100%;
   box-sizing: border-box;
   padding: 10px;
-  border-radius: var(--radius-md);
   color: var(--text-main);
   font-size: .9rem;
   font-weight: 700;
@@ -497,10 +478,8 @@
 .approval-checkpoint-more-inner { display: flex; height: 100%; max-height: 100%; box-sizing: border-box; flex-direction: column; overflow: hidden; padding: 20px; }
 .approval-checkpoint-more-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
 .approval-checkpoint-more-header h2 { margin: 3px 0; font-size: 1.2rem; }
-.approval-checkpoint-more-intro { margin: 5px 0 0; color: var(--text-muted); font-size: .85rem; }
-.approval-checkpoint-more-list { display: grid; flex: 1 1 auto; gap: 10px; min-height: 0; max-height: none; margin-top: 12px; overflow: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
-.approval-checkpoint-history-heading { grid-column: 1 / -1; margin: 8px 0 0; padding: 9px 2px 2px; border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: .8rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
-.approval-checkpoint-history-heading:first-child { margin-top: 0; }
+.approval-checkpoint-more-list { display: grid; flex: 1 1 auto; gap: 10px; min-height: 0; max-height: none; margin-top: 12px; overflow: auto; overscroll-behavior: contain; }
+.approval-checkpoint-history-heading { grid-column: 1 / -1; padding: 9px 2px 2px; border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: .8rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
 :root[data-theme="dark"] .approval-checkpoint-more-dialog { color-scheme: dark; }
 .member-manager-dialog {
   width: min(860px, calc(100% - 28px));
@@ -689,7 +668,6 @@
 .application-card .badge {
   flex: 0 0 auto;
   padding: 6px 12px;
-  border-radius: 999px;
   background: #fef3c7;
   color: #d97706;
   font-size: .82rem;
@@ -752,9 +730,8 @@
 .applicant-filter-bar input, .applicant-filter-bar select { min-height: 44px; }
 
 #reviewModal.modal { align-items: center; overflow-y: auto; }
-#reviewModal .modal-card { width: min(900px, 100%); max-width: 900px; max-height: min(90dvh, 900px); overflow: auto; overscroll-behavior: contain; padding: 24px clamp(18px, 3vw, 32px); scrollbar-gutter: stable; }
-#reviewModal .modal-header { position: sticky; top: -24px; z-index: 5; margin: -24px 0 18px; padding: 17px 0 13px; background: var(--bg-panel); }
-#reviewModal .modal-header h3 { color: var(--text-main); font-size: 1.25rem; }
+#reviewModal .modal-card { max-height: min(90dvh, 900px); overflow: auto; overscroll-behavior: contain; }
+#reviewModal .modal-header { z-index: 5; }
 #reviewModal .close-btn { flex: 0 0 38px; width: 38px; height: 38px; font-size: 1.25rem; }
 .review-applicant-summary { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 16px; margin: 0 0 18px; padding: 14px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-soft); }
 .review-applicant-summary .form-row { min-width: 0; gap: 12px; }
@@ -780,7 +757,6 @@
 .review-answer { padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-soft); }
 .review-answer strong { color: var(--text-main); font-size: .84rem; }
 .review-answer p { margin: 6px 0 0; color: var(--text-muted); white-space: pre-wrap; overflow-wrap: anywhere; }
-#reviewModal .modal-actions { position: sticky; bottom: -24px; z-index: 4; margin: 16px 0 -24px; padding: 14px 0 18px; background: var(--bg-panel); }
 #reviewModal .modal-actions .action-btn { min-width: 104px; }
 
 @media (max-width: 560px) {
@@ -928,7 +904,6 @@
 .club-card {
   background-color: var(--bg-panel);
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-xl);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1122,7 +1097,6 @@
   width: 56px;
   height: 56px;
   margin: 0 auto 16px;
-  color: var(--slate-400);
 }
 
 .empty-state h3 {

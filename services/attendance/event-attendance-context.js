@@ -130,7 +130,7 @@ async function autoCheckOut({ AttendanceRecord, Club, UniversityContent, Attenda
   return closed;
 }
 function createEventContext({ Club, UniversityContent, Application, EventRegistration }) {
-  async function resolve(ref, session, lock = false) {
+  async function resolve(ref, session) {
     const source = ref.source, clubId = Number(ref.clubId);
     let eventIndex = Number(ref.eventIndex);
     if (!['club', 'miu'].includes(source) || !Number.isSafeInteger(clubId) || !Number.isSafeInteger(eventIndex) || eventIndex < 0 || (source === 'club' ? clubId < 1 : clubId !== 0 || eventIndex < 1)) fail(400, 'INVALID_EVENT', 'Choose a valid event.');

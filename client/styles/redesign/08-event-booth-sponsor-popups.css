@@ -23,7 +23,6 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head {
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-logo {
   padding: 6px;
   box-sizing: border-box;
-  background: #fff;
   box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .55)
 }
 
@@ -31,7 +30,6 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-logo img {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
   border-radius: 12px
 }
 
@@ -104,12 +102,7 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts {
 
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts>div {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  padding: 12px;
   border: 1px solid #f1dcdc;
-  border-radius: 16px;
   background: #fdf7f6
 }
 
@@ -139,7 +132,6 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts dt {
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts dd {
   margin: 2px 0 0;
   color: var(--text-main);
-  overflow-wrap: anywhere
 }
 
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-about h3 {
@@ -192,33 +184,9 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-cta:hover 
     max-height: 88dvh
   }
 
-  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head {
-    gap: 12px;
-    padding: 18px 16px
-  }
-
-  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-logo {
-    width: 60px;
-    height: 60px;
-    border-radius: 14px
-  }
-
-  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-heading h2 {
-    font-size: 1.2rem
-  }
-
   html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-body {
     padding: 16px;
     gap: 14px
-  }
-
-  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts {
-    gap: 8px
-  }
-
-  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-facts>div {
-    padding: 10px;
-    gap: 8px
   }
 
   html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-icon {
@@ -235,16 +203,12 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet>* {
   grid-column: auto !important
 }
 
-html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head {
-  padding-right: 64px !important
-}
-
 html body #eventModal .booth-sheet-head:has(.booth-sheet-logo[hidden]) {
   grid-template-columns: minmax(0, 1fr) !important;
 }
 
 html body #eventModal .booth-sheet-logo[hidden] { display: none !important; }
-html body #eventModal button.booth-sheet-logo { border: 0; cursor: zoom-in; }
+html body #eventModal button.booth-sheet-logo { cursor: zoom-in; }
 
 .event-photo-dialog {
   width: fit-content;
@@ -273,7 +237,7 @@ html body #eventModal button.booth-sheet-logo { border: 0; cursor: zoom-in; }
   cursor: pointer;
 }
 .event-photo-dialog img { display: block; width: auto; max-width: min(850px, 100%); max-height: 82dvh; object-fit: contain; }
-.event-photo-dialog img.is-logo { width: min(380px, calc(100vw - 28px)); aspect-ratio: 1; padding: clamp(20px, 6vw, 48px); background: #fff; }
+.event-photo-dialog img.is-logo { width: min(380px, calc(100vw - 28px)); aspect-ratio: 1; padding: clamp(20px, 6vw, 48px); }
 
 html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet .booth-sheet-close {
   position: absolute !important;
@@ -282,27 +246,14 @@ html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet .booth-she
   left: auto !important;
   display: grid !important;
   place-items: center;
-  width: 36px !important;
-  height: 36px !important;
   margin: 0 !important;
   padding: 0 !important;
-  border: 1px solid rgba(255, 255, 255, .3) !important;
-  background: rgba(255, 255, 255, .14) !important;
-  color: #fff !important;
-  box-shadow: none !important
 }
 
 @media (max-width:640px) {
-  html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet-head {
-    grid-template-columns: 60px minmax(0, 1fr) !important;
-    padding-right: 58px !important
-  }
-
   html body :is(#boothDetail, #sponsorDetail, #eventModal) .booth-sheet .booth-sheet-close {
     top: 14px !important;
     right: 14px !important;
-    width: 34px !important;
-    height: 34px !important
   }
 }
 

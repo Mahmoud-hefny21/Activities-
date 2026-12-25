@@ -96,7 +96,7 @@ html.auth-route-pending #homeView { display: none; }
 html.auth-route-pending #authLoadingView { display: grid; }
 .auth-loading-view { min-height: 42vh; place-content: center; justify-items: center; gap: 12px; color: var(--text-muted); }
 .auth-loading-view p { margin: 0; }
-.auth-loading-spinner { width: 30px; height: 30px; border: 3px solid var(--border-color); border-top-color: var(--primary-600); border-radius: 50%; animation: auth-loading-spin .75s linear infinite; }
+.auth-loading-spinner { width: 30px; height: 30px; border: 3px solid var(--border-color); border-radius: 50%; animation: auth-loading-spin .75s linear infinite; }
 @keyframes auth-loading-spin { to { transform: rotate(360deg); } }
 
 .site-loading-indicator { position: fixed; z-index: 2000; }

@@ -54,7 +54,7 @@
 .supervisor-request-card form.req-actions { display: flex; flex: 1 0 100%; flex-direction: row; align-items: center; gap: 8px; width: 100%; margin: 0; }
 .supervisor-request-card > .req-actions { display: flex; flex: 1 0 100%; align-items: center; gap: 8px; width: 100%; margin: 0; }
 .supervisor-request-card .req-actions > input { flex: 1 1 220px; min-width: min(100%, 220px); width: auto; padding: 6px 12px; border-radius: 999px; font-size: .8rem; }
-.supervisor-request-card .req-actions > button { box-sizing: border-box; flex: 0 0 auto; min-height: 40px; padding: 6px 12px; border: 1px solid #ddd; border-radius: 999px; background: #fff; color: var(--text-main); font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.supervisor-request-card .req-actions > button { box-sizing: border-box; flex: 0 0 auto; min-height: 40px; padding: 6px 12px; font: inherit; font-size: .8rem; cursor: pointer; white-space: nowrap; }
 .supervisor-request-card .req-actions > .view-details { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
 .supervisor-request-card .req-actions > .view-details svg { display: block; flex: 0 0 16px; width: 16px; height: 16px; }
 .supervisor-request-card .req-actions > button:hover { filter: brightness(.97); }
@@ -85,7 +85,7 @@
 .supervisor-request-dialog .detail-item ul { margin: 0; padding-left: 20px; }
 .supervisor-request-dialog .detail-item .feed-review-media { display: block; max-width: 100%; max-height: 360px; margin-top: 10px; border-radius: 12px; }
 .supervisor-request-dialog .detail-item form { display: grid; gap: 10px; margin-top: 12px; }
-.supervisor-request-dialog .detail-item textarea { box-sizing: border-box; width: 100%; min-height: 100px; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-panel); color: var(--text-main); font: inherit; resize: vertical; }
+.supervisor-request-dialog .detail-item textarea { box-sizing: border-box; width: 100%; min-height: 100px; padding: 10px 12px; border: 1px solid var(--border-color); background: var(--bg-panel); font: inherit; resize: vertical; }
 .supervisor-request-dialog form.supervisor-dialog-review { display: grid; gap: 12px; margin-top: 16px; }
 .supervisor-request-dialog form.supervisor-dialog-review .detail-item { background: var(--bg-soft); }
 .supervisor-request-dialog form.supervisor-dialog-review .dialog-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 9px; margin-top: 0; }

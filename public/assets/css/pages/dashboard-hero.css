@@ -110,7 +110,6 @@
     width: 54px !important;
     height: 54px !important;
     border-radius: 14px !important;
-    object-fit: contain;
   }
   #headDashboardView .committee-top #clubDashboardRoleLabel,
   #headDashboardView .committee-top #clubDashboardName {

@@ -63,19 +63,11 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   }
   #headDashboardView .committee-card:has(.president-dashboard-layout.is-president) > * { grid-column: 2; min-width: 0; }
   #headDashboardView .committee-card:has(.president-dashboard-layout.is-president) > .president-dashboard-layout { display: contents; }
-  #headDashboardView .president-dashboard-layout.is-president > .president-sidebar {
-    grid-column: 1;
-    grid-row: 1 / span 40;
-  }
   #headDashboardView .committee-card:has(.president-dashboard-layout.is-president) > .committee-top { margin-top: 24px !important; }
-  #headDashboardView .president-dashboard-layout.is-president > .president-dashboard-main { grid-column: 2; margin-top: 18px; }
-
   /* Burgundy sidebar with the campus photo fading in at the bottom */
   :root:not([data-theme="dark"]) #headDashboardView .president-sidebar:not(.hidden) {
     padding: 14px 10px calc(var(--dashboard-sidebar-photo-height) + 10px);
-    border: 0;
     background: var(--dashboard-sidebar-campus) !important;
-    color: #fff;
   }
   :root:not([data-theme="dark"]) #headDashboardView .president-sidebar :is(.president-sidebar-title, .president-sidebar-group-title) { color: rgba(255, 255, 255, .7); }
   :root:not([data-theme="dark"]) #headDashboardView .president-sidebar .president-sidebar-group-title { border-top: 1px solid rgba(255, 255, 255, .14); }
@@ -158,7 +150,6 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 :root[data-theme="dark"] #headDashboardView :is(.president-overview-heading h3, .president-quick-title) { color: var(--text-main); }
 
 /* Coloured stat tiles: icon on the left, number above the label */
-#headDashboardView .president-dashboard-section .stats-row { gap: 12px; }
 #headDashboardView .president-dashboard-section .stats-row .stat-box {
   --tile-bg: var(--cd-blush);
   --tile-fg: var(--cd-burgundy);
@@ -185,7 +176,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   -webkit-mask: var(--tile-icon) center / contain no-repeat;
   mask: var(--tile-icon) center / contain no-repeat;
 }
-#headDashboardView .president-dashboard-section .stats-row .stat-box strong { grid-column: 2; grid-row: 1; color: var(--cd-navy) !important; font-size: clamp(1.4rem, 2vw, 1.8rem) !important; line-height: 1.05; }
+#headDashboardView .president-dashboard-section .stats-row .stat-box strong { grid-column: 2; grid-row: 1; color: var(--cd-navy) !important; font-size: clamp(1.4rem, 2vw, 1.8rem) !important; }
 #headDashboardView .president-dashboard-section .stats-row .stat-box span { grid-column: 2; grid-row: 2; color: var(--text-main); font-size: .8rem !important; font-weight: 600; letter-spacing: 0 !important; text-transform: none; }
 #headDashboardView .president-dashboard-section .stats-row .stat-box:nth-child(2) {
   --tile-bg: #e9f6ee; --tile-fg: #16794c;
@@ -204,7 +195,6 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 
 /* Quick actions: burgundy cards with a glass icon tile */
 #headDashboardView .president-quick-actions .president-quick-card {
-  min-height: 92px;
   padding: 14px !important;
   border-radius: 16px !important;
   background: linear-gradient(135deg, #9b1c2c 0%, #7d1426 60%, #6a1020 100%) !important;
@@ -267,7 +257,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 #headDashboardView .president-recent-applicant > div { display: grid; gap: 2px; min-width: 0; }
 #headDashboardView .president-recent-applicant > div > strong { color: var(--text-main); font-size: .9rem; }
 #headDashboardView .president-recent-applicant > div > span { color: var(--text-muted); font-size: .76rem; }
-#headDashboardView .president-recent-applicant .badge { border-radius: 999px; padding: 4px 12px; font-size: .72rem; font-weight: 750; text-transform: capitalize; }
+#headDashboardView .president-recent-applicant .badge { padding: 4px 12px; font-size: .72rem; font-weight: 750; text-transform: capitalize; }
 #headDashboardView .president-recent-applicant .badge.pending { background: #fdf1d8; color: #9a5b00; }
 #headDashboardView .president-recent-applicant .badge.pending.processing { background: #ece9fb; color: #4b3fa8; }
 #headDashboardView .president-recent-applicant .badge.accepted { background: #e6f7ed; color: #16794c; }
@@ -275,16 +265,13 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 #headDashboardView .president-recent-applicant .secondary-btn {
   min-height: 32px;
   padding: 5px 16px;
-  border-radius: 999px;
   border-color: rgba(142, 27, 44, .25);
   color: var(--cd-burgundy);
   font-size: .78rem;
   font-weight: 750;
 }
 @media (max-width: 640px) {
-  #headDashboardView .president-recent-applicant .secondary-btn { grid-column: 2 / -1; justify-self: start; }
-  #headDashboardView .committee-top { padding: 16px !important; }
-  #headDashboardView .club-dashboard-logo { width: 60px !important; height: 60px !important; }
+  #headDashboardView .president-recent-applicant .secondary-btn { justify-self: start; }
 }
 
 /* Back: alone at the top-left, above the whole dashboard (it only goes back one page) */
@@ -428,7 +415,6 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
     padding: 14px 10px calc(var(--dashboard-sidebar-photo-height) + 10px) !important;
     border: 0 !important;
     background: var(--dashboard-sidebar-campus) !important;
-    color: #fff;
   }
   :root:not([data-theme="dark"]) #myFormsView .student-sidebar-label { color: rgba(255, 255, 255, .7); }
   :root:not([data-theme="dark"]) #myFormsView .student-dashboard-nav-item { border-color: transparent !important; color: rgba(255, 255, 255, .92) !important; background: transparent !important; box-shadow: none !important; }
@@ -455,20 +441,14 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 /* My Profile card */
 #myFormsView .portal-profile { max-width: none; }
 #myFormsView .portal-profile .portal-heading {
-  min-height: 0;
-  margin-bottom: 8px;
-  padding: 0;
-  border: 0;
-  background: transparent;
   box-shadow: none;
 }
 #myFormsView .portal-profile .portal-heading::before,
 #myFormsView .portal-profile .portal-heading::after { content: none !important; }
-#myFormsView .portal-profile .portal-heading h2 { color: var(--cd-navy); font-size: 1.15rem; font-weight: 850; }
-:root[data-theme="dark"] #myFormsView .portal-profile .portal-heading h2 { color: var(--text-main); }
-#myFormsView .portal-avatar { width: 92px; height: 92px; border: 3px solid #fff; box-shadow: 0 10px 22px -12px rgba(110, 18, 34, .6); }
+#myFormsView .portal-profile .portal-heading h2 { font-weight: 850; }
+#myFormsView .portal-avatar { width: 92px; height: 92px; border: 3px solid #fff; }
 /* Stat tiles: pink, green, amber, like the club overview */
-#myFormsView .portal-profile-stats { gap: 12px; margin-bottom: 16px; }
+#myFormsView .portal-profile-stats { margin-bottom: 16px; }
 #myFormsView .portal-profile-stats button {
   --tile-bg: var(--cd-blush);
   --tile-fg: var(--cd-burgundy);
@@ -485,10 +465,10 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 #myFormsView .portal-profile-stats button:hover { transform: translateY(-2px); background: var(--tile-bg); }
 #myFormsView .portal-profile-stats button:nth-child(2) { --tile-bg: #e9f6ee; --tile-fg: #16794c; }
 #myFormsView .portal-profile-stats button:nth-child(3) { --tile-bg: #fdf4e3; --tile-fg: #c27a12; }
-#myFormsView .portal-profile-stats strong { color: var(--tile-fg); font-size: 1.6rem; font-weight: 850; }
+#myFormsView .portal-profile-stats strong { color: var(--tile-fg); font-weight: 850; }
 :root[data-theme="dark"] #myFormsView .portal-profile-stats button { --tile-bg: var(--bg-soft); }
 /* Action list: rows with a blush icon tile */
-#myFormsView .portal-profile-actions { border-color: rgba(142, 27, 44, .1); border-radius: 18px; box-shadow: none; }
+#myFormsView .portal-profile-actions { border-color: rgba(142, 27, 44, .1); box-shadow: none; }
 #myFormsView .portal-profile-actions button { min-height: 54px; padding: 10px 14px; background: var(--bg-panel); font-size: .9rem; }
 #myFormsView .portal-profile-actions button:hover { background: var(--cd-blush); }
 #myFormsView .portal-profile-actions svg {
@@ -514,21 +494,14 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   /* Recent applicants: icon | name + details, status under the name, full-width Review button */
   #headDashboardView .president-recent-heading {
     flex-direction: column;
-    align-items: stretch;
-    text-align: left;
   }
   #headDashboardView .president-recent-heading > div { text-align: left; }
   #headDashboardView #presidentOverviewApplicantsBtn { width: 100%; justify-content: center; }
   #headDashboardView .president-recent-applicant {
-    grid-template-columns: 38px minmax(0, 1fr) !important;
     grid-template-areas:
       "icon who"
       "icon badge"
       "action action" !important;
-    align-items: center;
-    column-gap: 12px;
-    row-gap: 6px;
-    padding: 12px !important;
   }
   #headDashboardView .president-recent-applicant::before { grid-area: icon; width: 38px; height: 38px; align-self: start; }
   #headDashboardView .president-recent-applicant > div { grid-area: who; }
@@ -538,7 +511,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
     text-overflow: ellipsis !important;
     overflow-wrap: normal;
   }
-  #headDashboardView .president-recent-applicant > .badge { grid-area: badge; justify-self: start; }
+  #headDashboardView .president-recent-applicant > .badge { grid-area: badge; }
   #headDashboardView .president-recent-applicant > button {
     grid-area: action;
     grid-column: 1 / -1 !important;
@@ -550,7 +523,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   /* Club dashboard cards: a little less padding, nothing wider than the screen */
   #headDashboardView #presidentOverviewPanel { padding: 14px; border-radius: 18px; }
   #headDashboardView .president-recent-applicants { padding: 12px; }
-  #headDashboardView .president-dashboard-section .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px; }
+  #headDashboardView .president-dashboard-section .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   #headDashboardView .president-dashboard-section .stats-row .stat-box { grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; padding: 10px 12px !important; }
   #headDashboardView .president-dashboard-section .stats-row .stat-box::before { width: 26px; height: 26px; }
   #headDashboardView .president-dashboard-section .stats-row .stat-box span { font-size: .72rem !important; }
@@ -559,7 +532,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   #headDashboardView .president-quick-actions .president-quick-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
   #headDashboardView .president-quick-actions .president-quick-card {
     --qa-bg: var(--cd-blush); --qa-fg: var(--cd-burgundy);
-    display: grid !important; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 64px; padding: 10px 12px !important;
+    display: grid !important; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 10px; padding: 10px 12px !important;
     border: 1px solid color-mix(in srgb, var(--qa-fg) 16%, transparent) !important; border-radius: 16px !important;
     background: var(--qa-bg) !important; box-shadow: none !important; text-align: left;
   }
@@ -584,15 +557,9 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[data-club-qr-open] { --qa-fg: #93c5fd; }
   :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-text > strong { color: var(--text-main) !important; }
   #headDashboardView .approval-checkpoints { padding: 12px; border-radius: 16px; }
-  #headDashboardView > .committee-card > .committee-top { min-height: 0; border-radius: 18px; }
-  #headDashboardView .club-dashboard-identity { max-width: 100%; }
-
   /* Student dashboard */
   #myFormsView .student-dashboard-section:not([hidden]) { padding: 14px; border-radius: 18px; }
-  #myFormsView .portal-profile-stats { gap: 8px; }
   #myFormsView .portal-profile-stats button { min-height: 66px; padding: 6px 4px; font-size: .72rem; }
-  #myFormsView .portal-profile-stats strong { font-size: 1.3rem; }
-
   /* Leave room for the bottom navigation bar */
   :is(#headDashboardView, #myFormsView) { padding-bottom: 84px; }
 }

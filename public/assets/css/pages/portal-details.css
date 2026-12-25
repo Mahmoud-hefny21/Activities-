@@ -59,7 +59,7 @@
 body.has-bottom-bar #eventBackLink.page-back-control { display: inline-flex !important; }
 .miu-listing-nav .miu-intro-link { box-shadow: var(--shadow-sm); }
 .miu-hub-event .miu-hub-cover { border-bottom: 1px solid var(--border-color); }
-.miu-hub-event .miu-hub-cover > .miu-hub-media.university-brand-image { object-fit: contain; padding: 14px; background: #fff; }
+.miu-hub-event .miu-hub-cover > .miu-hub-media.university-brand-image { padding: 14px; }
 .miu-hub-event .miu-hub-cover-campus { background-position: center 60%; }
 
 .portal-date {
@@ -102,7 +102,7 @@ body.dedicated-event-body { background: var(--bg-main) !important; }
   border-radius: 0;
   background: var(--bg-soft);
 }
-.dedicated-event-page .event-page-image.university-brand-image { padding: clamp(20px, 5vw, 60px); object-fit: contain; }
+.dedicated-event-page .event-page-image.university-brand-image { padding: clamp(20px, 5vw, 60px); }
 .dedicated-event-page .event-page-copy { min-width: 0; padding: clamp(15px, 3vw, 27px); }
 .portal-event-heading { display: flex; align-items: center; gap: 11px; }
 .portal-event-heading > div { min-width: 0; }
@@ -120,7 +120,6 @@ body.dedicated-event-body { background: var(--bg-main) !important; }
 .event-modal .event-modal-panel { background: var(--bg-panel); color: var(--text-main); }
 
 #clubDetail.club-detail-card {
-  max-width: 1190px;
   padding: 0 !important;
   border: 0 !important;
   background: transparent !important;
@@ -161,18 +160,14 @@ body.dedicated-event-body { background: var(--bg-main) !important; }
 }
 #clubDetail .detail-logo-frame {
   grid-row: span 2;
-  width: clamp(85px, 12vw, 138px);
   height: auto;
   aspect-ratio: 1;
-  border: 3px solid var(--bg-panel);
-  border-radius: 19px;
-  box-shadow: var(--miu-card-shadow);
 }
-#clubDetail .detail-title { margin: 0; color: var(--text-main); font-size: clamp(1.48rem, 4vw, 2.5rem); line-height: 1.04; letter-spacing: -.045em; }
+#clubDetail .detail-title { margin: 0; color: var(--text-main); line-height: 1.04; letter-spacing: -.045em; }
 #clubDetail .detail-hero-copy { display: grid; align-content: start; gap: 4px; }
 #clubDetail .detail-chip-row .detail-meta { flex-basis: auto; }
-#clubDetail .detail-tagline { max-width: 56ch; font-size: .9rem; }
-#clubDetail .club-detail-actions { grid-column: 2; margin: 0 !important; gap: 8px; }
+#clubDetail .detail-tagline { max-width: 56ch; }
+#clubDetail .club-detail-actions { grid-column: 2; margin: 0 !important; }
 #clubDetail .club-detail-actions > * { min-height: 40px; min-width: 0; padding-inline: 14px; }
 #clubDetail .club-detail-actions .detail-label-extra { font-size: inherit; }
 
@@ -210,7 +205,6 @@ body.dedicated-event-body { background: var(--bg-main) !important; }
   stroke-linecap: round;
   color: var(--primary-700);
 }
-#clubDetail .detail-section-heading { margin-bottom: 9px; }
 #clubDetail .detail-content-section.is-empty { grid-column: 1 / -1; }
 #clubDetail .detail-club-cards { grid-auto-columns: minmax(205px, calc((100% - 9px) / 2)); gap: 9px; }
 #clubDetail .club-content-card { min-width: 0; border-radius: 13px !important; }
@@ -231,7 +225,7 @@ body.dedicated-event-body { background: var(--bg-main) !important; }
 #clubDetail [data-club-content-type="feed"] .club-image { width: 100%; height: 100%; border-radius: 9px; object-fit: cover; }
 #clubDetail [data-club-content-type="feed"] .club-card-content { width: 100%; padding: 3px !important; }
 .portal-club-publisher { display: flex; align-items: center; gap: 7px; min-width: 0; margin-bottom: 3px; color: var(--text-main); font-size: .75rem; }
-.portal-club-publisher img { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; background: var(--bg-soft); object-fit: contain; }
+.portal-club-publisher img { width: 32px; height: 32px; flex: 0 0 32px; border-radius: 50%; }
 .portal-club-publisher div { display: grid; gap: 2px; overflow-wrap: anywhere; }
 .portal-club-publisher span { color: var(--text-muted); font-size: .66rem; }
 .portal-club-post-copy { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin: 4px 0; color: var(--text-muted); font-size: .77rem; line-height: 1.4; }
@@ -282,16 +276,10 @@ body:has(#clubView.active, #myFormsView.active .portal-profile:not([hidden])) .q
   .club-profile-banner::after { background: linear-gradient(0deg, var(--portal-wash) 14%, rgb(var(--portal-wash-rgb) / .89) 47%, rgb(var(--portal-wash-rgb) / .3) 90%), linear-gradient(90deg, var(--portal-wash), transparent 74%); }
   .club-profile-banner::before { top: -15%; }
   .club-profile-cover { width: 100%; }
-  #clubDetail .detail-logo-frame { grid-row: auto; width: clamp(58px, 17vw, 86px); border-radius: 13px; }
+  #clubDetail .detail-logo-frame { grid-row: auto; }
   #clubDetail .club-detail-actions { grid-column: 1 / -1; margin-top: 4px !important; }
   #clubDetail .club-detail-actions > * { padding-inline: 9px !important; }
-  #clubDetail .detail-tagline { font-size: .79rem; }
-  #clubDetail [data-club-content-type="event"] .detail-club-cards { display: grid; grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); }
   #clubDetail [data-club-content-type="event"] .club-content-card { min-height: 93px; max-width: none; }
-}
-
-@media (max-width: 460px) {
-  #clubDetail [data-club-content-type="feed"] .detail-club-cards { grid-auto-columns: minmax(195px, 84%); }
 }
 
 /* Event detail page a little smaller on desktop */

@@ -469,9 +469,6 @@ body:has(#myFormsView.active, #headDashboardView.active, #navLinks.open, .nav-pr
 }
 #myFormsView .student-attendance-card {
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px 12px;
   padding: 16px 18px !important;
   border: 1px solid var(--miu-line, var(--border-color)) !important;
   border-radius: 18px !important;
@@ -499,10 +496,7 @@ body:has(#myFormsView.active, #headDashboardView.active, #navLinks.open, .nav-pr
   color: var(--text-muted);
 }
 #myFormsView .student-attendance-card .student-attendance-status {
-  justify-self: end;
   align-self: start;
-  padding: 4px 11px;
-  white-space: nowrap;
 }
 #myFormsView .student-attendance-card .secondary-btn {
   grid-column: 1 / -1;
@@ -518,9 +512,6 @@ body:has(#myFormsView.active, #headDashboardView.active, #navLinks.open, .nav-pr
   box-sizing: border-box;
 }
 @media (min-width: 641px) {
-  #myFormsView .student-attendance-card {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-  }
   #myFormsView .student-attendance-card .student-attendance-status {
     align-self: center;
   }

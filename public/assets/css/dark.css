@@ -14,7 +14,6 @@
   --primary-700: #c93540;
   --primary-800: #a92531;
   --primary-900: #741b25;
-  --primary-950: #45131b;
 
   --slate-50: #0b1220;
   --slate-100: #111b2b;
@@ -23,7 +22,6 @@
   --slate-400: #71819a;
   --slate-500: #91a0b5;
   --slate-600: #b2bfd0;
-  --slate-700: #c9d3e0;
   --slate-800: #dce4ee;
   --slate-900: #edf2f8;
 
@@ -59,7 +57,6 @@
   --danger-border: rgba(255, 126, 135, .34);
   --info: #6fc5f2;
   --info-bg: rgba(2, 132, 199, .16);
-  --info-border: rgba(111, 197, 242, .32);
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .22);
   --shadow-md: 0 5px 16px rgba(0, 0, 0, .22);
@@ -187,8 +184,6 @@
 :root[data-theme="dark"] #homeView .event-slide-meta,
 :root[data-theme="dark"] #homeView .event-slide-copy > p:not(.event-slide-meta) { color: var(--text-muted) !important; }
 :root[data-theme="dark"] #homeView .events-slideshow-dots button { background: #57404d; }
-:root[data-theme="dark"] #homeView .events-slideshow-dots button.active { background: #ef5963; }
-
 /* Forms and native controls retain clear focus and readable placeholder text. */
 :root[data-theme="dark"] body :is(input, select, textarea, .panel input:not([type="file"]), .panel select, .panel textarea, .field-group input, .field-group select, .field-group textarea, .modal-field input, .modal-field select, .modal-field textarea, .attendance-checkin input, .attendance-checkin textarea, #regForm input):where(:not(.feed-story-reply input)) {
   color-scheme: dark;
@@ -197,7 +192,7 @@
   border-color: #344760 !important;
 }
 :root[data-theme="dark"] body :is(input, textarea)::placeholder { color: var(--text-muted); opacity: 1; }
-:root[data-theme="dark"] body :is(input, select, textarea):focus-visible { outline-color: #ed626c; border-color: #ed626c !important; box-shadow: 0 0 0 3px rgba(237, 98, 108, .18); }
+:root[data-theme="dark"] body :is(input, select, textarea):focus-visible { outline-color: #ed626c; border-color: #ed626c !important; }
 :root[data-theme="dark"] option { background: #111b2b; color: #edf2f8; }
 :root[data-theme="dark"] input[type="file"]::file-selector-button { border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-soft); color: var(--text-main); padding: 7px 10px; }
 :root[data-theme="dark"] input[type="checkbox"],
@@ -346,27 +341,14 @@
 
 /* The interview review modal is shared across application-review entry points. */
 @media (max-width: 560px) {
-  #reviewModal .modal-actions {
-    display: grid !important;
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    align-items: stretch;
-    gap: 8px;
-  }
   #reviewModal .modal-actions > .action-btn {
     box-sizing: border-box;
-    width: 100% !important;
-    min-width: 0 !important;
-    min-height: 48px !important;
     height: auto !important;
-    padding: 8px 5px !important;
-    font-size: .82rem !important;
-    line-height: 1.2;
     white-space: normal;
     overflow-wrap: normal;
   }
 }
 @media (max-width: 360px) {
-  #reviewModal .modal-actions { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   #reviewModal #saveReviewBtn { grid-column: 1 / -1; }
 }
 @media (max-width: 700px) {
@@ -402,11 +384,7 @@
 :root[data-theme="dark"] body .bottom-bar-menu :is(a, button) { color: #edf2f8; }
 :root[data-theme="dark"] body .bottom-bar-menu :is(a, button)[aria-current="page"] { color: var(--miu-dark-accent); }
 :root[data-theme="dark"] body .nav-profile-dropdown :is(a, button) { color: #edf2f8; }
-:root[data-theme="dark"] body .nav-profile-dropdown .nav-profile-account-copy > span { color: #b2bfd0; }
 :root[data-theme="dark"] body .nav-profile-dropdown [aria-current="page"] { background: rgb(201 53 64 / .2); color: var(--miu-dark-accent); }
-:root[data-theme="dark"] body #navLinks .nav-link { color: #c6d2e2; }
-:root[data-theme="dark"] body #navLinks .nav-link.active { color: #fff; }
-
 /* Loading screen in dark mode: navy backdrop and the white MIU logo. */
 html[data-theme="dark"].site-startup-pending::before { background: #0b1220; }
 html[data-theme="dark"].site-startup-pending::after { background-image: url("/assets/img/brand/miu-logo-dark.webp?v=20261202small1"); }

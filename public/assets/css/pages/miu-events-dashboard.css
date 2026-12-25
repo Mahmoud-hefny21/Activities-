@@ -108,7 +108,6 @@
 }
 
 .miu-events-dashboard-page .university-publisher-form :is(input, select, textarea):focus-visible {
-  border-color: var(--border-focus);
   outline: 3px solid color-mix(in srgb, var(--border-focus) 22%, transparent);
   outline-offset: 1px;
 }
@@ -151,7 +150,6 @@
   display: inline-block;
   margin-right: 6px;
   padding: 2px 8px;
-  border-radius: 999px;
   background: #e0f2fe;
   color: #075985;
   font-size: .7rem;
@@ -202,7 +200,6 @@
 }
 
 .miu-events-dashboard-page .miu-post-records .record {
-  min-width: 0;
   overflow-wrap: anywhere;
 }
 .miu-events-dashboard-page #miuRegistrationsList { display: grid; gap: 12px; margin-top: 16px; }
@@ -329,13 +326,11 @@
 .miu-read-only-notice { margin: 0 0 14px; padding: 12px 14px; border: 1px solid #f59e0b; border-radius: 12px; background: #fffbeb; color: #78350f; font-weight: 600; }
 :root[data-theme="dark"] .miu-read-only-notice { background: rgba(217, 119, 6, .14); color: #fde68a; }
 .miu-events-overview-actions { margin: 14px 0 0; }
-.committee-overview-stats.overview-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-@media (max-width: 1024px) { .committee-overview-stats.overview-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .miu-publish-row { grid-template-columns: 1fr; } }
 .university-publisher-preview .miu-publisher-chip img { flex: none; width: 32px !important; height: 32px !important; max-width: 32px !important; margin: 0 !important; padding: 0 !important; border: 1px solid var(--border-color) !important; border-radius: 50% !important; box-shadow: none !important; object-fit: contain; }
 .university-publisher-preview .miu-publisher-chip strong { display: block; color: var(--text-main); }
 .miu-publish-row { align-items: start; }
-.miu-publish-row select { height: 48px; min-height: 48px; }
+.miu-publish-row select { height: 48px; }
 .miu-events-management-grid > * { min-width: 0; }
 .university-publisher-preview { min-width: 0; overflow: hidden; }
 .university-publisher-preview > img { max-width: 100%; height: auto; }
@@ -348,7 +343,7 @@
 
 /* Published MIU updates: Edit is a clear outlined button; on phones the actions sit under the text, never squeezing it. */
 .miu-events-dashboard-page .miu-post-records .record-actions { gap: 8px; }
-.miu-events-dashboard-page .miu-post-records .record-actions > button:not(.danger) { box-sizing: border-box; min-width: 72px; min-height: 40px; padding: 8px 13px; border: 1px solid var(--border-color, #d5dce5) !important; border-radius: 9px; background: var(--bg-panel, #fff) !important; color: var(--text-main, #172033) !important; font: inherit; font-weight: 700; cursor: pointer; }
+.miu-events-dashboard-page .miu-post-records .record-actions > button:not(.danger) { box-sizing: border-box; min-width: 72px; min-height: 40px; padding: 8px 13px; border: 1px solid var(--border-color, #d5dce5) !important; background: var(--bg-panel, #fff) !important; color: var(--text-main, #172033) !important; font: inherit; cursor: pointer; }
 .miu-events-dashboard-page .miu-post-records .record-actions > button { white-space: nowrap; overflow-wrap: normal; }
 @media (max-width: 640px) {
   .miu-events-dashboard-page .miu-post-records .record-head { flex-direction: column; align-items: stretch; }

@@ -693,7 +693,6 @@ dialog#attendanceQrDialog .attendance-records-toolbar {
   margin: 12px 0 10px;
 }
 dialog#attendanceQrDialog .attendance-records-toolbar > button {
-  min-height: 42px;
   border-radius: 999px;
   font-weight: 750;
 }
@@ -722,13 +721,9 @@ dialog#clubQrDialog .club-qr-actions {
   margin-bottom: 18px;
 }
 #reviewModal .modal-card {
-  padding: 0 !important;
-  border-radius: 24px !important;
   overflow: hidden auto;
 }
 #reviewModal .modal-card > :not(.modal-header) {
   padding-inline: 20px;
 }
 #reviewModal .modal-card > .head-applicant-details { margin: 0 0 18px; }
-#reviewModal .modal-actions { bottom: 0; margin-bottom: 0; }
-

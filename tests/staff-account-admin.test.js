@@ -72,7 +72,7 @@ async function fixture(t) {
     },
     Club: { find: () => query([{ id: 1, name: 'Assigned club' }]), countDocuments: async filter => filter.id.$in.filter(id => id === 1).length },
     databaseReady: () => true, sameOrigin: req => req.headers['x-test-origin'] !== 'invalid',
-    isAdminEmail: email => email === 'admin@miuegypt.edu.eg', refreshAccount: () => {},
+    refreshAccount: () => {},
     syncBadges: async (email, before, after) => { if (syncFails) throw new Error('DB_DOWN'); synced.push([email, before?.role || null, after?.role || null]); }
   });
   const server = await new Promise(resolve => { const instance = app.listen(0, '127.0.0.1', () => resolve(instance)); });

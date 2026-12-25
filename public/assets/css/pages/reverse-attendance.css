@@ -239,7 +239,7 @@
   color: var(--text-main);
   font: inherit;
 }
-.reverse-attendance-page textarea { min-height: 84px; resize: vertical; }
+.reverse-attendance-page textarea { resize: vertical; }
 .reverse-attendance-page p { line-height: 1.55; overflow-wrap: anywhere; color: var(--text-muted); }
 .reverse-attendance-page p strong { color: var(--text-main); }
 

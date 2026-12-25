@@ -12,8 +12,6 @@ html:has(.nav-profile-backdrop:not([hidden])) {
 
 @media (min-width: 1025px) {
   :root:not([data-theme="dark"]) body .committee-sidebar {
-    padding-bottom: calc(var(--dashboard-sidebar-photo-height) + 10px);
-    border: 0;
     background: var(--dashboard-sidebar-campus) !important;
     color: #fff !important;
   }
@@ -52,16 +50,15 @@ html:has(.nav-profile-backdrop:not([hidden])) {
   #presidentDashboardLayout.is-president > #presidentSidebar > * {
     flex-shrink: 0;
   }
-  body main.app-container:has(#headDashboardView.active .president-dashboard-layout.is-president) { margin: 0 !important; padding-block: 0 !important; padding-left: 0 !important;
+  body main.app-container:has(#headDashboardView.active .president-dashboard-layout.is-president) { margin: 0 !important;
   }
   body #headDashboardView.active:has(.president-dashboard-layout.is-president),
   body #headDashboardView.active:has(.president-dashboard-layout.is-president) > .committee-card {
-    width: 100% !important; max-width: none !important; margin-left: 0 !important; margin-top: 0 !important;
+    width: 100% !important; margin-left: 0 !important; margin-top: 0 !important;
     padding-left: 0 !important; padding-block: 0 !important; border-left: 0 !important; border-top: 0 !important;
     border-radius: 0 !important; box-shadow: none !important; background: transparent !important;
   }
   body #headDashboardView.active:has(.president-dashboard-layout.is-president) > .committee-card { margin-bottom: 0 !important; }
-  body #headDashboardView .president-dashboard-layout.is-president > .president-dashboard-main { margin-bottom: 40px; }
   :root body #headDashboardView.active:has(#presidentDashboardLayout.is-president) > #backHomeBtn,
   :root body main.app-container:has(> #headDashboardView.active #presidentDashboardLayout.is-president) > button.secondary-btn { display: none !important; }
 }
@@ -105,10 +102,6 @@ html:has(.nav-profile-backdrop:not([hidden])) {
 @media (min-width: 1025px) {
   :root body main.committee-dashboard-layout {
     box-sizing: border-box !important;
-    width: min(100%, 1680px) !important;
-    max-width: 1680px !important;
-    margin-inline: auto !important;
-    padding-inline: clamp(18px, 2.5vw, 40px) !important;
     grid-template-columns: var(--dashboard-sidebar-width) minmax(0, 1fr) !important;
     grid-template-rows: none !important;
     grid-auto-rows: auto !important;
@@ -221,13 +214,6 @@ html:has(.nav-profile-backdrop:not([hidden])) {
     padding-inline: clamp(18px, 2.5vw, 40px) !important;
   }
 
-  body main.app-container:has(#headDashboardView.active .president-dashboard-layout.is-president) {
-    width: min(100%, 1680px) !important;
-    max-width: 1680px !important;
-    margin-inline: auto !important;
-    padding-inline: 0 !important;
-  }
-
   :root body main.committee-dashboard-layout > .committee-sidebar,
   :root body #headDashboardView #presidentDashboardLayout.is-president > #presidentSidebar,
   :root body #myFormsView .student-dashboard-layout > .student-dashboard-sidebar {
@@ -247,8 +233,6 @@ html:has(.nav-profile-backdrop:not([hidden])) {
 }
 
 @media (min-width: 1025px) {
-  html body main.committee-dashboard-layout { align-items: stretch !important; }
-  html body main.committee-dashboard-layout > .committee-sidebar { align-self: stretch !important; }
   html body :is(.committee-sidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar) > .dashboard-drawer-heading { display: none !important; }
   html body :is(.committee-sidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar) .dashboard-drawer-close { display: none !important; }
 }
@@ -485,16 +469,8 @@ html:has(.nav-profile-backdrop:not([hidden])) {
     align-content: start;
     overscroll-behavior: contain;
   }
-  html body #eventModal .booth-sheet-head {
-    grid-template-columns: 44px minmax(0, 1fr) !important;
-    gap: 9px;
-    padding: 12px 54px 12px 12px !important;
-  }
-  html body #eventModal .booth-sheet-logo { width: 44px; height: 44px; }
-  html body #eventModal .booth-sheet-heading h2 { font-size: 1rem; }
   html body #eventModal .booth-sheet-body { padding: 12px; gap: 10px; }
-  html body #eventModal .booth-sheet-facts { gap: 6px; }
-  html body #eventModal .booth-sheet-facts > div { padding: 6px 8px; gap: 6px; min-height: 0; }
+  html body #eventModal .booth-sheet-facts > div { min-height: 0; }
   html body #eventModal .booth-sheet-facts > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
   html body #eventModal .booth-sheet-facts dd,
   html body #eventModal .booth-sheet-about p { font-size: .85rem; line-height: 1.4; }

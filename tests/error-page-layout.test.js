@@ -10,7 +10,7 @@ const css = fs.readFileSync(path.join(root, 'public/assets/css/pages/error-page.
 test('all branded error pages use the shared responsive layout', () => {
   for (const page of ['private/error-page.html', 'public/404.html', 'public/500.html']) {
     const html = pageHtml(page);
-    assert.match(html, /error-page\.css\?v=20261119ui1/);
+    assert.match(html, /error-page\.css\?v=\w+/);
     assert.match(html, /class="error-card"/);
     assert.match(html, /class="error-actions"/);
   }

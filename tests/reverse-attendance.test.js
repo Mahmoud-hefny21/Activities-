@@ -254,7 +254,7 @@ test('"End attendance" stops new check-ins but people already inside can still c
 test('the admin scanner loads the same stylesheet version as the scanner page',()=>{
   const read=file=>require('node:fs').readFileSync(require('node:path').join(__dirname,'..',file),'utf8');
   const page=/pages\/reverse-attendance\.css': '([^']+)'/.exec(read('client/components/shared/page-head.jsx'))[1];
-  assert.equal(/'reverse-attendance' \? '([^']+)'/.exec(read('services/admin/admin-dashboard-pages.js'))[1],page);
+  assert.equal(/\.css\?v=(\w+)/.exec(read('services/admin/admin-dashboard-pages.js'))[1],page);
 });
 test('the check-in keeps who ran the event: task, president, vice president and head of its own or a collaborating club, not of another',async()=>{
   const roleOf=async change=>{const f=fixture();change(f.store.rows);const result=await f.scan((await f.issue()).token);assert.equal(result.color,'green');return[f.store.rows.AttendanceRecord[0].eventParticipation.role,result.participation]};

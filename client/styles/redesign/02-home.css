@@ -707,15 +707,6 @@
     padding: 15px 23px 11px !important
   }
 
-  #homeView>.miu-home-hero::before {
-    left: 19%;
-    background-position: 45% 62%
-  }
-
-  #homeView>.miu-home-hero::after {
-    background: linear-gradient(88deg, #fbeeed 7%, #fbeeed 23%, rgb(251 238 237/.94) 35%, rgb(251 238 237/.27) 60%, transparent 76%), linear-gradient(0deg, rgb(117 21 34/.17), transparent 56%)
-  }
-
   #homeView .miu-hero-copy {
     max-width: 53%
   }
@@ -844,7 +835,6 @@
   }
 
   #homeView #homePageTitle {
-    font-size: clamp(2.2rem, 4.25vw, 4.25rem) !important;
     line-height: 1;
     letter-spacing: -.052em
   }
@@ -905,7 +895,6 @@
 
   #featuredClubsTrack .miu-featured-card {
     min-height: clamp(146px, 12.1vw, 190px);
-    padding: clamp(11px, 1.4vw, 17px) 45px clamp(10px, 1.25vw, 16px) clamp(11px, 1.4vw, 17px)
   }
 
   #featuredClubsTrack .miu-featured-copy {

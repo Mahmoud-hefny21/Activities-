@@ -10,7 +10,7 @@ async function handleUniversityRegistration(req, res, deps) {
     const student = req.method === 'POST' && req.studentAccount && deps.hydrateStudent
       ? await deps.hydrateStudent(req.studentAccount) : req.studentAccount;
     const run = async () => {
-      const ctx = await context.resolve(ref, session, req.method !== 'GET'), event = ctx.event;
+      const ctx = await context.resolve(ref, session), event = ctx.event;
       if (event.registrationEnabled !== true) fail(409, 'REGISTRATION_CLOSED', 'Registration is closed for this event.');
       if (!student) fail(401, 'SIGN_IN_REQUIRED', 'Sign in with your MIU student account.');
       const identity = { _id: student._id, email: String(student.email || '').trim().toLowerCase(), name: String(student.name || '').trim() };

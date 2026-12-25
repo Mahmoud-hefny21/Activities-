@@ -35,7 +35,7 @@
 :root[data-theme="dark"] .ask-ai-suggestions button:hover, :root[data-theme="dark"] .ask-ai-suggestions button:focus-visible { background: rgba(127, 29, 29, .24); color: #fecaca; }
 .ask-ai-form { display: flex; align-items: flex-end; gap: 10px; margin: 0 20px; padding: 10px; border: 1px solid var(--border-color); border-radius: 18px; background: var(--bg-panel); box-shadow: var(--shadow-sm); }
 .ask-ai-form:focus-within { border-color: var(--primary-500); box-shadow: 0 0 0 3px rgba(185, 28, 28, .1); }
-.ask-ai-form textarea { flex: 1; width: 100%; min-height: 38px; max-height: 132px; resize: none; padding: 9px 8px; border: 0; outline: 0; background: transparent; color: var(--text-main); font: inherit; font-size: .88rem; line-height: 1.5; }
+.ask-ai-form textarea { flex: 1; width: 100%; min-height: 38px; max-height: 132px; resize: none; padding: 9px 8px; border: 0; outline: 0; background: transparent; font: inherit; font-size: .88rem; line-height: 1.5; }
 .ask-ai-form textarea::placeholder { color: var(--text-light); }
 .ask-ai-form textarea:disabled { opacity: .65; }
 .ask-ai-send { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; gap: 7px; min-height: 40px; padding: 0 14px; }

@@ -167,9 +167,9 @@
   #homeView .miu-home-stat svg { width: 15px; height: 15px; padding: 5px; }
   #homeView .miu-home-stat > span { font-size: .65rem; }
   #homeView .miu-home-spotlights { gap: 10px; }
-  #homeView #featuredClubsTrack .miu-featured-card { min-height: 147px; padding: 12px !important; }
+  #homeView #featuredClubsTrack .miu-featured-card { padding: 12px !important; }
   #homeView #eventsSlideshowTrack:has(.event-slide) { height: auto; min-height: 0; max-height: none; }
-  #homeView #eventsSlideshowTrack .event-slide { height: auto; max-height: none; padding-block: 10px; }
+  #homeView #eventsSlideshowTrack .event-slide { height: auto; max-height: none; }
   #homeView #eventsSlideshowTrack .event-slide-copy .event-attendance-status { align-self: flex-start; font-size: .65rem; }
 }
 
@@ -222,7 +222,7 @@
   background: #fff;
   box-shadow: 0 4px 15px rgb(28 11 18 / .21);
 }
-#homeView #eventsSlideshowTrack .event-slide .miu-slide-image.university-brand-image { object-fit: contain; padding: 8px; }
+#homeView #eventsSlideshowTrack .event-slide .miu-slide-image.university-brand-image { padding: 8px; }
 
 #homeView #eventsSlideshowTrack .event-slide .miu-slide-date {
   grid-area: date;
@@ -427,7 +427,6 @@
   text-transform: none;
   transform: none;
 }
-#homeView .today-events-sub { color: #f7e3e6; font-size: .8rem; line-height: 1.3; }
 #homeView .today-events-all {
   display: inline-flex;
   flex: none;
@@ -562,7 +561,6 @@
   #homeView .today-events-icon { width: 40px; height: 40px; padding-right: 10px; }
   #homeView .today-events-icon svg { width: 40px; height: 40px; padding: 9px; border-radius: 11px; }
   #homeView .today-events-label { font-size: 1.05rem; }
-  #homeView .today-events-sub { font-size: .7rem; }
   #homeView .today-events-all { min-height: 30px; padding-inline: 11px; font-size: .72rem; }
   #homeView .today-events-viewport { --today-per-view: 1; }
   #homeView .today-events-viewport .today-event-chip { gap: 10px; min-height: 66px; padding: 9px 10px; }
@@ -571,7 +569,6 @@
   #homeView .today-event-time { padding-left: 10px; font-size: .74rem; }
 }
 @media (max-width: 380px) {
-  #homeView .today-events-sub { display: none; }
   #homeView .today-event-time svg { display: none; }
 }
 :root[data-theme="dark"] body #homeView .today-events-label { color: #fff !important; }

@@ -44,7 +44,6 @@
 
 @media (max-width: 900px) {
   .topbar-container {
-    height: 64px;
     padding: 0 16px;
   }
 
@@ -123,7 +122,6 @@
   }
 
   .applicant-filter-bar { grid-template-columns: 1fr; }
-  .head-applicant-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .head-applicant-actions .preview-btn, .head-applicant-actions .delete-btn { min-height: 44px; }
   .applicant-list-heading { align-items: flex-start; }
 
@@ -190,14 +188,6 @@
 }
 
 @media (max-width: 480px) {
-  .brand-logo {
-    height: 36px;
-  }
-
-  .hero-panel h1 {
-    font-size: 1.75rem;
-  }
-
   .admin-header {
     align-items: flex-start;
     flex-direction: column;
@@ -206,7 +196,6 @@
   .admin-login-panel,
   .club-login-panel {
     margin: 20px auto;
-    padding: 20px 16px;
   }
 
   .club-dashboard-identity h2 {
@@ -217,10 +206,6 @@
     width: 58px;
     height: 58px;
     flex-basis: 58px;
-  }
-
-  .modal-card, .calendar-panel {
-    padding: 18px 14px;
   }
 
   .modal-actions {
@@ -245,7 +230,6 @@
   .topbar-nav { isolation: isolate; }
   .topbar-container { min-width: 0; }
   .nav-links {
-    top: 100%;
     max-height: calc(100dvh - 64px);
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -286,7 +270,7 @@
 
 @media (max-width: 520px) {
   .topbar-container { padding: 0 12px; gap: 8px; }
-  .nav-links { top: 60px; max-height: calc(100dvh - 60px); }
+  .nav-links { max-height: calc(100dvh - 60px); }
   .brand-link { flex: 0 1 auto; min-width: 0; }
   .brand-logo { display: block; width: auto; height: 36px; max-width: min(112px, 28vw); object-fit: contain; }
   .nav-signin-btn { min-height: 40px; padding: 9px 10px; font-size: .78rem; }
@@ -296,20 +280,8 @@
   .card-actions, .modal-actions { display: grid; grid-template-columns: 1fr; }
   .card-actions > *, .modal-actions > * { width: 100%; min-width: 0; }
   /* Keep interview decision actions compact instead of stretching into tall cards. */
-  #reviewModal .modal-actions {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: stretch;
-    gap: 8px;
-  }
   #reviewModal .modal-actions > .action-btn {
     box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-    min-height: 46px;
-    padding: 9px 6px;
-    font-size: .84rem;
-    line-height: 1.2;
     overflow-wrap: normal;
     text-wrap: initial;
   }
@@ -321,7 +293,6 @@
   .app-container { padding-right: 10px; padding-left: 10px; }
   .topbar-container { padding-right: 9px; padding-left: 9px; }
   .club-actions { grid-template-columns: 1fr; }
-  #reviewModal .modal-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   #reviewModal #saveReviewBtn { grid-column: 1 / -1; }
 }
 
@@ -352,7 +323,7 @@
 }
 
 @media (max-width: 400px) {
-  .topbar-container { padding-inline: 8px; gap: 5px; }
+  .topbar-container { gap: 5px; }
   .brand-logo { max-width: 76px; height: 34px; }
   .nav-right { gap: 4px; }
   .nav-right .site-theme-toggle { flex-basis: 30px; width: 30px; height: 30px; }
@@ -361,11 +332,11 @@
 
 @media (min-width: 1400px) {
   .topbar-container { box-sizing: border-box; width: 100%; gap: clamp(12px, 1.4vw, 24px); }
-  .brand-logo { height: 46px; max-width: 190px; }
+  .brand-logo { max-width: 190px; }
   .nav-links { gap: clamp(4px, .45vw, 10px); }
   .nav-link { padding: 10px clamp(10px, .8vw, 15px); font-size: .92rem; }
   .nav-right { flex-wrap: nowrap; gap: 10px; }
-  .nav-right .site-theme-toggle { flex: 0 0 44px; width: 44px; height: 44px; }
+  .nav-right .site-theme-toggle { flex: 0 0 44px; }
   .nav-right .nav-signin-btn { min-height: 46px; padding: 12px 18px; font-size: .9rem; }
 }
 
@@ -382,24 +353,21 @@
 
 .nav-profile-menu[hidden], .nav-profile-dropdown[hidden], #headerAuthBtn[hidden] { display: none !important; }
 .nav-profile-menu { position: relative; flex: 0 0 auto; }
-.nav-profile-trigger { box-sizing: border-box; display: grid; width: 44px; height: 44px; place-items: center; padding: 0; border: 1px solid var(--border-color); border-radius: 50%; background: var(--bg-panel); color: var(--text-main); cursor: pointer; box-shadow: var(--shadow-sm); }
+.nav-profile-trigger { box-sizing: border-box; display: grid; width: 44px; height: 44px; place-items: center; padding: 0; border: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-main); cursor: pointer; box-shadow: var(--shadow-sm); }
 .nav-profile-trigger:hover, .nav-profile-trigger[aria-expanded="true"] { border-color: var(--primary-700); background: var(--primary-50); color: var(--primary-800); }
 .nav-profile-trigger svg { width: 21px; height: 21px; }
-.nav-profile-dropdown { position: absolute; z-index: 1200; top: calc(100% + 10px); right: 0; display: grid; padding: 7px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-panel); box-shadow: var(--shadow-lg); }
+.nav-profile-dropdown { position: absolute; z-index: 1200; top: calc(100% + 10px); right: 0; background: var(--bg-panel); }
 .nav-profile-item { display: flex; width: 100%; min-height: 42px; box-sizing: border-box; align-items: center; padding: 10px 12px; border: 0; border-radius: 9px; background: transparent; color: var(--text-main); font: inherit; font-size: .9rem; font-weight: 650; text-align: left; text-decoration: none; cursor: pointer; }
 .nav-profile-item:hover, .nav-profile-item:focus-visible { background: var(--bg-soft); color: var(--primary-800); outline: none; }
 .nav-profile-item[hidden] { display: none !important; }
 .nav-profile-notice { display: block; padding: 4px 12px 8px; color: var(--text-muted); font-size: .78rem; line-height: 1.4; }
 .nav-profile-notice[hidden] { display: none !important; }
 @media (min-width: 1121px) {
-  .nav-profile-trigger { width: 44px; height: 44px; }
-  .nav-profile-dropdown { padding: 8px; }
   .nav-profile-item { min-height: 46px; padding-inline: 14px; font-size: .94rem; }
 }
 @media (min-width: 1400px) {
-  .nav-profile-trigger { width: 44px; height: 44px; }
   .nav-profile-trigger svg { width: 21px; height: 21px; }
-  .nav-profile-dropdown { top: calc(100% + 12px); padding: 9px; }
+  .nav-profile-dropdown { top: calc(100% + 12px); }
   .nav-profile-item { min-height: 48px; padding-inline: 15px; font-size: .98rem; }
 }
 @media (max-width: 520px) { .nav-profile-trigger { width: 38px; height: 38px; } }
@@ -443,7 +411,7 @@
   .mobile-menu-toggle { margin-right: 0; }
 }
 
-.nav-profile-dropdown { box-sizing: border-box; width: min(320px, calc(100vw - 24px)); max-height: calc(100dvh - 100px); overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; scrollbar-width: thin; }
+.nav-profile-dropdown { box-sizing: border-box; max-height: calc(100dvh - 100px); overscroll-behavior: contain; scrollbar-width: thin; }
 .nav-profile-dashboard-choices { display: grid; gap: 3px; padding: 7px 0; border-bottom: 1px solid var(--border-color); }
 .nav-profile-dashboard-choices[hidden] { display: none !important; }
 .nav-profile-dashboard-label { padding: 6px 12px 2px; color: var(--text-muted); font-size: .75rem; font-weight: 750; }
@@ -529,7 +497,7 @@
 }
 .nav-profile-account { display: flex; min-width: 0; align-items: center; gap: 12px; margin: 2px 3px 5px; padding: 12px 9px 14px; border-bottom: 1px solid var(--border-color); color: inherit; text-decoration: none; border-radius: 10px 10px 0 0; cursor: pointer; }
 .nav-profile-account:hover, .nav-profile-account:focus-visible { background: var(--bg-soft); outline: none; }
-.nav-profile-avatar { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; overflow: hidden; border: 1px solid rgba(185, 28, 28, .14); border-radius: 50%; background: var(--primary-50); color: var(--primary-800); font-size: 1.05rem; font-weight: 800; }
+.nav-profile-avatar { display: grid; flex: 0 0 42px; width: 42px; height: 42px; place-items: center; overflow: hidden; border: 1px solid rgba(185, 28, 28, .14); border-radius: 50%; font-size: 1.05rem; font-weight: 800; }
 .nav-profile-avatar img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .account-photo-prompt-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .account-photo-prompt-actions button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 10px; font: inherit; cursor: pointer; background: var(--bg-soft); color: var(--text-main); }
@@ -541,20 +509,14 @@
 /* Emails wrap after the "@" (a <wbr> is added there); only a part that still cannot fit is broken. */
 .nav-profile-account-copy > span { color: var(--text-muted); font-size: .8rem; line-height: 1.45; white-space: normal; overflow-wrap: break-word; }
 .nav-profile-account-copy > span:last-child:not(:first-child) { overflow-wrap: anywhere; }
-@media (min-width: 1121px) { .nav-profile-dropdown { width: min(320px, calc(100vw - 24px)); } }
-@media (min-width: 1400px) { .nav-profile-dropdown { width: min(340px, calc(100vw - 24px)); } }
 @media (max-width: 520px) {
   .nav-profile-dropdown {
     position: fixed;
     top: calc(72px + env(safe-area-inset-top, 0px));
     right: 12px;
-    width: min(320px, calc(100vw - 24px));
     max-width: calc(100vw - 24px);
     max-height: calc(100dvh - 88px);
-    overflow-y: auto;
     gap: 3px;
-    padding: 9px;
-    border-radius: 16px;
   }
   .nav-profile-account { gap: 10px; padding: 11px 8px 13px; }
   .nav-profile-item { min-height: 44px; }

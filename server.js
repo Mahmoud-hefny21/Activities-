@@ -7819,7 +7819,7 @@ app.get('/api/admin/login-settings', (req, res) => {
     environmentManaged: Boolean(process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) });
 });
 require('./services/staff/staff-account-admin').registerStaffAccountAdmin(app, {
-  ClubAccount, Club, Graduate, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest, isAdminEmail: emailMatches, syncBadges: syncBadgesWithRoles,
+  ClubAccount, Club, Graduate, databaseReady: () => dbReady, sameOrigin: isSameOriginRequest, syncBadges: syncBadgesWithRoles,
   refreshAccount(account) {
     const index = clubAccounts.findIndex(item => item.email === account.email);
     if (index < 0) clubAccounts.push(account); else clubAccounts[index] = account;

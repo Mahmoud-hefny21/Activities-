@@ -36,19 +36,9 @@
   --miu-card-shadow: 0 1px 2px rgba(110, 18, 34, .05), 0 8px 24px -10px rgba(110, 18, 34, .16);
   --miu-card-shadow-hover: 0 2px 4px rgba(110, 18, 34, .06), 0 16px 32px -12px rgba(110, 18, 34, .24);
   --miu-radius-card: 18px;
-  --miu-radius-tile: 14px;
   --dashboard-sidebar-width: clamp(192px, 17vw, 224px);
   --dashboard-sidebar-photo-height: clamp(80px, 16dvh, 150px);
   --miu-ease: cubic-bezier(.2, .7, .2, 1)
-}
-
-@media (min-width: 760px) {
-  :root:not([data-theme="dark"]) {
-    --dashboard-sidebar-campus:
-      linear-gradient(180deg, #761627, rgba(118, 22, 39, .25) 65%, rgba(90, 14, 28, .55)) center bottom / 100% var(--dashboard-sidebar-photo-height) no-repeat local,
-      url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto var(--dashboard-sidebar-photo-height) no-repeat local,
-      linear-gradient(180deg, #8e1b2c, #761627) local;
-  }
 }
 
 :root:not([data-theme=dark]) {
@@ -60,7 +50,6 @@
   --primary-700: #9b1c2c;
   --primary-800: #8e1b2c;
   --primary-900: #6e1222;
-  --primary-950: #3f0a14;
   --bg-main: #fdf6f5;
   --bg-panel: #ffffff;
   --bg-soft: #fbf1f1;
@@ -144,11 +133,6 @@ h1, h2 {
   background: var(--miu-blush) !important;
   color: var(--miu-burgundy) !important;
   border: 1px solid var(--miu-line) !important
-}
-
-.nav-profile-dropdown {
-  border-radius: 18px !important;
-  box-shadow: var(--shadow-xl) !important
 }
 
 .nav-profile-avatar, .primary-btn, button.primary {
@@ -495,7 +479,6 @@ dialog::backdrop {
 }
 
 :root:not([data-theme=dark]) footer.site-footer {
-  background: linear-gradient(150deg, #fff7f5, #f4dddf) !important;
   color: #1c2541
 }
 

@@ -296,7 +296,6 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: cover
 }
 
 #clubDetail .club-ref-event-info {
@@ -411,7 +410,6 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain
 }
 
 #clubDetail .club-ref-mini-copy {
@@ -718,10 +716,6 @@
 }
 
 @media (min-width:961px) {
-  #clubDetail .club-profile-banner .club-detail-hero {
-    row-gap: 0 !important
-  }
-
   #clubDetail .club-detail-hero>:is(.detail-hero-copy, .club-detail-actions) {
     padding-inline-start: 24px;
     border-inline-start: 2px solid rgba(155, 28, 44, .28)
@@ -1022,30 +1016,12 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline {
   display: none
 }
 
-.miu-events-sort {
-  display: inline-flex;
-  gap: 6px;
-  padding: 5px 6px 5px 14px;
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
-  background: var(--bg-panel);
-  color: var(--text-muted);
-  font-size: .8rem;
-  font-weight: 650;
-  box-shadow: 0 4px 12px -8px rgba(27, 16, 20, .3)
-}
-
 .miu-events-sort select {
-  color: var(--text-main);
   font: inherit;
-  cursor: pointer
 }
 
 .miu-events-sort select {
-  padding: 3px 6px;
-  border: 0;
   background: 0 0;
-  font-weight: 750
 }
 
 @media (max-width:640px) {

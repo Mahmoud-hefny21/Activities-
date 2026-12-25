@@ -313,7 +313,6 @@ html[data-theme="dark"] body dialog.feed-share-dialog .feed-share-options > [dat
   gap: 12px;
 }
 #presidentHeadManager .committee-head-details { overflow-wrap: anywhere; }
-#presidentHeadManager .committee-head-details span { font-size: .87rem; }
 #presidentHeadManager .committee-head-actions button { min-height: 38px; }
 @media (max-width: 700px) {
   #presidentHeadManager :is(.committee-availability-settings, .committee-head-form, .committee-head-edit-form) {
@@ -321,7 +320,7 @@ html[data-theme="dark"] body dialog.feed-share-dialog .feed-share-options > [dat
     margin-block: 12px;
   }
   #presidentHeadManager :is(.committee-head-form, .committee-head-edit-form) { grid-template-columns: minmax(0, 1fr); }
-  #presidentHeadManager .committee-head-row { align-items: stretch; padding: 12px; gap: 10px; }
+  #presidentHeadManager .committee-head-row { align-items: stretch; }
   #presidentHeadManager :is(.committee-head-actions, .committee-head-edit-actions) {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;

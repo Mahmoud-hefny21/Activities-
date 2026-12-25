@@ -127,25 +127,14 @@
   display: block;
 }
 #memberManagerDialog .member-sort {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
   min-width: 0;
   color: var(--text-muted);
   font-size: 0.82rem;
   font-weight: 700;
 }
-#memberManagerDialog .member-sort .miu-select-ui { width: 190px; max-width: 100%; }
 #memberManagerDialog .member-sort .miu-select-trigger,
 #memberManagerDialog #memberSortSelect:not(.miu-select-native) {
-  min-height: 44px;
-  padding: 8px 12px !important;
-  border-radius: 14px !important;
   background: var(--bg-soft) !important;
-  color: var(--text-main) !important;
-  font-size: .86rem;
-  font-weight: 700;
   cursor: pointer;
 }
 #memberManagerDialog .member-committee-filter,
@@ -415,9 +404,7 @@
     margin-inline: 14px;
   }
   #memberManagerDialog .member-roster-controls { margin: 12px 14px 10px; }
-  #memberManagerDialog .member-committee-filter { margin-inline: 14px; }
   #memberManagerDialog .member-sort { flex: 1 1 100%; }
-  #memberManagerDialog .member-sort .miu-select-ui { flex: 1; width: auto; }
   #memberManagerDialog #clubMemberList.member-roster-list {
     padding: 2px 14px 6px;
   }

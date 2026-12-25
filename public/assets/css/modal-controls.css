@@ -62,12 +62,8 @@ body :is(
 }
 
 .event-modal-panel > .event-modal-close {
-  position: sticky !important;
-  top: var(--modal-close-safe-top) !important;
   grid-column: 1 / -1;
-  justify-self: end;
   align-self: start;
-  margin: -12px -12px -44px 0;
   -webkit-backdrop-filter: blur(16px) saturate(1.25) !important;
   backdrop-filter: blur(16px) saturate(1.25) !important;
 }
