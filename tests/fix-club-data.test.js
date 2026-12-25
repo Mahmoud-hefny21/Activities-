@@ -137,7 +137,7 @@ test('a deployment only fills in what is empty: what the university typed stays'
 test('with --auto only the filling jobs and what the owner made automatic are saved', () => {
   const source = require('node:fs').readFileSync(require.resolve('../changed database script/fix-club-data.cjs'), 'utf8');
   const jobs = source.slice(source.indexOf('const jobs = ['), source.indexOf('let left = 0'));
-  assert.deepEqual([...jobs.matchAll(/session => (\w+)\([^\n]*(?:\n(?! *(?:\[|\.\.\.))[^\n]*)*/g)].filter(([text]) => /\), true\]/.test(text)).map(match => match[1]), ['fillClub', 'fixStudents', 'fixAttendance', 'addSignedCertificate', 'removePasswords', 'resetTestNumbers', 'removeOldVisits', 'removeExpired']);
+  assert.deepEqual([...jobs.matchAll(/session => (\w+)\([^\n]*(?:\n(?! *(?:\[|\.\.\.))[^\n]*)*/g)].filter(([text]) => /\), true\]/.test(text)).map(match => match[1]), ['fillClub', 'fixStudents', 'fixAttendance', 'addSignedCertificate', 'removePasswords', 'fixTaglines', 'resetTestNumbers', 'removeOldVisits', 'removeExpired']);
   assert.match(source, /const saves = apply && \(safe \|\| !auto\)/);
 });
 
@@ -152,6 +152,16 @@ test('a deployment adds the leaders who are missing from the members list, but n
   const { fixed } = await fillClub({ ...models, session: {}, clubId: 1 });
   assert.deepEqual(club.memberRoster.map(item => [item.email, item.position]), [[mail('in'), 'Head of PR'], [mail('media'), 'Head of Media']]);
   assert.match(fixed[0], /media@miuegypt\.edu\.eg: is in the members list now, as Head of Media/);
+});
+
+test('only a wrong tagline that is still there word for word is corrected, once', async () => {
+  const { TAGLINES, fixTaglines } = require('../changed database script/fix-taglines.cjs');
+  assert.ok(TAGLINES.every(([, , better]) => better.length <= 140));
+  const rows = [{ id: 6, name: 'ACPC', tagline: TAGLINES[0][1] }, { id: 3, name: 'CDC', tagline: 'Written by the university' }, { id: 16, name: 'The Jewellery Makers', tagline: TAGLINES[5][1].replace('Club Our', 'Club\n\nOur') }];
+  const Club = { find: () => ({ select: () => ({ session: () => ({ lean: async () => rows }) }) }), updateOne: async ({ id }, { $set }) => Object.assign(rows.find(row => row.id === id), $set) };
+  assert.equal((await fixTaglines({ Club })).fixed.length, 2);
+  assert.deepEqual(rows.map(row => row.tagline), [TAGLINES[0][2], 'Written by the university', TAGLINES[5][2]]);
+  assert.deepEqual((await fixTaglines({ Club })).fixed, []);
 });
 
 test('numbers from testing go once: views, ratings and quiz results of before the date, never a poll vote or a later one', async () => {

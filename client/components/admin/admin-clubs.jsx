@@ -116,7 +116,7 @@ function ClubEditor({ id, clubs, leaders, onClose, onSaved }) {
       <Field label="Club name"><input name="name" defaultValue={club.name} required maxLength="80" autoFocus={adding} /></Field>
       <Field label="Category"><input name="category" defaultValue={club.category} required maxLength="80" list="clubCategories" placeholder="Technology, Cultural, Media…" /></Field>
       <datalist id="clubCategories">{categories.map(category => <option key={category} value={category} />)}</datalist>
-      <Field wide label="Tagline" hint="One short sentence"><input name="tagline" defaultValue={club.tagline} required maxLength="140" /></Field>
+      <Field wide label="Tagline" hint="What the club does, in a few words. Students see it under the club’s name."><input name="tagline" placeholder="Art workshops and activities" defaultValue={club.tagline} required maxLength="140" /></Field>
       <Field wide label="About the club"><textarea name="description" defaultValue={club.description} required maxLength="1200" rows="5" placeholder="What the club does, its activities and its mission" /></Field>
       <div className="ad-picture is-wide"><Avatar key={picture || club.image} name={club.name || 'Club'} src={picture || clubImage(club)} />
         <Field label="Logo" optional={!adding} hint={adding ? 'Square PNG, JPG or WebP' : 'Empty keeps the current logo'}><input name="photo" type="file" accept="image/png,image/jpeg,image/webp" required={adding} onChange={event => setPicture(event.target.files[0] ? URL.createObjectURL(event.target.files[0]) : '')} /></Field></div>

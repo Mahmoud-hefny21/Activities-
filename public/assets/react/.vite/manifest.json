@@ -18,7 +18,7 @@
     "isEntry": true,
     "imports": [
       "_attendance-approvals-Ll5CZAOF.js",
-      "_staff-ui-BvE__aBR.js",
+      "_staff-ui-DXfjKuY8.js",
       "_committee-review-DVrYDhmk.js",
       "_speaker-invitations-CqU9htqA.js",
       "_jsx-runtime-DU-12f7g.js",
@@ -64,7 +64,7 @@
     "isEntry": true,
     "imports": [
       "_attendance-approvals-Ll5CZAOF.js",
-      "_staff-ui-BvE__aBR.js",
+      "_staff-ui-DXfjKuY8.js",
       "_committee-review-DVrYDhmk.js",
       "_jsx-runtime-DU-12f7g.js",
       "_member-roster-BXKgYQL0.js",
@@ -605,8 +605,8 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "_staff-ui-BvE__aBR.js": {
-    "file": "chunks/staff-ui-BvE__aBR.js",
+  "_staff-ui-DXfjKuY8.js": {
+    "file": "chunks/staff-ui-DXfjKuY8.js",
     "name": "staff-ui",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
@@ -736,7 +736,7 @@
     ]
   },
   "client/components/admin/admin-clubs.jsx": {
-    "file": "chunks/admin-clubs-oGaYfgE0.js",
+    "file": "chunks/admin-clubs-D7FnitmU.js",
     "name": "admin-clubs",
     "src": "client/components/admin/admin-clubs.jsx",
     "isDynamicEntry": true,

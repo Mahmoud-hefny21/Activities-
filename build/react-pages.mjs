@@ -6362,14 +6362,20 @@ function AddClubForm() {
 					placeholder: "Technology, Cultural, Media…"
 				})
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, {
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Field, {
 				label: "Tagline",
-				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 					name: "tagline",
 					required: true,
 					maxLength: 140,
-					placeholder: "One short sentence"
-				})
+					placeholder: "Art workshops and activities"
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", {
+					style: {
+						fontWeight: 500,
+						lineHeight: 1.5
+					},
+					children: "What the club does, in a few words. Students see it under the club’s name."
+				})]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, {
 				label: "About the club",
@@ -41808,7 +41814,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=250561c658",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=381d72ab0a",
 		"preloads": [],
 		"spa": false
 	},
@@ -41826,7 +41832,7 @@ var info = [
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=24eaf81d0f",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=b65c5ab6ba",
 		"preloads": [],
 		"spa": false
 	},
@@ -42220,10 +42226,10 @@ var info = [
 ];
 var bundles = {
 	"attendance": "/assets/react/attendance.js?v=48de5cb0dc",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=250561c658",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=381d72ab0a",
 	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=613c774db6",
 	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=949a5057e1",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=24eaf81d0f",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=b65c5ab6ba",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=613c774db6",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=9a529feae9",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=6be3a33705",
@@ -42243,7 +42249,7 @@ var bundles = {
 	"speaker-intake": "/assets/react/speaker-intake.js?v=f5db8550b0",
 	"speaker-request": "/assets/react/speaker-request.js?v=a05ce55a8c",
 	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=8b9c4f6a6c",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=465b4d204d",
 	"bottom-bar": "/assets/react/bottom-bar.js?v=dc415d6a59",
 	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=dcaa09752a",

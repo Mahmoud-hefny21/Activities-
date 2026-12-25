@@ -204,6 +204,14 @@ test('a graduate cannot become president or vice president through the import, a
   }
 });
 
+test('a club without a tagline gets whole sentences or whole words of its description', async () => {
+  const harness = createImportHarness(), words = 'drawing '.repeat(30).trim();
+  await harness.importBatch([{ name: 'One', description: `We draw together. ${words}`, image: image(12) }, { name: 'Two', description: words, image: image(13) }]);
+  assert.equal(harness.state.clubs[0].tagline, 'We draw together.');
+  assert.match(harness.state.clubs[1].tagline, /^(?:drawing )+drawing…$/);
+  assert.ok(harness.state.clubs[1].tagline.length <= 140);
+});
+
 test('club-only import creates a club with safe defaults and no officer accounts', async () => {
   const harness = createImportHarness();
   const clubOnly = { name: 'Sketching Club', description: 'A club for drawing and design.', image: image(11) };

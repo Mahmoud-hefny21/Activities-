@@ -57,7 +57,7 @@ function AddClubForm() {
     <form key={added} id="addClubForm" className="committee-head-form" style={{ alignItems: 'start' }} onSubmit={submit}>
       <Field label="Club name"><input name="name" required maxLength={80} autoComplete="off" /></Field>
       <Field label="Category"><input name="category" required maxLength={80} placeholder="Technology, Cultural, Media…" /></Field>
-      <Field label="Tagline"><input name="tagline" required maxLength={140} placeholder="One short sentence" /></Field>
+      <Field label="Tagline"><input name="tagline" required maxLength={140} placeholder="Art workshops and activities" /><small style={{ fontWeight: 500, lineHeight: 1.5 }}>What the club does, in a few words. Students see it under the club’s name.</small></Field>
       <Field label="About the club" style={WIDE}><textarea name="description" required maxLength={1200} rows={4} placeholder="What the club does, its activities and its mission" /></Field>
       <Field label="Logo (PNG, JPG or WebP)"><input name="photo" type="file" accept="image/png,image/jpeg,image/webp" required /></Field>
       <Field label="Registration">

@@ -9,6 +9,12 @@ const { syncClubBadges } = require('./member-badges');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
 const { refuseGraduates } = require('../graduates/graduate-check');
 
+// A club without a tagline gets the start of its description: whole sentences, or whole words, never cut inside a word.
+const shortLine = text => {
+  const line = String(text).replace(/\s+/g, ' ').trim();
+  if (line.length <= 140) return line;
+  return /^.+[.!?](?=\s)/.exec(line.slice(0, 141))?.[0] || line.slice(0, 139).replace(/\s+\S*$/, '') + '…';
+};
 const clubImportUndoAction = 'club_import_undo_state';
 const clubImportUndoDoneAction = 'club_import_undo_done';
 const clubImportUndoFields = club => ({ name: club.name, category: club.category, description: club.description,
@@ -257,7 +263,7 @@ function registerClubImport(app, {
           presidentName, vicePresidentName, supervisorEmail, details,
           newClub: {
             committee: cleanText(newDetails.committee, 100) || name,
-            tagline: cleanText(newDetails.tagline, 140) || description.slice(0, 140),
+            tagline: cleanText(newDetails.tagline, 140) || shortLine(description),
             requirements: cleanText(newDetails.requirements, 600) || DEFAULT_REQUIREMENTS
           } });
       }
