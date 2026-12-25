@@ -40,7 +40,7 @@ const VERSIONS = {
   '/assets/css/pages/speaker-requests.css': '20261225clean1',
   '/assets/css/pages/supervisor-dashboard.css': '20261225clean1',
   '/assets/css/pages/workflow.css': '20261225filters1',
-  '/assets/css/redesign.css': '20261225status1',
+  '/assets/css/redesign.css': '20261226same1',
   '/assets/css/responsive.css': '20261225filters1',
   '/assets/css/sidebar-clean.css': '20261223tidy1',
   '/assets/css/site-polish.css': '20261225clean1',

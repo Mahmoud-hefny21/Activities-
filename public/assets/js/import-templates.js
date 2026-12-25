@@ -54,7 +54,7 @@
 
   // A small "Download template" button for an import screen.
   function button(kind) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'v2-action secondary'; b.textContent = '⬇ Download the Excel template';
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'v2-action secondary'; b.textContent = 'Download the Excel template';
     b.addEventListener('click', async () => { b.disabled = true; try { await download(kind); } catch (error) { alert(error.message); } finally { b.disabled = false; } });
     return b;
   }

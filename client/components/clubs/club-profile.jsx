@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react';
+import { Fragment, useLayoutEffect } from 'react';
 import { CLUB_CONTENT_SECTIONS } from '../../lib/club-content.js';
 import { bindClubProfileControls } from './club-profile-controls.js';
 import { ClubContentSections } from './club-content-sections.jsx';
@@ -57,7 +57,9 @@ export function ClubProfile({ club, host, applyForClub }) {
   const name = text(club.name);
   const members = Number(club.members) || 0;
   const logo = text(club.image);
-  const meta = [splitCategories(club.category).join(', '), club.committee && club.committee !== club.category ? club.committee : ''].filter(Boolean).join(' \u00b7 ');
+  // Each name stays on one line: "Model United Nations" moves down whole.
+  const categories = splitCategories(club.category), committee = club.committee && club.committee !== club.category ? club.committee : '';
+  const meta = categories.map((name, index) => name + (index < categories.length - 1 ? ',' : ''));
   return <>
     <div className="club-profile-banner">
       <img className={'club-profile-cover' + (club.image ? ' is-logo' : '')} src={text((window.miuImage || String)(club.image || fallbackCover, 1080))} alt="" decoding="async" />
@@ -71,7 +73,8 @@ export function ClubProfile({ club, host, applyForClub }) {
           <div className="detail-title-row"><h2 className="detail-title">{name}</h2><SocialLinks club={club} /></div>
           <div className="detail-chip-row">
             <span className={'detail-status-dot status-' + text(club.status)}><span aria-hidden="true"></span>{getClubStatusLabel(club.status)}</span>
-            <span className="detail-meta">{meta}</span>
+            <span className="detail-meta"><span className="detail-meta-names">{meta.map((name, index) => <Fragment key={index}>{index ? ' ' : ''}<span>{name}</span></Fragment>)}
+              {committee && <>{' '}<span className={meta.length ? 'detail-meta-club' : undefined}>{meta.length > 0 && <i>{'\u00b7'}</i>}{committee}</span></>}</span></span>
           </div>
           <span className="detail-members-line"><svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3" /><circle cx="17" cy="8.5" r="2.3" /><path d="M3 20v-1.5a5.5 5.5 0 0 1 11 0V20H3Zm12 0v-1.5a6.8 6.8 0 0 0-1.1-3.7A4.5 4.5 0 0 1 21 18.8V20h-6Z" /></svg>{String(members)} {members === 1 ? 'Member' : 'Members'}</span>
           {club.tagline && club.tagline !== club.category ? <p className="detail-tagline">{text(club.tagline)}</p> : null}

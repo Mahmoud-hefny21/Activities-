@@ -12,7 +12,7 @@ test('the club profile shows the club in numbers but no committees list', () => 
   vi.stubGlobal('getClubActionLabel', () => 'Apply');
   const html = renderToStaticMarkup(<ClubProfile club={club} host={null} applyForClub={() => {}} />);
   expect(html).toContain('About the Club');
-  expect(html).toContain('<span class="detail-meta">Software, AI, Leadership \u00b7 Model UN</span>');
+  expect(html).toContain('<span class="detail-meta-names"><span>Software,</span> <span>AI,</span> <span>Leadership</span> <span class="detail-meta-club"><i>\u00b7</i>Model UN</span></span>');
   expect(html).toContain('class="club-profile-cover is-logo"');
   expect(html).toContain('Applications');
   expect(html).not.toContain('Committees');

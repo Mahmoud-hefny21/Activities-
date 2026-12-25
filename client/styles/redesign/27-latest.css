@@ -379,3 +379,14 @@ html body #clubDetail .club-detail-actions > button > svg { flex: none; width: 1
 /* "Open" stands in the middle of the text beside it, also when that takes two lines. */
 html body #clubDetail .detail-chip-row { align-items: center !important; }
 html body #clubDetail .detail-chip-row > .detail-status-dot { margin-block: 0 !important; }
+#clubDetail .detail-meta-names { display: block; overflow: hidden; }
+#clubDetail .detail-meta-names > span { display: inline-block; max-width: 100%; }
+/* The dot before the club's name is cut off when the name starts a new line. */
+#clubDetail .detail-meta-names > span:has(+ .detail-meta-club) { padding-right: .7em; }
+#clubDetail .detail-meta-names > .detail-meta-club { max-width: calc(100% + 1em); margin-left: -1em; }
+#clubDetail .detail-meta-club > i { display: inline-block; width: 1em; font-style: normal; text-align: center; }
+@media (min-width: 961px) { #clubDetail .detail-meta { padding-right: 26px; } }
+#clubDetail .detail-tagline { text-wrap: pretty; } /* no last word alone on a line */
+/* Buttons that stand together have one text size. */
+html body #interviewFormManager .president-form-actions > button { font-size: .84rem !important; }
+html body.staff-dashboard:not(#_a) .sa-filters .sa-download { font-size: .88rem !important; }
