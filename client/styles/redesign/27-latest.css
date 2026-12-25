@@ -376,3 +376,6 @@ html body #clubDetail .club-detail-actions > button > svg { flex: none; width: 1
 }
 @media (max-width: 1500px) { html body #clubDetail .club-detail-actions .club-rate-button .detail-label-extra { display: none !important; } }
 @media (max-width: 640px) { html body #clubDetail .club-detail-actions > .club-detail-apply:disabled { opacity: .75 !important; } }
+/* "Open" stands in the middle of the text beside it, also when that takes two lines. */
+html body #clubDetail .detail-chip-row { align-items: center !important; }
+html body #clubDetail .detail-chip-row > .detail-status-dot { margin-block: 0 !important; }
