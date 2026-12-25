@@ -75,3 +75,20 @@ test('retains the Back button and can retry when the React attendance bundle can
   await act(async () => { retry.dispatchEvent(new Event('load')); });
   expect(panel.textContent).toContain('Retried attendance');
 });
+
+test('a report closed from the sidebar leaves no extra step: the browser goes on past its entry', async () => {
+  vi.stubGlobal('mountReportDownloads', () => Promise.resolve());
+  const { panel } = openAttendance();
+  await waitFor(() => expect(panel.querySelector('.report-preloaded-controls')).not.toBeNull());
+  expect(window.history.state?.miuDashboardInline).toBe(true);
+  const entries = window.history.length;
+  fireEvent.click(document.querySelector('[data-dashboard-panel]'));
+  expect(panel.hidden).toBe(true);
+
+  const back = vi.spyOn(window.history, 'back').mockImplementation(() => {});
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+  expect(back).toHaveBeenCalledOnce();
+  window.dispatchEvent(new PopStateEvent('popstate', { state: null }));
+  expect(back).toHaveBeenCalledOnce();
+  expect(window.history.length).toBe(entries);
+});

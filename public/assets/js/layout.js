@@ -121,7 +121,8 @@
   window.miuGoBack = (fallback = '/') => {
     if (window.miuDashboardGoBack?.() || window.miuViewGoBack?.()) return;
     if (previous) {
-      if (previousIsHistoryEntry && history.length > 1) history.back();
+      // A report closed from the sidebar leaves one entry of its own (client/lib/report-dashboard-panels.mjs).
+      if (previousIsHistoryEntry && history.length > 1) { if (history.state?.miuDashboardInline) history.go(-2); else history.back(); }
       else {
         // Opened as a new page, but it is still a step back: without this the two pages would lead to each other for ever.
         returning = previous;

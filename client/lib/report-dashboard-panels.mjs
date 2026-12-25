@@ -183,16 +183,31 @@ export function connectReportDashboardPanels() {
     activeInlineLink?.removeAttribute('aria-current');
     activeInlineLink = null;
   }
+  // The browser's Back closes an open report through one history entry. When a sidebar tool closed the report first, that
+  // entry is left over: reaching it is not a step the visitor sees, so Back goes on.
+  let leftOver = Boolean(history.state?.miuDashboardInline);
   back.addEventListener('click', () => {
     if (history.state?.miuDashboardInline) history.back();
     else deactivate();
   }, listenerOptions);
-  window.addEventListener('popstate', event => { if (event.state?.miuDashboardInline || !panel.hidden) deactivate(); }, listenerOptions);
+  window.addEventListener('popstate', event => {
+    const passed = leftOver && !event.state?.miuDashboardInline;
+    if (passed) leftOver = false;
+    if (passed && panel.hidden) { if (!window.miuDashboardGoBack?.()) history.back(); return; }
+    if (event.state?.miuDashboardInline || !panel.hidden) deactivate();
+  }, listenerOptions);
   document.addEventListener('click', async event => {
+    // The president's sidebar shows the chosen section itself; only the report's own marks are left to clear.
+    if (president && activeInlineLink && sidebar.contains(event.target) && event.target.closest('[data-dashboard-section]')) {
+      previousPresidentSection = '';
+      deactivate();
+      leftOver = Boolean(history.state?.miuDashboardInline);
+      return;
+    }
     if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const link = event.target.closest('a[href*="/pages/report-downloads.html"], a[href="/pages/miu-attendance.html"], a[href*="/pages/post-event-reports.html"], a[href*="/pages/workflow.html"]');
     if (!link) {
-      if (sidebar.contains(event.target) && event.target.closest('[data-panel], [data-tab], [data-dashboard-section], [data-dashboard-panel]')) deactivate();
+      if (sidebar.contains(event.target) && event.target.closest('[data-panel], [data-tab], [data-dashboard-section], [data-dashboard-panel]')) { deactivate(); leftOver = Boolean(history.state?.miuDashboardInline); }
       return;
     }
     const url = new URL(link.href, location.origin);
@@ -214,7 +229,8 @@ export function connectReportDashboardPanels() {
       previousPresidentSection = president?.querySelector('[data-dashboard-section].is-active')?.dataset.dashboardSection || '';
     }
     if (adminTabs && !previousAdminTab) previousAdminTab = { panel: host.querySelector('.tab-panel.active'), button: sidebar.querySelector('.tab-btn.active') };
-    history.pushState({ miuDashboardInline: true }, '', `${location.pathname}${location.search}`);
+    if (!history.state?.miuDashboardInline) history.pushState({ miuDashboardInline: true }, '', `${location.pathname}${location.search}`);
+    leftOver = false;
     saveReportMode(mode);
     if (president) window.setPresidentDashboardSection?.('reportInlinePanel');
     else if (supervisor) {
