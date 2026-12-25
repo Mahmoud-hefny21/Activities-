@@ -21,7 +21,7 @@ const pageRows = [
     ['graduates', 'Graduate Students', 'graduated alumni history certificate template generate']]],
   ['staff', 'Staff & roles', 'shield', 'Manage', [
     ['staff', 'Staff accounts', 'dashboard access roles permissions'],
-    ['club-leaders', 'Club leaders', 'president vice president heads students dashboard access'],
+    ['club-leaders', 'Club leaders', 'president vice president students dashboard access'],
     ['heads', 'Committee heads', 'head co-head'],
     ['supervisors', 'Faculty Advisors', 'advisor supervisor clubs'],
     ['custom-roles', 'Roles', 'create role dashboards custom'],

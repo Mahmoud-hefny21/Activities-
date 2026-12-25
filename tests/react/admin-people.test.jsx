@@ -110,7 +110,7 @@ it('lists club leaders apart from staff', async () => {
   closeAdmin();
   const leaders = await openAdmin('club-leaders', people, <Staff leaders />);
   expect(text(leaders.host.querySelector('tbody'))).toContain('Adam Said');
-  expect([...leaders.host.querySelectorAll('tbody tr')]).toHaveLength(2);
+  expect([...leaders.host.querySelectorAll('tbody tr')]).toHaveLength(1); // a committee head is in Committee heads only
 });
 
 it('protects administrators when accounts are removed together', async () => {

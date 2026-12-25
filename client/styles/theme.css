@@ -1,5 +1,6 @@
 /* A page that scrolls keeps the scrollbar's space while a popup locks it, so it does not move sideways. A short page
-   has no such space: it would be an empty strip beside the header and footer (data-scrolls: shared.js). */
+   has no such space: it would be an empty strip beside the header and footer (data-scrolls: shared.js; offline-theme.js puts
+   it there before the first paint, unless the page was short last time). */
 html[data-scrolls] { scrollbar-gutter: stable; }
 html {
   min-height: 100%;

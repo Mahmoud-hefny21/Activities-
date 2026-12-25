@@ -386,17 +386,17 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
         if (live) setSession(current => ({ ...current, message: 'Could not check your session.' }));
         return;
       }
+      // New events are approved as usual but go live only after the reports of completed events are approved. The notice
+      // is above the form, so the form waits for it (a second at most) and does not move down later.
+      const blocked = type !== 'event' && type !== null ? null : fetch('/api/post-event-reports/block-status', { cache: 'no-store' })
+        .then(response => (response.ok ? response.json() : null))
+        .then(result => { if (live && result) setBlock(result); })
+        .catch(() => { /* The server still enforces the rule. */ });
+      await Promise.race([blocked, new Promise(resolve => { setTimeout(resolve, 1000); })]);
       if (!live) return;
       state.current.role = club.role;
       setSession({ message: '', ready: true, role: club.role, club: club.name, types: club.types, permissions: club.permissions });
       if (club.role === 'head') setFormOpen(false);
-      if (type === 'event' || type === null) {
-        // New events are approved as usual but go live only after the reports of completed events are approved.
-        fetch('/api/post-event-reports/block-status', { cache: 'no-store' })
-          .then(response => (response.ok ? response.json() : null))
-          .then(result => { if (live && result) setBlock(result); })
-          .catch(() => { /* The server still enforces the rule. */ });
-      }
       // A permission taken back while the page is open: read the page again without it. A new one never interrupts work.
       if (club.role !== 'president') access = setInterval(async () => {
         const now = document.visibilityState === 'visible' && await fetch('/api/club-auth/session', { cache: 'no-store' }).then(response => (response.ok ? response.json() : null)).catch(() => null);

@@ -82,7 +82,8 @@ input, textarea, [contenteditable="true"], [contenteditable=""], [contenteditabl
 }
 
 /* A page that scrolls keeps the scrollbar's space while a popup locks it, so it does not move sideways. A short page
-   has no such space: it would be an empty strip beside the header and footer (data-scrolls: shared.js). */
+   has no such space: it would be an empty strip beside the header and footer (data-scrolls: shared.js; offline-theme.js puts
+   it there before the first paint, unless the page was short last time). */
 html[data-scrolls] { scrollbar-gutter: stable; }
 html {
   min-height: 100%;
@@ -140,7 +141,7 @@ html {
 }
 
 html {
-  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   color-scheme: light dark;
   scroll-behavior: smooth;
@@ -415,8 +416,8 @@ html.site-startup-pending .site-loading-indicator { opacity: 0; visibility: hidd
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 

@@ -1,6 +1,6 @@
 // People of the admin dashboard: staff accounts, committee heads, Faculty Advisors and club members.
 import { useMemo, useRef, useState } from 'react';
-import { confirmAction, count, isClubRole, isLeader, isStaff, mailName, number, openDashboard, peopleNames, roleLabel, runAll, send, shortDate, toast, toastError, valueText } from '../../lib/admin-api.mjs';
+import { confirmAction, count, isClubRole, isLeader, isLeaderRole, isStaff, mailName, number, openDashboard, peopleNames, roleLabel, runAll, send, shortDate, toast, toastError, valueText } from '../../lib/admin-api.mjs';
 import { committeesUrl } from './admin-committees.jsx';
 import { Button, DataList, Details, Dialog, Empty, Field, Loaded, Menu, MiuEmail, Notice, PageActions, Panel, RowTitle, Segmented, useAddress, useData, useSave } from './admin-ui.jsx';
 
@@ -122,7 +122,9 @@ export function Staff({ leaders = false }) {
   const [address, setAddress] = useAddress({ email: '', club: '', role: '', person: '' });
   const open = account => setAddress({ email: account.email }), close = () => setAddress({ email: '', club: '', role: '', person: '' });
   const customNames = useMemo(() => Object.fromEntries((custom.data?.roles || []).map(role => [role.key, role.name])), [custom.data]);
-  const ofThisPage = role => isClubRole(role) === leaders;
+  const ofThisPage = role => leaders ? isLeaderRole(role) : !isClubRole(role);
+  // The roles this page is about come first.
+  const shown = account => [...account.assignments].sort((a, b) => ofThisPage(b.role) - ofThisPage(a.role)).map(describe);
   const label = role => staff.data?.roles[role] || roleLabel(role, customNames);
   const clubsOf = item => (item.role === 'supervisor' ? item.assignedClubIds || [] : [item.clubId]).filter(Number).map(id => staff.data.clubs.find(club => club.id === Number(id))?.name || `Archived club ${id}`);
   const describe = item => { const clubs = clubsOf(item), role = item.committee ? `${item.committee} head` : label(item.role); return clubs.length ? `${role}, ${clubs.length > 2 ? count(clubs.length, 'club') : clubs.join(' and ')}` : role; };
@@ -139,7 +141,7 @@ export function Staff({ leaders = false }) {
     <Loaded sources={[staff]}>{({ accounts, clubs, roles }) => <>
       <DataList rows={accounts.filter(leaders ? isLeader : isStaff)} getKey={account => account.email} noun={[leaders ? 'club leader' : 'staff account']} searchLabel="Search by name, email, role or club" search={account => [names.name(account.email), account.email, account.assignments.map(item => [label(item.role), item.committee, ...clubsOf(item)])]} onOpen={open}
         columns={[{ key: 'name', label: 'Person', sort: account => names.name(account.email), text: account => names.name(account.email), cell: account => person(account.email, names, () => open(account)) },
-          { key: 'roles', label: 'Dashboards', sort: account => describe(account.assignments[0]), cell: account => <Tags items={account.assignments.map(describe)} /> }]}
+          { key: 'roles', label: 'Dashboards', sort: account => shown(account)[0], cell: account => <Tags items={shown(account)} /> }]}
         filters={[{ key: 'access', label: 'Role', all: 'All roles', options: [...Object.entries(roles), ...Object.entries(customNames)].filter(([value]) => ofThisPage(value)).map(([value, text]) => ({ value, label: text })), test: (account, value) => account.assignments.some(item => item.role === value) },
           { key: 'in', label: 'Club', all: 'All clubs', options: clubOptions(clubs), test: (account, value) => account.assignments.some(item => [item.clubId, ...(item.assignedClubIds || [])].map(String).includes(value)) }]}
         actions={account => <Menu label={`More for ${names.name(account.email)}`} items={[{ label: 'Edit roles', icon: 'edit', onClick: () => open(account) },

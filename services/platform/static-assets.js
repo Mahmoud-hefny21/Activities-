@@ -13,6 +13,8 @@ const IMAGE_FILE = /\.(?:png|jpe?g|gif|webp|avif|svg|ico)$/i;
 // service workers may keep a local fallback, but must ask the server before using it online.
 // Images under /assets/img are cached for a day and revalidated in the background for a week.
 function staticAssetHeaders(res, filePath) {
+  // A font file never changes under its name; kept, so text is drawn in it at once on the next page.
+  if (/\.woff2$/i.test(filePath)) return void res.setHeader('Cache-Control', IMMUTABLE);
   const hostname = String(res.req.hostname || '').toLowerCase();
   if (['localhost', '127.0.0.1', '::1'].includes(hostname)) {
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');

@@ -1,7 +1,7 @@
 // The page at /pages/workflow.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
 import { Board, Detail, request } from '../../components/staff/workflow.jsx';
-import { asset, CoreScripts, FontNoscript, FontPreload } from '../../components/shared/page-head.jsx';
+import { asset, CoreScripts, SiteFont } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -11,9 +11,8 @@ export function Head() {
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <title>{"Request workflow · MIU Activities"}</title>
       <CoreScripts />
-      <FontPreload />
+      <SiteFont />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript />
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
       <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
       <link rel="stylesheet" href={asset('/assets/css/dark.css')} />

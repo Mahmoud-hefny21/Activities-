@@ -26,5 +26,7 @@ test('the shared components render the same tags the pages used to write', () =>
   const html = renderToStaticMarkup(events.Head());
   for (const tag of ['<link rel="manifest" href="/manifest.webmanifest"/>', '<meta charSet="UTF-8"/>', '<meta name="viewport"']) expect(html).toContain(tag);
   expect(html).toContain('<link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png"/>');
-  expect(html).toContain('<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap"/></noscript>');
+  expect(html).toContain('<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin=""/>');
+  expect(html).toContain('<link rel="stylesheet" href="' + asset('/assets/css/fonts.css') + '"/>');
+  expect(html).not.toContain('fonts.googleapis.com');
 });

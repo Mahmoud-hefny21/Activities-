@@ -20,7 +20,7 @@ function Attention({ clubs, applications, staff, blocked }) {
       && ['warn', icon, `${count(missing[key].length, 'club')} with ${CLUB_GAPS[key].replace('No', 'no')}`, names(missing[key]), `/admin/clubs?needs=${key}`, 'Show'])
   ].filter(Boolean);
   if (!accounts && staff.error) items.push(['warn', 'alert', 'Clubs without a President or Faculty Advisor could not be checked', staff.error, '/admin/staff', 'Open staff']);
-  if (!items.length && !accounts) return <p className="ad-quiet" role="status">Checking the clubs…</p>;
+  if (!items.length && !accounts) return <p className="ad-quiet ad-attention-wait" role="status">Checking the clubs…</p>;
   if (!items.length) return <Notice tone="good">All clear.</Notice>;
   return <ul className="ad-attention">{items.map(([tone, icon, title, note, href, action]) => <li key={href} className={`is-${tone}`}>
     <Icon name={icon} /><div><strong>{title}</strong>{note && <span>{note}</span>}</div><Button small href={href} aria-label={`${action}: ${title}`}>{action}</Button></li>)}</ul>;

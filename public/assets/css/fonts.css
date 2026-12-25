@@ -1,0 +1,14 @@
+/* Inter comes from the site itself and is asked for in the <head>, so text is not written twice. Until it is there,
+   Arial stands in at Inter's own size (size-adjust and the rest), so no line changes its length or height. */
+@font-face {
+  font-family: "Inter"; font-style: normal; font-weight: 400 900; font-display: swap;
+  src: url("/assets/fonts/inter-latin.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Inter Fallback"; font-weight: 400 500; src: local("Arial"), local("Liberation Sans"), local("Helvetica");
+  size-adjust: 107.12%; ascent-override: 90.44%; descent-override: 22.52%; line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Inter Fallback"; font-weight: 600 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Helvetica Bold");
+  size-adjust: 104%; ascent-override: 93.15%; descent-override: 23.2%; line-gap-override: 0%;
+}

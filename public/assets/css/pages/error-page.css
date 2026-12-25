@@ -1,6 +1,6 @@
 :root {
   color-scheme: light;
-  font-family: Inter, Arial, sans-serif;
+  font-family: Inter, "Inter Fallback", Arial, sans-serif;
   color: #142033;
   background: #f5f7fb;
   --error-accent: #a51f28;

@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { adminDestination } from '../../lib/return-target.mjs';
 import { PasswordInput } from '../../components/shared/password-input.jsx';
-import { asset, CoreScripts, FontNoscript, FontPreconnect, FontPreload } from '../../components/shared/page-head.jsx';
+import { asset, CoreScripts, SiteFont } from '../../components/shared/page-head.jsx';
 import { MIU_LOGO } from '../../lib/brand.js';
 export const htmlProps = { "lang": "en" };
 
@@ -14,10 +14,8 @@ export function Head() {
       <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
       <meta name="robots" content="noindex,nofollow" />
       <title>{"Admin sign in | MIU Activities"}</title>
-      <FontPreconnect />
-      <FontPreload />
+      <SiteFont />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript />
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
       <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
       <link rel="stylesheet" href={asset('/assets/css/dark.css')} />

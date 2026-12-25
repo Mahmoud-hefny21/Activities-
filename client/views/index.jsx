@@ -28,7 +28,7 @@ import { StudentNextEvent } from '../components/student/student-next-event.jsx';
 import { StudentProfile } from '../components/student/student-profile.jsx';
 import { DetailsPrompt } from '../components/student/details-prompt.jsx';
 import { StudentCheckinAuto } from '../components/attendance/student-checkin-auto.jsx';
-import { asset, AppIcons, CoreStyles, FontNoscript, FontPreconnect, FontPreload } from '../components/shared/page-head.jsx';
+import { asset, AppIcons, CoreStyles, SiteFont } from '../components/shared/page-head.jsx';
 import { MIU_LOGO } from '../lib/brand.js';
 
 export const htmlProps = { "lang": "en" };
@@ -48,11 +48,9 @@ export function Head() {
       <script src={asset('/assets/js/auth-route-pending.js')}></script>
       <script src={asset('/assets/js/clubs-page.js')}></script>
       <title>{"MIU Activities"}</title>
-      <FontPreconnect />
       <link rel="preconnect" href="https://res.cloudinary.com" />
-      <FontPreload />
+      <SiteFont />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript />
       <CoreStyles />
       <link rel="stylesheet" href={asset('/assets/css/event-modal.css')} />
       <AppIcons />

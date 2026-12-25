@@ -1,6 +1,6 @@
 // The page at /pages/ask-ai.html, served by Express (services/platform/react-pages.js) from this file.
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { asset, AppIcons, CoreScripts, FontNoscript, FontPreconnect, FontPreload, PageMeta, pageFrame } from '../../components/shared/page-head.jsx';
+import { asset, AppIcons, CoreScripts, PageMeta, pageFrame, SiteFont } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -10,10 +10,8 @@ export function Head() {
       <CoreScripts />
       <meta name="description" content="Ask questions about MIU student clubs, events, announcements, and applications." />
       <title>{"Ask AI · MIU Activities"}</title>
-      <FontPreconnect />
-      <FontPreload weights="400;500;600;700;800" />
+      <SiteFont />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript weights="400;500;600;700;800" />
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
       <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
       <link rel="stylesheet" href={asset('/assets/css/dark.css')} />

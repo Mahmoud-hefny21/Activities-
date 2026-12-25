@@ -1,6 +1,6 @@
 // The page at /speaker-intake.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
-import { asset, AppIcons, FontNoscript, FontPreload, PageMeta } from '../components/shared/page-head.jsx';
+import { asset, AppIcons, PageMeta, SiteFont } from '../components/shared/page-head.jsx';
 import { MIU_SEAL_SMALL } from '../lib/brand.js';
 export const htmlProps = { "lang": "en" };
 
@@ -10,9 +10,8 @@ export function Head() {
       <PageMeta />
       <meta name="robots" content="noindex, nofollow" />
       <title>{"Speaker proposal · MIU Activities"}</title>
-      <FontPreload />
+      <SiteFont />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontNoscript />
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
       <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
       <link rel="stylesheet" href={asset('/assets/css/dark.css')} />

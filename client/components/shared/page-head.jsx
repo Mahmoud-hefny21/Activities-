@@ -2,15 +2,16 @@
 // To ship a changed stylesheet or classic script, bump its version here once: every page follows.
 
 const VERSIONS = {
-  '/assets/css/base.css': '20261225hold2',
+  '/assets/css/fonts.css': '20261226inter1',
+  '/assets/css/base.css': '20261226still1',
   '/assets/css/content-pagination.css': '20261202undo1',
   '/assets/css/dark.css': '20261225clean1',
   '/assets/css/event-modal.css': '20261225clean1',
   '/assets/css/features.css': '20261225clean1',
-  '/assets/css/mobile-sidebars.css': '20261225members1',
+  '/assets/css/mobile-sidebars.css': '20261226still1',
   '/assets/css/modal-controls.css': '20261225clean1',
   '/assets/css/offline.css': '20261216webp1',
-  '/assets/css/pages/admin.css': '20261225quick1',
+  '/assets/css/pages/admin.css': '20261226still1',
   '/assets/css/pages/admin-login.css': '20261202undo1',
   '/assets/css/pages/applicant-login.css': '20261207ui1',
   '/assets/css/staff-dashboard.css': '20261225line1',
@@ -21,7 +22,7 @@ const VERSIONS = {
   '/assets/css/pages/club-dashboard-ref.css': '20261225clean1',
   '/assets/css/pages/content-form.css': '20261225clean1',
   '/assets/css/pages/dashboard-hero.css': '20261225clean1',
-  '/assets/css/pages/error-page.css': '20261225clean1',
+  '/assets/css/pages/error-page.css': '20261226still1',
   '/assets/css/pages/event-reports.css': '20261225filters1',
   '/assets/css/pages/events.css': '20261225clean1',
   '/assets/css/pages/feed.css': '20261225clean1',
@@ -33,14 +34,14 @@ const VERSIONS = {
   '/assets/css/pages/password-recovery.css': '20261202undo1',
   '/assets/css/pages/portal-details.css': '20261225clean1',
   '/assets/css/pages/post-event-reports.css': '20261221dean1',
-  '/assets/css/pages/privacy-policy.css': '20261225clean1',
+  '/assets/css/pages/privacy-policy.css': '20261226still1',
   '/assets/css/pages/public-listings.css': '20261225clean1',
   '/assets/css/pages/reverse-attendance.css': '20261225clean1',
   '/assets/css/pages/saved.css': '20261223saved1',
   '/assets/css/pages/speaker-requests.css': '20261225clean1',
   '/assets/css/pages/supervisor-dashboard.css': '20261225clean1',
   '/assets/css/pages/workflow.css': '20261225filters1',
-  '/assets/css/redesign.css': '20261226same1',
+  '/assets/css/redesign.css': '20261226still1',
   '/assets/css/responsive.css': '20261225filters1',
   '/assets/css/sidebar-clean.css': '20261223tidy1',
   '/assets/css/site-polish.css': '20261225clean1',
@@ -54,13 +55,13 @@ const VERSIONS = {
   '/assets/js/google-signin-button.js': '20261201pill2',
   '/assets/js/inline-actions.js': '20261122csp1',
   '/assets/js/layout.js': '20261225menu1',
-  '/assets/js/offline-theme.js': '20261217paint1',
+  '/assets/js/offline-theme.js': '20261226still1',
   '/assets/js/public-live-data.js': '20261207local1',
   '/assets/js/pwa-register.js': '20261223tidy1',
   '/assets/js/saved-content.js': '20261207confirm1',
   '/assets/js/search-text.js': '20261202search1',
-  '/assets/js/shared.js': '20261225select1',
-  '/assets/js/site-loading.js': '20261225quick1',
+  '/assets/js/shared.js': '20261226still1',
+  '/assets/js/site-loading.js': '20261226still1',
   '/assets/js/story-layout-editor.js': '20261202sharemenu',
   '/assets/js/story-share-card.js': '20261202sharemenu',
   '/assets/js/student-fields.js': '20261224majors1',
@@ -73,8 +74,6 @@ export function asset(path) {
   return version ? `${path}?v=${version}` : path;
 }
 
-const FONT_WEIGHTS = '400;500;600;700;800;900';
-const FONT_CSS = `https://fonts.googleapis.com/css2?family=Inter:wght@${FONT_WEIGHTS}&display=swap`;
 const VIEWPORT = 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover';
 const ZOOM_VIEWPORT = 'width=device-width, initial-scale=1, viewport-fit=cover';
 const APP_ICON = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png';
@@ -89,30 +88,14 @@ export function PageMeta() {
   );
 }
 
-export function FontPreconnect() {
+// Inter, from the site itself (public/assets/css/fonts.css), asked for before anything is drawn.
+export function SiteFont() {
   return (
     <>
-      <link rel="preconnect" href="https://fonts.googleapis.com" />
-      <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+      <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossOrigin="" />
+      <link rel="stylesheet" href={asset('/assets/css/fonts.css')} />
     </>
   );
-}
-
-export function FontPreload() {
-  return <link rel="preload" as="style" href={FONT_CSS} data-async-style="" />;
-}
-
-export function FontNoscript() {
-  return (
-    <noscript>
-      <link rel="stylesheet" href={FONT_CSS} />
-    </noscript>
-  );
-}
-
-// The whole font set, for pages that need nothing special.
-export function SiteFont() {
-  return <><FontPreconnect /><FontPreload /><FontNoscript /></>;
 }
 
 export function AppIcons() {

@@ -53,7 +53,7 @@ anything users see or do. Read all of this before changing code.
 - Who is in a club: the list inside each club (`memberRoster`) and accepted applications are what the site writes. The `ClubMember` table (migration 023) links them to the
   club, the student account and the application, and the database's own triggers keep it right: never write to it. `database/query.js` finds a person's clubs in it;
   without the table it reads the lists as before. The view `ClubMemberSource` lists what a club wrote differently from the student account.
-- Presidents, vice presidents, heads and ushers are students, never staff: in Admin they are under "Club leaders", and "Staff accounts" counts only the university's people (`isStaff` in `client/lib/admin-api.mjs`).
+- Presidents, vice presidents, heads and ushers are students, never staff: in Admin the first two are under "Club leaders" and heads under "Committee heads", and "Staff accounts" counts only the university's people (`isStaff` in `client/lib/admin-api.mjs`).
 - Whoever gets a role in a club (head, co-head, vice president, president) is in its members list: `openBadges().set` adds them (`services/clubs/new-member.js`).
   At every sign-in `syncPersonToClubs` (`server.js`) adds a leader who is still missing and fills in
   what their clubs do not know from the profile. It never replaces what a club or the university wrote; only an edit by the student does.

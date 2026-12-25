@@ -1,6 +1,6 @@
 // Server-only template private:admin-dashboard-v2 (services/platform/react-pages.js), filled in by the server.
 import { Slot } from '../lib/slot.js';
-import { asset, CoreScripts, CoreStyles, FontNoscript, FontPreconnect, FontPreload } from '../components/shared/page-head.jsx';
+import { asset, CoreScripts, CoreStyles, SiteFont } from '../components/shared/page-head.jsx';
 import { Directory, Sidebar } from '../components/admin/admin-sidebar.jsx';
 import { Icon, Loading } from '../components/admin/admin-ui.jsx';
 import { MIU_LOGO } from '../lib/brand.js';
@@ -18,9 +18,7 @@ export function Head() {
       <script src={asset('/assets/js/student-fields.js')}></script>
       <CoreScripts />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
-      <FontPreconnect />
-      <FontPreload />
-      <FontNoscript />
+      <SiteFont />
       <CoreStyles />
       <Slot name="TOOL_STYLES" />
       <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
