@@ -6,16 +6,13 @@ import { holdCheckpointSpace, loadClubReviewNotifications } from '../../client/c
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.clear(); });
 
-test('club workflow checkpoints preserve permit routes, attendance, history, notifications and sync errors', async () => {
+test('club workflow checkpoints preserve permit routes, attendance, history and sync errors', async () => {
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
   const get = id => container.querySelector('#' + id);
   const panel = get('approvalCheckpointPanel');
   const track = get('approvalCheckpointTrack');
   const history = get('approvalCheckpointMoreList');
-  const notice = get('clubReviewNotifications');
   const historyDialog = get('approvalCheckpointMoreDialog');
-  notice.showModal = () => { notice.open = true; };
-  notice.close = () => { notice.open = false; };
   const permit = {
     id: 7, type: 'entry_permit', title: 'Club entry', status: 'pending_pr', updatedAt: '2035-07-15',
     workflowHistory: [{ role: 'security', action: 'approve', createdAt: '2035-07-14' },
@@ -39,19 +36,14 @@ test('club workflow checkpoints preserve permit routes, attendance, history, not
   expect(history.querySelector('.is-attendance .approval-request-state').textContent).toContain('Waiting for SSO');
   expect([...history.querySelectorAll('h3')].map(node => node.textContent)).toEqual(['In progress \u00b7 2', 'History \u00b7 1']);
   expect(get('approvalCheckpointMoreBtn').textContent).toBe('All requests \u00b7 3');
-  expect(notice.open).toBe(true);
-  expect(get('clubReviewNotificationList').textContent).toBe('Club entry: PR left a comment. Comment: Confirmed');
-  get('dismissNotificationBtn').click();
-  expect(notice.open).toBe(false);
-  expect(JSON.parse(localStorage.getItem('miu-club-notifications-seen:1')).keys).toEqual(['7:13']);
 
-  await act(() => loadClubReviewNotifications(false));
+  await act(() => loadClubReviewNotifications());
   expect(panel.classList.contains('hidden')).toBe(true);
   expect(track.childElementCount).toBe(0);
   expect(history.textContent).toBe('No requests yet.');
   expect(get('approvalCheckpointMoreBtn').classList.contains('hidden')).toBe(true);
   historyDialog.open = true;
-  await act(() => loadClubReviewNotifications(false));
+  await act(() => loadClubReviewNotifications());
   expect(track.childElementCount).toBe(0);
   expect(panel.classList.contains('hidden')).toBe(false);
   expect(history.textContent).toContain('Could not sync request history');
@@ -70,7 +62,7 @@ test('an empty dashboard shows the panel again for attendance or request history
   vi.stubGlobal('fetch', fetch);
   async function refresh(items, records) {
     fetch.mockResolvedValueOnce(ok(items)).mockResolvedValueOnce(ok(records));
-    await act(() => loadClubReviewNotifications(false));
+    await act(() => loadClubReviewNotifications());
   }
 
   await refresh([], []);
@@ -100,7 +92,7 @@ test('a refresh holds the strip\'s last height until the requests arrive, and no
   vi.stubGlobal('fetch', fetch);
   const load = async items => {
     fetch.mockResolvedValueOnce(ok(items)).mockResolvedValueOnce(ok([]));
-    await act(() => loadClubReviewNotifications(false));
+    await act(() => loadClubReviewNotifications());
   };
 
   holdCheckpointSpace();

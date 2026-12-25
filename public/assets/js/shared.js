@@ -101,8 +101,8 @@
       return ({ organizer: 'Organizer', usher: 'Usher', president: 'President', vice_president: 'Vice President', head: 'Head' })[record?.eventParticipation?.role] || 'Attendee';
     },
     initModalControls() {
-      const closeButtonSelector = 'button[aria-label*="close" i], button[aria-label*="exit" i], button[title*="close" i], button[class*="close" i], button[id*="close" i], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-review-notice-close, .club-feedback-dialog-close, .attachment-preview-close';
-      const closeRailTargetSelector = '.request-dialog-inner, .calendar-panel, .modal-card, .event-modal-panel, .member-directory-inner, .member-dialog-inner, .status-overview-inner, .review-history-inner, .approval-checkpoint-more-inner, .attachment-preview-panel, .club-feedback-dialog, .club-review-notice-content, .attendance-review-panel, .committee-attendance-inner, .committee-availability-dialog, .attendance-review-dialog, .committee-sidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar';
+      const closeButtonSelector = 'button[aria-label*="close" i], button[aria-label*="exit" i], button[title*="close" i], button[class*="close" i], button[id*="close" i], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-feedback-dialog-close, .attachment-preview-close';
+      const closeRailTargetSelector = '.request-dialog-inner, .calendar-panel, .modal-card, .event-modal-panel, .member-directory-inner, .member-dialog-inner, .status-overview-inner, .review-history-inner, .approval-checkpoint-more-inner, .attachment-preview-panel, .club-feedback-dialog, .attendance-review-panel, .committee-attendance-inner, .committee-availability-dialog, .attendance-review-dialog, .committee-sidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar';
       const moveCloseButtonToRail = (button) => {
         if (!(button instanceof HTMLElement) || button.closest('.modal-close-rail, .request-dialog-close-rail')) return;
         if (button.closest('.committee-inline-panel')) return;
@@ -485,6 +485,29 @@ document.addEventListener('click', event => {
     timer = setTimeout(hide, 3000);
   }
 
+  // Keeps the message above every popup, also one that opens or closes while it shows. A modal <dialog> covers and
+  // disables all that is outside it, so the message moves into the open one (its Undo and × work there) and out again.
+  let onTop = null;
+  function keepToastOnTop(node) {
+    onTop?.disconnect(); onTop = null;
+    if (typeof node?.showPopover !== 'function') return;
+    const place = first => {
+      const shows = Boolean(node.querySelector('.saved-toast'));
+      const modals = shows ? [...document.querySelectorAll('dialog:modal')].filter(dialog => dialog.getClientRects().length) : [];
+      const home = modals.find(dialog => dialog === document.activeElement?.closest('dialog')) || modals.at(-1) || document.body;
+      if (first || !node.isConnected || node.parentNode !== home) {
+        if (node.isConnected && node.matches(':popover-open')) node.hidePopover();
+        if (node.parentNode !== home) home.append(node);
+        if (shows) { node.popover = 'manual'; node.showPopover(); }
+      }
+      if (!shows) { onTop?.disconnect(); onTop = null; }
+    };
+    onTop = new MutationObserver(() => place(false));
+    onTop.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['open'] });
+    place(true);
+  }
+  window.miuKeepToastOnTop = keepToastOnTop;
+
   function showSavedToast(rawOptions) {
     const opts = typeof rawOptions === 'string' ? { title: rawOptions } : (rawOptions && typeof rawOptions === 'object' ? rawOptions : {});
     const normalized = {
@@ -577,6 +600,7 @@ document.addEventListener('click', event => {
     pill.append(closeBtn);
 
     region.replaceChildren(pill);
+    keepToastOnTop(region);
     scheduleHide(normalized);
   }
 

@@ -849,20 +849,6 @@ export function Body() {
                 </div>
               </div>
               {' '}
-              <dialog id="clubReviewNotifications" className="club-review-notice-dialog" aria-labelledby="clubReviewNoticeTitle">
-                <div className="club-review-notice-content">
-                  <button id="dismissNotificationBtn" type="button" className="club-review-notice-close" aria-label="Close notifications">
-                    ×
-                  </button>
-                  {' '}
-                  <span className="admin-eyebrow">PRESIDENT DASHBOARD</span>
-                  {' '}
-                  <h2 id="clubReviewNoticeTitle">Review updates from the approval team</h2>
-                  {' '}
-                  <div id="clubReviewNotificationList"></div>
-                </div>
-              </dialog>
-              {' '}
               <section id="approvalCheckpointPanel" className="approval-checkpoints hidden" aria-label="Application workflow checkpoints">
                 <div id="approvalCheckpointTrack" className="approval-checkpoint-track" aria-live="polite"></div>
                 {' '}

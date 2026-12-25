@@ -91,7 +91,7 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
     } catch (failure) { setError(failure.message); }
     setBusy(false);
   }
-  // The certificate goes to the graduate's own email, as a PDF. The answer is written in the popup: a toast would be behind it.
+  // The certificate goes to the graduate's own email, as a PDF. The answer is written in the popup.
   async function email(certificate) {
     if (!await confirmAction({ title: `Email the certificate to ${person.name}?`, confirm: 'Send email', message: `It is sent as a PDF to ${person.email}.` })) return;
     setBusy(true); setError(''); setSentTo('');

@@ -106,7 +106,7 @@
   .event-timeline-content, .feed-timeline-content, .event-page-content,
   .event-modal-panel, .calendar-day-events-panel, .detail-logo-frame, .detail-requirements, .details-section,
   .committee-request-card, .attendance-record-card,
-  .member-dialog-inner, .club-review-notice-dialog, .admin-section,
+  .member-dialog-inner, .admin-section,
   .empty-state, .my-form-card, .admin-member-directory-card
 ) {
   background-color: var(--bg-panel) !important;
@@ -427,11 +427,11 @@ html[data-theme="dark"] body #communityFeedList .feed-post-text .feed-read-more 
   color: var(--miu-dark-accent) !important;
 }
 html[data-theme="dark"] body .workflow-stages li.is-done { color: var(--success); }
-html[data-theme="dark"] body :is(.attachment-preview-close, .club-detail-close, .club-review-notice-close, .calendar-close-btn, .modal-close-rail button) {
+html[data-theme="dark"] body :is(.attachment-preview-close, .club-detail-close, .calendar-close-btn, .modal-close-rail button) {
   background: var(--bg-soft) !important;
   color: var(--text-main) !important;
   border-color: var(--border-color) !important;
 }
-html[data-theme="dark"] body :is(.attachment-preview-close, .club-detail-close, .club-review-notice-close, .calendar-close-btn, .modal-close-rail button):hover {
+html[data-theme="dark"] body :is(.attachment-preview-close, .club-detail-close, .calendar-close-btn, .modal-close-rail button):hover {
   background: var(--bg-strong) !important;
 }

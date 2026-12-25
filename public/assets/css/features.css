@@ -661,7 +661,7 @@
 .attendance-qr-result { margin: 18px auto 26px; padding: 20px; max-width: 420px; text-align: center; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-soft); }
 
 /* Keep modal close controls reachable while their content scrolls. */
-:is(button[aria-label^="Close"], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-review-notice-close, .club-feedback-dialog-close, .attachment-preview-close) {
+:is(button[aria-label^="Close"], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-feedback-dialog-close, .attachment-preview-close) {
   background-color: rgba(15, 23, 42, .2);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
@@ -707,16 +707,6 @@
   backdrop-filter: blur(12px);
 }
 
-.club-review-notice-content > .club-review-notice-close {
-  position: sticky;
-  top: 8px;
-  float: right;
-  margin: -10px -10px -44px 8px;
-  background: rgba(15, 23, 42, .2);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-}
-
 .attachment-preview-dialog .attachment-preview-panel > .attachment-preview-close {
   background: rgba(255, 255, 255, .16) !important;
   -webkit-backdrop-filter: blur(12px) saturate(1.15) !important;
@@ -729,7 +719,7 @@
   border-color: transparent !important;
 }
 
-:root[data-theme="dark"] body :is(.club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-review-notice-close, .club-feedback-dialog-close, .attachment-preview-close) {
+:root[data-theme="dark"] body :is(.club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-feedback-dialog-close, .attachment-preview-close) {
   border-color: color-mix(in srgb, var(--text-main) 24%, transparent) !important;
 }
 
@@ -739,7 +729,7 @@
 @media (max-width: 1120px) { :root { --sticky-site-header-height: 70px; } }
 @media (max-width: 520px) { :root { --sticky-site-header-height: 66px; } }
 
-body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[title*="close" i], button[class*="close" i], button[id*="close" i], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-review-notice-close, .club-feedback-dialog-close, .attachment-preview-close):not(.event-modal-close) {
+body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[title*="close" i], button[class*="close" i], button[id*="close" i], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-feedback-dialog-close, .attachment-preview-close):not(.event-modal-close) {
   position: sticky !important;
   top: 8px !important;
   z-index: 20;
@@ -755,13 +745,13 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
   text-shadow: 0 1px 2px color-mix(in srgb, var(--bg-panel) 70%, transparent);
 }
 
-body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[title*="close" i], button[class*="close" i], button[id*="close" i], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-review-notice-close, .club-feedback-dialog-close, .attachment-preview-close):not(.event-modal-close):hover {
+body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[title*="close" i], button[class*="close" i], button[id*="close" i], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-feedback-dialog-close, .attachment-preview-close):not(.event-modal-close):hover {
   background: color-mix(in srgb, var(--bg-panel) 72%, var(--primary-700, #9f2028) 28%) !important;
   color: var(--primary-700, #9f2028) !important;
   border-color: var(--primary-700, #9f2028) !important;
 }
 
-body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[title*="close" i], button[class*="close" i], button[id*="close" i], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-review-notice-close, .club-feedback-dialog-close, .attachment-preview-close):not(.event-modal-close):focus-visible {
+body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[title*="close" i], button[class*="close" i], button[id*="close" i], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-feedback-dialog-close, .attachment-preview-close):not(.event-modal-close):focus-visible {
   outline: 3px solid color-mix(in srgb, var(--primary-700, #9f2028) 45%, transparent);
   outline-offset: 2px;
 }

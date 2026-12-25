@@ -102,3 +102,20 @@ test.each([
   act(() => { vi.advanceTimersByTime(1); });
   expect(document.querySelector('.saved-toast')).toBeNull();
 });
+
+test('every message asks to be kept above open popups, and leaves the page cleanly from inside one', () => {
+  const keep = vi.fn();
+  vi.stubGlobal('miuKeepToastOnTop', keep);
+  const { unmount } = render(<ToastViewport />);
+  expect(keep).not.toHaveBeenCalled();
+  act(() => { showSavedToast('Saved'); });
+  const region = document.querySelector('.saved-toast-region');
+  expect(keep).toHaveBeenLastCalledWith(region);
+  act(() => { showSavedToast('Saved again'); });
+  expect(keep).toHaveBeenCalledTimes(2);
+  const popup = document.body.appendChild(document.createElement('dialog'));
+  popup.append(region);
+  unmount();
+  expect(document.querySelector('.saved-toast-region')).toBeNull();
+  popup.remove(); vi.unstubAllGlobals();
+});

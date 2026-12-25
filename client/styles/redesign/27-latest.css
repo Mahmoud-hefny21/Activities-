@@ -292,3 +292,6 @@ html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .club
   html body main:is(:has(> .miu-ref-hero), :has(> .events-page > .miu-ref-hero)) > .page-back-inline,
   html.clubs-page body main.app-container:has(> #homeView.active) > .page-back-inline { margin-left: 0; }
 }
+
+/* The message of a save, shown above every popup (keepToastOnTop in shared.js): without the browser's own popover box. */
+.saved-toast-region[popover] { bottom: auto; margin-block: 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit; }

@@ -190,7 +190,7 @@ export async function openClubPortal(initialSession = null) {
       window.siteStartup?.afterStartup?.(async () => {
         const results = await Promise.allSettled([
           loadPresidentApplicationForm(),
-          loadClubReviewNotifications(false),
+          loadClubReviewNotifications(),
           loadClubMembers()
         ]);
         if (results[0].status === 'rejected') {

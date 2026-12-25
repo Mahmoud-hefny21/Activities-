@@ -202,11 +202,7 @@ function connectSwipeBack() {
     if (state === 'pending' && (event.touches.length > 1 || event.defaultPrevented)) { reset(); return; }
     const point = event.touches[0], dx = point.clientX - startX, dy = point.clientY - startY;
     if (state === 'pending') {
-      if (Math.abs(dx) < LOCK && Math.abs(dy) < LOCK) {
-        // Already to the right: a browser that starts its own scroll here no longer lets go of the touch.
-        if (dx > 2 && dx > 2 * Math.abs(dy) && event.cancelable) event.preventDefault();
-        return;
-      }
+      if (Math.abs(dx) < LOCK && Math.abs(dy) < LOCK) return;
       // Mostly vertical, or moving left: this is a scroll, leave it alone.
       if (Math.abs(dy) > Math.abs(dx) || dx <= 0) { reset(); return; }
       // The page already scrolls: the browser no longer lets go of this touch.

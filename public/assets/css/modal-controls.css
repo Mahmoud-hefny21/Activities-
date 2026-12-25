@@ -13,7 +13,6 @@ body :is(
   .calendar-close-btn,
   .close-btn,
   .request-dialog-close,
-  .club-review-notice-close,
   .club-feedback-dialog-close,
   .attachment-preview-close
 ) {
@@ -42,7 +41,7 @@ body :is(
   pointer-events: none;
 }
 
-.modal-close-rail > :is(button, .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-review-notice-close, .club-feedback-dialog-close, .attachment-preview-close),
+.modal-close-rail > :is(button, .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-feedback-dialog-close, .attachment-preview-close),
 .request-dialog .request-dialog-close-rail .request-dialog-close {
   position: relative !important;
   top: 8px !important;
@@ -74,8 +73,7 @@ body :is(
 }
 
 .club-detail-card > .club-detail-close,
-#applicationView .app-form-card > .application-exit,
-.club-review-notice-content > .club-review-notice-close {
+#applicationView .app-form-card > .application-exit {
   position: sticky !important;
   top: var(--modal-close-safe-top) !important;
   z-index: 30 !important;
@@ -109,7 +107,6 @@ dialog::backdrop {
     .calendar-close-btn,
     .close-btn,
     .request-dialog-close,
-    .club-review-notice-close,
     .club-feedback-dialog-close,
     .attachment-preview-close
   ) {
@@ -225,7 +222,7 @@ dialog::backdrop {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body :is(button[aria-label*="close" i], button[aria-label*="exit" i], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-review-notice-close, .club-feedback-dialog-close, .attachment-preview-close) { transition: none; }
+  body :is(button[aria-label*="close" i], button[aria-label*="exit" i], .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-feedback-dialog-close, .attachment-preview-close) { transition: none; }
 }
 
 /* Inline dashboard sections keep their dismissal in dashboard navigation. */
@@ -296,7 +293,7 @@ dialog::backdrop {
   button[class*="close" i], button[class*="exit" i], button[id*="close" i]
 ):disabled { opacity: .55; cursor: not-allowed; }
 
-:root body .modal-close-rail > :is(button, .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-review-notice-close, .club-feedback-dialog-close, .attachment-preview-close) {
+:root body .modal-close-rail > :is(button, .club-detail-close, .calendar-close-btn, .close-btn, .request-dialog-close, .club-feedback-dialog-close, .attachment-preview-close) {
   position: relative !important;
   top: 8px !important;
   z-index: 1 !important;
@@ -320,12 +317,6 @@ dialog::backdrop {
   top: 12px !important;
   right: 12px !important;
   margin: 0 !important;
-}
-
-:root body .club-review-notice-content > .club-review-notice-close {
-  position: relative !important;
-  float: right !important;
-  margin: 0 0 8px 8px !important;
 }
 
 :root body .event-modal-panel > .event-modal-close {

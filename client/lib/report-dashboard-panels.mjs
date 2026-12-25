@@ -199,7 +199,7 @@ export function connectReportDashboardPanels() {
     // The phone's own Back with one report open goes to the list of reports.
     if (!panel.hidden && window.miuInnerView) { history.pushState({ miuDashboardInline: true }, ''); window.miuInnerView.back(); return; }
     // One recorded step back, so a refresh or the next Back does not find this section still open.
-    if (!panel.hidden) window.miuDashboardGoBack?.();
+    if (!panel.hidden && window.miuDashboardGoBack?.()) return;
     if (event.state?.miuDashboardInline || !panel.hidden) deactivate();
   }, listenerOptions);
   document.addEventListener('click', async event => {

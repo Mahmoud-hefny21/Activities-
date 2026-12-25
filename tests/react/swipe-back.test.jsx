@@ -202,8 +202,6 @@ test('goes back over a field nobody types in, and in a dashboard section that is
   const field = container.querySelector('input');
   field.blur();
   touch(field, 'touchstart', 10, 80);
-  // The first small move to the right is held, before the browser starts a scroll of its own.
-  expect(touch(field, 'touchmove', 16, 80).defaultPrevented).toBe(true);
   expect(touch(field, 'touchmove', 600, 85).defaultPrevented).toBe(true);
   touch(field, 'touchend', 600, 85);
   await vi.waitFor(() => expect(back).toHaveBeenCalled());

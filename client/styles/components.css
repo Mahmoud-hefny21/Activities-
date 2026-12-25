@@ -437,42 +437,6 @@
 .president-recent-applicant .badge { flex: 0 0 auto; }
 .president-recent-applicant .secondary-btn { flex: 0 0 auto; padding: 7px 12px; }
 
-.club-review-notice-dialog {
-  position: fixed;
-  inset: 0;
-  width: min(620px, calc(100% - 32px));
-  max-width: none;
-  max-height: min(80vh, 520px);
-  margin: auto;
-  padding: 0;
-  overflow: auto;
-  border: 1px solid var(--warning-border);
-  border-radius: var(--radius-xl);
-  background: var(--warning-bg);
-  color: var(--text-main);
-  box-shadow: var(--shadow-xl);
-}
-.club-review-notice-dialog::backdrop { background: rgba(15, 23, 42, .56); backdrop-filter: blur(3px); }
-.club-review-notice-content { position: relative; padding: 28px; }
-.club-review-notice-content h2 { margin: 8px 44px 10px 0; font-size: clamp(1.15rem, 3vw, 1.45rem); }
-.club-review-notice-message { margin: 0; color: var(--text-muted); line-height: 1.65; }
-.club-review-notice-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-full);
-  background: var(--bg-panel);
-  color: var(--text-main);
-  font-size: 1.55rem;
-  line-height: 1;
-  cursor: pointer;
-}
-.club-review-notice-close:hover { border-color: var(--primary-600); color: var(--primary-700); }
 .approval-checkpoints {
   margin: 5px 0 7px;
   padding: 8px 14px;

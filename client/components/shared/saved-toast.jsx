@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 const BUS_EVENT = 'miu:saved-toast';
@@ -77,6 +77,7 @@ export function ToastViewport() {
   const hoveredRef = useRef(false);
   const undoingRef = useRef(false);
   const activeToastRef = useRef(null);
+  const regionRef = useRef(null);
 
   const clearTimer = () => {
     if (timerRef.current) {
@@ -110,6 +111,10 @@ export function ToastViewport() {
       clearTimer();
     };
   }, []);
+
+  // Above any open popup (shared.js). It goes back to the page before React takes it away.
+  useLayoutEffect(() => { if (toast) window.miuKeepToastOnTop?.(regionRef.current); }, [toast]);
+  useLayoutEffect(() => { const region = regionRef.current; return () => { if (region && region.parentNode !== document.body) document.body.append(region); }; }, []);
 
   const dismiss = () => {
     clearTimer();
@@ -154,7 +159,7 @@ export function ToastViewport() {
   };
 
   const region = (
-    <div className="saved-toast-region" aria-live="polite" aria-atomic="true">
+    <div ref={regionRef} className="saved-toast-region" aria-live="polite" aria-atomic="true">
       {toast ? (
         <div
           key={toast.id}

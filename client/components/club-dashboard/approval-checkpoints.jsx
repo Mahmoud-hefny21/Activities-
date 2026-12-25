@@ -256,11 +256,8 @@ async function refreshPresidentSidebarUnread({ onlyMembers = false } = {}) {
   } catch { /* Keep the last known section counts until the database reconnects. */ }
 }
 
-export async function loadClubReviewNotifications(showNotifications = true) {
-  const dialog = document.getElementById('clubReviewNotifications');
-  const list = document.getElementById('clubReviewNotificationList');
-  const dismissBtn = document.getElementById('dismissNotificationBtn');
-  if (!dialog || !list) return;
+export async function loadClubReviewNotifications() {
+  if (!document.getElementById('approvalCheckpointPanel')) return;
   if (approvalCheckpointRefreshInProgress) return;
   approvalCheckpointRefreshInProgress = true;
   try {
@@ -274,75 +271,6 @@ export async function loadClubReviewNotifications(showNotifications = true) {
     if (!Array.isArray(items) || !Array.isArray(attendanceRecords)) throw new Error('The database returned an unexpected workflow response.');
     renderApprovalCheckpoints(items, attendanceRecords);
     window.dashboardUnread?.update('eventAttendance', attendanceRecords.map((record) => `${record.itemType}:${record.eventRequestId}:${record.email}:${record.attendedAt}`));
-    if (!showNotifications) return;
-    const actionableUpdates = items.flatMap((item) => (Array.isArray(item.workflowHistory) ? item.workflowHistory : [])
-      .filter((event) => ['request_edit', 'reject', 'comment', 'returned_to_pr', 'returned_to_english', 'returned_to_security'].includes(event.action)
-        && ['pr', 'english', 'security', 'dean'].includes(event.role))
-      .map((event) => ({
-        item,
-        event,
-        key: `${item.id}:${event._id || event.id || `${event.action}:${new Date(event.createdAt || 0).getTime()}`}`
-      })))
-      .sort((left, right) => new Date(right.event.createdAt || 0) - new Date(left.event.createdAt || 0));
-    const storageKey = `miu-club-notifications-seen:${state.clubAccount?.id || 'unknown'}`;
-    let seenThrough = 0;
-    let seenKeys = [];
-    try {
-      const savedState = JSON.parse(localStorage.getItem(storageKey) || 'null');
-      if (Array.isArray(savedState)) {
-        seenKeys = savedState;
-      } else if (savedState && typeof savedState === 'object') {
-        seenThrough = Number(savedState.seenThrough) || 0;
-        seenKeys = Array.isArray(savedState.keys) ? savedState.keys : [];
-      }
-    } catch {
-      seenKeys = [];
-    }
-    const seenSet = new Set(seenKeys);
-    const latestUpdate = actionableUpdates[0];
-    if (!latestUpdate) return;
-    const dismissedKey = `${storageKey}:dismissed:${encodeURIComponent(latestUpdate.key)}`;
-    let wasDismissed = false;
-    try { wasDismissed = localStorage.getItem(dismissedKey) === '1'; } catch { /* Use the seen list if storage reads are unavailable. */ }
-    if (wasDismissed || seenSet.has(latestUpdate.key) || new Date(latestUpdate.event.createdAt || 0).getTime() <= seenThrough) return;
-
-    const roleLabels = { supervisor: 'Faculty Advisor', pr: 'PR', english: 'English Department', security: 'Security Office', dean: 'Dean' };
-    const actionLabels = {
-      request_edit: 'requested changes',
-      reject: 'rejected the request',
-      comment: 'left a comment',
-      returned_to_pr: 'returned the request to PR for another review',
-      returned_to_english: 'returned the request to English for another review',
-      returned_to_security: 'returned the permit to the Security Office for another review'
-    };
-    const { item, event } = latestUpdate;
-    const role = roleLabels[event.role] || 'Approval team';
-    const note = String(event.comment || '').trim();
-    const message = `${item.title || 'Club request'}: ${role} ${actionLabels[event.action] || 'updated the request'}${note ? `. Comment: ${note}` : '.'}`;
-    mountInHost(list, <p className="club-review-notice-message">{message}</p>);
-    dialog.dataset.pendingNotificationKeys = JSON.stringify([latestUpdate.key]);
-    dialog.dataset.pendingNotificationTimestamp = String(new Date(event.createdAt || 0).getTime());
-    if (!dialog.open) dialog.showModal();
-    const markPendingNotificationsSeen = () => {
-      try {
-        const pendingKeys = JSON.parse(dialog.dataset.pendingNotificationKeys || '[]');
-        const savedState = JSON.parse(localStorage.getItem(storageKey) || 'null');
-        const savedKeys = Array.isArray(savedState) ? savedState : (Array.isArray(savedState?.keys) ? savedState.keys : []);
-        const nextSeenThrough = Math.max(
-          Number(savedState?.seenThrough) || 0,
-          Number(dialog.dataset.pendingNotificationTimestamp) || 0
-        );
-        const nextSeenKeys = [...new Set([...savedKeys, ...pendingKeys])].slice(-100);
-        localStorage.setItem(storageKey, JSON.stringify({ seenThrough: nextSeenThrough, keys: nextSeenKeys }));
-        for (const key of pendingKeys) localStorage.setItem(`${storageKey}:dismissed:${encodeURIComponent(key)}`, '1');
-      } catch { /* Keep the dialog usable if browser storage is unavailable. */ }
-      dialog.close();
-    };
-    if (dismissBtn) dismissBtn.onclick = markPendingNotificationsSeen;
-    dialog.oncancel = (event) => {
-      event.preventDefault();
-      markPendingNotificationsSeen();
-    };
   } catch (error) {
     const track = document.getElementById('approvalCheckpointTrack');
     const moreList = document.getElementById('approvalCheckpointMoreList');
@@ -352,7 +280,6 @@ export async function loadClubReviewNotifications(showNotifications = true) {
     if (moreList) mountInHost(moreList, document.getElementById('approvalCheckpointMoreDialog')?.open
       ? <p className="approval-checkpoint-empty">Could not sync request history. Check your connection and try again.</p> : null);
     moreButton?.classList.add('hidden');
-    dialog.close();
     const status = document.getElementById('approvalCheckpointStatus');
     if (status) {
       status.textContent = 'Database sync failed · retrying';
@@ -368,7 +295,7 @@ export function startApprovalCheckpointLiveUpdates() {
   if (approvalCheckpointRefreshTimer) clearInterval(approvalCheckpointRefreshTimer);
   approvalCheckpointRefreshTimer = setInterval(() => {
     if (document.visibilityState === 'visible' && ['president', 'vice_president'].includes(state.clubAccount?.role)) {
-      loadClubReviewNotifications(false);
+      loadClubReviewNotifications();
       refreshPresidentSidebarUnread({ onlyMembers: true });
     }
   }, 20000);
@@ -384,7 +311,7 @@ export function initializeApprovalCheckpoints() {
 
   window.addEventListener('club:entry-permit-submitted', () => {
     // Review decisions reach presidents as OneSignal app notifications; the dashboard only refreshes its status list.
-    if (['president', 'vice_president'].includes(state.clubAccount?.role)) loadClubReviewNotifications(false);
+    if (['president', 'vice_president'].includes(state.clubAccount?.role)) loadClubReviewNotifications();
   });
 
   document.getElementById('openClubRequestHistoryBtn')?.addEventListener('click', async () => {
@@ -393,12 +320,12 @@ export function initializeApprovalCheckpoints() {
     if (!dialog || !list) return;
     mountInHost(list, <p className="approval-checkpoint-empty">Loading all requests…</p>);
     dialog.showModal();
-    await loadClubReviewNotifications(false);
+    await loadClubReviewNotifications();
   });
 
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && ['president', 'vice_president'].includes(state.clubAccount?.role)) {
-      loadClubReviewNotifications(false);
+      loadClubReviewNotifications();
       refreshPresidentSidebarUnread({ onlyMembers: true });
     }
   });
