@@ -182,13 +182,16 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     if (!stage) P.fail(422, 'A workflow must contain an explicit review stage.');
     record.workflow.history.push({ action: 'submitted', at: new Date().toISOString(), actorEmail: actor.email, actorRole: actor.role || actor.assignments?.[0]?.role, stageId: stage.id, values: P.visibleFields(record) });
   }
+  async function submit(record, kind, actor, session) {
+    await initialize(record, actor, session);
+    await record.save({ session });
+    await audit(actor, 'submitted', kind, record, { stage: record.workflow.stageId, revision: 1 }, session);
+    await enqueue(record, kind, { action: 'Submitted' }, session, actor.email);
+  }
   async function submitNew(record, actor) {
     const kind = record.type ? 'content' : 'speaker';
     await transaction(async session => {
-      await initialize(record, actor, session);
-      await record.save({ session });
-      await audit(actor, 'submitted', kind, record, { stage: record.workflow.stageId, revision: 1 }, session);
-      await enqueue(record, kind, { action: 'Submitted' }, session, actor.email);
+      await submit(record, kind, actor, session);
     });
     void deliver();
     return record;
@@ -197,10 +200,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
     let record;
     await transaction(async session => {
       [record] = await modelFor(kind).create([values], { session });
-      await initialize(record, actor, session);
-      await record.save({ session });
-      await audit(actor, 'submitted', kind, record, { stage: record.workflow.stageId, revision: 1 }, session);
-      await enqueue(record, kind, { action: 'Submitted' }, session, actor.email);
+      await submit(record, kind, actor, session);
     });
     void deliver(); return record;
   }

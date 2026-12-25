@@ -212,7 +212,7 @@ export function Pagination({ pager, label }) {
 }
 
 // The search box of the MIU Hub toolbar.
-export function SearchBox({ id, label, placeholder, pager }) {
+export function SearchBox({ id, label, placeholder, pager, children, ...input }) {
   return (
     <div className="miu-ref-search-group">
       <label className="miu-search">
@@ -223,9 +223,10 @@ export function SearchBox({ id, label, placeholder, pager }) {
         </svg>
         {' '}
         <input id={id} type="search" aria-label={label} placeholder={placeholder} maxLength="200"
-          value={pager.searchValue} onChange={event => pager.setSearchValue(event.target.value)} />
+          value={pager.searchValue} onChange={event => pager.setSearchValue(event.target.value)} {...input} />
         {' '}
       </label>
+      {children}
     </div>
   );
 }

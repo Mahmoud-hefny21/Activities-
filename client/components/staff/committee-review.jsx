@@ -9,7 +9,7 @@ import { CollaboratorStatuses } from '../content/collaboration.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
-import { el, plainWords as plain } from '../../lib/helpers.js';
+import { activeComment, el, plainWords as plain } from '../../lib/helpers.js';
 
 const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year Plan' };
 const ITEM_LABELS = { event: 'event', feed: 'feed post', sponsor: 'sponsor request', booth: 'booth request', entry_permit: 'Entry Permit', year_plan: 'year plan' };
@@ -69,18 +69,6 @@ export function hasCurrentApproval(item, role) {
     return false;
   });
 }
-export function getActiveComment(item) {
-  if (item.status !== 'changes_requested') return null;
-  const role = item.editRequestedBy || (item.type === 'entry_permit' ? 'security' : 'english');
-  const history = Array.isArray(item.commentHistory) ? item.commentHistory.filter(entry => entry.role === role) : [];
-  if (history.length) {
-    const latest = [...history].reverse().find(entry => !entry.deletedAt);
-    return latest?.text ? { role, text: latest.text } : null;
-  }
-  if (item.hiddenCommentRoles?.includes(role)) return null;
-  const legacy = String(item.comments?.[role] || '').split('\n').filter(Boolean).at(-1);
-  return legacy ? { role, text: legacy, legacy: true } : null;
-}
 const canRestartFor = (item, role) => ['pr', 'english', 'security'].includes(role)
   && !['draft', 'changes_requested', ({ pr: 'pending_pr', english: 'pending_english', security: 'pending_security' })[role]].includes(item.status)
   && (role !== 'security' || item.type === 'entry_permit');
@@ -98,6 +86,17 @@ function WorkflowActions({ item, source, busy, comment, r }) {
         <button key={action} type="button" className={action} disabled={busy} onClick={() => r.act(item, action, { source, comment: comment.current.value })}>{label}</button>
       ))}
       {allowed.has('request_changes') && <button type="button" className="changes" disabled={busy} onClick={() => r.openDetails(item)}>Request Edit</button>}
+    </>
+  );
+}
+
+// Approve, reject and (for a committee) send back for an edit.
+function Decisions({ role, busy, run }) {
+  return (
+    <>
+      <button type="button" className="approve" disabled={busy} onClick={() => run('approve')}>Approve</button>
+      <button type="button" className="reject" disabled={busy} onClick={() => run('reject')}>Reject</button>
+      {['pr', 'english', 'security'].includes(role) && <button type="button" className="changes" disabled={busy} onClick={() => run('request_edit')}>Request Edit</button>}
     </>
   );
 }
@@ -123,9 +122,7 @@ function QueueCard({ item, r }) {
         {item.workflow ? <WorkflowActions item={item} source="queue" busy={busy} comment={comment} r={{ ...r, act: (it, action, options) => r.act(it, action, { ...options, setBusy }) }} /> : (
           <>
             <input placeholder="Comment (optional)" data-comment={item.id} ref={comment} />
-            <button type="button" className="approve" disabled={busy} onClick={() => run('approve')}>Approve</button>
-            <button type="button" className="reject" disabled={busy} onClick={() => run('reject')}>Reject</button>
-            {['pr', 'english', 'security'].includes(role) && <button type="button" className="changes" disabled={busy} onClick={() => run('request_edit')}>Request Edit</button>}
+            <Decisions role={role} busy={busy} run={run} />
             {(role === 'dean' || role === 'pr') && <button type="button" className="delete" disabled={busy} onClick={async () => { if (await confirmAction(`Are you sure you want to delete this ${itemLabel(item)}? It will be removed from the published content.`)) run('delete'); }}>Delete</button>}
           </>
         )}
@@ -141,7 +138,7 @@ function StatusCard({ item, r }) {
   const comment = useRef(null);
   const role = r.role();
   const image = imageOf(item);
-  const active = getActiveComment(item);
+  const active = activeComment(item);
   const canReview = item.status === STAGE_OF[role];
   const canRestart = canRestartFor(item, role);
   const run = action => r.act(item, action, { source: 'status', comment: comment.current.value, setBusy });
@@ -158,11 +155,7 @@ function StatusCard({ item, r }) {
           <>
             <input placeholder="Comment (optional)" data-comment={item.id} ref={comment} />
             {canReview ? (
-              <>
-                <button type="button" className="approve" disabled={busy} onClick={() => run('approve')}>Approve</button>
-                <button type="button" className="reject" disabled={busy} onClick={() => run('reject')}>Reject</button>
-                {['pr', 'english', 'security'].includes(role) && <button type="button" className="changes" disabled={busy} onClick={() => run('request_edit')}>Request Edit</button>}
-              </>
+              <Decisions role={role} busy={busy} run={run} />
             ) : <button type="button" className="reopen-review" onClick={event => r.restartReview(item, comment.current.value, false, event.currentTarget)}>{`Restart ${RESTART_NAME[role] || ''}Review`}</button>}
           </>
         )}
@@ -187,7 +180,7 @@ function RequestDetails({ open, r }) {
   const showDescription = item.type !== 'sponsor' && item.type !== 'booth' && (item.type !== 'entry_permit' || !item.permitItems?.length);
   const agreement = item.type === 'sponsor' && item.sponsorAttachment && /^(?:https:\/\/|data:application\/(?:pdf|msword|vnd\.ms-powerpoint|vnd\.openxmlformats-officedocument\.(?:wordprocessingml\.document|presentationml\.presentation));base64,)/i.test(item.sponsorAttachment);
   const sponsorLogo = item.type === 'sponsor' && item.sponsorLogo;
-  const active = getActiveComment(item);
+  const active = activeComment(item);
   const deanReturn = role === 'dean' && canReturn;
   const preview = (src, alt) => event => { event.preventDefault(); r.openAttachmentPreview(src, alt); };
   const timeline = Array.isArray(item.workflowHistory) ? [...item.workflowHistory].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)) : [];

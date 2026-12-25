@@ -1,6 +1,6 @@
 // The page at /pages/miu-hub.html, served by Express (services/platform/react-pages.js) from this file.
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { FeedMedia, Meta, StudentFeedbackForm, icons, siteTime, selecting, useLiveRefresh, useSavedVersion } from '../../components/content/public-content.jsx';
+import { FeedMedia, Meta, SearchBox, StudentFeedbackForm, icons, siteTime, selecting, useLiveRefresh, useSavedVersion } from '../../components/content/public-content.jsx';
 import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
@@ -242,28 +242,17 @@ export function App() {
             ))}
           </div>
           {' '}
-          <div className="miu-ref-search-group">
-            <label className="miu-search">
-              {' '}
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <circle cx="10.5" cy="10.5" r="6.5"></circle>
-                <path d="m16 16 4.5 4.5"></path>
-              </svg>
-              {' '}
-              <input ref={searchRef} id="miuHubSearch" type="search" aria-label="Search official updates" placeholder="Search in MIU Hub…" maxLength="200" autoComplete="off"
-                value={searchValue} onChange={event => setSearchValue(event.target.value)}
-                onKeyDown={event => {
-                  if (event.key === 'Enter') { event.preventDefault(); applySearch(searchValue); }
-                  if (event.key === 'Escape' && searchValue) { setSearchValue(''); applySearch(''); }
-                }} />
-              {' '}
-            </label>
+          <SearchBox id="miuHubSearch" label="Search official updates" placeholder="Search in MIU Hub…" pager={{ searchValue, setSearchValue }} ref={searchRef} autoComplete="off"
+            onKeyDown={event => {
+              if (event.key === 'Enter') { event.preventDefault(); applySearch(searchValue); }
+              if (event.key === 'Escape' && searchValue) { setSearchValue(''); applySearch(''); }
+            }}>
             {' '}
             <button id="miuHubSearchClear" className="miu-search-clear" type="button" aria-label="Clear search" hidden={!searchValue}
               onClick={() => { setSearchValue(''); applySearch(''); searchRef.current?.focus(); }}>
               ×
             </button>
-          </div>
+          </SearchBox>
         </div>
         {' '}
         <header className="miu-ref-section-head"><h2 id="miuHubUpdatesTitle">Latest from MIU</h2></header>

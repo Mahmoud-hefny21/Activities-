@@ -7,6 +7,14 @@ function assignedToReviewer(flow, email) {
     String(assigned || '').trim().toLowerCase() === String(email || '').trim().toLowerCase());
 }
 
+// The stage a request waits in, when it waits for this Faculty Advisor.
+function stageFor(flow, email) {
+  const stage = flow?.definition?.stages?.find(item => item.id === flow.stageId);
+  return stage?.roles.includes('supervisor')
+    && !(stage.approvalRule === 'all_roles' && flow.approvals?.some(approval => approval.role === 'supervisor'))
+    && assignedToReviewer(flow, email) ? stage : null;
+}
+
 function assignedIds(account) {
   return account?.role === 'supervisor'
     ? [...new Set((account.assignedClubIds || []).filter(id => Number.isSafeInteger(id) && id > 0))] : [];
@@ -160,10 +168,8 @@ function registerSupervisorDashboard(app, deps) {
       const managedRecords = await ContentRequest.find({ clubId, 'workflow.state': 'review', workflow: { $exists: true } }).sort({ updatedAt: -1 }).lean();
       const managedRequests = managedRecords.flatMap(record => {
         const flow = record.workflow;
-        const stage = flow?.definition?.stages?.find(item => item.id === flow.stageId);
-        if (!stage?.roles.includes('supervisor')
-          || stage.approvalRule === 'all_roles' && flow.approvals?.some(approval => approval.role === 'supervisor')
-          || !assignedToReviewer(flow, req.supervisor.email)) return [];
+        const stage = stageFor(flow, req.supervisor.email);
+        if (!stage) return [];
         const visibleFields = stage.reviewFields || [];
         const values = Object.fromEntries(visibleFields.filter(key => Object.hasOwn(WorkflowPolicy.fields[record.type] || {}, key))
           .map(key => [key, record[key]]));
@@ -180,10 +186,8 @@ function registerSupervisorDashboard(app, deps) {
       const managedSpeakerRecords = await SpeakerRequest.find({ clubId, 'workflow.state': 'review', workflow: { $exists: true } }).sort({ submittedAt: -1 }).lean();
       const managedSpeakers = managedSpeakerRecords.flatMap(record => {
         const flow = record.workflow;
-        const stage = flow?.definition?.stages?.find(item => item.id === flow.stageId);
-        if (!stage?.roles.includes('supervisor')
-          || stage.approvalRule === 'all_roles' && flow.approvals?.some(approval => approval.role === 'supervisor')
-          || !assignedToReviewer(flow, req.supervisor.email)) return [];
+        const stage = stageFor(flow, req.supervisor.email);
+        if (!stage) return [];
         const type = flow.definition.type || 'speaker';
         const visibleFields = stage.reviewFields || [];
         const shaped = publicSpeakerRequest(record);

@@ -16,3 +16,17 @@ export async function api(url, options = {}, failed = 'Request failed.') {
   if (!response.ok) throw Object.assign(new Error(data.message || failed), { status: response.status, code: data.code });
   return data;
 }
+
+// The comment a request was returned with: { role, text }, or null.
+export function activeComment(item) {
+  if (item.status !== 'changes_requested') return null;
+  const role = item.editRequestedBy || (item.type === 'entry_permit' ? 'security' : 'english');
+  const history = Array.isArray(item.commentHistory) ? item.commentHistory.filter(entry => entry.role === role) : [];
+  if (history.length) {
+    const latest = [...history].reverse().find(entry => !entry.deletedAt);
+    return latest?.text ? { role, text: latest.text } : null;
+  }
+  if (item.hiddenCommentRoles?.includes(role)) return null;
+  const text = String(item.comments?.[role] || '').split('\n').filter(Boolean).at(-1);
+  return text ? { role, text } : null;
+}

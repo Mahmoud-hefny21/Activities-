@@ -9,7 +9,7 @@ import { localInputValue, publishTime } from '../../lib/publish-time.js';
 import { FeedMedia, siteTime } from './public-content.jsx';
 import { SiteHead } from '../shared/page-head.jsx';
 import { CollaboratorPicker, CollaboratorStatuses } from './collaboration.jsx';
-import { plainWords } from '../../lib/helpers.js';
+import { activeComment, plainWords } from '../../lib/helpers.js';
 import { clubCan } from '../../lib/club-access.js';
 import { confirmAction } from '../shared/site-dialog.jsx';
 
@@ -40,19 +40,6 @@ export const fileToDataUrl = async file => { const upload = await toWebp(file); 
 // Plain text fields by payload key → input id.
 export const readFields = (form, fields) => Object.fromEntries(Object.entries(fields).map(([key, id]) => [key, form.elements[id].value]));
 export const writeFields = (form, fields, item, defaults = {}) => Object.entries(fields).forEach(([key, id]) => { form.elements[id].value = item[key] || defaults[key] || ''; });
-
-function activeComment(item) {
-  if (item.status !== 'changes_requested') return null;
-  const role = item.editRequestedBy || 'english';
-  const history = Array.isArray(item.commentHistory) ? item.commentHistory.filter(entry => entry.role === role) : [];
-  if (history.length) {
-    const latest = [...history].reverse().find(entry => !entry.deletedAt);
-    return latest?.text ? { role, text: latest.text } : null;
-  }
-  if (item.hiddenCommentRoles?.includes(role)) return null;
-  const text = String(item.comments?.[role] || '').split('\n').filter(Boolean).at(-1) || '';
-  return text ? { role, text } : null;
-}
 
 function contentMeta(item) {
   if (item.type === 'sponsor') return [item.sponsorCompany, item.sponsorType, item.sponsorAmount].filter(Boolean).join(' · ');
