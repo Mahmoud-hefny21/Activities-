@@ -6,8 +6,17 @@ import { isItCommittee } from '../../../services/clubs/committee-match.js';
 import { clubCan, isClubOwner, ownCommitteeOnly } from '../../lib/club-access.js';
 import { holdCheckpointSpace } from './approval-checkpoints.jsx';
 
+// The next event first. Events that are over wait in one closed line, so the list stays short.
 function ClubRegistrationList({ events }) {
-  return <RegistrationCards events={events} emptyText="No club events are available yet." cardClass="club-registration-event" headingTag="h4" emptyClass="club-registration-empty" />;
+  const cards = list => <RegistrationCards events={list} emptyText="No club events are available yet." cardClass="club-registration-event" headingTag="h4" emptyClass="club-registration-empty" />;
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+  const isOver = event => Boolean(event.date) && event.date < today;
+  const inOrder = [...events].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
+  const coming = inOrder.filter(event => !isOver(event)), over = inOrder.filter(isOver).reverse();
+  return <>
+    {coming.length || !over.length ? cards(coming) : null}
+    {over.length ? <details className="club-past-registrations"><summary>Past events · {over.length}</summary>{cards(over)}</details> : null}
+  </>;
 }
 
 function ClubPortalError({ message, retry }) {

@@ -284,3 +284,16 @@ test('each permission opens exactly its own dashboard tools for a head, and neve
   expect(classes()).toEqual(plain);
   expect(reload).not.toHaveBeenCalled();
 });
+
+test('registrations: the next event first, past events in one closed line, and no popup until an event is chosen', async () => {
+  document.body.innerHTML = renderToStaticMarkup(<Body />);
+  const event = (title, date) => ({ eventKey: title, title, date, registrations: [] });
+  vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => [event('Later', '2999-02-01'), event('Old', '2020-01-01'), event('Next', '2999-01-01'), event('Older', '2019-01-01')] })));
+  await act(() => loadClubEventRegistrations());
+  const list = document.getElementById('clubRegistrationsList'), past = list.querySelector('details');
+  expect([...list.querySelectorAll('h4')].map(title => title.textContent)).toEqual(['Next', 'Later', 'Old', 'Older']);
+  expect(past.open).toBe(false);
+  expect(past.querySelector('summary').textContent).toBe('Past events \u00b7 2');
+  expect(past.querySelectorAll('h4')).toHaveLength(2);
+  expect(list.querySelector('dialog')).toBeNull();
+});

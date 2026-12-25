@@ -295,3 +295,8 @@ html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .club
 
 /* The message of a save, shown above every popup (keepToastOnTop in shared.js): without the browser's own popover box. */
 .saved-toast-region[popover] { bottom: auto; margin-block: 0; padding: 0; border: 0; overflow: visible; background: none; color: inherit; }
+
+/* Event registrations in the club dashboard: a page of its own, without the requests strip above it. */
+html body #headDashboardView > .committee-card:has(#clubRegistrationsPanel:not(.hidden)) > #approvalCheckpointPanel { display: none !important; }
+#clubRegistrationsList, .club-past-registrations[open] { display: grid; gap: 10px; }
+.club-past-registrations > summary { padding: 12px 4px; color: var(--text-main); font-weight: 750; cursor: pointer; }

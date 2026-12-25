@@ -83,7 +83,7 @@ function RegistrationPopup({ event, onClose }) {
     }
   }, [event]);
 
-  if (!event) return <dialog ref={dialogRef} className="event-modal registration-detail-modal" aria-hidden="true" />;
+  if (!event) return null;
 
   const registrations = Array.isArray(event.registrations) ? event.registrations : [];
   const timeText = event.time ? (window.formatSiteTime?.(event.time) || event.time) : '';
