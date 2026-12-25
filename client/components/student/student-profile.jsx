@@ -24,7 +24,7 @@ export function StudentProfile() {
       profile = account;
       byId('studentProfileName').textContent = profile.name || 'Student';
       byId('studentProfileMajor').textContent = profile.major || 'MIU Student';
-      initial.textContent = Array.from(profile.name || profile.email || 'S')[0].toUpperCase();
+      initial.textContent = Array.from(profile.email || profile.name || 'S')[0].toUpperCase();
       details.hidden = false;
     }
     function renderPhoto(accountPhoto) {

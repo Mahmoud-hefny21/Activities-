@@ -71,3 +71,22 @@ test('dashboard navigation mirrors sidebar clicks, badge changes and active stat
   fireEvent.click(trigger);
   expect(document.querySelector('#bottomBarMenu .bottom-bar-menu-badge').textContent).toBe('3');
 });
+
+test('the bar returns to the bottom when the iPhone keyboard leaves the page shifted, and stays put while typing', () => {
+  vi.useFakeTimers();
+  try {
+    const view = Object.assign(new EventTarget(), { scale: 1, offsetTop: 317, height: window.innerHeight });
+    vi.stubGlobal('visualViewport', view);
+    const { bar } = mount(<Home />, '/');
+    const input = document.body.appendChild(document.createElement('input'));
+    input.focus();
+    view.dispatchEvent(new Event('resize')); vi.advanceTimersByTime(1000);
+    expect(window.scrollTo).not.toHaveBeenCalled();
+    input.blur(); vi.advanceTimersByTime(100);
+    expect(window.scrollTo).toHaveBeenCalled();
+    expect(bar.style.getPropertyValue('--bar-shift')).toBe('317px');
+    view.offsetTop = 0; view.dispatchEvent(new Event('scroll')); vi.advanceTimersByTime(100);
+    expect(bar.style.getPropertyValue('--bar-shift')).toBe('0px');
+    input.remove();
+  } finally { vi.useRealTimers(); }
+});

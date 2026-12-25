@@ -66,6 +66,40 @@ function BottomBarItem({ label, icon, href, onClick, active, activeFrom, badgeFr
   </Tag>;
 }
 
+// iPhone: after the keyboard closes, the browser can leave the page's fixed parts (header, bottom bar) shifted up by the
+// keyboard's height until the app is opened again. Nothing is being typed and the visible part is still offset: a tiny
+// scroll makes the browser place them again. If it does not, the bar is moved down by the same distance.
+const TYPING = 'textarea, select, [contenteditable]:not([contenteditable="false"]), input:not([type="button"], [type="submit"], [type="checkbox"], [type="radio"], [type="range"], [type="file"])';
+function keepBarAtBottom(bar, signal) {
+  const view = window.visualViewport;
+  if (!view) return () => {};
+  let timers = [];
+  const shift = () => {
+    // Zoomed in, or the keyboard is really open: the offset is right.
+    if (Math.abs(view.scale - 1) > .01 || document.activeElement?.matches(TYPING)) return 0;
+    // A keyboard that is still closing makes the visible part shorter than the page.
+    return window.innerHeight - view.height > 120 ? 0 : Math.max(0, Math.round(view.offsetTop));
+  };
+  const settle = () => {
+    if (shift() > 1) {
+      const x = window.scrollX, y = window.scrollY;
+      window.scrollTo({ left: x, top: y > 0 ? y - 1 : 1, behavior: 'instant' });
+      window.scrollTo({ left: x, top: y, behavior: 'instant' });
+    }
+    const left = shift();
+    bar.style.setProperty('--bar-shift', `${left > 1 ? left : 0}px`);
+  };
+  const check = () => { timers.forEach(clearTimeout); timers = [60, 350, 900].map(delay => setTimeout(settle, delay)); };
+  view.addEventListener('resize', check, { signal });
+  view.addEventListener('scroll', check, { signal });
+  document.addEventListener('focusout', check, { signal });
+  document.addEventListener('visibilitychange', check, { signal });
+  // A closed popup takes the field that was being typed in with it.
+  document.addEventListener('close', check, { capture: true, signal });
+  window.addEventListener('pageshow', check, { signal });
+  return () => timers.forEach(clearTimeout);
+}
+
 export function initializeBottomBar() {
   const small = window.matchMedia('(max-width: 1024px)');
   // Sign-in, password and error pages are single-purpose screens: no bottom bar there.
@@ -372,6 +406,8 @@ export function initializeBottomBar() {
   small.addEventListener('change', setOn, { signal });
   setOn();
 
+  const stopKeepingBar = keepBarAtBottom(bar, signal);
+
   // Slide away when the footer comes into view; come back as soon as the visitor scrolls up.
   let lastY = window.scrollY, footerVisible = false;
   const show = () => { bar.classList.remove('is-away'); document.body.classList.remove('bottom-bar-away'); };
@@ -396,6 +432,7 @@ export function initializeBottomBar() {
 
   return () => {
     controller.abort();
+    stopKeepingBar();
     navigationObserver.disconnect();
     clearTimeout(hideMenuTimer);
     clearTimeout(rebuildTimer);

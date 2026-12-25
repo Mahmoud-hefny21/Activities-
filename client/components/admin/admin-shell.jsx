@@ -189,7 +189,7 @@ export function AdminShell({ tool, native }) {
       if (account) window.__miuAccountSession = account; // Read by the swipe back.
       const name = account?.name || 'Administrator', image = photo?.url && /^(https?:\/\/|\/(?!\/)|data:image\/)/i.test(photo.url) ? document.createElement('img') : null;
       $('accountName').textContent = name; $('accountEmail').textContent = account?.email || '';
-      $('accountInitial').textContent = (name || account?.email || 'A').charAt(0).toUpperCase();
+      $('accountInitial').textContent = (account?.email || name).charAt(0).toUpperCase();
       if (image) { image.alt = ''; image.src = photo.url; image.addEventListener('load', () => $('accountInitial').replaceChildren(image)); }
     };
     window.addEventListener('miu:account-session-changed', identify, { signal });

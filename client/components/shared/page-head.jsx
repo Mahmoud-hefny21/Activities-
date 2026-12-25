@@ -2,12 +2,12 @@
 // To ship a changed stylesheet or classic script, bump its version here once: every page follows.
 
 const VERSIONS = {
-  '/assets/css/base.css': '20261225clean1',
+  '/assets/css/base.css': '20261225members1',
   '/assets/css/content-pagination.css': '20261202undo1',
   '/assets/css/dark.css': '20261225clean1',
   '/assets/css/event-modal.css': '20261225clean1',
   '/assets/css/features.css': '20261225clean1',
-  '/assets/css/mobile-sidebars.css': '20261225clean1',
+  '/assets/css/mobile-sidebars.css': '20261225members1',
   '/assets/css/modal-controls.css': '20261225clean1',
   '/assets/css/offline.css': '20261216webp1',
   '/assets/css/pages/admin.css': '20261224cloud1',
@@ -40,7 +40,7 @@ const VERSIONS = {
   '/assets/css/pages/speaker-requests.css': '20261225clean1',
   '/assets/css/pages/supervisor-dashboard.css': '20261225clean1',
   '/assets/css/pages/workflow.css': '20261225clean1',
-  '/assets/css/redesign.css': '20261225clean1',
+  '/assets/css/redesign.css': '20261225members1',
   '/assets/css/responsive.css': '20261225clean1',
   '/assets/css/sidebar-clean.css': '20261223tidy1',
   '/assets/css/site-polish.css': '20261225clean1',
@@ -53,7 +53,7 @@ const VERSIONS = {
   '/assets/js/feed-media.js': '20261120done1',
   '/assets/js/google-signin-button.js': '20261201pill2',
   '/assets/js/inline-actions.js': '20261122csp1',
-  '/assets/js/layout.js': '20261225clean1',
+  '/assets/js/layout.js': '20261225members1',
   '/assets/js/offline-theme.js': '20261217paint1',
   '/assets/js/public-live-data.js': '20261207local1',
   '/assets/js/pwa-register.js': '20261223tidy1',

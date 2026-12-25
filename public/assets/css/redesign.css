@@ -10288,27 +10288,27 @@ dialog#clubQrDialog .club-qr-actions {
     padding: 13px 14px;
     gap: 10px;
   }
+  /* The committee has its own line, and the buttons under it share one row evenly. */
   #memberManagerDialog .member-roster-actions {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    align-items: center !important;
-    justify-content: space-between !important;
-    gap: 8px !important;
-    width: 100% !important;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   #memberManagerDialog .member-roster-actions .member-type-pill {
+    grid-column: 1 / -1;
+    justify-self: start;
     max-width: 100%;
     padding: 4px 10px;
     font-size: 0.74rem;
   }
   #memberManagerDialog .member-roster-actions .member-role-edit-btn,
   #memberManagerDialog .member-roster-actions > button {
-    width: auto !important;
-    min-width: 0 !important;
-    min-height: 32px;
-    padding: 5px 13px !important;
+    width: 100% !important;
+    min-height: 42px;
+    padding: 8px 10px !important;
     justify-content: center;
   }
+  #memberManagerDialog .member-type-pill + button:last-child { grid-column: 1 / -1; }
   #memberManagerDialog .member-role-edit-form {
     grid-template-columns: minmax(0, 1fr);
   }

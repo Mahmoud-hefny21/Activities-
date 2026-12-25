@@ -179,3 +179,23 @@ test('a saved profile reaches every club of the student: changed values replace,
   await syncRostersFromStudent(stores, { ...before, major: 'Faculty of Computer Science' }, { ...before, major: '' });
   assert.deepEqual([saves, applied, rosters[1][0].major], [0, null, 'Faculty of Computer Science']);
 });
+
+test('signing in brings every club up to date with the profile, and never shortens a full name', async () => {
+  const email = 'maria2306564@miuegypt.edu.eg', profile = { email, name: 'Maria Adel', major: 'Pharmacy', phone: '0111' };
+  const rosters = { 1: [{ email, name: 'maria2306564', major: '', phone: '0100' }], 2: [{ email, name: 'Maria Adel Samir', major: 'Faculty of Pharmacy', phone: '0111' }] };
+  const saved = [], updates = [];
+  const Club = {
+    find: () => ({ select: () => ({ lean: async () => [1, 2].map(id => ({ id, memberRoster: rosters[id] })) }) }),
+    findOne: ({ id }) => ({ select: () => ({ session: async () => ({ memberRoster: rosters[id], save: async () => { saved.push(id); } }) }) })
+  };
+  const Application = { find: () => ({ select: () => ({ lean: async () => [{ id: 7, studentName: 'M. Adel', major: 'Faculty of Pharmacy', phone: '0111' }] }) }), updateOne: async (filter, change) => { updates.push([filter.id, change.$set]); } };
+  const persistence = { startSession: async () => ({ withTransaction: work => work(), endSession: async () => {} }) };
+  const sync = signIn => syncRostersFromStudent({ Club, Application, persistence }, profile, profile, { signIn });
+  await sync(false);
+  assert.deepEqual(rosters[1], [{ email, name: 'Maria Adel', major: 'Faculty of Pharmacy', phone: '0100' }], 'only what was missing');
+  await sync(true);
+  assert.equal(rosters[1][0].phone, '0111');
+  assert.equal(rosters[2][0].name, 'Maria Adel Samir');
+  assert.deepEqual(saved, [1, 1]);
+  assert.deepEqual(updates, [[7, { studentName: 'Maria Adel' }]]);
+});

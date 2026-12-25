@@ -267,11 +267,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const floatingBackRouteChanged = initFloatingBack();
 
   const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261225back5'; document.head.append(navigationScript);
-  const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261225clean1';
+  const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261225members1';
   const drawerScript = document.createElement('script'); drawerScript.type = 'module'; drawerScript.src = '/assets/react/mobile-drawers.js?v=20261207drawer1';
   let drawerStarted = false;
   let barStarted = false;
-  const bottomBarScript = document.createElement('script'); bottomBarScript.type = 'module'; bottomBarScript.src = '/assets/react/bottom-bar.js?v=20261207bar3';
+  const bottomBarScript = document.createElement('script'); bottomBarScript.type = 'module'; bottomBarScript.src = '/assets/react/bottom-bar.js?v=20261225bar4';
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.
   const swipeBackScript = document.createElement('script'); swipeBackScript.type = 'module'; swipeBackScript.src = '/assets/react/swipe-back.js?v=20261225back6';
   const startBottomBar = () => { if (barStarted) return; barStarted = true; document.head.append(bottomBarScript); document.head.append(swipeBackScript); };
@@ -411,7 +411,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const accountPhotoDeleteButton = document.getElementById('headerAccountPhotoDeleteButton');
     const accountPhotoInput = document.getElementById('headerAccountPhotoInput');
     const accountPhotoStatus = document.getElementById('headerAccountPhotoStatus');
-    const accountInitial = () => Array.from(String(currentHeaderSession?.name || '').trim() || String(currentHeaderSession?.email || '').trim())[0]?.toUpperCase() || 'A';
+    // Without a photo: the first letter of the email.
+    const accountInitial = (account = currentHeaderSession) => Array.from(String(account?.email || '').trim() || String(account?.name || '').trim())[0]?.toUpperCase() || 'A';
     const renderAccountPhoto = (photo) => {
       if (accountPhotoDeleteButton) accountPhotoDeleteButton.hidden = !photo?.url;
       // The header circle shows the photo too (falls back to the letter / person icon).
@@ -757,7 +758,7 @@ document.addEventListener('DOMContentLoaded', () => {
               studentProfileTrigger.setAttribute('aria-label', `Account menu for ${accountName}`);
               const initial = studentProfileTrigger.querySelector('.nav-profile-initial');
               // The cached first paint has no name; keep the circle blank instead of flashing a placeholder letter.
-              if (initial && !fromCache) initial.textContent = Array.from(String(session.name || session.email || accountName))[0]?.toUpperCase() || '';
+              if (initial && !fromCache) initial.textContent = accountInitial(session);
             }
           }
           if (!isAuthenticated) closeStudentProfileMenu();

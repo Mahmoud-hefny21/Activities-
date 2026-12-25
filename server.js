@@ -3159,6 +3159,33 @@ function syncStudentToClubs(before, saved) {
   return require('./services/accounts/student-profile-sync').syncRostersFromStudent({ Club, Application, persistence, clubs, applications }, before, { ...before, ...saved });
 }
 
+// Someone signed in, or got a new club: the president, vice presidents and heads are in their club's members list, and every club they are in
+// has the details of their profile. A failure is only logged, so it never stops the sign-in.
+// googleName: only for a staff account whose person has no student account; it fills a blank name.
+async function syncPersonToClubs(emailValue, { staff = null, googleName = '', newAccount = false } = {}) {
+  const email = String(emailValue || '').trim().toLowerCase();
+  try {
+    const roles = require('./services/staff/staff-google-auth').staffRoleAssignments(staff);
+    const leads = roles.some(item => item.role === 'software_development') ? [] : roles.filter(item => memberBadges.LEADER_ROLES.includes(item.role));
+    for (const clubId of new Set(leads.map(item => item.clubId))) {
+      if (await Club.exists({ id: clubId, 'memberRoster.email': email }) || await Application.exists({ clubId, email, status: 'accepted' })) continue;
+      const badges = await inTransaction(async session => {
+        await refuseGraduates(Graduate, [email], session);
+        const opened = await memberBadges.openBadges({ Club, Application, StudentAccount, clubId, session });
+        return await memberBadges.joinLeader(opened, email, await clubRolesOf(clubId, email, session)) && opened;
+      });
+      if (badges) refreshCachedBadges(clubId, badges, [email]);
+    }
+    let account = await StudentAccount.findOne({ email }).lean();
+    if (account) account = await hydrateStudentProfile(account);
+    const profile = account || { email, name: personNameCase(cleanText(googleName, 160)) };
+    // A name that only came from Google does not replace the one a club wrote.
+    await require('./services/accounts/student-profile-sync').syncRostersFromStudent({ Club, Application, persistence, clubs, applications }, profile, profile, { signIn: Boolean(account) && !newAccount });
+  } catch (error) {
+    console.error('A person was not brought up to date in their clubs:', error.name);
+  }
+}
+
 require('./services/accounts/missing-details').registerMissingDetails(app, { Club, Application, StudentAccount,
   AccountPhoto: require('./services/accounts/account-photo').AccountPhoto, persistence,
   getStaff: getClubAccountFromRequest, getStudent: (req, res) => getStudentAccountFromRequest(req, res, false),
@@ -5349,7 +5376,7 @@ const clubCommittees = require('./services/clubs/club-committees');
 // After a head or vice president change: the cached roster and applications show the new badge and committee.
 function refreshCachedBadges(clubId, badges, emails) {
   const club = clubs.find(item => item.id === clubId);
-  if (club) club.memberRoster = badges.roster;
+  if (club) Object.assign(club, { memberRoster: badges.roster, members: badges.members });
   for (const email of emails.filter(Boolean)) {
     const badge = badges.get(email);
     for (const application of applications) {
@@ -5396,7 +5423,7 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerso
       const args = { ClubAccount, session, clubId, committee, blockedEmail: emailMatches };
       await session.pending;
       if (mode !== 'remove') await refuseGraduates(Graduate, [email], session);
-      badges = await memberBadges.openBadges({ Club, Application, clubId, session });
+      badges = await memberBadges.openBadges({ Club, Application, StudentAccount, clubId, session });
       const heads = await committeeHeads.listHeads(ClubAccount, clubId, session);
       const previousAccount = await ClubAccount.findOne({ email: oldEmail }).session(session).lean();
       const dropHeadBadge = async (address) => {
@@ -5405,10 +5432,16 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerso
         const next = memberBadges.badgeForRoles(await clubRolesOf(clubId, address, session), badge.committee);
         await badges.set(address, next.position, next.committee);
       };
+      // A president or vice president who is not in the members list yet joins it on the Board, not as a plain head.
+      const joinOwner = async () => {
+        const roles = await clubRolesOf(clubId, email, session);
+        if (roles.some(item => item.role !== 'head')) await memberBadges.joinLeader(badges, email, roles);
+      };
       if (mode === 'add') {
         const title = requestedTitle || 'Head';
         if (title === 'Head') memberBadges.requireFreeHead(heads, badges, committee, [email]);
         await committeeHeads.addHead({ ...args, email });
+        await joinOwner();
         await memberBadges.giveHeadBadge(badges, email, title, committee);
       } else if (mode === 'remove') {
         await committeeHeads.removeHead({ ...args, email: oldEmail });
@@ -5421,7 +5454,8 @@ async function changeCommitteeHead(req, res, { clubId, mode, clubName, onlyPerso
         if (title === 'Head' && (moved || previousTitle !== 'Head')) memberBadges.requireFreeHead(heads, badges, committee, [oldEmail, email]);
         await committeeHeads.updateHead({ ...args, oldEmail, email });
         if (email !== oldEmail) await dropHeadBadge(oldEmail);
-        if (email !== oldEmail || moved || title !== previousTitle) await memberBadges.giveHeadBadge(badges, email, title, committee);
+        await joinOwner();
+        if (email !== oldEmail || moved || title !== previousTitle || !badges.get(email)) await memberBadges.giveHeadBadge(badges, email, title, committee);
         if (oldCommittee && oldCommittee !== committee) {
           const remaining = await committeeHeads.listHeads(ClubAccount, clubId, session);
           // A committee added by the club's owners stays when its head moves to another committee; a new name renames it.
@@ -5612,7 +5646,7 @@ async function saveHeadBadge({ clubId, mode, email, committee, position }) {
 async function syncBadgesWithRoles(email, before, after) {
   const { staffRoleAssignments } = require('./services/staff/staff-google-auth');
   for (const clubId of new Set([before, after].flatMap(staffRoleAssignments).map(item => item.clubId).filter(Boolean))) {
-    const badges = await inTransaction(session => memberBadges.syncClubBadges({ Club, Application, session, clubId, people: [{ email, before, after }] }));
+    const badges = await inTransaction(session => memberBadges.syncClubBadges({ Club, Application, StudentAccount, session, clubId, people: [{ email, before, after }] }));
     if (badges) refreshCachedBadges(clubId, badges, [email]);
   }
 }
@@ -5632,7 +5666,7 @@ async function saveVicePresident({ clubId, email, add, badge }) {
     session.startTransaction();
     await session.pending;
     if (add) await refuseGraduates(Graduate, [email], session);
-    badges = await memberBadges.openBadges({ Club, Application, clubId, session });
+    badges = await memberBadges.openBadges({ Club, Application, StudentAccount, clubId, session });
     if (add) await committeeHeads.addVicePresident({ ClubAccount, session, clubId, email, blockedEmail: emailMatches });
     else await revokeVicePresident({ session, clubId, email });
     const next = badge || (add ? { position: 'Vice President', committee: 'Board' }
@@ -7157,6 +7191,7 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
     if (staff) {
       if (!await clearLoginSourceFailures(req, res)) return;
       await recordSuccessfulSignIn('club', staff.account.email);
+      await syncPersonToClubs(staff.account.email, { staff: staff.account, googleName: identity.name });
       setClubSessionCookie(req, res, staff.account);
       res.append('Set-Cookie', `miu_admin=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
       res.append('Set-Cookie', `miu_student=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
@@ -7199,6 +7234,7 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
     if (!await clearLoginSourceFailures(req, res)) return;
     account = await require('./services/accounts/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application);
     await recordSuccessfulSignIn('student', account.email);
+    await syncPersonToClubs(account.email, { newAccount: decision.action === 'create' });
     await reverseAttendanceService.bindDevice(account, req, res);
     setStudentSessionCookie(req, res, account);
     res.append('Set-Cookie', `miu_club=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
@@ -7389,6 +7425,7 @@ app.post('/api/auth/login', async (req, res) => {
     }
     if (!await clearLoginSourceFailures(req, res)) return;
     await recordSuccessfulSignIn('club', account.email);
+    await syncPersonToClubs(account.email, { staff: account });
     setClubSessionCookie(req, res, account);
     res.append('Set-Cookie', `miu_admin=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
     res.append('Set-Cookie', `miu_student=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
@@ -7419,6 +7456,7 @@ app.post('/api/auth/login', async (req, res) => {
   if (studentAccount && typeof password === 'string' && clubPasswordMatches(password, studentAccount)) {
     if (!await clearLoginSourceFailures(req, res)) return;
     await recordSuccessfulSignIn('student', studentAccount.email);
+    await syncPersonToClubs(studentAccount.email);
     await reverseAttendanceService.bindDevice(studentAccount, req, res);
     setStudentSessionCookie(req, res, studentAccount);
     res.append('Set-Cookie', `miu_club=; Max-Age=0; HttpOnly; SameSite=Strict; Path=/;${secureCookieSuffix(req)}`);
@@ -8243,7 +8281,7 @@ app.get('/api/admin/clubs/archived', async (req, res) => {
 
 require('./services/clubs/club-import-routes').registerClubImport(app, {
   Club, ClubAccount, Application, ContentRequest, EventRegistration, AttendanceSession, AttendanceAssignment, AttendanceRecord,
-  SpeakerRequest, SpeakerInvite, StudentInterest, AuditLog, Graduate, persistence, requireLiveDatabase, isSameOriginRequest,
+  SpeakerRequest, SpeakerInvite, StudentInterest, AuditLog, Graduate, StudentAccount, persistence, requireLiveDatabase, isSameOriginRequest,
   cloudinary, cloudinaryConfigured, cloudinaryFolders, readCloudinaryAsset, cleanText, emailMatches, makeClub, DEFAULT_REQUIREMENTS,
   writePrivateClubAccountsFile, getClubs: () => clubs, getClubAccounts: () => clubAccounts, getSessionSecret: () => sessionSecret,
   adminEmail: () => adminAuthState?.email || getConfiguredAdminEmail() || 'admin'
@@ -8454,6 +8492,7 @@ async function createClub(req, res) {
     } catch (error) {
       console.error('Club credential cache update failed:', error.name);
     }
+    for (const account of savedAccounts) await syncPersonToClubs(account.email, { staff: account });
     await notifyClubOpening(null, club);
     res.status(201).json(club);
   } catch (error) {

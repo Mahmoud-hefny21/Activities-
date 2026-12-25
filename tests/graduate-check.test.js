@@ -37,7 +37,7 @@ test('a members sheet skips a graduate with a reason and still adds the others',
 
 test('a graduate cannot be made head or vice president, and the change is rolled back', async () => {
   let aborted = 0;
-  const context = vm.createContext({ Graduate, refuseGraduates, ClubAccount: {}, Club: {}, Application: {}, console, MIU_GOOGLE_EMAIL: /@miuegypt\.edu\.eg$/, emailMatches: () => false, cleanText: value => String(value || ''),
+  const context = vm.createContext({ Graduate, refuseGraduates, ClubAccount: {}, StudentAccount: {}, Club: {}, Application: {}, console, MIU_GOOGLE_EMAIL: /@miuegypt\.edu\.eg$/, emailMatches: () => false, cleanText: value => String(value || ''),
     requireLiveDatabase: () => true, require: name => require(name.replace(/^\.\//, '../')),
     memberBadges: { isBoardBadge: () => false, openBadges: async () => { throw Object.assign(new Error('allowed'), { status: 418 }); } },
     persistence: { startSession: async () => ({ startTransaction() {}, abortTransaction: async () => { aborted++; }, endSession: async () => {} }) } });

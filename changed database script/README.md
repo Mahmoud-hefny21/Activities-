@@ -129,7 +129,8 @@ and a second run does nothing. Photos kept on Cloudinary are not affected (the d
 
 **On a deployment, at `npm start` and with the double-click file it never replaces or deletes what is saved** (decided by the owner on
 2026-12-25, because the university works in its own database). There it only fills in missing names, IDs, majors and phone
-numbers, corrects the saved number of members, links check-ins to their student and role, approves attendance that waited for the
+numbers, adds a president, vice president, head or co-head who is missing from their club's members list
+(`add-leaders-to-members.cjs`), corrects the saved number of members, links check-ins to their student and role, approves attendance that waited for the
 Dean, and adds the signed certificate when it was never there. It also removes staff
 passwords and expired rows (below). Everything else in the list below is printed as "LEFT AS IT IS" and
 saved only by the full command, `--apply --database <name>`. Nothing copies records from one database to another.
@@ -146,6 +147,7 @@ The first command saves nothing: it lists what would be fixed, and what a person
 It does this:
 
 - a Vice President, Head or Co-Head badge without its dashboard gets the dashboard
+- someone who has one of those roles but is not in the club's members list is added to it, with the badge of the role
 - someone who has one of those roles but a plain badge gets the badge (developer accounts are left alone)
 - one committee written two ways ("A.C" and "AC") gets one name; names that are only similar are listed for you
 - committees the owner said are the same get one name, with their members, heads, badges and forms: DIMAS "DI" and

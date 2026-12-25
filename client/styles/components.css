@@ -562,9 +562,7 @@
   .president-dashboard-section .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .member-form-grid { grid-template-columns: 1fr; }
   .member-roster-card { align-items: flex-start; flex-direction: column; }
-  .member-roster-actions { display: flex; width: 100%; min-width: 0; align-items: center; justify-content: space-between; gap: 8px; }
-  .member-roster-actions .member-type-pill { flex: 0 1 auto; min-width: 0; max-width: 100%; white-space: normal; overflow-wrap: normal; text-wrap: balance; }
-  .member-roster-actions .member-role-edit-btn { flex: 0 0 auto; width: max-content; min-width: max-content; white-space: nowrap; overflow-wrap: normal; }
+  .member-roster-actions .member-type-pill { white-space: normal; overflow-wrap: normal; text-wrap: balance; }
   .member-role-edit-form { grid-template-columns: 1fr; }
   .member-dialog-toolbar, .member-form-actions { align-items: stretch; flex-direction: column; }
   .member-directory-person, .member-directory-club > header { align-items: flex-start; flex-direction: column; }
@@ -587,7 +585,10 @@
   .approval-request-step:not(:last-child)::after { right: -6px; }
   .approval-request-track.is-six-stage .approval-request-step:not(:last-child)::after { display: none; }
   .approval-request-marker { flex: 0 0 14px; }
-  .member-form-actions > div { justify-content: flex-end; }
+  /* "Unsaved changes" stands above the two buttons, so their words stay whole. */
+  .member-form-actions > div { flex-wrap: wrap; }
+  .member-form-actions button { flex: 1 1 0; min-height: 44px; white-space: nowrap; }
+  .member-form-actions .miu-unsaved-flag { order: -1; flex: 1 0 100%; justify-content: center; margin: 0; }
 }
 @media (max-width: 430px) {
   .president-dashboard-section .stats-row { grid-template-columns: 1fr; }

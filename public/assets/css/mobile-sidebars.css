@@ -228,7 +228,8 @@
     background: color-mix(in srgb, var(--bg-panel, #fff) 92%, transparent);
     -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
     box-shadow: 0 10px 30px rgba(15, 23, 42, .16);
-    transform: translate(-50%, 0); opacity: 1;
+    /* --bar-shift: set by the bar itself when an iPhone leaves it above the bottom (keepBarAtBottom). */
+    translate: 0 var(--bar-shift, 0px); transform: translate(-50%, 0); opacity: 1;
     transition: transform .45s cubic-bezier(.22, .8, .25, 1), opacity .45s ease;
   }
   .bottom-bar.is-away { transform: translate(-50%, calc(100% + 24px)); opacity: 0; pointer-events: none; }

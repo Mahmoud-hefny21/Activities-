@@ -70,7 +70,7 @@ test('Google sign-in endpoint verifies the credential before assigning the store
     require: () => ({ resolveStaffGoogleAccount }), ClubAccount: staffModel('dean').model,
     StudentAccount: { create: async () => { createdStudent++; }, findOne: () => ({ lean: async () => null }) },
     getStaffDashboardOptions: () => [{ role: 'dean' }],
-    clearLoginSourceFailures: async () => true, recordSuccessfulSignIn: async () => {},
+    clearLoginSourceFailures: async () => true, recordSuccessfulSignIn: async () => {}, syncPersonToClubs: async () => {},
     setClubSessionCookie: (req, res, account) => { staffCookie = account.role; },
     clearGoogleNonceCookie: () => {}, secureCookieSuffix: () => '', countLoginSourceFailure: async () => false,
     console
@@ -148,7 +148,7 @@ test('configured MIU administrator signs in through the verified Google endpoint
     verifyGoogleRequest: async () => identity, getConfiguredAdminEmail: () => identity.email,
     require: () => ({ resolveAdminGoogleAccount }),
     AdminAuthState: { findOne: () => query(account), findOneAndUpdate: () => query(account) },
-    clearLoginSourceFailures: async () => true, recordSuccessfulSignIn: async () => {},
+    clearLoginSourceFailures: async () => true, recordSuccessfulSignIn: async () => {}, syncPersonToClubs: async () => {},
     setAdminSessionCookie: () => { cookieRole = 'admin'; }, clearGoogleNonceCookie: () => {}, secureCookieSuffix: () => ''
   };
   vm.createContext(context); vm.runInContext(source.slice(start, end), context);

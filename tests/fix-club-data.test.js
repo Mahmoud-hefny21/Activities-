@@ -140,3 +140,16 @@ test('with --auto only the filling jobs and what the owner made automatic are sa
   assert.deepEqual([...jobs.matchAll(/session => (\w+)\([^\n]*(?:\n(?! *(?:\[|\.\.\.))[^\n]*)*/g)].filter(([text]) => /\), true\]/.test(text)).map(match => match[1]), ['fillClub', 'fixStudents', 'fixAttendance', 'addSignedCertificate', 'removePasswords', 'removeExpired']);
   assert.match(source, /const saves = apply && \(safe \|\| !auto\)/);
 });
+
+test('a deployment adds the leaders who are missing from the members list, but not developers or graduates', async () => {
+  const { fillClub } = require('../changed database script/fix-club-data.cjs');
+  const chain = value => { const query = { select: () => query, session: () => query, lean: async () => value, then: (...done) => Promise.resolve(value).then(...done) }; return query; };
+  const mail = name => `${name}@miuegypt.edu.eg`, club = { members: 1, memberRoster: [{ email: mail('in'), name: 'In Club', committee: 'PR', position: 'Head of PR' }], save: async () => {} };
+  const accounts = [{ email: mail('in'), role: 'head', clubId: 1, committee: 'PR' }, { email: mail('media'), role: 'head', clubId: 1, committee: 'Media' }, { email: mail('grad'), role: 'head', clubId: 1, committee: 'HR' },
+    { email: mail('dev'), role: 'head', clubId: 1, roleAssignments: [{ role: 'head', clubId: 1, committee: 'IT' }, { role: 'software_development' }] }];
+  const models = { Club: { findOne: () => chain(club), find: () => chain([]) }, ClubAccount: { find: () => chain(accounts) }, Application: { find: () => chain([]) },
+    StudentAccount: { findOne: () => chain(null) }, Graduate: { find: () => chain([{ email: mail('grad') }]) } };
+  const { fixed } = await fillClub({ ...models, session: {}, clubId: 1 });
+  assert.deepEqual(club.memberRoster.map(item => [item.email, item.position]), [[mail('in'), 'Head of PR'], [mail('media'), 'Head of Media']]);
+  assert.match(fixed[0], /media@miuegypt\.edu\.eg: is in the members list now, as Head of Media/);
+});

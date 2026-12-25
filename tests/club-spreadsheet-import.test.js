@@ -50,7 +50,8 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
     removeClubImage: async club => { state.imagesDeleted.push(club.imagePublicId); }, writePrivateClubAccountsFile() {},
     clubs: [], clubAccounts: [], persistence: { startSession: async () => session() },
     Club: {
-      find: () => ({ select() { return this; }, read() { return this; }, lean: async () => state.clubs.map(club => ({ ...club })) }),
+      find: filter => ({ select() { return this; }, session() { return this; }, read() { return this; }, lean: async () => state.clubs
+        .filter(club => !filter['memberRoster.email'] || (club.memberRoster || []).some(member => member.email === filter['memberRoster.email'])).map(club => ({ ...club })) }),
       findOne(filter) { let active; const view = () => {
         const club = [...state.clubs, ...(active?.pendingClubs || [])].find(item => item.id === filter.id);
         return club ? Object.assign(structuredClone(club), ...(active?.pendingClubUpdates || []).filter(item => item.existing === club).map(item => structuredClone(item.value))) : null;
@@ -59,7 +60,7 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
         then(resolve, reject) {
           const found = view();
           if (found) { found.memberRoster ||= []; found.save = async () => {
-            active.pendingClubUpdates.push({ existing: state.clubs.find(item => item.id === filter.id), value: { memberRoster: structuredClone(found.memberRoster), updatedAt: `saved-${++sessionNumber}` } });
+            active.pendingClubUpdates.push({ existing: [...state.clubs, ...active.pendingClubs].find(item => item.id === filter.id), value: { memberRoster: structuredClone(found.memberRoster), members: found.members, updatedAt: `saved-${++sessionNumber}` } });
           }; }
           return Promise.resolve(found).then(resolve, reject);
         } }; },
@@ -129,6 +130,7 @@ function createImportHarness({ clubs = [], accounts = [], failCommit = false } =
       },
       create: async ([record], options) => { options.session.pendingUndoRecords.push(structuredClone(record)); return [record]; }
     },
+    StudentAccount: { findOne: ({ email }) => query(email === 'president@miuegypt.edu.eg' ? { email, name: 'Mona Adel Samir', major: 'Pharmacy' } : null) },
     Application: { find: () => query([]), countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
     ContentRequest: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
     EventRegistration: { countDocuments: () => ({ session() { return this; }, then(resolve) { resolve(0); } }) },
@@ -301,6 +303,20 @@ test('undo refuses to overwrite club edits made after the import', async () => {
   const undone = await harness.undoImport(imported.body.importId);
   assert.equal(undone.statusCode, 409);
   assert.equal(harness.state.clubs[0].description, 'Later admin change');
+});
+
+test('the president and vice president of a newly imported club are in its members list, and the import can still be undone', async () => {
+  const harness = createImportHarness();
+  const imported = await harness.importBatch([row('New Club', 1)]);
+  assert.equal(imported.statusCode, 200, JSON.stringify(imported.body));
+  const [club] = harness.state.clubs;
+  assert.deepEqual(club.memberRoster.map(item => [item.email, item.position, item.committee]),
+    [['president@miuegypt.edu.eg', 'President', 'Board'], ['vice@miuegypt.edu.eg', 'Vice President', 'Board']]);
+  assert.equal(club.memberRoster[0].name, 'Mona Adel Samir');
+  assert.equal(club.members, 2);
+  const undone = await harness.undoImport(imported.body.importId);
+  assert.equal(undone.statusCode, 200, JSON.stringify(undone.body));
+  assert.equal(harness.state.clubs.length, 0);
 });
 
 test('undo removes a newly imported club when no activity was added afterward', async () => {

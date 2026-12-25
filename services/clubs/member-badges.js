@@ -4,6 +4,8 @@
 const { committeeFromPosition } = require('./committee-names');
 const { memberTypeFor } = require('./club-member-intake');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
+const { newMember } = require('./new-member');
+const { countMembers } = require('./club-member-count');
 
 const norm = value => String(value || '').trim().toLowerCase();
 const fail = (status, message) => Object.assign(new Error(message), { status });
@@ -19,21 +21,27 @@ const isOwnerBadge = position => isViceBadge(position) || /^\s*(co[\s-]*)?presid
 const isHeadTitle = position => isHeadBadge(position) && !/\b(vice|deputy|assistant|former|ex|to|for)\b/i.test(position);
 
 // The badges of one club inside a transaction. Accepted applications are the live source of a member's badge,
-// so a change is written to both the roster and the application.
-async function openBadges({ Club, Application, clubId, session }) {
-  const club = await Club.findOne({ id: clubId }).select('memberRoster').session(session);
+// so a change is written to both the roster and the application. Someone who gets a badge without being in the club joins its members list.
+async function openBadges({ Club, Application, StudentAccount, clubId, session }) {
+  const club = await Club.findOne({ id: clubId }).select('members memberRoster').session(session);
   if (!club) throw fail(404, 'Club not found.');
   const accepted = await Application.find({ clubId, status: 'accepted' }).select('id email committee memberPosition').session(session).lean();
   const rosterEntry = email => club.memberRoster.find(member => norm(member.email) === norm(email));
   const application = email => accepted.find(item => norm(item.email) === norm(email));
   return {
-    roster: club.memberRoster,
+    get roster() { return club.memberRoster; },
+    get members() { return club.members; },
     get(email) {
       const live = application(email), member = rosterEntry(email);
       return live ? { committee: live.committee, position: live.memberPosition || 'Member' } : member ? { committee: member.committee, position: member.position } : null;
     },
     async set(email, position, committee) {
       const live = application(email), member = rosterEntry(email), memberType = memberTypeFor(position);
+      if (!member && !live) {
+        club.memberRoster.push(await newMember({ Club, StudentAccount, session, email: norm(email), position, committee, memberType }));
+        club.members = countMembers({ roster: Array.from(club.memberRoster), acceptedEmails: accepted.map(item => norm(item.email)), blankEmailCount: accepted.filter(item => !norm(item.email)).length });
+        await club.save({ session });
+      }
       if (member) { Object.assign(member, { position, committee, memberType }); await club.save({ session }); }
       if (live) {
         Object.assign(live, { memberPosition: position, committee });
@@ -54,10 +62,7 @@ function requireFreeHead(heads, badges, committee, exceptEmails) {
 
 async function giveHeadBadge(badges, email, title, committee) {
   const current = badges.get(email);
-  if (!current) {
-    if (title === 'Co-Head') throw fail(400, 'Add this person to the club members first, then make them a co-head.');
-    return;
-  }
+  if (!current) return badges.set(email, `${title} of ${committee}`, committee);
   if (isHeadBadge(current.position) && headTitle(current) === title && norm(current.committee) === norm(committee)) return;
   // The president or a vice president who also heads a committee keeps the Board badge.
   if (title === 'Head' && isOwnerBadge(current.position)) return;
@@ -72,11 +77,21 @@ function badgeForRoles(roles, committee = 'General') {
   return head ? { position: `Head of ${head.committee}`, committee: head.committee } : { position: 'Member', committee };
 }
 
+// The president, a vice president or a head who is not in the members list yet joins it, with the badge of their role.
+const LEADER_ROLES = ['president', 'vice_president', 'head'];
+async function joinLeader(badges, email, roles) {
+  if (badges.get(email) || !roles.some(item => LEADER_ROLES.includes(item.role))) return false;
+  const { position, committee } = badgeForRoles(roles);
+  await badges.set(email, position, committee);
+  return true;
+}
+
 // The administrator changed someone's roles in this club: the President, Vice President and Head badges follow.
 // A badge that never matched a role is left alone.
 async function followRoles(badges, email, before, after) {
   const current = badges.get(email);
-  if (!current) return;
+  // Someone who leads the club is always in its members list.
+  if (!current) return joinLeader(badges, email, after);
   const { position } = current, had = role => before.find(item => item.role === role), has = role => after.find(item => item.role === role);
   const badgeRole = isViceBadge(position) ? 'vice_president' : isOwnerBadge(position) ? 'president' : isHeadBadge(position) ? 'head' : '';
   const gained = role => has(role) && !had(role);
@@ -88,14 +103,14 @@ async function followRoles(badges, email, before, after) {
 }
 
 // people: [{ email, before, after }], their accounts around a change. Returns the badges, or null when nothing changed in this club.
-async function syncClubBadges({ Club, Application, session, clubId, people }) {
-  const rolesIn = account => staffRoleAssignments(account).filter(item => item.clubId === clubId && ['president', 'vice_president', 'head'].includes(item.role));
+async function syncClubBadges({ Club, Application, StudentAccount, session, clubId, people }) {
+  const rolesIn = account => staffRoleAssignments(account).filter(item => item.clubId === clubId && LEADER_ROLES.includes(item.role));
   const key = account => rolesIn(account).map(item => `${item.role}:${item.committee}`).sort().join('|');
   const changed = people.filter(person => key(person.before) !== key(person.after));
   if (!changed.length) return null;
-  const badges = await openBadges({ Club, Application, clubId, session });
+  const badges = await openBadges({ Club, Application, StudentAccount, clubId, session });
   for (const { email, before, after } of changed) await followRoles(badges, email, rolesIn(before), rolesIn(after));
   return badges;
 }
 
-module.exports = { isHeadBadge, isBoardBadge, isViceBadge, isHeadTitle, headTitle, openBadges, requireFreeHead, giveHeadBadge, badgeForRoles, followRoles, syncClubBadges };
+module.exports = { isHeadBadge, isBoardBadge, isViceBadge, isHeadTitle, headTitle, openBadges, requireFreeHead, giveHeadBadge, badgeForRoles, joinLeader, followRoles, syncClubBadges, LEADER_ROLES };

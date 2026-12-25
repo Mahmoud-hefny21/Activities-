@@ -34,7 +34,6 @@ test('a committee has one Head and shares its dashboard with co-heads', async ()
   const saves = w.db.saves;
   await badgesService.giveHeadBadge(badges, 'a@miuegypt.edu.eg', 'Head', 'IT');
   assert.equal(w.db.saves, saves);
-  await assert.rejects(badgesService.giveHeadBadge(badges, 'stranger@miuegypt.edu.eg', 'Co-Head', 'IT'), { status: 400 });
 });
 
 test('editing a badge: officers move to the Board, and a head cannot give Board badges', async () => {
@@ -122,4 +121,27 @@ test('the badge follows the roles the administrator gives, and a Board badge com
   // Nothing about the badge changed: it keeps its own words.
   assert.deepEqual(await follow('Human Resource Head', 'HR', [role('head', 'HR')], [role('head', 'HR'), vice]), ['Human Resource Head', 'HR']);
   assert.deepEqual(await follow('Writer', 'PR', [vice], []), ['Writer', 'PR']);
+});
+
+test('whoever gets a role in a club without being in it joins its members list, with the details the site knows', async () => {
+  const email = 'maria2306564@miuegypt.edu.eg', w = world([member('a', 'Member', 'IT')]);
+  const query = value => ({ select() { return this; }, session() { return this; }, lean: async () => value });
+  const StudentAccount = { findOne: filter => query(filter.email === email ? { email, name: 'maria2306564', major: 'Pharmacy', phone: '' } : null) };
+  const open = extra => badgesService.openBadges({ ...w, Club: { ...w.Club, find: () => query([{ memberRoster: [{ email, name: 'Maria Adel', phone: '01012345678' }] }]) }, ...extra, clubId: 1, session: null });
+  const badges = await open({ StudentAccount });
+  await badgesService.giveHeadBadge(badges, email, 'Head', 'Media');
+  const { id, createdAt, ...added } = w.db.roster[1];
+  assert.ok(id && createdAt);
+  assert.deepEqual(added, { name: 'Maria Adel', email, universityId: '2023/06564', major: 'Faculty of Pharmacy', phone: '01012345678', committee: 'Media', position: 'Head of Media', memberType: 'senior' });
+  assert.equal(badges.members, 2);
+  await badgesService.giveHeadBadge(badges, email, 'Head', 'Media');
+  assert.equal(w.db.roster.length, 2, 'never twice');
+  // Nothing known yet: the name waits for the sign-in. A co-head and a president join too, and losing a role adds nobody.
+  await badgesService.giveHeadBadge(badges, 'new@miuegypt.edu.eg', 'Co-Head', 'PR');
+  assert.deepEqual([w.db.roster[2].name, w.db.roster[2].position], ['new', 'Co-Head of PR']);
+  const president = [{ role: 'president', clubId: 1 }, { role: 'head', clubId: 1, committee: 'PR' }];
+  await badgesService.followRoles(badges, 'boss@miuegypt.edu.eg', [], president);
+  assert.deepEqual([w.db.roster[3].position, w.db.roster[3].committee], ['President', 'Board']);
+  await badgesService.followRoles(badges, 'gone@miuegypt.edu.eg', president, []);
+  assert.equal(w.db.roster.length, 4);
 });

@@ -18,7 +18,7 @@ const clubImportUndoAuditId = () => Date.now() * 1000 + Math.floor(Math.random()
 // `getClubs`, `getClubAccounts`, `getSessionSecret` and `adminEmail` are functions: the server replaces those values while it runs.
 function registerClubImport(app, {
   Club, ClubAccount, Application, ContentRequest, EventRegistration, AttendanceSession, AttendanceAssignment, AttendanceRecord,
-  SpeakerRequest, SpeakerInvite, StudentInterest, AuditLog, Graduate, persistence, requireLiveDatabase, isSameOriginRequest,
+  SpeakerRequest, SpeakerInvite, StudentInterest, AuditLog, Graduate, StudentAccount, persistence, requireLiveDatabase, isSameOriginRequest,
   cloudinary, cloudinaryConfigured, cloudinaryFolders, readCloudinaryAsset, cleanText, emailMatches, makeClub, DEFAULT_REQUIREMENTS,
   writePrivateClubAccountsFile, getClubs, getClubAccounts, getSessionSecret, adminEmail
 }) {
@@ -109,14 +109,12 @@ function registerClubImport(app, {
             throw Object.assign(new Error(`Club ${entry.after.name} changed after this import. Reload the dashboard; the undo was not applied.`), { status: 409 });
           }
           if (!entry.before) {
-            const [applications, content, registrations, attendanceSessions, attendanceAssignments, attendanceRecords, speakers, invites, interests] = await Promise.all([
-              Application.countDocuments({ clubId: entry.id }).session(session), ContentRequest.countDocuments({ clubId: entry.id }).session(session),
-              EventRegistration.countDocuments({ clubId: entry.id }).session(session), AttendanceSession.countDocuments({ clubId: entry.id }).session(session),
-              AttendanceAssignment.countDocuments({ clubId: entry.id }).session(session), AttendanceRecord.countDocuments({ clubId: entry.id }).session(session),
-              SpeakerRequest.countDocuments({ clubId: entry.id }).session(session), SpeakerInvite.countDocuments({ clubId: entry.id }).session(session),
-              StudentInterest.countDocuments({ clubId: entry.id }).session(session)
-            ]);
-            if (applications + content + registrations + attendanceSessions + attendanceAssignments + attendanceRecords + speakers + invites + interests > 0) {
+            // One at a time: a transaction in SQL Server answers one request at once.
+            let activity = 0;
+            for (const model of [Application, ContentRequest, EventRegistration, AttendanceSession, AttendanceAssignment, AttendanceRecord, SpeakerRequest, SpeakerInvite, StudentInterest]) {
+              activity += await model.countDocuments({ clubId: entry.id }).session(session);
+            }
+            if (activity > 0) {
               throw Object.assign(new Error(`${entry.after.name} has new activity since the import, so it was kept. No undo changes were applied.`), { status: 409 });
             }
           }
@@ -128,6 +126,14 @@ function registerClubImport(app, {
             throw Object.assign(new Error(`The club account ${entry.email} changed after import. No undo changes were applied.`), { status: 409 });
           }
           people.push({ email: entry.email, before: current, after: entry.before });
+        }
+        // The accounts first: the database keeps a club while an account still points to it.
+        for (const entry of snapshot.accounts) {
+          await ClubAccount.deleteOne({ email: entry.email }, { session });
+          if (entry.before) {
+            const [restored] = await ClubAccount.create([entry.before], { session });
+            restoredAccounts.set(entry.email, restored?.toObject ? restored.toObject() : restored);
+          } else restoredAccounts.set(entry.email, null);
         }
         for (const entry of snapshot.clubs) {
           if (entry.before) {
@@ -141,15 +147,8 @@ function registerClubImport(app, {
           }
           if (entry.after.imagePublicId && entry.after.imagePublicId !== entry.before?.imagePublicId) removedImages.push(entry.after.imagePublicId);
         }
-        for (const entry of snapshot.accounts) {
-          await ClubAccount.deleteOne({ email: entry.email }, { session });
-          if (entry.before) {
-            const [restored] = await ClubAccount.create([entry.before], { session });
-            restoredAccounts.set(entry.email, restored?.toObject ? restored.toObject() : restored);
-          } else restoredAccounts.set(entry.email, null);
-        }
         for (const [index, club] of restoredClubs.entries()) {
-          if (await syncClubBadges({ Club, Application, session, clubId: club.id, people })) restoredClubs[index] = await Club.findOne({ id: club.id }).session(session).lean();
+          if (await syncClubBadges({ Club, Application, StudentAccount, session, clubId: club.id, people })) restoredClubs[index] = await Club.findOne({ id: club.id }).session(session).lean();
         }
         await AuditLog.create([{ id: clubImportUndoAuditId(), actorEmail: adminEmail(),
           actorRole: 'admin', action: clubImportUndoDoneAction, targetType: 'club_import', targetId: importId,
@@ -345,9 +344,9 @@ function registerClubImport(app, {
           undoAccounts.push({ email, before, afterFingerprint: after ? clubImportUndoService.fingerprint(after) : null });
           people.push({ email, before, after });
         }
-        // Members of these clubs: their badge follows the president and vice presidents in the sheet, before the undo point is saved.
-        for (const entry of undoClubs.filter(item => item.before)) {
-          if (!await syncClubBadges({ Club, Application, session, clubId: entry.id, people })) continue;
+        // The president and vice presidents in the sheet are members of the club with that badge, before the undo point is saved.
+        for (const entry of undoClubs) {
+          if (!await syncClubBadges({ Club, Application, StudentAccount, session, clubId: entry.id, people })) continue;
           const saved = await Club.findOne({ id: entry.id }).session(session).lean();
           entry.after = clubImportUndoFields(saved);
           entry.afterFingerprint = clubImportUndoService.fingerprint(entry.after);

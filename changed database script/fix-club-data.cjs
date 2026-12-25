@@ -20,6 +20,7 @@ const { removeTestEvents } = require('./remove-test-club-events.cjs');
 const { removeOldNotifications } = require('./remove-old-notifications.cjs');
 const { removeTestLeftovers } = require('./remove-test-leftovers.cjs');
 const { fixWrongDetails, removePasswords, removeExpired } = require('./remove-temporary-and-passwords.cjs');
+const { joinLeaders } = require('./add-leaders-to-members.cjs');
 const { addSignedCertificate } = require('./add-signed-certificate.cjs');
 const { connect, request } = require('../database/runtime');
 
@@ -130,7 +131,8 @@ async function memberTotal({ ClubAccount, session, clubId, roster, accepted }) {
 }
 
 // The part of fixClub that is safe on a database others work in: missing details, and the number of members (nobody types it).
-async function fillClub({ Club, ClubAccount, Application, session, clubId, known = new Map() }) {
+async function fillClub({ Club, ClubAccount, Application, StudentAccount, Graduate, session, clubId, known = new Map() }) {
+  const joined = await joinLeaders({ Club, ClubAccount, Application, StudentAccount, Graduate, session, clubId });
   const club = await Club.findOne({ id: clubId }).select('members memberRoster').session(session), changes = [], was = [];
   for (const member of club.memberRoster) {
     const change = fillPerson(member, known.get(norm(member.email)));
@@ -142,11 +144,11 @@ async function fillClub({ Club, ClubAccount, Application, session, clubId, known
   const total = await memberTotal({ ClubAccount, session, clubId, roster: club.memberRoster, accepted });
   if (club.members !== total) { fixed.push(`number of members: ${total} (was ${club.members})`); club.members = total; }
   if (fixed.length) await club.save({ session });
-  return { fixed, ask: [] };
+  return { fixed: [...joined, ...fixed], ask: [] };
 }
 
-async function fixClub({ Club, ClubAccount, Application, session, clubId, isAdmin, known = new Map() }) {
-  const fixed = [], ask = [];
+async function fixClub({ Club, ClubAccount, Application, StudentAccount, Graduate, session, clubId, isAdmin, known = new Map() }) {
+  const fixed = await joinLeaders({ Club, ClubAccount, Application, StudentAccount, Graduate, session, clubId }), ask = [];
   const club = await Club.findOne({ id: clubId }).session(session);
   const accepted = await Application.find({ clubId, status: { $in: ['accepted', 'pending'] } }).select('id email status studentName committee memberPosition').session(session).lean();
   const accounts = async () => (await ClubAccount.find({ $or: [{ clubId }, { roleAssignments: { $elemMatch: { clubId } } }] }).session(session).lean())
@@ -437,9 +439,9 @@ async function main() {
   }
   let fixes = 0, questions = 0, failures = 0;
   // [name, work, saves]. With --auto the full fixes run after the safe ones, and are rolled back: they are only printed.
-  const jobs = [...(auto ? [...clubs.map(({ id, name }) => [name, session => fillClub({ Club, ClubAccount, Application, session, clubId: id, known }), true]),
+  const jobs = [...(auto ? [...clubs.map(({ id, name }) => [name, session => fillClub({ Club, ClubAccount, Application, StudentAccount, Graduate, session, clubId: id, known }), true]),
     ['Student accounts', session => fixStudents({ StudentAccount, session, known, tidy: fillPerson }), true]] : []),
-    ...clubs.map(({ id, name }) => [name, session => fixClub({ Club, ClubAccount, Application, session, clubId: id, isAdmin: email => norm(email) === adminEmail, known })]),
+    ...clubs.map(({ id, name }) => [name, session => fixClub({ Club, ClubAccount, Application, StudentAccount, Graduate, session, clubId: id, isAdmin: email => norm(email) === adminEmail, known })]),
     ['Student accounts', session => fixStudents({ StudentAccount, session, known })],
     ['Attendance', session => fixAttendance({ AttendanceRecord, AttendanceAssignment, Club, ClubAccount, Graduate, session }), true],
     ['Saved majors', session => fixSavedMajors({ models: { applications: Application, 'check-ins': AttendanceRecord, graduates: Graduate }, session })],

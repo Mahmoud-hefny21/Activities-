@@ -57,7 +57,7 @@ function fixture() {
     normalizeApplicationFields: value => value || [],
     cloudinaryFolders: { club: 'clubs' }, readCloudinaryAsset: async url => ({ url, publicId: 'test-only' }),
     Graduate: require('./helpers/graduates.cjs').graduatesOf(), refuseGraduates: require('../services/graduates/graduate-check').refuseGraduates,
-    emailMatches: () => false, requireLiveDatabase: () => true, removeClubImage: async () => {}, writePrivateClubAccountsFile: () => {}, notifyClubOpening: async () => {},
+    emailMatches: () => false, requireLiveDatabase: () => true, removeClubImage: async () => {}, writePrivateClubAccountsFile: () => {}, notifyClubOpening: async () => {}, joined: [], syncPersonToClubs: async (email, { staff }) => { context.joined.push(`${email} ${staff.role}`); },
     checkLoginSourceLock: async () => false, clearLoginSourceFailures: async () => true,
     countLoginSourceFailure: async () => false, recordSuccessfulSignIn: async () => {},
     clubPasswordMatches: (password, account) => typeof password === 'string'
@@ -140,6 +140,7 @@ test('new club receives a president account and appears in both public API varia
   assert.equal(created.body.seats, 0, 'clubs have no application seat limit');
   assert.equal(state.dbAccounts[0].clubId, 51); assert.equal(state.dbAccounts[0].role, 'president');
   assert.equal(state.dbAccounts[0].password, undefined);
+  assert.deepEqual(state.context.joined, [`${state.dbAccounts[0].email} president`], 'the president joins the members list');
   assert.ok(state.dbAccounts[0].passwordHash);
   assert.equal(state.dbClubs.at(-1).archivedAt, null);
   assert.ok(Array.isArray(state.dbClubs.at(-1).events));

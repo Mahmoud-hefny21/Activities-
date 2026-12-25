@@ -33,7 +33,7 @@ async function fixture(t) {
   const context = { reverseAttendanceService: { bindDevice: async () => {} },
     app, crypto, ClubAccount, StudentAccount: { findOne: () => query(studentShadow) }, dbReady: true,
     clubAccounts: [], checkLoginSourceLock: async () => false, countLoginSourceFailure: async () => false,
-    clearLoginSourceFailures: async () => true, recordSuccessfulSignIn: async () => {},
+    clearLoginSourceFailures: async () => true, recordSuccessfulSignIn: async () => {}, syncPersonToClubs: async () => {},
     emailMatches: () => false, passwordMatches: async () => false,
     clubPasswordMatches: matchesAccountPassword, setClubSessionCookie: (req, res) => res.setHeader('Set-Cookie', 'test-only'),
     secureCookieSuffix: () => '',
