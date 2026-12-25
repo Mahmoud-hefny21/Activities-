@@ -13,7 +13,7 @@ import { activeComment, plainWords } from '../../lib/helpers.js';
 import { clubCan } from '../../lib/club-access.js';
 import { confirmAction } from '../shared/site-dialog.jsx';
 
-const REVIEWERS = { pr: 'Public Relations', english: 'English Department', security: 'Security Office', dean: 'Dean' };
+const REVIEWERS = { pr: 'Public Relations', english: 'English Department', security: 'Security Office', dean: 'Dean', supervisor: 'Faculty Advisor' };
 const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year Plan' };
 const EDITABLE = ['draft', 'changes_requested', 'rejected'];
 const MODULES = [['event', 'event-form', 'Events'], ['feed', 'feed-form', 'Feed'], ['sponsor', 'sponsor-form', 'Sponsors'], ['booth', 'booth-form', 'Booths'], [null, 'club-content', 'All content']];

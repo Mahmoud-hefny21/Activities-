@@ -20,8 +20,11 @@ export async function api(url, options = {}, failed = 'Request failed.') {
 // The comment a request was returned with: { role, text }, or null.
 export function activeComment(item) {
   if (item.status !== 'changes_requested') return null;
-  const role = item.editRequestedBy || (item.type === 'entry_permit' ? 'security' : 'english');
-  const history = Array.isArray(item.commentHistory) ? item.commentHistory.filter(entry => entry.role === role) : [];
+  const all = Array.isArray(item.commentHistory) ? item.commentHistory : [];
+  // An old request may not say who returned it: then it is whoever wrote last, or the one who left a comment.
+  const role = item.editRequestedBy || all.at(-1)?.role
+    || (item.type === 'entry_permit' ? ['security', 'pr', 'english'] : ['english', 'pr']).find(name => item.comments?.[name]);
+  const history = all.filter(entry => entry.role === role);
   if (history.length) {
     const latest = [...history].reverse().find(entry => !entry.deletedAt);
     return latest?.text ? { role, text: latest.text } : null;
