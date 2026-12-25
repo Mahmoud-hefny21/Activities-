@@ -266,14 +266,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const spa = document.documentElement.hasAttribute('data-spa');
   const floatingBackRouteChanged = initFloatingBack();
 
-  const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261225back2'; document.head.append(navigationScript);
+  const navigationScript = document.createElement('script'); navigationScript.src = '/assets/js/dashboard-navigation.js?v=20261225back5'; document.head.append(navigationScript);
   const drawerStyles = document.createElement('link'); drawerStyles.rel = 'stylesheet'; drawerStyles.href = '/assets/css/mobile-sidebars.css?v=20261225back2';
   const drawerScript = document.createElement('script'); drawerScript.type = 'module'; drawerScript.src = '/assets/react/mobile-drawers.js?v=20261207drawer1';
   let drawerStarted = false;
   let barStarted = false;
   const bottomBarScript = document.createElement('script'); bottomBarScript.type = 'module'; bottomBarScript.src = '/assets/react/bottom-bar.js?v=20261207bar3';
   // The bottom bar starts after the drawer script so dashboards can open their menu from it.
-  const swipeBackScript = document.createElement('script'); swipeBackScript.type = 'module'; swipeBackScript.src = '/assets/react/swipe-back.js?v=20261225back4';
+  const swipeBackScript = document.createElement('script'); swipeBackScript.type = 'module'; swipeBackScript.src = '/assets/react/swipe-back.js?v=20261225back5';
   const startBottomBar = () => { if (barStarted) return; barStarted = true; document.head.append(bottomBarScript); document.head.append(swipeBackScript); };
   drawerScript.addEventListener('load', startBottomBar, { once: true });
   drawerScript.addEventListener('error', startBottomBar, { once: true });

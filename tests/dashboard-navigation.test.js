@@ -19,7 +19,7 @@ function fixture(reload = false, stored = null, clickedEarly = false) {
     document: { querySelectorAll: () => [nav], documentElement: { classList: { contains: () => false } }, addEventListener: (name, callback) => listener = callback },
     setInterval: callback => { timer = callback; return 1; }, clearInterval() {}, Date
   });
-  return { window, clicked, stored: () => value, tick: () => timer?.(), popup: id => listener({ target: { closest: () => ({ id, tagName: 'BUTTON', matches: () => false, hasAttribute: () => false, closest: () => nav }) }, isTrusted: true }), press: element => listener({ target: { closest: () => element }, isTrusted: true }), choose: index => listener({ target: { closest: () => controls[index] }, isTrusted: true }) };
+  return { window, clicked, stored: () => value, tick: () => timer?.(), card: name => listener({ target: { closest: () => ({ hasAttribute: key => key === 'data-panel', getAttribute: () => name, matches: () => false, closest: () => null }) }, isTrusted: true }), popup: id => listener({ target: { closest: () => ({ id, tagName: 'BUTTON', matches: () => false, hasAttribute: () => false, closest: () => nav }) }, isTrusted: true }), press: element => listener({ target: { closest: () => element }, isTrusted: true }), choose: index => listener({ target: { closest: () => controls[index] }, isTrusted: true }) };
 }
 test('Back traverses previously selected dashboard sections in order', () => {
   const f = fixture(); f.choose(1); f.choose(2);
@@ -32,6 +32,14 @@ test('refresh restores the selected section without adding a duplicate history e
   const restored = fixture(true, f.stored()); restored.tick();
   assert.deepEqual(restored.clicked, ['reports']);
   restored.window.miuDashboardGoBack(); assert.deepEqual(restored.clicked, ['reports', 'events']);
+});
+test('a card in the page is the same step as the sidebar tool it opens, for Back and for a refresh', () => {
+  const f = fixture(); f.card('reports');
+  assert.match(f.window.miuDashboardPrevious(), /data-panel=overview$/);
+  const restored = fixture(true, f.stored()); restored.tick();
+  assert.deepEqual(restored.clicked, ['reports']);
+  const other = fixture(); other.card('not a section');
+  assert.equal(other.window.miuDashboardCanGoBack(), false);
 });
 test('a user choice wins over pending refresh restoration', () => {
   const f = fixture(); f.choose(2);

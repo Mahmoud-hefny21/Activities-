@@ -37,11 +37,14 @@
     const target = event.target.closest('a, button');
     // Section buttons, tabs, overview cards and the phone bar pass the click on to a sidebar tool: that is a user's choice too.
     if (event.isTrusted && target?.closest('.staff-section-link, .staff-tabs, .overview-stat-card, .staff-todo, .president-todo-action, [data-quick-section], #presidentOverviewApplicantsBtn, .bottom-bar-item:not([aria-haspopup])')) restoring = false;
-    if (!target?.closest(sidebar) || replaying) return;
+    // A card in the page opens the same section as the sidebar tool of that name or address, so it is the same step.
+    const tool = !target || target.closest(sidebar) ? target : ['href', ...attributes]
+      .map(attribute => target.hasAttribute(attribute) && find({ attribute, value: target.getAttribute(attribute) })).find(Boolean);
+    if (!tool?.closest(sidebar) || replaying) return;
     if (restoring && !event.isTrusted) return;
     // Before a popup's button takes the highlight: the section under it is where Back leads.
-    if (!saved.current) saved.current = descriptor(target.closest(sidebar).querySelector('.is-active, .active, [aria-current="page"]'));
-    const next = descriptor(target); if (!next) return;
+    if (!saved.current) saved.current = descriptor(tool.closest(sidebar).querySelector('.is-active, .active, [aria-current="page"]'));
+    const next = descriptor(tool); if (!next) return;
     // A real user selection takes precedence over pending restoration.
     if (event.isTrusted) restoring = false;
     if (!equal(next, saved.current)) {

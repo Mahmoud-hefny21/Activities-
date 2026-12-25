@@ -175,7 +175,7 @@ test('keeps every page as it is left, and an account page only for that account'
   expect(under()).toBeNull();
 });
 
-test('leaves vertical scrolling, form fields and open dialogs alone', () => {
+test('leaves vertical scrolling, the field being typed in and open popups alone', () => {
   const { container, back } = mountGesture();
   const target = container.querySelector('#homeView');
   touch(target, 'touchstart', 10, 80);
@@ -183,6 +183,7 @@ test('leaves vertical scrolling, form fields and open dialogs alone', () => {
   touch(target, 'touchend', 20, 180);
 
   const field = container.querySelector('input');
+  field.focus();
   touch(field, 'touchstart', 10, 80);
   expect(touch(field, 'touchmove', 180, 85).defaultPrevented).toBe(false);
   touch(field, 'touchend', 180, 85);
@@ -192,4 +193,18 @@ test('leaves vertical scrolling, form fields and open dialogs alone', () => {
   expect(touch(target, 'touchmove', 180, 85).defaultPrevented).toBe(false);
   touch(target, 'touchend', 180, 85);
   expect(back).not.toHaveBeenCalled();
+});
+
+test('goes back over a field nobody types in, and in a dashboard section that is an open dialog', async () => {
+  const { container, back } = mountGesture();
+  const dialog = container.querySelector('dialog');
+  dialog.setAttribute('open', ''); dialog.classList.add('committee-inline-panel');
+  const field = container.querySelector('input');
+  field.blur();
+  touch(field, 'touchstart', 10, 80);
+  // The first small move to the right is held, before the browser starts a scroll of its own.
+  expect(touch(field, 'touchmove', 16, 80).defaultPrevented).toBe(true);
+  expect(touch(field, 'touchmove', 600, 85).defaultPrevented).toBe(true);
+  touch(field, 'touchend', 600, 85);
+  await vi.waitFor(() => expect(back).toHaveBeenCalled());
 });

@@ -172,8 +172,13 @@ function connectSwipeBack() {
 
   // Never take over a gesture meant for something else.
   const blocked = (target) => {
-    if (document.querySelector('dialog[open], .drawer-open, .bottom-bar-menu:not([hidden]), .event-modal:not(.hidden)')) return true;
-    if (target.closest('input, textarea, select, [contenteditable="true"], [data-no-swipe-back], .leaflet-container, canvas, video')) return true;
+    // A dashboard section can be an open <dialog> inside the page (.committee-inline-panel): that is a section, not a popup.
+    if (document.querySelector('dialog[open]:not(.committee-inline-panel), .drawer-open, .bottom-bar-menu:not([hidden]), .event-modal:not(.hidden)')) return true;
+    // A field being typed in keeps the finger for its text. Over any other field this swipe must answer, or the browser's own
+    // one does and leaves the whole page (a touch near a field also counts as on it).
+    const field = target.closest('input, textarea, select');
+    if (field && (field === document.activeElement || field.type === 'range')) return true;
+    if (target.closest('[contenteditable="true"], [data-no-swipe-back], .leaflet-container, canvas, video')) return true;
     // Horizontal scrollers (chips, carousels, galleries) keep their own swipe, and so does a slider that moves with the finger.
     for (let el = target; el && el !== page; el = el.parentElement) {
       if (/^(none|pan-y|pan-up|pan-down)/.test(getComputedStyle(el).touchAction)) return true;
@@ -197,7 +202,11 @@ function connectSwipeBack() {
     if (state === 'pending' && (event.touches.length > 1 || event.defaultPrevented)) { reset(); return; }
     const point = event.touches[0], dx = point.clientX - startX, dy = point.clientY - startY;
     if (state === 'pending') {
-      if (Math.abs(dx) < LOCK && Math.abs(dy) < LOCK) return;
+      if (Math.abs(dx) < LOCK && Math.abs(dy) < LOCK) {
+        // Already to the right: a browser that starts its own scroll here no longer lets go of the touch.
+        if (dx > 2 && dx > 2 * Math.abs(dy) && event.cancelable) event.preventDefault();
+        return;
+      }
       // Mostly vertical, or moving left: this is a scroll, leave it alone.
       if (Math.abs(dy) > Math.abs(dx) || dx <= 0) { reset(); return; }
       // The page already scrolls: the browser no longer lets go of this touch.
