@@ -29869,7 +29869,7 @@ var VERDICT = {
 		"green",
 		"✓",
 		"CHECKED OUT",
-		"Check-out saved. The student can leave."
+		"Saved. The student can leave."
 	],
 	already_checked_out: [
 		"orange",
@@ -30102,7 +30102,7 @@ function Scanner() {
 	}
 	(0, import_react.useEffect)(() => {
 		if (resultVersion) resultRef.current?.scrollIntoView?.({
-			block: "center",
+			block: "nearest",
 			behavior: "instant"
 		});
 	}, [resultVersion]);
@@ -30140,7 +30140,6 @@ function Scanner() {
 				buttonDisabled: !scanOpen(value)
 			}));
 			setSettings(value.canManageCapacity ? {
-				key: Date.now(),
 				capacity: value.registrationCapacity ?? "",
 				timeZone: value.settings?.timeZone || "Africa/Cairo",
 				endTime: value.settings?.endTime || "",
@@ -30607,14 +30606,17 @@ function Scanner() {
 					]
 				}),
 				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					className: "primary-btn ra-next-btn",
-					type: "button",
-					"data-ra-next": "",
-					hidden: !nextVisible,
-					disabled: nextDisabled,
-					onClick: next,
-					children: verifyVisible ? "Skip, scan next student" : "Confirm & scan next student"
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "ra-scanner-foot",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						className: "primary-btn ra-next-btn",
+						type: "button",
+						"data-ra-next": "",
+						hidden: !nextVisible,
+						disabled: nextDisabled,
+						onClick: next,
+						children: verifyVisible ? "Skip, scan next student" : "Confirm & scan next student"
+					}), !nothing && !result && events.statusLine]
 				}),
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
@@ -30656,11 +30658,6 @@ function Scanner() {
 						})
 					]
 				}, resultVersion),
-				" ",
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					hidden: Boolean(result),
-					children: !nothing && events.statusLine
-				}),
 				" ",
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "reverse-attendance-actions",
@@ -30774,7 +30771,7 @@ function Scanner() {
 					children: settingsFeedback
 				})
 			]
-		}, settings?.key)
+		}, JSON.stringify(settings))
 	] });
 }
 // client/views/pages/attendance-scanner.jsx
@@ -41724,7 +41721,7 @@ var info = [
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=88eba46f7a",
+		"script": "/assets/react/pages/attendance-scanner.js?v=8392c1e1cd",
 		"preloads": [],
 		"spa": false
 	},
@@ -42071,7 +42068,7 @@ var bundles = {
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=29dfaf0bec",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=4eefd6c814",
 	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=452eda7da1",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=88eba46f7a",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=8392c1e1cd",
 	"pages/event-reports": "/assets/react/pages/event-reports.js?v=e1ed865310",
 	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=99b4647f48",
 	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=4e939cfafc",

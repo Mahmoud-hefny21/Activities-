@@ -36,7 +36,7 @@ const VERDICT = {
   duplicate: ['orange', '↺', 'ALREADY CHECKED IN', 'Recorded earlier, so it was not counted again.'],
   device_used: ['red', '✕', 'PHONE ALREADY USED', 'This phone already checked in another student. The student must use their own phone.'],
   verification_required: ['red', '!', 'ACCOUNT SWITCHED ON THIS PHONE', 'Check the student’s university ID card before approving.'],
-  checked_out: ['green', '✓', 'CHECKED OUT', 'Check-out saved. The student can leave.'],
+  checked_out: ['green', '✓', 'CHECKED OUT', 'Saved. The student can leave.'],
   already_checked_out: ['orange', '↺', 'ALREADY CHECKED OUT', 'Checked out earlier, so nothing was changed.'],
   checkout_qr: ['red', '✕', 'THIS IS A CHECK-OUT QR', 'Nothing was saved. This student already checked in.'],
   checkin_qr: ['red', '✕', 'THIS IS A CHECK-IN QR', 'Nothing was saved. The student must show the Check out QR.'],
@@ -152,7 +152,7 @@ export function Scanner() {
   }
 
   // The camera waits until the person scanning has seen the result and pressed Confirm.
-  useEffect(() => { if (resultVersion) resultRef.current?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); }, [resultVersion]);
+  useEffect(() => { if (resultVersion) resultRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' }); }, [resultVersion]);
 
   async function loadOverview() {
     if (!parseRef(live.current.selected)) return;
@@ -172,7 +172,7 @@ export function Scanner() {
         numbers: [['Registered', value.registrationCount + (value.registrationCapacity == null ? '' : ' / ' + value.registrationCapacity)], ['Attended', value.attendanceCount], ['Checked out', value.checkedOutCount ?? 0]] });
       setCamera(current => ({ ...current, buttonDisabled: !scanOpen(value) }));
       setSettings(value.canManageCapacity ? {
-        key: Date.now(), capacity: value.registrationCapacity ?? '', timeZone: value.settings?.timeZone || 'Africa/Cairo',
+        capacity: value.registrationCapacity ?? '', timeZone: value.settings?.timeZone || 'Africa/Cairo',
         endTime: value.settings?.endTime || '', cancellationEnabled: value.settings?.cancellationEnabled === true
       } : null);
     } catch (error) {
@@ -430,7 +430,11 @@ export function Scanner() {
             {result && <ScanResult value={result} />}
           </section>{' '}
         </div>{' '}
-        <button className="primary-btn ra-next-btn" type="button" data-ra-next="" hidden={!nextVisible} disabled={nextDisabled} onClick={next}>{verifyVisible ? 'Skip, scan next student' : 'Confirm & scan next student'}</button>{' '}
+        {/* The status line and Confirm share one place of one height: nothing under it moves. */}
+        <div className="ra-scanner-foot">
+          <button className="primary-btn ra-next-btn" type="button" data-ra-next="" hidden={!nextVisible} disabled={nextDisabled} onClick={next}>{verifyVisible ? 'Skip, scan next student' : 'Confirm & scan next student'}</button>
+          {!nothing && !result && events.statusLine}
+        </div>{' '}
         <form data-ra-verify="" className="ra-verify-card" hidden={!verifyVisible} key={resultVersion} ref={verifyRef} onSubmit={event => { event.preventDefault(); void submitToken('', true); }}>
           <p>Check the name and ID on the card.</p>{' '}
           <label className="reverse-checkbox">
@@ -443,13 +447,12 @@ export function Scanner() {
           </label>{' '}
           <button className="primary-btn" type="submit">Confirm verified attendance</button>
         </form>{' '}
-        <div hidden={Boolean(result)}>{!nothing && events.statusLine}</div>{' '}
         <div className="reverse-attendance-actions">
           <button type="button" className="primary-btn" data-ra-camera="" hidden={camera.open} disabled={camera.buttonDisabled} onClick={openCamera}>Open scanner</button>{' '}
           <button type="button" className="secondary-btn" data-ra-close="" hidden={camera.closeHidden} onClick={stopCamera}>Close camera</button>
         </div>
       </section>{' '}
-      <form data-ra-settings="" className={`ra-settings-card${settingsCollapsed ? ' is-collapsed' : ''}`} hidden={!settings} key={settings?.key} onSubmit={saveSettings}>
+      <form data-ra-settings="" className={`ra-settings-card${settingsCollapsed ? ' is-collapsed' : ''}`} hidden={!settings} key={JSON.stringify(settings)} onSubmit={saveSettings}>
         <div className="ra-settings-head">
           <div>
             <h2>{"Capacity & attendance schedule"}</h2>{' '}

@@ -378,7 +378,7 @@
   backdrop-filter: blur(6px);
 }
 .ra-scanner-capture [data-ra-status] {
-  margin: 12px 0 0;
+  margin: 0;
   color: var(--text-main);
   font-size: .9rem;
   font-weight: 650;
@@ -481,8 +481,8 @@
   margin: 0;
   accent-color: var(--primary-700, #7f1d2c);
 }
+.ra-scanner-foot { display: grid; align-items: center; min-height: 52px; margin-top: 12px; }
 .ra-next-btn {
-  margin-top: 14px;
   width: 100%;
   min-height: 50px;
   border-radius: 999px;
