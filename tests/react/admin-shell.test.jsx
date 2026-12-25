@@ -41,7 +41,7 @@ test('Ctrl K finds tools, clubs and people in one box, and the arrow keys move t
 test('"Open as" lists university roles and club Presidents, and finds a committee head by name', async () => {
   const { container } = await shell('');
   fireEvent.click(container.querySelector('#adminOpenAs'));
-  expect(choices()).toEqual(['Dean', 'Chess Club, President']);
+  expect(choices()).toEqual(['Dean of Student Life', 'Chess Club, President']);
   typed('chess media'); expect(choices()).toEqual(['Chess Club, Media head']);
 });
 

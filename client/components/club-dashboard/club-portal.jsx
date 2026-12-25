@@ -42,7 +42,7 @@ function showClubAccess(club) {
   if (canManageSpeakers && !window.speakerDashboardScriptLoaded) {
     window.speakerDashboardScriptLoaded = true;
     const speakerScript = document.createElement('script');
-    speakerScript.src = '/assets/js/speaker-request.js?v=20261224short1';
+    speakerScript.src = '/assets/js/speaker-request.js?v=20261226names1';
     speakerScript.defer = true;
     speakerScript.onerror = () => { window.speakerDashboardScriptLoaded = false; };
     document.body.append(speakerScript);

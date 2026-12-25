@@ -117,7 +117,7 @@
       if (item.availability) addText(card, 'p', `Availability: ${item.availability}`);
       if (item.specialRequirements) addText(card, 'p', `Special requirements: ${item.specialRequirements}`);
       const statusLabel = item.status === 'pending' || item.status === 'pending_club' ? 'pending club review'
-        : item.status === 'pending_dean' ? 'pending Dean review' : (window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(item.status);
+        : item.status === 'pending_dean' ? 'pending Dean of Student Life review' : (window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(item.status);
       const status = addText(card, 'span', statusLabel, `speaker-status ${item.status}`);
       status.setAttribute('aria-label', `Request status: ${(window.MiuUI?.plainWords || (value => String(value || '').replaceAll('_', ' ')))(item.status)}`);
       if (item.clubReviewerComment) addText(card, 'p', `Club feedback: ${item.clubReviewerComment}`);
@@ -194,7 +194,7 @@
     form.elements.expectedStudentBenefit.value = item.expectedStudentBenefit || '';
     fileInput.value = '';
     document.getElementById('speakerFormTitle').textContent = 'Update speaker request';
-    submitButton.textContent = item.hostingType === 'miu' ? 'Resubmit to Dean' : item.clubReviewedAt ? 'Resubmit for Faculty Advisor review' : 'Resubmit for club review';
+    submitButton.textContent = item.hostingType === 'miu' ? 'Resubmit to Dean of Student Life' : item.clubReviewedAt ? 'Resubmit for Faculty Advisor review' : 'Resubmit for club review';
     if (hostingHelp) hostingHelp.textContent = 'The hosting organization stays the same when you resubmit a request.';
     cancelButton.hidden = false;
     form.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -260,7 +260,7 @@
       requests = editingId ? requests.map((item) => item.id === saved.id ? saved : item) : [saved, ...requests];
       clearEdit(); renderRequests();
       showMessage(formMessage, saved.hostingType === 'miu'
-        ? 'Your official MIU university request was sent directly to the Dean for review.'
+        ? 'Your official MIU university request was sent directly to the Dean of Student Life for review.'
         : saved.status === 'pending_supervisor'
           ? 'Your request was sent to the Faculty Advisor for approval.'
           : 'Your request was sent to the hosting club for review.', 'success');
@@ -292,7 +292,7 @@
         clubSelect.addEventListener('change', () => {
           if (!hostingHelp) return;
           hostingHelp.textContent = clubSelect.value === 'miu'
-            ? 'This is an official university event, open to all MIU students. Requests go directly to the Dean for review.'
+            ? 'This is an official university event, open to all MIU students. Requests go directly to the Dean of Student Life for review.'
             : '';
         });
       }

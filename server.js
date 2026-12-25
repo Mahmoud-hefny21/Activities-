@@ -2081,7 +2081,7 @@ app.get('/api/speaker-requests/:id/cv', async (req, res) => {
 });
 
 app.get('/api/dean/speaker-requests', requireClubAuth, async (req, res) => {
-  if (req.clubAccount?.role !== 'dean') return res.status(403).json({ message: 'Only the Dean can review external speaker requests.' });
+  if (req.clubAccount?.role !== 'dean') return res.status(403).json({ message: 'Only the Dean of Student Life can review external speaker requests.' });
   if (!requireLiveDatabase(res)) return;
   try {
     const records = await SpeakerRequest.find({ workflow: { $exists: false }, $or: [
@@ -2097,7 +2097,7 @@ app.get('/api/dean/speaker-requests', requireClubAuth, async (req, res) => {
 });
 
 app.post('/api/dean/speaker-requests/:id/decision', requireClubAuth, async (req, res) => {
-  if (req.clubAccount?.role !== 'dean') return res.status(403).json({ message: 'Only the Dean can review external speaker requests.' });
+  if (req.clubAccount?.role !== 'dean') return res.status(403).json({ message: 'Only the Dean of Student Life can review external speaker requests.' });
   if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'This decision could not be verified. Reload and try again.' });
   if (!requireLiveDatabase(res)) return;
   const action = req.body?.action;
@@ -2790,8 +2790,8 @@ async function dispatchSpeakerRequestStatusPush(request) {
   const statusMessages = {
     pending_supervisor: 'Your speaker request is waiting for the hosting Faculty Advisor.',
     pending_dean: request => request.hostingType === 'miu'
-      ? 'Your MIU official university speaker request is waiting for Dean review.'
-      : 'The Faculty Advisor approved your speaker request and sent it to the Dean for review.',
+      ? 'Your MIU official university speaker request is waiting for Dean of Student Life review.'
+      : 'The Faculty Advisor approved your speaker request and sent it to the Dean of Student Life for review.',
     approved: 'Your speaker request was approved. Sign in to view the review details.',
     rejected: 'Your speaker request was declined. Sign in to view the review details.',
     changes_requested: 'Changes were requested to your speaker request. Sign in to review the feedback.'
@@ -3361,7 +3361,7 @@ app.post('/api/club/attendance-events/:clubId/:itemType/:eventRequestId/end', re
 app.post('/api/miu/attendance-events/:eventRequestId/end', requireAttendanceSessionManager, async (req, res) => {
   const account = req.clubAccount;
   const eventRequestId = Number(req.params.eventRequestId);
-  if (!['pr', 'sso', 'dean', 'miu_events', 'admin', 'software_development'].includes(account.role)) return res.status(403).json({ message: 'MIU attendance can be managed by Public Relations, Student Support Office, Dean, the University Events team, or the global administrator.' });
+  if (!['pr', 'sso', 'dean', 'miu_events', 'admin', 'software_development'].includes(account.role)) return res.status(403).json({ message: 'MIU attendance can be managed by Public Relations, Student Support Office, Dean of Student Life, the University Events team, or the global administrator.' });
   if (!Number.isSafeInteger(eventRequestId) || eventRequestId <= 0) return res.status(400).json({ message: 'Choose a valid MIU event.' });
   try {
     if (!requireLiveDatabase(res)) return;
@@ -3942,7 +3942,7 @@ app.post('/api/club/attendance-qr-challenge', requireAttendanceSessionManager, a
     if (await isAttendanceActivityManuallyEnded(session.clubId, session.itemType || 'event', session.eventRequestId)) {
       return res.status(410).json({ message: 'Attendance has ended for this event or booth.' });
     }
-    if (session.sourceType === 'miu' && !isMiuReviewer) return res.status(403).json({ message: 'Only Public Relations, Student Support Office, Dean, or the global administrator may manage an MIU attendance session.' });
+    if (session.sourceType === 'miu' && !isMiuReviewer) return res.status(403).json({ message: 'Only Public Relations, Student Support Office, Dean of Student Life, or the global administrator may manage an MIU attendance session.' });
     if (session.sourceType !== 'miu' && isMiuReviewer) return res.status(403).json({ message: 'This account can only manage MIU attendance sessions.' });
     if (['president', 'vice_president', 'head'].includes(req.clubAccount.role) && Number(session.clubId) !== Number(req.clubAccount.clubId)) {
       return res.status(403).json({ message: 'You can only create QR codes for your own club.' });
@@ -4130,7 +4130,7 @@ app.get('/api/club/attendance-records', requireClubAuth, async (req, res) => {
 
 function requireInstitutionAttendanceHistory(req, res) {
   if (!['pr', 'sso', 'dean'].includes(req.clubAccount?.role)) {
-    res.status(403).json({ message: 'Attendance history is available to Public Relations, Student Support Office, and Dean accounts.' });
+    res.status(403).json({ message: 'Attendance history is available to Public Relations, Student Support Office, and Dean of Student Life accounts.' });
     return false;
   }
   return true;
@@ -5752,7 +5752,7 @@ const attendanceApprovalNames = ROLE_NAMES;
 app.get('/api/committee/attendance-reviews', requireClubAuth, async (req, res) => {
   const role = req.clubAccount?.role;
   const stage = attendanceApprovalStages[role];
-  if (!stage) return res.status(403).json({ message: 'Attendance review is available to Public Relations, Student Support Office, and Dean accounts.' });
+  if (!stage) return res.status(403).json({ message: 'Attendance review is available to Public Relations, Student Support Office, and Dean of Student Life accounts.' });
   try {
     if (!requireLiveDatabase(res)) return;
     // The Dean does not approve attendance (SSO approval is final) but sees and edits every list SSO has not approved yet.
@@ -5805,8 +5805,8 @@ app.get('/api/committee/attendance-reviews', requireClubAuth, async (req, res) =
 app.post('/api/committee/attendance-reviews/:clubId/:itemType/:eventRequestId/approve', requireClubAuth, async (req, res) => {
   const role = req.clubAccount?.role;
   const stage = attendanceApprovalStages[role];
-  if (!stage) return res.status(403).json({ message: 'Attendance review is available to Public Relations, Student Support Office, and Dean accounts.' });
-  if (role === 'dean') return res.status(403).json({ message: 'Attendance approval ends with Student Support Office. The Dean can add or remove people but does not approve lists.' });
+  if (!stage) return res.status(403).json({ message: 'Attendance review is available to Public Relations, Student Support Office, and Dean of Student Life accounts.' });
+  if (role === 'dean') return res.status(403).json({ message: 'Attendance approval ends with Student Support Office. The Dean of Student Life can add or remove people but does not approve lists.' });
   const clubId = Number(req.params.clubId);
   const eventRequestId = Number(req.params.eventRequestId);
   const itemType = req.params.itemType;
@@ -5861,7 +5861,7 @@ const deanEditableAttendance = { $or: [{ approvalStatus: { $in: ['pending_superv
 function attendanceListTarget(req, res) {
   const role = req.clubAccount?.role;
   const stage = { pr: 'pending_pr', sso: 'pending_sso', dean: 'any' }[role];
-  if (!stage) { res.status(403).json({ message: 'Only Public Relations, Student Support Office and the Dean can change an attendance list.' }); return null; }
+  if (!stage) { res.status(403).json({ message: 'Only Public Relations, Student Support Office and the Dean of Student Life can change an attendance list.' }); return null; }
   const clubId = Number(req.params.clubId), eventRequestId = Number(req.params.eventRequestId), itemType = req.params.itemType;
   if (!Number.isSafeInteger(clubId) || !Number.isSafeInteger(eventRequestId) || !['event', 'booth'].includes(itemType)) {
     res.status(400).json({ message: 'Choose a valid event or booth review.' }); return null;
@@ -6175,7 +6175,7 @@ function shapeClubContentRecord(record) {
   if (rest.comments?.dean) {
     rest.comments = { ...rest.comments, dean: rest.comments.dean.split('\n').filter((line) => !privateReturnComments.has(line)).join('\n') };
   }
-  rest.clubNotice = String(rest.clubNotice || '').replace(/^(Dean returned the .*?) with this comment:.*$/, '$1 for another review.');
+  rest.clubNotice = String(rest.clubNotice || '').replace(/^(Dean(?: of Student Life)? returned the .*?) with this comment:.*$/, '$1 for another review.');
   return rest;
 }
 
@@ -6540,7 +6540,7 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
       record.supervisorNextStage = targetStage;
       record.status = 'pending_supervisor';
       record.resubmitTo = 'pending_pr';
-      const nextReviewer = { pending_pr: 'Public Relations', pending_english: 'English Department', pending_security: 'Security Office' }[targetStage] || 'Dean';
+      const nextReviewer = { pending_pr: 'Public Relations', pending_english: 'English Department', pending_security: 'Security Office' }[targetStage] || 'Dean of Student Life';
       record.clubNotice = `${isFirstSubmission ? 'Club submitted a new' : 'Club resubmitted the updated'} ${contentSingularLabel(type)}. Waiting for Faculty Advisor approval, then ${nextReviewer} review.`;
       appendWorkflowEvent(record, 'club', isFirstSubmission ? 'submitted' : 'resubmitted', fromStatus, 'pending_supervisor', '', req.clubAccount);
       record.editRequestedBy = '';
@@ -6587,7 +6587,7 @@ app.delete('/api/club/content/:id', requireClubAuth, async (req, res) => {
     if (!record) return res.status(404).json({ message: 'Content not found.' });
     if (!canManageContentType(req.clubAccount, record.type)) return record.type === 'entry_permit'
       ? res.status(403).json({ message: 'Only the club president or vice president can manage Entry Permits.' }) : refuse();
-    if (record.status === 'deleted') return res.status(409).json({ message: `This ${contentSingularLabel(record.type)} was deleted by the Dean and is retained in the review history.` });
+    if (record.status === 'deleted') return res.status(409).json({ message: `This ${contentSingularLabel(record.type)} was deleted by the Dean of Student Life and is retained in the review history.` });
     await ContentRequest.deleteOne({ _id: record._id });
     if (record.status === 'published') {
       const field = clubFieldFor(record);
@@ -6709,11 +6709,11 @@ app.post('/api/committee/requests/:id/reopen', requireClubAuth, requireCommittee
 app.post('/api/committee/requests/:id/return-to-committee', requireClubAuth, requireCommitteeRole, async (req, res) => {
   try {
     if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
-    if (req.clubAccount.role !== 'dean') return res.status(403).json({ message: 'Only the Dean can return a request to a committee.' });
+    if (req.clubAccount.role !== 'dean') return res.status(403).json({ message: 'Only the Dean of Student Life can return a request to a committee.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id) });
     if (!record) return res.status(404).json({ message: 'Request not found.' });
     if (!committeeCanAccessRequest(req.clubAccount.role, record.type)) return res.status(404).json({ message: 'Request not found.' });
-    if (record.type === 'entry_permit') return res.status(403).json({ message: 'The Dean can view Entry Permits but cannot review or change them.' });
+    if (record.type === 'entry_permit') return res.status(403).json({ message: 'The Dean of Student Life can view Entry Permits but cannot review or change them.' });
     const targetRole = req.body.target === 'pr' ? 'pr'
       : req.body.target === 'english' && record.type !== 'entry_permit' ? 'english' : null;
     if (!targetRole) return res.status(400).json({ message: 'Choose a valid review destination for this request.' });
@@ -6721,7 +6721,7 @@ app.post('/api/committee/requests/:id/return-to-committee', requireClubAuth, req
     if (!comment) return res.status(400).json({ message: 'Add a comment explaining why the request is being returned.' });
     const returnableStatus = ['pending_dean', 'published'].includes(record.status);
     if (!returnableStatus) {
-      return res.status(409).json({ message: 'Only a request waiting for the Dean or already published can be returned.' });
+      return res.status(409).json({ message: 'Only a request waiting for the Dean of Student Life or already published can be returned.' });
     }
 
     const fromStatus = record.status;
@@ -6733,7 +6733,7 @@ app.post('/api/committee/requests/:id/return-to-committee', requireClubAuth, req
     record.editRequestedBy = '';
     record.skipEnglishOnNextPrApproval = targetRole === 'pr' && record.type !== 'entry_permit';
     record.publishedAt = undefined;
-    record.clubNotice = `Dean returned the ${contentSingularLabel(record.type)} to ${committeeRoleLabels[targetRole]} for another review.`;
+    record.clubNotice = `Dean of Student Life returned the ${contentSingularLabel(record.type)} to ${committeeRoleLabels[targetRole]} for another review.`;
 
     if (wasPublished) {
       const club = await Club.findOne({ id: record.clubId });
@@ -6755,7 +6755,7 @@ app.post('/api/committee/requests/:id/return-to-committee', requireClubAuth, req
 app.delete('/api/committee/requests/:id', requireClubAuth, requireCommitteeRole, async (req, res) => {
   try {
     if (!dbReady) return res.status(503).json({ message: 'Content storage is temporarily unavailable.' });
-    if (req.clubAccount.role !== 'dean') return res.status(403).json({ message: 'Only the Dean can delete a request.' });
+    if (req.clubAccount.role !== 'dean') return res.status(403).json({ message: 'Only the Dean of Student Life can delete a request.' });
     const record = await ContentRequest.findOne({ id: Number(req.params.id) });
     if (!record) return res.status(404).json({ message: 'Request not found.' });
     if (record.status === 'deleted') return res.status(409).json({ message: 'This content has already been deleted.' });
@@ -6771,7 +6771,7 @@ app.delete('/api/committee/requests/:id', requireClubAuth, requireCommitteeRole,
     record.publishedAt = undefined;
     record.editRequestedBy = '';
     record.skipEnglishOnNextPrApproval = false;
-    record.clubNotice = contentNotice('Dean', 'delete', record.type);
+    record.clubNotice = contentNotice('Dean of Student Life', 'delete', record.type);
     appendWorkflowEvent(record, 'dean', 'deleted', previousStatus, 'deleted', '', req.clubAccount);
     await record.save();
     await notifyContentRequest(record);
@@ -6834,9 +6834,9 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
       return res.status(400).json({ message: record.type === 'sponsor' ? 'This sponsor cannot be published without a company logo.' : 'This content cannot be published without an image.' });
     }
     if (record.type === 'entry_permit' && req.clubAccount.role === 'dean') {
-      return res.status(403).json({ message: 'The Dean can view Entry Permits but cannot approve or change them. Public Relations has final approval.' });
+      return res.status(403).json({ message: 'The Dean of Student Life can view Entry Permits but cannot approve or change them. Public Relations has final approval.' });
     }
-    if (action === 'delete' && !['pr', 'dean'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Only Public Relations or the Dean can delete a request.' });
+    if (action === 'delete' && !['pr', 'dean'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Only Public Relations or the Dean of Student Life can delete a request.' });
     if (action !== 'comment' && action !== 'delete' && record.status !== expected) return res.status(409).json({ message: 'This request is not waiting for your review.' });
     if (action === 'request_edit' && !['pr', 'english', 'security'].includes(req.clubAccount.role)) {
       return res.status(403).json({ message: 'This account cannot request edits.' });
@@ -6872,20 +6872,20 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
     if (action === 'approve' && req.clubAccount.role === 'pr' && record.type === 'entry_permit') {
       record.clubNotice = nextStatus === 'pending_security'
         ? 'Public Relations approved the Entry Permit and sent it to the Security Office.'
-        : 'Public Relations gave final approval to the Entry Permit. It is available to the Dean for viewing.';
+        : 'Public Relations gave final approval to the Entry Permit. It is available to the Dean of Student Life for viewing.';
     }
     if (action === 'approve' && req.clubAccount.role === 'pr' && record.type !== 'entry_permit') {
       record.clubNotice = skipEnglish
-        ? `Public Relations approved the ${contentSingularLabel(record.type)} and returned it directly to the Dean.`
+        ? `Public Relations approved the ${contentSingularLabel(record.type)} and returned it directly to the Dean of Student Life.`
         : `Public Relations approved the ${contentSingularLabel(record.type)} and sent it to the English Department.`;
     }
-    if (action === 'approve' && req.clubAccount.role === 'english') record.clubNotice = `English Department approved the ${contentSingularLabel(record.type)} and sent it to the Dean.`;
+    if (action === 'approve' && req.clubAccount.role === 'english') record.clubNotice = `English Department approved the ${contentSingularLabel(record.type)} and sent it to the Dean of Student Life.`;
     if (action === 'approve' && req.clubAccount.role === 'security' && record.type === 'entry_permit') record.clubNotice = 'Security Office approved the Entry Permit and sent it back to Public Relations for final approval.';
     if (action === 'approve' && req.clubAccount.role === 'dean' && record.type !== 'entry_permit') record.clubNotice = waitsForReport
-      ? 'Dean approved the event. It goes live after the report of your previous event is approved.'
+      ? 'Dean of Student Life approved the event. It goes live after the report of your previous event is approved.'
       : waitsForSchedule
-      ? `Dean approved the ${contentSingularLabel(record.type)}. It goes live at the scheduled time.`
-      : `Dean approved the ${contentSingularLabel(record.type)}. It is now published.`;
+      ? `Dean of Student Life approved the ${contentSingularLabel(record.type)}. It goes live at the scheduled time.`
+      : `Dean of Student Life approved the ${contentSingularLabel(record.type)}. It is now published.`;
     if (action === 'delete') {
       record.clubNotice = contentNotice(roleLabel, 'delete', record.type);
       const club = await Club.findOne({ id: record.clubId });
@@ -8171,7 +8171,7 @@ app.get('/api/admin/system/data-status', async (req, res) => {
         { title: 'Club members', count: (namedMemberProfiles[0]?.count || 0) + acceptedMemberProfiles, detail: `${(memberTotals[0]?.total || 0) + acceptedMemberProfiles} total members across club rosters, including accepted applicants`, methods: 'GET /api/admin/club-members · GET/POST /api/club/members (club login required)' },
         { title: 'Applications', count: Object.values(countMap(applicationsByStatus)).reduce((sum, value) => sum + value, 0), detail: Object.entries(countMap(applicationsByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'No applications', methods: 'GET /api/admin/applications · POST /api/applications · PATCH status · DELETE application' },
         { title: 'Events, booths, posts, and sponsors', count: Object.values(embeddedContent).reduce((sum, value) => sum + value, 0), detail: `Events ${embeddedContent.events} · booths ${embeddedContent.booths} · posts ${embeddedContent.posts} · sponsors ${embeddedContent.sponsors}; ${Object.values(countMap(contentByType)).reduce((sum, value) => sum + value, 0)} workflow requests`, methods: 'GET /api/clubs · GET/POST /api/club/content · POST event/feed/sponsor/booth · PUT/DELETE content item' },
-        { title: 'Content approval workflow', count: Object.values(countMap(contentByStatus)).reduce((sum, value) => sum + value, 0), detail: Object.entries(countMap(contentByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'No requests', methods: 'GET /api/committee/requests · POST /api/committee/requests/:id/action · Entry Permits: Public Relations → Security Office → Dean; other content: Public Relations → English → Dean' },
+        { title: 'Content approval workflow', count: Object.values(countMap(contentByStatus)).reduce((sum, value) => sum + value, 0), detail: Object.entries(countMap(contentByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'No requests', methods: 'GET /api/committee/requests · POST /api/committee/requests/:id/action · Entry Permits: Public Relations → Security Office → Dean of Student Life; other content: Public Relations → English → Dean of Student Life' },
         { title: 'Event attendance', count: await AttendanceRecord.countDocuments(), detail: `${attendanceSessions} QR sessions · ${eventRegistrations} event registrations · ${Object.entries(countMap(attendanceByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'no review records'}`, methods: 'GET /api/club/attendance-events · POST /api/club/attendance-sessions · POST /api/attendance/:token · GET attendance records/reviews · POST approval' },
         { title: 'Accounts and sign-in', count: clubAccounts + studentAccounts + adminAccounts, detail: `${clubAccounts} club/committee · ${studentAccounts} student · ${adminAccounts} admin accounts`, methods: 'POST /api/admin/login · POST /api/auth/login · POST /api/student-auth/google · session checks' },
         { title: 'Security and recovery', count: studentEmailCodes + passwordResetTokens + loginAttempts, detail: `${studentEmailCodes} verification codes · ${passwordResetTokens} reset tokens · ${loginAttempts} login protection records`, methods: 'POST /api/password-reset/request · POST /api/password-reset/confirm · email verification · login rate limits' },
@@ -8454,7 +8454,7 @@ app.put('/api/admin/homepage', async (req, res) => {
 app.post('/api/admin/clubs', createClub);
 // The Dean and Public Relations add clubs exactly like the administrator; everything else about clubs stays in /api/admin.
 app.post('/api/committee/clubs', requireClubAuth, (req, res, next) => {
-  if (!['dean', 'pr'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Only the Dean, Public Relations and the administrator can add clubs.' });
+  if (!['dean', 'pr'].includes(req.clubAccount.role)) return res.status(403).json({ message: 'Only the Dean of Student Life, Public Relations and the administrator can add clubs.' });
   if (!isSameOriginRequest(req)) return res.status(403).json({ message: 'Reload and try again.' });
   next();
 }, createClub);

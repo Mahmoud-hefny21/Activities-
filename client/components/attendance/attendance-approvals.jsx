@@ -196,7 +196,7 @@ export function AttendanceApprovals() {
       window.dashboardUnread?.activate('attendanceApprovals');
       window.dashboardPanels?.show('attendanceReviewDialog');
       if (s.authorized) loadReviews();
-      else say('Sign in with an authorized Public Relations, Student Support Office, or Dean account to review attendance.', true);
+      else say('Sign in with an authorized Public Relations, Student Support Office, or Dean of Student Life account to review attendance.', true);
     };
     const onRefresh = () => { s.cached = null; s.loadedAt = 0; loadReviews(); };
     const onDashboardRefresh = () => { s.cached = null; s.loadedAt = 0; if (dialog?.open) loadReviews(); else refreshBadge(); };

@@ -5,11 +5,11 @@ const { assignedIds } = require('../staff/supervisor-dashboard');
 
 // Post-event reports: after an approved event ends, the president reports on it, the report goes
 // straight to the Dean, whose approval completes it, and students evaluate the event.
-const STAGES = [{ stage: 'dean', label: 'Dean' }];
+const STAGES = [{ stage: 'dean', label: 'Dean of Student Life' }];
 // Reports sent when Faculty Advisor, PR and English also reviewed them; they now wait for the Dean like any other.
 const PENDING = ['pending_dean', 'pending_supervisor', 'pending_pr', 'pending_english'];
 const STATUS_LABELS = {
-  missing: 'Report Required', draft: 'Draft', pending_dean: 'Pending Dean', changes_requested: 'Changes Requested',
+  missing: 'Report Required', draft: 'Draft', pending_dean: 'Pending Dean of Student Life', changes_requested: 'Changes Requested',
   approved: 'Fully Approved', submitted: 'Earlier report', reviewed: 'Earlier report'
 };
 const EDITABLE = ['missing', 'draft', 'changes_requested', 'submitted', 'reviewed'];
@@ -20,7 +20,7 @@ const EVALUATION_WINDOW_DAYS = 30;
 const MAX_PHOTOS = 12;
 const MAX_FEED_MEDIA = 10; // the same limit as any feed post
 const MAX_COUNT = 1000000;
-const BLOCKED_MESSAGE = 'New events go live after the Dean approves these reports.';
+const BLOCKED_MESSAGE = 'New events go live after the Dean of Student Life approves these reports.';
 const SURVEY = [
   { id: 'satisfaction', text: 'How satisfied were you with the event?', kind: 'scale' },
   { id: 'organization', text: 'How well was the event organized?', kind: 'scale' },
@@ -394,7 +394,7 @@ function createPostEventReports(deps) {
         if (!saved) return res.status(409).json({ message: 'This report changed or is under review. Reload before saving.' });
       }
       const report = typeof saved.toObject === 'function' ? saved.toObject() : saved;
-      res.json({ report: shapeReport(report), message: submit ? 'Report submitted to the Dean.' : 'Draft saved.' });
+      res.json({ report: shapeReport(report), message: submit ? 'Report submitted to the Dean of Student Life.' : 'Draft saved.' });
     } catch (error) {
       if (error.status === 400) return res.status(400).json({ message: error.message });
       if (error.code === 11000) return res.status(409).json({ message: 'A report for this event already exists. Reload before saving.' });
@@ -415,7 +415,7 @@ function createPostEventReports(deps) {
       if (!found) return;
       const { clubId, club, event } = found;
       const report = event.report;
-      if (account.role !== 'dean') return res.status(403).json({ message: 'Only the Dean decides on post-event reports.' });
+      if (account.role !== 'dean') return res.status(403).json({ message: 'Only the Dean of Student Life decides on post-event reports.' });
       if (!canDecide(account, report)) return res.status(409).json({ message: 'This report is not waiting for a review decision.' });
       const at = now();
       const status = body.action === 'approve' ? 'approved' : 'changes_requested';

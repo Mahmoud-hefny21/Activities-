@@ -44,7 +44,7 @@ assert.equal(canAccess('english', 'event'), true);
 for (const type of ['application', 'attendance', 'entry_permit']) assert.equal(canAccess('english', type), false);
 
 assert.match(serverSource, /const attendanceApprovalStages = \{ pr: 'pending_pr', sso: 'pending_sso', dean: 'pending_dean' \}/);
-assert.match(serverSource, /if \(!stage\) return res\.status\(403\)\.json\(\{ message: 'Attendance review is available to Public Relations, Student Support Office, and Dean accounts\.' \}\)/);
+assert.match(serverSource, /if \(!stage\) return res\.status\(403\)\.json\(\{ message: 'Attendance review is available to Public Relations, Student Support Office, and Dean of Student Life accounts\.' \}\)/);
 assert.match(serverSource, /\/\/ Attendance history stays inside the leader's own club[^\n]*\n[^\n]*\n\s+const shared = await collaboration\.sharedEvents\(Club, \[req\.clubAccount\.clubId\]\);\n\s+const filter = \{ \$or: \[\{ clubId: req\.clubAccount\.clubId \},/);
 
 const clubPublishingFields = serverSource.match(/const contentClubField = \{[^}]+\}/)?.[0] || '';

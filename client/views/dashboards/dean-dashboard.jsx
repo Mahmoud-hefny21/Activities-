@@ -12,11 +12,11 @@ import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, Num
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
-export const Head = () => <ApprovalHead title="Dean Dashboard" styles={['pages/speaker-requests']} scripts={['cloudinary-upload']} />;
+export const Head = () => <ApprovalHead title="Dean of Student Life Dashboard" styles={['pages/speaker-requests']} scripts={['cloudinary-upload']} />;
 
 export function Body() {
   return (
-    <ApprovalPage heading="Dean Dashboard" scope="dean" label="Dean Dashboard" brand="Dean Dashboard" brandNote="Final approval"
+    <ApprovalPage heading="Dean of Student Life dashboard" scope="dean" label="Dean of Student Life dashboard" brand="Dean of Student Life" brandNote="Final approval"
       menu={<>
         <MenuStart requests="Pending requests" />
         <h3>CLUB OPERATIONS</h3>
@@ -74,7 +74,7 @@ export function Body() {
         <AttendanceReviewDialog title="Attendance lists" note="Approval flow: Public Relations → Student Support Office (final)." />
         <CommitteeAttendancePanel />
       </>}>
-      <ReviewCard title="Dean Dashboard" note="Final decision on club requests.">
+      <ReviewCard title="Dean of Student Life" note="Final decision on club requests.">
         <OverviewPanel columns="4">
           <NumberCard label="Requests awaiting decision" note="Open final review queue" count="requests" panel="pendingRequestsSection" />
           <NumberCard label="Entry permits" note="View only" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />
@@ -105,7 +105,7 @@ export function Body() {
                 <select id="speakerReviewFilter">
                   <option value="all">All statuses</option>
                   <option value="pending_club">Pending club</option>
-                  <option value="pending_dean">Pending Dean</option>
+                  <option value="pending_dean">Pending Dean of Student Life</option>
                   <option value="approved">Approved</option>
                   <option value="rejected">Rejected</option>
                   <option value="changes_requested">Changes requested</option>

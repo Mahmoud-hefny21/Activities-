@@ -56,12 +56,10 @@ html[data-theme="dark"] body.approval-dashboard:not(#_a) main > .committee-card 
   html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .top-actions { display: none !important; }
 }
 @media (max-width: 960px) {
-  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top { min-height: 140px !important; padding: 20px 18px !important; border-color: rgba(255, 255, 255, .14) !important; background: #2b101d !important; box-shadow: 0 18px 36px -22px rgba(30, 8, 20, .72) !important; }
-  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top::before { inset: 0 0 0 48% !important; clip-path: none !important; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 45%); mask-image: linear-gradient(90deg, transparent 0, #000 45%); background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 60% 45% / cover no-repeat !important; }
+  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top { min-height: 140px !important; padding: 20px 18px !important; }
+  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top::before { inset: 0 0 0 48% !important; clip-path: none !important; -webkit-mask-image: var(--photo-fade); mask-image: var(--photo-fade); background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 60% 45% / cover no-repeat !important; }
   html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top::after { content: none !important; }
   html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .club-dashboard-identity { max-width: 54% !important; }
-  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top h2 { color: #fff !important; text-shadow: 0 2px 10px rgba(0, 0, 0, .32) !important; }
-  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top p { color: rgba(255, 230, 236, .92) !important; }
 }
 @media (max-width: 640px) {
   html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top { min-height: 0 !important; margin-bottom: 14px !important; padding: 16px !important; border-radius: 18px !important; }

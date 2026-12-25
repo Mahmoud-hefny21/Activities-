@@ -30,7 +30,7 @@ test('the account menu lists every dashboard the administrator can open, with th
     ? { club: row.querySelector('summary').textContent, open: row.open, items: [...row.querySelectorAll('button')].map(button => button.textContent) }
     : row.textContent);
   expect(rows).toEqual([
-    'Admin Dashboard', 'Faculty Advisor', 'Dean', 'Public Relations', 'Student Support Office', 'Security Office', 'English Department', 'University Events', 'Activities team',
+    'Admin Dashboard', 'Faculty Advisor', 'Dean of Student Life', 'Public Relations', 'Student Support Office', 'Security Office', 'English Department', 'University Events', 'Activities team',
     { club: 'Alpha', open: false, items: ['President', 'Vice President', 'Committee Head · IT'] },
     { club: 'Beta', open: true, items: ['President', 'Vice President'] }]);
   const current = list.querySelector('[aria-current="page"]');

@@ -184,7 +184,7 @@ test('a report already waiting for Faculty Advisor, PR or English under the old 
     await call('PUT', reportPath, { as: 'president', body: submission });
     reports[0].status = status;
     const queue = await call('GET', '/api/post-event-reports/overview', { as: 'dean' });
-    assert.deepEqual([queue.body.reports[0].statusLabel, queue.body.reports[0].awaitingYou, queue.body.counts.pending_dean], ['Pending Dean', true, 1]);
+    assert.deepEqual([queue.body.reports[0].statusLabel, queue.body.reports[0].awaitingYou, queue.body.counts.pending_dean], ['Pending Dean of Student Life', true, 1]);
     assert.equal((await call('PUT', reportPath, { as: 'president', body: { ...submission, revision: reports[0].revision } })).status, 409, 'still locked');
     assert.equal((await call('POST', `${reportPath}/decision`, { as: 'dean', body: { action: 'approve', revision: reports[0].revision } })).status, 200);
     assert.equal(reports[0].status, 'approved');

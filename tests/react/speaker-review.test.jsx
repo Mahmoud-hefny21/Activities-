@@ -36,7 +36,7 @@ const $ = selector => document.querySelector(selector);
 test('speaker requests: counts, search and status filter, and a Dean decision', async () => {
   render(<Body />); render(<App />);
   await settle();
-  expect($('#speakerReviewMessage').textContent).toBe('1 waiting for Dean review · 2 total');
+  expect($('#speakerReviewMessage').textContent).toBe('1 waiting for Dean of Student Life review · 2 total');
   expect($('#speakerReviewTools').hidden).toBe(false);
   expect($('#speakerReviewExport').disabled).toBe(false);
   const cards = () => [...document.querySelectorAll('#speakerReviewList .speaker-request-card')].filter(card => !card.hidden).map(card => card.querySelector('h2').textContent);

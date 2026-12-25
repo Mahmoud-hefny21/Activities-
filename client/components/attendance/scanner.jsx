@@ -10,8 +10,7 @@ export function decodeFrame(pixels) {
   return decodeMiuCircleCode(data, width, height);
 }
 
-export async function handleScan(code, handleExistingScan) {
-  if (!code) return false;
+export async function resolvePass(code) {
   const response = await fetch('/api/qr/resolve-circle', {
     method: 'POST',
     credentials: 'same-origin',
@@ -27,7 +26,15 @@ export async function handleScan(code, handleExistingScan) {
   }
   const { payload } = body;
   if (typeof payload !== 'string') throw new Error('Invalid pass response.');
-  return handleExistingScan(payload);
+  return payload;
+}
+
+// A pass counts only when it was read the same way at least three times over half a second: one glance at a phone
+// passing by, or one wrong reading, saves nothing.
+export function holdPass(held, code, time) {
+  const same = held?.code === code;
+  const next = same ? { ...held, last: time, reads: held.reads + 1 } : { code, since: time, last: time, reads: 1 };
+  return { ...next, sure: next.reads >= 3 && time - next.since >= 500 };
 }
 
 // Colour per outcome: green checked in, orange already checked in (nothing saved twice), red phone or account problem.
@@ -129,7 +136,7 @@ export function Scanner() {
   const { live, setStatus } = events;
   // Mutable scanner state the camera loop reads between renders.
   const scan = useRef({ mode: 'in', stream: null, frame: 0, detector: null, paused: true, scanning: false, window: null, serverOffset: 0,
-    verificationToken: null, cameraGeneration: 0, lastCode: '', lastCodeAt: 0, canvas: null, context: null, cropStep: 0 });
+    verificationToken: null, cameraGeneration: 0, lastCode: '', lastCodeAt: 0, canvas: null, context: null, cropStep: 0, part: 0, held: null });
   const s = scan.current;
   const endpoint = suffix => endpointFor(live.current.selected, suffix);
 
@@ -137,7 +144,7 @@ export function Scanner() {
     s.cameraGeneration++;
     cancelAnimationFrame(s.frame);
     s.stream?.getTracks().forEach(track => track.stop());
-    s.stream = null; s.paused = true;
+    s.stream = null; s.paused = true; s.held = null;
     if (videoRef.current) videoRef.current.srcObject = null;
     setCamera({ open: false, buttonDisabled: !scanOpen(s.window), closeHidden: true, videoHidden: true });
   }
@@ -183,11 +190,7 @@ export function Scanner() {
   }
 
   // Returns true when the server answered (green, orange or red), false when nothing was sent or it failed.
-  async function submitToken(value, verified = false, resolved = false) {
-    // The camera reads the same pass many times a second; submitCircleCode already de-duplicates resolved codes.
-    if (!verified && !resolved && value === s.lastCode && Date.now() - s.lastCodeAt < 4000) return false;
-    // A camera scan keeps its own code there, so the same pass is not read again right after Confirm.
-    if (!verified && !resolved) { s.lastCode = value; s.lastCodeAt = Date.now(); }
+  async function submitToken(value, verified = false) {
     if (!parseRef(live.current.selected)) {
       showResult({ color: 'red', message: events.hasEvents ? 'Choose the assigned event first, then validate the code.' : 'No events are assigned to your account, so codes cannot be validated here.' });
       setStatus('Choose an assigned event first.');
@@ -215,24 +218,15 @@ export function Scanner() {
     } finally { s.scanning = false; setNextDisabled(false); }
   }
 
-  async function submitCircleCode(code) {
-    if (!code) return false;
-    if (code === s.lastCode && Date.now() - s.lastCodeAt < 4000) return false;
-    if (!parseRef(live.current.selected)) {
-      showResult({ color: 'red', message: events.hasEvents ? 'Choose the assigned event first, then validate the code.' : 'No events are assigned to your account, so codes cannot be validated here.' });
-      setStatus('Choose an assigned event first.');
-      return false;
-    }
-    if (s.scanning) { setStatus('Still validating the previous code…'); return false; }
+  async function submitCircleCode(code, payload) {
     s.lastCode = code; s.lastCodeAt = Date.now();
     s.scanning = true; s.paused = true; setNextDisabled(true);
     const ticket = live.current.generation; setStatus('Verifying circular pass…');
     try {
-      let resolvedPayload;
-      await handleScan(code, payload => { resolvedPayload = payload; });
+      const token = await payload;
       if (ticket !== live.current.generation) return false;
       s.scanning = false;
-      return await submitToken(resolvedPayload, false, true);
+      return await submitToken(token);
     } catch (error) {
       if (ticket === live.current.generation) {
         const failure = { color: 'red', refused: error.status < 500, message: error.message || 'Could not verify this pass.' };
@@ -264,12 +258,15 @@ export function Scanner() {
       return decodeRegion(source, sx, sy, Math.min(side, width - sx), Math.min(side, height - sy), 840);
     };
     // The video fills the square viewport (object-fit: cover), so the visible area is the centred
-    // square of side minSide and the guide ring covers 84% of it. Read the ring plus a small margin
-    // every frame, and one fallback crop per frame (pass held closer, full square, whole frame).
-    const first = squareAt(0.92);
-    if (first) return first;
-    const step = s.cropStep++ % 3;
-    return step === 0 ? squareAt(0.72) : step === 1 ? squareAt(1.0) : decodeRegion(source, 0, 0, width, height, 960);
+    // square of side minSide and the guide ring covers 84% of it. Every frame reads the part that worked
+    // last (first the ring plus a small margin) and one of the others: closer, the full square, the whole frame.
+    const parts = [() => squareAt(0.92), () => squareAt(0.72), () => squareAt(1.0), () => decodeRegion(source, 0, 0, width, height, 960)];
+    const other = (s.part + 1 + s.cropStep++ % 3) % 4;
+    const code = parts[s.part]();
+    if (code) return code;
+    const found = parts[other]();
+    if (found) s.part = other;
+    return found;
   }
 
   async function openCamera() {
@@ -313,9 +310,20 @@ export function Scanner() {
       const loop = async time => {
         if (!s.stream || ticket !== s.cameraGeneration) return;
         if (scanClosesAt(s.window) && Date.now() + s.serverOffset >= scanClosesAt(s.window)) { stopCamera(); setStatus('Attendance has closed for this event.'); return; }
-        if (!s.paused && !s.scanning && time - last > 100 && video.readyState >= 2) {
+        if (!s.paused && !s.scanning && time - last > 60 && video.readyState >= 2) {
           last = time;
-          try { const code = decode(video, video.videoWidth, video.videoHeight); if (code && ticket === s.cameraGeneration) await submitCircleCode(code); }
+          try {
+            const code = decode(video, video.videoWidth, video.videoHeight);
+            if (code && !(code === s.lastCode && Date.now() - s.lastCodeAt < 4000)) {
+              const held = s.held = holdPass(s.held, code, time);
+              if (held.reads === 1) {
+                setStatus('Hold still…');
+                held.payload = resolvePass(code); // asked while the pass is held, so the answer is ready
+                held.payload.catch(() => {}); // submitCircleCode shows the error
+              }
+              if (held.sure) { s.held = null; await submitCircleCode(code, held.payload); }
+            } else if (s.held && time - s.held.last > 400) { s.held = null; setStatus('Fit the pass inside the ring.'); }
+          }
           catch { setStatus('Hold the pass steady inside the ring.'); }
         }
         if (s.stream && ticket === s.cameraGeneration) s.frame = requestAnimationFrame(loop);

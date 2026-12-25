@@ -671,14 +671,6 @@
    Dark theme: one navy page, burgundy cards on top, no warm-brown hero fade.
    --------------------------------------------------------------------------- */
 :root[data-theme="dark"] #homeView > .miu-home-hero { background: var(--bg-main) !important; }
-:root[data-theme="dark"] #homeView > .miu-home-hero::after {
-  background: linear-gradient(90deg, #0b1220 38%, rgb(11 18 32/.44) 48%, rgb(11 18 32/0) 62%) !important;
-}
-@media (max-width: 740px) {
-  :root[data-theme="dark"] #homeView > .miu-home-hero::after {
-    background: linear-gradient(90deg, #0b1220 36%, rgb(11 18 32/.58) 45%, rgb(11 18 32/.14) 56%, rgb(11 18 32/0) 68%) !important;
-  }
-}
 :root[data-theme="dark"] body #homeView .today-events-viewport .today-event-chip {
   border: 1px solid rgb(255 255 255 / .14) !important;
   background: rgb(255 255 255 / .08) !important;

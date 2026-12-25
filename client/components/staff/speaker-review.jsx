@@ -47,7 +47,7 @@ function SpeakerCard({ item, hidden, feedback, reload }) {
       {item.specialRequirements && line(`Special requirements: ${item.specialRequirements}`)}
       {item.proposedDate && line(`Proposed date: ${new Date(item.proposedDate).toLocaleDateString()}`)}
       {line(`Submitted ${new Date(item.submittedAt).toLocaleString()}${item.decidedAt ? ` · Last decision ${new Date(item.decidedAt).toLocaleString()}` : ''}`, 'speaker-request-meta')}
-      {item.reviewerComment && line(`Previous Dean feedback: ${item.reviewerComment}`)}
+      {item.reviewerComment && line(`Previous Dean of Student Life feedback: ${item.reviewerComment}`)}
       {names.length > 0 && line(`Attached material: ${names.join(', ')}`, 'speaker-request-meta')}
       <div className="speaker-form-actions">
         {attachments.map(attachment => <button key={attachment.index} type="button" className="secondary-btn" disabled={busy === 'cv' + attachment.index} onClick={() => download(attachment)}>{`Download ${attachment.name || 'private attachment'}`}</button>)}
@@ -75,12 +75,12 @@ export function SpeakerReview() {
     feedback('Loading speaker requests…'); setRecords(null);
     try {
       const session = await api('/api/club-auth/session');
-      if (session.club?.role !== 'dean') throw new Error('Sign in with the Dean committee account to review these requests.');
+      if (session.club?.role !== 'dean') throw new Error('Sign in with the Dean of Student Life committee account to review these requests.');
       const items = await api('/api/dean/speaker-requests');
       s.items = items;
       el('speakerReviewTools').hidden = false;
       el('speakerReviewExport').disabled = !items.length;
-      feedback(items.length ? `${items.filter(record => record.status === 'pending_dean').length} waiting for Dean review · ${items.length} total` : 'No speaker requests waiting.');
+      feedback(items.length ? `${items.filter(record => record.status === 'pending_dean').length} waiting for Dean of Student Life review · ${items.length} total` : 'No speaker requests waiting.');
       if (items.length) setRecords({ items, key: ++s.keys });
     } catch (error) { s.loaded = false; feedback(error.message, true); }
   }

@@ -14,7 +14,7 @@
 
 :root[data-theme="dark"] #myFormsView .miu-campus-dashboard-hero,
 :root[data-theme="dark"] .reverse-attendance-page .miu-campus-dashboard-hero {
-  --campus-hero-surface: #191215;
+  --campus-hero-surface: #0b1220;
 }
 
 #myFormsView .miu-campus-dashboard-hero::before,
@@ -23,14 +23,13 @@
   inset: 0 0 0 30%;
   background: url('https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp') center 26% / cover no-repeat;
   clip-path: none !important;
-  mask-image: none;
-  -webkit-mask-image: none;
+  -webkit-mask-image: var(--photo-fade) !important;
+  mask-image: var(--photo-fade) !important;
 }
 
 #myFormsView .miu-campus-dashboard-hero::after,
 .reverse-attendance-page .miu-campus-dashboard-hero::after {
-  display: block !important;
-  background: linear-gradient(90deg, var(--campus-hero-surface) 34%, color-mix(in srgb, var(--campus-hero-surface) 90%, transparent) 42%, color-mix(in srgb, var(--campus-hero-surface) 40%, transparent) 58%, transparent 76%) !important;
+  content: none !important;
 }
 
 #myFormsView .miu-campus-dashboard-hero .miu-ref-hero-copy,
@@ -52,11 +51,6 @@
   .reverse-attendance-page .miu-campus-dashboard-hero::before {
     inset: 0 0 0 22%;
     background-position: 45% 60%;
-  }
-
-  #myFormsView .miu-campus-dashboard-hero::after,
-  .reverse-attendance-page .miu-campus-dashboard-hero::after {
-    background: linear-gradient(88deg, var(--campus-hero-surface) 26%, color-mix(in srgb, var(--campus-hero-surface) 92%, transparent) 42%, color-mix(in srgb, var(--campus-hero-surface) 30%, transparent) 66%, transparent 84%) !important;
   }
 
   #myFormsView .miu-campus-dashboard-hero .miu-ref-hero-copy,

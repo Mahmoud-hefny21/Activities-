@@ -93,10 +93,10 @@ function validateDefinition(input, type, customRoles = []) {
 }
 function defaults(type) {
   const order = type === 'entry_permit' ? [['supervisor', 'Faculty Advisor'], ['pr', 'Public Relations review'], ['security', 'Security Office'], ['pr_final', 'Public Relations final approval']]
-    : type === 'speaker_miu' ? [['dean', 'Dean']]
-      : type === 'speaker_public' ? [['president', 'Club review'], ['supervisor', 'Faculty Advisor'], ['dean', 'Dean']]
-    : type === 'speaker' ? [['supervisor', 'Faculty Advisor'], ['dean', 'Dean']]
-      : [['supervisor', 'Faculty Advisor'], ['pr', 'Public Relations'], ['english', 'English Department'], ['dean', 'Dean']];
+    : type === 'speaker_miu' ? [['dean', 'Dean of Student Life']]
+      : type === 'speaker_public' ? [['president', 'Club review'], ['supervisor', 'Faculty Advisor'], ['dean', 'Dean of Student Life']]
+    : type === 'speaker' ? [['supervisor', 'Faculty Advisor'], ['dean', 'Dean of Student Life']]
+      : [['supervisor', 'Faculty Advisor'], ['pr', 'Public Relations'], ['english', 'English Department'], ['dean', 'Dean of Student Life']];
   return validateDefinition({ name: `${type.replace('_', ' ')} approval`, enabled: true, start: order[0][0], stages: order.map(([id, name], index) => {
     const role = id === 'pr_final' ? 'pr' : id;
     return { id, name, enabled: true, roles: [role], next: order[index + 1]?.[0] || '', resubmit: id, approvalRule: 'any',
@@ -104,7 +104,7 @@ function defaults(type) {
   }) }, type);
 }
 // The names the first version gave its own stages; a name the administrator typed stays.
-const OLD_STAGE_NAMES = { supervisor: /^(?:club )?supervisor$/i, pr: /^PR$/, english: /^English$/, security: /^Security$/ };
+const OLD_STAGE_NAMES = { supervisor: /^(?:club )?supervisor$/i, pr: /^PR$/, english: /^English$/, security: /^Security$/, dean: /^Dean$/ };
 function stageName(stage) {
   if (OLD_STAGE_NAMES[stage?.id]?.test(stage.name)) return ROLE_NAMES[stage.id];
   return stage?.name?.replace(/^PR (review|final approval)$/, `${ROLE_NAMES.pr} $1`);

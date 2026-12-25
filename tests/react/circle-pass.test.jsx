@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { StudentQr } from '../../client/components/attendance/reverse-attendance.jsx';
-import { handleScan } from '../../client/components/attendance/scanner.jsx';
+import { holdPass, resolvePass } from '../../client/components/attendance/scanner.jsx';
 
 afterEach(cleanup);
 
@@ -56,16 +56,24 @@ test('StudentQr shows one part only: Check in, then Check out after check-in, th
   expect(document.querySelector('.activities-circle-pass')).toBeNull();
 });
 
-test('handleScan resolves circular codes via /api/qr/resolve-circle and passes the exact payload to the scan handler', async () => {
+test('resolvePass asks /api/qr/resolve-circle for the code and returns its exact payload', async () => {
   const calls = [];
   window.fetch = async (url, options) => {
     calls.push([url, options]);
     return reply({ payload: 'ra1.original.payload.token' });
   };
-  let received = null;
-  await handleScan('a1b2c3d4e5f6', payload => { received = payload; });
+  const received = await resolvePass('a1b2c3d4e5f6');
   expect(calls.length).toBe(1);
   expect(calls[0][0]).toBe('/api/qr/resolve-circle');
   expect(JSON.parse(calls[0][1].body)).toEqual({ code: 'a1b2c3d4e5f6' });
   expect(received).toBe('ra1.original.payload.token');
+});
+
+test('a pass counts only after the same reading three times over half a second', () => {
+  const read = (...list) => list.reduce((held, [code, time]) => holdPass(held, code, time), null).sure;
+  expect(read(['a', 0])).toBe(false);
+  expect(read(['a', 0], ['a', 100], ['a', 300])).toBe(false); // too short
+  expect(read(['a', 0], ['a', 600])).toBe(false); // too few
+  expect(read(['a', 0], ['a', 250], ['b', 500], ['a', 750])).toBe(false); // another reading in between starts again
+  expect(read(['a', 0], ['a', 250], ['a', 500])).toBe(true);
 });

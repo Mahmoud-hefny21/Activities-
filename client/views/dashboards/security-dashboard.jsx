@@ -8,7 +8,7 @@ export const Head = () => <ApprovalHead title="Security Office Dashboard" />;
 
 export function Body() {
   return (
-    <ApprovalPage heading="Security dashboard" scope="security" label="Security Office dashboard" brand="Security Office"
+    <ApprovalPage heading="Security Office dashboard" scope="security" label="Security Office dashboard" brand="Security Office"
       menu={<>
         <MenuStart requests="Entry permits" />
         <h3>REVIEWS</h3>

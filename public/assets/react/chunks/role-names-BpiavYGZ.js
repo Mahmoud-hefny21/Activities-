@@ -1,0 +1,1 @@
+var e={admin:`Administrator`,software_development:`Software Development`,president:`President`,vice_president:`Vice President`,head:`Committee Head`,supervisor:`Faculty Advisor`,pr:`Public Relations`,english:`English Department`,security:`Security Office`,sso:`Student Support Office`,dean:`Dean of Student Life`,miu_events:`University Events`};export{e as t};

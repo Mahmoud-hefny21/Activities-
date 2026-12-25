@@ -19,12 +19,12 @@ const STAGE_OF = { pr: 'pending_pr', english: 'pending_english', security: 'pend
 const FRESH_MS = 25_000;
 const STATUS_LABELS = {
   draft: 'Draft', pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for Public Relations', pending_english: 'Waiting for English Department',
-  pending_security: 'Waiting for Security Office', pending_dean: 'Waiting for Dean', changes_requested: 'Changes requested', rejected: 'Rejected',
-  published: 'Published · Dean approved', scheduled: 'Approved & Scheduled', approved: 'Approved · Internal', deleted: 'Deleted'
+  pending_security: 'Waiting for Security Office', pending_dean: 'Waiting for Dean of Student Life', changes_requested: 'Changes requested', rejected: 'Rejected',
+  published: 'Published · Dean of Student Life approved', scheduled: 'Approved & Scheduled', approved: 'Approved · Internal', deleted: 'Deleted'
 };
 const TIMELINE_STATUS = {
   draft: 'Draft', pending_supervisor: 'Under Faculty Advisor review', pending_pr: 'Under Public Relations Review', pending_english: 'Under English Department Review',
-  pending_security: 'Under Security Office Review', pending_dean: 'Under Dean Review', changes_requested: 'Edit Requested', rejected: 'Rejected',
+  pending_security: 'Under Security Office Review', pending_dean: 'Under Dean of Student Life Review', changes_requested: 'Edit Requested', rejected: 'Rejected',
   published: 'Approved / Published', scheduled: 'Approved & Scheduled', approved: 'Approved · Internal only'
 };
 const ACTIONS = {
@@ -285,7 +285,7 @@ function ReviewHistory({ item, focus, r }) {
         {approve && (
           <div className="review-committee-links">
             {(item.type === 'entry_permit' ? [] : ['pr', 'english']).map(target => (
-              <button key={target} type="button" disabled={!returnable} title={returnable ? `Return the request to ${ROLE_NAMES[target]} with a comment` : 'Available after the request reaches Dean review'} onClick={() => r.openHistoryReturn(target)}>{`Send back to ${ROLE_NAMES[target]}`}</button>
+              <button key={target} type="button" disabled={!returnable} title={returnable ? `Return the request to ${ROLE_NAMES[target]} with a comment` : 'Available after the request reaches Dean of Student Life review'} onClick={() => r.openHistoryReturn(target)}>{`Send back to ${ROLE_NAMES[target]}`}</button>
             ))}
           </div>
         )}
@@ -335,12 +335,12 @@ export function CommitteeReview() {
     try {
       const data = await (await fetch('/api/club-auth/session')).json();
       if (!data.authenticated || !data.club) return fail('Please sign in with a committee account.', 'Sign in required');
-      if (!['pr', 'english', 'security', 'dean'].includes(data.club.role)) return fail('This dashboard is for Public Relations, English Department, Security Office, or the Dean.', 'Access denied');
+      if (!['pr', 'english', 'security', 'dean'].includes(data.club.role)) return fail('This dashboard is for Public Relations, English Department, Security Office, or the Dean of Student Life.', 'Access denied');
       st.role = data.club.role; st.clubId = String(data.club.id || '');
       restoreCache();
       const directory = el('prMemberDirectoryBtn');
       if (directory) directory.hidden = st.role !== 'pr';
-      el('committeeTitle').textContent = st.role === 'dean' ? 'Dean Dashboard' : ROLE_NAMES[st.role];
+      el('committeeTitle').textContent = ROLE_NAMES[st.role];
       el('requestChangesBtn').hidden = !['pr', 'english', 'security'].includes(st.role);
       return true;
     } catch { return fail('Could not check your session.', 'Could not check session'); }
@@ -489,7 +489,7 @@ export function CommitteeReview() {
     if (item.type === 'entry_permit' && role === 'security') approve.textContent = 'Approve & Send back to Public Relations';
     else if (item.type === 'entry_permit' && role === 'pr') {
       const security = [...(item.workflowHistory || [])].reverse().find(event => event.role === 'security' && ['approve', 'request_edit', 'reject', 'restarted_review'].includes(event.action));
-      approve.textContent = security?.action === 'approve' ? 'Final approve · Send to Dean view' : 'Approve & Send to Security';
+      approve.textContent = security?.action === 'approve' ? 'Final approve · Send to Dean of Student Life view' : 'Approve & Send to Security';
     } else approve.textContent = 'Accept';
     el('dialogRejectBtn').hidden = statusContext;
     const changes = el('requestChangesBtn');
@@ -655,7 +655,7 @@ export function CommitteeReview() {
     const name = ROLE_NAMES[target];
     const available = ['pending_dean', 'published', 'approved'].includes(st.historyItem?.status);
     el('historyReturnTitle').textContent = `Return request to ${name}`;
-    el('historyReturnHelp').textContent = available ? `Write the required note for ${name}. The committee will see it; the club will only be notified that the request was returned.` : 'The request can be returned after it reaches Dean review.';
+    el('historyReturnHelp').textContent = available ? `Write the required note for ${name}. The committee will see it; the club will only be notified that the request was returned.` : 'The request can be returned after it reaches Dean of Student Life review.';
     el('historyReturnComment').value = '';
     el('submitHistoryReturnBtn').textContent = `Send back to ${name}`;
     el('submitHistoryReturnBtn').disabled = true;

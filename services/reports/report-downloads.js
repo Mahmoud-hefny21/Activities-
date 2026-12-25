@@ -241,7 +241,7 @@ function registerReportDownloads(app, deps) {
   // Every event of every club and MIU with who attended, one sheet for each event (Graduate Students page of the Admin, PR
   // and Dean). Optional ?start= and ?end=. Rejected check-ins are left out.
   router.get('/all-events.xlsx', async (req, res) => {
-    if (!['admin', 'software_development', 'pr', 'dean'].includes(req.downloadAccount.role)) return res.status(403).json({ message: 'Only the Admin, Public Relations and Dean can download all events.' });
+    if (!['admin', 'software_development', 'pr', 'dean'].includes(req.downloadAccount.role)) return res.status(403).json({ message: 'Only the Admin, Public Relations and Dean of Student Life can download all events.' });
     const { start, end } = req.query;
     if (start !== undefined && !period(start, start) || end !== undefined && !period(end, end) || start && end && start > end) return res.status(400).json({ message: 'Choose a valid first and last day.' });
     try {

@@ -606,11 +606,11 @@ document.addEventListener('DOMContentLoaded', () => {
             vice_president: { label: 'Club Vice President Dashboard', href: '/club-dashboard' },
             head: { label: 'Committee Head Dashboard', href: '/club-dashboard' },
             pr: { label: 'Public Relations', href: '/dashboards/pr-dashboard.html' },
-            english: { label: 'English Dashboard', href: '/dashboards/english-dashboard.html' },
-            security: { label: 'Security Dashboard', href: '/dashboards/security-dashboard.html' },
+            english: { label: 'English Department Dashboard', href: '/dashboards/english-dashboard.html' },
+            security: { label: 'Security Office Dashboard', href: '/dashboards/security-dashboard.html' },
             sso: { label: 'Student Support Office Dashboard', href: '/dashboards/sso-dashboard.html' },
             supervisor: { label: 'Faculty Advisor Dashboard', href: '/dashboards/supervisor-dashboard.html' },
-            dean: { label: 'Dean Dashboard', href: '/dashboards/dean-dashboard.html' },
+            dean: { label: 'Dean of Student Life Dashboard', href: '/dashboards/dean-dashboard.html' },
             software_development: { label: 'Admin Dashboard', href: '/admin' },
             miu_events: { label: 'University Events Dashboard', href: '/dashboards/miu-events-dashboard.html' },
             student: { label: 'My Profile', href: '/?myForms=1' }
@@ -691,7 +691,7 @@ document.addEventListener('DOMContentLoaded', () => {
               button.className = 'nav-profile-item nav-profile-dashboard-option';
               button.setAttribute('role', 'menuitem');
               button.dataset.role = choice.role;
-              const shortLabels = { president: 'President', vice_president: 'Vice President', head: 'Committee Head', software_development: 'Software Development', miu_events: 'University Events', pr: 'Public Relations', sso: 'Student Support Office', dean: 'Dean', english: 'English Department', security: 'Security Office', supervisor: 'Faculty Advisor' };
+              const shortLabels = { president: 'President', vice_president: 'Vice President', head: 'Committee Head', software_development: 'Software Development', miu_events: 'University Events', pr: 'Public Relations', sso: 'Student Support Office', dean: 'Dean of Student Life', english: 'English Department', security: 'Security Office', supervisor: 'Faculty Advisor' };
               const scopeLabels = [choice.clubName, choice.committee].filter(Boolean);
               const inGroup = grouped && choice.clubName && clubRoles.includes(choice.role);
               button.textContent = [shortLabels[choice.role] || (/^custom_/i.test(choice.label || '') ? 'Custom dashboard' : choice.label), ...(inGroup ? [choice.committee] : scopeLabels)].filter(Boolean).join(' · ');

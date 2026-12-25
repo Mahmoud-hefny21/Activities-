@@ -12,8 +12,8 @@
 }
 
 :root[data-theme="dark"] :is(.portal-heading, .club-profile-banner) {
-  --portal-wash: #271a22;
-  --portal-wash-rgb: 39 26 34;
+  --portal-wash: #111b2b;
+  --portal-wash-rgb: 17 27 43;
 }
 
 .portal-heading::before,

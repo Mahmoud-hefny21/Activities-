@@ -4,8 +4,8 @@ import ROLE_NAMES from '../../../services/staff/role-names.json';
 function ApprovalRequest({ request }) {
   const isEntryPermit = request.type === 'entry_permit';
   const labels = isEntryPermit
-    ? ['Submitted', 'Faculty Advisor review', 'Public Relations review', 'Security Office review', 'Public Relations final approval', 'Dean view only']
-    : ['Submitted', 'Faculty Advisor review', 'Public Relations review', 'English Department review', 'Dean review', 'Published'];
+    ? ['Submitted', 'Faculty Advisor review', 'Public Relations review', 'Security Office review', 'Public Relations final approval', 'Dean of Student Life view only']
+    : ['Submitted', 'Faculty Advisor review', 'Public Relations review', 'English Department review', 'Dean of Student Life review', 'Published'];
   const compactLabels = isEntryPermit
     ? ['Submit', 'Advisor', 'PR', 'Security', 'PR final', 'Dean']
     : ['Submit', 'Advisor', 'PR', 'English', 'Dean', 'Live'];
@@ -27,7 +27,7 @@ function ApprovalRequest({ request }) {
 
   const stateClass = `approval-request-state${terminalClass ? ' is-failed' : ['approved', 'published', 'scheduled'].includes(status) ? ' is-approved' : status.startsWith('pending_') || status === 'changes_requested' ? ' is-pending' : ''}`;
   const stateText = isEntryPermit
-    ? status === 'approved' ? 'Approved by Public Relations · Internal · Dean view only'
+    ? status === 'approved' ? 'Approved by Public Relations · Internal · Dean of Student Life view only'
       : status === 'pending_pr' ? entryPermitFinalReview ? 'Waiting for Public Relations final approval' : 'Waiting for Public Relations review'
         : status === 'pending_security' ? 'Waiting for Security Office'
           : status === 'rejected' ? `Rejected by ${ROLE_NAMES[lastEvent?.role] || 'review team'}`

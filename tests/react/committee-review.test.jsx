@@ -80,7 +80,7 @@ test('All Requests: sort pill above the list, newest first by default', async ()
   expect(titles()).toEqual(['Expo', 'Old fair']);
   await act(async () => { fireEvent.change($('#statusOverviewSort'), { target: { value: 'oldest' } }); });
   expect(titles()).toEqual(['Old fair', 'Expo']);
-  expect($('#statusOverviewList .status-overview-pill.published').textContent).toBe('Published · Dean approved');
+  expect($('#statusOverviewList .status-overview-pill.published').textContent).toBe('Published · Dean of Student Life approved');
 });
 
 test('Dean: deleting from All Requests reloads the real list; Review All Edits can send a request back', async () => {

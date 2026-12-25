@@ -186,15 +186,16 @@ html body :is(.collab-logos img, .collab-mark img, .feed-club-list img, .fq-resu
     font-size: clamp(13.5px, .88vw, 20px);
   }
 }
+/* Every banner's campus photo comes out of the banner's own colour through this one slow fade, so no edge shows where it starts. */
+:root { --photo-fade: linear-gradient(90deg, transparent 12%, rgb(0 0 0/.02) 17%, rgb(0 0 0/.08) 22%, rgb(0 0 0/.18) 27%, rgb(0 0 0/.32) 32%, rgb(0 0 0/.5) 38%, rgb(0 0 0/.68) 44%, rgb(0 0 0/.83) 50%, rgb(0 0 0/.94) 56%, #000 64%); }
+html body :is(#homeView > .miu-home-hero, .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero))::before { -webkit-mask-image: var(--photo-fade) !important; mask-image: var(--photo-fade) !important; }
+html body :is(#homeView > .miu-home-hero, .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero))::after { content: none !important; }
 /* The banner of the public pages (Feed, MIU Hub, Events, Sponsors, Booths, Clubs, Saved, Privacy Policy) is the home page's: the photo from
    edge to edge under the header, the big title, and the small line under it with its bar. A new page with .miu-ref-hero gets it too. */
 html body main:is(:has(> .miu-ref-hero), :has(> .events-page > .miu-ref-hero)),
 html.clubs-page body main.app-container:has(> #homeView.active) { padding-top: 0 !important; }
 html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) {
   --hero-wash: 251 238 237;
-  /* How much of the wash is left where the photo comes in: a dark wash hides more of it than a light one, so it is thinner. */
-  --hero-mid: .8;
-  --hero-low: .3;
   --hero-gutter: 23px;
   box-sizing: border-box;
   display: flex;
@@ -210,15 +211,10 @@ html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .club
   border-radius: 0 0 34px !important;
   background: rgb(var(--hero-wash)) !important;
 }
-:root[data-theme=dark] body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) { --hero-wash: 11 18 32; --hero-mid: .58; --hero-low: .14; }
+:root[data-theme=dark] body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) { --hero-wash: 11 18 32; }
 html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero)::before {
   inset: 0 0 0 30% !important;
   background: url("https://res.cloudinary.com/dksecydgj/image/upload/c_limit,w_1440/e_sharpen:60/q_92/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 30% 40% / cover no-repeat !important;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 20%) !important;
-  mask-image: linear-gradient(90deg, transparent 0, #000 20%) !important;
-}
-html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero)::after {
-  background: linear-gradient(90deg, rgb(var(--hero-wash)) 36%, rgb(var(--hero-wash)/var(--hero-mid)) 45%, rgb(var(--hero-wash)/var(--hero-low)) 56%, rgb(var(--hero-wash)/0) 68%) !important;
 }
 html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .miu-ref-hero-copy {
   display: flex !important;
@@ -272,11 +268,6 @@ html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .club
   html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero)::before {
     left: 24% !important;
     background: url("https://res.cloudinary.com/dksecydgj/image/upload/c_scale,w_2400/e_sharpen:85/q_92/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 100% 26% / cover no-repeat !important;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
-  }
-  html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero)::after {
-    background: linear-gradient(90deg, rgb(var(--hero-wash)) 38%, rgb(var(--hero-wash)/calc(var(--hero-mid)*.75)) 48%, rgb(var(--hero-wash)/0) 62%) !important;
   }
   html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .miu-ref-hero-title { font-size: clamp(35px, 3.5vw, 84px) !important; }
   html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .admin-eyebrow {

@@ -15,7 +15,7 @@ function parseMiuAccount(email) {
   return { account: local, enrollmentYear: String(2000 + Number(match[1])), universityId: match[2] };
 }
 
-const STATUS = { approved: 'Approved', pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for Public Relations', pending_sso: 'Waiting for Student Support Office', pending_dean: 'Waiting for Dean' };
+const STATUS = { approved: 'Approved', pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for Public Relations', pending_sso: 'Waiting for Student Support Office', pending_dean: 'Waiting for Dean of Student Life' };
 
 const norm = value => String(value || '').trim().toLowerCase();
 const eventKeyOf = r => `${r.clubId}:${r.itemType || 'event'}:${r.eventRequestId > 0 ? r.eventRequestId : `${r.eventTitle}|${r.eventDate}`}`;

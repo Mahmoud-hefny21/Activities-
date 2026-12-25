@@ -22,7 +22,7 @@
   --ad-bad-line: #7a3a3a;
   --ad-off: #b3bbd0;
   --ad-off-soft: #22334b;
-  --ad-wash: 39 26 34; --ad-veil: .78; /* a dark wash hides more of the photo than a light one */
+  --ad-wash: 17 27 43; --ad-veil: .85; /* a dark wash hides more of the photo than a light one */
   --ad-bar: var(--bg-panel);
   --ad-float: var(--shadow-xl);
 }
@@ -140,10 +140,14 @@
   /* ---------- Page ---------- */
   .ad-main { width: auto; max-width: none; min-width: 0; margin: 0; padding: 0; }
   /* The banner of the website's dashboards: campus photo behind a wash, words on the left. */
-  .ad-page-head, .ad-hero { border: 1px solid var(--ad-line); border-radius: 22px; background: linear-gradient(90deg, rgb(var(--ad-wash)) 47%, rgb(var(--ad-wash) / calc(.6 * var(--ad-veil))) 60%, rgb(var(--ad-wash) / calc(.12 * var(--ad-veil))) 80%), var(--ad-campus) right 26% / max(55%, 420px) auto no-repeat, rgb(var(--ad-wash)); box-shadow: var(--miu-card-shadow); }
-  .ad-page-head { display: flex; align-items: center; gap: 10px; min-height: 76px; box-sizing: border-box; margin-bottom: 14px; padding: 12px 20px; }
+  .ad-page-head, .ad-hero { border: 1px solid var(--ad-line); border-radius: 22px; background: rgb(var(--ad-wash)); box-shadow: var(--miu-card-shadow); }
+  .ad-hero { position: relative; isolation: isolate; overflow: hidden; }
+  .ad-hero::before { content: ""; position: absolute; z-index: -1; inset: 0 0 0 38%; background: var(--ad-campus) right 26% / max(100%, 420px) auto no-repeat; opacity: var(--ad-veil); -webkit-mask-image: var(--photo-fade); mask-image: var(--photo-fade); }
+  .ad-page-head { display: flex; align-items: center; gap: 10px; height: 96px; box-sizing: border-box; margin-bottom: 14px; padding: 0 20px; overflow: hidden; }
+  /* The photo ends at the banner's edge and fades towards the words; the buttons stand beside the title, so nothing covers the building. */
+  .ad-page-head::after { content: ""; flex: 0 1 620px; align-self: stretch; margin: 0 -20px 0 auto; background: var(--ad-campus) right 0 top 28% / max(100%, 560px) auto no-repeat; opacity: var(--ad-veil); -webkit-mask-image: var(--fade); mask-image: var(--fade); --fade: var(--photo-fade); }
   .ad-page-head h1 { color: var(--ad-ink); font: 850 24px/1.25 var(--ad-font); letter-spacing: -.02em; text-wrap: balance; }
-  .ad-page-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-left: auto; padding-left: 16px; }
+  .ad-page-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 14px; }
   /* The tools of one page */
   .ad-tabs { display: flex; gap: 4px; margin-bottom: 16px; padding: 4px; overflow-x: auto; border: 1px solid var(--ad-line); border-radius: 999px; background: var(--ad-surface); box-shadow: var(--miu-card-shadow); scrollbar-width: none; width: fit-content; max-width: 100%; box-sizing: border-box; }
   .ad-tabs a { display: inline-flex; align-items: center; flex: none; min-height: 38px; padding: 0 16px; border-radius: 999px; color: var(--ad-ink-2); font: 700 13.5px/1.2 var(--ad-font); text-decoration: none; white-space: nowrap; transition: background-color .15s, color .15s; }
@@ -681,12 +685,13 @@
     &[data-tool=""] .ad-header-actions { margin-left: auto; }
     .ad-open-as { width: 42px; padding: 0; }
     .ad-open-as span { display: none; }
-    .ad-page-head { flex-wrap: wrap; padding: 12px; }
-    .ad-page-head h1 { flex: 1; font-size: 20px; }
-    .ad-page-actions { flex: 1 1 100%; justify-content: stretch; margin: 4px 0 0; padding: 0; }
+    .ad-page-head { flex-wrap: wrap; gap: 0; height: auto; padding: 0 12px; }
+    .ad-page-head::after { flex: 0 0 52%; height: 82px; margin-right: -12px; background-position: right 0 top 32%; background-size: 290px auto; --fade: linear-gradient(#000 72%, transparent), var(--photo-fade); -webkit-mask-composite: source-in; mask-composite: intersect; }
+    .ad-page-head h1 { flex: 1; font-size: 20px; text-align: center; }
+    .ad-page-actions { flex: 1 1 100%; order: 1; margin: 0; padding: 10px 0 12px; }
     .ad-page-actions > * { flex: 1; }
     .ad-page-actions:empty { display: none; }
-    .ad-page-head, .ad-hero { background: linear-gradient(90deg, rgb(var(--ad-wash)) 40%, rgb(var(--ad-wash) / calc(.9 * var(--ad-veil))) 74%, rgb(var(--ad-wash) / calc(.55 * var(--ad-veil)))), var(--ad-campus) 50% 56% / cover; }
+    .ad-hero::before { left: 30%; background-position: 50% 56%; background-size: cover; opacity: .4; }
     .ad-hero { padding: 20px 18px; }
     .ad-hero h1 { font-size: 24px; }
     .ad-quick, .ad-quick:has(> :nth-child(6)), .ad-stats, .ad-stats:has(> :nth-child(6)) { grid-template-columns: 1fr 1fr; gap: 10px; }

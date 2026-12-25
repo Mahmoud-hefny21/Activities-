@@ -63,7 +63,7 @@ function Palette({ onClose, openAs }) {
       ['add-club', 'plus', 'Add a club', 'Create a new club page', go('/admin/clubs?club=new')],
       ['add-head', 'crown', 'Add a committee head', 'Give an account a committee', go('/admin/heads?email=new')],
       ['add-staff', 'userPlus', 'Give someone dashboard access', 'Staff or a club leader', go('/admin/staff?email=new')],
-      ['open-as', 'switch', 'Open a dashboard as another role', 'President, Dean, Public Relations, any club or committee', openAs],
+      ['open-as', 'switch', 'Open a dashboard as another role', 'President, Dean of Student Life, Public Relations, any club or committee', openAs],
       ['password', 'key', 'Reset someone’s password', 'Send a reset link to their email', go('/admin/account-passwords')],
       ['members-excel', 'download', 'Download all club members', 'Excel, one sheet per club', go('/api/admin/club-members.xlsx')],
       ['theme', 'eye', 'Switch light or dark mode', '', () => document.querySelector('.site-theme-toggle')?.click()],

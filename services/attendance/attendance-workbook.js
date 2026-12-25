@@ -8,7 +8,7 @@ function readableTime(value) {
   if (!/^\d{4}-\d{2}-\d{2}T/.test(String(value)) && !(value instanceof Date) || Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).format(date);
 }
-const STATUS = { approved: 'Approved', rejected: 'Rejected', pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for Public Relations', pending_sso: 'Waiting for Student Support Office', pending_dean: 'Waiting for Dean', pending: 'Waiting for review' };
+const STATUS = { approved: 'Approved', rejected: 'Rejected', pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for Public Relations', pending_sso: 'Waiting for Student Support Office', pending_dean: 'Waiting for Dean of Student Life', pending: 'Waiting for review' };
 function readableStatus(value) {
   const key = String(value || '').trim();
   if (!key) return '';

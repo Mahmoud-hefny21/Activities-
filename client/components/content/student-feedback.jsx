@@ -20,7 +20,7 @@ export function ensureFeedbackStyle() {
 
 const optionsFor = (interaction, options) => (interaction === 'poll' ? options : RATINGS)
   .map((option, index) => ({ value: interaction === 'poll' ? index : index + 1, label: option }));
-const privacyNote = kind => (kind === 'club' ? 'Visible to Admin, Public Relations & Dean only' : 'Visible to Admin & Public Relations only');
+const privacyNote = kind => (kind === 'club' ? 'Visible to Admin, Public Relations & Dean of Student Life only' : 'Visible to Admin & Public Relations only');
 
 // Saves a response; returns the status text. Not signed in: go to sign in, then back to this post.
 export async function submitFeedbackForm(form) {

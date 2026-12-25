@@ -95,20 +95,12 @@
   padding: clamp(28px, 5vw, 64px) !important;
   border-radius: 0 0 34px 0 !important;
   margin: 0;
-  background: #fdf1ef !important
+  background: #fbeeed !important
 }
 
 #homeView>.miu-home-hero::before {
   left: 24%;
   background-position: center 59%
-}
-
-#homeView>.miu-home-hero::after {
-  background: linear-gradient(87deg, #fbedeb 0, #fbedeb 28%, rgb(251 237 235/.88) 36%, rgb(251 237 235/.3) 57%, transparent 72%), linear-gradient(0deg, rgb(117 21 34/.22), transparent 56%)
-}
-
-:root[data-theme=dark] #homeView>.miu-home-hero::after {
-  background: linear-gradient(90deg, #191215 15%, rgb(25 18 21/.94) 37%, rgb(25 18 21/.5) 65%, rgb(25 18 21/.18))
 }
 
 #homeView .miu-hero-copy {
@@ -820,14 +812,6 @@
     margin-inline: calc(-1*var(--miu-home-gutter));
     padding: clamp(18px, 1.7vw, 30px) var(--miu-home-gutter) !important;
     border-radius: 0 0 48px !important
-  }
-
-  #homeView>.miu-home-hero::after {
-    background: linear-gradient(90deg, #fbeeed 34%, rgb(251 238 237/.92) 41%, rgb(251 238 237/.44) 55%, transparent 73%), linear-gradient(0deg, rgb(117 21 34/.14), transparent 65%)
-  }
-
-  :root[data-theme=dark] #homeView>.miu-home-hero::after {
-    background: linear-gradient(90deg, #191215 34%, rgb(25 18 21/.91) 43%, rgb(25 18 21/.46) 62%, rgb(25 18 21/.16))
   }
 
   #homeView .miu-hero-copy {

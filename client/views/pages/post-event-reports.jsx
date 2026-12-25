@@ -34,7 +34,7 @@ const STATUS_CLASS = {
   missing: 'is-required', draft: 'is-draft', changes_requested: 'is-changes', approved: 'is-approved',
   pending_dean: 'is-pending'
 };
-const CHIPS = [['missing', 'Missing'], ['draft', 'Drafts'], ['pending_dean', 'Pending Dean'], ['changes_requested', 'Changes Requested'], ['approved', 'Fully Approved']];
+const CHIPS = [['missing', 'Missing'], ['draft', 'Drafts'], ['pending_dean', 'Pending Dean of Student Life'], ['changes_requested', 'Changes Requested'], ['approved', 'Fully Approved']];
 const HISTORY_LABELS = { draft_saved: 'Draft saved', submitted: 'Submitted', resubmitted: 'Resubmitted', approved: 'Approved', changes_requested: 'Changes requested' };
 const HISTORY_ROLES = { ...ROLE_NAMES, president: 'Club President', vice_president: 'Club Vice President', head: 'Head of Media' };
 const LOADING_REPORTS = 'Loading reports…';
@@ -95,7 +95,7 @@ function FeedShare({ feed, onChange, photos, onVideos }) {
     <fieldset className="per-share">
       <legend className="per-label">Share this event on the Feed?</legend>
       <div className="per-choices">
-        {option('post', 'Yes, post it', 'Goes live after Dean approval')}
+        {option('post', 'Yes, post it', 'Goes live after Dean of Student Life approval')}
         {option('none', 'No, report only', 'Nothing appears on the Feed')}
       </div>
       {feed.choice === 'post' && <>
@@ -389,7 +389,7 @@ function EditForm({ data, onOpenPhoto, onSaved }) {
       </div>
       <div className="per-photo-field">
         <span className="per-label">{`Event photos (${MAX_PHOTOS} max)`}</span>
-        <small>PNG/JPG/WebP · public after Dean approval.</small>
+        <small>PNG/JPG/WebP · public after Dean of Student Life approval.</small>
         <div><PhotoGrid photos={photos} onOpen={onOpenPhoto} onRemove={index => setPhotos(current => current.filter((_, i) => i !== index))} /></div>
         <label htmlFor="perPhotoInput" className="secondary-btn per-upload">Add photos</label>
         <input id="perPhotoInput" type="file" accept="image/png,image/jpeg,image/webp" multiple className="visually-hidden" onChange={event => addPhotos(event.target)} />

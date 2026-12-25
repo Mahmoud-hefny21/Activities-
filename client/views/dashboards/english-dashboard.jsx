@@ -4,11 +4,11 @@ import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, Num
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
-export const Head = () => <ApprovalHead title="English Dashboard" />;
+export const Head = () => <ApprovalHead title="English Department Dashboard" />;
 
 export function Body() {
   return (
-    <ApprovalPage heading="English department dashboard" scope="english" label="English Department dashboard" brand="English Dept."
+    <ApprovalPage heading="English Department dashboard" scope="english" label="English Department dashboard" brand="English Department"
       menu={<>
         <MenuStart requests="Pending requests" />
         <h3>REVIEWS</h3>

@@ -296,14 +296,9 @@ html.clubs-page #browseClubs>.miu-section-heading {
 @media (min-width:741px) {
   #homeView>.miu-home-hero::before {
     left: 24% !important;
-    -webkit-mask-image: none !important;
-    mask-image: none !important;
     background-position: 100% 62% !important
   }
 
-  :root:not([data-theme=dark]) #homeView>.miu-home-hero::after {
-    background: linear-gradient(90deg, #fbeeed 0, #fbeeed 38%, rgb(251 238 237/.6) 48%, rgb(251 238 237/0) 62%) !important
-  }
 }
 
 @media (min-width:1000px) {
@@ -574,7 +569,7 @@ main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero
 }
 
 :root[data-theme=dark] main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero-panel {
-  background: linear-gradient(90deg, #271a22 32%, rgb(39 26 34/.9) 52%, rgb(39 26 34/.3)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 57%/cover !important
+  background: linear-gradient(90deg, #111b2b 32%, rgb(17 27 43/.9) 52%, rgb(17 27 43/.3)), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 57%/cover !important
 }
 
 main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero-panel::after, main.catalog-page:has(#sponsorsList, #boothsList) .events-page>.welcome-box.hero-panel::before {
