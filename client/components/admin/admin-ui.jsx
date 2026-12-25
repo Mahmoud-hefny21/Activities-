@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { paths } from '../../lib/admin-icons.mjs';
 import { confirmAction, matches, number, plain, request } from '../../lib/admin-api.mjs';
 import { confirmQuestion } from '../shared/site-dialog.jsx';
+import { FilterButton } from '../shared/filter-button.jsx';
 
 export function Icon({ name }) {
   return <svg className="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" dangerouslySetInnerHTML={{ __html: paths[name] || paths.grid }} />;
@@ -239,6 +240,7 @@ export function DataList({ rows, columns, getKey = row => row.id, search, search
   const shown = found.slice((page - 1) * pageSize, page * pageSize);
   const selected = bulk ? found.filter(row => chosen.has(getKey(row))) : [];
   const change = patch => setView({ page: '1', ...patch });
+  const selects = filters.filter(filter => !filter.tabs);
   const filtered = view.q || filters.some(filter => view[filter.key]);
   useEffect(() => {
     // "/" jumps to the search of the list, as on GitHub or Gmail.
@@ -251,7 +253,7 @@ export function DataList({ rows, columns, getKey = row => row.id, search, search
   const clear = () => setChosen(new Set());
   const [one, many = one + 's'] = noun;
   return <section className="ad-list" ref={top}>
-    <div className="ad-toolbar">
+    <div className={`ad-toolbar${selects.length > 1 ? ' filter-fold' : ''}`}>
       {search && <div className="ad-search"><Icon name="search" /><input ref={box} type="search" aria-label={searchLabel} placeholder={searchLabel} value={view.q} onChange={event => change({ q: event.target.value })} /></div>}
       {filters.map(filter => filter.tabs
         ? <Segmented key={filter.key} label={filter.label} value={view[filter.key]} onChange={value => change({ [filter.key]: value })}
@@ -259,6 +261,7 @@ export function DataList({ rows, columns, getKey = row => row.id, search, search
         : <select key={filter.key} aria-label={filter.label} value={view[filter.key]} onChange={event => change({ [filter.key]: event.target.value })}>
           <option value="">{filter.all || `${filter.label}: all`}</option>{filter.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}</select>)}
       {typeof tools === 'function' ? tools(view, change) : tools}
+      {selects.length > 1 && <FilterButton count={selects.filter(filter => view[filter.key]).length} />}
     </div>
     <p className="ad-count" aria-live="polite">{filtered ? `${number(found.length)} of ${number(rows.length)} ${many}` : `${number(rows.length)} ${rows.length === 1 ? one : many}`}
       {filtered && <button type="button" className="ad-link" onClick={() => change(Object.fromEntries(['q', ...filters.map(filter => filter.key)].map(key => [key, ''])))}>Clear filters</button>}{note && <span>{note}</span>}</p>

@@ -305,3 +305,21 @@ html body #headDashboardView > .committee-card:has(#presidentOverviewPanel.hidde
 /* Its event registrations. */
 #clubRegistrationsList, .club-past-registrations[open] { display: grid; gap: 10px; }
 .club-past-registrations > summary { padding: 12px 4px; color: var(--text-main); font-weight: 750; cursor: pointer; }
+
+/* On a phone the filters of a list wait behind one button; the search stays (client/components/shared/filter-button.jsx). */
+.filter-fold-btn { display: none; }
+.filter-fold > div:has(> .filter-fold-btn) { display: contents; }
+@media (max-width: 720px) {
+  html body .filter-fold:has(.filter-fold-btn[aria-expanded="false"]) > :is(label:not(:has(input[type="search"])), select, .miu-select-ui) { display: none !important; }
+  html body .filter-fold.filter-fold :is(.filter-fold-btn, label:has(input[type="search"])) { grid-column: 1 / -1; }
+  html body .filter-fold .filter-fold-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; justify-self: start; min-height: 40px; margin: 0; padding: 0 16px;
+    border: 1px solid var(--miu-line, var(--border-color)); border-radius: 999px; background: var(--bg-panel); color: var(--text-main); font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer;
+  }
+  html body .filter-fold .filter-fold-btn[aria-expanded="true"] { border-color: var(--primary-700); color: var(--primary-700); }
+  html[data-theme="dark"] body .filter-fold .filter-fold-btn[aria-expanded="true"] { border-color: var(--miu-dark-accent); color: var(--miu-dark-accent); }
+  .ad-toolbar.filter-fold > .ad-search { order: -2; flex: 1 1 0 !important; }
+  .ad-toolbar.filter-fold > .filter-fold-btn { order: -1; }
+  .filter-fold-btn svg { width: 17px; height: 17px; }
+  .filter-fold-btn b { display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: 999px; background: var(--primary-700); color: #fff; font-size: .74rem; }
+}

@@ -404,10 +404,4 @@ html[data-theme="dark"] body .club-feedback-filters select {
     font-size: 0.75rem !important;
   }
 }
-@media (max-width: 400px) {
-  html body .club-feedback-filters {
-    grid-template-columns: 1fr !important;
-    padding: 10px !important;
-  }
-}
 

@@ -81,6 +81,8 @@ anything users see or do. Read all of this before changing code.
   `services/graduates/miu-certificate-design.js` is the site's own design; adding it copies it into the database. Deleting a design only takes it off the list;
   its files stay for the certificates issued with it. The owner decided on 2026-12-24 that the Dean's signature
   comes with the database script (`changed database script/add-signed-certificate.cjs`): keep it out of `public/`.
+- A list with several filters: give their box the class `filter-fold` and put `FilterButton` (`client/components/shared/filter-button.jsx`) in it;
+  on a phone they then wait behind one button, and the search stays.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
 - The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:

@@ -1708,13 +1708,15 @@ export function Body() {
                       </span>
                     </div>
                     {' '}
-                    <div className="applicant-filter-bar" role="search" aria-label="Filter applicants">
+                    <div className="applicant-filter-bar filter-fold" role="search" aria-label="Filter applicants">
                       <label>
                         Search applicants
                         {' '}
                         <input id="applicantSearchFilter" type="search" placeholder="Name, email, or student ID" autoComplete="off" />
                         {' '}
                       </label>
+                      {' '}
+                      <div id="applicantFilterButton"></div>
                       {' '}
                       <label>
                         Status

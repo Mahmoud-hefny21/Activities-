@@ -1,5 +1,15 @@
+import { flushSync } from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import { mountInHost } from '../../lib/mount.jsx';
+import { FilterButton } from '../shared/filter-button.jsx';
 import { ApplicantList, InterviewRows, RecentApplicants } from './dashboard-applicants.jsx';
+
+// Drawn in the same root every time: the filters stay open while one is chosen.
+const filterButtons = new WeakMap();
+function showFilterButton(host, count) {
+  if (!filterButtons.has(host)) filterButtons.set(host, createRoot(host));
+  flushSync(() => filterButtons.get(host).render(<FilterButton count={count} />));
+}
 
 export function renderHeadDashboard() {
   const clubApplications = state.applications;
@@ -67,6 +77,7 @@ export function renderHeadDashboard() {
       || (['accepted', 'rejected', 'removed'].includes(statusFilter) && app.status === statusFilter);
     return matchesSearch && matchesCommittee && matchesStatus;
   });
+  showFilterButton(document.getElementById('applicantFilterButton'), [statusFilter, selectedCommittee].filter(value => value !== 'all').length);
   const resultsCount = document.getElementById('applicantResultsCount');
   if (resultsCount) resultsCount.textContent = `${visibleApplications.length} of ${clubApplications.length} applicants`;
 

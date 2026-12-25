@@ -425,7 +425,7 @@
   .ad-dialog-head p { color: rgb(255 255 255 / .82); font-size: 13.5px; }
   .ad-btn:is([aria-label^="Close"], [title^="Close"]) { position: static !important; flex: none; width: 36px !important; height: 36px !important; min-height: 0 !important; margin: 0; padding: 0; border: 1px solid rgb(255 255 255 / .42) !important; border-radius: 50% !important; background: rgb(52 24 36 / .88) !important; color: #fff !important; }
   .ad-btn:is([aria-label^="Close"], [title^="Close"]):hover { background: rgb(255 255 255 / .22) !important; }
-  .ad-dialog-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 22px 22px; }
+  .ad-dialog-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 20px 22px 22px; }
   .ad-dialog-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; flex: none; padding: 14px 22px; border-top: 1px solid var(--ad-line); background: var(--ad-surface); }
   .ad-dialog-foot > .ad-error { flex: 1 1 100%; }
   .ad-dialog-foot > .is-start { margin-right: auto; }
@@ -575,6 +575,11 @@
   #toolContent .workflow-toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); align-items: end; gap: 12px; margin: 14px 0 16px; }
   #toolContent .workflow-tabs { margin-top: 12px; }
   #toolContent .workflow-toolbar > label { margin: 0; }
+  @media (max-width: 700px) {
+    #toolContent .workflow-toolbar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #toolContent .workflow-toolbar > label:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
+  }
+  #toolContent [data-workflow-feedback] { margin-bottom: 10px; }
   #toolContent .workflow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-block: 12px; }
   #toolContent :is(.primary-btn, .secondary-btn, .v2-action) { display: inline-flex; align-items: center; justify-content: center; gap: 7px; width: auto; min-height: 40px; margin: 0; padding: 8px 17px; border: 1px solid var(--ad-control-line); border-radius: 999px; background: var(--ad-control); color: var(--ad-control-ink); box-shadow: 0 1px 2px rgb(110 18 34 / .05); font: 700 13.5px/1.3 var(--ad-font); text-align: center; text-decoration: none; cursor: pointer; }
   #toolContent :is(.secondary-btn, .v2-action.secondary):hover:not(:disabled) { border-color: var(--ad-accent-text); background: var(--ad-hover); }
@@ -701,7 +706,8 @@
     .ad-dialog.is-side, .ad-dialog.is-side.is-wide { width: 100vw; border-radius: 0 !important; border: 0 !important; }
     .ad-dialog-head { padding: 14px 14px 14px 18px; }
     .ad-dialog-body { padding: 18px; }
-    .ad-dialog-foot { padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); }
+    .ad-dialog-foot { padding: 12px 18px; }
+    .ad-dialog.is-side .ad-dialog-foot { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
     .ad-dialog-foot > .ad-btn { flex: 1; }
     .ad-palette { max-height: 80dvh; margin-top: 12px; }
   }

@@ -32,6 +32,11 @@
 .event-report dd { white-space: pre-wrap; margin: .4rem 0 1rem; overflow-wrap: anywhere; }
 
 @media (max-width: 600px) {
+  .report-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; }
+  .report-filters > label { min-width: 0; }
+  .report-filters input { min-width: 0; padding-inline: 10px; font-size: .84rem; }
+  .report-filters > :is(button, #downloadEventLabel, label:has(#reportClub)) { grid-column: 1 / -1; }
+  .report-filters .miu-dt-presets { display: none !important; }
   .event-report { margin-block: 1rem; padding: 1rem; border-radius: 14px; }
   .report-actions { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
   .report-actions > button { width: 100%; min-height: 48px; }

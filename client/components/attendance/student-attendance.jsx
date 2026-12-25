@@ -3,6 +3,7 @@
 // rejected check-ins are excluded by the server.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
+import { FilterButton } from '../shared/filter-button.jsx';
 
 const PAGE = 40;
 const ENDPOINT = '/api/report-downloads/student-attendance';
@@ -47,6 +48,7 @@ export function StudentAttendance() {
   const [levels, setLevels] = useState(null);
   const [years, setYears] = useState([]);
   const [count, setCount] = useState('');
+  const [chosen, setChosen] = useState(0); // how many filters are set
   const [list, setList] = useState(null); // { rows, max, rank, draw }
   const [more, setMore] = useState(false);
   const [href, setHref] = useState(ENDPOINT + '.xlsx');
@@ -62,6 +64,7 @@ export function StudentAttendance() {
     if (sort === 'least') rows.sort((a, b) => a.attended - b.attended || a.name.localeCompare(b.name));
     else if (sort === 'name') rows.sort((a, b) => a.name.localeCompare(b.name));
     else if (sort === 'recent') rows.sort((a, b) => b.lastDate.localeCompare(a.lastDate));
+    setChosen([year, fields.period.value].filter(Boolean).length);
     setCount(rows.length ? `${rows.length.toLocaleString()} ${plural(rows.length, 'student')}` : 'No students match these filters.');
     setList({ rows: rows.slice(0, s.shown), max: Math.max(1, ...report.students.map(student => student.attended)), rank: new Map(report.students.map((student, index) => [student.email, index + 1])), draw: ++s.draws });
     setMore(rows.length > s.shown);
@@ -117,8 +120,9 @@ export function StudentAttendance() {
           </>
         )}
       </div>
-      <form className="sa-filters" data-sa-filters="" ref={form} onSubmit={event => event.preventDefault()} onInput={onInput}>
+      <form className="sa-filters filter-fold" data-sa-filters="" ref={form} onSubmit={event => event.preventDefault()} onInput={onInput}>
         <label>Search<input type="search" name="q" placeholder="Name, MIU account, ID or club" autoComplete="off" /></label>
+        <FilterButton count={chosen} />
         <label>Enrollment year<select name="year"><option key="" value="">All years</option>{years.map(year => <option key={year}>{year}</option>)}</select></label>
         <label>Events in<select name="period"><option value="">All dates</option><option value={thisYear}>{thisYear}</option><option value={thisYear - 1}>{thisYear - 1}</option></select></label>
         <label>Sort by<select name="sort"><option value="most">Most events</option><option value="least">Fewest events</option><option value="name">Name (A–Z)</option><option value="recent">Most recent event</option></select></label>

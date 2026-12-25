@@ -6,6 +6,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { toWebp } from '../../lib/webp.js';
 import { confirmAction } from '../shared/site-dialog.jsx';
 import { plainWords } from '../../lib/helpers.js';
+import { FilterButton } from '../shared/filter-button.jsx';
 
 export async function request(url, options = {}) {
   const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options, headers: { 'Content-Type': 'application/json', ...options.headers } });
@@ -153,7 +154,8 @@ export function Board({ context = {}, onReady }) {
             <button key={label} type="button" className={'workflow-tab' + (filters.state === value ? ' is-active' : '')} data-state={value} aria-pressed={String(filters.state === value)} onClick={() => change({ state: value })}>{label}</button>
           ))}
         </div>
-        <form className="workflow-toolbar" onSubmit={event => { event.preventDefault(); change({}); }}>
+        <form className="workflow-toolbar filter-fold" onSubmit={event => { event.preventDefault(); change({}); }}>
+          <FilterButton count={[filters.type, filters.clubId, filters.stage, filters.reviewer].filter(Boolean).length + (QUICK_TABS.some(([value]) => value === filters.state) ? 0 : 1)} />
           <label>Status<select name="state" value={filters.state} onChange={event => change({ state: event.target.value })}><Options items={STATE_FILTERS} /></select></label>
           <label>Type<select name="type" value={filters.type} onChange={event => change({ type: event.target.value })}><Options items={types} /></select></label>
           <label>Club<select name="clubId" value={filters.clubId} onChange={event => change({ clubId: event.target.value })}><Options items={[{ id: '', name: 'All clubs' }, ...choices.clubs]} /></select></label>
