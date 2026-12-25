@@ -96,7 +96,7 @@ const OWN = [
   [/\/api\/saved/, changes => sent(changes, 'saved') === false ? 'Removed a saved post' : 'Saved a post'],
   [/student-auth\/profile/, () => 'Edited their student profile'], [/attendance_scanned/, () => 'Checked in a student']
 ];
-const EVENTS = { event_capacity_updated: 'Edited event capacity', custom_staff_role_saved: 'Saved a dashboard role', custom_staff_role_deleted: 'Removed a dashboard role',
+const EVENTS = { signed_in: 'Signed in', signed_out: 'Signed out', event_capacity_updated: 'Edited event capacity', custom_staff_role_saved: 'Saved a dashboard role', custom_staff_role_deleted: 'Removed a dashboard role',
   workflow_submitted: 'Sent a request for approval', workflow_resubmitted: 'Sent a request again', workflow_approve: 'Approved a request', workflow_reject: 'Rejected a request',
   graduation_undone: 'Undid a graduation', reviewer_availability_updated: 'Found reviewers for a request' };
 const TOPICS = [
@@ -152,10 +152,11 @@ export function readLog(entry) {
       : details.status >= 500 ? 'Not saved: server error' : 'Not saved: rejected' };
 }
 
-// The rows of the log: only edits, and an action that wrote two rows is shown once.
+export const isSign = entry => /^signed_/.test(entry.action);
+// The rows of the log: edits, and coming in and going out; and an action that wrote two rows is shown once.
 export function readChanges(logs) {
   const rows = logs.filter(isChange).map(readLog), twice = new Set(rows.map(row => row.own).filter(Boolean));
-  return rows.filter(row => !twice.has(row.id) && !(row.edits && !row.edits.length && !row.own && !/security\/audit/.test(row.action)));
+  return rows.filter(row => !twice.has(row.id) && !(row.edits && !row.edits.length && !row.own && !/security\/audit|^signed_/.test(row.action)));
 }
 
 // The home page shows open clubs first (pinned ones on top), then opening soon, full and closed.

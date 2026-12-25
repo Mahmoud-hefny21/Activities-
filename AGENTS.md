@@ -65,8 +65,8 @@ anything users see or do. Read all of this before changing code.
   scan into it, send their own members, and read and download it, and the people registered for it; nothing else of another club: `sharedEvents`, `takesPart` and `mayShow` in `services/content/collaboration.js`.
   Every new place that shows attendance must go through `mayShow`, or it shows the owner's other lists too. "End attendance", capacity and
   times are the owner's: president, vice president, IT head (`isItCommittee` knows the committee's other names) or a head given Attendance.
-- Activity log (Admin): only edits. Every write in `database/models.js` is noted while a request runs (`database/change-log.js`), and `services/security/security-audit.js` saves
-  field, before and after. A new model that people edit goes into `KINDS` there, a private field into `PRIVATE`. "Clear all" keeps the rows the site reads again (`NEEDED` in `security-center.js`).
+- Activity log (Admin): edits, and one row for each real sign-in and sign-out. Every write in `database/models.js` is noted while a request runs (`database/change-log.js`), and `services/security/security-audit.js` saves
+  field, before and after. A new model that people edit goes into `KINDS` there. Every value is shown to the administrator except passwords and anonymous answers. "Clear all" keeps the rows the site reads again (`NEEDED` in `security-center.js`).
 - There is one attendance scanner, `client/components/attendance/scanner.jsx`, for the scanner page and the admin tool. `reverse-attendance.jsx`
   next to it is the student's QR page and what both share.
 - Emails: only for what matters most (decided by the owner on 2026-12-24): a student accepted in a club, a rejected request, a new password, a certificate

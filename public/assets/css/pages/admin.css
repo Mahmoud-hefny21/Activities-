@@ -187,6 +187,7 @@
   .ad-edits li:not(:has(small)) > strong { grid-column: auto; }
   .ad-edits span { color: var(--ad-ink); overflow-wrap: anywhere; white-space: pre-line; }
   .ad-edits small { display: block; color: var(--ad-ink-3); font-size: 12px; }
+  .ad-edits img { display: block; max-width: 100%; max-height: 120px; border-radius: 8px; }
   .ad-edits .is-before { color: var(--ad-ink-3); }
   .ad-details dd { color: var(--ad-ink); font-weight: 600; overflow-wrap: anywhere; white-space: pre-line; }
 
@@ -686,7 +687,9 @@
     .ad-panel { padding: 16px; }
     .ad-attention li { flex-wrap: wrap; gap: 10px 12px; }
     .ad-attention .ad-btn { margin-left: 50px; }
-    .ad-tabs { width: auto; max-width: none; margin-inline: -14px; border-width: 1px 0; border-radius: 0; box-shadow: none; }
+    .ad-tabs:not(:has(> :nth-child(4))) { width: 100%; }
+    .ad-tabs:not(:has(> :nth-child(4))) a { flex: 1 0 auto; justify-content: center; }
+    .ad-tabs:has(> :nth-child(4)) { width: auto; max-width: none; margin-inline: -14px; padding-inline: 14px; border-width: 1px 0; border-radius: 0; box-shadow: none; }
     .ad-directory li { padding: 14px; border-radius: 16px; gap: 10px; }
     .ad-directory a { min-height: 36px; padding: 6px 8px; }
     .ad-stages li > header { flex-wrap: wrap; }

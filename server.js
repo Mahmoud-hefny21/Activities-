@@ -160,7 +160,7 @@ app.use('/api', (req, res, next) => {
 });
 app.use(express.urlencoded({ extended: true }));
 app.use('/api', require('./services/security/security-audit').auditMiddleware({
-  model: AuditLog, ready: () => dbReady, ip: getVisitorIpAddress, adminEmail: getConfiguredAdminEmail,
+  model: AuditLog, ready: () => dbReady, ip: getVisitorIpAddress, adminEmail: getConfiguredAdminEmail, signedInAs,
   clubNames: async ids => new Map((await Club.find({ id: { $in: ids } }).select('id name').lean()).map(club => [Number(club.id), club.name]))
 }));
 app.use('/api', require('./services/security/public-abuse-limits').publicAbuseLimits({
@@ -3063,6 +3063,17 @@ async function switchAdminDashboard(req, res, identity) {
 
 // Logout ends the session on the server, not only in this browser: every session cookie carries its
 // account's sessionVersion, so increasing it makes any copy of the cookie stop working.
+// Who this browser is signed in as now, without renewing or changing anything: the activity log asks before a sign-in or sign-out.
+async function signedInAs(req) {
+  const probe = { headers: { cookie: req.headers.cookie } };
+  if (!dbReady || !probe.headers.cookie) return null;
+  if (await isMiuAdminCookieValid(probe)) return { email: getConfiguredAdminEmail(), role: 'admin' };
+  const staff = await getSignedClubAccountFromRequest(probe);
+  if (staff) return { email: staff.email, role: staff.role };
+  const student = await getStudentCookieAccount(probe);
+  return student && { email: student.email, role: 'student' };
+}
+
 async function revokeSessionsOnLogout(req) {
   const results = await Promise.allSettled([
     (async () => {
@@ -7237,6 +7248,7 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
     }
     if (!await clearLoginSourceFailures(req, res)) return;
     account = await require('./services/accounts/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application);
+    req.securityActor = { email: account.email, role: 'student' };
     await recordSuccessfulSignIn('student', account.email);
     await syncPersonToClubs(account.email);
     await reverseAttendanceService.bindDevice(account, req, res);
@@ -7459,6 +7471,7 @@ app.post('/api/auth/login', async (req, res) => {
   }) : null;
   if (studentAccount && typeof password === 'string' && clubPasswordMatches(password, studentAccount)) {
     if (!await clearLoginSourceFailures(req, res)) return;
+    req.securityActor = { email: studentAccount.email, role: 'student' };
     await recordSuccessfulSignIn('student', studentAccount.email);
     await syncPersonToClubs(studentAccount.email);
     await reverseAttendanceService.bindDevice(studentAccount, req, res);

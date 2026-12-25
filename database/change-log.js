@@ -9,9 +9,9 @@ const KINDS = { Club: 'Club', Application: 'Application', ClubAccount: 'Dashboar
   AttendanceRecord: 'Attendance', AttendanceAssignment: 'Attendance team', AttendanceActivityClosure: 'End of attendance', EventRegistration: 'Event registration', EventReport: 'Event report', EventEvaluation: 'Event evaluation',
   StudentFeedback: 'Feedback', AccountPhoto: 'Account photo', Graduate: 'Graduate', GraduateCertificate: 'Certificate', CertificateTemplate: 'Certificate template', FeedInteraction: 'Comment' };
 const SKIP = /^(?:_id|__v|id|key|createdAt|updatedAt|registrationRevision|revision|clubName|resubmitTo|supervisorNextStage|submittedAt|questionHistory|answerHistory|removedMembers|officers|workflow|statusHistory|history|studentClubKey|studentAccountId|accountEventKey|registrationKey|lastLoginAt|passwordChangedAt|yearPlanUpdatedAt|created|created?By\w*|updatedBy\w*)$/;
-const SECRET = /hash|salt|token|secret|cookie|credential|google|session|publicId|subscription|device|^ip/i;
-// Named in the log, without the value.
-const PRIVATE = /password|email|phone|whatsapp|address|^cv|(?<!pro)file|attachment|answer|comment|note(?!d)|bio|national|birth|motivation|rating|evaluation|contact|document|image|photo|logo|media|url|universityId|linkedin/i;
+const SECRET = /hash|salt|token|secret|cookie|credential|google|session(?:version|id|key)|publicId|subscription|device|^ip/i;
+// Students were told that these answers are anonymous: named in the log, without the value.
+const ANONYMOUS = new Set(['EventEvaluation', 'StudentFeedback']);
 const CODE = /^(?:role|status|type|memberType|itemType|format|interaction|imageFit|requesterType|hostingType|attendanceAudience|membershipStatus)$/;
 const words = field => { const text = String(field).replace(/^clubId$/, 'club').replace(/^assignedClubIds$/, 'clubs').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase().trim(); return text.charAt(0).toUpperCase() + text.slice(1); };
 const empty = value => value === undefined || value === null || value === '' || Array.isArray(value) && !value.length;
@@ -38,10 +38,11 @@ function shown(field, value, clubs) {
   if (value instanceof Date) return value.toISOString();
   if (/^clubId$/.test(field)) return Number(value) ? clubs.get(Number(value)) || `Club ${value}` : '';
   if (field === 'assignedClubIds') return value.map(id => clubs.get(Number(id)) || `Club ${id}`).join(', ');
-  if (Array.isArray(value)) return value.map(item => isObject(item) ? nameOf(item) || 'Item' : String(item)).join(', ').slice(0, 300);
+  if (Array.isArray(value)) return value.filter(item => !/^data:/.test(item)).map(item => isObject(item) ? nameOf(item) || 'Item' : String(item)).join(', ').slice(0, 300);
   if (typeof value === 'boolean') return value;
   const text = String(value);
   if (/^data:/.test(text)) return undefined;
+  if (/^https?:\/\//.test(text) && text.length <= 1000) return text;
   return field === 'role' ? roleName(text) : CODE.test(field) ? words(text) : text.slice(0, 300);
 }
 const rolesOf = (account, clubs) => (account?.roleAssignments?.length ? account.roleAssignments : account?.role ? [account] : []).map(item => {
@@ -57,7 +58,7 @@ function compare(before, after, path, clubs, out) {
     if ((!before || !after) && [0, false].includes(before ? from : to)) continue;
     if (/^(?:members|applicants)$/.test(field) && !Array.isArray(to ?? from)) continue;
     const name = [...path, words(field)].join(' › ');
-    if (/^password(?:Hash)?$/i.test(field) || PRIVATE.test(field)) { out.push({ field: name.replace(/ hash$/, '') }); continue; }
+    if (/^password(?:Hash)?$/i.test(field)) { out.push({ field: name.replace(/ hash$/, '') }); continue; }
     if (isObject(from) || isObject(to)) { compare(isObject(from) ? from : {}, isObject(to) ? to : {}, [...path, words(field)], clubs, out); continue; }
     const items = [...(Array.isArray(from) ? from : []), ...(Array.isArray(to) ? to : [])];
     if (items.length && items.every(isObject)) { compareItems(from || [], to || [], [...path, words(field)], clubs, out); continue; }
@@ -81,7 +82,7 @@ function compareItems(from, to, path, clubs, out) {
 const clubIdsOf = record => record ? [record.clubId, ...(record.assignedClubIds || []), ...(record.roleAssignments || []).flatMap(item => [item.clubId, ...(item.assignedClubIds || [])])] : [];
 // The clubs whose names the text needs.
 const clubIds = notes => [...new Set([...notes.records.values()].flatMap(({ before, after }) => [...clubIdsOf(before), ...clubIdsOf(after)]).map(Number).filter(Boolean))];
-// → [{ kind, name, club, how: 'added' | 'edited' | 'removed', fields: [{ field, from, to }], more }]; a field without from/to is private.
+// → [{ kind, name, club, how: 'added' | 'edited' | 'removed', fields: [{ field, from, to }], more }]; a field without from/to has no value to show: a password, a picture saved as data, an anonymous answer.
 function describe(notes, clubs = new Map(), room = 8000) {
   const edits = [];
   for (const { model, before, after } of notes.records.values()) {
@@ -92,6 +93,7 @@ function describe(notes, clubs = new Map(), room = 8000) {
       if (from !== to) found.push({ field: 'Roles', from, to });
       if (before && after && before.passwordHash !== after.passwordHash) found.push({ field: 'Password' });
     } else compare(before, after, [], clubs, found);
+    if (ANONYMOUS.has(model)) for (const change of found) { delete change.from; delete change.to; }
     if (before && after && !found.length) continue;
     const fields = [];
     for (const change of found) { room -= JSON.stringify(change).length; if (room < 0) break; fields.push(change); }

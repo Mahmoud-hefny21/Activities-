@@ -1,6 +1,7 @@
 // Rows the website itself reads again (undoing an import, a closed account, a deleted request): never shown as noise, never cleared.
 const NEEDED = ['club_import_undo_state', 'club_import_undo_done', 'staff_account_closed', 'workflow_deleted'];
-// Signing in and out, and what the site sends by itself: recorded for security, but not an edit.
+// What the site sends by itself, and sign-ins that failed or that someone who was still in repeated: recorded for security, not shown.
+// A real sign-in or sign-out is saved as signed_in or signed_out (security-audit.js) and is shown.
 const VISITS = ['attendance_scanned', 'POST /api/club-auth/switch-dashboard', 'POST /api/club-auth/logout', 'POST /api/auth/login', 'POST /api/admin/login', 'POST /api/admin/logout',
   'POST /api/student-auth/google', 'POST /api/student-auth/google/redirect', 'POST /api/student-auth/google/link', 'POST /api/student-auth/logout', 'POST /api/password-reset/request',
   'POST /api/club/attendance-qr-challenge', 'POST /api/member/attendance-qr-challenge', 'POST /api/miu-attendance-task/qr-challenge', 'POST /api/member/attendance-assignments/:id/session', 'POST /api/miu-attendance-task/session',
