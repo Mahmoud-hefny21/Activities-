@@ -15434,3 +15434,27 @@ html body #headDashboardView > .committee-card:has(#presidentOverviewPanel.hidde
   .filter-fold-btn svg { width: 17px; height: 17px; }
   .filter-fold-btn b { display: grid; place-items: center; min-width: 20px; height: 20px; border-radius: 999px; background: var(--primary-700); color: #fff; font-size: .74rem; }
 }
+
+/* Club dashboard: the banner of the club's own page (05-club-profile.css): the whole logo on its own colour behind the curve; on a phone the soft blur. */
+#headDashboardView .committee-top > :is(.club-profile-cover, .club-profile-flag) { display: none; }
+@media (min-width: 961px) {
+  html body #headDashboardView > .committee-card > .committee-top.has-club-cover::after {
+    inset: 0 0 0 calc(52% - 9px) !important; left: calc(52% - 9px) !important; z-index: -2 !important;
+    background: linear-gradient(180deg, #b0263a, #7d1426) !important; filter: none !important; opacity: 1 !important;
+  }
+  html body #headDashboardView > .committee-card > .committee-top.has-club-cover::before { inset: 0 0 0 calc(52% - 30px) !important; left: calc(52% - 30px) !important; }
+  #headDashboardView .has-club-cover > .club-profile-cover {
+    display: block; position: absolute; z-index: -1; inset: 0 0 0 52%; box-sizing: border-box; width: 48%; height: 100%; max-width: none; margin: 0; padding: 10px 6% 10px 9%;
+    border-radius: 0; object-fit: contain; background: var(--logo-tile-color, #fff); clip-path: ellipse(100% 150% at 100% 100%);
+  }
+  #headDashboardView .has-club-cover > .club-profile-flag { display: block; position: absolute; z-index: -1; inset: 0 0 0 52%; clip-path: ellipse(100% 150% at 100% 100%); pointer-events: none; }
+  #headDashboardView .has-club-cover > .club-profile-flag::before {
+    content: ""; position: absolute; inset: 0; mix-blend-mode: soft-light;
+    background: linear-gradient(100deg, rgb(0 0 0 / .28) 0, rgb(255 255 255 / .16) 14%, rgb(0 0 0 / .3) 30%, rgb(255 255 255 / .14) 47%, rgb(0 0 0 / .26) 63%, rgb(255 255 255 / .12) 79%, rgb(0 0 0 / .34) 100%);
+  }
+}
+@media (max-width: 960px) {
+  html body #headDashboardView > .committee-card > .committee-top.has-club-cover { background: #3a1226 !important; }
+  html body #headDashboardView > .committee-card > .committee-top.has-club-cover::before { filter: blur(10px) saturate(1.1) !important; opacity: .55 !important; transform: scale(1.15) !important; }
+  html body #headDashboardView > .committee-card > .committee-top.has-club-cover.has-club-cover::after { background: linear-gradient(180deg, rgb(20 12 24 / .35) 0, rgb(60 14 30 / .82) 55%, #5e1424 100%) !important; }
+}

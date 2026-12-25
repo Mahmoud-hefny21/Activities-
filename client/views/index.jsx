@@ -830,6 +830,8 @@ export function Body() {
             {' '}
             <div className="committee-card">
               <div className="committee-top">
+                <img className="club-profile-cover is-logo" alt="" decoding="async" />
+                <span className="club-profile-flag" aria-hidden="true"></span>
                 <div className="club-dashboard-identity">
                   <img id="clubDashboardLogo" className="club-dashboard-logo" alt="Club logo" />
                   {' '}
