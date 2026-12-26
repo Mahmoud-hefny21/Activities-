@@ -127,3 +127,12 @@ test('every sheet opens from the top with no visible cell selected', async () =>
   const [view] = copy.worksheets[0].views;
   assert.deepEqual([view.ySplit, view.topLeftCell, view.activeCell], [HEADER_ROW, `A${HEADER_ROW + 1}`, `AZ${HEADER_ROW + 1}`]);
 });
+
+test('the Faculty Advisor\'s file adds how active each member is; nobody else\'s file does', async () => {
+  const { clubMembersWorkbook } = require('../services/clubs/club-members-workbook');
+  const clubs = [{ name: 'Robotics Club', members: [{ name: 'Omar', email: 'Omar@miuegypt.edu.eg', committee: 'A' }, { name: 'Sara', email: 'sara@miuegypt.edu.eg', committee: 'B' }] }];
+  const last = async activity => (await readBook(await clubMembersWorkbook(clubs, activity))).rows('Robotics Club').map(row => row.slice(-4));
+  assert.deepEqual(await last(new Map([['omar@miuegypt.edu.eg', { events: 3, booths: 1, organized: 2, rank: 1 }]])),
+    [['Events attended', 'Booths attended', 'Events organized', 'Rank'], [3, 1, 2, 1], [0, 0, 0, '']]);
+  assert.ok(!JSON.stringify(await last()).includes('Rank'));
+});

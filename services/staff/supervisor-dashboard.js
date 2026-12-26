@@ -43,6 +43,14 @@ function registerClubMembers(router, { Club, AttendanceRecord, sameOrigin, clubM
     const leads = new Map([...vices.map(item => [item.email, 'vice_president']), ...presidents.map(item => [item.email, 'president'])]);
     return markWaiting(clubMembers.buildClubMemberListing(club, accepted).members).map(member => ({ ...member, leads: leads.get(emailOf(member)) || '' }));
   }
+  // email -> { events, booths, organized, rank }, from the club's own events and the ones it takes part in.
+  async function activityOf(clubId, members) {
+    const shared = await sharedEvents(Club, [clubId]);
+    const records = (await AttendanceRecord.find({ clubId: { $in: [clubId, ...shared.keys()] } })
+      .select('clubId itemType eventRequestId eventTitle eventDate email approvalStatus eventParticipation reverseAttendance').lean())
+      .filter(record => mayShow(shared, record.clubId, record.itemType, record.eventRequestId));
+    return clubActivity(records, new Set(members.map(emailOf).filter(Boolean)));
+  }
   const act = (req, res, next) => {
     if (req.method !== 'GET' && !sameOrigin(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
     req.clubAccount = { role: 'supervisor', clubId: req.supervisorClubId, email: req.supervisor.email };
@@ -52,18 +60,21 @@ function registerClubMembers(router, { Club, AttendanceRecord, sameOrigin, clubM
     try {
       const clubId = req.supervisorClubId, members = await readMembers(clubId);
       if (!members) return res.status(404).json({ message: 'Assigned club not found.' });
-      const shared = await sharedEvents(Club, [clubId]);
-      const records = (await AttendanceRecord.find({ clubId: { $in: [clubId, ...shared.keys()] } })
-        .select('clubId itemType eventRequestId eventTitle eventDate email approvalStatus eventParticipation reverseAttendance').lean())
-        .filter(record => mayShow(shared, record.clubId, record.itemType, record.eventRequestId));
-      const activity = clubActivity(records, new Set(members.map(emailOf).filter(Boolean)));
+      const activity = await activityOf(clubId, members);
       res.json({ members: members.map(member => ({ ...member, activity: activity.get(emailOf(member)) || null })) });
     } catch (error) {
       console.error('Advisor members list failed:', error.name);
       res.status(503).json({ message: 'Could not load club members right now.' });
     }
   });
-  router.get('/clubs/:clubId/members.xlsx', act, (req, res) => clubMembers.sendWorkbook(req, res));
+  router.get('/clubs/:clubId/members.xlsx', act, async (req, res) => {
+    try { req.memberActivity = await activityOf(req.supervisorClubId, await readMembers(req.supervisorClubId) || []); }
+    catch (error) {
+      console.error('Advisor members Excel failed:', error.name);
+      return res.status(503).json({ message: 'Could not create the members Excel file right now.' });
+    }
+    return clubMembers.sendWorkbook(req, res);
+  });
   router.delete('/clubs/:clubId/members/:memberId', act, (req, res) => clubMembers.remove(req, res));
   // role: 'president', 'vice_president', or '' to take the member's role away.
   router.put('/clubs/:clubId/leaders/:email', act, async (req, res) => {

@@ -346,7 +346,7 @@ test('club members: live list with activity, and only the assigned advisor chang
       leaders: async (clubId, role) => role === 'president' ? [{ email: 'ali@miuegypt.edu.eg' }] : [],
       saveLeader: async change => { if (change.email.startsWith('mona')) throw Object.assign(new Error('graduated'), { status: 409 }); calls.push(change); },
       remove: (req, res) => { calls.push({ ...req.clubAccount, id: req.params.memberId }); res.json({ deleted: true }); },
-      sendWorkbook: (req, res) => res.json({ club: req.clubAccount.clubId }) } });
+      sendWorkbook: (req, res) => res.json({ club: req.clubAccount.clubId, first: req.memberActivity.get('mona@miuegypt.edu.eg').rank }) } });
   const list = (await request('/clubs/1/members')).body.members;
   assert.deepEqual(list.map(member => [member.id, member.leads, member.unassignedFrom, member.activity]), [
     ['ali', 'president', undefined, { events: 1, booths: 0, organized: 0, rank: 2 }],
@@ -355,7 +355,7 @@ test('club members: live list with activity, and only the assigned advisor chang
   assert.deepEqual([await lead('sara', 'president'), await lead('ali', ''), await lead('sara', ''), await lead('mona', 'vice_president')], [200, 200, 409, 409]);
   assert.deepEqual([await lead('sara', 'head'), await lead('stranger', 'president'), await lead('sara', 'president', 2)], [400, 404, 404]);
   assert.equal((await request('/clubs/1/members/ali', { method: 'DELETE' })).status, 200);
-  assert.deepEqual((await request('/clubs/1/members.xlsx')).body, { club: 1 });
+  assert.deepEqual((await request('/clubs/1/members.xlsx')).body, { club: 1, first: 1 });
   for (const path of ['/clubs/2/members', '/clubs/2/members.xlsx']) assert.equal((await request(path)).status, 404);
   assert.equal((await request('/clubs/1/members', { headers: { 'x-account': 'president' } })).status, 403);
   origin = false;
