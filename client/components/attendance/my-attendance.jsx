@@ -7,6 +7,10 @@ let pending = null;
 const store = createStore(null);
 const publish = change => store.set({ ...store.get(), ...change });
 
+// Only what is still to come: check-in not over yet, or checked in and still inside.
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+const upcoming = ({ attendance, checkIn, date }) => attendance?.verified ? attendance.checkoutStatus === 'open' : checkIn ? checkIn.state !== 'closed' : !date || date >= today();
+
 export function loadMyAttendance() {
   if (!document.getElementById('studentMyAttendanceList')) return Promise.resolve();
   return pending ||= (async () => {
@@ -14,11 +18,9 @@ export function loadMyAttendance() {
       const response = await fetch('/api/reverse-attendance/my-attendance', { cache: 'no-store', credentials: 'same-origin' });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw Object.assign(new Error(data.message || 'Your attendance could not be loaded.'), { status: response.status });
-      // Registered events, then what they attended without registering (nothing to check in to: no button).
       publish({
-        events: [...(data.registered || []).map(item => ({ ...item, withQr: true })), ...(data.history || [])],
+        events: (data.registered || []).filter(upcoming).sort((a, b) => `${a.date || '9'} ${a.time || ''}`.localeCompare(`${b.date || '9'} ${b.time || ''}`)),
         verified: data.verifiedCount || 0,
-        today: new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date()),
         error: null
       });
     } catch (error) {
@@ -30,24 +32,21 @@ export function loadMyAttendance() {
   })();
 }
 
-function Card({ item, today }) {
-  const when = [item.date, item.time ? (window.formatSiteTime?.(item.time) || item.time) : ''].filter(Boolean).join(' \u00b7 ') || 'Date not set';
-  const attended = item.attendance?.attendedAt;
+function Card({ item }) {
+  const day = item.date ? new Date(item.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).split(' ') : null;
+  const time = item.time ? window.formatSiteTime?.(item.time) || item.time : '';
   const verified = item.attendance?.verified;
-  const checkedOut = item.attendance?.checkedOutAt;
-  const missed = item.attendance?.checkoutStatus === 'not_checked_out';
   const qr = new URLSearchParams({ source: item.source, clubId: String(item.clubId), eventIndex: String(item.eventIndex) });
   if (item.eventRequestId) qr.set('eventRequestId', String(item.eventRequestId));
   return <article className="student-attendance-card">
-    <span className="student-club-copy"><strong>{String(item.title || 'Event')}</strong><span>{[item.logoLabel, when].filter(Boolean).join(' \u00b7 ')}</span></span>
-    <span className={'student-attendance-status' + (verified ? ' is-verified' : '')}>
-      {verified ? 'Verified check-in' + (attended ? ' \u00b7 ' + new Date(attended).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '') : 'Not checked in'}
-      {checkedOut ? ' \u00b7 Checked out ' + new Date(checkedOut).toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit' }) + (item.attendance.timeStayed ? ' \u00b7 stayed ' + item.attendance.timeStayed : '') : ''}
-      {missed ? ' \u00b7 Not checked out' : ''}
+    {day && <span className="student-attendance-date"><b>{day[0]}</b> {day[1]}</span>}
+    <span className="student-club-copy">
+      <strong>{String(item.title || 'Event')}</strong>
+      <span>{[item.logoLabel, day ? time.replace(' ', '\u00a0') : 'Date not set'].filter(Boolean).join(' \u00b7 ')}</span>
+      {verified && <span className="is-inside">Checked in</span>}
     </span>
-    {/* One button only: Check in, and after check-in Check out for as long as the server keeps it open. */}
-    {item.withQr && !checkedOut && !missed && (verified || !item.date || item.date >= today)
-      ? <a className={'primary-btn' + (verified ? ' is-checkout' : '')} href={'/pages/attendance-qr.html?' + qr.toString()}>{verified ? 'Check out' : 'Check in'}</a> : null}
+    {/* One button only: Check in, and after check-in Check out. */}
+    <a className={'primary-btn' + (verified ? ' is-checkout' : '')} href={'/pages/attendance-qr.html?' + qr.toString()}>{verified ? 'Check out' : 'Check in'}</a>
   </article>;
 }
 
@@ -75,11 +74,11 @@ export function MyAttendance() {
     list.replaceChildren();
     prepared.add(list);
   }
-  const { events, error, today, verified } = data;
+  const { events, error, verified } = data;
   const content = error
     ? (error.signedOut ? <AttendanceSignIn /> : <p className="member-assignment-empty is-error">{String(error.message)}</p>)
-    : events.length ? events.map((item, index) => <Card key={index} item={item} today={today} />)
-      : <div className="member-assignment-empty student-attendance-empty"><span className="student-attendance-empty-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4" /></svg></span><p>No events yet.</p><div className="student-attendance-empty-actions"><a className="primary-btn" href="/pages/events.html">Explore events</a></div></div>;
+    : events.length ? events.map((item, index) => <Card key={index} item={item} />)
+      : <div className="member-assignment-empty student-attendance-empty"><span className="student-attendance-empty-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4" /></svg></span><p>No upcoming events.</p><div className="student-attendance-empty-actions"><a className="primary-btn" href="/pages/events.html">Explore events</a></div></div>;
   return <>
     {createPortal(content, list, 'events')}
     {countPortal('studentSidebarEventCount', events?.length)}

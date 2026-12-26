@@ -61,7 +61,15 @@ export function useAttendanceEvents({ student, onChange }) {
     // Students' attendance comes from their own signed-in account: take them to sign in and straight back.
     if (student && !live.current.redirecting) { live.current.redirecting = true; setTimeout(() => location.assign(signInHref()), 900); }
   }
-  const select = value => { live.current.selected = value; setSelected(value); };
+  // The address keeps the chosen event, so a reload opens the same one. (Inside the admin dashboard the address is its own.)
+  const select = value => {
+    live.current.selected = value; setSelected(value);
+    const ref = parseRef(value);
+    if (!ref || !location.pathname.startsWith('/pages/')) return;
+    const url = new URL(location.href);
+    for (const [name, part] of Object.entries(ref)) if (part != null) url.searchParams.set(name, part); else url.searchParams.delete(name);
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
+  };
 
   async function loadEvents() {
     if (live.current.refreshing) return;
@@ -157,6 +165,12 @@ export function passNote({ showing, attendedAt, checkedOutAt, lastScan } = {}) {
   return showing ? ['wait', '', 'Not scanned yet', 'Turns green once it is read.'] : null;
 }
 
+// "3 d 6 h", "5 h 12 min", and to the second in the last hour.
+export function countdown(seconds) {
+  const minutes = Math.floor(seconds / 60), hours = Math.floor(minutes / 60);
+  return hours >= 24 ? `${Math.floor(hours / 24)} d ${hours % 24} h` : hours ? `${hours} h ${minutes % 60} min` : `${minutes} min ${seconds % 60} s`;
+}
+
 export function StudentQr() {
   const qrRef = useRef(null);
   const selectRef = useRef(null);
@@ -171,15 +185,18 @@ export function StudentQr() {
   const events = useAttendanceEvents({ student: true, onChange });
   const { live, setStatus } = events;
 
-  function clearQr() { clearTimeout(timers.current.timer); clearInterval(timers.current.countdown); qrRef.current?.replaceChildren(); }
+  function stopTimers() { clearTimeout(timers.current.timer); clearInterval(timers.current.countdown); }
+  function clearQr() { stopTimers(); qrRef.current?.replaceChildren(); }
+  // The pass on the screen stays until the next one is ready to show, so the page does not jump.
   async function loadQr() {
-    clearQr(); if (!parseRef(live.current.selected) || document.hidden) return;
+    stopTimers(); if (!parseRef(live.current.selected) || document.hidden) return;
     const ticket = live.current.generation;
     timers.current.controller?.abort(); timers.current.controller = new AbortController();
     try {
       const data = await api(endpointFor(live.current.selected, '/qr'), { signal: timers.current.controller.signal });
       if (ticket !== live.current.generation) return;
       const serverOffset = data.serverNow - Date.now();
+      if (!data.available) qrRef.current?.replaceChildren();
       setStatus(data.message);
       setMode(!data.attended ? 'in' : data.available ? 'out' : '');
       updatePass({ showing: Boolean(data.available), attendedAt: data.attendedAt || null, checkedOutAt: data.checkedOutAt || null });
@@ -195,13 +212,14 @@ export function StudentQr() {
         img.className = 'activities-circle-pass';
         img.alt = `Rotating ${data.attended ? 'check-out' : 'check-in'} QR for ${selectRef.current?.selectedOptions[0]?.textContent || 'event'}`;
         img.src = data.qrImageUrl;
+        try { await img.decode?.(); } catch { /* shows its text instead */ }
+        if (ticket !== live.current.generation) return;
         qrRef.current?.replaceChildren(img);
       }
       const deadline = data.available ? data.expiresAt : data.opensAt;
       const tick = () => {
         const seconds = Math.max(0, Math.ceil((deadline - Date.now() - serverOffset) / 1000));
-        setClock(data.available ? `QR refreshes in ${seconds}s` : `QR available in ${Math.floor(seconds / 60)}m ${seconds % 60}s (${data.timeZone})`);
-        if (!seconds) qrRef.current?.replaceChildren();
+        setClock(data.available ? `QR refreshes in ${seconds}s` : `Opens in ${countdown(seconds)}`);
       };
       tick(); timers.current.countdown = setInterval(tick, 250);
       timers.current.timer = setTimeout(loadQr, Math.min(15000, Math.max(100, deadline - Date.now() - serverOffset + 25)));
@@ -242,9 +260,9 @@ export function StudentQr() {
   };
   useLifecycle(lifecycle);
   // On small phones the pass starts under the bottom bar: bring it into view when it appears or turns to Check out.
-  useEffect(() => { if (mode) qrRef.current?.scrollIntoView?.({ block: 'center', behavior: 'instant' }); }, [mode]);
+  useEffect(() => { if (mode) qrRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' }); }, [mode]);
   const note = passNote(pass);
-  const refresh = () => parseRef(live.current.selected) ? onChange.current.change() : events.loadEvents();
+  const refresh = () => parseRef(live.current.selected) ? loadQr() : events.loadEvents();
   useEffect(() => {
     void events.loadEvents();
     const onRefresh = () => void refresh();
@@ -261,7 +279,7 @@ export function StudentQr() {
           <p>Show your pass to staff.</p>
         </div>
       </header>{' '}
-      <section className="ra-scanner-event" hidden={events.needsSignIn}>
+      <section className="ra-scanner-event" hidden={events.needsSignIn || !events.hasEvents}>
         <label>
           Registered event
           {events.eventSelect({ ref: selectRef }, 'Loading registered events…')}
@@ -288,10 +306,10 @@ export function StudentQr() {
           </div>
         )}{' '}
         {events.statusLine}{' '}
-        <p data-ra-clock="" className="ra-clock-pill" hidden={events.needsSignIn || !clock}>{clock}</p>
         <div className="ra-student-actions" hidden={events.needsSignIn}>
+          <p data-ra-clock="" className="ra-clock-pill" hidden={!clock}>{clock}</p>
           <button type="button" className="secondary-btn" data-ra-refresh="" disabled={events.refreshing}
-            onClick={() => void refresh()}>Refresh status</button>
+            onClick={() => void refresh()}>Refresh</button>
           {!events.hasEvents && <a className="primary-btn" href="/pages/events.html">Explore events</a>}
         </div>
       </section>

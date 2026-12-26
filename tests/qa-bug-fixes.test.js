@@ -63,7 +63,7 @@ test('SEC-01: only MIU\'s own named test events are deleted, never a real event 
   assert.deepEqual(await run([{ id, title: 'Career day', date: '2026-12-07' }, { id: 1796292151993514, title: 'Test', date: '2027-01-05' }]), []);
 });
 
-test('BUG-12: my-attendance returns only the signed-in student\'s registrations, check-ins and history', async () => {
+test('BUG-12: my-attendance returns only the signed-in student\'s registrations and check-ins', async () => {
   const { registerReverseAttendance } = require('../services/attendance/reverse-attendance-routes');
   const routes = new Map();
   const app = { get: (route, ...handlers) => routes.set(route, handlers), post() {}, put() {} };
@@ -88,7 +88,6 @@ test('BUG-12: my-attendance returns only the signed-in student\'s registrations,
   assert.deepEqual(queries.find(([model]) => model === 'AttendanceRecord')[1], { email: 'student@miuegypt.edu.eg' }, 'records come from the session email only');
   assert.equal(response.body.registered[0].attendance.verified, true);
   assert.equal(response.body.registered[0].attendance.approvalStatus, 'approved');
-  assert.deepEqual(response.body.history.map(item => [item.title, item.logoLabel, item.attendance.verified]), [['Older event', 'Robotics', true]]);
   assert.equal(response.body.verifiedCount, 2);
 });
 

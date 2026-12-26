@@ -8,12 +8,13 @@ const { eventRoleLabel, checkInVerification, checkInScannedBy } = require('../at
 const { PERSON, personCells } = require('./sheets');
 const EVENT_COLUMNS = ['Event', 'Organizing club', 'Event date'];
 const CHECK_IN_COLUMNS = ['Event role', 'Checked in at', 'Checked out at', 'Time stayed', 'Approval status', 'Check-in method', 'Scanned by', 'Phone check'];
+const { checkedInAt, stayLabel } = require('../attendance/event-attendance-context');
 const { EventReport, period, eventsFor, statistics, fields } = require('./event-reports');
 
 // Check-out columns: when the person left and how long they stayed; "Not checked out" once the
 // check-out time is over (2 h after the event end), "Check-out open" before that.
 const stayRow = (record, endTime) => [record.checkedOutAt ? new Date(record.checkedOutAt).toISOString() : '',
-  require('../attendance/event-attendance-context').stayLabel(record, endTime)];
+  stayLabel(record, endTime)];
 function csv(rows) {
   return '\ufeff' + rows.map(row => row.map(value => {
     let text = value == null ? '' : String(value);
@@ -22,7 +23,7 @@ function csv(rows) {
     return '"' + text.replace(/"/g, '""') + '"';
   }).join(',')).join('\r\n');
 }
-const checkInCells = (record, endTime, phoneCheck) => [eventRoleLabel(record), record.attendedAt ? new Date(record.attendedAt).toISOString() : '', ...stayRow(record, endTime),
+const checkInCells = (record, endTime, phoneCheck) => [eventRoleLabel(record), checkedInAt(record) ? new Date(record.attendedAt).toISOString() : '', ...stayRow(record, endTime),
   record.approvalStatus || '', checkInVerification(record), checkInScannedBy(record), phoneCheck || ''];
 // Events run by several clubs say which club took each check-in; every other sheet stays as it was.
 function addScannerClub(rows, records) {
@@ -257,7 +258,7 @@ function registerReportDownloads(app, deps) {
     if (start !== undefined && !period(start, start) || end !== undefined && !period(end, end) || start && end && start > end) return res.status(400).json({ message: 'Choose a valid first and last day.' });
     try {
       const clubs = await authorizedSources(req.downloadAccount, 'all');
-      const saved = (await AttendanceRecord.find({}).select('clubId itemType eventRequestId eventTitle eventDate eventTime name email universityId major attendedAt checkedOutAt approvalStatus studentAccountId').lean()).filter(r => r.approvalStatus !== 'rejected');
+      const saved = (await AttendanceRecord.find({}).select('clubId itemType eventRequestId eventTitle eventDate eventTime name email universityId major attendedAt checkedOutAt approvalStatus studentAccountId reverseAttendance').lean()).filter(r => r.approvalStatus !== 'rejected');
       const events = activitiesOf(clubs, saved, new Map(), date => !start && !end || period(date, date) && (!start || date >= start) && (!end || date <= end))
         .sort((a, b) => String(b.date).localeCompare(String(a.date)) || a.title.localeCompare(b.title));
       if (!events.length) return res.status(404).json({ message: 'There are no events in these days.' });
@@ -268,11 +269,11 @@ function registerReportDownloads(app, deps) {
       const emails = [...new Set(saved.map(emailOf).filter(Boolean))];
       const students = emails.length ? await StudentAccount.find({ email: { $in: emails } }).select('email name universityId major phone').lean() : [];
       const profiles = new Map(students.map(s => [s.email.toLowerCase(), s])), { phones, clubsOf } = await contactsByEmail(emails, students), graduated = await graduatedAmong(Graduate, emails);
-      const { checkoutEndTimes, stayLabel } = require('../attendance/event-attendance-context'), endOf = await checkoutEndTimes(saved, { Club, UniversityContent, AttendanceActivityClosure });
+      const { checkoutEndTimes } = require('../attendance/event-attendance-context'), endOf = await checkoutEndTimes(saved, { Club, UniversityContent, AttendanceActivityClosure });
       const attendeeOf = record => {
         const email = emailOf(record), profile = profiles.get(email);
         return [email, { name: profile?.name || record.name || email, universityId: profile?.universityId || record.universityId, email, phone: phones.get(email) || '',
-          major: profile?.major || record.major || '', club: clubsOf(email), graduate: graduated.has(email), attendedAt: record.attendedAt, checkedOutAt: record.checkedOutAt, stayed: stayLabel(record, endOf(record)) }];
+          major: profile?.major || record.major || '', club: clubsOf(email), graduate: graduated.has(email), attendedAt: checkedInAt(record), checkedOutAt: record.checkedOutAt, stayed: stayLabel(record, endOf(record)) }];
       };
       const buffer = await require('./all-events-workbook').allEventsWorkbook(events.map(event => ({ ...event, people: [...new Map(saved.filter(r => isCheckInOf(event, r)).map(attendeeOf)).values()] })), start || end ? `${start ? `From ${start}` : ''}${end ? `${start ? ' to' : 'Until'} ${end}` : ''}` : undefined);
       if (!events.some(event => event.verifiedCount)) res.setHeader('X-Export-Empty', 'verified');

@@ -251,6 +251,30 @@ test('"End attendance" stops new check-ins but people already inside can still c
   assert.equal((await f.service.checkout(ref,admin,{token:qr.token},{},{})).result,'checked_out');
   assert.equal((await f.service.overview(ref,admin,{},{})).checkoutState,'open');
 });
+test('after the end whoever scans adds a person who missed the check-in; the list says so, until the Faculty Advisor reviews it',async()=>{
+  const f=fixture(),president={role:'president',clubId:1,email:'pres@example.test'},add=(email,actor=president)=>f.service.addLate(ref,actor,{email},{},{}),rows=()=>f.store.rows.AttendanceRecord;
+  f.store.rows.Club[0].events[0].attendanceSettings={timeZone:'Africa/Cairo',endTime:'14:00'};
+  await assert.rejects(add(a.email),code('ATTENDANCE_NOT_ENDED'));
+  assert.equal((await f.service.overview(ref,president,{},{})).ended,null);
+  f.setNow(localInstant(f.event.date,'14:25'));
+  assert.deepEqual((await f.service.overview(ref,president,{},{})).ended,{ago:'25 min',reviewed:false});
+  await assert.rejects(add(a.email,{role:'president',clubId:2,email:'x@example.test'}),code('UNAUTHORIZED_SUPERVISOR'));
+  await assert.rejects(add(a.email,{...president,email:a.email}),code('SELF_SCAN_FORBIDDEN'));
+  await assert.rejects(add('nobody@example.test'),code('STUDENT_NOT_FOUND'));await assert.rejects(add('x'),code('INVALID_EMAIL'));
+  assert.equal(rows().length,0);
+  const added=await add(' A@Example.test ');
+  assert.equal(added.note,'No check-in. Added by President 25 min after the event ended');
+  assert.equal(rows()[0].approvalStatus,'pending_supervisor');assert.equal(rows()[0].note,added.note);assert.equal(rows()[0].reverseAttendance.scannedBy,undefined);
+  assert.equal(require('../services/attendance/event-attendance-context').stayLabel(rows()[0],'14:00',f.now()),'No check-in');
+  await assert.rejects(add(a.email),code('ALREADY_RECORDED'));
+  assert.equal((await f.issue()).message,'You were added to the attendance list after the event.');
+  assert.equal((await f.issue()).available,undefined,'no check-out pass for someone who was never checked in');
+  f.store.rows.EventRegistration=f.store.rows.EventRegistration.filter(row=>row.email!==b.email);await assert.rejects(add(b.email),code('NOT_REGISTERED'));
+  rows()[0].approvalStatus='pending_pr';await assert.rejects(add(b.email),code('LIST_REVIEWED'));
+  // "End attendance" before the end time counts from that moment, and closes the sessions without stopping this.
+  const g=fixture();g.store.rows.AttendanceActivityClosure.push({clubId:1,itemType:'event',eventRequestId:99,endedAt:new Date(localInstant(f.event.date,'12:30'))});g.setNow(localInstant(f.event.date,'14:30'));
+  assert.match((await g.service.addLate(ref,president,{email:a.email},{},{})).note,/2 h after/);
+});
 test('the admin scanner loads the same stylesheet version as the scanner page',()=>{
   const read=file=>require('node:fs').readFileSync(require('node:path').join(__dirname,'..',file),'utf8');
   const page=/pages\/reverse-attendance\.css': '([^']+)'/.exec(read('client/components/shared/page-head.jsx'))[1];

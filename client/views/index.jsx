@@ -404,7 +404,7 @@ export function Body() {
                         <rect x="3" y="14" width="7" height="7" rx="1"></rect>
                         <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"></path>
                       </svg>
-                      <span>My Events</span>
+                      <span>My Events &amp; QR</span>
                       <span className="student-nav-count" id="studentSidebarEventCount">—</span>
                     </button>
                   </nav>
@@ -542,10 +542,10 @@ export function Body() {
                         {' '}
                         <button type="button" data-student-section="my-attendance">
                           <strong id="studentProfileEventCount">—</strong>
-                          My Events
+                          Upcoming Events
                         </button>
                         {' '}
-                        <button type="button" data-student-section="my-attendance">
+                        <button type="button" disabled>
                           <strong id="studentProfileCheckInCount">—</strong>
                           Verified Check-ins
                         </button>
@@ -574,7 +574,7 @@ export function Body() {
                             <rect x="4" y="5" width="16" height="16" rx="2"></rect>
                             <path d="M8 3v5m8-5v5m-8 7 3 3 5-5"></path>
                           </svg>
-                          My Events
+                          My Events &amp; QR
                           <span aria-hidden="true">›</span>
                         </button>
                         {' '}
@@ -656,7 +656,7 @@ export function Body() {
                   <section className="student-dashboard-section" data-student-panel="my-attendance" aria-labelledby="studentMyAttendanceTitle" hidden>
                     <div className="student-section-heading">
                       <div>
-                        <h3 id="studentMyAttendanceTitle">My Events</h3>
+                        <h3 id="studentMyAttendanceTitle">My Events &amp; QR</h3>
                       </div>
                     </div>
                     {' '}

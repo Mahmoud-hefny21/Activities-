@@ -196,7 +196,7 @@ function openSheet(item, miu) {
     const membership = person.membershipStatus === 'member'
       ? 'Member · ' + (person.memberClubNames || []).join(', ')
       : person.membershipStatus === 'non_member' || miu ? 'Non-member' : 'Club member';
-    return `<div class="attendance-review-person"><strong>${escape(person.name)}</strong><small>${escape(person.email)}</small><small>${escape(window.MiuUI.attendanceEventRoleLabel(person))}</small><small>${escape(membership)}</small></div>`;
+    return `<div class="attendance-review-person"><strong>${escape(person.name)}</strong><small>${escape(person.email)}</small><small>${escape(window.MiuUI.attendanceEventRoleLabel(person))}</small><small>${escape(membership)}</small>${person.note ? `<small>${escape(person.note)}</small>` : ''}</div>`;
   }).join('') || '<p class="supervisor-muted">No attendees recorded.</p>';
   window.MiuUI.openListDialog('Attendance sheet', item.eventTitle || item.title || '', list);
 }

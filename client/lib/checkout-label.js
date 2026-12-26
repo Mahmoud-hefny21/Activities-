@@ -4,8 +4,12 @@ export function stayText(record) {
   if (record?.checkoutStatus === 'checked_out') return record.timeStayed || 'Checked out';
   if (record?.checkoutStatus === 'not_checked_out') return 'Not checked out';
   if (record?.checkoutStatus === 'open') return 'Check-out open';
+  if (record?.checkoutStatus === 'added') return 'No check-in';
   return '';
 }
+
+// Someone added after the end never checked in: the time is when they were added.
+export const arrival = record => record?.checkoutStatus === 'added' ? 'Added' : 'Checked in';
 
 function checkoutTime(record) {
   return record?.checkedOutAt ? new Date(record.checkedOutAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';

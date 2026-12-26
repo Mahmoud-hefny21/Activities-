@@ -9,7 +9,7 @@ import { createPortal } from 'react-dom';
 import { ClubAvatar } from './committee-attendance.jsx';
 import { whenReady } from '../../lib/when-ready.js';
 import { api } from '../../lib/helpers.js';
-import { checkoutLine } from '../../lib/checkout-label.js';
+import { arrival, checkoutLine } from '../../lib/checkout-label.js';
 import { confirmAction } from '../shared/site-dialog.jsx';
 
 const FRESH_MS = 25_000;
@@ -46,7 +46,7 @@ function people(records, onRemove) {
     const line = (tag, text) => { const node = document.createElement(tag); node.textContent = text; return node; };
     const membership = person.membershipStatus === 'member' ? `Member · ${(person.memberClubNames || []).join(', ') || 'club membership'}` : 'Non-member';
     row.append(line('strong', person.name || 'Student'), line('small', person.email || 'No email'), line('small', window.MiuUI.attendanceEventRoleLabel(person)),
-      ...(person.membershipStatus ? [line('small', membership)] : []), line('small', person.note ? `Note: ${person.note}` : 'No note'), line('small', `Checked in: ${longDate(person.attendedAt)}`),
+      ...(person.membershipStatus ? [line('small', membership)] : []), line('small', person.note ? `Note: ${person.note}` : 'No note'), line('small', `${arrival(person)}: ${longDate(person.attendedAt)}`),
       ...(checkoutLine(person) ? [line('small', checkoutLine(person))] : []));
     if (onRemove) {
       const remove = document.createElement('button');

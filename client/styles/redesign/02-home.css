@@ -11,42 +11,6 @@
   color: var(--miu-burgundy) !important
 }
 
-:root:not([data-theme=dark]) .my-forms-panel>.admin-header {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  margin: -1px -1px 18px;
-  padding: 26px 28px;
-  border-radius: 20px 20px 0 0;
-  background: #fbeff0
-}
-
-:root:not([data-theme=dark]) .my-forms-panel>.admin-header::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 30%center/cover no-repeat
-}
-
-:root:not([data-theme=dark]) .my-forms-panel>.admin-header::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg, #fdf5f4 0, rgba(253, 245, 244, .95) 45%, rgba(253, 245, 244, .35) 85%)
-}
-
-@media (max-width:640px) {
-  :root:not([data-theme=dark]) .my-forms-panel>.admin-header {
-    padding: 22px 18px
-  }
-
-  :root:not([data-theme=dark]) .my-forms-panel>.admin-header::after {
-    background: linear-gradient(90deg, rgba(253, 245, 244, .97)0, rgba(253, 245, 244, .9) 60%, rgba(253, 245, 244, .55) 100%)
-  }
-}
-
 .topbar-nav .nav-profile-menu:not([hidden]) {
   display: flex;
   align-items: center;

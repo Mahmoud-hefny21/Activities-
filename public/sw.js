@@ -13,7 +13,7 @@ const PRECACHE_URLS = [
   '/assets/fonts/inter-latin.woff2',
   '/assets/css/responsive.css?v=20261225filters1',
   '/assets/css/dark.css?v=20261225clean1',
-  '/assets/css/features.css?v=20261226myevents1',
+  '/assets/css/features.css?v=20261226late1',
   '/assets/js/site-loading.js',
   '/assets/js/theme.js?v=20261225clean1',
   '/assets/js/layout.js?v=20261226noselect1',

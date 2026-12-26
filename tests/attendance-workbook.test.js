@@ -48,15 +48,17 @@ test('check-out columns: readable Cairo times, time stayed, yellow "Not checked 
   const rows = [['Full name', 'MIU email', 'Checked in at', 'Checked out at', 'Time stayed', 'Approval status'],
     ['Left', 'a@example.test', '2026-10-11T08:00:00.000Z', '2026-10-11T09:30:00.000Z', '1 h 30 min (partial, 75% of 2 h)', 'approved'],
     ['Stayed', 'b@example.test', '2026-10-11T08:10:00.000Z', '', 'Not checked out', 'approved'],
-    ['Short', 'c@example.test', '2026-10-11T08:00:00.000Z', '2026-10-11T08:30:00.000Z', '30 min', 'approved']];
+    ['Short', 'c@example.test', '2026-10-11T08:00:00.000Z', '2026-10-11T08:30:00.000Z', '30 min', 'approved'],
+    ['Added', 'd@example.test', '', '', 'No check-in', 'approved']];
   const workbook = new ExcelJS.Workbook(); await workbook.xlsx.load(await attendanceWorkbook(rows, { sheet: 'verified' }));
   const sheet = workbook.getWorksheet('Attendance');
   assert.match(sheet.getCell('D5').value, /^11 Oct 2026, 12:30 pm$/i); // Cairo summer time, UTC+3
   assert.equal(sheet.getCell('E5').value, '1 h 30 min (partial, 75% of 2 h)');
   assert.equal(sheet.getCell('E5').fill.fgColor.argb, 'FFBBDEFB');
   assert.equal(sheet.getCell('E6').fill.fgColor.argb, 'FFFFF3C4');
+  assert.equal(sheet.getCell('E8').fill.fgColor.argb, 'FFE1D5F5');
   const counts = new Map(); workbook.getWorksheet('Summary').eachRow(row => counts.set(row.getCell(1).value, row.getCell(2).value));
-  assert.equal(counts.get('Checked out'), 2); assert.equal(counts.get('Partial attendance'), 1); assert.equal(counts.get('Not checked out'), 1); assert.equal(counts.get('Average time stayed'), '1 h');
+  assert.equal(counts.get('Checked out'), 2); assert.equal(counts.get('Partial attendance'), 1); assert.equal(counts.get('Not checked out'), 1); assert.equal(counts.get('Added without a check-in'), 1); assert.equal(counts.get('Average time stayed'), '1 h');
 });
 
 test('self check-out closes only your own check-in, from the same device, once, inside the event window', async () => {

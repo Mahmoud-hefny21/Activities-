@@ -5,7 +5,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
-import { checkoutLine } from '../../lib/checkout-label.js';
+import { arrival, checkoutLine } from '../../lib/checkout-label.js';
 import { plural } from '../../lib/helpers.js';
 
 const LABELS = { pending_pr: 'Waiting for Public Relations', pending_sso: 'Waiting for Student Support Office', approved: 'Student Support Office approved', rejected: 'Rejected' };
@@ -74,8 +74,8 @@ function openSheet(group) {
     const line = (tag, text) => { const node = document.createElement(tag); node.textContent = text; return node; };
     const membership = record.membershipStatus === 'member' ? `Member · ${(record.memberClubNames || []).join(', ') || 'club membership'}` : record.membershipStatus === 'non_member' ? 'Non-member' : 'Club member';
     person.append(line('strong', record.name || 'Student'), line('small', record.email || 'No email'),
-      ...(group.attendanceAudience === 'all_students' ? [line('small', membership)] : []), line('small', `Checked in ${formatDateTime(record.attendedAt)}`),
-      ...(checkoutLine(record) ? [line('small', checkoutLine(record))] : []));
+      ...(group.attendanceAudience === 'all_students' ? [line('small', membership)] : []), line('small', `${arrival(record)} ${formatDateTime(record.attendedAt)}`),
+      ...(checkoutLine(record) ? [line('small', checkoutLine(record))] : []), ...(record.note ? [line('small', record.note)] : []));
     people.append(person);
   });
   window.MiuUI.openListDialog('Attendance sheet', group.eventTitle, people);

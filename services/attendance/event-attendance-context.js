@@ -33,7 +33,9 @@ function checkoutWindow(event, now = Date.now()) {
 function timeStayed(attendedAt, checkedOutAt) {
   const minutes = Math.round((new Date(checkedOutAt) - new Date(attendedAt)) / 60000);
   if (!attendedAt || !checkedOutAt || !Number.isFinite(minutes) || minutes < 0) return '';
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
+  const hours = Math.floor(minutes / 60);
+  if (hours >= 24) return `${Math.floor(hours / 24)} d${hours % 24 ? ` ${hours % 24} h` : ''}`;
+  return hours ? `${hours} h${minutes % 60 ? ` ${minutes % 60} min` : ''}` : `${minutes} min`;
 }
 // An event's end is its end time ('HH:MM'), or { endTime, closedAt } when the manager pressed "End attendance".
 const endParts = end => end && typeof end === 'object' ? end : { endTime: end || '' };
@@ -59,13 +61,17 @@ function stayed(record, end) {
   return `${text} (partial, ${Math.floor(inside / (ends - start) * 100)}% of ${timeStayed(start, ends)})`;
 }
 const cairoDay = (value = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(value);
-// Check-out state of one attendance record: 'checked_out', 'open' (still possible) or 'not_checked_out'
+// Someone put on the list after the end never checked in: the time on the record is when they were added.
+const checkedInAt = record => record.reverseAttendance?.addedBy ? null : record.attendedAt;
+// Check-out state of one attendance record: 'checked_out', 'open' (still possible), 'added' (put on the list
+// afterwards, so there is no time to count) or 'not_checked_out'
 // (the check-out time is over). Events with an end time close 2 h after it; booths and events
 // without one close when their day ends, like check-in.
 function checkoutStatus(record, end, now = Date.now()) {
   const { endTime } = endParts(end);
   if (!record?.attendedAt) return '';
   if (record.checkedOutAt) return 'checked_out';
+  if (record.reverseAttendance?.addedBy) return 'added';
   const text = String(record.eventDate || '');
   const iso = text.match(/^(\d{4}-\d{2}-\d{2})/)?.[1];
   if (iso && endTime && record.itemType !== 'booth') {
@@ -78,7 +84,7 @@ function checkoutStatus(record, end, now = Date.now()) {
 // The text the website and Excel show for "Time stayed".
 function stayLabel(record, end, now = Date.now()) {
   const status = checkoutStatus(record, end, now);
-  return status === 'checked_out' ? stayed(record, end) : status === 'not_checked_out' ? 'Not checked out' : status === 'open' ? 'Check-out open' : '';
+  return status === 'checked_out' ? stayed(record, end) : status === 'not_checked_out' ? 'Not checked out' : status === 'open' ? 'Check-out open' : status === 'added' ? 'No check-in' : '';
 }
 // Loads the end of every event these records belong to: returns record => { endTime, closedAt } or ''.
 async function checkoutEndTimes(records, { Club, UniversityContent, AttendanceActivityClosure }) {
@@ -165,4 +171,4 @@ function createEventContext({ Club, UniversityContent, Application, EventRegistr
   async function admitted(context, student, session) { return !requiresRegistration(context) || Boolean(await registration(context, student, session)); }
   return { resolve, eligible, registration, requiresRegistration, admitted };
 }
-module.exports = { createEventContext, attendanceWindow, checkoutWindow, timeStayed, stayed, autoCheckOut, checkoutStatus, stayLabel, checkoutEndTimes, withCheckout, localInstant, fail };
+module.exports = { checkedInAt, createEventContext, attendanceWindow, checkoutWindow, timeStayed, stayed, autoCheckOut, checkoutStatus, stayLabel, checkoutEndTimes, withCheckout, localInstant, fail };

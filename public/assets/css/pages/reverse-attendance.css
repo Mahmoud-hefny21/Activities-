@@ -38,22 +38,23 @@
 .ra-student-pass-card {
   display: grid;
   justify-items: center;
-  gap: 10px;
+  gap: 8px;
   text-align: center;
 }
+[data-ra-qr] { scroll-margin: 90px 0 110px; }
 /* The student's pass uses the scanner's design: one pill (Check in or Check out, never both) and a frame in its colour. */
 .reverse-attendance-page .ra-mode-switch.is-single {
   grid-template-columns: minmax(0, 1fr);
-  width: min(200px, 100%);
+  width: auto;
   margin: 0 auto;
   border-radius: 999px;
 }
 .ra-mode-switch.is-single > strong {
-  padding: 9px 16px;
+  padding: 6px 20px;
   border-radius: 999px;
   background: linear-gradient(135deg, #8e1b2c, #57121f);
   color: #fff;
-  font-size: .95rem;
+  font-size: .88rem;
   font-weight: 800;
 }
 .ra-scanner-capture[data-scan-mode="out"] .ra-mode-switch.is-single > strong { background: linear-gradient(135deg, #2563eb, #1e3a8a); }
@@ -99,8 +100,7 @@
 }
 .ra-scanner-capture.ra-student-pass-card [data-ra-status] {
   margin: 0;
-  max-width: 34ch;
-  font-size: .92rem;
+  font-size: .88rem;
 }
 .ra-student-empty-icon {
   display: grid;
@@ -118,13 +118,13 @@
 .ra-student-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: center;
-  gap: 10px;
-  margin-top: 4px;
+  gap: 8px;
   width: 100%;
 }
 .ra-student-actions > :is(button, a) {
-  min-height: 42px;
+  min-height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -457,6 +457,17 @@
   margin: 0;
   accent-color: var(--primary-700, #7f1d2c);
 }
+.ra-late-card { display: grid; gap: 12px; padding: 14px 2px 4px; }
+.ra-late-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--miu-line, var(--border-color)); }
+.ra-late-head .ra-student-empty-icon { flex: none; width: 46px; height: 46px; }
+.ra-late-card h2 { margin: 0; color: var(--text-main); font-size: 1.1rem; }
+.ra-late-card p { margin: 2px 0 0; color: var(--text-muted); font-size: .88rem; }
+.reverse-attendance-page .ra-student-actions .ra-clock-pill { box-sizing: border-box; min-height: 40px; margin: 0; padding: 0 16px; font-size: .86rem; }
+.ra-late-card label { display: grid; gap: 8px; font-weight: 750; }
+.ra-late-card .primary-btn { width: 100%; min-height: 46px; }
+.reverse-attendance-page .ra-late-feedback { margin: 0; color: #b91c1c; font-size: .88rem; font-weight: 650; }
+.reverse-attendance-page .ra-late-feedback:empty { display: none; }
+:root[data-theme="dark"] .reverse-attendance-page .ra-late-feedback { color: #fca5a5; }
 .ra-scanner-foot { display: grid; align-items: center; min-height: 52px; margin-top: 12px; }
 .ra-next-btn {
   width: 100%;
@@ -579,6 +590,7 @@
   background: rgba(255, 255, 255, .035);
   border-color: var(--border-color);
 }
+:root[data-theme="dark"] .reverse-attendance-page .ra-clock-pill { color: #fbd5da !important; }
 :root[data-theme="dark"] .ra-clock-pill {
   background: rgba(240, 120, 128, .15);
   border-color: rgba(240, 120, 128, .28);

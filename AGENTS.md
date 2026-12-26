@@ -66,6 +66,8 @@ anything users see or do. Read all of this before changing code.
   posts in `server.js`) checks out everyone still inside, with full attendance. `stayed()` there writes "(full)" or "(partial, …)" for every page and sheet.
   "End attendance" pressed during the event is its real end for both. A login from the last day never stops a
   check-in; it is written next to it (`loginNote` in `reverse-attendance.js`). The student's QR page asks `/qr/status` whether it was read.
+- After an event ends the scanner page becomes "Add person": whoever may scan it adds a registered student who was missed (`addLate` in `reverse-attendance.js`),
+  until the Faculty Advisor decides. Such a record has no check-in time (`checkedInAt`) and is purple in Excel. The page address keeps the chosen event.
 - An event run by several clubs has one attendance list, saved under the club that owns the event. Clubs that accepted (`collaboratorIds`)
   scan into it, send their own members, and read and download it, and the people registered for it; nothing else of another club: `sharedEvents`, `takesPart` and `mayShow` in `services/content/collaboration.js`.
   Every new place that shows attendance must go through `mayShow`, or it shows the owner's other lists too. "End attendance", capacity and

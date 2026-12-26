@@ -133,7 +133,7 @@ function registerSupervisorDashboard(app, deps) {
           eventTitle: record.eventTitle, eventDate: record.eventDate, eventTime: record.eventTime, attendanceAudience: audience, attendanceEnded: true,
           attendanceEndedAt: closureMap.get(attendanceActivityKey(record))?.endedAt || null, records: [] });
         groups.get(key).records.push({ name: record.name, email: record.email, membershipStatus: record.membershipStatus,
-          memberClubNames: record.memberClubNames || [], eventParticipation: record.eventParticipation, attendedAt: record.attendedAt,
+          memberClubNames: record.memberClubNames || [], eventParticipation: record.eventParticipation, attendedAt: record.attendedAt, note: record.note || '',
           checkedOutAt: record.checkedOutAt || null, checkoutStatus: record.checkoutStatus, timeStayed: record.timeStayed });
       }
       res.json({ reviews: [...groups.values()] });
@@ -220,7 +220,7 @@ function registerSupervisorDashboard(app, deps) {
         AttendanceRecord.aggregate([{ $match: { clubId } }, { $group: {
           _id: { eventRequestId: '$eventRequestId', itemType: '$itemType', approvalStatus: '$approvalStatus', attendanceAudience: '$attendanceAudience' },
           title: { $first: '$eventTitle' }, date: { $first: '$eventDate' }, count: { $sum: 1 },
-          people: { $push: { name: '$name', email: '$email', membershipStatus: '$membershipStatus', memberClubNames: '$memberClubNames', eventParticipation: '$eventParticipation', attendedAt: '$attendedAt' } }
+          people: { $push: { name: '$name', email: '$email', membershipStatus: '$membershipStatus', memberClubNames: '$memberClubNames', eventParticipation: '$eventParticipation', attendedAt: '$attendedAt', note: '$note' } }
         } }]),
         ownsNotes(req.supervisor) ? Review.find({ clubId, supervisorId: req.supervisor._id }).sort({ updatedAt: -1 }).lean() : []
       ]);

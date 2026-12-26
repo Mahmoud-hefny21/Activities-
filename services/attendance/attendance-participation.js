@@ -121,7 +121,7 @@ function registerUsherSelfCheckin(app, deps) {
 // How the check-in was confirmed, for the attendance sheet: own device, account switch checked by ID card, or self check-in.
 function checkInVerification(record) {
   const scan = record?.reverseAttendance;
-  if (scan?.addedBy) return `Added to the list by ${scan.addedBy} during review`;
+  if (scan?.addedBy) return (scan.late ? 'No check-in. ' : '') + `Added by ${scan.addedBy}` + (scan.late ? ` ${scan.late} after the event ended` : '');
   if (scan?.verifiedSwitch) return 'Account switch on this device - ID card checked by staff' + (scan.verificationNote ? ` (${scan.verificationNote})` : '');
   if (scan?.scannedBy) return 'Own device - personal QR scanned by staff' + (scan.loginNote ? ` (${scan.loginNote})` : '');
   return 'Self check-in with the event QR';

@@ -77,6 +77,7 @@ function registerReverseAttendance(app, deps) {
   }));
   app.get(route, safe('scanner', async (req, res, actor) => res.json(await service.overview(ref(req), actor, req, res))));
   app.post(route + '/scan', safe('scanner', async (req, res, actor) => res.json(await service.scan(ref(req), actor, req.body || {}, req, res))));
+  app.post(route + '/late', safe('scanner', async (req, res, actor) => res.status(201).json(await service.addLate(ref(req), actor, req.body || {}, req, res))));
   app.post(route + '/checkout', safe('scanner', async (req, res, actor) => res.json(await service.checkout(ref(req), actor, req.body || {}, req, res))));
   app.put(route + '/settings', safe('scanner', async (req, res, actor) => res.json(await service.configure(ref(req), actor, req.body || {}))));
   // The signed-in student's registered events, plus open-entry events they may attend (from their own session, never a client-supplied ID).
@@ -113,8 +114,7 @@ function registerReverseAttendance(app, deps) {
   app.get('/api/reverse-attendance/my-events', requireStudentAuth, safe('student', async (req, res, student) => {
     res.json({ items: await registeredEvents(student) });
   }));
-  // Student dashboard "My Events": registered events with their verified check-in status,
-  // plus earlier verified check-ins without a registration. Only the signed-in student's own records.
+  // The student's own events with their check-in status, and how many check-ins they have.
   app.get('/api/reverse-attendance/my-attendance', requireStudentAuth, safe('student', async (req, res, student) => {
     const email = String(student.email || '').trim().toLowerCase();
     const [items, records] = await Promise.all([registeredEvents(student), AttendanceRecord
@@ -122,21 +122,12 @@ function registerReverseAttendance(app, deps) {
       : []]);
     const key = (clubId, eventRequestId) => `${Number(clubId)}:${Number(eventRequestId)}`;
     const verified = new Map(records.filter(record => (record.itemType || 'event') === 'event').map(record => [key(record.clubId, record.eventRequestId), record]));
-    const clubNames = new Map(items.map(item => [Number(item.clubId), item.logoLabel]));
-    const missingClubIds = [...new Set(records.map(record => Number(record.clubId)).filter(id => id > 0 && !clubNames.has(id)))];
-    if (missingClubIds.length) for (const club of await Club.find({ id: { $in: missingClubIds } }).select('id name').lean()) clubNames.set(Number(club.id), club.name);
     const { checkoutEndTimes, checkoutStatus, stayed } = require('./event-attendance-context');
     const endOf = await checkoutEndTimes(records, { Club, UniversityContent, AttendanceActivityClosure });
     const status = record => record ? { verified: true, attendedAt: record.attendedAt || null, checkedOutAt: record.checkedOutAt || null, approvalStatus: record.approvalStatus || '',
       checkoutStatus: checkoutStatus(record, endOf(record)), timeStayed: stayed(record, endOf(record)) } : { verified: false };
     const registered = items.map(item => ({ ...item, attendance: status(verified.get(key(item.clubId, item.eventRequestId))) }));
-    const registeredKeys = new Set(registered.map(item => key(item.clubId, item.eventRequestId)));
-    const history = records.filter(record => !registeredKeys.has(key(record.clubId, record.eventRequestId))).map(record => ({
-      source: Number(record.clubId) === 0 ? 'miu' : 'club', clubId: Number(record.clubId), itemType: record.itemType || 'event',
-      title: record.eventTitle || '', date: record.eventDate || '', time: record.eventTime || '',
-      logoLabel: Number(record.clubId) === 0 ? 'MIU' : clubNames.get(Number(record.clubId)) || '', attendance: status(record)
-    }));
-    res.json({ registered, history, verifiedCount: records.length });
+    res.json({ registered, verifiedCount: records.length });
   }));
   app.get('/api/reverse-attendance/managed-events', safe('scanner', async (req, res, actor) => {
     const [clubs, university] = await Promise.all([Club.find({ archivedAt: null }).select('id name image events').lean(), UniversityContent.find({ type: 'event', publishAt: null }).select('id title date time').lean()]);

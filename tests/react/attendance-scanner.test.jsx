@@ -1,6 +1,7 @@
 // The scanner reads circular passes with the camera only: no image upload and no pasted codes.
 import { afterEach, expect, test } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
+import { countdown } from '../../client/components/attendance/reverse-attendance.jsx';
 import { Scanner } from '../../client/components/attendance/scanner.jsx';
 
 afterEach(cleanup);
@@ -35,18 +36,47 @@ test('with no assigned event nothing is sent to the scan endpoint', async () => 
   expect(calls.some(url => url.includes('/scan'))).toBe(false);
 });
 
-test('after check-in closes, check-out stays open: the scanner switches to Check out and the camera stays available', async () => {
-  const closesAt = Date.now() + 3600000;
-  await page(async url => {
+const ended = { state: 'closed', ended: { ago: '25 min', reviewed: false }, checkoutState: 'open', checkoutClosesAt: Date.now() + 3600000, serverNow: Date.now(), settings: {}, registrationCount: 3, attendanceCount: 2, checkedOutCount: 1, title: 'Workshop' };
+const button = name => [...document.querySelectorAll('button')].find(item => item.textContent === name);
+
+test('after check-in ends the camera gives way to Add person, for the same event; Check out still scans', async () => {
+  const sent = [];
+  let answer = reply({ message: 'This student is not registered for the event.' }, 403);
+  await page(async (url, options) => {
     if (url.endsWith('/managed-events')) return reply({ items: [event] });
-    return reply({ state: 'closed', checkoutState: 'open', checkoutClosesAt: closesAt, serverNow: Date.now(), settings: {}, registrationCount: 3, attendanceCount: 2, checkedOutCount: 1, title: 'Workshop' });
+    if (options?.method === 'POST') { sent.push([url, options.body]); return answer; }
+    return reply(ended);
   });
-  const [checkIn, checkOut] = document.querySelectorAll('.ra-mode-switch button');
-  expect(checkIn.textContent).toBe('Check in');
-  expect(checkOut.getAttribute('aria-pressed')).toBe('true');
+  const form = $('[data-ra-late]');
+  expect(form.textContent).toContain('25 min ago');
+  expect($('.ra-scanner-viewport').hidden).toBe(true);
+  expect($('[data-ra-camera]').hidden).toBe(true);
+  expect(JSON.parse($('#scannerEvent').value).eventRequestId).toBe(2);
+  const add = async () => { form.elements.email.value = 'a@miuegypt.edu.eg'; await act(async () => { form.requestSubmit(); await new Promise(resolve => setTimeout(resolve, 20)); }); };
+  await add();
+  expect($('.ra-late-feedback').textContent).toBe('This student is not registered for the event.');
+  expect(form.elements.email.value).toBe('a@miuegypt.edu.eg');
+  answer = reply({ result: 'added', color: 'green', savedToDatabase: true, name: 'Student A', note: 'No check-in. Added by President 25 min after the event ended.' }, 201);
+  await add();
+  expect(sent.at(-1)).toEqual(['/api/reverse-attendance/club/1/3/late?eventRequestId=2', '{"email":"a@miuegypt.edu.eg"}']);
+  expect($('[data-ra-result]').textContent).toContain('ADDED');
+  expect($('[data-ra-result]').textContent).toContain('Added by President 25 min after');
+  await act(async () => { button('Add another person').click(); });
+  expect(form.hidden).toBe(false);
+  expect(form.elements.email.value).toBe('');
+  await act(async () => { button('Check out').click(); });
+  expect($('[data-ra-late]')).toBeNull();
   expect($('[data-ra-camera]').disabled).toBe(false);
-  expect([...document.querySelectorAll('.ra-event-numbers > div')].map(box => box.textContent)).toEqual(['Registered3', 'Attended2', 'Checked out1']);
-  expect(document.body.textContent).toMatch(/Check-in is closed\. Check-out is open until/);
-  await act(async () => { checkIn.click(); });
-  expect(checkIn.getAttribute('aria-pressed')).toBe('true');
+  expect($('.ra-scanner-viewport').hidden).toBe(false);
+});
+
+test('once the Faculty Advisor reviewed the list nobody can be added', async () => {
+  await page(async url => reply(url.endsWith('/managed-events') ? { items: [event] } : { ...ended, checkoutState: 'closed', ended: { ago: '3 d 2 h', reviewed: true } }));
+  expect($('[data-ra-late]').textContent).toContain('already reviewed');
+  expect($('[data-ra-late] input')).toBeNull();
+  expect($('.ra-mode-switch').hidden).toBe(true);
+});
+
+test('the time left is written in days, hours or minutes', () => {
+  expect([281100, 18720, 90, 0].map(countdown)).toEqual(['3 d 6 h', '5 h 12 min', '1 min 30 s', '0 min 0 s']);
 });

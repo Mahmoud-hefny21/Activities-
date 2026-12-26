@@ -40,9 +40,9 @@ function summarySheet(workbook, sections, letterhead) {
   return sheet;
 }
 
-const COLOURS = { flag: 'FFFFE0B2', good: 'FFC8E6C9', wait: 'FFFFF3C4', bad: 'FFFFCDD2', part: 'FFBBDEFB' };
+const COLOURS = { flag: 'FFFFE0B2', good: 'FFC8E6C9', wait: 'FFFFF3C4', bad: 'FFFFCDD2', part: 'FFBBDEFB', added: 'FFE1D5F5' };
 const paint = (cell, colour) => { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOURS[colour] } }; };
-// Time stayed: yellow without a check-out, blue when the person left early. Approval status: green, yellow or red.
+// Time stayed: yellow without a check-out, blue when the person left early, purple when added after the end. Approval status: green, yellow or red.
 // An orange row: its phone check needs a look.
 function colourAttendance(sheet) {
   const headings = sheet.getRow(HEADER_ROW).values, column = name => headings.indexOf(name);
@@ -53,6 +53,7 @@ function colourAttendance(sheet) {
     if (check && check !== 'OK') row.eachCell({ includeEmpty: true }, cell => paint(cell, 'flag'));
     else if (text(stayed) === 'Not checked out') paint(row.getCell(stayed), 'wait');
     else if (/\(partial/.test(text(stayed))) paint(row.getCell(stayed), 'part');
+    else if (text(stayed) === 'No check-in') paint(row.getCell(stayed), 'added');
     if (check) row.getCell(phone).font = { name: 'Calibri', size: 11, bold: check !== 'OK', color: { argb: check === 'OK' ? 'FF2E7D32' : 'FFB45309' } };
     const colour = text(status) === 'Approved' ? 'good' : text(status) === 'Rejected' ? 'bad' : /^Waiting/.test(text(status)) ? 'wait' : '';
     if (colour) paint(row.getCell(status), colour);

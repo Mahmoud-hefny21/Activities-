@@ -72,6 +72,7 @@ const VERDICT = {
   already_checked_out: ['orange', '↺', 'ALREADY CHECKED OUT', 'Checked out earlier, so nothing was changed.'],
   checkout_qr: ['red', '✕', 'THIS IS A CHECK-OUT QR', 'Nothing was saved. This student already checked in.'],
   checkin_qr: ['red', '✕', 'THIS IS A CHECK-IN QR', 'Nothing was saved. The student must show the Check out QR.'],
+  added: ['green', '✓', 'ADDED', 'Goes to the Faculty Advisor with the list.'],
   not_checked_in: ['red', '✕', 'NOT CHECKED IN', 'There is no check-in to close. Switch to Check in first.']
 };
 const verdictFor = value => VERDICT[value.result] || (value.color === 'green' ? VERDICT.recorded : ['red', '✕', 'NOT ACCEPTED', 'Read the reason below.']);
@@ -85,6 +86,7 @@ function scanSteps(value) {
     ...(value.cardChecked ? [['ok', 'University card checked']] : []),
     ...(value.loginNote ? [['note', value.loginNote]] : []),
     ['ok', 'Check-in saved once']];
+  if (value.result === 'added') return [['ok', 'Added to the list']];
   if (value.result === 'checked_out') return [read, ['ok', 'Checked in earlier'], ['ok', 'Check-out saved']];
   if (['duplicate', 'already_checked_out'].includes(value.result)) return [read, ['note', 'Already saved earlier'], ['ok', 'Not counted twice']];
   if (value.result || value.refused) return [...(VERDICT[value.result] ? [read] : [['no', 'QR not accepted']]), ['no', 'Nothing was saved']];
@@ -115,7 +117,7 @@ function ScanResult({ value }) {
       <strong>{VERDICT[value.result] ? hint : value.message}</strong>
       {stayLines(value.stayed).map(line => <p className="ra-result-extra" key={line}>{line}</p>)}
       {value.result === 'duplicate' && <p className="ra-result-extra">First check-in: {when(value.attendedAt)}</p>}
-      {value.loginNote && <p className="ra-result-extra">{value.loginNote}</p>}
+      {[value.loginNote, value.note].filter(Boolean).map(line => <p className="ra-result-extra" key={line}>{line}</p>)}
       {value.result === 'verification_required' && <p className="ra-result-extra">{value.canVerify ? 'Card is right? Save it in the form below.' : 'Ask the event Faculty Advisor to check the card and scan again.'}</p>}
       {value.name && <details className="ra-result-details"><summary>Details</summary>
         <ul className="ra-steps">{scanSteps(value).map(([tone, text]) => <li key={text} data-tone={tone}><span aria-hidden="true">{STEP_ICON[tone]}</span>{text}</li>)}</ul>
@@ -137,8 +139,9 @@ function signal(color) {
 }
 
 // The scanner works while check-in or check-out is open; check-out runs until 2 hours after the event end.
+// Once check-in ended, its side of the page adds the people who missed it.
 const scanOpen = w => w?.state === 'open' || w?.checkoutState === 'open';
-const scanClosesAt = w => Math.max(w?.state === 'open' ? w.endsAt || 0 : 0, w?.checkoutState === 'open' ? w.checkoutClosesAt || 0 : 0);
+const scanClosesAt = (w, mode) => (mode === 'out' ? w?.checkoutClosesAt : w?.endsAt) || 0;
 
 export function Scanner() {
   const [mode, setMode] = useState('in');
@@ -149,6 +152,8 @@ export function Scanner() {
   const [verifyVisible, setVerifyVisible] = useState(false);
   const [nextVisible, setNextVisible] = useState(false);
   const [nextDisabled, setNextDisabled] = useState(false);
+  const [ended, setEnded] = useState(null);
+  const [addFeedback, setAddFeedback] = useState('');
   const [settings, setSettings] = useState(null);
   const [settingsFeedback, setSettingsFeedback] = useState('');
   const [settingsBusy, setSettingsBusy] = useState(false);
@@ -161,9 +166,10 @@ export function Scanner() {
   const events = useAttendanceEvents({ student: false, onChange });
   const { live, setStatus } = events;
   // Mutable scanner state the camera loop reads between renders.
-  const scan = useRef({ mode: 'in', stream: null, frame: 0, detector: null, paused: true, scanning: false, window: null, serverOffset: 0,
+  const scan = useRef({ mode: 'in', stream: null, frame: 0, endTimer: 0, detector: null, paused: true, scanning: false, window: null, serverOffset: 0,
     verificationToken: null, cameraGeneration: 0, lastCode: '', lastCodeAt: 0, canvas: null, context: null, cropStep: 0, part: 0, held: null, watch: {} });
   const s = scan.current;
+  const adding = Boolean(ended) && mode === 'in';
   const endpoint = suffix => endpointFor(live.current.selected, suffix);
 
   function stopCamera() {
@@ -200,7 +206,13 @@ export function Scanner() {
         : value.state === 'open' ? 'Ready to scan.' + (value.checkoutState === 'unavailable' && value.checkoutMessage ? ' ' + value.checkoutMessage : '') : value.checkoutState === 'open'
           ? `Check-in is closed. Check-out is open until ${new Date(value.checkoutClosesAt).toLocaleString([], { timeStyle: 'short' })}.`
           : 'Attendance is closed for this event.'));
-      if (value.state !== 'open' && value.checkoutState === 'open' && s.mode === 'in') { s.mode = 'out'; setMode('out'); }
+      setEnded(value.ended ? { ...value.ended, checkout: value.checkoutState === 'open' } : null);
+      if (value.ended && value.checkoutState !== 'open') { s.mode = 'in'; setMode('in'); }
+      if (value.ended && s.mode === 'in') stopCamera();
+      // The page changes by itself when check-in ends, and again when check-out does.
+      clearTimeout(s.endTimer);
+      const left = (value.ended ? value.checkoutClosesAt : value.endsAt) - value.serverNow;
+      if (left > 0 && left < 86400000) s.endTimer = setTimeout(loadOverview, left + 500);
       setDetails({ when: eventWhen({ source: value.eventType === 'miu' ? 'miu' : 'club', logoLabel: value.clubName || value.logoLabel, date: value.date, time: value.time }),
         numbers: [['Registered', value.registrationCount + (value.registrationCapacity == null ? '' : ' / ' + value.registrationCapacity)], ['Attended', value.attendanceCount], ['Checked out', value.checkedOutCount ?? 0]] });
       setCamera(current => ({ ...current, buttonDisabled: !scanOpen(value) }));
@@ -240,8 +252,22 @@ export function Scanner() {
       if (ticket === live.current.generation) { showResult({ color: 'red', refused: error.status < 500, message: error.message }); setStatus(error.message); }
       // Other refusals are about one student (not registered, old QR): the camera stays open for the next one.
       if (error.status === 401 || error.code === 'UNAUTHORIZED_SUPERVISOR') stopCamera();
+      if (error.code === 'ATTENDANCE_CLOSED') void loadOverview();
       return Boolean(error.status);
     } finally { s.scanning = false; setNextDisabled(false); }
+  }
+
+  async function addPerson(event) {
+    event.preventDefault();
+    if (s.scanning) return;
+    const form = event.currentTarget, ticket = live.current.generation;
+    s.scanning = true; setNextDisabled(true); setAddFeedback('');
+    try {
+      const answer = await write(endpoint('/late'), { email: form.elements.email.value.trim() });
+      if (ticket !== live.current.generation) return;
+      form.reset(); showResult(answer); void loadOverview();
+    } catch (error) { if (ticket === live.current.generation) setAddFeedback(error.message); }
+    finally { s.scanning = false; setNextDisabled(false); }
   }
 
   async function submitCircleCode(code, payload) {
@@ -342,7 +368,7 @@ export function Scanner() {
       let last = 0;
       const loop = async time => {
         if (!s.stream || ticket !== s.cameraGeneration) return;
-        if (scanClosesAt(s.window) && Date.now() + s.serverOffset >= scanClosesAt(s.window)) { stopCamera(); setStatus('Attendance has closed for this event.'); return; }
+        if (scanClosesAt(s.window, s.mode) && Date.now() + s.serverOffset >= scanClosesAt(s.window, s.mode)) { stopCamera(); setStatus('Attendance has closed for this event.'); return; }
         if (!s.paused && !s.scanning && time - last > 60 && video.readyState >= 2) {
           last = time;
           try {
@@ -373,8 +399,8 @@ export function Scanner() {
   }
 
   function clearEvent() {
-    s.window = null; stopCamera();
-    setDetails(null); setResult(null); setVerifyVisible(false); setNextVisible(false); setSettings(null); setSettingsCollapsed(false); s.verificationToken = null;
+    s.window = null; stopCamera(); clearTimeout(s.endTimer);
+    setEnded(null); setAddFeedback(''); setDetails(null); setResult(null); setVerifyVisible(false); setNextVisible(false); setSettings(null); setSettingsCollapsed(false); s.verificationToken = null;
   }
   onChange.current = {
     reset: () => { s.window = null; stopCamera(); },
@@ -392,7 +418,7 @@ export function Scanner() {
     void events.loadEvents();
     const onRefresh = () => { if (s.stream) void loadOverview(); else void events.loadEvents(); };
     window.addEventListener('dashboard:refresh', onRefresh);
-    return () => { window.removeEventListener('dashboard:refresh', onRefresh); live.current.generation++; stopCamera(); };
+    return () => { window.removeEventListener('dashboard:refresh', onRefresh); live.current.generation++; clearTimeout(s.endTimer); stopCamera(); };
   }, []);
 
   async function saveSettings(event) {
@@ -442,17 +468,29 @@ export function Scanner() {
         </div>}
       </section>{' '}
       <section className="ra-scanner-capture" aria-label="Scan attendance" data-scan-mode={mode} hidden={nothing}>
-        <div className="miu-listing-nav ra-mode-switch" role="group" aria-label="Scan mode">
-          {[['in', 'Check in'], ['out', 'Check out']].map(([value, label]) => (
+        <div className="miu-listing-nav ra-mode-switch" role="group" aria-label="Scan mode" hidden={Boolean(ended) && !ended.checkout}>
+          {[['in', ended ? 'Add person' : 'Check in'], ['out', 'Check out']].map(([value, label]) => (
             <button key={value} type="button" aria-pressed={mode === value} onClick={() => {
               s.mode = value; s.lastCode = ''; setMode(value);
+              if (ended && value === 'in') stopCamera();
               setStatus(value === 'out' ? 'Scan students leaving' : 'Scan students arriving');
             }}>{label}</button>
           ))}
         </div>{' '}
         {/* The result takes the camera's place, with Confirm right under it: nobody has to scroll. */}
         <div className="ra-scanner-stage">
-          <div className="ra-scanner-viewport" data-scan-tone={result ? toneFor(result) : undefined}>
+          {adding && <form className="ra-late-card" data-ra-late="" hidden={Boolean(result)} onSubmit={addPerson}>
+            <div className="ra-late-head">
+              <span className="ra-student-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>
+              <div><h2>Event ended</h2><p>{ended.ago === '0 min' ? 'Just now' : `${ended.ago} ago`}</p></div>
+            </div>
+            {ended.reviewed ? <p>The Faculty Advisor already reviewed this list.</p> : <>
+              <label>Attended without a check-in?<input name="email" type="email" required maxLength="254" autoComplete="off" placeholder="Student MIU email" /></label>
+              <button className="primary-btn" type="submit" disabled={nextDisabled}>Add person</button>
+              <p className="ra-late-feedback" role="alert">{addFeedback}</p>
+            </>}
+          </form>}{' '}
+          <div className="ra-scanner-viewport" hidden={adding} data-scan-tone={result ? toneFor(result) : undefined}>
             <video data-ra-video="" playsInline muted aria-label="Attendance scanner camera" hidden={camera.videoHidden} ref={videoRef}></video>{' '}
             <div className="ra-circle-guide" aria-hidden="true" hidden={camera.videoHidden}>
               <span className="ra-circle-reticle"></span>
@@ -475,8 +513,8 @@ export function Scanner() {
           </section>{' '}
         </div>{' '}
         {/* The status line and Confirm share one place of one height: nothing under it moves. */}
-        <div className="ra-scanner-foot">
-          <button className="primary-btn ra-next-btn" type="button" data-ra-next="" hidden={!nextVisible} disabled={nextDisabled} onClick={next}>{verifyVisible ? 'Skip, scan next student' : 'Confirm & scan next student'}</button>
+        <div className="ra-scanner-foot" hidden={adding && !result}>
+          <button className="primary-btn ra-next-btn" type="button" data-ra-next="" hidden={!nextVisible} disabled={nextDisabled} onClick={next}>{adding ? 'Add another person' : verifyVisible ? 'Skip, scan next student' : 'Confirm & scan next student'}</button>
           {!nothing && !result && events.statusLine}
         </div>{' '}
         <form data-ra-verify="" className="ra-verify-card" hidden={!verifyVisible} key={resultVersion} ref={verifyRef} onSubmit={event => { event.preventDefault(); void submitToken('', true); }}>
@@ -492,7 +530,7 @@ export function Scanner() {
           <button className="primary-btn" type="submit">Confirm verified attendance</button>
         </form>{' '}
         <div className="reverse-attendance-actions">
-          <button type="button" className="primary-btn" data-ra-camera="" hidden={camera.open} disabled={camera.buttonDisabled} onClick={openCamera}>Open scanner</button>{' '}
+          <button type="button" className="primary-btn" data-ra-camera="" hidden={camera.open || adding} disabled={camera.buttonDisabled} onClick={openCamera}>Open scanner</button>{' '}
           <button type="button" className="secondary-btn" data-ra-close="" hidden={camera.closeHidden} onClick={stopCamera}>Close camera</button>
         </div>
       </section>{' '}

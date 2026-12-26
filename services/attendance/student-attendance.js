@@ -5,7 +5,7 @@
 const { displayMiuId } = require('../../public/assets/js/student-fields');
 const { HEADER_ROW, PERSON, personCells, newWorkbook, formatSheet, summarySheet, colourAttendance, cairoTime, periodText, statusText } = require('../reports/sheets');
 const { eventRoleLabel, isOrganizer } = require('./attendance-participation');
-const { stayLabel } = require('./event-attendance-context');
+const { checkedInAt, stayLabel } = require('./event-attendance-context');
 
 function parseMiuAccount(email) {
   const local = String(email || '').trim().toLowerCase().split('@')[0];
@@ -57,7 +57,7 @@ function buildStudentAttendance(records, clubNames = new Map(), profiles = new M
     s.clubs.add(club);
     if (String(r.eventDate || '') > s.lastDate) s.lastDate = String(r.eventDate || '');
     s.events.push({ title: r.eventTitle || 'Event', club, date: r.eventDate || '', type: type === 'booth' ? 'Booth' : 'Event',
-      role: eventRoleLabel(r), status: statusText(r.approvalStatus) || 'Recorded', checkedInAt: r.attendedAt ? new Date(r.attendedAt).toISOString() : '',
+      role: eventRoleLabel(r), status: statusText(r.approvalStatus) || 'Recorded', checkedInAt: checkedInAt(r) ? new Date(r.attendedAt).toISOString() : '',
       checkedOutAt: r.checkedOutAt ? new Date(r.checkedOutAt).toISOString() : '', stayed: stayLabel(r, endOf(r)) });
   }
   const list = [...students.values()].map(({ keys, clubs, ...s }) => ({ ...s, clubs: [...clubs].sort(), events: s.events.sort((a, b) => String(b.date).localeCompare(String(a.date))) }))
