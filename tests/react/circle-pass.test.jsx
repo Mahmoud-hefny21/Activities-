@@ -87,6 +87,7 @@ test('while a pass is not confirmed the scanner says what to change', () => {
   expect(play(9, i => at(i % 2 ? 0.4 : 0.6)).tip).toBe('shake');
   expect(play(9, () => at(0.5, 0.2)).tip).toBe('closer');
   expect(play(9, () => at(0.5)).tip).toBe('hold');
+  expect(watchPass({}, { code: 'a', pass: at(0.5, 0.2), time: 0 }).tip).toBe('closer'); // far, though it can be read
   const passedBy = play(3, i => at(i / 5));
   expect(watchPass(passedBy, { code: '', pass: null, time: 400 }).tip).toBe('hold'); // gone before it was read
   expect(watchPass(passedBy, { code: '', pass: null, time: 2000 }).tip).toBeUndefined();

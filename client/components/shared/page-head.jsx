@@ -36,7 +36,7 @@ const VERSIONS = {
   '/assets/css/pages/post-event-reports.css': '20261221dean1',
   '/assets/css/pages/privacy-policy.css': '20261226still1',
   '/assets/css/pages/public-listings.css': '20261225clean1',
-  '/assets/css/pages/reverse-attendance.css': '20261226tips1',
+  '/assets/css/pages/reverse-attendance.css': '20261226tips2',
   '/assets/css/pages/saved.css': '20261223saved1',
   '/assets/css/pages/speaker-requests.css': '20261225clean1',
   '/assets/css/pages/supervisor-dashboard.css': '20261225clean1',

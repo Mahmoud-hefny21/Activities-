@@ -41,13 +41,15 @@ export function holdPass(held, code, time) {
 // picture and how wide (parts of the picture's width); null when there is none. The words stay 1.5 s after the pass is gone.
 export const TIPS = { hold: 'Hold still', shake: 'Don’t shake', closer: 'Move closer' };
 export function watchPass(watch, { code, pass, time }) {
-  if (code) return { ...watch, tip: 'hold', until: time + 1500 };
-  if (!pass) return time < watch.until && (watch.tip || watch.frames > 1) ? { tip: watch.tip || 'hold', until: watch.until } : {};
+  const still = size => size < 0.35 ? 'closer' : 'hold';
+  if (!pass && code) return { ...watch, tip: 'hold', until: time + 1500 };
+  if (!pass) return time < watch.until && (watch.tip || watch.frames > 1) ? { tip: watch.tip || still(watch.last.size), until: watch.until } : {};
   const fresh = !watch.last || time - watch.since > 1200;
   const since = fresh ? time : watch.since, path = fresh ? 0 : watch.path + Math.hypot(pass.x - watch.last.x, pass.y - watch.last.y);
   const next = { since, path, last: pass, frames: (watch.frames || 0) + 1, until: time + 1500, tip: watch.tip };
   // Bringing the phone in front of the camera is not shaking: nothing is said before 0.6 s.
-  if (time - since >= 600) next.tip = path / (time - since) > 0.00035 ? 'shake' : pass.size < 0.35 ? 'closer' : 'hold';
+  if (code) next.tip = still(pass.size);
+  else if (time - since >= 600) next.tip = path / (time - since) > 0.00035 ? 'shake' : still(pass.size);
   return next;
 }
 
@@ -265,7 +267,7 @@ export function Scanner() {
 
   // The visible square in a small picture: enough to see where the pass is.
   function findPass(video) {
-    const side = Math.min(video.videoWidth, video.videoHeight), { data, width } = capture(video, (video.videoWidth - side) / 2, (video.videoHeight - side) / 2, side, side, 320);
+    const side = Math.min(video.videoWidth, video.videoHeight), { data, width } = capture(video, (video.videoWidth - side) / 2, (video.videoHeight - side) / 2, side, side, 480);
     const pass = findMiuCirclePass(data, width, width);
     return pass && { x: pass.cx / width, y: pass.cy / width, size: pass.radius * 2 / width };
   }
@@ -337,7 +339,7 @@ export function Scanner() {
           try {
             const code = decode(video, video.videoWidth, video.videoHeight);
             const again = code === s.lastCode && Date.now() - s.lastCodeAt < 4000; // the phone that was just scanned
-            s.watch = again ? {} : watchPass(s.watch, { code, pass: code ? null : findPass(video), time });
+            s.watch = again ? {} : watchPass(s.watch, { code, pass: findPass(video), time });
             setTip(s.watch.tip || '');
             if (code && !again) {
               const held = s.held = holdPass(s.held, code, time);
