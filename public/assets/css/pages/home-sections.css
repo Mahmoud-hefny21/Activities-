@@ -109,29 +109,38 @@
 }
 #homeView #eventsSlideshowTrack .miu-home-event-empty {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 12px;
-  min-height: 72px;
-  padding: 10px 16px;
+  margin-top: 8px;
+  padding: 16px 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 22px;
+  background: var(--bg-panel);
+  box-shadow: var(--miu-card-shadow);
   text-align: left;
 }
+/* The empty card has the two links itself. */
+#eventsSlideshow:has(.miu-home-event-empty) .miu-upcoming-actions { display: none; }
 .miu-home-empty-icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--bg-soft); color: var(--primary-700); }
 .miu-home-empty-icon svg { width: 19px; height: 19px; }
 .miu-home-event-empty p { margin: 0; color: var(--text-main); font-size: .88rem; font-weight: 650; }
 .miu-home-event-empty a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  min-height: 36px;
-  padding: 4px 10px;
+  min-height: 40px;
+  padding: 4px 16px;
   border: 1px solid var(--border-color);
   border-radius: 999px;
   background: var(--bg-soft);
-  font-size: .75rem;
+  color: var(--miu-dark-accent, var(--primary-800));
+  font-size: .8rem;
   font-weight: 750;
+  text-decoration: none;
 }
-.miu-home-event-empty a:hover { text-decoration: underline; }
+.miu-home-event-empty a:hover { border-color: currentColor; }
 
 @media (min-width: 741px) {
   #homeView .miu-home-stat { min-height: 58px; }
@@ -155,9 +164,10 @@
   #homeView #eventsSlideshowTrack .event-slide-copy .event-attendance-status { align-self: flex-start; font-size: .65rem; }
 }
 
-@media (max-width: 380px) {
-  #homeView #eventsSlideshowTrack .miu-home-event-empty { grid-template-columns: auto minmax(0, 1fr); gap: 6px 9px; padding-inline: 10px; }
-  .miu-home-event-empty a { grid-column: 2; justify-self: start; }
+@media (max-width: 560px) {
+  #homeView #eventsSlideshowTrack .miu-home-event-empty { grid-template-columns: 1fr 1fr; gap: 12px 9px; padding: 14px; }
+  .miu-home-event-empty p { grid-area: 1 / 1 / 2 / 3; margin-left: 50px; }
+  .miu-home-empty-icon { grid-area: 1 / 1; }
 }
 
 /* ---------------------------------------------------------------------------
@@ -777,5 +787,4 @@
 :root[data-theme="dark"] #homeView .miu-banner-heading em { color: var(--miu-dark-accent); }
 /* Empty "What's Happening" box in dark mode: burgundy-tinted icon and the site's burgundy button. */
 :root[data-theme="dark"] body .miu-home-empty-icon { background: rgb(168 32 47 / .2); color: var(--miu-dark-accent); }
-:root[data-theme="dark"] body .miu-home-event-empty a { border-color: transparent; background: linear-gradient(135deg, #a8202f, #7d1426); color: #fff !important; }
 :root[data-theme="dark"] body .miu-home-event-empty p { color: var(--text-main) !important; }

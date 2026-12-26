@@ -49,8 +49,9 @@ function UpcomingSlide({ item, active, onClick }) {
 function EmptyUpcoming() {
   return <div className="events-empty miu-home-event-empty">
     <span className="miu-home-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M8 3v5m8-5v5M3 10h18m-12 5h6" /></svg></span>
-    <p>No upcoming events right now.</p>
-    <a href="/pages/miu-hub.html">Visit MIU Hub <span aria-hidden="true">{'\u2192'}</span></a>
+    <p>Nothing new right now.</p>
+    <a href="/pages/miu-hub.html">MIU Hub <span aria-hidden="true">{'\u2192'}</span></a>
+    <a href="/pages/events.html">Events <span aria-hidden="true">{'\u2192'}</span></a>
   </div>;
 }
 

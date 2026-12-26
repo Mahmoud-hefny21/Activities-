@@ -185,8 +185,14 @@ export function Body() {
                       ›
                     </button>
                     {' '}
+                    <a href="/pages/miu-hub.html">
+                      MIU Hub
+                      {' '}
+                      <span aria-hidden="true">→</span>
+                    </a>
+                    {' '}
                     <a href="/pages/events.html">
-                      View all events
+                      Events
                       {' '}
                       <span aria-hidden="true">→</span>
                     </a>

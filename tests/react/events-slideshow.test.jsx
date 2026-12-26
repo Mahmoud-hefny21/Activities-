@@ -32,7 +32,8 @@ test('Upcoming Events renders slides, navigates by button and swipe, and opens t
   let items = [];
   const redraw = () => updateEventsSlideshow(items, redraw);
   act(redraw);
-  expect(track.querySelector('.events-empty p').textContent).toBe('No upcoming events right now.');
+  expect(track.querySelector('.events-empty p').textContent).toBe('Nothing new right now.');
+  expect([...container.querySelectorAll('#eventsSlideshow header a, .events-empty a')].map(link => link.getAttribute('href'))).toEqual(['/pages/miu-hub.html', '/pages/events.html', '/pages/miu-hub.html', '/pages/events.html']);
   expect(stat.textContent).toBe('0');
   expect(next.hidden).toBe(true);
 

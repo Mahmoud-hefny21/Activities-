@@ -28,7 +28,7 @@ const VERSIONS = {
   '/assets/css/pages/events.css': '20261225clean1',
   '/assets/css/pages/feed.css': '20261226tidy1',
   '/assets/css/pages/help.css': '20261224help1',
-  '/assets/css/pages/home-sections.css': '20261226evening6',
+  '/assets/css/pages/home-sections.css': '20261226happening2',
   '/assets/css/pages/home.css': '20261226google2',
   '/assets/css/pages/miu-events-dashboard.css': '20261225clean1',
   '/assets/css/pages/miu-hub.css': '20261226evening6',
