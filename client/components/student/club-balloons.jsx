@@ -1,4 +1,4 @@
-// The campus poster on the student sign-in page. Tap a badge to see another club.
+// The campus photo on the student sign-in page. Tap a badge to see another club.
 import { useEffect, useState } from 'react';
 
 const VISIBLE_CLUBS = 7;
@@ -51,11 +51,7 @@ export function ClubBalloons() {
     <div className="login-campus login-side">
       <p className="login-lawn login-line" aria-hidden="true">
         Find your people.<br />
-        <em>Find your place.
-          <svg viewBox="0 0 200 15" fill="currentColor">
-            <path d="M2 11Q87 -6 198 7Q202 8 195 9Q99 3 8 15Q0 16 2 11Z" />
-          </svg>
-        </em>
+        Find your place.
       </p>
       <div className="club-wall">
         {shown.map(({ index, leaving }, place) => {

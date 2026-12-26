@@ -163,42 +163,36 @@ html body main:has(> .login-scene) { width: 100% !important; max-width: none !im
 .login-scene .google-btn { min-height: 48px; border-radius: 24px; font-size: .95rem; font-weight: 550; }
 .login-scene #googleLoginHint { margin: 0 0 14px; }
 
-/* The poster scales independently of the form. Keep the headline in the open sky. */
+/* MIU homepage photo, converted to WebP at its original dimensions.
+   https://www.miuegypt.edu.eg/wp-content/uploads/2026/08/hero-campus.png */
 .login-campus {
-  container-type: inline-size;
+  container-type: size;
   position: relative;
   isolation: isolate;
   overflow: hidden;
   border-radius: 28px;
-  background: #900017;
-  padding-top: clamp(48px, 9svh, 112px);
+  background: #0c2c46;
+  display: flex;
+  flex-direction: column;
 }
 .login-campus::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: url("/assets/img/brand/miu-campus-poster.webp") center 84% / cover no-repeat;
+  background: url("/assets/img/brand/miu-campus-gate.webp") center top / cover no-repeat;
 }
 html:root body .login-campus .login-line {
-  margin: 0 0 0 8%;
+  margin: 8cqh 0 0;
   color: #fff !important;
-  font-size: min(9cqw, 8svh);
-  font-weight: 750;
-  letter-spacing: -.055em;
-  line-height: 1.04;
+  font: 400 min(8.2cqw, 7.4cqh)/1.06 Georgia, "Times New Roman", serif;
+  letter-spacing: -.035em;
+  text-align: center;
 }
-.login-line em {
-  position: relative;
-  font: italic 1.13em/1.06 Georgia, "Times New Roman", serif;
-  letter-spacing: -.045em;
-  color: #ffdda9;
-}
-.login-line svg { position: absolute; width: 42%; right: -.5%; bottom: -.06em; }
-.club-wall { display: flex; margin: min(5cqw, 4.5svh) 0 0 8%; }
+.club-wall { display: flex; justify-content: center; margin-top: 3.5cqh; }
 .club-balloon {
   position: relative;
-  width: min(7cqw, 6.3svh);
+  width: min(7cqw, 6.3cqh);
   aspect-ratio: 1;
   padding: 0;
   border: 0;
@@ -216,7 +210,7 @@ html:root body .login-campus .login-line {
   width: 100%;
   height: auto;
   border-radius: 50%;
-  border: 2px solid #fff4e1;
+  border: 2px solid #fff;
   background: white;
   box-shadow: 0 3px 8px rgb(50 0 10 / .2);
 }
@@ -244,6 +238,10 @@ html:root body .login-campus .login-line {
   .club-balloon-sway { transition: transform .18s ease-out; }
   .club-balloon:is(:hover, :focus-visible) .club-balloon-sway { transform: translateY(-4px); }
 }
+/* Keep both signs in the crop on tall screens. */
+@media (min-width: 900px) and (max-aspect-ratio: 13/10) {
+  .login-campus { height: min(100svh - 115px, 58vw); align-self: center; }
+}
 @media (max-width: 899px) {
   .login-scene { display: flex; flex-direction: column; padding: 14px 16px 28px; }
   .login-scene .login-wrap { width: min(400px, 100% - 16px); padding: 24px 0 0; }
@@ -251,10 +249,10 @@ html:root body .login-campus .login-line {
   .login-scene .login-wrap p.sub { margin: 5px 0 22px; font-size: .94rem; }
   #studentLoginForm .field-group { margin-bottom: 16px; }
   .login-scene .login-divider { margin: 18px 0; }
-  .login-campus { container-type: size; order: -1; height: clamp(148px, 45vw, 290px); padding-top: 0; border-radius: 18px; display: flex; flex-direction: column; justify-content: center; }
-  .login-campus::before { background-size: 72% auto; background-position: right 75%; mask-image: linear-gradient(90deg, transparent 34%, black 65%); }
-  html:root body .login-campus .login-line { margin-left: 5%; font-size: min(5.9cqw, 17cqh, 2.5rem); }
-  .club-wall { margin: min(5cqw, 12cqh, 28px) 0 0 5%; }
+  .login-campus { order: -1; height: clamp(148px, 45vw, 290px); border-radius: 18px; justify-content: center; }
+  .login-campus::before { left: 39%; background-position: center 61%; mask-image: linear-gradient(90deg, transparent, black 28%); }
+  html:root body .login-campus .login-line { margin: 0 0 0 5%; font-size: min(5.7cqw, 17cqh, 2.5rem); text-align: left; }
+  .club-wall { justify-content: flex-start; margin: min(5cqw, 12cqh, 28px) 0 0 5%; }
   .club-balloon { width: clamp(28px, min(8cqw, 24cqh), 44px); }
   .club-balloon + .club-balloon { margin-left: max(-5px, -1.1cqw); }
   .club-balloon:nth-child(n + 5) { display: none; }
@@ -274,5 +272,4 @@ html:root body .login-campus .login-line {
   .login-scene .login-wrap { padding-top: 12px; }
   .login-scene .login-divider { margin: 8px 0; }
   #studentLoginForm label, #studentLoginForm .login-foot { margin-bottom: 5px; }
-  .login-campus::before { background-position: right 66%; }
 }

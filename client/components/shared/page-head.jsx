@@ -13,7 +13,7 @@ const VERSIONS = {
   '/assets/css/offline.css': '20261216webp1',
   '/assets/css/pages/admin.css': '20261226chats3',
   '/assets/css/pages/admin-login.css': '20261202undo1',
-  '/assets/css/pages/applicant-login.css': '20261226poster1',
+  '/assets/css/pages/applicant-login.css': '20261226campus1',
   '/assets/css/number-cards.css': '20261226chats3',
   '/assets/css/staff-dashboard.css': '20261226chats3',
   '/assets/css/pages/approval-dashboard.css': '20261226names1',
