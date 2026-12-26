@@ -3,7 +3,7 @@
 
 const VERSIONS = {
   '/assets/css/fonts.css': '20261226inter1',
-  '/assets/css/base.css': '20261226quiz2',
+  '/assets/css/base.css': '20261226quiz3',
   '/assets/css/content-pagination.css': '20261226tidy1',
   '/assets/css/dark-theme.css': '20261226tidy1',
   '/assets/css/event-modal.css': '20261225clean1',
@@ -54,7 +54,7 @@ const VERSIONS = {
   '/assets/js/feed-media.js': '20261120done1',
   '/assets/js/google-signin-button.js': '20261226google2',
   '/assets/js/inline-actions.js': '20261226clean1',
-  '/assets/js/layout.js': '20261226current1',
+  '/assets/js/layout.js': '20261226quiz3',
   '/assets/js/offline-theme.js': '20261226still1',
   '/assets/js/public-live-data.js': '20261226popups4',
   '/assets/js/pwa-register.js': '20261223tidy1',

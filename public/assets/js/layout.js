@@ -905,7 +905,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const petals = ['#BE000B', '#AC010A', '#9C0108', '#060505', '#000000', '#7F1D1D', '#BE000B'].map((fill, i) =>
         `<g transform="rotate(${(i * 51.43).toFixed(2)} 12 12)"><ellipse cx="12" cy="4.8" rx="2.2" ry="3.4" fill="${fill}" transform="rotate(-20 12 4.8)"/></g>`).join('');
-      wrap.innerHTML = `<button type="button" class="quiz-launcher-circle" aria-label="Find your club" title="Find your club"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">${petals}</svg></button>`
+      wrap.innerHTML = `<button type="button" class="quiz-launcher-circle" aria-label="Find your club" title="Find your club"><svg viewBox="0.14 -0.3 24 24" aria-hidden="true" focusable="false">${petals}</svg></button>`
         + `<div class="quiz-launcher-bubble" role="region" aria-label="Can't Find your Club yet?"><span class="quiz-launcher-bubble-text">Can't Find your Club yet?</span></div>`;
       wrap.querySelector('.quiz-launcher-circle').addEventListener('click', openQuiz);
       wrap.querySelector('.quiz-launcher-bubble').addEventListener('click', openQuiz);
