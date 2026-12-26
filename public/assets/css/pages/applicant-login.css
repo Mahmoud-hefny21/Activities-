@@ -223,7 +223,8 @@ html:root body .login-campus .login-line {
   .login-scene .login-wrap::before { margin-bottom: 8px; width: 42px; }
   .login-scene #loginTitle { font-size: 2.35rem; }
   .login-scene .login-wrap p.sub { margin: 5px 0 22px; font-size: .94rem; }
-  .login-campus { order: -1; height: clamp(148px, 45vw, 290px); border-radius: 18px; justify-content: center; }
+  /* The picture takes the height the card leaves free, so no empty space stays under the card. */
+  .login-campus { order: -1; flex: 1 0 clamp(148px, 45vw, 290px); max-height: 135vw; border-radius: 18px; justify-content: center; }
   .login-campus::before { left: 24%; background-position: 0 61%; background-size: 119% auto; mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / .08) 10%, rgb(0 0 0 / .22) 20%, rgb(0 0 0 / .42) 30%, rgb(0 0 0 / .66) 40%, rgb(0 0 0 / .88) 50%, black 60%); }
   html:root body .login-campus .login-line { margin: 0; font-size: min(5.7cqw, 17cqh, 2.5rem); text-align: left; }
   .login-welcome { align-self: flex-start; margin-left: 5%; }
@@ -231,4 +232,11 @@ html:root body .login-campus .login-line {
   .club-balloon { width: clamp(28px, min(8cqw, 24cqh), 44px); }
   .club-balloon + .club-balloon { margin-left: max(-5px, -1.1cqw); }
   .club-balloon:first-child .club-balloon-tag { left: 0; transform: none; }
+  /* Tall enough: the words stand over the gate, as on a computer. */
+  @container (max-aspect-ratio: 8/5) {
+    .login-campus::before { left: 0; background-position: center 100%; background-size: cover; mask-image: none; }
+    html:root body .login-campus .login-line { margin-top: 0; font-size: min(8.2cqw, 9cqh); text-align: center; }
+    .login-welcome { align-self: center; margin: 7cqh 0 auto; }
+    .club-wall { justify-content: center; margin-top: 3.5cqh; }
+  }
 }
