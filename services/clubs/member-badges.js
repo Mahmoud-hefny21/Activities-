@@ -2,7 +2,6 @@
 // Vice President and Head badges come and go with their dashboard access (applyBadgeAccess in server.js); every
 // other badge is a title only. services/clubs/committee-heads.js decides who can sign in to a dashboard.
 const { committeeFromPosition } = require('./committee-names');
-const { memberTypeFor } = require('./club-member-intake');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
 const { newMember } = require('./new-member');
 const { countMembers } = require('./club-member-count');
@@ -36,16 +35,16 @@ async function openBadges({ Club, Application, StudentAccount, clubId, session }
       return live ? { committee: live.committee, position: live.memberPosition || 'Member' } : member ? { committee: member.committee, position: member.position } : null;
     },
     async set(email, position, committee) {
-      const live = application(email), member = rosterEntry(email), memberType = memberTypeFor(position);
+      const live = application(email), member = rosterEntry(email);
       if (!member && !live) {
-        club.memberRoster.push(await newMember({ Club, StudentAccount, session, email: norm(email), position, committee, memberType }));
+        club.memberRoster.push(await newMember({ Club, StudentAccount, session, email: norm(email), position, committee }));
         club.members = countMembers({ roster: Array.from(club.memberRoster), acceptedEmails: accepted.map(item => norm(item.email)), blankEmailCount: accepted.filter(item => !norm(item.email)).length });
         await club.save({ session });
       }
-      if (member) { Object.assign(member, { position, committee, memberType }); await club.save({ session }); }
+      if (member) { Object.assign(member, { position, committee }); await club.save({ session }); }
       if (live) {
         Object.assign(live, { memberPosition: position, committee });
-        await Application.updateOne({ id: live.id, clubId, status: 'accepted' }, { $set: { memberPosition: position, committee, memberType } }, { session, runValidators: true });
+        await Application.updateOne({ id: live.id, clubId, status: 'accepted' }, { $set: { memberPosition: position, committee } }, { session, runValidators: true });
       }
     }
   };

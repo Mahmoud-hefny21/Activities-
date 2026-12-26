@@ -63,7 +63,7 @@ function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident,
         const clubId = req.clubAccount.clubId;
         const club = await Club.findOne({ id: clubId }).select('id members memberRoster removedMembers').session(session);
         if (!club) return;
-        const accepted = await Application.find({ clubId, status: 'accepted' }).select('id email studentName committee memberPosition memberType').session(session).lean();
+        const accepted = await Application.find({ clubId, status: 'accepted' }).select('id email studentName committee memberPosition').session(session).lean();
         const roster = Array.from(club.memberRoster || []);
         const target = applicationId === null ? roster.find(member => member.id === memberId) : accepted.find(member => member.id === applicationId);
         if (!target) return;
@@ -76,7 +76,7 @@ function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident,
         const removedApplications = await endMembership({ Application, session, club, accepted, matches, entry: {
           id: memberId, name: target.name || target.studentName || '', email,
           committee: target.committee || '', position: target.position || target.memberPosition || 'Member',
-          memberType: target.memberType || 'new', source: applicationId === null ? 'manual' : 'accepted-application'
+          source: applicationId === null ? 'manual' : 'accepted-application'
         } });
         result = { email, club, removedApplications };
       });

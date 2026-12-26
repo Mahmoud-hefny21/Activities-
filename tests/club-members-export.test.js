@@ -17,6 +17,7 @@ const APPLICATIONS = [
   { id: 9, clubId: 3, studentName: 'Hidden Person', email: 'hidden@miuegypt.edu.eg', committee: 'Stage', status: 'accepted' }
 ];
 
+const GRADUATES = [];
 const chain = (value) => ({ select() { return this; }, read() { return this; }, readConcern() { return this; }, sort() { return this; }, lean: async () => value });
 
 const sorted = list => [...list].sort((a, b) => a.name.localeCompare(b.name));
@@ -30,6 +31,7 @@ function deps(seen) {
       name: a.studentName, email: a.email, universityId: a.universityId, major: a.major, phone: a.phone, age: a.age,
       committee: a.committee, position: a.memberPosition || 'Member', memberType: a.memberType || 'new', source: 'accepted-application', createdAt: a.updatedAt
     }))] }),
+    Graduate: { find: () => chain(GRADUATES) },
     Club: { find(filter) { seen.clubFilter = filter; return chain(sorted(CLUBS.filter(c => matchesClub(c, filter)))); } },
     Application: { find(filter) { seen.appClubIds = filter.clubId.$in; return chain(APPLICATIONS.filter(a => filter.clubId.$in.includes(a.clubId) && a.status === filter.status)); } }
   };
@@ -94,6 +96,14 @@ test('one club: members sheet keeps IDs as text and labels type, source and join
   assert.deepEqual(header, ['Full name', 'University ID', 'Major', 'MIU email', 'Enrollment year', 'Phone', 'Club', 'Committee', 'Position', 'Member type', 'Joined through', 'Joined on']);
   assert.deepEqual(first, ['Sara Ali', '2024/24001', 'Business', 'sara@miuegypt.edu.eg', '2024', '01000000002', 'Robotics Club', 'HR', 'Member', 'New', 'Application', '5 Oct 2026']);
   assert.deepEqual(second, ['Omar Adel', '00123', 'CS', 'omar@miuegypt.edu.eg', '', '+201000000001', 'Robotics Club', 'Media', 'Designer', 'Senior', 'Added by club', '1 Sept 2026']);
+});
+
+test('a graduate a club still has in its old list is not in its sheet; an undone graduation is', async t => {
+  t.after(() => { GRADUATES.length = 0; });
+  GRADUATES.push({ email: 'omar@miuegypt.edu.eg' }, { email: 'sara@miuegypt.edu.eg', undoneAt: new Date() });
+  const book = await readBook((await harness().download({ role: 'president', clubId: 1 })).body);
+  assert.deepEqual(book.rows('Robotics Club').slice(1).map(row => row[0]), ['Sara Ali']);
+  assert.deepEqual(book.rows('Summary')[1], ['Robotics Club', 1, 1, 0, 1]);
 });
 
 test('only presidents can download', async () => {

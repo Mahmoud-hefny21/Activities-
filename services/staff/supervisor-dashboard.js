@@ -35,7 +35,7 @@ function registerClubMembers(router, { Club, AttendanceRecord, sameOrigin, clubM
     const [club, accepted, presidents, vices] = await Promise.all([
       Club.findOne({ id: clubId }).select('id name members memberRoster').lean(),
       clubMembers.Application.find({ clubId, status: 'accepted' })
-        .select('id studentName email universityId major phone committee memberPosition memberType unassignedFrom updatedAt').sort({ updatedAt: -1 }).lean(),
+        .select('id studentName email universityId major phone committee memberPosition unassignedFrom updatedAt').sort({ updatedAt: -1 }).lean(),
       clubMembers.leaders(clubId, 'president'), clubMembers.leaders(clubId, 'vice_president')
     ]);
     if (!club) return null;

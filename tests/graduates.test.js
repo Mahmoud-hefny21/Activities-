@@ -189,7 +189,7 @@ function withRoles(models) {
   models.Application.rows.push({ id: 12, clubId: 3, email, studentName: 'Nour', status: 'accepted', studentClubKey: 'chess', committee: 'Events', memberPosition: 'Member' });
   models.Club.rows.push({ id: 9, name: 'Drama', memberRoster: [], removedMembers: [] });
   models.Application.rows.find(item => item.id === 10).clubId = 9;
-  Object.assign(models.Club.rows[0].memberRoster[0], { position: 'Head of PR', phone: '010', memberType: 'senior', interviewNotes: 'Good' });
+  Object.assign(models.Club.rows[0].memberRoster[0], { position: 'Head of PR', phone: '010', interviewNotes: 'Good' });
   Object.assign(models.AttendanceAssignment.rows[1], { createdAt: new Date(1), clubId: 1, itemType: 'event', eventRequestId: 50, eventTitle: 'Future Day' });
   models.ClubAccount.rows.splice(0, 1, accountOf(email, role('head', 1, 'PR', { permissions: ['members'] }), role('vice_president', 2)));
 }

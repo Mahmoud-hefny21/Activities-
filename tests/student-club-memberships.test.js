@@ -2,6 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const studentFields = require('../public/assets/js/student-fields');
 
 const source = fs.readFileSync(path.join(__dirname, '../server.js'), 'utf8').replace(/\r/g, '');
 const take = name => source.match(new RegExp(`^(async )?function ${name}\\([\\s\\S]*?^}`, 'm'))[0];
@@ -16,7 +17,7 @@ test('My Clubs has the clubs of the roster and the clubs that accepted the stude
   const query = value => ({ select: () => ({ lean: async () => value }) });
   const Club = { find: () => query(clubs) };
   const Application = { find(filter) { assert.deepEqual(filter, { email, status: 'accepted' }); return query([{ id: 9, clubId: 2, email, committee: 'Media' }]); } };
-  const find = new Function('Club', 'Application', ['acceptedApplicationsAsMembers', 'buildClubMemberListing', 'findStudentClubMemberships'].map(take).join('\n') + '\nreturn findStudentClubMemberships;')(Club, Application);
+  const find = new Function('studentFields', 'Club', 'Application', ['acceptedApplicationsAsMembers', 'buildClubMemberListing', 'findStudentClubMemberships'].map(take).join('\n') + '\nreturn findStudentClubMemberships;')(studentFields, Club, Application);
   assert.deepEqual((await find({ email })).map(({ club, member }) => [club.id, member.committee]), [[1, 'PR'], [2, 'Media']]);
   assert.deepEqual(await find({ email: '' }), []);
 });
@@ -30,7 +31,7 @@ test('the member lists of the administrator, staff and president have all detail
   const query = rows => ({ fields: null, select(fields) { this.fields = fields.split(' '); return this; }, sort() { return this; },
     lean() { return Promise.resolve(rows.map(row => Object.fromEntries(Object.entries(row).filter(([key]) => this.fields.includes(key))))); } });
   const Club = { find: () => query([{ id: 1, name: 'Utopia', memberRoster: [{ id: 'r1', name: 'In Both', email: 'A@miuegypt.edu.eg', committee: 'PR' }] }]) };
-  const directory = new Function('Club', 'Application', 'dbReady', 'persistence', ['acceptedApplicationsAsMembers', 'buildClubMemberListing', 'getClubMemberDirectory'].map(take).join('\n') + '\nreturn getClubMemberDirectory;')(Club, { find: () => query(applications) }, true, { connection: { readyState: 1 } });
+  const directory = new Function('studentFields', 'Club', 'Application', 'dbReady', 'persistence', ['acceptedApplicationsAsMembers', 'buildClubMemberListing', 'getClubMemberDirectory'].map(take).join('\n') + '\nreturn getClubMemberDirectory;')(studentFields, Club, { find: () => query(applications) }, true, { connection: { readyState: 1 } });
   const [club] = await directory();
   assert.equal(club.totalCount, 2);
   const { name, email, committee, position, major, phone } = club.members[1];

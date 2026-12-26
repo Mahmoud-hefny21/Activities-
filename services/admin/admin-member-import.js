@@ -15,7 +15,6 @@ const clean = (value, max) => String(value ?? '').normalize('NFKC').replace(/\s+
 const normalizeName = value => clean(value, 200).toLocaleLowerCase('en-US');
 const KNOWN_ALIASES = new Map([['miu theatre', 'theater'], ['tuners', 'tunners'], ['ieee miu sb', 'ieee'], ['miu-munal', 'mun'], ['sketching', 'sketch hub']]);
 const aliasKey = name => KNOWN_ALIASES.get(normalizeName(name)) || normalizeName(name);
-const SENIOR = /\b(president|vice|head|board|leader|director|coordinator|manager|secretary|treasurer|founder|senior)\b/i;
 
 function validateRow(row, rowNumber) {
   const member = {
@@ -46,13 +45,12 @@ function toRosterEntry(member, existing) {
     motivation: existing?.motivation || '',
     interviewAnswers: existing?.interviewAnswers || [], interviewNotes: existing?.interviewNotes || '', interviewRating: existing?.interviewRating || 0,
     committee: member.committee || existing?.committee || 'General',
-    position,
-    memberType: SENIOR.test(`${member.role} ${member.boardPosition}`) ? 'senior' : (existing?.memberType || 'new')
+    position
   };
 }
 
 // What changes between the saved member and the sheet: only fields the sheet fills and that differ.
-const DIFF_FIELDS = [['name', 'Name'], ['universityId', 'University ID'], ['major', 'Major'], ['phone', 'Phone'], ['committee', 'Committee'], ['position', 'Badge'], ['memberType', 'Level']];
+const DIFF_FIELDS = [['name', 'Name'], ['universityId', 'University ID'], ['major', 'Major'], ['phone', 'Phone'], ['committee', 'Committee'], ['position', 'Badge']];
 function memberChanges(current, next) {
   if (!current) return [];
   return DIFF_FIELDS.filter(([field]) => String(current[field] ?? '').trim() !== String(next[field] ?? '').trim())
@@ -62,7 +60,7 @@ function memberChanges(current, next) {
 const applicationAsEntry = application => application && ({
   name: application.studentName, email: String(application.email || '').toLowerCase(), universityId: application.universityId || '',
   major: application.major || '', phone: application.phone || '', committee: application.committee || '',
-  position: application.memberPosition || 'Member', memberType: application.memberType || 'new'
+  position: application.memberPosition || 'Member'
 });
 
 // One import for the admin (any club) and for a club's owners (their club only).
@@ -88,7 +86,7 @@ async function runMemberImport({ Club, Application, Graduate, StudentAccount = n
   }
   if (onlyClubId) rows = rows.map(row => ({ ...row, clubName: String(row?.clubName || '').trim() || clubs[0].name }));
   const applications = Application ? await Application.find({ clubId: { $in: clubs.map(club => club.id) }, status: 'accepted' })
-    .select('id clubId studentName email universityId major phone committee memberPosition memberType').lean() : [];
+    .select('id clubId studentName email universityId major phone committee memberPosition').lean() : [];
   const checked = rows.map((row, index) => validateRow(row || {}, Number.isSafeInteger(row?.rowNumber) ? row.rowNumber : index + 2));
   const graduated = await graduatedAmong(Graduate, checked.map(({ member }) => member.email));
   const byName = new Map();
@@ -167,8 +165,8 @@ async function runMemberImport({ Club, Application, Graduate, StudentAccount = n
         // Only a brand-new person raises the member count (an accepted applicant is already counted).
         if (isNew) added += 1;
         // An accepted application is the live source of that member's badge, so it gets the same committee and badge.
-        if (application && Application && (application.committee !== entry.committee || application.memberPosition !== entry.position || application.memberType !== entry.memberType)) {
-          await Application.updateOne({ id: application.id, clubId: club.id, status: 'accepted' }, { $set: { committee: entry.committee, memberPosition: entry.position, memberType: entry.memberType } });
+        if (application && Application && (application.committee !== entry.committee || application.memberPosition !== entry.position)) {
+          await Application.updateOne({ id: application.id, clubId: club.id, status: 'accepted' }, { $set: { committee: entry.committee, memberPosition: entry.position } });
         }
       }
       doc.members = (Number(doc.members) || 0) + added;

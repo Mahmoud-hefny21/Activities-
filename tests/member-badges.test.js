@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const badgesService = require('../services/clubs/member-badges');
 
-const member = (id, position, committee) => ({ id, name: id, email: id + '@miuegypt.edu.eg', position, committee, memberType: 'new' });
+const member = (id, position, committee) => ({ id, name: id, email: id + '@miuegypt.edu.eg', position, committee });
 function world(roster, accepted = []) {
   const db = { roster: structuredClone(roster), accepted: structuredClone(accepted), saves: 0 };
   const query = value => ({ select() { return this; }, session() { return this; }, lean: async () => JSON.parse(JSON.stringify(value)), then: (ok, no) => Promise.resolve(value).then(ok, no) });
@@ -27,7 +27,7 @@ test('a committee has one Head and shares its dashboard with co-heads', async ()
   badgesService.requireFreeHead(heads, badges, 'it', ['a@miuegypt.edu.eg']);
   badgesService.requireFreeHead(heads, badges, 'PR', []);
   await badgesService.giveHeadBadge(badges, 'b@miuegypt.edu.eg', 'Co-Head', 'IT');
-  assert.deepEqual([w.db.roster[1].position, w.db.roster[1].committee, w.db.roster[1].memberType], ['Co-Head of IT', 'IT', 'senior']);
+  assert.deepEqual([w.db.roster[1].position, w.db.roster[1].committee], ['Co-Head of IT', 'IT']);
   assert.deepEqual([w.db.accepted[0].memberPosition, w.db.accepted[0].committee], ['Co-Head of IT', 'IT']);
   assert.equal(badgesService.headTitle(badges.get('b@miuegypt.edu.eg')), 'Co-Head');
   // An existing matching badge keeps its wording.
@@ -132,7 +132,7 @@ test('whoever gets a role in a club without being in it joins its members list, 
   await badgesService.giveHeadBadge(badges, email, 'Head', 'Media');
   const { id, createdAt, ...added } = w.db.roster[1];
   assert.ok(id && createdAt);
-  assert.deepEqual(added, { name: 'Maria Adel', email, universityId: '2023/06564', major: 'Faculty of Pharmacy', phone: '01012345678', committee: 'Media', position: 'Head of Media', memberType: 'senior' });
+  assert.deepEqual(added, { name: 'Maria Adel', email, universityId: '2023/06564', major: 'Faculty of Pharmacy', phone: '01012345678', committee: 'Media', position: 'Head of Media' });
   assert.equal(badges.members, 2);
   await badgesService.giveHeadBadge(badges, email, 'Head', 'Media');
   assert.equal(w.db.roster.length, 2, 'never twice');

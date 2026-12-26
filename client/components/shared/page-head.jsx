@@ -64,7 +64,7 @@ const VERSIONS = {
   '/assets/js/site-loading.js': '20261226still1',
   '/assets/js/story-layout-editor.js': '20261202sharemenu',
   '/assets/js/story-share-card.js': '20261202sharemenu',
-  '/assets/js/student-fields.js': '20261224majors1',
+  '/assets/js/student-fields.js': '20261226senior1',
   '/assets/js/theme.js': '20261225clean1',
 };
 

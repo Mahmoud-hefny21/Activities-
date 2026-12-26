@@ -17,7 +17,7 @@ function models({ roster = [], applications = [] } = {}) {
 }
 const header = ['Full Name', 'MIU ID', 'MIU Email Address', 'Faculty', 'Club Name', 'Role / Position in the club', 'Board Position', 'Member Committee'];
 const row = (name, email, committee, board = '') => [name, '', email, 'Engineering', 'Tuners', board ? 'Board' : 'Member', board, committee];
-const same = { id: 'a1', name: 'Sara Ali', email: 'sara2400001@miuegypt.edu.eg', universityId: '2024/00001', major: 'Engineering', phone: '', committee: 'Media', position: 'Member', memberType: 'new' };
+const same = { id: 'a1', name: 'Sara Ali', email: 'sara2400001@miuegypt.edu.eg', universityId: '2024/00001', major: 'Engineering', phone: '', committee: 'Media', position: 'Member' };
 
 test('identical rows are skipped, changed rows list what changes, new people are added once', async () => {
   const { Club, Application } = models({ roster: [same, { ...same, id: 'a2', name: 'Omar Adel', email: 'omar2400002@miuegypt.edu.eg', universityId: '2024/00002', committee: 'HR' }] });
@@ -40,7 +40,7 @@ test('members on the website but not in the file are listed and kept', async () 
 });
 
 test('an accepted applicant is not counted twice and their badge follows the sheet', async () => {
-  const applicant = { id: 55, clubId: 7, studentName: 'Ali Hany', email: 'ali2400004@miuegypt.edu.eg', universityId: '2024/00004', major: 'Engineering', committee: 'HR', memberPosition: 'Member', memberType: 'new' };
+  const applicant = { id: 55, clubId: 7, studentName: 'Ali Hany', email: 'ali2400004@miuegypt.edu.eg', universityId: '2024/00004', major: 'Engineering', committee: 'HR', memberPosition: 'Member' };
   const { Club, Application, club, appUpdates } = models({ applications: [applicant] });
   const before = club.members;
   await runMemberImport({ Club, Application, Graduate, body: { grid: [header, row('Ali Hany', applicant.email, 'Media')] } });
@@ -59,7 +59,7 @@ test("a club's own import only accepts its club and may leave out the club colum
 });
 
 test('a Vice President badge in the sheet gives the access; only the president may, and a sheet never takes it away', async () => {
-  const vice = { ...same, id: 'v1', email: 'vice2400004@miuegypt.edu.eg', position: 'Vice President', committee: 'Board', memberType: 'senior' };
+  const vice = { ...same, id: 'v1', email: 'vice2400004@miuegypt.edu.eg', position: 'Vice President', committee: 'Board' };
   const grid = [header, row('Sara Ali', same.email, 'Media', 'Vice President'), row('Sara Ali', vice.email, 'HR')];
   const run = async (canAddVice, add = async () => {}) => {
     const { Club, Application, club } = models({ roster: [same, vice] }), added = [];
@@ -80,7 +80,7 @@ test('a Vice President badge in the sheet gives the access; only the president m
 
 test('a Head badge in the sheet gives the committee dashboard, also when only the dashboard is missing', async () => {
   const mail = name => `${name}2400009@miuegypt.edu.eg`;
-  const saved = (name, position, committee) => ({ ...same, id: name, name: 'Sara Ali', email: mail(name), universityId: '2024/00009', position, committee, memberType: 'senior' });
+  const saved = (name, position, committee) => ({ ...same, id: name, name: 'Sara Ali', email: mail(name), universityId: '2024/00009', position, committee });
   const roster = [saved('linked', 'Head of PR', 'PR'), saved('missing', 'Head of HR', 'HR'), saved('kept', 'Head of IT', 'IT')];
   const run = async (body, save = async () => {}) => {
     const { Club, Application, club } = models({ roster }), calls = [];

@@ -30,7 +30,7 @@ async function takeSnapshot({ Club, ClubAccount, session, email, account, applic
 // The row of removedMembers that this graduation wrote in a club.
 const endedRow = (club, { email, graduatedAt }) => (club.removedMembers || []).find(row => row.source === 'graduated' && !row.restoredAt && norm(row.email) === email && Math.abs(new Date(row.removedAt) - new Date(graduatedAt)) < 60000);
 const memberFrom = (row, graduate) => ({ id: row.id, name: row.name, email: graduate.email, universityId: graduate.universityId || '', major: graduate.major || '', committee: row.committee || 'General', position: row.position || 'Member',
-  memberType: row.memberType || 'new', ...(row.joinedAt ? { createdAt: row.joinedAt } : {}) });
+  ...(row.joinedAt ? { createdAt: row.joinedAt } : {}) });
 
 // A graduation from before snapshots were kept: the same, from what it wrote down. applications: every one of the student.
 function snapshotOf(graduate, clubs, applications) {

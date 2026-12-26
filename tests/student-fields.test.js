@@ -55,3 +55,15 @@ test('the MIU email decides the ID over a wrong typed or stored one', () => {
   assert.equal(displayMiuId('2024001', 'sara2406700@miuegypt.edu.eg'), '2024/06700');
   assert.equal(displayMiuId('2023/11111', 'sara2406700@miuegypt.edu.eg'), '2024/06700');
 });
+
+test('a senior graduates this study year: four years, five in dentistry, pharmacy and engineering before 2024', () => {
+  const { isSenior } = require('../public/assets/js/student-fields');
+  const senior = (id, major, day = '2026-12-26') => isSenior({ universityId: id, major }, new Date(`${day}T12:00:00`));
+  assert.deepEqual([senior('2023/00001', 'Faculty of Computer Science'), senior('2024/00001', 'Faculty of Computer Science')], [true, false]);
+  for (const major of ['Faculty of Pharmacy', 'Faculty of Oral and Dental Medicine', 'dentistry', 'Architecture', 'Engineering']) assert.deepEqual([senior('2022/00001', major), senior('2023/00001', major)], [true, false], major);
+  assert.deepEqual([senior('2024/00001', 'Engineering', '2027-10-01'), senior('2024/00001', 'Pharmacy', '2027-10-01')], [true, false]);
+  assert.deepEqual([senior('2023/00001', 'Business', '2026-08-31'), senior('2023/00001', 'Business', '2026-09-01')], [false, true], 'the study year starts in September');
+  assert.equal(senior('2020/00001', 'Business'), true, 'late, and not graduated yet');
+  assert.equal(isSenior({ email: 'nour2300001@miuegypt.edu.eg', major: 'Business' }, new Date('2026-12-26T12:00:00')), true, 'the ID in the MIU email');
+  assert.deepEqual([senior('', 'Business'), senior('00123', 'Business'), isSenior()], [false, false, false]);
+});

@@ -8,7 +8,7 @@ const questions = [{ key: 'why', label: 'Why do you want to join?', type: 'texta
 const valid = {
   name: 'Demo Student', email: 'DEMO@MIUEGYPT.EDU.EG', universityId: '26-12345', major: 'Computer Science',
   phone: '01000000000', age: '20', motivation: 'I want to learn.', committee: 'it', position: 'Member',
-  memberType: 'new', interviewAnswers: [{ key: 'why', value: 'I enjoy building projects.' }],
+  interviewAnswers: [{ key: 'why', value: 'I enjoy building projects.' }],
   interviewNotes: 'Good fit', interviewRating: '4'
 };
 
@@ -39,11 +39,3 @@ test('ignores legacy age data and accepts optional motivation but rejects an inv
   assert.throws(() => validateDirectMember({ ...valid, interviewRating: '8' }, committees, questions, validateAnswers), /valid interview rating/);
 });
 
-test('new or senior member follows the position; nobody picks a member level', () => {
-  const { memberTypeFor } = require('../services/clubs/club-member-intake');
-  assert.equal(memberTypeFor('Head of PR'), 'senior');
-  assert.equal(memberTypeFor('Vice President'), 'senior');
-  assert.equal(memberTypeFor('Secretariat'), 'senior');
-  assert.equal(memberTypeFor('Member'), 'new');
-  assert.equal(memberTypeFor('Overhead crew'), 'new');
-});

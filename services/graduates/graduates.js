@@ -126,7 +126,7 @@ function createGraduates({ Graduate, GraduateCertificate, Club, ClubAccount, App
       const removed = await endMembership({ Application, session, club, accepted, matches, entry: {
         id: member?.id || `application-${application.id}`, name: person.name, email,
         committee: application?.committee || member?.committee || '', position: application?.memberPosition || member?.position || 'Member',
-        memberType: application?.memberType || member?.memberType || 'new', source: 'graduated', joinedAt: member?.createdAt || application?.createdAt || null
+        source: 'graduated', joinedAt: member?.createdAt || application?.createdAt || null
       } });
       ended.push({ club, removed });
     }

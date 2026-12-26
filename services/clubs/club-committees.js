@@ -4,7 +4,6 @@
 // A committee taken away leaves its people in the club: they become General members and `unassignedFrom` remembers
 // the committee they were in, until someone gives them a new one.
 const { withoutHeadTitle, sameCommittee } = require('./committee-match');
-const { memberTypeFor } = require('./club-member-intake');
 const memberBadges = require('./member-badges');
 const committeeHeads = require('./committee-heads');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
@@ -64,13 +63,13 @@ async function removeCommittee({ Club, ClubAccount, Application, session, clubId
     .filter(item => inCommittee(item.committee))
     .map(item => { const { position, ...place } = placeOf(item.email, item.memberPosition); return { ...item, ...place, memberPosition: position }; });
   for (const item of applications) {
-    await Application.updateOne({ id: item.id, clubId }, { $set: { committee: item.committee, unassignedFrom: item.unassignedFrom, memberPosition: item.memberPosition, memberType: memberTypeFor(item.memberPosition) } }, { session, runValidators: true });
+    await Application.updateOne({ id: item.id, clubId }, { $set: { committee: item.committee, unassignedFrom: item.unassignedFrom, memberPosition: item.memberPosition } }, { session, runValidators: true });
   }
   const people = new Set(applications.filter(item => item.status === 'accepted').map(item => String(item.email || '').trim().toLowerCase() || `application-${item.id}`));
   for (const member of club.memberRoster) {
     if (!inCommittee(member.committee)) continue;
     const place = placeOf(member.email, member.position);
-    Object.assign(member, { ...place, unassignedFrom: place.unassignedFrom || undefined, memberType: memberTypeFor(place.position) });
+    Object.assign(member, { ...place, unassignedFrom: place.unassignedFrom || undefined });
     people.add(String(member.email || '').trim().toLowerCase() || member.id);
   }
   // Its questions leave the forms; the club's question history keeps them, as after every question change.

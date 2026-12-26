@@ -79,12 +79,24 @@
     return resolveMiuId(value, email) || String(value ?? '').trim();
   }
 
+  // Dentistry and pharmacy take five years, and so does engineering for who entered before 2024; the rest take four.
+  const FIVE_YEARS = /engineering|pharmacy|dental/i;
+  // Senior: in the last year of study, or past it and not graduated yet. The study year starts in September.
+  // An unknown major counts as four years; without an MIU ID nobody is a senior.
+  function isSenior({ universityId, email, major } = {}, today = new Date()) {
+    const entered = Number(/^(\d{4})\/\d{5}$/.exec(displayMiuId(universityId, email))?.[1]);
+    const name = facultyName(major) || String(major ?? '');
+    const years = FIVE_YEARS.test(name) && !(/engineering/i.test(name) && entered >= 2024) ? 5 : 4;
+    const graduationYear = today.getFullYear() + (today.getMonth() >= 8 ? 1 : 0);
+    return entered + years <= graduationYear;
+  }
+
   function displayAge(value) {
     const normalized = normalizeAge(value);
     return normalized === null ? String(value ?? '').trim() : normalized;
   }
 
-  const api = { faculties, facultyName, AGE_MIN, AGE_MAX, MIU_ID_HINT, AGE_HINT, normalizeMiuId, miuIdFromEmail, resolveMiuId, normalizeAge, displayMiuId, displayAge };
+  const api = { faculties, facultyName, AGE_MIN, AGE_MAX, MIU_ID_HINT, AGE_HINT, normalizeMiuId, miuIdFromEmail, resolveMiuId, normalizeAge, displayMiuId, isSenior, displayAge };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.MiuStudentFields = api;
 })(typeof window === 'undefined' ? globalThis : window);

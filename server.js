@@ -5097,7 +5097,6 @@ function acceptedApplicationsAsMembers(applicationsForClub) {
     email: application.email || '',
     committee: application.committee,
     position: application.memberPosition || 'Member',
-    memberType: application.memberType || 'new',
     ...(application.unassignedFrom ? { unassignedFrom: application.unassignedFrom } : {}),
     source: 'accepted-application',
     createdAt: application.updatedAt,
@@ -5127,7 +5126,8 @@ function buildClubMemberListing(club, acceptedApplications) {
   return {
     id: club.id,
     name: club.name,
-    members,
+    // Counted from the MIU ID and the major on the day it is read, so it moves on by itself every year.
+    members: members.map(member => ({ ...member, memberType: studentFields.isSenior(member) ? 'senior' : 'new' })),
     totalCount: members.length
   };
 }
@@ -5142,7 +5142,7 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
       Club.findOne({ id: req.clubAccount.clubId })
         .select('id name members memberRoster committeeAvailability applicationFields').lean(),
       Application.find({ clubId: req.clubAccount.clubId, status: 'accepted' })
-        .select('id studentName email universityId major phone committee memberPosition memberType unassignedFrom updatedAt').sort({ updatedAt: -1 }).lean()
+        .select('id studentName email universityId major phone committee memberPosition unassignedFrom updatedAt').sort({ updatedAt: -1 }).lean()
     ]);
     if (!club) return res.status(404).json({ message: 'Club not found.' });
     const cachedClub = clubs.find((item) => item.id === req.clubAccount.clubId);
@@ -5199,11 +5199,12 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
   }
 });
 
+const { Graduate } = require('./services/graduates/graduate-models');
 const sendClubMembersWorkbook = require('./services/clubs/club-members-workbook').registerClubMembersExport(app, {
-  requireClubAuth, requireClubPresident: requireClubPermission('members'), requireLiveDatabase, Club, Application, buildClubMemberListing
+  requireClubAuth, requireClubPresident: requireClubPermission('members'), requireLiveDatabase, Club, Application, Graduate, buildClubMemberListing
 });
 const sendAllClubMembersWorkbook = require('./services/clubs/club-members-workbook').allClubMembersHandler({
-  requireLiveDatabase, Club, Application, buildClubMemberListing
+  requireLiveDatabase, Club, Application, Graduate, buildClubMemberListing
 });
 
 // A member's badge is "committee · position". The club's owners can set both; a committee head can set
@@ -5214,7 +5215,6 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
   }
   const memberId = cleanText(req.params.memberId, 100);
   const position = cleanText(req.body.position, 100);
-  const memberType = require('./services/clubs/club-member-intake').memberTypeFor(position);
   const requestedCommittee = cleanText(req.body.committee, 100);
   if (!position) return res.status(400).json({ message: 'Enter the member role.' });
   if (requestedCommittee && !canManageMembers(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can move a member to another committee.' });
@@ -5248,12 +5248,12 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
         filter.committee = current.committee;
       }
       const application = await Application.findOneAndUpdate(filter, {
-        $set: { memberPosition: position, memberType, ...(committee ? { committee, ...(assigned ? { unassignedFrom: '' } : {}) } : {}) }
+        $set: { memberPosition: position, ...(committee ? { committee, ...(assigned ? { unassignedFrom: '' } : {}) } : {}) }
       }, { new: true, runValidators: true });
       if (!application) return res.status(404).json({ message: 'Accepted member not found in your committee.' });
       const cached = applications.find((item) => item.id === applicationId);
-      if (cached) Object.assign(cached, { memberPosition: position, memberType, committee: application.committee });
-      return res.json({ member: { id: memberId, name: application.studentName, email: application.email, committee: application.committee, position: application.memberPosition, memberType: application.memberType } });
+      if (cached) Object.assign(cached, { memberPosition: position, committee: application.committee });
+      return res.json({ member: { id: memberId, name: application.studentName, email: application.email, committee: application.committee, position: application.memberPosition } });
     }
 
     const club = await Club.findOne({ id: req.clubAccount.clubId }).select('memberRoster');
@@ -5262,12 +5262,11 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
       && (!headPermissions.ownCommitteeOnly(req.clubAccount, 'members') || sameCommittee(item.committee, req.clubAccount.committee)));
     if (!member) return res.status(404).json({ message: 'Member not found in your committee.' });
     member.position = position;
-    member.memberType = memberType;
     if (committee) Object.assign(member, { committee, ...(assigned ? { unassignedFrom: undefined } : {}) });
     await club.save();
     const cachedClub = clubs.find((item) => item.id === req.clubAccount.clubId);
     if (cachedClub) cachedClub.memberRoster = club.memberRoster || [];
-    return res.json({ member: { id: member.id, name: member.name, email: member.email, committee: member.committee, position: member.position, memberType: member.memberType } });
+    return res.json({ member: { id: member.id, name: member.name, email: member.email, committee: member.committee, position: member.position } });
   } catch (error) {
     if (error.status) return res.status(error.status).json({ message: error.message });
     console.error('Database operation failed:', error.name);
@@ -5303,7 +5302,7 @@ async function getClubMemberDirectory() {
   if (!dbReady || persistence.connection.readyState !== 1) throw new Error('Live club data is unavailable.');
   const [directoryClubs, acceptedApplications] = await Promise.all([
     Club.find({}).select('id name members memberRoster').sort({ name: 1 }).lean(),
-    Application.find({ status: 'accepted' }).select('id clubId studentName email universityId major phone committee memberPosition memberType unassignedFrom updatedAt').sort({ updatedAt: -1 }).lean()
+    Application.find({ status: 'accepted' }).select('id clubId studentName email universityId major phone committee memberPosition unassignedFrom updatedAt').sort({ updatedAt: -1 }).lean()
   ]);
   const acceptedByClub = new Map();
   acceptedApplications.forEach((application) => {
@@ -5394,7 +5393,6 @@ require('./services/clubs/club-questions').registerClubQuestions(app, {
 });
 
 const committeeHeads = require('./services/clubs/committee-heads');
-const { Graduate } = require('./services/graduates/graduate-models');
 const { refuseGraduates } = require('./services/graduates/graduate-check');
 const memberBadges = require('./services/clubs/member-badges');
 const clubCommittees = require('./services/clubs/club-committees');
@@ -5538,7 +5536,7 @@ async function readClubCommittees(clubId) {
   await refreshClubCommittees(clubId);
   const [club, accepted, heads, badges] = await Promise.all([
     Club.findOne({ id: clubId }).select('id name memberRoster committeeAvailability applicationFields').lean(),
-    Application.find({ clubId, status: 'accepted' }).select('id email studentName committee memberPosition memberType unassignedFrom').lean(),
+    Application.find({ clubId, status: 'accepted' }).select('id email studentName committee memberPosition unassignedFrom').lean(),
     committeeHeads.listHeads(ClubAccount, clubId), memberBadges.openBadges({ Club, Application, clubId, session: null })]);
   if (!club) throw Object.assign(new Error('Club not found.'), { status: 404 });
   return { known: clubCommitteeNames(clubId, club.memberRoster || [], accepted, club), offered: getManagedCommittees(clubId), availability: getCommitteeAvailability(clubId) || [],
@@ -8897,7 +8895,7 @@ async function findStudentClubMemberships(account) {
   if (!email) return [];
   const [clubs, accepted] = await Promise.all([
     Club.find({ archivedAt: null }).select('id name image category memberRoster').lean(),
-    Application.find({ email, status: 'accepted' }).select('id clubId studentName email committee memberPosition memberType updatedAt').lean()
+    Application.find({ email, status: 'accepted' }).select('id clubId studentName email universityId major committee memberPosition updatedAt').lean()
   ]);
   return clubs.flatMap(club => {
     const member = buildClubMemberListing(club, accepted.filter(item => Number(item.clubId) === club.id)).members

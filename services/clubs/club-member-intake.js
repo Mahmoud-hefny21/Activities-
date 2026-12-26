@@ -2,10 +2,6 @@ const { facultyName, resolveMiuId, MIU_ID_HINT } = require('../../public/assets/
 
 const { fixEmail, personNameCase } = require('./excel-autofix');
 
-// New or senior member follows the position (President, Head, Board…), so nobody has to choose it.
-const SENIOR_POSITION = /\b(president|vice|head|board|leader|director|coordinator|manager|secretary|secretariat|treasurer|founder|senior|moderator)\b/i;
-const memberTypeFor = position => SENIOR_POSITION.test(String(position || '')) ? 'senior' : 'new';
-
 function clean(value, max) {
   return typeof value === 'string' ? value.trim().slice(0, max) : '';
 }
@@ -22,7 +18,6 @@ function validateDirectMember(body, committees, questions, validateAnswers) {
   const motivation = clean(body.motivation, 2000);
   const requestedCommittee = clean(body.committee, 100);
   const position = clean(body.position, 100);
-  const memberType = memberTypeFor(position);
   const committee = committees.find(item => item.toLowerCase() === requestedCommittee.toLowerCase());
 
   if (!name) throw new Error('Enter the member name.');
@@ -38,9 +33,9 @@ function validateDirectMember(body, committees, questions, validateAnswers) {
   const interviewAnswers = validateAnswers(questions, body.interviewAnswers ?? []);
 
   return {
-    name, email, universityId, major, phone, motivation, committee, position, memberType,
+    name, email, universityId, major, phone, motivation, committee, position,
     interviewAnswers, interviewNotes: clean(body.interviewNotes, 2000), interviewRating: rating
   };
 }
 
-module.exports = { validateDirectMember, memberTypeFor };
+module.exports = { validateDirectMember };

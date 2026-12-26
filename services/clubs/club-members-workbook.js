@@ -1,4 +1,5 @@
 const { normalizeMiuId } = require('../../public/assets/js/student-fields');
+const { graduatedAmong } = require('../graduates/graduate-check');
 const { HEADER_ROW, PERSON, personCells, newWorkbook, formatSheet, summarySheet, paint } = require('../reports/sheets');
 const MEMBER_HEADERS = [...PERSON, 'Committee', 'Position', 'Member type', 'Joined through', 'Joined on'];
 
@@ -63,9 +64,9 @@ async function clubMembersWorkbook(clubs) {
   return workbook.xlsx.writeBuffer();
 }
 
-const APPLICATION_FIELDS = 'id clubId studentName email universityId major phone committee memberPosition memberType updatedAt';
+const APPLICATION_FIELDS = 'id clubId studentName email universityId major phone committee memberPosition updatedAt';
 
-async function sendMembersWorkbook(res, { Club, Application, buildClubMemberListing }, clubFilter, label) {
+async function sendMembersWorkbook(res, { Club, Application, Graduate, buildClubMemberListing }, clubFilter, label) {
   const clubDocs = await Club.find(clubFilter).select('id name memberRoster').sort({ name: 1 }).lean();
   if (!clubDocs.length) return res.status(404).json({ message: 'No clubs found.' });
   const clubIds = clubDocs.map((club) => Number(club.id));
@@ -75,6 +76,9 @@ async function sendMembersWorkbook(res, { Club, Application, buildClubMemberList
     name: club.name || `Club ${club.id}`,
     members: buildClubMemberListing(club, acceptedApplications.filter((application) => Number(application.clubId) === Number(club.id))).members
   }));
+  // Graduating already takes a student out of their clubs; this also covers a name a club still has in its old list.
+  const graduated = await graduatedAmong(Graduate, clubsForSheet.flatMap(club => club.members.map(member => member.email)));
+  for (const club of clubsForSheet) club.members = club.members.filter(member => !graduated.has(String(member.email || '').trim().toLowerCase()));
   const buffer = await clubMembersWorkbook(clubsForSheet);
   const name = label || clubsForSheet[0].name;
   const slug = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'club';
