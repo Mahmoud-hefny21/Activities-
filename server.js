@@ -1025,7 +1025,7 @@ async function ensureAdminStudentAccount(identity) {
   const existing = await StudentAccount.findOne({ email }).select(fields).lean();
   if (existing) return existing;
   try {
-    await StudentAccount.findOneAndUpdate({ email }, { $setOnInsert: { email, name: String(identity.base?.name || 'Administrator').slice(0, 160) } },
+    await StudentAccount.findOneAndUpdate({ email }, { $setOnInsert: { email, name: String(identity.base?.name || ROLE_NAMES.admin).slice(0, 160) } },
       { upsert: true, new: true, runValidators: true });
   } catch (error) { if (error.code !== 11000) throw error; }
   return StudentAccount.findOne({ email }).select(fields).lean();
@@ -2652,7 +2652,7 @@ app.get('/api/site/account-session', async (req, res) => {
         ? await ClubAccount.findOne({ email: configuredEmail }).lean()
         : null;
       return res.json({ authenticated: true, type: staff?.role === 'software_development' ? 'club' : 'admin', role: staff?.role === 'software_development' ? staff.role : 'admin',
-        name: staff?.role === 'software_development' ? ROLE_NAMES.software_development : 'Administrator', email: staff?.role === 'software_development' ? staff.email : getConfiguredAdminEmail() || '',
+        name: staff?.role === 'software_development' ? ROLE_NAMES.software_development : ROLE_NAMES.admin, email: staff?.role === 'software_development' ? staff.email : getConfiguredAdminEmail() || '',
         hasStudentDashboard: true, canScan: true,
         dashboards: typeof adminDashboardChoices === 'function'
           ? await adminDashboardChoices({ kind: staff?.role === 'software_development' ? 'staff' : 'admin' })
@@ -7625,7 +7625,7 @@ require('./services/graduates/graduate-routes').registerGraduates(app, {
 });
 require('./services/platform/chats').registerChats(app, {
   StudentAccount, ClubAccount, Club, AccountPhoto: require('./services/accounts/account-photo').AccountPhoto, requireStudentAuth, requireAdmin, getStudent: getStudentAccountFromRequest, getAccount: getClubAccountFromRequest, isActing: req => Boolean(req.adminActing),
-  sameOrigin: isSameOriginRequest, databaseReady: () => dbReady, push: pushNotice, adminEmail: getConfiguredAdminEmail,
+  customRoles: require('./services/staff/custom-staff-role-model').CustomStaffRole, sameOrigin: isSameOriginRequest, databaseReady: () => dbReady, push: pushNotice, adminEmail: getConfiguredAdminEmail,
   clubsOf: async person => (await findStudentClubMemberships(person)).map(({ club, member }) => [club.name, member.position || member.committee || 'Member'])
 });
 require('./services/reports/event-reports').registerEventReports(app, {

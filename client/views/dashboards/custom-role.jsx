@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api as requestJson, el } from '../../lib/helpers.js';
 import { Board, Notifications } from '../../components/staff/requests-board.jsx';
-import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, NumberCard, OverviewPanel, ReviewCard } from '../../components/shared/staff-dashboard.jsx';
+import { ApprovalHead, approvalBodyProps, ApprovalPage, ChatsCard, MenuItem, MenuStart, NumberCard, OverviewPanel, ReviewCard } from '../../components/shared/staff-dashboard.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
@@ -22,6 +22,7 @@ export function Body() {
         <OverviewPanel columns="2" chats={false}>
           <NumberCard label="Waiting for you" note="Open the requests" count="requests" panel="customRequestsPanel" hidden />
           <NumberCard label="All requests" note="Every request you can see" count={{ id: 'customRequestsTotal' }} panel="customRequestsPanel" hidden />
+          <ChatsCard hidden />
         </OverviewPanel>
         <section id="customRequestsPanel" className="committee-inline-panel" hidden></section>
         <section id="customNotificationsPanel" className="committee-inline-panel" hidden></section>
@@ -55,6 +56,7 @@ export function App() {
       }
       setRole(data);
       if (!data.modules.includes('requests')) return;
+      document.querySelectorAll('[data-open-chats]').forEach(item => { item.hidden = false; }); // a role that reviews requests talks to the clubs
       if (!data.stages.length) say('No approval stage uses this role yet, so no requests arrive.');
       const [waiting, all] = await Promise.all([api('/api/workflow/requests?state=review'), api('/api/workflow/requests')]);
       if (!live) return;

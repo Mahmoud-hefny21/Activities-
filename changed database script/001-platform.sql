@@ -449,7 +449,7 @@ CREATE TABLE [dbo].[ChatFile] (
 );
 
 CREATE TABLE [dbo].[ChatMessage] (
-  [office] NVARCHAR(20) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [office] NVARCHAR(40) COLLATE Latin1_General_100_BIN2 NOT NULL,
   [clubId] BIGINT NULL,
   [email] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NOT NULL,
   [staff] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NULL,
@@ -476,7 +476,6 @@ CREATE TABLE [dbo].[ChatMessage] (
   [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
   [_version] BIGINT NOT NULL DEFAULT 0,
   CONSTRAINT [PK_ChatMessage] PRIMARY KEY ([_id]),
-  CHECK ([office] IS NULL OR [office] IN (N'admin', N'supervisor', N'pr', N'english', N'dean', N'sso', N'security', N'miu_events')),
   CHECK ([from] IS NULL OR [from] IN (N'person', N'office')),
   CHECK ([fileId] IS NULL OR (LEN([fileId]) = 24 AND [fileId] NOT LIKE '%[^0-9a-f]%')),
   CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE '%[^0-9a-f]%'))

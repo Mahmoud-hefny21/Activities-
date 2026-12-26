@@ -26,14 +26,16 @@ function table(rows = []) {
   };
 }
 
-async function site(t) {
+async function site(t, added = false) {
   const staff = (email, role, more = {}) => ({ _id: email, email, role, clubId: 0, committee: '', assignedClubIds: [], ...more });
   const accounts = Object.fromEntries([staff('pres1@x', 'president', { clubId: 1 }), staff('vice1@x', 'vice_president', { clubId: 1 }), staff('pres2@x', 'president', { clubId: 2 }), staff('head1@x', 'head', { clubId: 1, committee: 'Media' }),
-    staff('adv1@x', 'supervisor', { assignedClubIds: [1] }), staff('adv2@x', 'supervisor', { assignedClubIds: [2] }), staff('pr@x', 'pr'), staff('sso@x', 'sso'), staff('dean@x', 'dean'), staff('nobodyhead@x', 'head'), staff('english@x', 'english')].map(item => [item.email, item]));
+    staff('adv1@x', 'supervisor', { assignedClubIds: [1] }), staff('adv2@x', 'supervisor', { assignedClubIds: [2] }), staff('pr@x', 'pr'), staff('sso@x', 'sso'), staff('dean@x', 'dean'), staff('nobodyhead@x', 'head'), staff('english@x', 'english'), ...added ? [staff('ev@x', 'custom_events_team')] : []].map(item => [item.email, item]));
   const chats = table(), files = table(), pushed = [];
   const app = express(); app.use(express.json({ limit: '15mb' }));
   const who = req => req.headers['x-who'];
-  registerChats(app, { model: chats, files, ClubAccount: table(Object.values(accounts)), Club: table([{ id: 1, name: 'Club One' }, { id: 2, name: 'Club Two' }]), AccountPhoto: table(),
+  const roles = !added ? [] : [{ key: 'custom_events_team', name: 'Events Team', enabled: true, scope: 'clubs', modules: ['requests'] }, { key: 'custom_readers', name: 'Readers', enabled: true, scope: 'global', modules: ['notifications'] }];
+  if (added) Object.assign(accounts['ev@x'], { assignedClubIds: [1], roleAssignments: [{ role: 'custom_events_team', assignedClubIds: [1] }], customRoles: roles });
+  registerChats(app, { customRoles: table(roles), model: chats, files, ClubAccount: table(Object.values(accounts)), Club: table([{ id: 1, name: 'Club One' }, { id: 2, name: 'Club Two' }]), AccountPhoto: table(),
     StudentAccount: table([{ _id: 's1', email: 'sara@x', name: 'Sara', universityId: '2024/1' }, { _id: 's2', email: 'omar@x', name: 'Omar' }, { _id: 's3', email: 'pres1@x', name: 'Mona' }]), clubsOf: async () => [],
     requireStudentAuth: (req, res, next) => /^(sara|omar)@x$/.test(who(req)) ? (req.studentAccount = { email: who(req) }, next()) : res.status(401).json({}),
     getStudent: async req => /^(sara|omar)@x$/.test(who(req)) ? { email: who(req) } : null,
@@ -49,12 +51,12 @@ async function site(t) {
   };
   const contact = async (user, side, title, q = '') => (await call(user, side, 'GET', `/contacts?q=${q}`)).data.find(item => item.title === title || item.email === title);
   const say = (user, side, id, text, more = {}) => call(user, side, 'POST', `/${id}`, { text, key: `message-${++key}`, ...more });
-  return { call, contact, say, chats, files, pushed };
+  return { call, contact, say, chats, files, pushed, roles };
 }
 
 test('chat: only the two sides and the administrator open a conversation', async t => {
   const { call, contact, say, chats, pushed } = await site(t);
-  assert.deepEqual((await call('pres1@x', 'club', 'GET', '/contacts')).data.map(item => item.title), ['Administrator', 'Faculty Advisor', 'Public Relations', 'English Department', 'Dean of Student Life', 'Student Support Office', 'Security Office', 'University Events']);
+  assert.deepEqual((await call('pres1@x', 'club', 'GET', '/contacts')).data.map(item => item.title), ['MIU Administrator', 'Faculty Advisor', 'Public Relations', 'English Department', 'Dean of Student Life', 'Student Support Office', 'Security Office', 'University Events']);
   const advisor = (await contact('pres1@x', 'club', 'Faculty Advisor')).id, pr = (await contact('pres1@x', 'club', 'Public Relations')).id;
   assert.equal((await say('pres1@x', 'club', advisor, 'A question')).status, 201);
   assert.equal((await say('pres1@x', 'club', pr, 'For PR only')).status, 201);
@@ -83,7 +85,7 @@ test('chat: only the two sides and the administrator open a conversation', async
 test('chat: in an office\'s dashboard the administrator writes to any club as that office; in a club\'s, only reads', async t => {
   const { call, contact, say, chats, pushed } = await site(t), as = { 'x-acting': '1' };
   for (const office of ['pr@x', 'english@x', 'dean@x', 'sso@x']) {
-    const clubs = (await call(office, 'club', 'GET', '/contacts', undefined, as)).data;
+    const clubs = (await call(office, 'club', 'GET', '/contacts', undefined, as)).data.filter(item => !item.team);
     assert.deepEqual(clubs.map(item => item.email).sort(), ['pres1@x', 'pres2@x', 'vice1@x'], office);
     assert.equal((await call(office, 'club', 'POST', `/${clubs[0].id}`, { text: `From ${office}`, key: 'acting-1' }, as)).status, 201, office);
   }
@@ -100,17 +102,43 @@ test('chat: in an office\'s dashboard the administrator writes to any club as th
 });
 
 test('chat: a club writes to the administrator, who answers it', async t => {
-  const { call, contact, say, pushed } = await site(t), id = (await contact('pres1@x', 'club', 'Administrator')).id;
+  const { call, contact, say, pushed } = await site(t), id = (await contact('pres1@x', 'club', 'MIU Administrator')).id;
   assert.equal((await say('pres1@x', 'club', id, 'From the club')).status, 201);
   assert.deepEqual((await call('admin', 'admin', 'GET', '?count=1')).data, { fresh: 1, open: 0 });
   assert.equal((await say('admin', 'admin', id, 'Answer')).status, 201);
   assert.deepEqual(pushed.map(item => [item.emails[0], item.link.split('?')[0]]), [['admin@x', '/admin/support'], ['pres1@x', '/club-dashboard']]);
-  const found = async q => (await call('admin', 'admin', 'GET', `/contacts?q=${q}`)).data.map(item => item.note);
+  const found = async q => (await call('admin', 'admin', 'GET', `/contacts?q=${q}`)).data.filter(item => !item.team).map(item => item.note);
   assert.deepEqual(await found(''), ['Club One · President', 'Club One · Vice President', 'Club Two · President'], 'every club can be chosen at once');
   assert.deepEqual([await found('two'), await found('omar')], [['Club Two · President'], ['omar@x']]);
   for (const user of ['vice1@x', 'pr@x', 'adv1@x']) assert.equal((await call(user, 'club', 'GET', `/${id}`)).status, 403, user);
   const former = Buffer.from(JSON.stringify(['admin', 2, 'pres1@x', ''])).toString('base64url');
   assert.equal((await say('admin', 'admin', former, 'x')).status, 409, 'not a leader of that club');
+});
+
+test('chat: the administrator writes to an office, which sees "MIU Administrator" and answers', async t => {
+  const { call, contact, say, pushed } = await site(t), list = async (user, side) => (await call(user, side, 'GET')).data;
+  const offices = (await call('admin', 'admin', 'GET', '/contacts')).data.filter(item => item.team);
+  assert.deepEqual(offices.map(item => [item.title, item.email]), [['Public Relations', ''], ['English Department', ''], ['Dean of Student Life', ''], ['Student Support Office', ''], ['Security Office', ''], ['University Events', ''], ['Faculty Advisor', 'adv1@x'], ['Faculty Advisor', 'adv2@x']]);
+  const id = offices[0].id;
+  assert.equal((await contact('pr@x', 'club', 'MIU Administrator')).id, id, 'the office can start it too');
+  assert.equal((await say('admin', 'admin', id, 'Hello PR')).status, 201);
+  assert.deepEqual([pushed.at(-1).emails, pushed.at(-1).message, pushed.at(-1).link.split('?')[0]], [['pr@x'], 'From MIU Administrator', '/dashboards/pr-dashboard.html']);
+  assert.deepEqual((await list('pr@x', 'club')).map(item => [item.title, item.fresh, item.canWrite]), [['MIU Administrator', true, true]]);
+  assert.deepEqual((await call('admin', 'admin', 'GET', '?count=1')).data, { fresh: 0, open: 0 }, 'their own message is not unread');
+  assert.equal((await call('pr@x', 'club', 'PUT', `/${id}/read`, { until: new Date(Date.now() + 1000) })).status, 200);
+  assert.ok((await call('admin', 'admin', 'GET', `/${id}`)).data.messages[0].read);
+  assert.equal((await say('pr@x', 'club', id, 'Hello')).status, 201);
+  assert.deepEqual([pushed.at(-1).emails, pushed.at(-1).link.split('?')[0]], [['admin@x'], '/admin/support']);
+  assert.deepEqual((await list('admin', 'admin')).map(item => [item.title, item.team, item.fresh, item.last.mine]), [['Public Relations', true, true, false]]);
+  assert.deepEqual((await call('admin', 'admin', 'GET', '?count=1')).data, { fresh: 1, open: 0 });
+  assert.equal((await call('admin', 'admin', 'PUT', `/${id}/delete`, { until: new Date(Date.now() + 1000) })).status, 200);
+  assert.equal((await list('admin', 'admin')).length, 0); assert.equal((await list('pr@x', 'club')).length, 1, 'the office keeps it');
+  for (const user of ['dean@x', 'adv1@x', 'pres1@x', 'nobody']) assert.ok([401, 403].includes((await call(user, 'club', 'GET', `/${id}`)).status), user);
+  // Each Faculty Advisor has their own.
+  assert.equal((await say('admin', 'admin', offices[6].id, 'For advisor one')).status, 201);
+  assert.deepEqual(pushed.at(-1).emails, ['adv1@x']);
+  assert.equal((await say('adv1@x', 'club', offices[6].id, 'Thanks')).status, 201);
+  assert.equal((await call('adv2@x', 'club', 'GET', `/${offices[6].id}`)).status, 403);
 });
 
 test('chat: read, answered, ended, started again; every side keeps the old messages', async t => {
@@ -184,4 +212,24 @@ test('chat lists: deleting and marking as read change only the list of whoever p
   assert.deepEqual((await call('pr@x', 'club', 'GET', `/${id}`)).data.messages.map(item => item.text), ['A second one']);
   assert.equal((await list('admin', 'admin'))[0].last.text, 'A second one');
   assert.equal((await call('pres1@x', 'club', 'GET', `/${id}`)).data.messages.length, 2);
+});
+
+test('chat: a role added in Admin that reviews requests is an office by itself, until it is deleted', async t => {
+  const { call, contact, say, pushed, roles } = await site(t, true), titles = async (...who) => (await call(...who, 'GET', '/contacts')).data.map(item => item.title);
+  assert.ok((await titles('pres1@x', 'club')).includes('Events Team'));
+  assert.ok(!(await titles('pres1@x', 'club')).includes('Readers'), 'a role without requests has no chats');
+  assert.ok(!(await titles('pres2@x', 'club')).includes('Events Team'), 'nobody in the role works with this club');
+  assert.ok((await titles('admin', 'admin')).includes('Events Team'));
+  const { id } = await contact('pres1@x', 'club', 'Events Team');
+  assert.equal((await say('pres1@x', 'club', id, 'Hello team')).status, 201);
+  assert.deepEqual([pushed.at(-1).emails, pushed.at(-1).link.split('&')[0]], [['ev@x'], '/dashboards/custom-role.html?role=custom_events_team']);
+  assert.equal((await say('ev@x', 'club', id, 'Hello club')).status, 201);
+  assert.equal((await call('pr@x', 'club', 'GET', `/${id}`)).status, 403);
+  const other = Buffer.from(JSON.stringify(['custom_events_team', 2, 'pres2@x', ''])).toString('base64url');
+  assert.equal((await call('ev@x', 'club', 'GET', `/${other}`)).status, 403, 'only the clubs of the person');
+  roles.shift();
+  assert.ok(!(await titles('pres1@x', 'club')).includes('Events Team'));
+  const { data } = await call('pres1@x', 'club', 'GET', `/${id}`);
+  assert.deepEqual([data.title, data.canWrite, data.messages.length], ['Events Team', false, 2], 'still there to read');
+  assert.equal((await say('pres1@x', 'club', id, 'Anyone?')).status, 409);
 });

@@ -20,7 +20,7 @@ async function open(role) {
 test('a role made by the administrator shows its name, its tools and its requests', async () => {
   const page = await open({ stages: [{ type: 'event', stage: 'Media check' }] });
   expect(page.querySelector('#committeeTitle').textContent).toBe('Media Team');
-  expect([...page.querySelectorAll('.committee-sidebar-link:not([hidden])')].map(link => link.firstChild.textContent.trim())).toEqual(['Overview', 'Approval requests', 'Notifications']);
+  expect([...page.querySelectorAll('.committee-sidebar-link:not([hidden])')].map(link => link.firstChild.textContent.trim())).toEqual(['Overview', 'Approval requests', 'Notifications', 'Club messages']);
   expect(window.dashboardUnread.update).toHaveBeenCalledWith('requests', ['content1']);
   expect(page.querySelector('#customRequestsTotal').textContent).toBe('2');
   expect(page.querySelector('#customRequestsPanel').textContent).toContain('Fair');

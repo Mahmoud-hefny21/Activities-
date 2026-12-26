@@ -124,6 +124,7 @@ test('direct email worker sends external mail, excludes notification-only messag
   await f.engine.sendMessage(admin, payload);
   for (let i = 0; i < 30 && f.notifications.rows[0].emailStatus !== 'sent'; i++) await new Promise(resolve => setTimeout(resolve, 5));
   assert.equal(f.notifications.rows[0].emailStatus, 'sent');
+  assert.deepEqual(sent[0].from, { name: 'MIU Administrator', address: 'site@example.test' });
   assert.equal(sent.length, 1); assert.equal(sent[0].to, 'external@example.test'); assert.equal(sent[0].subject, 'Hello'); assert.equal(sent[0].text, 'Dear Sir or Madam,\n\nExternal message\n\nKind regards,\nMIU Activities Team\nMisr International University'); assert.doesNotMatch(sent[0].html, /<a /);
   await f.engine.sendMessage(admin, { ...payload, requestId: crypto.randomUUID(), email: owner.email, channel: 'notification' });
   await f.engine.deliver(); assert.equal(sent.length, 1);

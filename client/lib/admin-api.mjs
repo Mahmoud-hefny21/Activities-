@@ -69,7 +69,7 @@ export const ROLE_LABELS = { ...ROLE_NAMES, student: 'Student' };
 // `names` holds the custom roles, so a record shows "Media team" and never "custom_ctekxmlepzvdhdfa".
 export function roleLabel(role, names = {}) {
   const key = String(role || '');
-  if (key.startsWith('admin:')) return `Administrator acting as ${roleLabel(key.slice(6), names)}`;
+  if (key.startsWith('admin:')) return `${ROLE_NAMES.admin} acting as ${roleLabel(key.slice(6), names)}`;
   return ROLE_LABELS[key.toLowerCase()] || names[key] || (key.startsWith('custom_') ? 'Custom role' : plain(key) || 'Staff');
 }
 

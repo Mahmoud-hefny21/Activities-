@@ -5,6 +5,7 @@ const { staffRoleAssignments } = require('../staff/staff-google-auth');
 const { WorkflowDefinition, WorkflowNotification } = require('./workflow-models');
 const { emailInTemplate } = require('../platform/admin-emails');
 const { greetsAlready } = require('../platform/email-greeting');
+const ROLE_NAMES = require('../staff/role-names.json');
 // An email nobody could send for three days is old news. Without this limit, a site that gets its mail server later
 // would send every notice since its first day at once. "Retry" sets nextAttemptAt again, so that still works.
 const EMAIL_MAX_AGE_MS = 3 * 24 * 60 * 60 * 1000;
@@ -468,7 +469,9 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
           const greeting = job.kind === 'message' && greetsAlready(job.message) ? '' : await greetingFor(job.recipientEmail);
           const template = job.delivery?.template;
           if (template && !templates.has(template)) templates.set(template, await emailTemplate(template));
-          const delivery = await sender.sendMail({ from: env.EMAIL_FROM, to: job.recipientEmail, subject: (job.kind === 'message' ? '' : 'MIU Activities: ') + content.title, ...await emailInTemplate(templates.get(template), { ...content, greeting, heading: job.kind !== 'message',
+          // What the administrator writes comes from "MIU Administrator", at the site's own address.
+          const from = job.delivery?.senderEmail ? { name: ROLE_NAMES.admin, address: env.EMAIL_FROM.match(/<([^>]+)>/)?.[1] || env.EMAIL_FROM } : env.EMAIL_FROM;
+          const delivery = await sender.sendMail({ from, to: job.recipientEmail, subject: (job.kind === 'message' ? '' : 'MIU Activities: ') + content.title, ...await emailInTemplate(templates.get(template), { ...content, greeting, heading: job.kind !== 'message',
             button: job.kind === 'message' && job.delivery?.channel === 'email' ? null : { label: ['message', 'configuration'].includes(job.kind) ? 'Open MIU Activities' : 'Open the request', url: new URL(job.link, origin).toString() } }), messageId: `<workflow-${job.eventKey}@miu-clubs.local>` });
           if (delivery.rejected?.length || Array.isArray(delivery.accepted) && !delivery.accepted.length) throw new Error('EMAIL_REJECTED');
           await transaction(async session => {

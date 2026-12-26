@@ -1,6 +1,7 @@
 // The administrator edits or deletes a club's published event, post, booth or sponsor from the admin dashboard.
 // An item is named by its club, its list and its place in that list; the client also sends the title it showed, so a
 // list that changed in between never edits or deletes the wrong item.
+const ROLE_NAMES = require('../staff/role-names.json');
 const KINDS = { events: 'event', posts: 'feed', booths: 'booth', sponsors: 'sponsor' };
 const TEXT = { title: 140, location: 140, sponsorName: 140, sponsorCompany: 140, boothName: 140, boothLocation: 140,
   description: 2000, sponsorDescription: 2000, boothDescription: 2000 };
@@ -71,7 +72,7 @@ function registerAdminPublishedContent(app, { Club, ContentRequest, sameOrigin, 
       record.status = 'deleted';
       record.deletedAt = new Date();
       record.publishedAt = undefined;
-      record.clubNotice = contentNotice('Administrator', 'delete', record.type);
+      record.clubNotice = contentNotice(ROLE_NAMES.admin, 'delete', record.type);
       appendWorkflowEvent(record, 'admin', 'deleted', previous, 'deleted', '', actor());
     }
     await club.save();

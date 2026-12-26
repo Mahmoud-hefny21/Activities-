@@ -81,6 +81,13 @@ test('Start chat: the list shows the conversations, and the button everyone who 
   expect(await screen.findByLabelText('Write a message')).toBeTruthy();
 });
 
+test('looking at a list where nobody can be written to: "View only", and no Start chat', async () => {
+  const person = { id: 'a', title: 'Public Relations', note: '', email: '', photo: '', canWrite: false, waiting: 0, fresh: false, last: null };
+  vi.stubGlobal('fetch', vi.fn(async url => new Response(JSON.stringify(/contacts/.test(url) ? [person] : []), { status: 200 })));
+  render(<><button type="button" data-open-chats="">Open</button><Chats /></>); fireEvent.click(screen.getByText('Open'));
+  expect(await screen.findByText('View only')).toBeTruthy(); expect(screen.queryByText('Start chat')).toBeNull();
+});
+
 test('"min ago" in the list counts on by itself', () => {
   vi.useFakeTimers({ now: new Date('2026-12-27T10:00:00Z') });
   try {

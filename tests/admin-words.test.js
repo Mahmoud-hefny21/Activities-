@@ -18,7 +18,7 @@ test('the activity log names what happened in plain words', async () => {
 });
 test('roles never show their code', async () => {
   const { roleLabel } = await import('../client/lib/admin-api.mjs');
-  assert.equal(roleLabel('admin:dean'), 'Administrator acting as Dean of Student Life');
+  assert.equal(roleLabel('admin:dean'), 'MIU Administrator acting as Dean of Student Life');
   assert.equal(roleLabel('custom_abc', { custom_abc: 'Media team' }), 'Media team');
   assert.equal(roleLabel('custom_abc'), 'Custom role');
 });

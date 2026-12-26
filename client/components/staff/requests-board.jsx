@@ -90,7 +90,7 @@ export function Notifications({ admin = false, reloadRef, onReady, wrap = true, 
             <div>
               <strong>{item.title}</strong>
               <p className="workflow-message-body">{item.message}</p>
-              <small>{`${admin ? item.recipientEmail + ' · ' : ''}${item.delivery?.channel === 'notification' ? 'In-app notification' : 'Email: ' + item.emailStatus}${item.delivery?.channel === 'both' ? ' · In-app notification available' : ''} · ${dateTime(item.createdAt)}`}</small>
+              <small>{`${admin ? item.recipientEmail + ' · ' : ''}${item.delivery?.senderEmail ? `From ${ROLE_NAMES.admin} · ` : ''}${item.delivery?.channel === 'notification' ? 'In-app notification' : 'Email: ' + item.emailStatus}${item.delivery?.channel === 'both' ? ' · In-app notification available' : ''} · ${dateTime(item.createdAt)}`}</small>
             </div>
             <div className="workflow-actions">
               {item.kind !== 'message' && <a className="primary-btn" href={item.link}>Open request</a>}
@@ -522,7 +522,7 @@ function RequestView({ data, kind, id, reload, onDeleted }) {
               {event.fields && <p>{'Fields: ' + event.fields.join(', ')}</p>}
               {(event.before || event.values) && <details><summary>{event.before ? 'Values before the change' : 'Submitted details'}</summary><HistoryValues values={event.before || event.values} fields={data.fields} /></details>}
               {event.after && <details><summary>Values after the change</summary><HistoryValues values={event.after} fields={data.fields} /></details>}
-              {event.onBehalfOfRole && <p className="workflow-note">{'Administrator on behalf of ' + roleName(event.onBehalfOfRole)}</p>}
+              {event.onBehalfOfRole && <p className="workflow-note">{`${ROLE_NAMES.admin} on behalf of ` + roleName(event.onBehalfOfRole)}</p>}
             </li>
           ))}
         </ol>

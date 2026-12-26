@@ -60,6 +60,7 @@ function harness() {
     }
   };
   context.loadAdminAuthState = async () => context.adminAuthState;
+  context.ROLE_NAMES = require('../services/staff/role-names.json');
   context.pageAccess = require('../services/staff/page-access');
   vm.createContext(context);
   vm.runInContext(slice('function createAdminSession()', 'function setAdminSessionCookie('), context);

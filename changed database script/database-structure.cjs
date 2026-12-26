@@ -20,6 +20,7 @@ async function missingStructure() {
   if (await one("SELECT COUNT(*) AS total FROM sys.views WHERE schema_id = SCHEMA_ID(N'dbo') AND name IN (N'EventList', N'EventRequest', N'FeedRequest', N'SponsorRequest', N'BoothRequest', N'EntryPermitRequest', N'YearPlanRequest')") < 7) missing.push('the views that make events and requests easy to read');
   // Only an empty one is removed (028), so one with rows is not missing work.
   if (await one("SELECT COUNT(*) AS total FROM sys.partitions WHERE object_id = OBJECT_ID(N'dbo.StudentEmailCode') AND index_id < 2 AND rows = 0")) missing.push('the empty table of the old email codes is still there');
+  if (!await one("SELECT COUNT(*) AS total FROM sys.check_constraints WHERE parent_object_id = OBJECT_ID(N'dbo.ChatMessage') AND name = N'CK_ChatMessage_Office'")) missing.push('a role added in Admin cannot have chats yet');
   return missing;
 }
 

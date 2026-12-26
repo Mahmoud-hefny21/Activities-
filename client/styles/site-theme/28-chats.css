@@ -3,6 +3,13 @@
 .chat svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .chat-note { display: flex; flex: none; align-items: center; gap: 8px; min-height: 32px; padding: 8px 12px; border-bottom: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-muted); font-size: .84rem; font-weight: 600; }
 .chat-note > span { flex: 1 1 auto; min-width: 0; }
+.chat-note > .chat-avatar { flex: none; width: 36px; height: 36px; }
+.chat-with { flex: 1 1 auto; min-width: 0; }
+.chat-with strong { display: block; color: var(--text-main); font-weight: 700; }
+.chat-with dl { display: flex; flex-wrap: wrap; gap: 0 14px; margin: 2px 0 0; font-size: .78rem; }
+.chat-with dl div { display: flex; gap: 5px; min-width: 0; }
+.chat-with dt { font-weight: 500; }
+.chat-with dd { margin: 0; color: var(--text-main); overflow-wrap: anywhere; }
 .chat-note input { width: 100%; min-height: 42px; margin: 0; padding: 0 16px; border: 1px solid var(--border-color); border-radius: 999px; background: var(--bg-soft); color: var(--text-main); font: inherit; font-size: 1rem; }
 .chat-messages { display: flex; flex: 1 1 0; flex-direction: column; gap: 8px; min-height: 0; margin: 0; padding: 14px; overflow-y: auto; overscroll-behavior: contain; list-style: none; }
 .chat-messages > :first-child { margin-top: auto; }
@@ -54,7 +61,7 @@
 .chat-write { display: flex; align-items: center; min-width: 0; overflow: hidden; border: 1px solid var(--border-color); border-radius: 22px; background: var(--bg-soft); }
 .chat-write:focus-within { border-color: var(--primary-700); }
 /* Always two lines high: older lines go up while the person writes. The space above and below is a margin, so no line is cut in half. */
-html body .chat .chat-write textarea:not(#_a, #_b) { flex: 1 1 auto; box-sizing: border-box; min-width: 0; width: auto; height: 44px !important; min-height: 0 !important; margin: 9px 0 9px 16px; padding: 0 !important; border: 0 !important; border-radius: 0 !important; outline: 0; background: transparent !important; box-shadow: none !important; color: var(--text-main); font: inherit; font-size: 1rem; line-height: 22px; overflow-wrap: anywhere; resize: none; }
+html body .chat .chat-write textarea:not(#_a, #_b) { flex: 1 1 auto; box-sizing: border-box; min-width: 0; width: auto; height: 44px !important; min-height: 0 !important; margin: 9px 0 9px 16px; padding: 0 !important; border: 0 !important; border-radius: 0 !important; outline: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--text-main); font: inherit; font-size: 1rem; line-height: 22px; overflow-wrap: anywhere; resize: none; }
 /* One line stands in the middle of the box, two lines fill it; the box itself never changes. */
 @supports (field-sizing: content) { html body .chat .chat-write textarea:not(#_a, #_b) { field-sizing: content; height: auto !important; max-height: 44px; } .chat-write { height: 64px; cursor: text; } }
 @supports not (field-sizing: content) { .chat .chat-write textarea:placeholder-shown { line-height: 44px !important; } }
@@ -68,7 +75,7 @@ html body .chat .chat-write textarea:not(#_a, #_b) { flex: 1 1 auto; box-sizing:
 .chat-chosen button { width: 32px; height: 32px; margin-left: auto; padding: 0; border: 0; border-radius: 50%; background: var(--bg-soft); color: inherit; font-size: 1.1rem; cursor: pointer; }
 .chat-end { flex: none; min-height: 32px; padding: 0 13px; border: 1px solid var(--border-color); border-radius: 999px; background: transparent; color: var(--primary-700); font: inherit; font-size: .8rem; font-weight: 700; white-space: nowrap; cursor: pointer; }
 .chat-end.is-back { display: grid; place-items: center; width: 36px; min-height: 36px; padding: 0; }
-.chat .chat-end.is-back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+:is(.chat, .chat-note) .chat-end.is-back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .chat-end.is-start { min-height: 36px; margin-left: auto; border-color: transparent; background: #8e1b2c; color: #fff !important; }
 .chat-closed { display: grid; flex: none; justify-items: center; margin: 0; padding: 14px; border-top: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-muted); font-size: .88rem; }
 .chat-list { display: flex; flex: 1 1 0; flex-direction: column; min-height: 0; margin: 0; padding: 6px; overflow-y: auto; background: var(--bg-panel); list-style: none; }

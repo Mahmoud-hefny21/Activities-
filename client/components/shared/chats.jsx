@@ -16,8 +16,10 @@ async function write(method, url, body, failed) {
 }
 // Loading did not work: the reason, and a button to ask again at once (it is also asked again by itself).
 const Problem = ({ text, retry }) => <>{text.replace(/ Try again\.$/, '')}<button type="button" className="primary-btn" onClick={retry}>Try again</button></>;
-const Back = ({ onClick }) => <button type="button" className="chat-end is-back" aria-label="All messages" title="All messages" onClick={onClick}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg></button>;
+export const Back = ({ onClick }) => <button type="button" className="chat-end is-back" aria-label="All messages" title="All messages" onClick={onClick}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" /></svg></button>;
 const problem = () => window.showSavedToast?.({ title: 'Not saved. Try again.', variant: 'error' });
+
+const Face = ({ title, photo }) => <span className="chat-avatar" aria-hidden="true">{photo ? <img src={photo} alt="" /> : title.trim().charAt(0).toUpperCase()}</span>;
 
 // whole: always the full history (the offices and the administrator). Otherwise a new chat starts empty and the old ones stay
 // behind "Old chats". extra: more in the line above the messages. onData: what was loaded, for the page around it.
@@ -78,7 +80,10 @@ export function Conversation({ side, id, whole = true, empty = 'No messages yet'
   };
   const canWrite = data?.canWrite, before = !whole && all.length > (ended ? shown.length : current.length);
   const status = !data || !canWrite ? '' : current.length ? current.at(-1).from === data.me ? 'Waiting for an answer' : data.me === 'office' ? ask : 'Answered' : '';
-  const note = (extra || status || before || canWrite && current.length > 0) && <>{extra}<span>{status}</span>
+  // One line over every conversation: who it is with, where it stands and, for the administrator, who the person is.
+  const facts = (data?.facts || []).filter(([, value]) => value);
+  const note = (extra || data?.title) && <>{extra}{data?.title && <Face {...data} />}<div className="chat-with"><strong>{status || data?.title}</strong>
+    {facts.length > 0 && <dl>{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>}</div>
     {before && <button type="button" className="chat-end" onClick={() => setOld(value => !value)}>{old ? 'Hide old chats' : 'Old chats'}</button>}
     {canWrite && current.length > 0 && <button type="button" className="chat-end" onClick={() => void end()}>End chat</button>}</>;
   return <Chat thread={`${side}:${id}`} messages={shown} me={data?.me} newFrom={newFrom} note={note} onSend={send} onReact={canWrite ? react : undefined}
@@ -136,7 +141,7 @@ function Ago({ at }) {
 // One conversation or person in a list. about: one more line under the name (the administrator sees everyone's).
 // picked: what usePicked answers for it.
 export const Row = ({ item, about, onOpen, picked }) => <li className="chat-item"><button type="button" className="chat-row" onClick={() => onOpen(item)}>
-  <span className="chat-avatar" aria-hidden="true">{item.photo ? <img src={item.photo} alt="" /> : item.title.trim().charAt(0).toUpperCase()}</span>
+  <Face {...item} />
   <span className="chat-who"><strong>{item.title}</strong>{about && <small className="chat-about">{about}</small>}<small>{item.last ? `${item.last.mine ? item.canWrite ? 'You: ' : `${item.office}: ` : ''}${item.last.text}` : item.note}</small></span>
   <span className="chat-when">{item.last && <Ago at={item.last.at} />}{item.waiting > 0 && <b className="sidebar-unread-badge" data-badge-state={item.fresh ? 'unread' : 'pending'}>{item.waiting}</b>}</span></button>
   {picked && <><button type="button" className="chat-pick" aria-pressed={picked.on} aria-label={`Select: ${item.title}`} title="Select" onClick={picked.toggle}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" /></svg></button>
@@ -161,7 +166,7 @@ function List({ onOpen }) {
   return <div className="chat">
     {data && <div className="chat-note">
       {starting && <Back onClick={() => turn(false)} />}
-      {list.length > 9 ? <input type="search" aria-label="Search a person or a club" placeholder="Search" value={query} onChange={event => setQuery(event.target.value)} /> : <span>{starting ? 'Choose who to write to' : ''}</span>}
+      {list.length > 9 ? <input type="search" aria-label="Search a person or a club" placeholder="Search" value={query} onChange={event => setQuery(event.target.value)} /> : <span>{starting ? 'Choose who to write to' : data.people.length && !data.people.some(item => item.canWrite) ? 'View only' : ''}</span>}
       {!starting && data.people.some(item => item.canWrite) && <button type="button" className="chat-end is-start" onClick={() => turn(true)}>Start chat</button>}</div>}
     <ul className="chat-list">{found.map(item => <Row key={item.id} item={starting ? { ...item, last: null, waiting: 0 } : item} picked={!starting && picks.pick(item)} onOpen={onOpen} />)}
       {!found.length && <li className="chat-empty">{error ? <Problem text={error} retry={() => again.current()} /> : !data ? 'Loading…' : query ? 'Nobody matches' : starting ? 'Nobody to write to' : 'No messages yet'}</li>}</ul>

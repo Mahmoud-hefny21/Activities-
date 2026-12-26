@@ -91,7 +91,7 @@ function virtualAccount(selection, identity, { allClubIds = [], customRole = nul
   return {
     _id: base?._id || `site-admin:${identity.email}`,
     email: identity.email,
-    name: base?.name || 'Administrator',
+    name: base?.name || STAFF_ROLE_LABELS.admin,
     ...(base?.googleSub ? { googleSub: base.googleSub } : {}),
     sessionVersion: Number(base?.sessionVersion) || 0,
     ...assignment,
