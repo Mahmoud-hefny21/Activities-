@@ -149,13 +149,13 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
   const start = source.indexOf('async function createContentRequest(req, res, type)');
   const end = source.indexOf("app.put('/api/club/content/:id'", start);
   vm.runInContext(source.slice(start, end), context);
-  const req = { body: { title: 'Proposal', submit: true, attendanceAudience: 'all_students', date: '2090-01-01', time: '10:00', endTime: '12:00', location: 'Hall', description: 'Text' }, clubAccount: { clubId: 1, role: 'president', email: 'club@example.edu' }, params: { id: '1' } };
+  const req = { body: { title: 'Proposal', submit: true, attendanceAudience: 'all_students', date: '2020-01-01', time: '10:00', endTime: '12:00', location: 'Hall', description: 'Text' }, clubAccount: { clubId: 1, role: 'president', email: 'club@example.edu' }, params: { id: '1' } };
   let code = 200;
   const res = { status(value) { code = value; return this; }, json() {} };
   await context.createContentRequest({ ...req, body: { title: 'Proposal', submit: true } }, res, 'event');
   assert.equal(code, 400);
   assert.equal(record, undefined);
-  for (const wrong of [{ endTime: '' }, { endTime: '09:00' }, { date: '2020-01-01' }, { location: ' ' }]) {
+  for (const wrong of [{ endTime: '' }, { endTime: '09:00' }, { location: ' ' }]) {
     await context.createContentRequest({ ...req, body: { ...req.body, ...wrong } }, res, 'event');
     assert.equal(code, 422);
     assert.equal(record, undefined);

@@ -327,8 +327,6 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
     const missing = submit && REQUIRED[type]?.find(([, , id]) => !read(id));
     if (missing) return refuse(`${missing[1]} is required.`, missing[2]);
     if (type === 'event' && read('timeInput') && read('endTimeInput') && read('endTimeInput') <= read('timeInput')) return refuse('End time must be after the start time.', 'endTimeInput');
-    const day = type === 'booth' ? 'boothOpenDateInput' : 'dateInput';
-    if (submit && REQUIRED[type]?.some(([, , id]) => id === day) && read(day) < localInputValue(new Date()).slice(0, 10)) return refuse('Choose a date that has not passed.', day);
     let payload;
     try { payload = { ...(page.current.collect ? await page.current.collect(form, setFeedback) : {}), submit }; }
     catch (error) { setFeedback(error.message || 'Could not upload this media. Try again.'); return; }

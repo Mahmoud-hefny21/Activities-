@@ -125,8 +125,7 @@ test('an event missing something needed is refused before any request; a draft i
   }
   expect(await submit()).toBe('End time must be after the start time.');
   set('#endTimeInput', '15:00');
-  expect(await submit()).toBe('Choose a date that has not passed.');
-  set('#dateInput', '2090-01-01');
+  // An old date is fine: clubs also enter their past events.
   expect(await submit()).toBe('Add an image before submitting this content for review.');
   expect(sent).toEqual([]);
   set('#locationInput', '');

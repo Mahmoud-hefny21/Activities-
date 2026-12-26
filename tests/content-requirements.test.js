@@ -3,27 +3,25 @@ const assert = require('node:assert/strict');
 const { reviewProblem, correctionProblem } = require('../services/content/content-requirements');
 const P = require('../services/workflow/workflow-policy');
 
-const today = '2026-12-26';
-const event = { date: today, time: '10:00', endTime: '12:00', location: 'Hall', attendanceAudience: 'members', description: 'Text' };
+const event = { date: '2020-03-01', time: '10:00', endTime: '12:00', location: 'Hall', attendanceAudience: 'members', description: 'Text' };
 const booth = { boothPurpose: 'Games', boothLocation: 'Hall', boothSetupDate: '2026-12-27', boothOpenDate: '2026-12-28', boothCloseDate: '2026-12-29', boothContact: 'Sara', date: '2026-12-28' };
 const sponsor = { sponsorCompany: 'Co', sponsorContact: 'Sara', sponsorEmail: 's@co.test', sponsorPhone: '0100 000 0000', sponsorAmount: '5000', sponsorDescription: 'Text' };
 
 test('a request goes to review only when it is complete and its dates make sense', () => {
-  const event_ = change => reviewProblem('event', { ...event, ...change }, today);
+  const event_ = change => reviewProblem('event', { ...event, ...change });
   assert.equal(event_({}), '');
   assert.equal(event_({ endTime: '' }), 'End time is required.');
   assert.equal(event_({ endTime: '10:00' }), 'End time must be after the start time.');
   assert.equal(event_({ time: '99:00' }), 'Choose a valid time.');
   assert.equal(event_({ date: '2026-02-30' }), 'Choose a valid date.');
-  assert.equal(event_({ date: '2026-12-25' }), 'Choose a date that has not passed.');
-  assert.equal(event_({ publishAt: new Date('2026-12-28T10:00:00Z') }), 'Choose a publication time before the event.');
-  assert.equal(reviewProblem('booth', booth, today), '');
-  assert.equal(reviewProblem('booth', { ...booth, boothCloseDate: '2026-12-27' }, today), 'Closing date must be on or after the opening date.');
-  assert.equal(reviewProblem('booth', { ...booth, boothSetupDate: '2026-12-29' }, today), 'Opening date must be on or after the setup date.');
-  assert.equal(reviewProblem('sponsor', sponsor, today), '');
-  assert.equal(reviewProblem('sponsor', { ...sponsor, sponsorEmail: 'x' }, today), 'Please enter a valid email address.');
-  assert.equal(reviewProblem('sponsor', { ...sponsor, sponsorPhone: '12' }, today), 'Please enter a valid phone number.');
-  assert.equal(reviewProblem('feed', {}, today), '');
+  assert.equal(event_({ publishAt: new Date('2090-01-01T10:00:00Z') }), '', 'an old event can still be published');
+  assert.equal(reviewProblem('booth', booth), '');
+  assert.equal(reviewProblem('booth', { ...booth, boothCloseDate: '2026-12-27' }), 'Closing date must be on or after the opening date.');
+  assert.equal(reviewProblem('booth', { ...booth, boothSetupDate: '2026-12-29' }), 'Opening date must be on or after the setup date.');
+  assert.equal(reviewProblem('sponsor', sponsor), '');
+  assert.equal(reviewProblem('sponsor', { ...sponsor, sponsorEmail: 'x' }), 'Please enter a valid email address.');
+  assert.equal(reviewProblem('sponsor', { ...sponsor, sponsorPhone: '12' }), 'Please enter a valid phone number.');
+  assert.equal(reviewProblem('feed', {}), '');
 });
 
 test('a correction cannot empty or contradict the request; one sent before end times existed is not stuck', () => {
