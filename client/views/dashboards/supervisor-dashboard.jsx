@@ -6,6 +6,7 @@ import { CollaboratorStatuses } from '../../components/content/collaboration.jsx
 import { DetailsPrompt } from '../../components/student/details-prompt.jsx';
 import { AttentionList } from '../../components/staff/staff-attention.jsx';
 import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/speaker-invitations.jsx';
+import { ClubMembers } from '../../components/staff/advisor-members.jsx';
 import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
 import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, StaffBanner } from '../../components/shared/staff-dashboard.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
@@ -26,6 +27,7 @@ export function Body() {
         <h3>CLUB</h3>
         <MenuItem data-panel="events">Events</MenuItem>
         <MenuItem data-panel="registrations">Registrations</MenuItem>
+        <MenuItem data-panel="members">Club members</MenuItem>
         <h3>REQUESTS</h3>
         <MenuItem data-panel="requests" data-unread-section="requests" badge="requests">Club requests</MenuItem>
         <h3>SPEAKERS</h3>
@@ -293,6 +295,7 @@ function PanelContent({ panel, ctl }) {
   const data = ctl.data();
   if (!data) return null;
   const { club, requests, speakers, attendance } = data;
+  if (panel === 'members') return <ClubMembers clubId={club.id} api={ctl.api} />;
   if (panel === 'overview') {
     const open = id => { ctl.selectPanel(id); if (id === 'requests') void ctl.loadClub(true); };
     const isWaiting = item => item.status === 'pending_supervisor';
@@ -516,7 +519,8 @@ export function App() {
   const content = () => el('supervisorContent');
   const feedback = text => { el('supervisorFeedback').textContent = text; };
   const busy = value => content().setAttribute('aria-busy', String(value));
-  const show = panel => setShown({ panel, key: ++st.key });
+  // The members list refreshes itself, so it stays as it is (search, open form) when the club's data loads again.
+  const show = panel => setShown({ panel, key: panel === 'members' ? panel : ++st.key });
   const panelsVisible = () => { el('deanSpeakerInvitePanel').hidden = st.panel !== 'speakers'; content().hidden = false; };
 
   function render() {

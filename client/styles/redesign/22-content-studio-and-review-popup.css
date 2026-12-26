@@ -1,7 +1,7 @@
 /* ==========================================================================
    Club Members Modal (#memberManagerDialog): single-row scrollable committee strip
    ========================================================================== */
-html body #memberManagerDialog .member-committee-filter {
+html body :is(#memberManagerDialog, .club-members-panel) .member-committee-filter {
   display: flex !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
@@ -15,17 +15,17 @@ html body #memberManagerDialog .member-committee-filter {
   scrollbar-width: thin;
   scrollbar-color: rgba(142, 27, 44, 0.28) transparent;
 }
-html body #memberManagerDialog .member-committee-filter::-webkit-scrollbar {
+html body :is(#memberManagerDialog, .club-members-panel) .member-committee-filter::-webkit-scrollbar {
   height: 4px;
 }
-html body #memberManagerDialog .member-committee-filter::-webkit-scrollbar-track {
+html body :is(#memberManagerDialog, .club-members-panel) .member-committee-filter::-webkit-scrollbar-track {
   background: transparent;
 }
-html body #memberManagerDialog .member-committee-filter::-webkit-scrollbar-thumb {
+html body :is(#memberManagerDialog, .club-members-panel) .member-committee-filter::-webkit-scrollbar-thumb {
   background: rgba(142, 27, 44, 0.25);
   border-radius: 999px;
 }
-html body #memberManagerDialog .member-committee-filter .member-committee-chip {
+html body :is(#memberManagerDialog, .club-members-panel) .member-committee-filter .member-committee-chip {
   flex: 0 0 auto !important;
   white-space: nowrap !important;
   max-width: none !important;
@@ -34,25 +34,25 @@ html body #memberManagerDialog .member-committee-filter .member-committee-chip {
   gap: 6px !important;
 }
 @media (max-width: 640px) {
-  html body #memberManagerDialog .member-dialog-toolbar {
+  html body :is(#memberManagerDialog, .club-members-panel) .member-dialog-toolbar {
     padding: 12px 14px 10px !important;
     gap: 8px !important;
   }
-  html body #memberManagerDialog .member-roster-controls {
+  html body :is(#memberManagerDialog, .club-members-panel) .member-roster-controls {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 8px !important;
     margin: 10px 14px 10px !important;
   }
-  html body #memberManagerDialog .member-committee-filter {
+  html body :is(#memberManagerDialog, .club-members-panel) .member-committee-filter {
     margin: 0 14px 10px !important;
     scrollbar-width: none;
   }
-  html body #memberManagerDialog .member-committee-filter::-webkit-scrollbar {
+  html body :is(#memberManagerDialog, .club-members-panel) .member-committee-filter::-webkit-scrollbar {
     display: none;
   }
 }
-html body #memberManagerDialog .member-sort {
+html body :is(#memberManagerDialog, .club-members-panel) .member-sort {
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
@@ -65,11 +65,11 @@ html body #memberManagerDialog .member-sort {
   box-sizing: border-box !important;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
-html body #memberManagerDialog .member-sort:focus-within {
+html body :is(#memberManagerDialog, .club-members-panel) .member-sort:focus-within {
   border-color: var(--primary-700) !important;
   background: var(--bg-panel) !important;
 }
-html body #memberManagerDialog .member-sort > span {
+html body :is(#memberManagerDialog, .club-members-panel) .member-sort > span {
   flex: 0 0 auto !important;
   padding-right: 10px !important;
   border-right: 1px solid var(--border-color) !important;
@@ -80,14 +80,14 @@ html body #memberManagerDialog .member-sort > span {
   text-transform: uppercase !important;
   line-height: 1 !important;
 }
-html body #memberManagerDialog .member-sort .miu-select-ui {
+html body :is(#memberManagerDialog, .club-members-panel) .member-sort .miu-select-ui {
   flex: 1 1 auto !important;
   width: auto !important;
   min-width: 152px !important;
   max-width: 100% !important;
 }
-html body #memberManagerDialog .member-sort .miu-select-trigger,
-html body #memberManagerDialog #memberSortSelect:not(.miu-select-native) {
+html body :is(#memberManagerDialog, .club-members-panel) .member-sort .miu-select-trigger,
+html body :is(#memberManagerDialog, .club-members-panel) #memberSortSelect:not(.miu-select-native) {
   flex: 1 1 auto !important;
   width: 100% !important;
   min-height: 42px !important;
@@ -100,11 +100,11 @@ html body #memberManagerDialog #memberSortSelect:not(.miu-select-native) {
   font-size: 0.86rem !important;
   font-weight: 700 !important;
 }
-html[data-theme="dark"] body #memberManagerDialog .member-sort {
+html[data-theme="dark"] body :is(#memberManagerDialog, .club-members-panel) .member-sort {
   background: rgba(255, 255, 255, 0.04) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
-html[data-theme="dark"] body #memberManagerDialog .member-sort > span {
+html[data-theme="dark"] body :is(#memberManagerDialog, .club-members-panel) .member-sort > span {
   border-right-color: rgba(255, 255, 255, 0.12) !important;
 }
 

@@ -96,17 +96,17 @@ test('an authorized co-head shares the same committee scope without replacing th
 test('the president gives vice and co-vice presidents the vice_president role, and takes it back', async () => {
   const ClubAccount = fakeModel([{ email: head, role: 'head', clubId: 1, committee: 'IT' }]);
   const vice = 'vice@miuegypt.edu.eg';
-  await heads.addVicePresident({ ...base, ClubAccount, email: vice, clubId: 1 });
-  await heads.addVicePresident({ ...base, ClubAccount, email: head, clubId: 1 });
-  assert.deepEqual((await heads.listVicePresidents(ClubAccount, 1)).map(item => item.email).sort(), [head, vice]);
+  await heads.addLeader({ ...base, role: 'vice_president', ClubAccount, email: vice, clubId: 1 });
+  await heads.addLeader({ ...base, role: 'vice_president', ClubAccount, email: head, clubId: 1 });
+  assert.deepEqual((await heads.listLeaders(ClubAccount, 1, 'vice_president')).map(item => item.email).sort(), [head, vice]);
   // A promoted head gives up the committee.
   assert.equal(ClubAccount.byEmail(head).role, 'vice_president');
   assert.deepEqual(ClubAccount.byEmail(head).roleAssignments.map(item => item.role), ['vice_president']);
   assert.deepEqual(await heads.listHeads(ClubAccount, 1), []);
-  await assert.rejects(heads.removeVicePresident({ ...base, ClubAccount, email: vice, clubId: 2 }), { status: 404 });
-  await heads.removeVicePresident({ ...base, ClubAccount, email: head, clubId: 1 });
+  await assert.rejects(heads.removeLeader({ ...base, role: 'vice_president', ClubAccount, email: vice, clubId: 2 }), { status: 404 });
+  await heads.removeLeader({ ...base, role: 'vice_president', ClubAccount, email: head, clubId: 1 });
   assert.equal(ClubAccount.byEmail(head), null);
-  await heads.removeVicePresident({ ...base, ClubAccount, email: vice, clubId: 1 });
+  await heads.removeLeader({ ...base, role: 'vice_president', ClubAccount, email: vice, clubId: 1 });
   assert.equal(ClubAccount.byEmail(vice), null);
 });
 
@@ -117,7 +117,7 @@ test('a vice president must be free: not the president, advisor, admin, or alrea
     { email: 'other-vice@miuegypt.edu.eg', role: 'vice_president', clubId: 2 }
   ]);
   for (const [email, status] of [['president', 409], ['advisor', 409], ['other-vice', 409], ['admin', 400]]) {
-    await assert.rejects(heads.addVicePresident({ ...base, ClubAccount, email: email + '@miuegypt.edu.eg', clubId: 1 }), { status }, email);
+    await assert.rejects(heads.addLeader({ ...base, role: 'vice_president', ClubAccount, email: email + '@miuegypt.edu.eg', clubId: 1 }), { status }, email);
   }
 });
 
@@ -165,4 +165,14 @@ test('a person whose last staff role was removed continues as a student only wit
   assert.deepEqual(cookies, [head, 'miu_club=']);
   studentVersion = 2;
   assert.equal(await open({ email: head, version: 3 }), null, 'logging out ends every copy of the old staff session');
+});
+
+test('a promoted vice president keeps the account with one leading role, and a president of another club is refused', async () => {
+  const vice = 'vice@miuegypt.edu.eg', other = 'other@miuegypt.edu.eg';
+  const ClubAccount = fakeModel([{ email: vice, role: 'vice_president', clubId: 1 }, { email: other, role: 'president', clubId: 2 }, { email: 'advisor@miuegypt.edu.eg', role: 'supervisor', clubId: 1, assignedClubIds: [1] }]);
+  await heads.addLeader({ ...base, role: 'president', ClubAccount, email: vice, clubId: 1 });
+  assert.deepEqual(ClubAccount.byEmail(vice).roleAssignments.map(item => item.role), ['president']);
+  for (const email of [vice, other, 'advisor@miuegypt.edu.eg']) await assert.rejects(heads.addLeader({ ...base, role: 'president', ClubAccount, email, clubId: 1 }), { status: 409 }, email);
+  await heads.removeLeader({ ...base, role: 'president', ClubAccount, email: vice, clubId: 1 });
+  assert.equal(ClubAccount.byEmail(vice), null);
 });

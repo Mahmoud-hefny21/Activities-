@@ -8346,7 +8346,7 @@ html body .member-committee-filter .member-committee-chip {
 :root[data-theme="dark"] .member-committee-chip-count { background: rgba(255, 255, 255, .1); color: #fecdd3; }
 /* Search and the committee chips hide cards with [hidden]; the dialog's grid layout must not show them again. */
 .member-roster-card[hidden],
-#memberManagerDialog .member-roster-card[hidden] {
+:is(#memberManagerDialog, .club-members-panel) .member-roster-card[hidden] {
   display: none !important;
 }
 html body .member-committee-chip {
@@ -9826,14 +9826,14 @@ dialog#clubQrDialog .club-qr-actions {
 #reviewModal .modal-card > .head-applicant-details { margin: 0 0 18px; }
 /* Off-screen cards skip layout, so typing in a search stays quick in clubs with hundreds of people.
    A card being edited is excluded: its badge menu opens past the card's edge. */
-#memberManagerDialog .member-roster-card:not(:has(> form)),
+:is(#memberManagerDialog, .club-members-panel) .member-roster-card:not(:has(> form)),
 .head-applicant-card {
   content-visibility: auto;
   contain-intrinsic-size: auto 150px;
 }
 
 /* Club Members Toolbar: clean grid on mobile & clean row on desktop (fixes base.css column flex-basis void). */
-#memberManagerDialog .member-dialog-toolbar {
+:is(#memberManagerDialog, .club-members-panel) .member-dialog-toolbar {
   display: flex !important;
   flex-direction: row !important;
   flex-wrap: wrap !important;
@@ -9845,7 +9845,7 @@ dialog#clubQrDialog .club-qr-actions {
   border-bottom: 1px solid var(--border-color);
   background: var(--bg-panel);
 }
-#memberManagerDialog #memberRosterCount {
+:is(#memberManagerDialog, .club-members-panel) #memberRosterCount {
   flex: 1 1 auto !important;
   min-height: 0 !important;
   height: auto !important;
@@ -9856,10 +9856,10 @@ dialog#clubQrDialog .club-qr-actions {
   text-align: left;
 }
 /* Download/Import Excel are hidden for committee heads; the toolbar layout must not show them again. */
-#memberManagerDialog .member-dialog-toolbar [hidden] {
+:is(#memberManagerDialog, .club-members-panel) .member-dialog-toolbar [hidden] {
   display: none !important;
 }
-#memberManagerDialog .member-dialog-toolbar button {
+:is(#memberManagerDialog, .club-members-panel) .member-dialog-toolbar button {
   flex: 0 0 auto !important;
   min-height: 38px;
   padding: 8px 14px;
@@ -9867,17 +9867,17 @@ dialog#clubQrDialog .club-qr-actions {
   font-size: 0.84rem;
   white-space: nowrap;
 }
-#memberManagerDialog #clubMemberImport,
-#memberManagerDialog #clubMemberForm,
-#memberManagerDialog #clubMemberFeedback {
+:is(#memberManagerDialog, .club-members-panel) #clubMemberImport,
+:is(#memberManagerDialog, .club-members-panel) #clubMemberForm,
+:is(#memberManagerDialog, .club-members-panel) #clubMemberFeedback {
   margin-inline: 20px;
 }
-#memberManagerDialog #clubMemberFeedback:empty {
+:is(#memberManagerDialog, .club-members-panel) #clubMemberFeedback:empty {
   min-height: 0;
   margin: 0;
   padding: 0;
 }
-#memberManagerDialog .member-roster-controls {
+:is(#memberManagerDialog, .club-members-panel) .member-roster-controls {
   display: flex;
   flex: none;
   flex-wrap: wrap;
@@ -9885,8 +9885,8 @@ dialog#clubQrDialog .club-qr-actions {
   gap: 10px;
   margin: 14px 20px 12px;
 }
-#memberManagerDialog .member-roster-controls:not(:has(> :not([hidden]))) { display: none; }
-#memberManagerDialog #memberSearch.member-search {
+:is(#memberManagerDialog, .club-members-panel) .member-roster-controls:not(:has(> :not([hidden]))) { display: none; }
+:is(#memberManagerDialog, .club-members-panel) #memberSearch.member-search {
   flex: 1 1 340px;
   min-width: 0;
   position: relative;
@@ -9894,10 +9894,10 @@ dialog#clubQrDialog .club-qr-actions {
   align-items: center;
   margin: 0;
 }
-#memberManagerDialog #memberSearch.member-search[hidden] {
+:is(#memberManagerDialog, .club-members-panel) #memberSearch.member-search[hidden] {
   display: none !important;
 }
-#memberManagerDialog .member-search-icon {
+:is(#memberManagerDialog, .club-members-panel) .member-search-icon {
   position: absolute;
   left: 14px;
   top: 50%;
@@ -9910,7 +9910,7 @@ dialog#clubQrDialog .club-qr-actions {
   pointer-events: none;
   flex: none;
 }
-#memberManagerDialog #memberSearchInput {
+:is(#memberManagerDialog, .club-members-panel) #memberSearchInput {
   box-sizing: border-box;
   width: 100% !important;
   min-height: 44px;
@@ -9921,12 +9921,12 @@ dialog#clubQrDialog .club-qr-actions {
   color: var(--text-main);
   font-size: 0.92rem;
 }
-#memberManagerDialog #memberSearchInput:focus {
+:is(#memberManagerDialog, .club-members-panel) #memberSearchInput:focus {
   border-color: var(--primary-700);
   background: var(--bg-panel);
   outline: none;
 }
-#memberManagerDialog .member-search-clear {
+:is(#memberManagerDialog, .club-members-panel) .member-search-clear {
   position: absolute;
   right: 8px;
   top: 50%;
@@ -9944,47 +9944,47 @@ dialog#clubQrDialog .club-qr-actions {
   color: var(--text-main) !important;
   cursor: pointer;
 }
-#memberManagerDialog .member-search-clear[hidden] {
+:is(#memberManagerDialog, .club-members-panel) .member-search-clear[hidden] {
   display: none !important;
 }
-#memberManagerDialog .member-search-clear svg {
+:is(#memberManagerDialog, .club-members-panel) .member-search-clear svg {
   width: 14px !important;
   height: 14px !important;
   display: block;
 }
-#memberManagerDialog .member-sort {
+:is(#memberManagerDialog, .club-members-panel) .member-sort {
   min-width: 0;
   color: var(--text-muted);
   font-size: 0.82rem;
   font-weight: 700;
 }
-#memberManagerDialog .member-sort .miu-select-trigger,
-#memberManagerDialog #memberSortSelect:not(.miu-select-native) {
+:is(#memberManagerDialog, .club-members-panel) .member-sort .miu-select-trigger,
+:is(#memberManagerDialog, .club-members-panel) #memberSortSelect:not(.miu-select-native) {
   background: var(--bg-soft) !important;
   cursor: pointer;
 }
-#memberManagerDialog .member-committee-filter,
-#memberManagerDialog .member-search-status {
+:is(#memberManagerDialog, .club-members-panel) .member-committee-filter,
+:is(#memberManagerDialog, .club-members-panel) .member-search-status {
   flex-shrink: 0;
 }
-#memberManagerDialog .member-sort[hidden] {
+:is(#memberManagerDialog, .club-members-panel) .member-sort[hidden] {
   display: none !important;
 }
-#memberManagerDialog .member-search-status {
+:is(#memberManagerDialog, .club-members-panel) .member-search-status {
   margin: 0 22px 10px;
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-muted);
 }
-#memberManagerDialog .member-search-status[hidden] {
+:is(#memberManagerDialog, .club-members-panel) .member-search-status[hidden] {
   display: none !important;
 }
-#memberManagerDialog #clubMemberList.member-roster-list {
+:is(#memberManagerDialog, .club-members-panel) #clubMemberList.member-roster-list {
   display: grid;
   gap: 10px;
   padding: 4px 20px 6px;
 }
-#memberManagerDialog .member-roster-card {
+:is(#memberManagerDialog, .club-members-panel) .member-roster-card {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
@@ -9995,29 +9995,29 @@ dialog#clubQrDialog .club-qr-actions {
   background: var(--bg-panel);
   box-shadow: 0 8px 22px -18px rgba(52, 24, 36, 0.35);
 }
-#memberManagerDialog .member-roster-card:has(> form) {
+:is(#memberManagerDialog, .club-members-panel) .member-roster-card:has(> form) {
   grid-template-columns: minmax(0, 1fr);
 }
-#memberManagerDialog .member-roster-card > div:first-child {
+:is(#memberManagerDialog, .club-members-panel) .member-roster-card > div:first-child {
   min-width: 0;
 }
-#memberManagerDialog .member-roster-card strong {
+:is(#memberManagerDialog, .club-members-panel) .member-roster-card strong {
   display: block;
   font-size: 0.98rem;
   font-weight: 800;
   color: var(--text-main);
   line-height: 1.3;
 }
-#memberManagerDialog .member-roster-card > div > p {
+:is(#memberManagerDialog, .club-members-panel) .member-roster-card > div > p {
   margin: 3px 0 0;
   font-size: 0.84rem;
   font-weight: 600;
   color: var(--text-muted);
 }
-#memberManagerDialog .member-intake-details {
+:is(#memberManagerDialog, .club-members-panel) .member-intake-details {
   margin-top: 9px;
 }
-#memberManagerDialog .member-intake-details > summary {
+:is(#memberManagerDialog, .club-members-panel) .member-intake-details > summary {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -10032,25 +10032,25 @@ dialog#clubQrDialog .club-qr-actions {
   cursor: pointer;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
-#memberManagerDialog .member-intake-details > summary::-webkit-details-marker {
+:is(#memberManagerDialog, .club-members-panel) .member-intake-details > summary::-webkit-details-marker {
   display: none;
 }
-#memberManagerDialog .member-intake-details > summary::after {
+:is(#memberManagerDialog, .club-members-panel) .member-intake-details > summary::after {
   content: "▾";
   font-size: 0.82rem;
   color: var(--text-muted);
   transition: transform 0.15s ease;
 }
-#memberManagerDialog .member-intake-details[open] > summary {
+:is(#memberManagerDialog, .club-members-panel) .member-intake-details[open] > summary {
   border-color: rgba(142, 27, 44, 0.28);
   background: var(--miu-blush, var(--bg-soft));
   color: var(--primary-700, #8e1b2c);
 }
-#memberManagerDialog .member-intake-details[open] > summary::after {
+:is(#memberManagerDialog, .club-members-panel) .member-intake-details[open] > summary::after {
   transform: rotate(180deg);
   color: var(--primary-700, #8e1b2c);
 }
-#memberManagerDialog .member-intake-details > p {
+:is(#memberManagerDialog, .club-members-panel) .member-intake-details > p {
   margin: 6px 0 0;
   padding: 8px 12px;
   border-radius: 12px;
@@ -10059,7 +10059,7 @@ dialog#clubQrDialog .club-qr-actions {
   font-size: 0.8rem;
   line-height: 1.45;
 }
-#memberManagerDialog .member-roster-actions {
+:is(#memberManagerDialog, .club-members-panel) .member-roster-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -10069,8 +10069,8 @@ dialog#clubQrDialog .club-qr-actions {
   padding-top: 10px;
   border-top: 1px solid var(--border-color);
 }
-#memberManagerDialog .member-roster-actions .member-role-edit-btn,
-#memberManagerDialog .member-roster-actions > button {
+:is(#memberManagerDialog, .club-members-panel) .member-roster-actions .member-role-edit-btn,
+:is(#memberManagerDialog, .club-members-panel) .member-roster-actions > button {
   width: auto !important;
   flex: none;
   min-height: 32px;
@@ -10079,27 +10079,27 @@ dialog#clubQrDialog .club-qr-actions {
   font-size: 0.78rem !important;
   font-weight: 750;
 }
-#memberManagerDialog .member-role-edit-form {
+:is(#memberManagerDialog, .club-members-panel) .member-role-edit-form {
   display: grid !important;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
   width: 100%;
 }
-#memberManagerDialog .member-role-edit-form label {
+:is(#memberManagerDialog, .club-members-panel) .member-role-edit-form label {
   display: grid;
   gap: 5px;
   min-width: 0;
   font-size: 0.82rem;
   font-weight: 700;
 }
-#memberManagerDialog .member-role-edit-actions {
+:is(#memberManagerDialog, .club-members-panel) .member-role-edit-actions {
   grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 2px;
 }
-#memberManagerDialog .member-role-edit-error {
+:is(#memberManagerDialog, .club-members-panel) .member-role-edit-error {
   grid-column: 1 / -1;
   margin: 0;
 }
@@ -10205,62 +10205,62 @@ dialog#clubQrDialog .club-qr-actions {
     min-width: 34px !important;
     min-height: 34px !important;
   }
-  #memberManagerDialog .member-dialog-toolbar {
+  :is(#memberManagerDialog, .club-members-panel) .member-dialog-toolbar {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 8px !important;
     padding: 12px 14px 12px !important;
   }
-  #memberManagerDialog #memberRosterCount {
+  :is(#memberManagerDialog, .club-members-panel) #memberRosterCount {
     grid-column: 1 / -1 !important;
     margin: 0 0 2px !important;
   }
-  #memberManagerDialog .member-dialog-toolbar button {
+  :is(#memberManagerDialog, .club-members-panel) .member-dialog-toolbar button {
     width: 100% !important;
     min-width: 0 !important;
     justify-content: center;
     padding: 9px 10px;
   }
-  #memberManagerDialog #showMemberFormBtn {
+  :is(#memberManagerDialog, .club-members-panel) #showMemberFormBtn {
     grid-column: 1 / -1 !important;
   }
-  #memberManagerDialog #clubMemberImport,
-  #memberManagerDialog #clubMemberForm,
-  #memberManagerDialog #clubMemberFeedback {
+  :is(#memberManagerDialog, .club-members-panel) #clubMemberImport,
+  :is(#memberManagerDialog, .club-members-panel) #clubMemberForm,
+  :is(#memberManagerDialog, .club-members-panel) #clubMemberFeedback {
     margin-inline: 14px;
   }
-  #memberManagerDialog .member-roster-controls { margin: 12px 14px 10px; }
-  #memberManagerDialog .member-sort { flex: 1 1 100%; }
-  #memberManagerDialog #clubMemberList.member-roster-list {
+  :is(#memberManagerDialog, .club-members-panel) .member-roster-controls { margin: 12px 14px 10px; }
+  :is(#memberManagerDialog, .club-members-panel) .member-sort { flex: 1 1 100%; }
+  :is(#memberManagerDialog, .club-members-panel) #clubMemberList.member-roster-list {
     padding: 2px 14px 6px;
   }
-  #memberManagerDialog .member-roster-card {
+  :is(#memberManagerDialog, .club-members-panel) .member-roster-card {
     grid-template-columns: minmax(0, 1fr);
     padding: 13px 14px;
     gap: 10px;
   }
   /* The committee has its own line, and the buttons under it share one row evenly. */
-  #memberManagerDialog .member-roster-actions {
+  :is(#memberManagerDialog, .club-members-panel) .member-roster-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-  #memberManagerDialog .member-roster-actions .member-type-pill {
+  :is(#memberManagerDialog, .club-members-panel) .member-roster-actions .member-type-pill {
     grid-column: 1 / -1;
     justify-self: start;
     max-width: 100%;
     padding: 4px 10px;
     font-size: 0.74rem;
   }
-  #memberManagerDialog .member-roster-actions .member-role-edit-btn,
-  #memberManagerDialog .member-roster-actions > button {
+  :is(#memberManagerDialog, .club-members-panel) .member-roster-actions .member-role-edit-btn,
+  :is(#memberManagerDialog, .club-members-panel) .member-roster-actions > button {
     width: 100% !important;
     min-height: 42px;
     padding: 8px 10px !important;
     justify-content: center;
   }
-  #memberManagerDialog .member-type-pill + button:last-child { grid-column: 1 / -1; }
-  #memberManagerDialog .member-role-edit-form {
+  :is(#memberManagerDialog, .club-members-panel) .member-type-pill + button:last-child { grid-column: 1 / -1; }
+  :is(#memberManagerDialog, .club-members-panel) .member-role-edit-form {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -12996,7 +12996,7 @@ html body .per-page #perOverview { min-width: 0; }
 /* ==========================================================================
    Club Members Modal (#memberManagerDialog): single-row scrollable committee strip
    ========================================================================== */
-html body #memberManagerDialog .member-committee-filter {
+html body :is(#memberManagerDialog, .club-members-panel) .member-committee-filter {
   display: flex !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
@@ -13010,17 +13010,17 @@ html body #memberManagerDialog .member-committee-filter {
   scrollbar-width: thin;
   scrollbar-color: rgba(142, 27, 44, 0.28) transparent;
 }
-html body #memberManagerDialog .member-committee-filter::-webkit-scrollbar {
+html body :is(#memberManagerDialog, .club-members-panel) .member-committee-filter::-webkit-scrollbar {
   height: 4px;
 }
-html body #memberManagerDialog .member-committee-filter::-webkit-scrollbar-track {
+html body :is(#memberManagerDialog, .club-members-panel) .member-committee-filter::-webkit-scrollbar-track {
   background: transparent;
 }
-html body #memberManagerDialog .member-committee-filter::-webkit-scrollbar-thumb {
+html body :is(#memberManagerDialog, .club-members-panel) .member-committee-filter::-webkit-scrollbar-thumb {
   background: rgba(142, 27, 44, 0.25);
   border-radius: 999px;
 }
-html body #memberManagerDialog .member-committee-filter .member-committee-chip {
+html body :is(#memberManagerDialog, .club-members-panel) .member-committee-filter .member-committee-chip {
   flex: 0 0 auto !important;
   white-space: nowrap !important;
   max-width: none !important;
@@ -13029,25 +13029,25 @@ html body #memberManagerDialog .member-committee-filter .member-committee-chip {
   gap: 6px !important;
 }
 @media (max-width: 640px) {
-  html body #memberManagerDialog .member-dialog-toolbar {
+  html body :is(#memberManagerDialog, .club-members-panel) .member-dialog-toolbar {
     padding: 12px 14px 10px !important;
     gap: 8px !important;
   }
-  html body #memberManagerDialog .member-roster-controls {
+  html body :is(#memberManagerDialog, .club-members-panel) .member-roster-controls {
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     gap: 8px !important;
     margin: 10px 14px 10px !important;
   }
-  html body #memberManagerDialog .member-committee-filter {
+  html body :is(#memberManagerDialog, .club-members-panel) .member-committee-filter {
     margin: 0 14px 10px !important;
     scrollbar-width: none;
   }
-  html body #memberManagerDialog .member-committee-filter::-webkit-scrollbar {
+  html body :is(#memberManagerDialog, .club-members-panel) .member-committee-filter::-webkit-scrollbar {
     display: none;
   }
 }
-html body #memberManagerDialog .member-sort {
+html body :is(#memberManagerDialog, .club-members-panel) .member-sort {
   display: flex !important;
   align-items: center !important;
   gap: 10px !important;
@@ -13060,11 +13060,11 @@ html body #memberManagerDialog .member-sort {
   box-sizing: border-box !important;
   transition: border-color 0.15s ease, background-color 0.15s ease;
 }
-html body #memberManagerDialog .member-sort:focus-within {
+html body :is(#memberManagerDialog, .club-members-panel) .member-sort:focus-within {
   border-color: var(--primary-700) !important;
   background: var(--bg-panel) !important;
 }
-html body #memberManagerDialog .member-sort > span {
+html body :is(#memberManagerDialog, .club-members-panel) .member-sort > span {
   flex: 0 0 auto !important;
   padding-right: 10px !important;
   border-right: 1px solid var(--border-color) !important;
@@ -13075,14 +13075,14 @@ html body #memberManagerDialog .member-sort > span {
   text-transform: uppercase !important;
   line-height: 1 !important;
 }
-html body #memberManagerDialog .member-sort .miu-select-ui {
+html body :is(#memberManagerDialog, .club-members-panel) .member-sort .miu-select-ui {
   flex: 1 1 auto !important;
   width: auto !important;
   min-width: 152px !important;
   max-width: 100% !important;
 }
-html body #memberManagerDialog .member-sort .miu-select-trigger,
-html body #memberManagerDialog #memberSortSelect:not(.miu-select-native) {
+html body :is(#memberManagerDialog, .club-members-panel) .member-sort .miu-select-trigger,
+html body :is(#memberManagerDialog, .club-members-panel) #memberSortSelect:not(.miu-select-native) {
   flex: 1 1 auto !important;
   width: 100% !important;
   min-height: 42px !important;
@@ -13095,11 +13095,11 @@ html body #memberManagerDialog #memberSortSelect:not(.miu-select-native) {
   font-size: 0.86rem !important;
   font-weight: 700 !important;
 }
-html[data-theme="dark"] body #memberManagerDialog .member-sort {
+html[data-theme="dark"] body :is(#memberManagerDialog, .club-members-panel) .member-sort {
   background: rgba(255, 255, 255, 0.04) !important;
   border-color: rgba(255, 255, 255, 0.12) !important;
 }
-html[data-theme="dark"] body #memberManagerDialog .member-sort > span {
+html[data-theme="dark"] body :is(#memberManagerDialog, .club-members-panel) .member-sort > span {
   border-right-color: rgba(255, 255, 255, 0.12) !important;
 }
 
@@ -15492,3 +15492,10 @@ html[data-theme="dark"] body .nav-profile-dropdown #headerAttendanceScannerLink 
 /* Where the bottom bar floats, the footer starts under the first screen, also on a short page: the bar never covers it,
    and scrolling down to it slides the bar away. 240px is the footer on a phone. */
 @media (max-width: 1024px) { html body:not(.admin-v2):has(> #site-footer) { min-height: calc(100dvh + 240px); } }
+
+/* The Faculty Advisor's "Club members" panel: the president's list (15-club-members.css) on the page instead of in a window. */
+.club-members-panel:not(#a#b) .member-dialog-toolbar { padding-inline: 0 !important; }
+html body .club-members-panel:not(#a#b) :is(.member-roster-controls, .member-committee-filter, .member-search-status) { margin-inline: 0 !important; }
+.club-members-panel:not(#a#b) .member-roster-list { max-height: none; padding-inline: 0; overflow: visible; }
+.club-members-panel:not(#a#b) .member-activity .is-top { color: var(--primary-700) !important; }
+:root[data-theme="dark"] .club-members-panel:not(#a#b) .member-activity .is-top { color: #f4a1aa !important; }

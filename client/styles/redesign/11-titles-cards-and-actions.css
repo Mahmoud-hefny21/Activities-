@@ -435,7 +435,7 @@ html body .member-committee-filter .member-committee-chip {
 :root[data-theme="dark"] .member-committee-chip-count { background: rgba(255, 255, 255, .1); color: #fecdd3; }
 /* Search and the committee chips hide cards with [hidden]; the dialog's grid layout must not show them again. */
 .member-roster-card[hidden],
-#memberManagerDialog .member-roster-card[hidden] {
+:is(#memberManagerDialog, .club-members-panel) .member-roster-card[hidden] {
   display: none !important;
 }
 html body .member-committee-chip {

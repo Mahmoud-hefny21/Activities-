@@ -162,3 +162,38 @@ test('speaker invitations: a club is required, then the permanent link is shown'
   expect($('#deanSpeakerInviteMessage').textContent).toBe('Link created.');
   expect($('#deanSpeakerInviteQr').textContent).toBe('QR generation is unavailable in this browser. Copy and share the link above.');
 });
+
+test('club members: the shared list with activity, a role change and a removal, kept while it refreshes', async () => {
+  const members = [
+    { id: 'a', name: 'Ali', email: 'ali@miuegypt.edu.eg', position: 'President', committee: 'Board', leads: 'president', activity: { rank: 2, events: 1, booths: 0, organized: 0 } },
+    { id: 'm', name: 'Mona', email: 'mona@miuegypt.edu.eg', position: 'Member', committee: 'HR', major: 'CS', leads: '', activity: { rank: 1, events: 3, booths: 1, organized: 2 } },
+    { id: 's', name: 'Sara', email: 'sara@miuegypt.edu.eg', position: 'Member', committee: 'PR', leads: '', activity: null }
+  ];
+  const plainFetch = window.fetch;
+  window.fetch = async (url, init = {}) => String(url) === '/api/supervisor/clubs/7/members' ? reply({ members })
+    : init.method === 'DELETE' ? (sent.push({ path: String(url), method: 'DELETE' }), members.pop(), reply({ deleted: true })) : plainFetch(url, init);
+  await open();
+  await panel('members');
+  const cards = () => [...document.querySelectorAll('.member-roster-card')], names = () => cards().map(card => card.querySelector('strong').textContent);
+  expect($('#memberRosterCount').textContent).toBe('3 members');
+  expect(names()).toEqual(['Ali', 'Mona', 'Sara']);
+  expect(cards()[1].querySelector('.member-activity').textContent).toBe('#1 · 3 events · 1 booth · helped organize 2');
+  expect(cards()[1].querySelector('.member-intake-details').textContent).toContain('Major: CS');
+  expect(content().textContent).not.toContain('Edit badge');
+  fireEvent.change($('#memberSortSelect'), { target: { value: 'activity' } });
+  expect(names()).toEqual(['Mona', 'Ali', 'Sara']);
+  const button = (card, label) => [...card.querySelectorAll('button')].find(item => item.textContent === label);
+  fireEvent.click(button(cards()[0], 'Change role'));
+  expect([...cards()[0].querySelectorAll('option')].map(item => item.textContent)).toEqual(['President', 'Vice President']);
+  expect(cards()[0].textContent).toContain('Ali will no longer be president, and stays a member.');
+  members[2].name = 'Sara Adel'; // the club changed something meanwhile
+  await act(async () => { window.dispatchEvent(new Event('dashboard:refresh')); }); await settle();
+  expect(cards()[2].textContent).toContain('Sara Adel');
+  expect(cards()[0].querySelector('form')).not.toBeNull(); // the open form stays
+  await act(async () => { fireEvent.submit(cards()[0].querySelector('form')); }); await settle();
+  expect(sent.at(-1)).toEqual({ path: '/api/supervisor/clubs/7/leaders/mona%40miuegypt.edu.eg', method: 'PUT', body: { role: 'president' } });
+  fireEvent.click(button(cards()[2], 'Remove member'));
+  await act(async () => { fireEvent.submit(cards()[2].querySelector('form')); }); await settle();
+  expect(sent.at(-1)).toEqual({ path: '/api/supervisor/clubs/7/members/s', method: 'DELETE' });
+  expect($('#memberRosterCount').textContent).toBe('2 members');
+});

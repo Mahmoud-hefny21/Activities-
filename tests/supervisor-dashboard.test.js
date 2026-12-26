@@ -332,3 +332,34 @@ test('supervisor deletion is admin-only, role-scoped and preserves review record
   assert.equal((await request('doctor@example.edu')).status, 404);
   failed = true; assert.equal((await request('doctor@example.edu')).status, 503);
 });
+
+test('club members: live list with activity, and only the assigned advisor changes who leads', async t => {
+  const person = (id, extra = {}) => ({ id, name: id, email: `${id}@miuegypt.edu.eg`, committee: 'HR', position: 'Member', ...extra });
+  const members = [person('ali'), person('mona', { unassignedFrom: 'Old' }), person('sara')], calls = [];
+  const record = (email, eventRequestId, extra = {}) => ({ clubId: 1, itemType: 'event', eventRequestId, eventTitle: 'E' + eventRequestId, eventDate: '2026-12-01', email: `${email}@miuegypt.edu.eg`, approvalStatus: 'approved', ...extra });
+  const clubs = { find: () => query([{ id: 2, events: [{ requestId: 50, collaboratorIds: [1] }, { requestId: 51 }] }]), findOne: () => query({ id: 1, name: 'Assigned', memberRoster: members }) };
+  let origin = true;
+  const { request } = await harness(t, { Club: clubs, sameOrigin: () => origin,
+    AttendanceRecord: { find: () => query([record('mona', 10), record('mona', 11, { itemType: 'booth' }), record('mona', 50, { clubId: 2 }), record('ali', 51, { clubId: 2 }), record('ali', 10),
+      record('sara', 10, { approvalStatus: 'rejected' }), record('stranger', 10)]) },
+    clubMembers: { Application: { find: () => query([]) }, buildClubMemberListing: club => ({ members: club.memberRoster }),
+      leaders: async (clubId, role) => role === 'president' ? [{ email: 'ali@miuegypt.edu.eg' }] : [],
+      saveLeader: async change => { if (change.email.startsWith('mona')) throw Object.assign(new Error('graduated'), { status: 409 }); calls.push(change); },
+      remove: (req, res) => { calls.push({ ...req.clubAccount, id: req.params.memberId }); res.json({ deleted: true }); },
+      sendWorkbook: (req, res) => res.json({ club: req.clubAccount.clubId }) } });
+  const list = (await request('/clubs/1/members')).body.members;
+  assert.deepEqual(list.map(member => [member.id, member.leads, member.unassignedFrom, member.activity]), [
+    ['ali', 'president', undefined, { events: 1, booths: 0, organized: 0, rank: 2 }],
+    ['mona', '', undefined, { events: 2, booths: 1, organized: 0, rank: 1 }], ['sara', '', undefined, null]]);
+  const lead = (email, role, club = 1) => request(`/clubs/${club}/leaders/${email}%40miuegypt.edu.eg`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ role }) }).then(result => result.status);
+  assert.deepEqual([await lead('sara', 'president'), await lead('ali', ''), await lead('sara', ''), await lead('mona', 'vice_president')], [200, 200, 409, 409]);
+  assert.deepEqual([await lead('sara', 'head'), await lead('stranger', 'president'), await lead('sara', 'president', 2)], [400, 404, 404]);
+  assert.equal((await request('/clubs/1/members/ali', { method: 'DELETE' })).status, 200);
+  assert.deepEqual((await request('/clubs/1/members.xlsx')).body, { club: 1 });
+  for (const path of ['/clubs/2/members', '/clubs/2/members.xlsx']) assert.equal((await request(path)).status, 404);
+  assert.equal((await request('/clubs/1/members', { headers: { 'x-account': 'president' } })).status, 403);
+  origin = false;
+  assert.deepEqual([await lead('sara', 'president'), (await request('/clubs/1/members/ali', { method: 'DELETE' })).status], [403, 403]);
+  assert.deepEqual(calls, [{ clubId: 1, email: 'sara@miuegypt.edu.eg', role: 'president', add: true }, { clubId: 1, email: 'ali@miuegypt.edu.eg', role: 'president', add: false },
+    { role: 'supervisor', clubId: 1, email: 'doctor@example.edu', id: 'ali' }]);
+});

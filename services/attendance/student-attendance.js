@@ -69,6 +69,20 @@ function buildStudentAttendance(records, clubNames = new Map(), profiles = new M
   return { totals: { students: list.length, checkIns, events: events.size, average: list.length ? Math.round(checkIns / list.length * 10) / 10 : 0 }, byYear, levels, students: list };
 }
 
+// How active each member is in one club, from that club's records: email -> { events, booths, organized, rank }.
+// Rank 1 attended the most; on a tie, whoever helped organize more. Someone who attended nothing has no rank.
+function clubActivity(records, emails) {
+  const active = buildStudentAttendance(withScanners(records, email => emails.has(email))).students.filter(student => emails.has(student.email))
+    .sort((a, b) => b.attended - a.attended || b.organized - a.organized);
+  const result = new Map();
+  active.forEach((student, index) => {
+    const above = active[index - 1], tied = above && above.attended === student.attended && above.organized === student.organized;
+    const booths = student.events.filter(event => event.type === 'Booth').length;
+    result.set(student.email, { events: student.attended - booths, booths, organized: student.organized, rank: tied ? result.get(above.email).rank : index + 1 });
+  });
+  return result;
+}
+
 async function studentAttendanceWorkbook(report, period = {}) {
   const book = newWorkbook(), { totals, byYear, levels, students } = report;
   const letterhead = { title: 'Student Attendance Report', subtitle: periodText(period) };
@@ -101,4 +115,4 @@ async function studentAttendanceWorkbook(report, period = {}) {
   return book.xlsx.writeBuffer();
 }
 
-module.exports = { parseMiuAccount, withScanners, buildStudentAttendance, studentAttendanceWorkbook };
+module.exports = { parseMiuAccount, withScanners, buildStudentAttendance, clubActivity, studentAttendanceWorkbook };

@@ -426,3 +426,10 @@ html[data-theme="dark"] body .nav-profile-dropdown #headerAttendanceScannerLink 
 /* Where the bottom bar floats, the footer starts under the first screen, also on a short page: the bar never covers it,
    and scrolling down to it slides the bar away. 240px is the footer on a phone. */
 @media (max-width: 1024px) { html body:not(.admin-v2):has(> #site-footer) { min-height: calc(100dvh + 240px); } }
+
+/* The Faculty Advisor's "Club members" panel: the president's list (15-club-members.css) on the page instead of in a window. */
+.club-members-panel:not(#a#b) .member-dialog-toolbar { padding-inline: 0 !important; }
+html body .club-members-panel:not(#a#b) :is(.member-roster-controls, .member-committee-filter, .member-search-status) { margin-inline: 0 !important; }
+.club-members-panel:not(#a#b) .member-roster-list { max-height: none; padding-inline: 0; overflow: visible; }
+.club-members-panel:not(#a#b) .member-activity .is-top { color: var(--primary-700) !important; }
+:root[data-theme="dark"] .club-members-panel:not(#a#b) .member-activity .is-top { color: #f4a1aa !important; }

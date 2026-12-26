@@ -41,12 +41,12 @@ test('a graduate cannot be made head or vice president, and the change is rolled
     requireLiveDatabase: () => true, require: name => require(name.replace(/^\.\//, '../')),
     memberBadges: { isBoardBadge: () => false, openBadges: async () => { throw Object.assign(new Error('allowed'), { status: 418 }); } },
     persistence: { startSession: async () => ({ startTransaction() {}, abortTransaction: async () => { aborted++; }, endSession: async () => {} }) } });
-  vm.runInContext(slice('async function changeCommitteeHead(', "app.post('/api/club/heads'") + slice('async function saveVicePresident(', 'async function changeVicePresident('), context);
+  vm.runInContext(slice('async function changeCommitteeHead(', "app.post('/api/club/heads'") + slice('async function saveLeader(', 'async function changeVicePresident('), context);
   const head = async address => { const res = reply(); await context.changeCommitteeHead({ params: {}, body: { email: address, committee: 'PR' } }, res, { clubId: 1, mode: 'add' }); return res.code; };
   assert.deepEqual([await head(email), await head(other)], [409, 418]);
-  await assert.rejects(context.saveVicePresident({ clubId: 1, email, add: true }), { status: 409 });
-  await assert.rejects(context.saveVicePresident({ clubId: 1, email: other, add: true }), { status: 418 });
-  await assert.rejects(context.saveVicePresident({ clubId: 1, email, add: false }), { status: 418 }, 'a role can always be taken away');
+  await assert.rejects(context.saveLeader({ clubId: 1, email, add: true }), { status: 409 });
+  await assert.rejects(context.saveLeader({ clubId: 1, email: other, add: true }), { status: 418 });
+  await assert.rejects(context.saveLeader({ clubId: 1, email, add: false }), { status: 418 }, 'a role can always be taken away');
   assert.equal(aborted, 5);
 });
 

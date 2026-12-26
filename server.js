@@ -5185,7 +5185,7 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
       clubName: club.name,
       committee: isHead ? req.clubAccount.committee : '',
       // Their committee was taken away: the page asks for a new one.
-      members: visibleMembers.map(({ unassignedFrom, ...member }) => (clubCommittees.waitingFrom({ ...member, unassignedFrom }) ? { ...member, unassignedFrom } : member)),
+      members: clubCommittees.markWaiting(visibleMembers),
       totalCount: isHead ? visibleMembers.length : listing.totalCount,
       committees,
       badges,
@@ -5199,7 +5199,7 @@ app.get('/api/club/members', requireClubAuth, async (req, res) => {
   }
 });
 
-require('./services/clubs/club-members-workbook').registerClubMembersExport(app, {
+const sendClubMembersWorkbook = require('./services/clubs/club-members-workbook').registerClubMembersExport(app, {
   requireClubAuth, requireClubPresident: requireClubPermission('members'), requireLiveDatabase, Club, Application, buildClubMemberListing
 });
 const sendAllClubMembersWorkbook = require('./services/clubs/club-members-workbook').allClubMembersHandler({
@@ -5275,19 +5275,21 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
   }
 });
 
-require('./services/clubs/club-member-removal').registerClubMemberRemoval(app, {
+const removeClubMember = require('./services/clubs/club-member-removal').registerClubMemberRemoval(app, {
   requireClubAuth, requireClubPresident: requireMemberEditor, requireLiveDatabase, persistence, Club, Application, clubs, applications,
   // A vice president or head who is removed from the club also loses its dashboard; only the president removes a vice president.
+  // The club's Faculty Advisor removes anyone, the president too.
   async removeAccess({ account, email, position, committees, session }) {
     if (headPermissions.ownCommitteeOnly(account, 'members') && !committees.every(name => sameCommittee(name, account.committee))) {
       throw Object.assign(new Error('You can remove only members of your own committee.'), { status: 403 });
     }
     const clubId = Number(account.clubId), roles = (await clubRolesOf(clubId, email)).map(item => item.role);
-    if (!isClubOwner(account) && isClubLeader(roles, position)) throw leadersOnlyByOwner();
-    if (roles.includes('vice_president')) {
-      if (account.role !== 'president') throw vicePresidentOnlyByPresident();
-      await revokeVicePresident({ session, clubId, email });
+    const advisor = account.role === 'supervisor';
+    if (!advisor) {
+      if (!isClubOwner(account) && isClubLeader(roles, position)) throw leadersOnlyByOwner();
+      if (roles.includes('vice_president') && account.role !== 'president') throw vicePresidentOnlyByPresident();
     }
+    for (const role of advisor ? ['president', 'vice_president'] : ['vice_president']) if (roles.includes(role)) await revokeLeader({ session, clubId, email, role });
     if (roles.includes('head')) {
       const previousAccount = await ClubAccount.findOne({ email }).session(session).lean();
       await committeeHeads.removeHead({ ClubAccount, session, clubId, email });
@@ -5643,7 +5645,7 @@ async function applyBadgeAccess(account, memberId, position, committee) {
   const isVice = held.some(item => item.role === 'vice_president'), wantsVice = memberBadges.isViceBadge(position);
   const viceChanges = wantsVice ? !isVice : isVice && memberBadges.isViceBadge(member.position);
   let headMode = '', headCommittee = '';
-  // The president and vice presidents can head a committee too. A head who becomes vice president gives it up in saveVicePresident.
+  // The president and vice presidents can head a committee too. A head who becomes vice president gives it up in saveLeader.
   if (!(wantsVice && viceChanges)) {
     const head = held.find(item => item.role === 'head');
     if (memberBadges.isHeadTitle(position)) {
@@ -5655,7 +5657,7 @@ async function applyBadgeAccess(account, memberId, position, committee) {
   if (viceChanges && account.role !== 'president') throw vicePresidentOnlyByPresident();
   if (headMode && !isClubOwner(account)) throw Object.assign(new Error('Only the club president or vice president can give or remove a Head badge.'), { status: 403 });
   if (headMode && headMode !== 'remove' && /^\s*(general|board)?\s*$/i.test(headCommittee)) throw Object.assign(new Error('Choose the committee this head will manage.'), { status: 400 });
-  if (viceChanges) await saveVicePresident({ clubId, email, add: wantsVice, badge: { position, committee: committee || 'General' } });
+  if (viceChanges) await saveLeader({ clubId, email, add: wantsVice, badge: { position, committee: committee || 'General' } });
   if (headMode) await saveHeadBadge({ clubId, mode: headMode, email, committee: headCommittee, position });
 }
 
@@ -5675,27 +5677,34 @@ async function syncBadgesWithRoles(email, before, after) {
   }
 }
 
-async function revokeVicePresident({ session, clubId, email }) {
+async function revokeLeader({ session, clubId, email, role }) {
   const previousAccount = await ClubAccount.findOne({ email }).session(session).lean();
-  await committeeHeads.removeVicePresident({ ClubAccount, session, clubId, email });
+  await committeeHeads.removeLeader({ ClubAccount, session, clubId, email, role });
   await recordClosedStaffAccount(previousAccount, session);
 }
 
 // Access and badge change in one transaction. `badge` is the new badge; the Vice Presidents section leaves it out.
-async function saveVicePresident({ clubId, email, add, badge }) {
-  if (add && !MIU_GOOGLE_EMAIL.test(email)) throw Object.assign(new Error('A vice president needs an MIU Google email (@miuegypt.edu.eg).'), { status: 400 });
-  let badges;
+// A new president takes the place of the one before, who stays a member.
+async function saveLeader({ clubId, email, role = 'vice_president', add, badge }) {
+  const title = role === 'president' ? 'President' : 'Vice President';
+  if (add && !MIU_GOOGLE_EMAIL.test(email)) throw Object.assign(new Error(`A ${title.toLowerCase()} needs an MIU Google email (@miuegypt.edu.eg).`), { status: 400 });
+  let badges, before = [];
   const session = await persistence.startSession();
   try {
     session.startTransaction();
     await session.pending;
     if (add) await refuseGraduates(Graduate, [email], session);
     badges = await memberBadges.openBadges({ Club, Application, StudentAccount, clubId, session });
-    if (add) await committeeHeads.addVicePresident({ ClubAccount, session, clubId, email, blockedEmail: emailMatches });
-    else await revokeVicePresident({ session, clubId, email });
-    const next = badge || (add ? { position: 'Vice President', committee: 'Board' }
-      : memberBadges.isBoardBadge(badges.get(email)?.position) && memberBadges.badgeForRoles(await clubRolesOf(clubId, email, session)));
-    if (next) await badges.set(email, next.position, next.committee);
+    if (add && role === 'president') before = (await committeeHeads.listLeaders(ClubAccount, clubId, role, session)).map(item => item.email).filter(address => address !== email);
+    for (const address of add ? before : [email]) {
+      await revokeLeader({ session, clubId, email: address, role });
+      const next = badge || memberBadges.isBoardBadge(badges.get(address)?.position) && memberBadges.badgeForRoles(await clubRolesOf(clubId, address, session));
+      if (next) await badges.set(address, next.position, next.committee);
+    }
+    if (add) {
+      await committeeHeads.addLeader({ ClubAccount, session, clubId, email, role, blockedEmail: emailMatches });
+      await badges.set(email, badge?.position || title, badge?.committee || 'Board');
+    }
     await session.commitTransaction();
   } catch (error) {
     await session.abortTransaction().catch(() => {});
@@ -5703,8 +5712,8 @@ async function saveVicePresident({ clubId, email, add, badge }) {
   } finally {
     await session.endSession();
   }
-  await refreshCachedClubAccounts([email]);
-  refreshCachedBadges(clubId, badges, [email]);
+  await refreshCachedClubAccounts([email, ...before]);
+  refreshCachedBadges(clubId, badges, [email, ...before]);
 }
 
 async function changeVicePresident(req, res, mode) {
@@ -5714,7 +5723,7 @@ async function changeVicePresident(req, res, mode) {
   }
   if (!requireLiveDatabase(res)) return;
   try {
-    await saveVicePresident({ clubId: Number(req.clubAccount.clubId), email, add: mode === 'add' });
+    await saveLeader({ clubId: Number(req.clubAccount.clubId), email, add: mode === 'add' });
   } catch (error) {
     if (error.status) return res.status(error.status).json({ message: error.message });
     console.error('Vice president change failed:', error.name);
@@ -5729,7 +5738,7 @@ async function changeVicePresident(req, res, mode) {
 app.get('/api/club/vice-presidents', requireClubAuth, requirePresidentOnly, async (req, res) => {
   if (!requireLiveDatabase(res)) return;
   try {
-    res.json(await committeeHeads.listVicePresidents(ClubAccount, Number(req.clubAccount.clubId)));
+    res.json(await committeeHeads.listLeaders(ClubAccount, Number(req.clubAccount.clubId), 'vice_president'));
   } catch (error) {
     console.error('Vice president lookup failed:', error.name);
     res.status(503).json({ message: 'Could not load this club’s vice presidents.' });
@@ -7859,8 +7868,8 @@ require('./services/clubs/quiz-analytics').registerQuizAnalytics(app, {
 app.use('/api/admin', requireAdmin);
 // A Vice President badge in a members sheet gives the dashboard too, like the same badge in the members list.
 const importVicePresidents = {
-  emails: async clubId => new Set((await committeeHeads.listVicePresidents(ClubAccount, clubId)).map(person => person.email.toLowerCase())),
-  add: (clubId, email, badge) => saveVicePresident({ clubId, email, add: true, badge })
+  emails: async clubId => new Set((await committeeHeads.listLeaders(ClubAccount, clubId, 'vice_president')).map(person => person.email.toLowerCase())),
+  add: (clubId, email, badge) => saveLeader({ clubId, email, add: true, badge })
 };
 // So does a Head or Co-Head badge.
 const importHeads = {
@@ -7996,7 +8005,9 @@ require('./services/staff/supervisor-dashboard').registerSupervisorDashboard(app
   sameOrigin: isSameOriginRequest, publicSpeakerRequest,
   notifyContent: notifyContentRequest, notifySpeaker: notifySpeakerWorkflow, notifyAttendance: notifyAttendanceWorkflow,
   workflowEngine: dynamicWorkflowEngine,
-  attendanceClosureMapFor, attendanceActivityKey, isAttendanceActivityEnded
+  attendanceClosureMapFor, attendanceActivityKey, isAttendanceActivityEnded,
+  clubMembers: { Application, buildClubMemberListing, saveLeader, sendWorkbook: sendClubMembersWorkbook, remove: removeClubMember,
+    leaders: (clubId, role) => committeeHeads.listLeaders(ClubAccount, clubId, role) }
 });
 
 

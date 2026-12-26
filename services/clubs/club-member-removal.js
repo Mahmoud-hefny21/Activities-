@@ -45,7 +45,8 @@ function refreshCachedMembership({ clubs, applications }, club, removedApplicati
 }
 
 function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident, requireLiveDatabase, persistence, Club, Application, clubs, applications, removeAccess = async () => {}, afterRemoval = async () => {} }) {
-  app.delete('/api/club/members/:memberId', requireClubAuth, requireClubPresident, async (req, res) => {
+  // req.clubAccount: { role, clubId } of whoever removes; removeAccess decides whom they may remove.
+  async function removeMember(req, res) {
     const memberId = String(req.params.memberId || '').trim();
     if (!memberId || memberId.length > 100) return res.status(400).json({ message: 'Invalid member.' });
     const applicationId = memberId.startsWith('application-') ? Number(memberId.slice(12)) : null;
@@ -90,7 +91,9 @@ function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident,
     } finally {
       if (session) await session.endSession();
     }
-  });
+  }
+  app.delete('/api/club/members/:memberId', requireClubAuth, requireClubPresident, removeMember);
+  return removeMember;
 }
 
 module.exports = { registerClubMemberRemoval, endMembership, restoreMembership, refreshCachedMembership };

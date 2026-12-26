@@ -66,7 +66,9 @@ async function removeClubRole({ ClubAccount, session, email, clubId }, role, mis
   return saveAssignments(ClubAccount, session, existing, email, remaining);
 }
 const removeHead = args => removeClubRole(args, 'head', 'Committee head not found.');
-const removeVicePresident = args => removeClubRole(args, 'vice_president', 'Vice president not found.');
+// The two roles that lead a club: president and vice president.
+const LEADER_NAMES = { president: 'president', vice_president: 'vice president' };
+const removeLeader = ({ role, ...args }) => removeClubRole(args, role, `${role === 'president' ? 'President' : 'Vice president'} not found.`);
 
 // A graduate gives up every club role at once; other staff roles stay.
 const isClubRole = item => ['president', 'vice_president', 'head'].includes(item.role);
@@ -90,29 +92,31 @@ async function restoreClubRoles({ ClubAccount, session, account }) {
   return created.toObject();
 }
 
-async function listVicePresidents(ClubAccount, clubId) {
-  const accounts = await ClubAccount.find({ $or: [{ role: 'vice_president', clubId }, { roleAssignments: { $elemMatch: { role: 'vice_president', clubId } } }] })
-    .select('email role clubId committee assignedClubIds roleAssignments').lean();
-  return accounts.filter(account => staffRoleAssignments(account).some(item => item.role === 'vice_president' && item.clubId === clubId))
+async function listLeaders(ClubAccount, clubId, role, session = null) {
+  const query = ClubAccount.find({ $or: [{ role, clubId }, { roleAssignments: { $elemMatch: { role, clubId } } }] })
+    .select('email role clubId committee assignedClubIds roleAssignments');
+  if (session) query.session(session);
+  return (await query.lean()).filter(account => staffRoleAssignments(account).some(item => item.role === role && item.clubId === clubId))
     .map(account => ({ email: account.email }));
 }
 
 // A co-vice president is a second person with the same vice_president role.
-async function addVicePresident({ ClubAccount, session, email, clubId, blockedEmail }) {
+async function addLeader({ ClubAccount, session, email, clubId, role, blockedEmail }) {
+  const name = LEADER_NAMES[role];
   if (blockedEmail(email)) throw fail(400, 'Use a staff MIU Google account rather than the administrator account.');
   const existing = await ClubAccount.findOne({ email }).session(session).lean();
   const assignments = staffRoleAssignments(existing);
   if (existing && !assignments.length) throw fail(409, 'That email already has an account that cannot take a club role.');
-  const vice = assignments.find(item => item.role === 'vice_president');
-  if (vice) throw fail(409, vice.clubId === clubId ? 'This person is already a vice president of this club.' : 'This person is already the vice president of another club.');
+  const held = assignments.find(item => item.role === role);
+  if (held) throw fail(409, held.clubId === clubId ? `This person is already ${role === 'president' ? 'the' : 'a'} ${name} of this club.` : `This person is already the ${name} of another club.`);
   if (assignments.some(item => item.role === 'president' && item.clubId === clubId)) throw fail(409, 'This person is already the president of this club.');
   if (assignments.some(item => item.role === 'supervisor' && item.assignedClubIds.includes(clubId))) {
-    throw fail(409, 'The club\'s Faculty Advisor cannot also be its vice president.');
+    throw fail(409, `The club's Faculty Advisor cannot also be its ${name}.`);
   }
-  // A promoted head of this club gives up the committee role; they can be made its head again afterwards.
-  const headAt = assignments.findIndex(item => item.role === 'head' && item.clubId === clubId);
-  const roles = [...assignments];
-  roles.splice(headAt < 0 ? roles.length : headAt, headAt < 0 ? 0 : 1, { role: 'vice_president', clubId, assignedClubIds: [], committee: '' });
+  // Someone promoted in this club gives up the role below: a head can be made head again afterwards.
+  const below = item => item.clubId === clubId && ['head', 'vice_president'].includes(item.role), at = assignments.findIndex(below);
+  const roles = assignments.filter(item => !below(item));
+  roles.splice(at < 0 ? roles.length : at, 0, { role, clubId, assignedClubIds: [], committee: '' });
   return saveAssignments(ClubAccount, session, existing, email, roles);
 }
 
@@ -141,4 +145,4 @@ async function setHeadPermissions({ ClubAccount, session, email, clubId, permiss
     assignments.map(item => item === current ? { ...head, ...(permissions.length ? { permissions } : {}) } : item));
 }
 
-module.exports = { headsOf, listHeads, setHeadPermissions, addHead, updateHead, removeHead, removeClubRoles, restoreClubRoles, listVicePresidents, addVicePresident, removeVicePresident };
+module.exports = { headsOf, listHeads, setHeadPermissions, addHead, updateHead, removeHead, removeClubRoles, restoreClubRoles, listLeaders, addLeader, removeLeader };

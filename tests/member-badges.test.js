@@ -38,7 +38,7 @@ test('a committee has one Head and shares its dashboard with co-heads', async ()
 
 test('editing a badge: officers move to the Board, and a head cannot give Board badges', async () => {
   const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
-  const start = server.indexOf("app.patch('/api/club/members/:memberId'"), source = server.slice(start, server.indexOf("require('./services/clubs/club-member-removal')", start));
+  const start = server.indexOf("app.patch('/api/club/members/:memberId'"), source = server.slice(start, server.indexOf('const removeClubMember =', start));
   const w = world([member('a', 'Member', 'IT')]);
   let handler;
   vm.runInNewContext(source, { console, Number, app: { patch: (_path, _auth, run) => { handler = run; } }, requireClubAuth: null, requireLiveDatabase: () => true,
@@ -67,7 +67,7 @@ test('Vice President and Head badges give and take their dashboard, only from th
     const apply = vm.runInNewContext(source + '; applyBadgeAccess', { headPermissions: require('../services/clubs/head-permissions'), memberBadges: badgesService, Club: w.Club, Application: w.Application, isClubOwner: account => account.role !== 'head',
       sameCommittee: (a, b) => a === b, require: () => ({ staffRoleAssignments: account => account ? [{ role: account.role[0], clubId: 1, committee: account.role[1] }, ...(account.role[2] ? [{ role: 'head', clubId: 1, committee: account.role[2] }] : [])] : [] }),
       ClubAccount: { findOne: ({ email }) => ({ lean: async () => { const held = roles[email.split('@')[0]]; return held ? { role: held } : null; } }) },
-      saveVicePresident: async change => { calls.push(change.add ? 'vice+' : 'vice-'); }, saveHeadBadge: async change => { calls.push(`${change.mode}:${change.committee}`); } });
+      saveLeader: async change => { calls.push(change.add ? 'vice+' : 'vice-'); }, saveHeadBadge: async change => { calls.push(`${change.mode}:${change.committee}`); } });
     await apply({ role, clubId: 1 }, id, position, committee);
     return calls;
   };

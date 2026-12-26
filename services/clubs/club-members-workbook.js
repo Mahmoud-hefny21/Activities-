@@ -88,27 +88,23 @@ const exportFailed = (res, error) => {
   return res.status(503).json({ message: 'Could not create the members Excel file right now.' });
 };
 
+const membersHandler = (deps, clubFilter, label) => async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  try {
+    if (!deps.requireLiveDatabase(res)) return;
+    return await sendMembersWorkbook(res, deps, clubFilter(req), label);
+  } catch (error) { return exportFailed(res, error); }
+};
+
 // Presidents: GET /api/club/members.xlsx — only the club whose dashboard is open (from the server-side session).
+// The same file for a Faculty Advisor: the returned handler, behind the advisor's own check.
 function registerClubMembersExport(app, deps) {
-  const { requireClubAuth, requireClubPresident, requireLiveDatabase } = deps;
-  app.get('/api/club/members.xlsx', requireClubAuth, requireClubPresident, async (req, res) => {
-    res.setHeader('Cache-Control', 'no-store');
-    try {
-      if (!requireLiveDatabase(res)) return;
-      return await sendMembersWorkbook(res, deps, { id: Number(req.clubAccount.clubId) });
-    } catch (error) { return exportFailed(res, error); }
-  });
+  const handler = membersHandler(deps, req => ({ id: Number(req.clubAccount.clubId) }));
+  app.get('/api/club/members.xlsx', deps.requireClubAuth, deps.requireClubPresident, handler);
+  return handler;
 }
 
 // Admin and PR: every active (not archived) club in one workbook. The caller registers it behind its own access check.
-function allClubMembersHandler(deps) {
-  return async (req, res) => {
-    res.setHeader('Cache-Control', 'no-store');
-    try {
-      if (!deps.requireLiveDatabase(res)) return;
-      return await sendMembersWorkbook(res, deps, { archivedAt: null }, 'all-clubs');
-    } catch (error) { return exportFailed(res, error); }
-  };
-}
+const allClubMembersHandler = deps => membersHandler(deps, () => ({ archivedAt: null }), 'all-clubs');
 
 module.exports = { clubMembersWorkbook, sheetName, registerClubMembersExport, allClubMembersHandler };

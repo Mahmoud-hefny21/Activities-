@@ -17,6 +17,8 @@ const isFixed = name => ['', 'general', 'board'].includes(norm(name)) || memberB
 const isCreated = (club, committee) => (club?.committeeAvailability || []).some(item => item?.created && norm(item.committee) === norm(committee));
 // The committee this member was in, while they still wait for a new one.
 const waitingFrom = member => (norm(member?.committee) === 'general' && member.unassignedFrom) || '';
+// Members as the pages show them: only who still waits keeps the old committee's name.
+const markWaiting = members => members.map(({ unassignedFrom, ...member }) => (waitingFrom({ ...member, unassignedFrom }) ? { ...member, unassignedFrom } : member));
 
 // known: every committee name in use. offered: the ones on the application form (they have a head or were added here).
 async function createCommittee({ Club, session, clubId, committee, known, offered }) {
@@ -105,4 +107,4 @@ function committeeOverview({ known, availability, heads, members }) {
   };
 }
 
-module.exports = { createCommittee, removeCommittee, renameCreated, committeeOverview, isCreated, waitingFrom };
+module.exports = { createCommittee, removeCommittee, renameCreated, committeeOverview, isCreated, waitingFrom, markWaiting };

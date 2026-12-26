@@ -169,12 +169,12 @@ test('members: a head given Members manages the whole roster but never the peopl
   const club = { id: 1, name: 'Club', memberRoster: [person('m', 'Member'), person('t', 'Treasurer', 'Board'), person('h', 'Head of HR'), person('v', 'Member'), person('own', 'Member', 'PR')] };
   const record = { ...club, save: async () => {} };
   const roles = { v: 'vice_president' };
-  const api = await serve(t, slice("app.get('/api/club/members'", "require('./services/clubs/club-members-workbook')")
-    + slice("app.patch('/api/club/members/:memberId'", "require('./services/clubs/club-member-removal')") + slice('const vicePresidentOnlyByPresident', '// The Committee Heads change, called for a badge'), {
+  const api = await serve(t, slice("app.get('/api/club/members'", 'const sendClubMembersWorkbook =')
+    + slice("app.patch('/api/club/members/:memberId'", 'const removeClubMember =') + slice('const vicePresidentOnlyByPresident', '// The Committee Heads change, called for a badge'), {
     Club: { findOne: () => Object.assign(query(club), { select: () => Object.assign(Promise.resolve(record), query(club)) }) }, Application: { find: () => query([]) },
     ClubAccount: { findOne: filter => query(roles[filter.email.split('@')[0]] ? { role: roles[filter.email.split('@')[0]], clubId: 1 } : null) },
     clubCommittees: require('../services/clubs/club-committees'), clubCommitteeNames: () => ['General', 'HR', 'PR'], clubBadgeNames: () => ['Member'], buildClubMemberListing: value => ({ id: 1, members: value.memberRoster, totalCount: value.memberRoster.length }),
-    saveVicePresident: async () => { throw new Error('must not change access'); }, saveHeadBadge: async () => { throw new Error('must not change access'); } });
+    saveLeader: async () => { throw new Error('must not change access'); }, saveHeadBadge: async () => { throw new Error('must not change access'); } });
   const manager = head(['members']);
   assert.deepEqual([(await api.call(manager, 'GET', '/api/club/members')).body].map(body => [body.members.length, body.canManage]), [[5, true]]);
   assert.deepEqual([(await api.call(head(null), 'GET', '/api/club/members')).body].map(body => [body.members.map(item => item.id), body.canManage]), [[['own'], false]]);

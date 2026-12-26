@@ -46,7 +46,7 @@ test('public application committees require a head while internal member filters
 });
 
 test('adding a club member or editing a badge changes staff access only through the president-only vice president helpers', () => {
-  const edit = slice("app.patch('/api/club/members/:memberId'", "require('./services/clubs/club-member-removal')");
+  const edit = slice("app.patch('/api/club/members/:memberId'", 'const removeClubMember =');
   const add = slice("app.post('/api/club/members'", "require('./services/clubs/club-questions')");
   for (const route of [edit, add]) assert.doesNotMatch(route, /ClubAccount|staffRoleAssignments|syncMemberBadgeRole/);
 });

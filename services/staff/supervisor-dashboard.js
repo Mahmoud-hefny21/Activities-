@@ -1,5 +1,8 @@
 const express = require('express');
 const WorkflowPolicy = require('../workflow/workflow-policy');
+const { sharedEvents, mayShow } = require('../content/collaboration');
+const { clubActivity } = require('../attendance/student-attendance');
+const { markWaiting } = require('../clubs/club-committees');
 const { facultyAdvisorName } = require('../clubs/club-import-details');
 
 function assignedToReviewer(flow, email) {
@@ -23,6 +26,61 @@ function assignedIds(account) {
 // Review notes belong to a real Faculty Advisor account. An admin acting as Faculty Advisor has a
 // virtual account ("site-admin:<email>") with no notes of its own.
 const ownsNotes = account => /^[a-f\d]{24}$/i.test(String(account?._id || ''));
+
+// The members page: the president's list, read live from the club, with how active each member is. The advisor removes
+// members and chooses the president and vice presidents; badges and committees stay with the club.
+function registerClubMembers(router, { Club, AttendanceRecord, sameOrigin, clubMembers }) {
+  const emailOf = member => String(member.email || '').trim().toLowerCase();
+  async function readMembers(clubId) {
+    const [club, accepted, presidents, vices] = await Promise.all([
+      Club.findOne({ id: clubId }).select('id name members memberRoster').lean(),
+      clubMembers.Application.find({ clubId, status: 'accepted' })
+        .select('id studentName email universityId major phone committee memberPosition memberType unassignedFrom updatedAt').sort({ updatedAt: -1 }).lean(),
+      clubMembers.leaders(clubId, 'president'), clubMembers.leaders(clubId, 'vice_president')
+    ]);
+    if (!club) return null;
+    const leads = new Map([...vices.map(item => [item.email, 'vice_president']), ...presidents.map(item => [item.email, 'president'])]);
+    return markWaiting(clubMembers.buildClubMemberListing(club, accepted).members).map(member => ({ ...member, leads: leads.get(emailOf(member)) || '' }));
+  }
+  const act = (req, res, next) => {
+    if (req.method !== 'GET' && !sameOrigin(req)) return res.status(403).json({ message: 'Reload the page and try again.' });
+    req.clubAccount = { role: 'supervisor', clubId: req.supervisorClubId, email: req.supervisor.email };
+    next();
+  };
+  router.get('/clubs/:clubId/members', async (req, res) => {
+    try {
+      const clubId = req.supervisorClubId, members = await readMembers(clubId);
+      if (!members) return res.status(404).json({ message: 'Assigned club not found.' });
+      const shared = await sharedEvents(Club, [clubId]);
+      const records = (await AttendanceRecord.find({ clubId: { $in: [clubId, ...shared.keys()] } })
+        .select('clubId itemType eventRequestId eventTitle eventDate email approvalStatus eventParticipation reverseAttendance').lean())
+        .filter(record => mayShow(shared, record.clubId, record.itemType, record.eventRequestId));
+      const activity = clubActivity(records, new Set(members.map(emailOf).filter(Boolean)));
+      res.json({ members: members.map(member => ({ ...member, activity: activity.get(emailOf(member)) || null })) });
+    } catch (error) {
+      console.error('Advisor members list failed:', error.name);
+      res.status(503).json({ message: 'Could not load club members right now.' });
+    }
+  });
+  router.get('/clubs/:clubId/members.xlsx', act, (req, res) => clubMembers.sendWorkbook(req, res));
+  router.delete('/clubs/:clubId/members/:memberId', act, (req, res) => clubMembers.remove(req, res));
+  // role: 'president', 'vice_president', or '' to take the member's role away.
+  router.put('/clubs/:clubId/leaders/:email', act, async (req, res) => {
+    const clubId = req.supervisorClubId, email = String(req.params.email).trim().toLowerCase(), role = req.body?.role;
+    if (!['president', 'vice_president', ''].includes(role)) return res.status(400).json({ message: 'Choose President or Vice President.' });
+    try {
+      const member = email && (await readMembers(clubId))?.find(item => emailOf(item) === email);
+      if (!member) return res.status(404).json({ message: 'Member not found in this club.' });
+      if (!role && !member.leads) return res.status(409).json({ message: 'This member is not a president or vice president.' });
+      await clubMembers.saveLeader({ clubId, email, role: role || member.leads, add: Boolean(role) });
+      res.json({ email, role });
+    } catch (error) {
+      if (error.status) return res.status(error.status).json({ message: error.message });
+      console.error('Advisor leader change failed:', error.name);
+      res.status(503).json({ message: 'Could not save this change. Refresh and try again.' });
+    }
+  });
+}
 
 function registerSupervisorDashboard(app, deps) {
   const { getAccount, databaseReady, Club, ContentRequest, SpeakerRequest, AttendanceRecord, AttendanceSession, EventRegistration, Review,
@@ -147,6 +205,7 @@ function registerSupervisorDashboard(app, deps) {
       res.json({ club: { id: club.id, name: club.name }, events });
     } catch { res.status(503).json({ message: 'Could not load registrations for this assigned club.' }); }
   });
+  registerClubMembers(router, deps);
   router.get('/clubs/:clubId', async (req, res) => {
     try {
       const clubId = req.supervisorClubId;

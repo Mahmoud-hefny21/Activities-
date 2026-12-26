@@ -48,6 +48,9 @@ anything users see or do. Read all of this before changing code.
 - Clubs: a president or vice president adds and removes committees (`services/clubs/club-committees.js`, saved in the club's
   `committeeAvailability` with `created`) and gives a head extra tools (`services/clubs/head-permissions.js`; the names and groups
   are in `head-permissions.json`, which the popup reads too). The browser asks through `client/lib/club-access.js`.
+- The members list is one: `member-roster.jsx` (cards, `MemberListTools`) and `member-list.jsx` (search, sort, Excel) in `client/components/club-dashboard/`, for the president and
+  for the Faculty Advisor's "Club members" (`staff/advisor-members.jsx`). The advisor removes members and sets only the president (one: the new one replaces the old) and vice presidents
+  (`saveLeader` in `server.js`), and sees how active each member is (`clubActivity` in `services/attendance/student-attendance.js`); the server checks it in `services/staff/supervisor-dashboard.js`.
 - The order of the clubs on the home page is Admin, "Home page order" (`club-order`). A club that opens, or is added open, goes first by itself
   (`services/clubs/home-order.js`).
 - Who is in a club: the list inside each club (`memberRoster`) and accepted applications are what the site writes. The `ClubMember` table (migration 023) links them to the
