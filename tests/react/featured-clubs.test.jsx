@@ -47,7 +47,7 @@ test('Featured Clubs keeps desktop arrows, mobile rotation, swipe, focus and emp
   ];
   const closed = { id: 5, name: 'Closed', status: 'closed', rank: 0, applicants: 0 };
   expect(section.hidden).toBe(true);
-  const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => [closed, ...open] });
+  const fetch = vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => open });
   const source = readFileSync('client/lib/home-data.js', 'utf8').replaceAll('\r', '');
   const loader = source.slice(source.indexOf('async function loadClubs('), source.indexOf('async function loadUniversityContentInBackground('));
   const state = { clubs: [] };
@@ -104,6 +104,9 @@ test('Featured Clubs keeps desktop arrows, mobile rotation, swipe, focus and emp
   expect(names()).toEqual(['One']);
   expect(track.dataset.swipeReady).toBe('true');
 
+  // Every club is shown, also when all of them are closed.
+  act(() => window.updateFeaturedClubs([closed, ...open].map(club => ({ ...club, status: 'closed' }))));
+  expect(dotList.children).toHaveLength(5);
   act(() => window.updateFeaturedClubs([closed]));
   expect(names()).toEqual(['Closed']);
   expect(track.querySelector('.miu-featured-status').textContent).toBe('Applications closed');

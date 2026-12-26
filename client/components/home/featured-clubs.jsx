@@ -11,9 +11,7 @@ export function updateFeaturedClubs(records) {
   if (source === records || !document.getElementById('featuredClubs')) return;
   source = records;
   // the home data module shares these helpers with the club grid and club details.
-  const ordered = getOrderedClubs(records);
-  const open = ordered.filter(club => club.status === 'open');
-  store.set(open.length ? open : ordered.slice(0, 3));
+  store.set(getOrderedClubs(records));
 }
 
 function FeaturedClubCard({ club }) {

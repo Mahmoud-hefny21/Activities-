@@ -43690,7 +43690,7 @@ var info = [
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=ca0d16c80a",
+		"script": "/assets/react/index.js?v=7220281f2b",
 		"preloads": [],
 		"spa": false
 	},
@@ -44065,7 +44065,7 @@ var bundles = {
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=69bb98edd7",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=8c6b3344f4",
 	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=83887b2928",
-	"index": "/assets/react/index.js?v=ca0d16c80a",
+	"index": "/assets/react/index.js?v=7220281f2b",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=59e5a258ba",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=3e9aad6fbe",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=5197f493a7",
@@ -44086,7 +44086,7 @@ var bundles = {
 	"calendar-popup": "/assets/react/calendar-popup.js?v=babd176f45",
 	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=d81b5346dd",
 	"event-modal": "/assets/react/event-modal.js?v=2c739c2ddb",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=a629413ea5",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=e545cc8cee",
 	"mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
 	"quiz": "/assets/react/quiz.js?v=4852f6536c",
 	"report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=c920a8a262",

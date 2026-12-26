@@ -148,7 +148,7 @@
       "_helpers-BN8C1C5o.js",
       "_site-dialog-BbWu17xP.js",
       "_homepage-copy-DiHjpeBM.js",
-      "_homepage-club-stats-D1sJWh8n.js",
+      "_homepage-club-stats-ud5gpTKh.js",
       "_home-calendar-BWOWnCXX.js",
       "_brand-DuAM0DqV.js",
       "_collaboration-DWg0eOFY.js",
@@ -489,8 +489,8 @@
       "_jsx-runtime-DU-12f7g.js"
     ]
   },
-  "_homepage-club-stats-D1sJWh8n.js": {
-    "file": "chunks/homepage-club-stats-D1sJWh8n.js",
+  "_homepage-club-stats-ud5gpTKh.js": {
+    "file": "chunks/homepage-club-stats-ud5gpTKh.js",
     "name": "homepage-club-stats",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",
@@ -1021,7 +1021,7 @@
       "_client-BqV-FI-Z.js",
       "_helpers-BN8C1C5o.js",
       "_filter-button-D7pFF0vK.js",
-      "_homepage-club-stats-D1sJWh8n.js",
+      "_homepage-club-stats-ud5gpTKh.js",
       "_public-content-iV5pRVST.js",
       "_collaboration-DWg0eOFY.js",
       "_student-feedback-CPJa6nEF.js",
