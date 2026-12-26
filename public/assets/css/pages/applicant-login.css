@@ -213,6 +213,11 @@ html:root body .login-campus .login-line {
   .club-balloon-sway { transition: transform .18s ease-out; }
   .club-balloon:is(:hover, :focus-visible) .club-balloon-sway { transform: translateY(-4px); }
 }
+/* Tablets: the picture is as wide as the card. */
+@media (min-width: 600px) and (max-width: 899px) {
+  .login-scene .login-wrap.login-wrap { --inset: 59px; padding-block: 34px; }
+  .login-campus { width: 520px; margin-inline: auto; }
+}
 /* Keep both signs in the crop on tall screens. */
 @media (min-width: 900px) and (max-aspect-ratio: 13/10) {
   .login-campus { height: min(100svh - 115px, 58vw); align-self: center; }
