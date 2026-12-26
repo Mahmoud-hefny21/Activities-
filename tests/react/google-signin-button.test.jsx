@@ -26,6 +26,11 @@ test('Google sign-in fits the form after small phone resizes and rotation', asyn
   });
   const { container } = render(<Body />);
   await act(async () => render(<App />, { container: container.querySelector('[data-react-root]') }));
+  // In English from the start, also in an Arabic browser.
+  expect(readFileSync('client/views/pages/applicant-login.jsx', 'utf8')).toContain('gsi/client?hl=en');
+  expect(readFileSync('client/views/pages/admin-login.jsx', 'utf8')).toContain('gsi/client?hl=en');
+  // The header has no menu, Saved or Log in on the page that is the login.
+  expect(container.querySelector('.login-page #site-header')).not.toBeNull();
   const host = container.querySelector('#googleLoginButton');
   expect(host.querySelector('iframe').width).toBe('362');
   for (width of [339, 340, 500, 342]) {

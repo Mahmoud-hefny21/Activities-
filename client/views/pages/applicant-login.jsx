@@ -11,7 +11,7 @@ export const Head = () => <SiteHead title="Sign in · MIU Activities" styles={['
 export function Body() {
   return (
     <>
-      <div className="page-shell">
+      <div className="page-shell login-page">
         <div id="site-header"></div>
         {' '}
         <main className="app-container" data-react-root></main>
@@ -127,7 +127,8 @@ export function App() {
         if (!window.google?.accounts?.id) {
           await new Promise((resolve, reject) => {
             const script = document.createElement('script');
-            script.src = 'https://accounts.google.com/gsi/client';
+            // Without hl, the button is first in the browser's language and then changes to English.
+            script.src = 'https://accounts.google.com/gsi/client?hl=en';
             script.async = true;
             script.onload = resolve;
             script.onerror = reject;

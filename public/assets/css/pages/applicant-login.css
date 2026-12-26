@@ -43,7 +43,13 @@
       #googleLoginArea { box-sizing: border-box; width: 100%; min-width: 0; }
       /* Google's frame has transparent margins outside the visible pill. Let it center at its own width. */
       .miu-google-button { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; max-width: 400px; margin-inline: auto; border-radius: 999px; }
-      .miu-google-button > div { flex: none; }
+      /* Google shows its first button and its frame together for a moment: in one cell the form does not grow and shrink. */
+      .miu-google-button > div { flex: none; display: grid; }
+      .miu-google-button > div > * { grid-area: 1 / 1; }
+      /* The button's place is kept while Google loads. */
+      .login-page .miu-google-button { min-height: 40px; }
+      .login-page .miu-google-button:has(+ .google-btn:not([hidden])) { display: none; }
+      .login-page :is(#mobileMenuToggle, #headerAuthBtn, .site-theme-toggle[data-nav="saved"]) { display: none !important; }
       /* Google's page is light. In a dark form the browser would put a solid white box behind it, around the pill. */
       .miu-google-button iframe { max-width: none; color-scheme: light; }
       .miu-google-button:focus-within { outline: 2px solid var(--border-focus); outline-offset: 2px; }

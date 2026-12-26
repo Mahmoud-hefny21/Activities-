@@ -53,7 +53,7 @@ const destination = () => adminDestination(window.location.search);
 let googleSdk;
 const loadGoogleSdk = () => googleSdk ||= new Promise((resolve, reject) => {
   const script = document.createElement('script');
-  script.src = 'https://accounts.google.com/gsi/client';
+  script.src = 'https://accounts.google.com/gsi/client?hl=en';
   script.async = true;
   script.onload = resolve;
   script.onerror = () => { googleSdk = null; reject(new Error('Google sign-in could not load. Check your connection and try again.')); };
