@@ -14391,8 +14391,11 @@ html body #interviewFormManager .president-form-actions > button { font-size: .8
 html body.staff-dashboard:not(#_a) .sa-filters .sa-download { font-size: .88rem !important; }
 
 /* Account menu: Change photo and Delete photo are two equal buttons on one line. */
-html body .nav-profile-dropdown .nav-profile-photo { display: flex; gap: 8px; margin: 10px 0 8px; }
-html body .nav-profile-dropdown .nav-profile-photo > .nav-profile-item { flex: 1 1 0; justify-content: center; min-width: 0; min-height: 38px; gap: 6px; padding: 6px 8px !important; border: 1px solid color-mix(in srgb, var(--text-main) 22%, transparent) !important; font-size: .8rem !important; white-space: nowrap; }
+html body .nav-profile-dropdown .nav-profile-photo { display: flex; gap: 6px; margin: 0 0 8px; }
+html:root body .nav-profile-dropdown .nav-profile-photo > .nav-profile-item { flex: 1 1 0; justify-content: center; min-width: 0; min-height: 36px; gap: 7px; padding: 0 8px !important; border-radius: 10px !important; background: color-mix(in srgb, var(--miu-burgundy, #8e1b2c) 7%, transparent) !important; color: #8e1b2c !important; font-size: .78rem !important; white-space: nowrap; }
+html:root body .nav-profile-dropdown .nav-profile-photo > .nav-profile-item:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--miu-burgundy, #8e1b2c) 15%, transparent) !important; }
+html:root[data-theme=dark] body .nav-profile-dropdown .nav-profile-photo > .nav-profile-item { background: rgb(255 255 255/.07) !important; color: #f6cfd2 !important; }
+html:root[data-theme=dark] body .nav-profile-dropdown .nav-profile-photo > .nav-profile-item:is(:hover, :focus-visible) { background: rgb(255 255 255/.14) !important; }
 html:root body .nav-profile-dropdown .nav-profile-photo > .nav-profile-item::before { width: 16px; height: 16px; border: 0 !important; background-color: transparent !important; }
 html body .nav-profile-dropdown .nav-profile-photo > .nav-profile-item[hidden] { display: none !important; }
 
