@@ -110,6 +110,7 @@ anything users see or do. Read all of this before changing code.
   comes with the database script (`changed database script/add-signed-certificate.cjs`): keep it out of `public/`.
 - A list with several filters: give their box the class `filter-fold` and put `FilterButton` (`client/components/shared/filter-button.jsx`) in it;
   on a phone they then wait behind one button, and the search stays.
+- The student sign-in page pairs the form with MIU's main gate photograph and a row of club badges (`client/components/student/club-balloons.jsx`). Tap a badge to see another club.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
   Every popup has one frame (edge, burgundy header, title, round close button) in `client/styles/site-theme/29-popups.css`: a new popup only adds its name to the lists there.
