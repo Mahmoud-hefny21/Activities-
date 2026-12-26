@@ -1845,9 +1845,9 @@ html.clubs-page #browseClubs>.miu-section-heading {
 #topbarNav {
   --site-header-logo-width: 88px;
   --site-header-gutter: 12px;
-  --site-header-control-size: 34px;
+  --site-header-control-size: 38px;
   --site-header-auth-width: 76px;
-  --site-header-auth-height: 40px;
+  --site-header-auth-height: 38px;
   box-sizing: border-box;
   width: 100%;
   height: var(--sticky-site-header-height, 63px)
@@ -1910,9 +1910,35 @@ html.clubs-page #browseClubs>.miu-section-heading {
   height: 16px
 }
 
+/* The account button: as high as the round buttons next to it, with the same edge. */
 #topbarNav .nav-right .nav-profile-trigger {
-  min-width: 54px;
-  height: var(--site-header-auth-height)
+  flex: none;
+  width: auto;
+  min-width: 0;
+  height: var(--site-header-auth-height);
+  padding: 0 9px 0 4px;
+  border: 1px solid var(--border-color) !important;
+  background: transparent !important;
+  box-shadow: none !important
+}
+
+#topbarNav .nav-right .nav-profile-trigger:is(:hover, [aria-expanded=true]) {
+  border-color: var(--primary-200) !important;
+  background: var(--primary-50) !important
+}
+
+:root[data-theme=dark] #topbarNav .nav-right .nav-profile-trigger:is(:hover, [aria-expanded=true]) {
+  border-color: rgba(252, 165, 165, .55) !important;
+  background: rgba(185, 28, 28, .18) !important
+}
+
+#topbarNav .nav-right .nav-profile-initial {
+  flex: none;
+  box-sizing: border-box;
+  width: calc(var(--site-header-auth-height) - 10px);
+  height: calc(var(--site-header-auth-height) - 10px);
+  background: var(--miu-grad);
+  color: #fff
 }
 
 @media (max-width:1024px) {
@@ -1932,9 +1958,9 @@ html.clubs-page #browseClubs>.miu-section-heading {
   #topbarNav {
     --site-header-logo-width: 111px;
     --site-header-gutter: clamp(24px, 6vw, 112px);
-    --site-header-control-size: 48px;
+    --site-header-control-size: 44px;
     --site-header-auth-width: 98px;
-    --site-header-auth-height: 46px
+    --site-header-auth-height: 44px
   }
 
   #topbarNav .topbar-container {
