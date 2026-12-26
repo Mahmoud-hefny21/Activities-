@@ -63,7 +63,8 @@ html[data-theme="dark"] body.approval-dashboard:not(#_a) main > .committee-card 
 }
 @media (max-width: 640px) {
   html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top { min-height: 0 !important; margin-bottom: 14px !important; padding: 16px !important; border-radius: 18px !important; }
-  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top::before { left: 56% !important; }
+  /* Wide enough for a slow fade, and moved so the entrance with the MIU sign stands clear of it. */
+  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top::before { left: 44% !important; background-position: 24% 50% !important; }
   html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top p { font-size: .82rem; line-height: 1.35; text-wrap: balance; }
   /* Names and text wrap before the photo starts, so nothing sits on the building. */
   html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .club-dashboard-identity { max-width: 64% !important; }

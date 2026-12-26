@@ -14,7 +14,7 @@ const VERSIONS = {
   '/assets/css/pages/admin.css': '20261226fade1',
   '/assets/css/pages/admin-login.css': '20261202undo1',
   '/assets/css/pages/applicant-login.css': '20261207ui1',
-  '/assets/css/staff-dashboard.css': '20261226brand1',
+  '/assets/css/staff-dashboard.css': '20261226hero1',
   '/assets/css/pages/approval-dashboard.css': '20261226names1',
   '/assets/css/pages/ask-ai.css': '20261225clean1',
   '/assets/css/pages/attendance.css': '20261225clean1',

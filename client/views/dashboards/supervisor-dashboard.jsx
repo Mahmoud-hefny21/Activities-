@@ -569,6 +569,8 @@ export function App() {
     const profile = el('facultyAdvisorProfile');
     if (!profile || !contact) return;
     profile.textContent = [contact.name, contact.email, contact.phone].filter(Boolean).join(' · ');
+    const at = profile.textContent.indexOf('@');
+    if (at > 0) profile.firstChild.splitText(at).before(document.createElement('wbr')); // a long email breaks before the @, not inside a word
     profile.hidden = !profile.textContent;
   }
   async function initialize() {
