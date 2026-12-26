@@ -20,7 +20,7 @@ const VERSIONS = {
   '/assets/css/pages/ask-ai.css': '20261225clean1',
   '/assets/css/pages/attendance.css': '20261225clean1',
   '/assets/css/pages/club-content.css': '20261225clean1',
-  '/assets/css/pages/club-dashboard.css': '20261226support2',
+  '/assets/css/pages/club-dashboard.css': '20261226clubtone1',
   '/assets/css/pages/content-form.css': '20261225clean1',
   '/assets/css/pages/dashboard-hero.css': '20261226evening6',
   '/assets/css/pages/error-page.css': '20261226still1',

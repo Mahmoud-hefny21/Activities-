@@ -490,11 +490,13 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   stroke-linejoin: round;
 }
 :root[data-theme="dark"] #myFormsView .portal-profile-actions button { background: var(--bg-soft); }
-/* Help & support is a burgundy button. */
-html #myFormsView .portal-profile-actions button[data-open-support] { background: linear-gradient(135deg, #a8202f, #7d1426) !important; color: #fff !important; }
-html #myFormsView .portal-profile-actions button[data-open-support]:hover { background: linear-gradient(135deg, #b92739, #8e1a2e) !important; }
-html #myFormsView .portal-profile-actions [data-open-support] svg { background: rgb(255 255 255 / .16); color: #fff; }
-html #myFormsView .portal-profile-actions [data-open-support] > span:last-child { color: #fff; }
+:root[data-theme="dark"] #myFormsView .portal-profile-actions svg { background: rgb(168 32 47 / .24); color: var(--miu-dark-accent); }
+:root[data-theme="dark"] #myFormsView .portal-profile-actions button > span:last-child { color: var(--miu-dark-accent); }
+/* Help & support is a button in the burgundy of the club cards on the home page. */
+html #myFormsView .portal-profile-actions button[data-open-support] { background: linear-gradient(110deg, #341824, #722237) !important; color: #fff !important; }
+html #myFormsView .portal-profile-actions button[data-open-support]:hover { background: linear-gradient(110deg, #41202e, #842b42) !important; }
+html #myFormsView .portal-profile-actions [data-open-support][data-open-support] svg { background: rgb(255 255 255 / .14); color: #fff; }
+html #myFormsView .portal-profile-actions [data-open-support][data-open-support] > span:last-child { color: #fff; }
 
 /* ==========================================================================
    Phones: dashboards (club, student) — clean one-column layouts
