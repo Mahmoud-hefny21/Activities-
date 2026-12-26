@@ -17,6 +17,7 @@ async function missingStructure() {
   if (!await one("SELECT COUNT(*) AS total FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.AttendanceAssignment') AND name = N'IX_AttendanceAssignment_3_3fd03c'")) missing.push('only one member can be assigned to take attendance at an event');
   if (await one("SELECT COUNT(*) AS total FROM sys.triggers WHERE name IN (N'TR_Club_Members', N'TR_Application_Members', N'TR_StudentAccount_Members') AND is_disabled = 0") < 3) missing.push('the club members table does not follow the member lists');
   if (await one("SELECT COUNT(*) AS total FROM sys.tables WHERE object_id = OBJECT_ID(N'dbo.PasswordResetToken')")) missing.push('the table of the removed password reset is still there');
+  if (await one("SELECT COUNT(*) AS total FROM sys.views WHERE schema_id = SCHEMA_ID(N'dbo') AND name IN (N'EventList', N'EventRequest', N'FeedRequest', N'SponsorRequest', N'BoothRequest', N'EntryPermitRequest', N'YearPlanRequest')") < 7) missing.push('the views that make events and requests easy to read');
   return missing;
 }
 

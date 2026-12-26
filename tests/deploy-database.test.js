@@ -9,7 +9,7 @@ const read = file => fs.readFileSync(path.join(__dirname, '..', file), 'utf8').r
 function database({ fails = '', owner = true } = {}) {
   const steps = []; let hash = null;
   const run = text => {
-    const step = text.includes('BACKUP DATABASE') ? 'backup' : text.includes('sp_addextendedproperty') ? 'remember' : text.includes("AS [syncResult]") ? 'update' : '';
+    const step = text.includes('BACKUP DATABASE') ? 'backup' : text.includes("AS [syncResult]") ? 'update' : text.includes('sp_addextendedproperty') ? 'remember' : '';
     if (step) steps.push(step);
     if (step && step === fails) throw new Error(step + ' failed');
     return step;

@@ -23,6 +23,7 @@ anything users see or do. Read all of this before changing code.
    (exceptions the owner asked for, only with the full `--apply` command: the six test events in `remove-test-club-events.cjs`, the notifications from
    before 2026-12-21 in `remove-old-notifications.cjs`, and `remove-test-leftovers.cjs`; and by itself, also on a deployment: `remove-temporary-and-passwords.cjs`, which deletes expired rows, the passwords staff chose and old administrator sign-ins, and
    `reset-test-numbers.cjs`, which once deletes the views, ratings, quiz results and logged sign-ins from before 2026-12-26, and `remove-test-role.cjs`, which deletes one test staff role).
+   What every table is for, the diagram and the views for reading (`EventList`, `EventRequest`, …; the site does not use them) are in `docs/database.md`. A new table gets its description in its own migration and a line there.
 4. **Never commit** `.env*` or `database-backup/`. Views are counted in the database (`services/content/view-counts.js`).
 5. Do not re-add `.html` files. Pages are React files rendered by the server.
 6. Work in small slices. Test each slice and commit it before starting the next one.

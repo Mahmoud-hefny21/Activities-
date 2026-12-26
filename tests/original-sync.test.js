@@ -10,7 +10,7 @@ test('standalone upgrade matches the migration sources and preserves legacy ages
   assert.equal(sql, generate());
   for (const copy of copies()) assert.equal(fs.readFileSync(copy.to, 'utf8').replace(/\r\n/g, '\n'), copy.sql, `${copy.file}: run node scripts/build-original-sync.cjs`);
   assert.deepEqual([...sql.matchAll(/PRINT N'(\d+)-/g)].map(m => Number(m[1])),
-    [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26]);
+    [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]);
   assert.doesNotMatch(sql.replace('DROP TABLE IF EXISTS [dbo].[PasswordResetToken];', ''), /DROP (TABLE|COLUMN)|TRUNCATE TABLE|JSON_MODIFY|DELETE FROM (?!@checks)/i);
   assert.match(sql, /WHERE \[approvalStatus\] = N''pending_dean''/);
   assert.match(sql, /custom\[_\]%/);
