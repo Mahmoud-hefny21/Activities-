@@ -1,7 +1,7 @@
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { ClubBalloons } from '../../client/components/student/club-balloons.jsx';
-import { App } from '../../client/views/pages/applicant-login.jsx';
+import { App, Body } from '../../client/views/pages/applicant-login.jsx';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); window.history.replaceState(null, '', '/'); });
 
@@ -15,7 +15,8 @@ test('each balloon is a different club, and a club without a logo has none', asy
   expect(names(container)).toHaveLength(7);
   expect(new Set(names(container)).size).toBe(7);
   expect(names(container)).not.toContain('No logo');
-  expect(container.querySelector('.login-campus').getAttribute('aria-hidden')).toBe('true');
+  expect(container.querySelector('.login-line').getAttribute('aria-hidden')).toBe('true');
+  expect(container.querySelector('.club-balloon').getAttribute('aria-label')).toContain(names(container)[0]);
 });
 
 test('a tapped balloon flies away and another club takes its place', async () => {
@@ -46,7 +47,21 @@ test('with reduced motion the club changes at once', async () => {
 
 test('without the clubs the sign-in form still works', async () => {
   answer({ message: 'Unavailable' }, false);
-  const { container } = await act(async () => render(<App />));
+  const { container } = render(<Body />);
+  await act(async () => render(<App />, { container: container.querySelector('[data-react-root]') }));
   expect(container.querySelector('.club-balloon')).toBeNull();
   for (const id of ['loginTitle', 'studentLoginForm', 'uniId', 'uniPassword', 'loginSubmitBtn', 'loginFeedback', 'googleLoginArea', 'googleLoginButton', 'googleUnavailableButton', 'googleLoginFeedback']) expect(container.querySelector(`#${id}`)).not.toBeNull();
+  expect(container.querySelector('.login-password-label a').getAttribute('href')).toBe('/pages/forgot-password.html');
+  const password = container.querySelector('#uniPassword');
+  fireEvent.change(password, { target: { value: 'sample' } });
+  fireEvent.click(container.querySelector('.password-visibility-toggle'));
+  expect(password.type).toBe('text');
+  expect(password.value).toBe('sample');
+  fireEvent.change(container.querySelector('#uniId'), { target: { value: 'test@miuegypt.edu.eg' } });
+  fetch.mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Try again.' }) });
+  await act(async () => fireEvent.click(container.querySelector('#loginSubmitBtn')));
+  expect(fetch).toHaveBeenLastCalledWith('/api/auth/login', expect.objectContaining({
+    method: 'POST', body: JSON.stringify({ email: 'test@miuegypt.edu.eg', password: 'sample' })
+  }));
+  expect(container.querySelector('#loginFeedback').textContent).toBe('Try again.');
 });

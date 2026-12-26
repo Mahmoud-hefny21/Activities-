@@ -224,15 +224,23 @@ export function App() {
         <form id="studentLoginForm" onSubmit={submit}>
           <div className="field-group">
             <label htmlFor="uniId">Email</label>{' '}
-            <input id="uniId" name="email" type="email" placeholder="name@miuegypt.edu.eg" autoComplete="username" autoCapitalize="none" spellCheck="false" required ref={emailRef} />
+            <div className="login-input">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3" /><path d="m3.5 6 8.5 6.5L20.5 6" /></svg>
+              <input id="uniId" name="email" type="email" placeholder="name@miuegypt.edu.eg" autoComplete="username" autoCapitalize="none" spellCheck="false" required ref={emailRef} />
+            </div>
           </div>{' '}
           <div className="field-group has-password-toggle">
-            <label htmlFor="uniPassword">Password</label>{' '}
-            <PasswordInput id="uniPassword" name="password" placeholder="••••••••" autoComplete="current-password" required ref={passwordRef} />
+            <div className="login-password-label">
+              <label htmlFor="uniPassword">Password</label>
+              <p className="login-foot u-end-note"><a href="/pages/forgot-password.html">Forgot password?</a></p>
+            </div>
+            <div className="login-input">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3" /><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4.5v2" /></svg>
+              <PasswordInput id="uniPassword" name="password" placeholder="••••••••" autoComplete="current-password" required ref={passwordRef} />
+            </div>
           </div>{' '}
           <button className="primary-btn" type="submit" id="loginSubmitBtn">{wording}</button>
         </form>{' '}
-        <p className="login-foot u-end-note"><a href="/pages/forgot-password.html">Forgot password?</a></p>{' '}
         <p id="loginFeedback" className={'admin-feedback' + (feedback.error ? ' is-error' : '')} aria-live="polite">{feedback.text}</p>{' '}
         <div id="googleLoginArea" className={google.busy ? 'is-busy' : undefined} aria-busy={google.busy ? 'true' : undefined}>
           <div className="login-divider">OR</div>{' '}

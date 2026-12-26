@@ -1,8 +1,7 @@
-// The sign-in page's picture: the campus with the clubs' logos as balloons. A tapped balloon flies away and the next club rises in its place.
+// The campus poster on the student sign-in page. Tap a badge to see another club.
 import { useEffect, useState } from 'react';
 
-// left and top in % of the picture, size against the others. A phone shows the first four.
-const PLACES = [[53, 5, 1], [90, 7, .92], [64, 27, .84], [77, 9, 1.16], [87, 40, 1.04], [74, 45, .78], [95, 25, .74]];
+const VISIBLE_CLUBS = 7;
 
 // The whole logo inside the circle, on its own background colour.
 const balloonImage = url => String(url).replace('/image/upload/', '/image/upload/c_fit,w_160,h_160/c_pad,b_auto,w_200,h_200/f_auto,q_auto/');
@@ -31,8 +30,8 @@ export function ClubBalloons() {
         if (!active || !response.ok || !Array.isArray(list)) return;
         const withLogo = shuffled(list.filter(club => club.image && club.name));
         setClubs(withLogo);
-        setShown(withLogo.slice(0, PLACES.length).map((club, index) => ({ index, leaving: false })));
-        setNext(PLACES.length);
+        setShown(withLogo.slice(0, VISIBLE_CLUBS).map((club, index) => ({ index, leaving: false })));
+        setNext(VISIBLE_CLUBS);
       } catch { /* The campus picture is enough. */ }
     })();
     return () => { active = false; };
@@ -49,21 +48,32 @@ export function ClubBalloons() {
   const letGo = place => (stillPicture() ? swap(place) : put(place, { ...shown[place], leaving: true }));
 
   return (
-    <div className="login-campus" aria-hidden="true">
-      <p className="login-lawn">Find your people.<br />Find your place.</p>
-      {shown.map(({ index, leaving }, place) => {
-        const [left, top, size] = PLACES[place], club = clubs[index];
-        return (
-          <span key={`${place}-${index}`} className={'club-balloon' + (leaving ? ' is-leaving' : '')} style={{ '--x': left, '--y': top, '--size': size, '--turn': place }}
-            onClick={() => !leaving && letGo(place)}
-            onAnimationEnd={event => { if (event.animationName === 'balloon-leave') swap(place); }}>
-            <span className="club-balloon-sway">
-              <img src={balloonImage(club.image)} width="200" height="200" alt="" draggable="false" />
-              <span className="club-balloon-tag">{club.name}</span>
-            </span>
-          </span>
-        );
-      })}
+    <div className="login-campus login-side">
+      <p className="login-lawn login-line" aria-hidden="true">
+        Find your people.<br />
+        <em>Find your place.
+          <svg viewBox="0 0 200 15" fill="currentColor">
+            <path d="M2 11Q87 -6 198 7Q202 8 195 9Q99 3 8 15Q0 16 2 11Z" />
+          </svg>
+        </em>
+      </p>
+      <div className="club-wall">
+        {shown.map(({ index, leaving }, place) => {
+          const club = clubs[index];
+          return (
+            <button key={place} type="button" className={'club-balloon' + (leaving ? ' is-leaving' : '')}
+              aria-label={clubs.length > VISIBLE_CLUBS ? `${club.name} — show another club` : club.name}
+              disabled={clubs.length <= VISIBLE_CLUBS}
+              onClick={() => !leaving && letGo(place)}
+              onAnimationEnd={event => { if (event.animationName === 'balloon-leave') swap(place); }}>
+              <span className="club-balloon-sway">
+                <img src={balloonImage(club.image)} width="200" height="200" alt="" draggable="false" />
+                <span className="club-balloon-tag">{club.name}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
