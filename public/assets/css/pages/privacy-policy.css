@@ -1,5 +1,5 @@
 /* Help & Contact (help.jsx) uses these styles too; help.css has only what it adds.
-   The banner is the shared .miu-ref-hero (redesign/27-latest.css), the numbers are the home page's .miu-home-stats.
+   The banner is the shared .miu-ref-hero (site-theme/27-shared-page-parts.css), the numbers are the home page's .miu-home-stats.
    Sizes are in em, so the whole page grows with the screen like the banner does. */
 html body main.privacy-page { box-sizing: border-box; width: 100%; max-width: none; padding: 0 16px 48px; }
 .privacy-page :is(.about-live, .privacy-content) { font-size: clamp(16px, .95vw, 34px); }

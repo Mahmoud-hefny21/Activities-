@@ -12,8 +12,8 @@ export function Head() {
       <title>{"{{TITLE}} · MIU Activities"}</title>
       <SiteFont />
       <link rel="stylesheet" href={asset('/assets/css/pages/error-page.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark-theme.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/site-theme.css')} />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
     </>
   );

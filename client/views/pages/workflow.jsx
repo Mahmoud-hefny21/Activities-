@@ -15,13 +15,13 @@ export function Head() {
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
       <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark-theme.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/workflow.css')} />
       <script src={asset('/assets/js/theme.js')} defer></script>
       <script src={asset('/assets/js/layout.js')} defer></script>
       <script src={asset('/assets/js/cloudinary-upload.js')} defer></script>
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/shared-controls.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/site-theme.css')} />
       <script defer src={asset('/assets/js/pwa-register.js')}></script>
     </>
   );

@@ -321,7 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeader();
     if (!document.querySelector('script[data-miu-push-client]')) {
       const pushClient = document.createElement('script');
-      pushClient.src = '/assets/js/onesignal-notifications.js?v=20261226words1';
+      pushClient.src = '/assets/js/onesignal-notifications.js?v=20261226popups2';
       pushClient.async = true;
       pushClient.dataset.miuPushClient = 'true';
       document.head.appendChild(pushClient);

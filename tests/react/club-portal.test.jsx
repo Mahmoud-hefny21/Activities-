@@ -196,7 +196,7 @@ test('a committee head sees only their own tiles: president tools and Content St
   expect(new Set(overview).size).toBe(1);
   expect(document.getElementById('clubDashboardRoleLabel').textContent).toBe('MEDIA COMMITTEE');
   // The phone layout of these tiles uses display:grid !important; hidden tiles must still be hidden there.
-  expect(readFileSync('public/assets/css/pages/club-dashboard-ref.css', 'utf8')).toMatch(/#headDashboardView \.president-quick-actions \.president-quick-card\.hidden \{ display: none !important; \}/);
+  expect(readFileSync('public/assets/css/pages/club-dashboard.css', 'utf8')).toMatch(/#headDashboardView \.president-quick-actions \.president-quick-card\.hidden \{ display: none !important; \}/);
 });
 
 test('a vice president loads the same dashboard tools as the president, but cannot appoint vice presidents', async () => {

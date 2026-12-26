@@ -9,7 +9,7 @@ import { MIU_SEAL } from '../../lib/brand.js';
 export const approvalBodyProps = { className: 'staff-dashboard approval-dashboard' };
 
 export function StaffHead({ title, ...rest }) {
-  return <SiteHead title={`${title} · MIU Activities`} late={['pages/club-dashboard-ref', 'sidebar-clean', 'staff-dashboard', 'number-cards']} {...rest} />;
+  return <SiteHead title={`${title} · MIU Activities`} late={['pages/club-dashboard', 'dashboard-sidebar', 'staff-dashboard', 'number-cards']} {...rest} />;
 }
 
 export function ApprovalHead({ styles = [], scripts = [], ...rest }) {

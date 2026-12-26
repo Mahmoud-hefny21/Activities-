@@ -560,7 +560,7 @@
 :root[data-theme="dark"] body #homeView :is(.today-event-go, .today-events-viewport .today-event-chip img) { background: #2a1d2b; color: var(--miu-dark-accent); }
 
 /* Dark theme: keep the event card pill and button the same as Featured Clubs
-   (dark.css paints them blue and pink with !important). */
+   (dark-theme.css paints them blue and pink with !important). */
 :root[data-theme="dark"] body #homeView #eventsSlideshowTrack .event-slide .event-slide-copy .event-attendance-status {
   border-color: #d6e8d6 !important;
   background: #edf6eb !important;

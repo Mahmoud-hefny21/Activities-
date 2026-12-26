@@ -70,6 +70,22 @@ function request(session) {
   if (!pool?.connected) throw Object.assign(new Error('SQL Server is unavailable.'), { code: 'DATABASE_UNAVAILABLE' });
   return pool.request();
 }
+// A page opens many requests at once, and each asks who is signed in: the same question is sent to the database once while
+// its answer is on the way, and once inside one GET request (oneRequest). Nothing is kept longer, and a save makes every
+// answer from before it old. Inside a transaction every question is asked.
+const asking = new Map(), pageReads = new AsyncLocalStorage();
+let saves = 0;
+const oneRequest = next => pageReads.run(new Map(), next);
+function ask(key, read) {
+  if (context.getStore()) return read();
+  const own = pageReads.getStore(), known = own?.get(key) || asking.get(key);
+  if (known?.saves === saves && Date.now() - known.at < 2000) { own?.set(key, known); return known.answer; }
+  const entry = { saves, at: Date.now(), answer: read() };
+  asking.set(key, entry); own?.set(key, entry);
+  const done = () => { if (asking.get(key) === entry) asking.delete(key); };
+  entry.answer.then(done, () => { done(); own?.delete(key); });
+  return entry.answer;
+}
 class Session {
   async begin() {
     if (this.transaction) return;
@@ -90,7 +106,7 @@ class Session {
     }
   }
   startTransaction() { this.pending = this.begin(); return this.pending; }
-  async commitTransaction() { await this.pending; if (this.transaction && !this.rolledBack) await this.transaction.commit(); this.transaction = null; }
+  async commitTransaction() { await this.pending; if (this.transaction && !this.rolledBack) { await this.transaction.commit(); saves++; } this.transaction = null; }
   async abortTransaction() {
     const transaction = this.transaction;
     this.transaction = null;
@@ -116,4 +132,4 @@ function normalizeError(error, spec) {
   }
   return error;
 }
-module.exports = { connect, disconnect, connection, request, Session, transaction, driver, normalizeError };
+module.exports = { connect, disconnect, connection, request, ask, oneRequest, Session, transaction, driver, normalizeError };

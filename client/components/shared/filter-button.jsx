@@ -1,5 +1,5 @@
 // On a phone the filters of a list wait behind this button, so the list itself is in view. It stands inside the box of the
-// filters, which has the class "filter-fold"; the search stays outside. On a wider screen nothing changes (27-latest.css).
+// filters, which has the class "filter-fold"; the search stays outside. On a wider screen nothing changes (27-shared-page-parts.css).
 import { useState } from 'react';
 
 export function FilterButton({ count = 0 }) {

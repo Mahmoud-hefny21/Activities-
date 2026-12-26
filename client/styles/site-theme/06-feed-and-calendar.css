@@ -1,0 +1,830 @@
+:root[data-theme=dark] #communityFeedList .feed-post-menu summary, :root[data-theme=dark] #communityFeedList .feed-social-actions button {
+  color: var(--text-main)
+}
+
+.social-feed-page #communityFeedList .feed-social-body {
+  gap: 6px
+}
+
+.social-feed-page #communityFeedList .feed-author {
+  gap: 8px
+}
+
+.social-feed-page #communityFeedList .feed-author-image {
+  font-size: .8rem
+}
+
+.social-feed-page #communityFeedList .feed-timeline-title {
+  line-height: 1.25
+}
+
+.social-feed-page #communityFeedList .feed-social-actions {
+  gap: 6px
+}
+
+.social-feed-page #communityFeedList .feed-social-actions :is(button, a) {
+  padding: 4px 10px;
+}
+
+@media (max-width:740px) {
+  .social-feed-page #communityFeedList {
+    align-items: start;
+  }
+
+  .social-feed-page #communityFeedList .feed-social-body {
+    gap: 5px
+  }
+
+  .social-feed-page #communityFeedList .feed-social-actions :is(button, a) {
+    padding: 3px 10px;
+  }
+
+  .social-feed-page #communityFeedList>.feed-social-card {
+    gap: 6px
+  }
+
+  .social-feed-page #communityFeedList>.feed-social-card:has(form), .social-feed-page #communityFeedList>:not(.feed-social-card) {
+    grid-column: 1/-1
+  }
+
+  .social-feed-page #communityFeedList .feed-author {
+    gap: 6px
+  }
+
+  .social-feed-page #communityFeedList .feed-author-image {
+    font-size: .7rem
+  }
+
+  .social-feed-page #communityFeedList .feed-author-copy {
+    min-width: 0
+  }
+
+  .social-feed-page #communityFeedList .feed-author-copy>* {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap
+  }
+
+  .social-feed-page #communityFeedList .feed-post-menu summary {
+    padding: 2px
+  }
+
+  .social-feed-page #communityFeedList .feed-timeline-title {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-clamp: 2;
+    overflow: hidden;
+    margin: 0
+  }
+
+  .social-feed-page #communityFeedList .feed-social-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-top: 6px
+  }
+
+  .social-feed-page #communityFeedList .feed-social-actions button {
+    justify-content: center;
+    gap: 3px;
+    min-width: 0;
+    flex: 0 1 auto;
+    padding: 3px 10px;
+  }
+
+  .social-feed-page #communityFeedList .feed-interaction-status:empty {
+    display: none
+  }
+
+  .social-feed-page #communityFeedList>.feed-social-card {
+    justify-self: center;
+  }
+
+}
+
+:root[data-theme=dark] footer.site-footer {
+  background: #070c16 !important;
+  border-top: 1px solid var(--border-color, #22334b) !important
+}
+
+:root[data-theme=dark] footer.site-footer .footer-bottom {
+  border-top-color: rgba(255, 255, 255, .08) !important
+}
+
+:root[data-theme=dark] footer.site-footer .footer-subtitle {
+  color: #9fb0c8 !important
+}
+
+.miu-ref-hero:not(.miu-hero-wide) {
+  min-height: clamp(190px, 16vw, 240px)
+}
+
+.miu-ref-hero:not(.miu-hero-wide)::before {
+  inset: 0;
+  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp)right 17%/cover no-repeat
+}
+
+/* Wide desktop headers: show the building from the flags down to the entrance */
+@media (min-width:900px) {
+  .miu-ref-hero:not(.miu-hero-wide)::before {
+    inset: 0 0 0 28%;
+    background-position: right 30%;
+    background-size: cover;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
+    mask-image: linear-gradient(90deg, transparent 0%, #000 32%)
+  }
+}
+
+.miu-ref-hero:not(.miu-hero-wide)::after {
+  background: linear-gradient(90deg, #fdf3f2 0, rgb(253 243 242/.96) 28%, rgb(253 243 242/.7) 40%, rgb(253 243 242/0) 58%)
+}
+
+:root[data-theme=dark] .miu-ref-hero:not(.miu-hero-wide) {
+  background: #0b1220
+}
+
+:root[data-theme=dark] .miu-ref-hero:not(.miu-hero-wide)::after {
+  background: linear-gradient(90deg, #0b1220 0, rgb(11 18 32/.94) 30%, rgb(11 18 32/.6) 44%, rgb(11 18 32/0) 62%)
+}
+
+.miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-title {
+  padding-inline-start: 0
+}
+
+.miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-title::before {
+  content: none
+}
+
+@media (max-width:740px) {
+
+  .miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-title {
+    padding-inline-start: 0
+  }
+}
+
+.miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-copy>.admin-eyebrow {
+  margin-inline-start: 0 !important;
+  padding-inline-start: 0 !important
+}
+
+@media (max-width:740px) {
+  .miu-ref-hero:not(.miu-hero-wide)::before {
+    inset: 0 0 0 46%;
+    background-size: cover;
+    background-position: 30% 40%
+  }
+
+  .miu-ref-hero:not(.miu-hero-wide)::after {
+    background: linear-gradient(90deg, #fdf3f2 0, #fdf3f2 54%, rgb(253 243 242/.72) 62%, rgb(253 243 242/0) 80%) !important
+  }
+
+  .miu-ref-hero:not(.miu-hero-wide) {
+    box-sizing: border-box;
+    width: calc(100vw - 24px);
+    max-width: none;
+    height: 170px;
+    min-height: 0;
+    margin-inline: calc(50% - 50vw + 12px);
+    padding: 18px 16px;
+    border-radius: 20px
+  }
+}
+
+@media (min-width:741px) {
+  .miu-ref-hero:not(.miu-hero-wide) {
+    height: clamp(190px, 16vw, 240px)
+  }
+}
+
+@media (max-width:740px) {
+  #calendarModal .calendar-head {
+    display: flex !important;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  #calendarModal .calendar-head-title h2 {
+    margin: 0;
+    font-size: 1.15rem !important
+  }
+
+  #calendarModal #calendarClose {
+    flex: none;
+  }
+
+  #calendarModal .calendar-month-filter {
+    margin-bottom: 8px;
+    padding: 4px
+  }
+
+  #calendarModal .calendar-month-filter>button {
+    width: 34px;
+    height: 34px;
+    min-height: 34px
+  }
+
+  #calendarModal .calendar-days {
+    gap: 4px
+  }
+
+  #calendarModal .calendar-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    box-sizing: border-box;
+    height: 50px;
+    min-height: 50px;
+    padding: 3px 1px;
+    border-radius: 10px;
+    position: relative;
+    overflow: visible
+  }
+
+  #calendarModal .calendar-day>strong {
+    width: 22px;
+    height: 22px;
+    font-size: .78rem
+  }
+
+  #calendarModal .calendar-day:has(.calendar-event) {
+    border: 1px solid #efcdd0;
+    background: #fdf5f5
+  }
+
+  #calendarModal .calendar-day .calendar-event {
+    display: inline-flex;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    height: auto;
+    min-height: 0;
+    padding: 0;
+    border: 0;
+    background: 0 0;
+    font-size: 0;
+    line-height: 0
+  }
+
+  #calendarModal .calendar-day .calendar-event img {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    border-radius: 50%;
+    border: 1px solid #efcdd0;
+    background: #fff;
+    object-fit: contain
+  }
+
+  #calendarModal .calendar-day .calendar-event.extra {
+    display: none
+  }
+
+  #calendarModal .calendar-day:has(.calendar-more) {
+    align-content: flex-start
+  }
+
+  #calendarModal .calendar-day:has(.calendar-more)>strong {
+    flex-basis: auto
+  }
+
+  #calendarModal .calendar-day .calendar-more {
+    display: inline-grid;
+    place-items: center;
+    margin: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #a8202f;
+    color: transparent;
+    font-size: 0;
+    line-height: 0
+  }
+
+  #calendarModal .calendar-day .calendar-more::after {
+    content: "+" attr(data-more);
+    color: #fff;
+    font-weight: 800;
+    line-height: 1;
+    font-size: .55rem
+  }
+
+  #calendarModal .calendar-day.is-selected {
+    border-color: #a8202f
+  }
+
+  #calendarModal .calendar-day:has(.calendar-more) {
+    flex-flow: column nowrap;
+    justify-content: flex-start
+  }
+
+  #calendarModal .calendar-day .calendar-more {
+    position: absolute;
+    min-width: 16px;
+    height: 16px;
+    min-height: 16px;
+    padding: 0 3px;
+    left: auto !important;
+    width: auto !important;
+    max-width: none !important;
+    top: -5px;
+    right: -4px;
+    box-shadow: 0 0 0 2px #fdf5f5
+  }
+
+  .miu-ref-hero:not(.miu-hero-wide)::before {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 38%);
+    mask-image: linear-gradient(90deg, transparent 0, #000 38%)
+  }
+}
+
+:root[data-theme=dark] #calendarModal .calendar-month-filter>strong {
+  color: var(--text-main) !important
+}
+
+@media (max-width:740px) {
+  :root[data-theme=dark] #calendarModal .calendar-day:not(:has(.calendar-event, .calendar-more)) {
+    border-color: transparent !important;
+    background: 0 0 !important
+  }
+
+  :root[data-theme=dark] #calendarModal .calendar-day:has(.calendar-event) {
+    border-color: rgb(255 146 153/.35) !important;
+    background: rgb(168 32 47/.18) !important
+  }
+
+  :root[data-theme=dark] #calendarModal .calendar-day .calendar-more {
+    background: #a8202f !important;
+    border: 0 !important;
+    box-shadow: 0 0 0 2px #111b2b
+  }
+
+  :root[data-theme=dark] #calendarModal .calendar-day .calendar-event img {
+    border-color: #344760
+  }
+}
+
+#communityFeedList {
+  display: grid;
+  gap: 18px;
+  max-width: 560px;
+  margin-inline: auto
+}
+
+#communityFeedList .feed-social-card {
+  overflow: hidden;
+  padding: 0 !important;
+  border: 1px solid #efe1e3 !important;
+  background: #fff !important;
+  box-shadow: 0 10px 26px -18px rgb(60 10 20/.35) !important
+}
+
+#communityFeedList .feed-author {
+  display: flex;
+  align-items: center
+}
+
+#communityFeedList .feed-author-image {
+  box-sizing: border-box;
+  flex: 0 0 44px;
+  padding: 2px;
+  border: 2px solid #a8202f;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain
+}
+
+#communityFeedList .feed-author-copy {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  flex: 1
+}
+
+#communityFeedList .feed-author-copy strong {
+  color: #1b2340;
+  font-weight: 800
+}
+
+#communityFeedList .feed-author-copy span {
+  color: #7a7f93;
+  font-size: .8rem
+}
+
+#communityFeedList .feed-post-menu summary {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #4a4f63;
+  cursor: pointer;
+  list-style: none
+}
+
+#communityFeedList .feed-post-menu summary:hover {
+  background: #f6eef0
+}
+
+#communityFeedList .feed-social-body {
+  display: grid
+}
+
+#communityFeedList .feed-timeline-title {
+  margin: 0;
+  color: #1b2340;
+  font-size: 1rem;
+  font-weight: 750;
+  line-height: 1.35
+}
+
+#communityFeedList .event-attendance-status {
+  width: fit-content;
+  margin: 2px 0 0;
+  padding: 3px 9px;
+  border: 1px solid #d6e8d6 !important;
+  border-radius: 999px;
+  background: #edf6eb !important;
+  color: #285638 !important;
+  font-size: .7rem;
+  letter-spacing: .01em;
+  text-transform: none
+}
+
+#communityFeedList .feed-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover
+}
+
+#communityFeedList .feed-social-actions {
+  display: flex;
+  align-items: center
+}
+
+#communityFeedList .feed-social-actions button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0;
+  border: 0 !important;
+  background: 0 0 !important;
+  font: inherit;
+  cursor: pointer;
+  gap: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #2b2f45
+}
+
+#communityFeedList .feed-social-actions .feed-like[aria-pressed=true] svg {
+  fill: #c42a3a
+}
+
+#communityFeedList .feed-social-actions .feed-like svg, #communityFeedList .feed-social-actions button:hover {
+  color: #a8202f
+}
+
+#communityFeedList .feed-interaction-status:empty {
+  display: none
+}
+
+@media (max-width:640px) {
+  #communityFeedList {
+    gap: 14px
+  }
+
+}
+
+:root[data-theme=dark] #communityFeedList .feed-social-card {
+  border-color: var(--border-color) !important;
+  background: var(--bg-panel) !important
+}
+
+:root[data-theme=dark] #communityFeedList :is(.feed-author-copy strong, .feed-timeline-title) {
+  color: var(--text-main)
+}
+
+:root[data-theme=dark] #communityFeedList .feed-social-actions {
+  border-top-color: var(--border-color)
+}
+
+:root[data-theme=dark] #communityFeedList .feed-social-actions .feed-like svg {
+  color: #ff7a87
+}
+
+:root[data-theme=dark] #communityFeedList .feed-post-menu summary:hover {
+  background: var(--bg-soft)
+}
+
+#communityFeedList .feed-social-body {
+  gap: 8px
+}
+
+#communityFeedList .feed-social-body>:first-child {
+  margin-top: 0
+}
+
+#communityFeedList .feed-caption {
+  display: -webkit-box;
+  margin: 2px 0 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #2b2f45;
+  font-size: .92rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere
+}
+
+#communityFeedList .feed-caption.is-expanded {
+  display: block;
+  -webkit-line-clamp: unset
+}
+
+#communityFeedList .feed-caption strong {
+  color: #1b2340;
+  font-weight: 800
+}
+
+:root[data-theme=dark] #communityFeedList .feed-caption {
+  color: #c9d1de
+}
+
+:root[data-theme=dark] #communityFeedList .feed-caption strong, :root[data-theme=dark] #communityFeedList .feed-post-text .feed-timeline-title {
+  color: var(--text-main)
+}
+
+#communityFeedList .feed-carousel {
+  position: relative
+}
+
+#communityFeedList .feed-carousel-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none
+}
+
+#communityFeedList .feed-carousel-track::-webkit-scrollbar, .club-profile-tabs::-webkit-scrollbar {
+  display: none
+}
+
+#communityFeedList .feed-carousel .feed-photo {
+  flex: 0 0 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  scroll-snap-align: start;
+  cursor: zoom-in
+}
+
+#communityFeedList .feed-carousel .feed-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain
+}
+
+#communityFeedList .feed-carousel-count {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgb(0 0 0/.6);
+  color: #fff;
+  font-size: .74rem;
+  font-weight: 700
+}
+
+#communityFeedList .feed-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #1b2340;
+  line-height: 1;
+  transform: translateY(-50%);
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgb(0 0 0/.25)
+}
+
+#communityFeedList .feed-carousel-arrow.is-prev {
+  left: 10px
+}
+
+#communityFeedList .feed-carousel-arrow.is-next {
+  right: 10px
+}
+
+#communityFeedList .feed-carousel-arrow[hidden] {
+  display: none
+}
+
+#communityFeedList .feed-carousel-dots {
+  bottom: 10px;
+  left: 50%;
+  display: flex;
+  gap: 5px
+}
+
+#communityFeedList .feed-carousel-dots i {
+  border-radius: 50%;
+  background: rgb(255 255 255/.55);
+  width: 7px;
+  height: 7px;
+  background: #dcdde3
+}
+
+#communityFeedList .feed-carousel-dots i.is-on {
+  background: #fff;
+  background: #a8202f
+}
+
+@media (hover:none) {
+  #communityFeedList .feed-carousel-arrow {
+    display: none
+  }
+}
+
+#communityFeedList .feed-social-card {
+  border-radius: 22px !important
+}
+
+#communityFeedList .feed-author {
+  padding: 16px 16px 12px;
+  gap: 12px
+}
+
+#communityFeedList .feed-author-image {
+  flex-basis: 52px;
+  width: 52px;
+  height: 52px;
+  border-width: 2.5px
+}
+
+#communityFeedList .feed-author-copy strong {
+  font-size: 1.08rem
+}
+
+#communityFeedList .feed-author-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #6b6f86;
+  font-size: .86rem
+}
+
+#communityFeedList .feed-author-date svg {
+  width: 16px;
+  height: 16px
+}
+
+#communityFeedList .feed-social-body {
+  padding: 0 12px
+}
+
+#communityFeedList .feed-carousel {
+  margin: 0;
+  overflow: visible;
+  border-radius: 0;
+  background: 0 0
+}
+
+#communityFeedList .feed-carousel-track {
+  border-radius: 16px;
+  background: transparent
+}
+
+#communityFeedList .feed-carousel .feed-photo {
+  aspect-ratio: 16/11;
+  max-height: none
+}
+
+#communityFeedList .feed-carousel-arrow {
+  width: 34px;
+  height: 34px;
+  background: #fff;
+  font-size: 1.4rem
+}
+
+#communityFeedList .feed-carousel-dots {
+  position: static;
+  justify-content: center;
+  margin: 10px 0 0;
+  transform: none
+}
+
+#communityFeedList .feed-social-actions {
+  gap: 22px;
+  margin: 6px 16px 0;
+  padding: 12px 0 14px;
+  border-top: 0;
+  border-bottom: 1px solid #f0e4e6
+}
+
+#communityFeedList .feed-social-actions svg {
+  width: 26px;
+  height: 26px
+}
+
+#communityFeedList .feed-social-actions .feed-share {
+  margin-left: 0
+}
+
+#communityFeedList .feed-social-actions .feed-save {
+  margin-left: auto;
+  color: #a8202f
+}
+
+#communityFeedList .feed-social-actions .feed-save[aria-pressed=true] svg {
+  fill: currentColor
+}
+
+#communityFeedList .feed-post-text {
+  display: grid;
+  gap: 6px;
+  padding: 14px 16px 18px
+}
+
+#communityFeedList .feed-post-text .feed-timeline-title {
+  margin: 0;
+  color: #141a33;
+  font-size: 1.22rem;
+  font-weight: 850;
+  line-height: 1.25
+}
+
+#communityFeedList .feed-post-text .feed-caption {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: #555a70;
+  font-size: .95rem;
+  line-height: 1.5
+}
+
+#communityFeedList .feed-post-text .feed-caption.is-expanded {
+  display: block
+}
+
+#communityFeedList .feed-read-more {
+  display: inline-flex;
+  gap: 6px;
+  justify-self: start;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  background: 0 0;
+  color: #a8202f;
+  font: inherit;
+  font-size: .95rem;
+  font-weight: 800;
+  cursor: pointer
+}
+
+#communityFeedList .feed-read-more[hidden] {
+  display: none
+}
+
+#communityFeedList .feed-interaction-status {
+  margin: 0 16px
+}
+
+:root[data-theme=dark] #communityFeedList .feed-author-date {
+  color: var(--text-muted)
+}
+
+:root[data-theme=dark] #communityFeedList .feed-social-actions {
+  border-bottom-color: var(--border-color)
+}
+
+:root[data-theme=dark] #communityFeedList .feed-post-text .feed-caption {
+  color: #c9d1de
+}
+
+:root[data-theme=dark] #communityFeedList :is(.feed-read-more, .feed-save, .feed-like svg) {
+  color: #ff8d99
+}
+
+:root[data-theme=dark] #communityFeedList .feed-carousel-dots i {
+  background: #344760
+}
+
+:root[data-theme=dark] #communityFeedList .feed-carousel-dots i.is-on {
+  background: #ff8d99
+}
+
+#communityFeedList .feed-author-label {
+  color: #a8202f;
+  font-size: .74rem;
+  font-weight: 700
+}
+

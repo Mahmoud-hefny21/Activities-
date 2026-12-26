@@ -30,7 +30,9 @@ async function rows(spec, filter, options = {}, session, lock = false) {
     if (!suffix) throw new Error('Skipping rows requires a sort.');
     suffix += ` OFFSET ${options.skip} ROWS${options.limit ? ` FETCH NEXT ${options.limit} ROWS ONLY` : ''}`;
   } else if (options.limit) top = `TOP (${options.limit}) `;
-  const result = await bindParameters(runtime.request(session), where.parameters).query(`SELECT ${top}[_payload], [_version] FROM ${spec.table}${lock ? ' WITH (UPDLOCK, HOLDLOCK)' : ''} WHERE ${where.text}${suffix};`);
+  const text = `SELECT ${top}[_payload], [_version] FROM ${spec.table}${lock ? ' WITH (UPDLOCK, HOLDLOCK)' : ''} WHERE ${where.text}${suffix};`;
+  const read = () => bindParameters(runtime.request(session), where.parameters).query(text);
+  const result = await (session || lock ? read() : runtime.ask(text + JSON.stringify(where.parameters), read));
   return result.recordset.map(row => ({ data: values.revive(EJSON.parse(row._payload), spec.model.schema), version: Number(row._version) }));
 }
 async function* streamRows(spec, filter, session) {

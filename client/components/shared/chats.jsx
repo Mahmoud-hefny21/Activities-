@@ -106,22 +106,35 @@ export function useInbox(side) {
 }
 
 const ICONS = { read: <path d="M3 10v9a1.5 1.5 0 0 0 1.5 1.5h15A1.5 1.5 0 0 0 21 19v-9l-9-6.5L3 10Zm.5.5L12 15l8.5-4.5" />, delete: <path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10.5 11v5.5M13.5 11v5.5" /> };
-// "Mark as read" and "Delete" of a conversation in a list. onChange: load the list again.
-function Tidy({ side, item, onChange }) {
-  const save = async (what, question) => {
+// "Mark as read" and "Delete" of the conversations "items" in a list. onChange: load the list again.
+function Tidy({ side, items, onChange, words }) {
+  const save = async (what, chosen, question) => {
     if (question && !await confirmAction(question)) return;
-    try { await write('PUT', chatApi(side, `/${item.id}/${what}`), { until: item.last.at }, ''); await onChange(); void window.loadInbox?.(); } catch { problem(); }
+    const results = await Promise.allSettled(chosen.map(item => write('PUT', chatApi(side, `/${item.id}/${what}`), { until: item.last.at }, '')));
+    if (results.some(result => result.status === 'rejected')) problem();
+    await onChange(); void window.loadInbox?.();
   };
-  const button = (what, label, question) => <button type="button" aria-label={`${label}: ${item.title}`} title={label} onClick={() => void save(what, question)}><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[what]}</svg></button>;
-  return <span className="chat-tidy">{item.fresh && button('read', 'Mark as read')}
-    {button('delete', 'Delete', { title: 'Delete this chat?', message: 'Only from your list. A new message brings it back.', confirm: 'Delete', danger: true })}</span>;
+  const unread = items.filter(item => item.fresh), many = items.length > 1;
+  const button = (what, label, chosen, question) => <button type="button" aria-label={many ? label : `${label}: ${items[0].title}`} title={label} onClick={() => void save(what, chosen, question)}><svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[what]}</svg>{words && label}</button>;
+  return <span className="chat-tidy">{unread.length > 0 && button('read', 'Mark as read', unread)}
+    {button('delete', 'Delete', items, { title: many ? `Delete ${items.length} chats?` : 'Delete this chat?', message: 'Only from your list. A new message brings it back.', confirm: 'Delete', danger: true })}</span>;
+}
+// The conversations chosen in a list, as in Gmail: a press on the round picture chooses one.
+export function usePicked(side, list, onChange) {
+  const [ids, setIds] = useState([]), own = list.filter(item => item.owns && item.last), items = own.filter(item => ids.includes(item.id));
+  return { pick: item => own.includes(item) && { side, onChange, on: items.includes(item), toggle: () => setIds(ids => ids.includes(item.id) ? ids.filter(id => id !== item.id) : [...ids, item.id]) },
+    bar: items.length > 0 && <div className="chat-picked" role="region" aria-label="Selected chats"><strong aria-live="polite">{items.length} selected</strong>
+      {items.length < own.length && <button type="button" className="chat-end" onClick={() => setIds(own.map(item => item.id))}>Select all</button>}
+      <Tidy words side={side} items={items} onChange={onChange} /><button type="button" className="chat-end" onClick={() => setIds([])}>Cancel</button></div> };
 }
 // One conversation or person in a list. about: one more line under the name (the administrator sees everyone's).
-export const Row = ({ item, about, onOpen, side, onChange }) => <li className="chat-item"><button type="button" className="chat-row" onClick={() => onOpen(item)}>
+// picked: what usePicked answers for it.
+export const Row = ({ item, about, onOpen, picked }) => <li className="chat-item"><button type="button" className="chat-row" onClick={() => onOpen(item)}>
   <span className="chat-avatar" aria-hidden="true">{item.photo ? <img src={item.photo} alt="" /> : item.title.trim().charAt(0).toUpperCase()}</span>
   <span className="chat-who"><strong>{item.title}</strong>{about && <small className="chat-about">{about}</small>}<small>{item.last ? `${item.last.mine ? item.canWrite ? 'You: ' : `${item.office}: ` : ''}${item.last.text}` : item.note}</small></span>
   <span className="chat-when">{item.last && timeAgo(item.last.at)}{item.waiting > 0 && <b className="sidebar-unread-badge" data-badge-state={item.fresh ? 'unread' : 'pending'}>{item.waiting}</b>}</span></button>
-  {onChange && item.owns && item.last && <Tidy side={side} item={item} onChange={onChange} />}</li>;
+  {picked && <><button type="button" className="chat-pick" aria-pressed={picked.on} aria-label={`Select: ${item.title}`} title="Select" onClick={picked.toggle}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" /></svg></button>
+    <Tidy side={picked.side} items={[item]} onChange={picked.onChange} /></>}</li>;
 
 function List({ onOpen }) {
   const [data, setData] = useState(null), [starting, setStarting] = useState(false), [query, setQuery] = useState(''), [error, setError] = useState(''), again = useRef(() => {});
@@ -138,13 +151,15 @@ function List({ onOpen }) {
   const list = (starting ? data?.people : data?.threads) || [], words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const found = list.filter(item => words.every(word => `${item.title} ${item.note} ${item.email}`.toLowerCase().includes(word)));
   const turn = value => { setStarting(value); setQuery(''); };
+  const picks = usePicked('club', starting ? [] : found, () => again.current());
   return <div className="chat">
     {data && <div className="chat-note">
       {starting && <Back onClick={() => turn(false)} />}
       {list.length > 9 ? <input type="search" aria-label="Search a person or a club" placeholder="Search" value={query} onChange={event => setQuery(event.target.value)} /> : <span>{starting ? 'Choose who to write to' : ''}</span>}
       {!starting && data.people.some(item => item.canWrite) && <button type="button" className="chat-end is-start" onClick={() => turn(true)}>Start chat</button>}</div>}
-    <ul className="chat-list">{found.map(item => <Row key={item.id} item={starting ? { ...item, last: null, waiting: 0 } : item} side="club" onChange={() => again.current()} onOpen={onOpen} />)}
+    <ul className="chat-list">{found.map(item => <Row key={item.id} item={starting ? { ...item, last: null, waiting: 0 } : item} picked={!starting && picks.pick(item)} onOpen={onOpen} />)}
       {!found.length && <li className="chat-empty">{error ? <Problem text={error} retry={() => again.current()} /> : !data ? 'Loading…' : query ? 'Nobody matches' : starting ? 'Nobody to write to' : 'No messages yet'}</li>}</ul>
+    {picks.bar}
   </div>;
 }
 

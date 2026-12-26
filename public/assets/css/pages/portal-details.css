@@ -57,7 +57,6 @@
   line-height: 1.35;
 }
 body.has-bottom-bar #eventBackLink.page-back-control { display: inline-flex !important; }
-.miu-listing-nav .miu-intro-link { box-shadow: var(--shadow-sm); }
 .miu-hub-event .miu-hub-cover { border-bottom: 1px solid var(--border-color); }
 .miu-hub-event .miu-hub-cover > .miu-hub-media.university-brand-image { padding: 14px; }
 .miu-hub-event .miu-hub-cover-campus { background-position: center 60%; }
@@ -259,9 +258,7 @@ body.dedicated-event-body { background: var(--bg-main) !important; }
 .portal-profile-actions button + button { border-top: 1px solid var(--border-color); }
 .portal-profile-actions button > span { margin-left: auto; color: var(--primary-700); font-size: 1.3rem; }
 .portal-profile-actions button:hover, .portal-profile-stats button:hover { background: var(--bg-strong); }
-.portal-profile-editor { width: min(440px, calc(100% - 30px)); max-height: 90dvh; padding: 20px; border: 1px solid var(--border-color); border-radius: 18px; background: var(--bg-panel); color: var(--text-main); box-shadow: var(--shadow-xl); }
-.portal-profile-editor::backdrop { background: #160c15a8; }
-.portal-profile-editor h3 { margin: 0 0 12px; }
+.portal-profile-editor { width: min(440px, calc(100% - 30px)); max-height: 90dvh; }
 .portal-editor-actions { display: flex; justify-content: flex-end; gap: 8px; }
 body:has(#clubView.active, #myFormsView.active .portal-profile:not([hidden])) .quiz-launcher-bubble { display: none; }
 

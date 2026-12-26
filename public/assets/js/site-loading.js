@@ -83,7 +83,16 @@
   // Several parts of one page ask for the same thing while it opens. One good answer serves all of them:
   // for a second while it opens, later only while it is on its way;
   // whatever is sent (a save, a sign-out) makes the next question go to the server again.
-  const networkFetch = window.fetch.bind(window), asked = new Map();
+  const realFetch = window.fetch.bind(window), asked = new Map();
+  // Many places show an error's words to the person. Without a connection the browser says "Failed to fetch", and an error
+  // page from the hosting is HTML, not the site's answer ("Unexpected token '<'"): both become a plain sentence.
+  const networkFetch = async (input, init) => {
+    let response;
+    try { response = await realFetch(input, init); }
+    catch (error) { throw error?.name === 'TypeError' ? new TypeError('Could not connect. Check your internet and try again.', { cause: error }) : error; }
+    const page = response.status >= 400 && /\/api\//.test(response.url || input?.url || input) && /^text\//.test(response.headers?.get?.('Content-Type') || '');
+    return page ? new Response(JSON.stringify({ message: 'The website did not answer. Try again.' }), { status: response.status, headers: { 'Content-Type': 'application/json' } }) : response;
+  };
   const browserFetch = (input, init) => {
     if ((init?.method || input.method || 'GET').toUpperCase() !== 'GET') { asked.clear(); return networkFetch(input, init).finally(() => asked.clear()); }
     if (typeof input !== 'string' || !input.startsWith('/api/') || input.includes('stream') || init?.signal || init?.headers) return networkFetch(input, init);

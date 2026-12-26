@@ -377,28 +377,6 @@ html.site-startup-quiet::view-transition-new(root) { opacity: 0; }
 html.site-startup-pending .site-loading-indicator { opacity: 0; visibility: hidden; }
 .site-loading-mini-logo { width: 26px; height: 26px; padding: 3px; border: 1px solid rgba(185, 28, 28, .2); border-top-color: var(--primary-700); border-radius: 50%; animation: site-loader-spin .9s linear infinite; }
 .site-loading-mini-logo img { display: block; width: 100%; height: 100%; object-fit: contain; animation: site-loader-counterspin .9s linear infinite; }
-.notification-welcome-dialog {
-  width: min(400px, calc(100vw - 32px));
-  padding: 26px 22px 20px;
-  border: 1px solid var(--border-color);
-  border-top: 4px solid var(--primary-700);
-  border-radius: 20px;
-  background: var(--bg-panel);
-  box-shadow: var(--shadow-xl);
-  color: var(--text-main);
-  text-align: center;
-}
-.notification-welcome-dialog::backdrop { background: rgba(15, 23, 42, .48); }
-.notification-welcome-icon { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto; border-radius: 50%; background: var(--primary-50, #fdeced); font-size: 1.6rem; }
-.notification-welcome-dialog h2 { margin: 14px 0 8px; color: var(--text-main); font-size: 1.2rem; line-height: 1.3; }
-.notification-welcome-dialog p { margin: 0; color: var(--text-muted); font-size: .94rem; line-height: 1.5; }
-.notification-welcome-dialog .notification-welcome-feedback { min-height: 0; margin-top: 8px; color: var(--primary-700); }
-.notification-welcome-dialog .notification-welcome-feedback:empty { display: none; }
-.notification-welcome-actions { display: grid; gap: 8px; margin-top: 20px; }
-.notification-welcome-actions button { width: 100%; min-height: 46px; padding: 10px 16px; border: 1px solid var(--border-color); border-radius: 12px; background: transparent; color: var(--text-main); font: inherit; font-weight: 650; cursor: pointer; }
-.notification-welcome-actions .notification-welcome-enable { border-color: var(--primary-700); background: var(--primary-700); color: #fff; box-shadow: none; outline-offset: 2px; }
-.notification-welcome-actions .notification-welcome-later { border-color: transparent; color: var(--text-muted); }
-.notification-welcome-actions button:disabled { cursor: wait; opacity: .65; }
 @keyframes site-loader-spin { to { transform: rotate(360deg); } }
 @keyframes site-loader-counterspin { to { transform: rotate(-360deg); } }
 @media (prefers-reduced-motion: reduce) {
@@ -431,7 +409,6 @@ body { overflow-x: clip; }
 @media (max-width: 1024px) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]), select, textarea { font-size: max(16px, 1em) !important; }
 }
-.notification-welcome-actions button:focus:not(:focus-visible) { outline: none; }
 /* Touch screens: a long press does not select page text or open the copy/save menu, so the site
    behaves like an app. Form fields stay selectable for typing, copying and pasting. */
 @media (any-pointer: coarse) {
@@ -1378,7 +1355,6 @@ button:disabled,
 .president-recent-empty { margin: 8px 0 2px; }
 .president-recent-applicant .badge { flex: 0 0 auto; }
 .president-recent-applicant .secondary-btn { flex: 0 0 auto; padding: 7px 12px; }
-
 .approval-checkpoints {
   margin: 5px 0 7px;
   padding: 8px 14px;
@@ -1433,26 +1409,17 @@ button:disabled,
 .approval-request-step.is-current { color: var(--text-main); font-weight: 700; }
 .approval-request-step.is-current.is-failed .approval-request-marker { background: var(--danger); box-shadow: 0 0 0 2px var(--danger-bg); }
 .approval-checkpoint-empty { margin: 0; padding: 10px; color: var(--text-muted); font-size: .82rem; }
-.approval-checkpoint-more-dialog { width: min(1000px, calc(100% - 28px)); height: min(88vh, 850px); max-height: 88vh; overflow: hidden; padding: 0; border: 1px solid var(--border-color); border-radius: var(--radius-xl); background: var(--bg-panel); color: var(--text-main); box-shadow: var(--shadow-xl); }
+.approval-checkpoint-more-dialog { width: min(1000px, calc(100% - 28px)); height: min(88vh, 850px); max-height: 88vh; }
 .approval-checkpoint-more-dialog { height: min(88dvh, 850px); max-height: 88dvh; }
-.approval-checkpoint-more-dialog::backdrop { background: rgba(15, 23, 42, .58); backdrop-filter: blur(4px); }
 .approval-checkpoint-more-inner { display: flex; height: 100%; max-height: 100%; box-sizing: border-box; flex-direction: column; overflow: hidden; padding: 20px; }
-.approval-checkpoint-more-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 12px; border-bottom: 1px solid var(--border-color); }
-.approval-checkpoint-more-header h2 { margin: 3px 0; font-size: 1.2rem; }
+.approval-checkpoint-more-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
 .approval-checkpoint-more-list { display: grid; flex: 1 1 auto; gap: 10px; min-height: 0; max-height: none; margin-top: 12px; overflow: auto; overscroll-behavior: contain; }
 .approval-checkpoint-history-heading { grid-column: 1 / -1; padding: 9px 2px 2px; border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: .8rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
 :root[data-theme="dark"] .approval-checkpoint-more-dialog { color-scheme: dark; }
 .member-manager-dialog {
   width: min(860px, calc(100% - 28px));
   max-height: 88vh;
-  padding: 0;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-xl);
-  background: var(--bg-panel);
-  color: var(--text-main);
-  box-shadow: var(--shadow-xl);
 }
-.member-manager-dialog::backdrop { background: rgba(15, 23, 42, .58); backdrop-filter: blur(4px); }
 .member-dialog-inner { max-height: 88vh; overflow: auto; padding: 24px; }
 .member-dialog-header, .member-dialog-toolbar, .member-form-actions {
   display: flex;
@@ -1461,7 +1428,6 @@ button:disabled,
   gap: 14px;
 }
 .member-dialog-header { align-items: flex-start; padding-bottom: 16px; border-bottom: 1px solid var(--border-color); }
-.member-dialog-header h2 { margin: 4px 0; }
 .member-dialog-header p { margin: 0; color: var(--text-muted); }
 .member-dialog-toolbar { margin: 16px 0; color: var(--text-muted); font-weight: 700; }
 .member-add-form { margin-bottom: 18px; padding: 16px; border: 1px solid var(--border-color); border-radius: var(--radius-lg); background: var(--bg-soft); }
@@ -1498,7 +1464,6 @@ button:disabled,
 :root[data-theme="dark"] .member-manager-dialog { color-scheme: dark; }
 :root[data-theme="dark"] .member-type-pill { background: rgba(153, 27, 27, .25); color: #fecaca; }
 .member-directory-dialog { width: min(760px, calc(100% - 28px)); max-height: 88vh; padding: 0; border: 1px solid var(--border-color); border-radius: var(--radius-xl); background: var(--bg-panel); color: var(--text-main); box-shadow: var(--shadow-xl); }
-.member-directory-dialog::backdrop { background: rgba(15, 23, 42, .58); backdrop-filter: blur(4px); }
 .member-directory-inner { max-height: 88vh; overflow: auto; padding: 22px; }
 .member-directory-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border-color); }
 .member-directory-header h2 { margin: 4px 0; }

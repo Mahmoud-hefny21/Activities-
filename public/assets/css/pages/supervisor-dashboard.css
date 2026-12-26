@@ -71,17 +71,7 @@
 .supervisor-main .supervisor-workflow-fields input[type="checkbox"] {
   flex: 0 0 18px; width: 18px; height: 18px; margin: 0; padding: 0; accent-color: var(--primary-700);
 }
-.supervisor-request-dialog { box-sizing: border-box; width: min(680px, calc(100% - 28px)); max-height: min(82vh, 800px); padding: 0; overflow: auto; border: 0; border-radius: 20px; background: var(--bg-panel); color: var(--text-main); box-shadow: 0 24px 80px #0004; }
-.supervisor-request-dialog::backdrop { background: #1119; backdrop-filter: blur(3px); }
-.supervisor-request-dialog .request-dialog-inner { padding: 24px; }
-.supervisor-request-dialog .request-dialog-close { box-sizing: border-box; display: grid; width: 38px !important; min-width: 38px; height: 38px !important; min-height: 38px; place-items: center; padding: 0; border: 0 !important; border-radius: 50% !important; background: #f3f4f6 !important; color: #a51c22 !important; font-size: 1.3rem; line-height: 1; cursor: pointer; }
-.supervisor-request-dialog .request-details-hero { margin-bottom: 14px; }
-.supervisor-request-dialog .request-details-head h2 { color: var(--text-main); }
-.supervisor-request-dialog .detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 20px 0; }
-.supervisor-request-dialog .detail-item { min-width: 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 12px; background: var(--bg-soft); }
-.supervisor-request-dialog .detail-item.detail-wide { grid-column: 1 / -1; }
-.supervisor-request-dialog .detail-item h3 { margin: 0 0 6px; color: var(--text-muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
-.supervisor-request-dialog .detail-item p { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.supervisor-request-dialog .detail-item p { white-space: pre-wrap; }
 .supervisor-request-dialog .detail-item ul { margin: 0; padding-left: 20px; }
 .supervisor-request-dialog .detail-item .feed-review-media { display: block; max-width: 100%; max-height: 360px; margin-top: 10px; border-radius: 12px; }
 .supervisor-request-dialog .detail-item form { display: grid; gap: 10px; margin-top: 12px; }
@@ -105,10 +95,7 @@
   .supervisor-main #supervisorContent > .supervisor-request-card .req-actions > .view-details svg { flex: 0 0 18px; width: 18px; height: 18px; }
 }
 @media (max-width: 560px) {
-  .supervisor-request-dialog .detail-grid { grid-template-columns: minmax(0, 1fr); }
-  .supervisor-request-dialog .detail-item.detail-wide { grid-column: auto; }
-  .supervisor-request-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); border-radius: 18px; }
-  .supervisor-request-dialog .request-dialog-inner { padding: 18px 14px; }
+
 }
 @media (max-width: 480px) {
   .supervisor-main .club-registration-event li { flex-direction: column; gap: 7px; }

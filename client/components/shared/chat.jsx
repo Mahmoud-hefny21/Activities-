@@ -1,4 +1,4 @@
-// How a conversation looks: the messages, the reactions and the box to write in (styles: "chat" in 27-latest.css).
+// How a conversation looks: the messages, the reactions and the box to write in (styles: 28-chats.css).
 // chats.jsx loads and saves it. onSend(message) resolves only when the message is in the database. Until then it waits in
 // "outbox": yellow while it is on its way, red with "Try again" when it was not saved. The key makes sending it again safe.
 import { Fragment, useLayoutEffect, useRef, useState } from 'react';

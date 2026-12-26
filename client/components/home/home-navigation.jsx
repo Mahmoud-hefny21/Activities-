@@ -301,16 +301,6 @@ export function initializeHomeNavigation() {
       document.getElementById('applicationBackHomeBtn')?.click();
     }
   });
-  document.getElementById('logoutBtn')?.addEventListener('click', async () => {
-    try { localStorage.removeItem('miu:header-session'); } catch (_) {}
-    await fetch('/api/club-auth/logout', { method: 'POST' });
-    sessionStorage.removeItem('miu:swipe-pages');
-    await window.refreshHeaderAccountState?.();
-    state.clubAccount = null;
-    state.applications = [];
-    window.location.replace('/pages/applicant-login.html?redirect=%2Fclub-dashboard');
-  });
-
   document.getElementById('backHomeBtn')?.addEventListener('click', returnToPreviousAppView);
 
   document.getElementById('presidentClubStatusForm')?.addEventListener('submit', async (event) => {

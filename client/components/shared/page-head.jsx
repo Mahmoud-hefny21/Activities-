@@ -3,49 +3,49 @@
 
 const VERSIONS = {
   '/assets/css/fonts.css': '20261226inter1',
-  '/assets/css/base.css': '20261226chats3',
+  '/assets/css/base.css': '20261226clean1',
   '/assets/css/content-pagination.css': '20261202undo1',
-  '/assets/css/dark.css': '20261226chats3',
+  '/assets/css/dark-theme.css': '20261226popups4',
   '/assets/css/event-modal.css': '20261225clean1',
-  '/assets/css/features.css': '20261226chats3',
+  '/assets/css/site-components.css': '20261226saves1',
   '/assets/css/mobile-sidebars.css': '20261226still1',
   '/assets/css/modal-controls.css': '20261225clean1',
   '/assets/css/offline.css': '20261216webp1',
-  '/assets/css/pages/admin.css': '20261226chats3',
+  '/assets/css/pages/admin.css': '20261226popups4',
   '/assets/css/pages/admin-login.css': '20261202undo1',
-  '/assets/css/pages/applicant-login.css': '20261226globe1',
-  '/assets/css/number-cards.css': '20261226chats3',
-  '/assets/css/staff-dashboard.css': '20261226chats3',
+  '/assets/css/pages/applicant-login.css': '20261226globe2',
+  '/assets/css/number-cards.css': '20261226popups4',
+  '/assets/css/staff-dashboard.css': '20261226popups4',
   '/assets/css/pages/approval-dashboard.css': '20261226names1',
   '/assets/css/pages/ask-ai.css': '20261225clean1',
   '/assets/css/pages/attendance.css': '20261225clean1',
   '/assets/css/pages/club-content.css': '20261225clean1',
-  '/assets/css/pages/club-dashboard-ref.css': '20261226chats3',
+  '/assets/css/pages/club-dashboard.css': '20261226popups4',
   '/assets/css/pages/content-form.css': '20261225clean1',
   '/assets/css/pages/dashboard-hero.css': '20261226fade1',
   '/assets/css/pages/error-page.css': '20261226still1',
   '/assets/css/pages/event-reports.css': '20261225filters1',
   '/assets/css/pages/events.css': '20261225clean1',
-  '/assets/css/pages/feed.css': '20261225clean1',
+  '/assets/css/pages/feed.css': '20261226popups4',
   '/assets/css/pages/help.css': '20261224help1',
   '/assets/css/pages/home-sections.css': '20261226support2',
   '/assets/css/pages/home.css': '20261225clean1',
   '/assets/css/pages/miu-events-dashboard.css': '20261225clean1',
   '/assets/css/pages/miu-hub.css': '20261225clean1',
   '/assets/css/pages/password-recovery.css': '20261202undo1',
-  '/assets/css/pages/portal-details.css': '20261226fade1',
+  '/assets/css/pages/portal-details.css': '20261226clean1',
   '/assets/css/pages/post-event-reports.css': '20261221dean1',
   '/assets/css/pages/privacy-policy.css': '20261226still1',
   '/assets/css/pages/public-listings.css': '20261225clean1',
   '/assets/css/pages/reverse-attendance.css': '20261226support2',
   '/assets/css/pages/saved.css': '20261223saved1',
   '/assets/css/pages/speaker-requests.css': '20261225clean1',
-  '/assets/css/pages/supervisor-dashboard.css': '20261226support2',
+  '/assets/css/pages/supervisor-dashboard.css': '20261226popups4',
   '/assets/css/pages/workflow.css': '20261225filters1',
-  '/assets/css/redesign.css': '20261226chats3',
-  '/assets/css/responsive.css': '20261226chats3',
-  '/assets/css/sidebar-clean.css': '20261223tidy1',
-  '/assets/css/site-polish.css': '20261226chats3',
+  '/assets/css/site-theme.css': '20261226arrow1',
+  '/assets/css/responsive.css': '20261226clean1',
+  '/assets/css/dashboard-sidebar.css': '20261226popups4',
+  '/assets/css/shared-controls.css': '20261226popups4',
   '/assets/css/story-share-card.css': '20261225clean1',
   '/assets/js/attendance-qr-style.js': '20261120qr2',
   '/assets/js/auth-route-pending.js': '20261122csp1',
@@ -55,14 +55,14 @@ const VERSIONS = {
   '/assets/js/feed-media.js': '20261120done1',
   '/assets/js/google-signin-button.js': '20261226google1',
   '/assets/js/inline-actions.js': '20261226clean1',
-  '/assets/js/layout.js': '20261226chats3',
+  '/assets/js/layout.js': '20261226popups4',
   '/assets/js/offline-theme.js': '20261226still1',
-  '/assets/js/public-live-data.js': '20261226chats3',
+  '/assets/js/public-live-data.js': '20261226popups4',
   '/assets/js/pwa-register.js': '20261223tidy1',
-  '/assets/js/saved-content.js': '20261207confirm1',
+  '/assets/js/saved-content.js': '20261226saves1',
   '/assets/js/search-text.js': '20261202search1',
   '/assets/js/shared.js': '20261226words2',
-  '/assets/js/site-loading.js': '20261226chats3',
+  '/assets/js/site-loading.js': '20261226saves1',
   '/assets/js/story-layout-editor.js': '20261202sharemenu',
   '/assets/js/story-share-card.js': '20261202sharemenu',
   '/assets/js/student-fields.js': '20261226senior1',
@@ -110,14 +110,14 @@ export function AppIcons() {
   );
 }
 
-// The four stylesheets almost every page loads first, in this order (simple text pages do without features.css).
+// The four stylesheets almost every page loads first, in this order (simple text pages do without site-components.css).
 export function CoreStyles({ features = true }) {
   return (
     <>
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
       <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
-      {features && <link rel="stylesheet" href={asset('/assets/css/features.css')} />}
+      <link rel="stylesheet" href={asset('/assets/css/dark-theme.css')} />
+      {features && <link rel="stylesheet" href={asset('/assets/css/site-components.css')} />}
     </>
   );
 }
@@ -137,7 +137,7 @@ export function CoreScripts() {
 const styles = names => names.map(name => <link key={name} rel="stylesheet" href={asset(`/assets/css/${name}.css`)} />);
 const scripts = (names, props = { defer: true }) => names.map(name => <script key={name} src={asset(`/assets/js/${name}.js`)} {...props}></script>);
 
-// The whole <head> of an ordinary page. A page's own stylesheets load before the site theme (redesign.css), the
+// The whole <head> of an ordinary page. A page's own stylesheets load before the site theme (site-theme.css), the
 // `late` ones after it; its own scripts run after the shared ones. live: the page shows published content.
 export function SiteHead({ title, meta, live, features, styles: own = [], late = [], scripts: extra = [], children }) {
   return (
@@ -152,7 +152,7 @@ export function SiteHead({ title, meta, live, features, styles: own = [], late =
       {styles(own)}
       <AppIcons />
       {scripts(['inline-actions', 'pwa-register', ...extra])}
-      {styles(['site-polish', 'redesign', ...late])}
+      {styles(['shared-controls', 'site-theme', ...late])}
       {children}
     </>
   );
@@ -168,7 +168,7 @@ export function ToolHead({ title, zoom = false, features, styles: own, late = []
       <title>{title}</title>
       <SiteFont />
       <CoreStyles features={features} />
-      {styles([...own, 'site-polish', 'redesign', ...late])}
+      {styles([...own, 'shared-controls', 'site-theme', ...late])}
       {scripts([...first, 'shared', 'search-text'], {})}
       {scripts(['theme', 'inline-actions', ...extra])}
       {children}

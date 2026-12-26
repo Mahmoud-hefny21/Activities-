@@ -203,17 +203,21 @@ function createPostEventReports(deps) {
     return Boolean(await EventRegistration.findOne({ ...filter, email: address }).select('_id').lean());
   }
 
-  async function clubEvents(club) {
-    const events = eventsFor(club);
-    const requestIds = events.filter((event) => event.attendanceId > 0).map((event) => event.attendanceId);
+  const clubEvents = async club => (await clubsEvents([club]))[0];
+  // The events of each club with their reports, in the order of the clubs: two questions to the database, however many clubs.
+  async function clubsEvents(clubs) {
+    const lists = clubs.map(eventsFor), clubIds = clubs.map(club => club.id);
+    const requestIds = lists.flat().filter((event) => event.attendanceId > 0).map((event) => event.attendanceId);
     // One after the other: approvals run this inside a transaction, whose connection takes one query at a time.
-    const reports = (await Report.find({ clubId: club.id }).lean()).map((report) => (PENDING.includes(report.status) ? { ...report, status: 'pending_dean' } : report));
+    const reports = (await Report.find({ clubId: { $in: clubIds } }).lean()).map((report) => (PENDING.includes(report.status) ? { ...report, status: 'pending_dean' } : report));
     const closures = requestIds.length && AttendanceActivityClosure
-      ? await AttendanceActivityClosure.find({ clubId: club.id, itemType: 'event', eventRequestId: { $in: requestIds } }).select('eventRequestId').lean()
+      ? await AttendanceActivityClosure.find({ clubId: { $in: clubIds }, itemType: 'event', eventRequestId: { $in: requestIds } }).select('clubId eventRequestId').lean()
       : [];
-    const closed = new Set(closures.map((closure) => Number(closure.eventRequestId)));
     const current = now();
-    return events.map((event) => ({ ...event, completed: isEventCompleted(event, closed, current), report: reports.find((report) => report.eventKey === event.key) || null }));
+    return clubs.map((club, index) => {
+      const ofClub = item => Number(item.clubId) === Number(club.id), closed = new Set(closures.filter(ofClub).map((closure) => Number(closure.eventRequestId))), own = reports.filter(ofClub);
+      return lists[index].map((event) => ({ ...event, completed: isEventCompleted(event, closed, current), report: own.find((report) => report.eventKey === event.key) || null }));
+    });
   }
 
   async function loadClub(clubId) {
@@ -296,8 +300,9 @@ function createPostEventReports(deps) {
       const clubs = await Club.find({ archivedAt: null, ...clubFilter }).select('id name image events').lean();
       const rows = [];
       const blockedClubs = [];
-      for (const club of clubs) {
-        const events = await clubEvents(club);
+      const eventsOf = await clubsEvents(clubs);
+      for (const [index, club] of clubs.entries()) {
+        const events = eventsOf[index];
         const pending = blockingEvents(events);
         if (pending.length) blockedClubs.push({ id: club.id, name: club.name, pending: pending.length });
         for (const event of events.filter((item) => item.completed && (item.report || isReportRequired(item)))) {

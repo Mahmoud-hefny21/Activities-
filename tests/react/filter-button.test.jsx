@@ -1,4 +1,4 @@
-// On a phone the filters of a list wait behind one button (client/components/shared/filter-button.jsx, 27-latest.css).
+// On a phone the filters of a list wait behind one button (client/components/shared/filter-button.jsx, 27-shared-page-parts.css).
 import { readFileSync } from 'node:fs';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -73,7 +73,7 @@ test('the applicants of a club and the student attendance have it too', async ()
 });
 
 test('the styles: folded on a phone only, and an admin popup is as tall as its text', () => {
-  const latest = css('client/styles/redesign/27-latest.css');
+  const latest = css('client/styles/site-theme/27-shared-page-parts.css');
   expect(latest).toMatch(/\.filter-fold-btn \{ display: none; \}/);
   expect(latest).toMatch(/@media \(max-width: 720px\) \{\s+html body \.filter-fold:has\(\.filter-fold-btn\[aria-expanded="false"\]\)/);
   // Safari takes a basis of 0 for the height of the popup and cuts its sentence.

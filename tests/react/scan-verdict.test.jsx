@@ -27,7 +27,7 @@ test('badges list from the top of the club down, Member last', () => {
 
 test('search and committee chips can hide member cards: no layout rule shows a [hidden] card again', async () => {
   const { readFileSync } = await import('node:fs');
-  const css = readFileSync('public/assets/css/redesign.css', 'utf8');
+  const css = readFileSync('public/assets/css/site-theme.css', 'utf8');
   expect(css).toMatch(/#memberManagerDialog, \.club-members-panel\) \.member-roster-card\[hidden\]\s*\{\s*display: none !important;/);
 });
 

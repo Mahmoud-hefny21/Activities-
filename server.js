@@ -153,6 +153,8 @@ app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD' && !/\/view$|visitor|presence|ping/.test(req.path)) res.on('finish', () => { if (res.statusCode < 400) globalThis.miuDataVersion = (globalThis.miuDataVersion || 0) + 1; });
   next();
 });
+// Inside one GET request the same question goes to the database once.
+app.use((req, res, next) => req.method === 'GET' ? require('./database/runtime').oneRequest(next) : next());
 // API responses are always revalidated against their source of truth. In
 // particular, browsers and intermediary caches must not reuse old dashboards.
 app.use('/api', (req, res, next) => {
@@ -1178,12 +1180,12 @@ app.post('/api/site/visitor-ping', async (req, res) => {
     const session = await persistence.startSession();
     try {
       await session.withTransaction(async () => {
-        await SiteVisitor.updateOne({ visitorId }, visitorUpdate, { upsert: true, session });
+        const saved = await SiteVisitor.updateOne({ visitorId }, visitorUpdate, { upsert: true, session });
         if (ipHash) await SiteNetwork.updateOne({ ipHash }, networkUpdate, { upsert: true, session });
         await SiteVisitorPresence.updateOne({ visitorId }, presenceUpdate, { upsert: true, session });
         // Merge records created before visitor tokens were hashed so one
-        // browser does not appear twice after the tracking format changed.
-        if (visitorToken !== visitorId) await SiteVisitor.deleteOne({ visitorId: visitorToken }, { session });
+        // browser does not appear twice after the tracking format changed: only its first visit can still have one.
+        if (saved.upsertedCount && visitorToken !== visitorId) await SiteVisitor.deleteOne({ visitorId: visitorToken }, { session });
       });
     } finally {
       await session.endSession();

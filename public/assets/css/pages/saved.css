@@ -1,4 +1,4 @@
-/* Saved: the site's hero, section titles and page frame come from redesign.css and public-listings.css; only the rows are here. */
+/* Saved: the site's hero, section titles and page frame come from site-theme.css and public-listings.css; only the rows are here. */
 .saved-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 24px; }
 .saved-group { min-width: 0; }
 .saved-group ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }

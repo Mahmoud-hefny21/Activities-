@@ -49,7 +49,7 @@ for (const [page, source] of documents) {
     new vm.Script(match[2], { filename: `${page} inline script` }); inlineScripts++;
   }
   if (!page.startsWith('/components/') && !standaloneTemplates.has(page)) {
-    for (const css of ['base.css', 'responsive.css', 'dark.css']) assert.ok(source.includes(`/assets/css/${css}`), `${page} missing ${css}`);
+    for (const css of ['base.css', 'responsive.css', 'dark-theme.css']) assert.ok(source.includes(`/assets/css/${css}`), `${page} missing ${css}`);
     assert.ok(source.includes('/assets/js/layout.js'), `${page} missing shared layout`);
     if (page !== '/attendance.html') assert.ok(source.includes('id="site-footer"'), `${page} missing shared footer`);
   }

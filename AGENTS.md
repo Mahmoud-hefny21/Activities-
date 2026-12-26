@@ -113,6 +113,7 @@ anything users see or do. Read all of this before changing code.
 - The student sign-in page pairs the form with MIU's main gate photograph and a row of club badges (`client/components/student/club-balloons.jsx`). Tap a badge to see another club.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
+  Every popup has one frame (edge, burgundy header, title, round close button) in `client/styles/site-theme/29-popups.css`: a new popup only adds its name to the lists there.
 - The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:
   `client/components/shared/staff-dashboard.jsx` (`ApprovalPage` is the whole page; menu lines, number cards, banner
   and the panels they share are there too) and `public/assets/css/staff-dashboard.css`, and `number-cards.css` for the number cards. Change those files, not the
@@ -128,8 +129,8 @@ anything users see or do. Read all of this before changing code.
 - `MiuUI.initModalControls` (in `public/assets/js/shared.js`) moves close buttons into a
   `.modal-close-rail`. Render React close buttons already inside `.modal-close-rail`, or in a
   `.committee-inline-panel`, or React's tree breaks.
-- `public/assets/css/base.css` and `redesign.css` are built: edit their parts in `client/styles/` (`redesign/01-…` to `27-latest.css`,
-  joined in the order of `manifest.json`), then run `npm run build:frontend`. The order decides which rule wins: new rules go in `27-latest.css`.
+- `public/assets/css/base.css` and `site-theme.css` are built: edit their parts in `client/styles/` (`site-theme/01-…` to `28-chats.css`,
+  joined in the order of `manifest.json`), then run `npm run build:frontend`. The order decides which rule wins: a new rule goes in the part it belongs to, or in `27-shared-page-parts.css`.
 - Page `<head>` asset versions live in one place: `VERSIONS` in `client/components/shared/page-head.jsx`
   (pages write `asset('/assets/css/x.css')`). Changing a stylesheet or classic script means bumping it there.
   The same file has the whole `<head>` of an ordinary page (`SiteHead`: give it the page's own `styles`, `late` styles

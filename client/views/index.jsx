@@ -62,12 +62,12 @@ export function Head() {
       <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/event-reports.css')} />
       <script src={asset('/assets/js/feed-media.js')} defer></script>
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/shared-controls.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/site-theme.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/portal-details.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/home-sections.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/pages/club-dashboard-ref.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/sidebar-clean.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/pages/club-dashboard.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dashboard-sidebar.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/dashboard-hero.css')} />
     </>
   );

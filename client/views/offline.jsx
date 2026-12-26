@@ -12,7 +12,7 @@ export function Head() {
       <script src={asset('/assets/js/offline-theme.js')}></script>
       <link rel="stylesheet" href={asset('/assets/css/offline.css')} />
       <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/site-theme.css')} />
       <AppIcons />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
     </>

@@ -2,11 +2,11 @@
 // conversations: with the administrator to answer, with the other offices to read only.
 import { useEffect, useState } from 'react';
 import { safeUrl, smallImage } from '../../lib/admin-api.mjs';
-import { chatApi, Conversation, Row } from '../shared/chats.jsx';
+import { chatApi, Conversation, Row, usePicked } from '../shared/chats.jsx';
 import { Avatar, Button, DataList, Dialog, Empty, Icon, Loaded, useAddress, useData } from './admin-ui.jsx';
 
 // The same line as in every chat list of the site.
-const Line = ({ item, ...rest }) => <Row item={{ ...item, photo: item.photo && smallImage(safeUrl(item.photo), 120) }} side="admin" {...rest} />;
+const Line = ({ item, ...rest }) => <Row item={{ ...item, photo: item.photo && smallImage(safeUrl(item.photo), 120) }} {...rest} />;
 
 function Talk({ id, onClose, onChange }) {
   const [about, setAbout] = useState(null), size = about?.messages.length;
@@ -32,6 +32,7 @@ export function Support() {
   const chats = useData(chatApi('admin'), 'support'), [address, setAddress] = useAddress({ chat: '' }), [starting, setStarting] = useState(false);
   useEffect(() => { if (!chats.data) return; const mine = chats.data.filter(item => item.waiting && item.canWrite); window.dispatchEvent(new CustomEvent('admin:support', { detail: { fresh: mine.filter(item => item.fresh).length, open: mine.filter(item => !item.fresh).length } })); }, [chats.data]);
   const open = item => { setStarting(false); setAddress({ chat: item.id }); };
+  const picks = usePicked('admin', chats.data || [], chats.reload);
   return <Loaded sources={[chats]}>{list => <>
     <DataList rows={list} noun={['chat']} sort="-time" onOpen={open} tools={<Button kind="primary" icon="plus" onClick={() => setStarting(true)}>Start chat</Button>}
       search={item => [item.title, item.email, item.club, item.office, item.last.text]} searchLabel="Search a person, club or message"
@@ -39,7 +40,8 @@ export function Support() {
         { key: 'state', label: 'State', options: [{ value: 'waiting', label: 'Waiting' }, { value: 'done', label: 'Answered' }], test: (item, value) => (item.waiting > 0) === (value === 'waiting') }]}
       empty={<Empty icon="mail" title="No messages yet" />}
       columns={[{ key: 'time', sort: item => Date.parse(item.last.at) }]}
-      line={item => <Line key={item.id} item={item} about={[item.note, item.club && `with ${item.office}`].filter(Boolean).join(' · ')} onChange={chats.reload} onOpen={open} />} />
+      line={item => <Line key={item.id} item={item} about={[item.note, item.club && `with ${item.office}`].filter(Boolean).join(' · ')} picked={picks.pick(item)} onOpen={open} />} />
+    {picks.bar}
     {starting && <NewChat onClose={() => setStarting(false)} onPick={open} />}
     {address.chat && <Talk key={address.chat} id={address.chat} onClose={() => setAddress({ chat: '' })} onChange={chats.reload} />}
   </>}</Loaded>;

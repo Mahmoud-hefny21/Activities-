@@ -897,7 +897,7 @@ document.addEventListener('load', (event) => {
 
 // Every club logo on the site goes through here, so all of them, and any club added later, look the same:
 // the artwork is trimmed, gets the same margin on every side, and its own background colour fills the tile.
-// A new place that shows a club logo only needs its selector in `tiles` (and in the rule in 27-latest.css).
+// A new place that shows a club logo only needs its selector in `tiles` (and in the rule in 27-shared-page-parts.css).
 (() => {
   const tiles = [
     '#clubGrid .club-image', '.miu-featured-image img', 'img.miu-featured-image',

@@ -73,7 +73,7 @@ html[data-theme="dark"] body.approval-dashboard:not(#_a) main > .committee-card 
 
 /* ---------- Page: the club president dashboard's layout ----------
    Banner, tabs and each tool are separate cards on the page. ":not(#_a)" outranks the shared rules in
-   redesign.css and club-dashboard-ref.css, which carry the id of the club dashboard. */
+   site-theme.css and club-dashboard.css, which carry the id of the club dashboard. */
 .approval-dashboard { --ap-line: rgba(142, 27, 44, .08); }
 :root[data-theme="dark"] .approval-dashboard { --ap-line: var(--border-color); }
 html body.approval-dashboard:not(#_a) main > .committee-card { padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; }
@@ -121,7 +121,7 @@ html body.approval-dashboard:not(#_a) #supervisorContent:empty,
 :root[data-theme="dark"] .staff-tabs button:not([aria-current]):hover { background: var(--bg-soft); color: var(--text-main); }
 :root[data-theme="dark"] .staff-tabs button:not([aria-current]) .staff-tab-count { background: rgba(244, 138, 151, .16); color: #f48a97; }
 
-/* Titles: the club dashboard's burgundy bar (redesign.css draws the bar) */
+/* Titles: the club dashboard's burgundy bar (site-theme.css draws the bar) */
 .approval-dashboard .committee-card > :not(.committee-top) h2 { margin: 2px 0 14px; color: var(--cd-navy); font-size: 1.1rem; font-weight: 850; line-height: 1.3; letter-spacing: 0; }
 :root[data-theme="dark"] .approval-dashboard .committee-card > :not(.committee-top) h2 { color: var(--text-main); }
 .approval-dashboard #supervisorContent > h2:not(:first-child, .committee-label + h2) { margin-top: 22px; }

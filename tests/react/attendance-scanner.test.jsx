@@ -1,6 +1,6 @@
 // The scanner reads circular passes with the camera only: no image upload and no pasted codes.
 import { afterEach, expect, test } from 'vitest';
-import { act, cleanup, render } from '@testing-library/react';
+import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { countdown } from '../../client/components/attendance/reverse-attendance.jsx';
 import { Scanner } from '../../client/components/attendance/scanner.jsx';
 
@@ -79,4 +79,16 @@ test('once the Faculty Advisor reviewed the list nobody can be added', async () 
 
 test('the time left is written in days, hours or minutes', () => {
   expect([281100, 18720, 90, 0].map(countdown)).toEqual(['3 d 6 h', '5 h 12 min', '1 min 30 s', '0 min 0 s']);
+});
+
+test('a whole MIU email asks for that student in the chosen event and shows who it is', async () => {
+  const asked = [];
+  await page(async url => {
+    if (url.endsWith('/managed-events')) return reply({ items: [event] });
+    if (url.includes('/late')) { asked.push(url); return reply({ name: 'Nour Tarek', universityId: '2024/00001', major: 'Business' }); }
+    return reply(ended);
+  });
+  await act(async () => { fireEvent.change($('[data-ra-late] input'), { target: { value: 'a@miuegypt.edu.eg' } }); await new Promise(resolve => setTimeout(resolve, 400)); });
+  expect(asked).toEqual(['/api/reverse-attendance/club/1/3/late?eventRequestId=2&email=a%40miuegypt.edu.eg']);
+  expect($('.ra-late-person').textContent).toContain('Nour Tarek');
 });
