@@ -149,13 +149,15 @@ html:root body .login-campus .login-line {
 }
 /* As wide as the words, and the logos under them take their size from it. */
 .login-welcome { width: max-content; align-self: center; }
-.club-wall { display: flex; justify-content: center; gap: 4%; width: 0; min-width: 100%; margin-top: 3.5cqh; }
+.club-wall { display: flex; justify-content: center; width: 0; min-width: 100%; margin-top: 3.5cqh; }
 .club-balloon {
   position: relative;
-  width: 12%;
+  flex: none;
+  width: min(7cqw, 6.3cqh);
   aspect-ratio: 1;
   border-radius: 50%;
 }
+.club-balloon + .club-balloon { margin-left: -1.1cqw; }
 .club-balloon:is(:hover, :focus-visible) { z-index: 1; }
 .club-balloon:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .club-balloon-sway { display: block; }
@@ -163,6 +165,8 @@ html:root body .login-campus .login-line {
   display: block;
   width: 100%;
   height: auto;
+  box-sizing: border-box;
+  border: 2px solid #fff;
   border-radius: 50%;
   background: white;
   box-shadow: 0 3px 8px rgb(50 0 10 / .2);
@@ -205,7 +209,8 @@ html:root body .login-campus .login-line {
   .login-campus::before { left: 24%; background-position: 0 61%; background-size: 119% auto; mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / .08) 10%, rgb(0 0 0 / .22) 20%, rgb(0 0 0 / .42) 30%, rgb(0 0 0 / .66) 40%, rgb(0 0 0 / .88) 50%, black 60%); }
   html:root body .login-campus .login-line { margin: 0; font-size: min(5.7cqw, 17cqh, 2.5rem); text-align: left; }
   .login-welcome { align-self: flex-start; margin-left: 5%; }
-  .club-wall { justify-content: flex-start; gap: 4%; margin-top: min(4cqw, 10cqh, 24px); }
-  .club-balloon { width: 18%; }
+  .club-wall { justify-content: flex-start; margin-top: min(4cqw, 10cqh, 24px); }
+  .club-balloon { width: clamp(28px, min(8cqw, 24cqh), 44px); }
+  .club-balloon + .club-balloon { margin-left: max(-5px, -1.1cqw); }
   .club-balloon:first-child .club-balloon-tag { left: 0; transform: none; }
 }

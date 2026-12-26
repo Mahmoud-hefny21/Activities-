@@ -145,7 +145,7 @@
   .ad-hero::before { content: ""; position: absolute; z-index: -1; inset: 0 0 0 auto; width: auto; height: 100%; aspect-ratio: var(--photo-ratio); max-width: var(--photo-max); transform: translateX(var(--photo-shift)); background: var(--campus-photo) center / cover no-repeat; -webkit-mask-image: var(--photo-fade); mask-image: var(--photo-fade); opacity: var(--ad-veil); }
   .ad-page-head { display: flex; align-items: center; gap: 10px; height: var(--dashboard-hero-height); box-sizing: border-box; margin-bottom: 14px; padding: 0 20px; overflow: hidden; }
   /* The photo ends at the banner's edge and fades towards the words; the buttons stand beside the title, so nothing covers the building. */
-  .ad-page-head::after { content: ""; flex: none; align-self: stretch; aspect-ratio: var(--photo-ratio); margin: 0 -20px 0 auto; transform: translateX(var(--photo-shift)); background: var(--campus-photo) center / cover no-repeat; opacity: var(--ad-veil); -webkit-mask-image: var(--fade); mask-image: var(--fade); --fade: var(--photo-fade); }
+  .ad-page-head::after { content: ""; flex: none; align-self: stretch; aspect-ratio: var(--photo-ratio); max-width: var(--photo-max); margin: 0 -20px 0 auto; transform: translateX(var(--photo-shift)); background: var(--campus-photo) center / cover no-repeat; opacity: var(--ad-veil); -webkit-mask-image: var(--fade); mask-image: var(--fade); --fade: var(--photo-fade); }
   .ad-page-head h1 { color: var(--ad-ink); font: 850 28px/1.25 var(--ad-font); letter-spacing: -.02em; text-wrap: balance; }
   .ad-page-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-left: 14px; }
   /* The tools of one page */

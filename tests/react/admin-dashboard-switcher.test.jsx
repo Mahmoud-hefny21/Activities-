@@ -12,6 +12,7 @@ afterEach(() => { vi.unstubAllGlobals(); document.body.innerHTML = ''; document.
 const flush = () => act(async () => { for (let index = 0; index < 20; index++) await new Promise(resolve => setTimeout(resolve, 0)); });
 
 test('the account menu lists every dashboard the administrator can open, with the existing classes', async () => {
+  history.replaceState(null, '', '/club-dashboard');
   const dashboards = acting.adminDashboardOptions({ clubs: [{ id: 1, name: 'Alpha' }, { id: 2, name: 'Beta' }],
     committeesByClub: new Map([[1, ['IT']]]), customRoles: [{ key: 'custom_activities', name: 'Activities team' }] });
   const session = { authenticated: true, type: 'club', role: 'president', clubId: 2, committee: '', name: 'Beta', email: 'admin@example.test', dashboards };
@@ -37,6 +38,10 @@ test('the account menu lists every dashboard the administrator can open, with th
   expect(current.textContent).toBe('President');
   expect(current.closest('details').querySelector('summary').textContent).toBe('Beta');
   expect(list.querySelectorAll('button.nav-profile-item.nav-profile-dashboard-option')).toHaveLength(14);
+  // On the home page no dashboard is the current one.
+  history.replaceState(null, '', '/');
+  await act(async () => document.getElementById('headerStudentProfileTrigger').click());
+  expect(list.querySelector('[aria-current]')).toBeNull();
 });
 
 test('a short dashboard list stays flat', async () => {

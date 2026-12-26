@@ -534,6 +534,14 @@ document.addEventListener('DOMContentLoaded', () => {
     profileBackdrop.className = 'nav-profile-backdrop';
     profileBackdrop.hidden = true;
     document.body.append(profileBackdrop);
+    // "Current" only inside a dashboard or one of its own pages, not on Home and the other public pages.
+    const markCurrentDashboard = () => {
+      const inside = new URLSearchParams(location.search).has('myForms')
+        || /^\/(?:admin|dashboards|club-dashboard|pages\/(?:club-content|[a-z-]+-form|[a-z-]*report[a-z-]*|workflow|attendance-(?:qr|scanner)|miu-attendance|my-attendance-task))(?:[/.]|$)/.test(location.pathname);
+      document.querySelectorAll('#headerDashboardChoiceList [data-in-use]').forEach(button => {
+        if (inside) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
+      });
+    };
     const profileMenuItems = () => [...(studentProfileDropdown?.querySelectorAll('a[href], button:not(:disabled), summary') || [])]
       .filter((item) => !item.hidden && item.getClientRects().length);
     let profileOpener = studentProfileTrigger;
@@ -552,6 +560,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!open) { closeStudentProfileMenu({ restoreFocus: true }); return; }
       profileOpener = event.currentTarget;
       studentProfileDropdown.hidden = false;
+      markCurrentDashboard();
       profileBackdrop.hidden = false;
       profileOpener.setAttribute('aria-expanded', 'true');
       announceMenuOpen('account');
@@ -704,7 +713,7 @@ document.addEventListener('DOMContentLoaded', () => {
               const currentStaffDashboard = !isStudent && choice.role === session.role
                 && (activeClub === undefined || choice.clubId === activeClub)
                 && (choice.committee || '') === (session.committee || '');
-              if (currentStaffDashboard || choice.role === 'student' && isStudent) button.setAttribute('aria-current', 'page');
+              if (currentStaffDashboard || choice.role === 'student' && isStudent) button.dataset.inUse = '';
               button.addEventListener('click', () => switchDashboard(choice.role, choice.label, button,
                 choice.role === 'student' ? {} : { clubId: choice.clubId, committee: choice.committee }));
               if (!inGroup) { dashboardChoiceList.append(button); return; }
@@ -718,10 +727,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 group.append(summary);
                 clubGroups.set(choice.clubName, group);
               }
-              if (button.hasAttribute('aria-current')) group.open = true;
+              if ('inUse' in button.dataset) group.open = true;
               group.append(button);
             });
             clubGroups.forEach(group => dashboardChoiceList.append(group));
+            markCurrentDashboard();
             if (focusedChoice >= 0 && !studentProfileDropdown?.hidden) {
               const nextChoice = dashboardChoiceList.children[Math.min(focusedChoice, choices.length - 1)];
               (nextChoice || profileMenuItems()[0])?.focus();

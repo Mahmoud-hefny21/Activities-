@@ -14215,9 +14215,9 @@ html body :is(.collab-logos img, .collab-mark img, .feed-club-list img, .fq-resu
   --dashboard-hero-height: clamp(170px, 14vw, 196px);
   --photo-max: 64%;
   --photo-shift: 0%;
-  --photo-fade: linear-gradient(90deg, transparent 0%, rgb(0 0 0/.003) 2.6%, rgb(0 0 0/.023) 5.1%, rgb(0 0 0/.069) 7.7%, rgb(0 0 0/.145) 10.3%, rgb(0 0 0/.246) 12.9%, rgb(0 0 0/.368) 15.4%, rgb(0 0 0/.5) 18%, rgb(0 0 0/.632) 20.6%, rgb(0 0 0/.754) 23.1%, rgb(0 0 0/.855) 25.7%, rgb(0 0 0/.931) 28.3%, rgb(0 0 0/.977) 30.9%, rgb(0 0 0/.997) 33.4%, #000 36%);
+  --photo-fade: linear-gradient(90deg, transparent 0%, rgb(0 0 0/.001) 2.7%, rgb(0 0 0/.009) 5.4%, rgb(0 0 0/.027) 8.1%, rgb(0 0 0/.058) 10.8%, rgb(0 0 0/.104) 13.5%, rgb(0 0 0/.163) 16.2%, rgb(0 0 0/.235) 18.9%, rgb(0 0 0/.317) 21.6%, rgb(0 0 0/.407) 24.3%, rgb(0 0 0/.5) 27%, rgb(0 0 0/.593) 29.7%, rgb(0 0 0/.683) 32.4%, rgb(0 0 0/.765) 35.1%, rgb(0 0 0/.837) 37.8%, rgb(0 0 0/.896) 40.5%, rgb(0 0 0/.942) 43.2%, rgb(0 0 0/.973) 45.9%, rgb(0 0 0/.991) 48.6%, rgb(0 0 0/.999) 51.3%, #000 54%);
 }
-:root[data-theme=dark] { --hero-sky: linear-gradient(180deg, #234468 0%, #3d4770 45%, #5f4f6e 78%, #735668 100%); }
+:root[data-theme=dark] { --hero-sky: linear-gradient(180deg, #14304b 0%, #11233a 50%, #0e1828 100%); }
 @media (max-width: 740px) {
   :root {
     --photo-ratio: 2.12;
@@ -14228,6 +14228,8 @@ html body :is(.collab-logos img, .collab-mark img, .feed-club-list img, .fq-resu
   }
 }
 @media (max-width: 960px) { :root { --dashboard-hero-height: 140px; } }
+/* The dashboards' banners are low and wide: the photo takes almost half of them. */
+@media (min-width: 741px) { :is(.ad-page-head, .ad-hero, #myFormsView .portal-heading) { --photo-ratio: 3.4; --photo-max: 48%; } }
 html body #homeView > .miu-home-hero { box-sizing: border-box; min-height: var(--hero-height); }
 html body :is(#homeView > .miu-home-hero, .miu-ref-hero.miu-ref-hero, #homeView .miu-campus-banner, #myFormsView .portal-heading)::before { content: ""; position: absolute; z-index: -2; inset: 0 0 0 auto; width: auto; height: 100%; aspect-ratio: var(--photo-ratio); max-width: var(--photo-max); transform: translateX(var(--photo-shift)); background: var(--campus-photo) center / cover no-repeat; -webkit-mask-image: var(--photo-fade); mask-image: var(--photo-fade); border-radius: 0; opacity: 1; }
 html body :is(#homeView > .miu-home-hero, .miu-ref-hero.miu-ref-hero, #homeView .miu-campus-banner, #myFormsView .portal-heading)::after { content: none !important; }
@@ -14388,9 +14390,10 @@ html body #clubDetail .detail-chip-row > .detail-status-dot { margin-block: 0 !i
 html body #interviewFormManager .president-form-actions > button { font-size: .84rem !important; }
 html body.staff-dashboard:not(#_a) .sa-filters .sa-download { font-size: .88rem !important; }
 
-/* Account menu: Change photo and Delete photo share one line. */
-html body .nav-profile-dropdown .nav-profile-photo { display: flex; gap: 4px; }
-html body .nav-profile-dropdown .nav-profile-photo > .nav-profile-item { flex: 1 1 0; min-width: 0; gap: 8px; padding-inline: 10px !important; white-space: nowrap; }
+/* Account menu: Change photo and Delete photo are two equal buttons on one line. */
+html body .nav-profile-dropdown .nav-profile-photo { display: flex; gap: 8px; margin: 10px 0 8px; }
+html body .nav-profile-dropdown .nav-profile-photo > .nav-profile-item { flex: 1 1 0; justify-content: center; min-width: 0; min-height: 38px; gap: 6px; padding: 6px 8px !important; border: 1px solid color-mix(in srgb, var(--text-main) 22%, transparent) !important; font-size: .8rem !important; white-space: nowrap; }
+html:root body .nav-profile-dropdown .nav-profile-photo > .nav-profile-item::before { width: 16px; height: 16px; border: 0 !important; background-color: transparent !important; }
 html body .nav-profile-dropdown .nav-profile-photo > .nav-profile-item[hidden] { display: none !important; }
 
 /* Account menu: every dashboard has its own icon, and the scanner another one than the QR pass. */
