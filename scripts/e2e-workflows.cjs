@@ -58,11 +58,11 @@ async function cleanup() {
 const results = [];
 function cookieFor(email) {
   const payload = `${Buffer.from(email).toString('base64url')}.${Date.now() + 864e5}.0`;
-  return `miu_student=${payload}.${crypto.createHmac('sha256', process.env.ADMIN_SESSION_SECRET).update(payload).digest('hex')}`;
+  return `miu_student=s2.${payload}.${crypto.createHmac('sha256', process.env.ADMIN_SESSION_SECRET).update(`student:v2|${payload}`).digest('hex')}`;
 }
-// Committee heads sign in with Google only, so the test signs their dashboard session itself.
-function headCookie(email) {
-  const payload = `${CLUB_ID}.${Buffer.from(email).toString('base64url')}.${Date.now() + 864e5}.0`;
+// Staff sign in with Google only, so the test signs their dashboard session itself.
+function staffCookie(clubId, email, role) {
+  const payload = `${clubId}.${Buffer.from(email).toString('base64url')}.${role}.${Date.now() + 864e5}.0`;
   return `miu_club=c2.${payload}.${crypto.createHmac('sha256', process.env.ADMIN_SESSION_SECRET).update(`club:v2|${payload}`).digest('hex')}`;
 }
 function jar() {
@@ -106,9 +106,8 @@ async function run() {
     return 'created 6 accounts';
   });
   await step('Admin', 'Add a committee head (creates the "Media" committee)', async () => expect(await call(admin, 'POST', '/api/admin/club-heads', { clubId: CLUB_ID, committee: 'Media', email: STAFF.head, password: PASSWORD }), [200, 201, 409]).message);
-  staff.head.add(headCookie(STAFF.head));
-  await step('Sign-in', 'head opens the club dashboard', async () => expect(await call(staff.head, 'GET', '/api/club-auth/session'), 200).club.role);
-  for (const role of Object.keys(STAFF)) if (role !== 'head') await step('Sign-in', `${role} signs in`, async () => expect(await call(staff[role], 'POST', '/api/auth/login', { email: STAFF[role], password: PASSWORD }), 200).role);
+  for (const [role, email] of Object.entries(STAFF)) staff[role].add(staffCookie(['president', 'head'].includes(role) ? CLUB_ID : 0, email, role));
+  for (const role of Object.keys(STAFF)) await step('Sign-in', `${role} is signed in`, async () => expect(await call(staff[role], 'GET', '/api/club-auth/session'), 200).club.role);
 
   const phases = require('./e2e-phases.cjs');
   // E2E_ONLY=scheduledPublishing runs one phase (comma-separated names for several).

@@ -156,7 +156,7 @@ async function scheduledPublishing(C) {
   const run = Date.now().toString(36), T = name => `QA ${name} ${run}`;
   const clubPosts = async () => ((expect(await call(admin, 'GET', '/api/clubs'), 200).find(c => c.id === CLUB_ID) || {}).posts || []).map(p => p.title);
   const clubEvents = async () => ((expect(await call(admin, 'GET', '/api/clubs'), 200).find(c => c.id === CLUB_ID) || {}).events || []).map(e => e.title);
-  const event = (title, publishAt) => ({ type: 'event', submit: true, title, description: 'Automated scheduled event test.', date: day(7), time: '12:00',
+  const event = (title, publishAt) => ({ type: 'event', submit: true, title, description: 'Automated scheduled event test.', date: day(7), time: '12:00', endTime: '14:00',
     location: 'Hall QA', attendanceAudience: 'all_students', registrationEnabled: true, image: PHOTO, publishAt });
   const post = (title, publishAt) => ({ type: 'feed', submit: true, title, description: 'Automated scheduled publishing test.', image: PHOTO, publishAt });
   const goesLive = new Date(Date.now() + 90 * 1000);

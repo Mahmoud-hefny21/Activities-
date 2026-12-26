@@ -24,7 +24,7 @@ const clubMemberSchema = new documents.Schema({
   position: { type: String, required: true, trim: true, maxlength: 100 },
   // The committee that was taken away while they were in it (services/clubs/club-committees.js).
   unassignedFrom: { type: String, default: undefined, trim: true, maxlength: 100 },
-  memberType: { type: String, enum: ['new', 'senior'], required: true }
+  memberType: { type: String, enum: ['new', 'senior'], default: undefined } // old records only: nothing writes it
 }, { _id: false, timestamps: true });
 
 const committeeAvailabilitySchema = new documents.Schema({

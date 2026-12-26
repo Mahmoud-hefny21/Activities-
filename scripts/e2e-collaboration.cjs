@@ -70,13 +70,19 @@ async function cleanup() {
 const results = [];
 function studentCookie(email) {
   const payload = `${Buffer.from(email).toString('base64url')}.${Date.now() + 864e5}.0`;
-  return `miu_student=${payload}.${crypto.createHmac('sha256', process.env.ADMIN_SESSION_SECRET).update(payload).digest('hex')}`;
+  return `miu_student=s2.${payload}.${crypto.createHmac('sha256', process.env.ADMIN_SESSION_SECRET).update(`student:v2|${payload}`).digest('hex')}`;
+}
+// Staff sign in with Google only, so the test signs their dashboard session itself.
+function staffCookie(clubId, email, role) {
+  const payload = `${clubId}.${Buffer.from(email).toString('base64url')}.${role}.${Date.now() + 864e5}.0`;
+  return `miu_club=c2.${payload}.${crypto.createHmac('sha256', process.env.ADMIN_SESSION_SECRET).update(`club:v2|${payload}`).digest('hex')}`;
 }
 function jar(initial) {
   const cookies = new Map();
   const add = pair => { const [k, ...v] = pair.split('='); cookies.set(k.trim(), v.join('=')); };
   if (initial) add(initial);
   return {
+    add,
     set(raw) { for (const c of [].concat(raw || [])) { const [pair] = c.split(';'); const [k, ...v] = pair.split('='); if (v.join('=') === '') cookies.delete(k.trim()); else cookies.set(k.trim(), v.join('=')); } },
     header() { return [...cookies].map(([k, v]) => `${k}=${v}`).join('; '); }
   };
@@ -110,7 +116,10 @@ async function run() {
     }
     return Object.keys(STAFF).length + ' accounts';
   });
-  for (const key of Object.keys(STAFF)) await step('Setup', `${key} signs in`, async () => expect(await call(staff[key], 'POST', '/api/auth/login', { email: STAFF[key], password: PASSWORD }), 200).role);
+  for (const [key, email] of Object.entries(STAFF)) {
+    staff[key].add(staffCookie(CLUBS[key] || 0, email, CLUBS[key] ? 'president' : key));
+    await step('Setup', `${key} is signed in`, async () => expect(await call(staff[key], 'GET', '/api/club-auth/session'), 200).club.role);
+  }
 
   const submit = async (who, body) => expect(await call(staff[who], 'POST', '/api/club/content', { submit: true, image: PHOTO, ...body }), [200, 201]);
   const event = (title, extra = {}) => ({ type: 'event', title, description: 'Collaboration test event.', date: today(), time: soon(25), startTime: soon(25), endTime: soon(145), location: 'Hall QA',
@@ -285,12 +294,12 @@ async function run() {
   await step('Registration', 'Shared capacity (2) refuses a third student', async () => {
     const r = await call(st.ithead, 'POST', regUrl(), {}); assert(r.status === 409, `status ${r.status}`); return r.data.message;
   });
-  await step('Registration', 'Organizer dashboard has one participant list with both; ACM has no admin view of it', async () => {
+  await step('Registration', 'Organizer dashboard has one participant list with both; ACM, which accepted, reads it too', async () => {
     const d = expect(await call(staff.ieee, 'GET', '/api/club/event-registrations'), 200);
     const rows = d.find(e => e.title === 'QA AI Innovation Summit')?.registrations || [];
     const acm = expect(await call(staff.acm, 'GET', '/api/club/event-registrations'), 200);
-    assert(rows.length === 2 && !acm.some(e => e.title === 'QA AI Innovation Summit'), `ieee ${rows.length}`);
-    return '2 participants, ACM sees none';
+    assert(rows.length === 2 && acm.some(e => e.title === 'QA AI Innovation Summit'), `ieee ${rows.length}`);
+    return '2 participants';
   });
 
   // 9. Delegation.
