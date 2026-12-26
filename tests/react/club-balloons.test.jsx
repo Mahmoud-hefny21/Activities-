@@ -16,33 +16,14 @@ test('each balloon is a different club, and a club without a logo has none', asy
   expect(new Set(names(container)).size).toBe(7);
   expect(names(container)).not.toContain('No logo');
   expect(container.querySelector('.login-line').getAttribute('aria-hidden')).toBe('true');
-  expect(container.querySelector('.club-balloon').getAttribute('aria-label')).toContain(names(container)[0]);
+  expect(container.querySelector('.club-balloon').getAttribute('aria-label')).toBe(names(container)[0]);
 });
 
-test('a tapped balloon flies away and another club takes its place', async () => {
-  answer(clubs);
+test('only open clubs are shown, and a tap opens the club', async () => {
+  answer(clubs.map(club => ({ ...club, status: [2, 5].includes(club.id) ? 'open' : 'closed' })));
   const { container } = await act(async () => render(<ClubBalloons />));
-  const before = names(container);
-  fireEvent.click(container.querySelector('.club-balloon'));
-  const leaving = container.querySelector('.club-balloon.is-leaving');
-  expect(leaving.textContent).toBe(before[0]);
-  // jsdom has no AnimationEvent, so React listens for the prefixed name there.
-  const end = new Event('AnimationEvent' in window ? 'animationend' : 'webkitAnimationEnd', { bubbles: true });
-  Object.defineProperty(end, 'animationName', { value: 'balloon-leave' });
-  await act(async () => { leaving.dispatchEvent(end); });
-  expect(container.querySelector('.is-leaving')).toBeNull();
-  expect(before).not.toContain(names(container)[0]);
-  expect(names(container).slice(1)).toEqual(before.slice(1));
-});
-
-test('with reduced motion the club changes at once', async () => {
-  answer(clubs);
-  vi.stubGlobal('matchMedia', () => ({ matches: true }));
-  const { container } = await act(async () => render(<ClubBalloons />));
-  const before = names(container);
-  fireEvent.click(container.querySelector('.club-balloon'));
-  expect(container.querySelector('.is-leaving')).toBeNull();
-  expect(before).not.toContain(names(container)[0]);
+  expect(names(container).sort()).toEqual(['Club 2', 'Club 5']);
+  expect([...container.querySelectorAll('a.club-balloon')].map(link => link.getAttribute('href')).sort()).toEqual(['/?club=2', '/?club=5']);
 });
 
 test('without the clubs the sign-in form still works', async () => {
