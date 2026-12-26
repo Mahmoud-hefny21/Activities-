@@ -40,7 +40,7 @@ export function Body() {
         <dialog id="supervisorRequestDialog" className="request-dialog supervisor-request-dialog" aria-labelledby="supervisorRequestDetailTitle"></dialog>
       </>}>
       <section className="committee-card supervisor-main" aria-labelledby="committeeTitle">
-        <StaffBanner title="Faculty Advisor" note={<>of <strong id="supervisorTitle">your club</strong></>} />
+        <StaffBanner title="Faculty Advisor" note={<>Requests and events of <strong id="supervisorTitle">your club</strong>.</>} />
         <p id="supervisorFeedback" role="status" aria-live="polite">Loading assigned clubs…</p>
         <SpeakerLinkPanel id="deanSpeakerInvitePanel" hidden>
           <div id="supervisorSpeakerLinkContent" className="speaker-panel"></div>

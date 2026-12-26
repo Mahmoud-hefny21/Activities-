@@ -15419,10 +15419,14 @@ function Body$33() {
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffBanner, {
 					title: "Faculty Advisor",
-					note: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: ["of ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-						id: "supervisorTitle",
-						children: "your club"
-					})] })
+					note: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+						"Requests and events of ",
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+							id: "supervisorTitle",
+							children: "your club"
+						}),
+						"."
+					] })
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					id: "supervisorFeedback",
