@@ -153,6 +153,8 @@ app.use((req, res, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD' && !/\/view$|visitor|presence|ping/.test(req.path)) res.on('finish', () => { if (res.statusCode < 400) globalThis.miuDataVersion = (globalThis.miuDataVersion || 0) + 1; });
   next();
 });
+// Inside one GET request the same question goes to the database once.
+app.use((req, res, next) => req.method === 'GET' ? require('./database/runtime').oneRequest(next) : next());
 // API responses are always revalidated against their source of truth. In
 // particular, browsers and intermediary caches must not reuse old dashboards.
 app.use('/api', (req, res, next) => {
