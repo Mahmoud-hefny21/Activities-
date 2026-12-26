@@ -3,7 +3,7 @@ const { organization, publisherFor } = require('./university-content');
 const { facultyByKey } = require('./faculties');
 const { contentPublishAt } = require('./content-schedule');
 const editableKeys = 'interaction question options type title description date time registrationEnabled attendanceEnabled attendanceAudience location image imagePublicId publisherType publisherKey'.split(' ');
-const fail = (status, message) => Object.assign(new Error(message), { status });
+const { fail } = require('../platform/helpers');
 const signature = item => JSON.stringify(editableKeys.map(key => item[key] ?? (key === 'options' ? [] : key.endsWith('Enabled') ? false : '')));
 function createUniversityPublisher(deps) {
   const { UniversityContent, cleanText, parseInteraction, readCloudinaryAsset, cloudinaryFolders } = deps;

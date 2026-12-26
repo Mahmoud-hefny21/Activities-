@@ -1,7 +1,7 @@
 import { SpeakerLinkPanel } from '../components/staff/speaker-invitations.jsx';
 // The page at /index.html, served by Express (services/platform/react-pages.js) from this file.
 import { AttendanceManager } from '../components/attendance/attendance-manager.jsx';
-import { DefaultHomepageTitle, defaultSubtitle, HomepageCopy } from '../components/home/homepage-copy.jsx';
+import { DefaultHomepageTitle, defaultSubtitle, HomepageCopy } from '../components/home/welcome-text.jsx';
 import { HomepageClubStats } from '../components/home/homepage-club-stats.jsx';
 import { FeaturedClubs } from '../components/home/featured-clubs.jsx';
 import { ClubFilters } from '../components/clubs/club-filters.jsx';
@@ -2246,7 +2246,7 @@ export function Body() {
       <Slot name="BUNDLE:dashboard-sidebar" />
       <script src={asset('/assets/js/cloudinary-upload.js')} defer></script>
       <Slot name="BUNDLE:student-feedback" />
-      <Slot name="BUNDLE:homepage-copy" />
+      <Slot name="BUNDLE:home-page" />
       <script src={asset('/assets/js/attendance-qr-style.js')} defer></script>
       <script src={asset('/assets/js/layout.js')} defer></script>
       <script src={asset('/assets/js/theme.js')} defer></script>

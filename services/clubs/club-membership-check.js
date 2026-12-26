@@ -5,7 +5,7 @@ const { staffRoleAssignments } = require('../staff/staff-google-auth');
 const { graduatedAmong } = require('../graduates/graduate-check');
 
 const CLUB_ROLES = new Set(['president', 'vice_president', 'head']);
-const norm = value => String(value || '').trim().toLowerCase();
+const { norm } = require('../platform/helpers');
 
 const MESSAGES = {
   role: 'You already have a role in this club, so you cannot apply to it.',

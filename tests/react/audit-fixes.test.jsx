@@ -1,6 +1,6 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { Detail } from '../../client/components/staff/workflow.jsx';
+import { Detail } from '../../client/components/staff/requests-board.jsx';
 import * as eventForm from '../../client/views/pages/event-form.jsx';
 import * as feedForm from '../../client/views/pages/feed-form.jsx';
 import * as boothForm from '../../client/views/pages/booth-form.jsx';

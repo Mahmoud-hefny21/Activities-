@@ -70,10 +70,6 @@ input, textarea, [contenteditable="true"], [contenteditable=""], [contenteditabl
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
-  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
   --shadow-primary: 0 10px 20px -5px rgba(185, 28, 28, 0.3);
 
   /* Transitions */
@@ -102,39 +98,6 @@ html {
   white-space: nowrap !important;
   border: 0 !important;
 }
-
-/* Dark Theme Variables */
-:root[data-theme="dark"] {
-  --slate-50: #202020;
-  --slate-100: #292929;
-  --slate-200: #383838;
-  --slate-300: #414141;
-  --slate-400: #737373;
-  --slate-500: #a3a3a3;
-  --slate-600: #d1d1d1;
-  --slate-800: #292929;
-  --slate-900: #111111;
-  --bg-main: #111111;
-  --bg-panel: #202020;
-  --bg-soft: #292929;
-  --bg-strong: #383838;
-
-  --text-main: #f8fafc;
-  --text-muted: #d1d1d1;
-  --text-light: #a3a3a3;
-
-  --border-color: #414141;
-
-  --success-bg: rgba(5, 150, 105, 0.15);
-  --warning-bg: rgba(217, 119, 6, 0.15);
-  --danger-bg: rgba(225, 29, 72, 0.15);
-  --info-bg: rgba(2, 132, 199, 0.15);
-
-  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
-}
-
 /* Reset & Base HTML */
 *, *::before, *::after {
   box-sizing: border-box;
@@ -326,15 +289,13 @@ html.site-startup-pending .site-startup-ring::after {
 /* Between two pages of the site (site-loading.js): no loading screen, the old page stays until this one is ready. */
 html.site-startup-quiet::before, html.site-startup-quiet::after, .site-startup-quiet :is(.site-startup-cover, .site-startup-ring) { display: none !important; }
 html.site-startup-quiet body { opacity: 0; }
-/* The browser holds a picture of the old page for as long as the class is there, then shows the new page at once.
+/* The browser holds a picture of the old page (site-loading.js asks for it) for as long as the class is there, then shows the new page at once.
    Browsers without page transitions show the plain background for that moment. */
-@view-transition { navigation: auto; }
 ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-old(root) { opacity: 0; }
 html.site-startup-quiet::view-transition-old(root) { opacity: 1; animation: site-page-hold 3s linear; }
 /* Not in Safari's engine: holding the picture crashed the page there. site-loading.js shows the new page sooner instead. */
 @supports (-webkit-hyphens: none) {
-  @view-transition { navigation: none; }
   /* The height it has once the bottom bar is there: the footer must not show at the top before the content does. */
   @media (max-width: 1024px) { html[data-spa] main[data-react-root] { min-height: calc(100dvh - 48px); } }
 }
@@ -443,7 +404,6 @@ dialog :is(h1, h2, h3)[tabindex="-1"][autofocus]:focus {
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-color);
-  box-shadow: var(--shadow-sm);
   transition: background-color var(--transition-base), border-color var(--transition-base);
 }
 
@@ -453,11 +413,6 @@ dialog :is(h1, h2, h3)[tabindex="-1"][autofocus]:focus {
   .topbar-nav { backdrop-filter: none; -webkit-backdrop-filter: none; background-color: rgba(255, 255, 255, .97); }
   :root[data-theme="dark"] .topbar-nav { backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
-
-/* Header markup is injected after the first paint; reserve its flow slot. */
-#site-header { min-height: 80px; }
-@media (max-width: 1120px) { #site-header { min-height: 70px; } }
-@media (max-width: 520px) { #site-header { min-height: 67px; } }
 
 :root[data-theme="dark"] .topbar-nav {
   background-color: rgba(32, 32, 32, 0.94);
@@ -502,7 +457,6 @@ dialog :is(h1, h2, h3)[tabindex="-1"][autofocus]:focus {
   flex: 0 0 auto;
   gap: 7px;
   padding: 8px 10px;
-  border-radius: var(--radius-md);
   font-weight: 600;
   font-size: 0.88rem;
   white-space: nowrap;
@@ -539,52 +493,14 @@ html:not(.has-saved) #site-header [data-nav="saved"],
   gap: 8px;
 }
 
-.pwa-refresh-indicator {
-  position: fixed;
-  z-index: 2147483000;
-  top: 0;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  max-width: calc(100vw - 32px);
-  padding: 10px 15px;
-  transform: translate(-50%, calc(-100% + var(--pull-distance, 0px)));
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
-  background: var(--bg-panel);
-  color: var(--text-main);
-  box-shadow: var(--shadow-lg);
-  font: 600 .88rem/1.2 Inter, system-ui, sans-serif;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity .16s ease, visibility .16s ease;
-}
-.pwa-refresh-indicator.is-active { opacity: 1; visibility: visible; }
-.pwa-refresh-indicator svg { width: 18px; height: 18px; flex: 0 0 18px; color: var(--primary-700); }
-.pwa-refresh-indicator.is-refreshing svg { animation: pwa-refresh-spin .8s linear infinite; }
-@keyframes pwa-refresh-spin { to { transform: rotate(360deg); } }
-
 .nav-signin-btn {
   display: inline-flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 16px;
-  color: #ffffff !important;
   font-weight: 700;
-  font-size: 0.88rem;
   line-height: 1;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(185, 28, 28, 0.2);
   transition: all var(--transition-fast);
-}
-
-.nav-signin-btn svg {
-  width: 17px;
-  height: 17px;
 }
 
 .nav-signin-btn:hover {
@@ -596,7 +512,6 @@ html:not(.has-saved) #site-header [data-nav="saved"],
   display: none;
   background: transparent;
   border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
   padding: 8px;
   color: var(--text-main);
   cursor: pointer;
@@ -1177,9 +1092,6 @@ button:disabled,
 
 .club-login-miu-logo {
   display: block;
-  width: 120px;
-  height: 120px;
-  object-fit: contain;
   margin: 0 auto 8px;
 }
 
@@ -1352,7 +1264,7 @@ button:disabled,
 .approval-checkpoint-status { flex: 0 0 auto; padding: 5px 9px; border: 1px solid var(--warning-border); border-radius: var(--radius-full); background: var(--warning-bg); color: var(--warning); font-size: .72rem; font-weight: 800; }
 .approval-checkpoint-status.is-live { border-color: var(--success-border); background: var(--success-bg); color: var(--success); }
 .approval-checkpoint-more { min-height: 0; padding: 5px 10px; font-size: .78rem; }
-.approval-checkpoint-more-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 7px; }
+.approval-checkpoint-more-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
 .approval-checkpoint-track {
   display: grid;
   gap: 0;
@@ -1382,7 +1294,6 @@ button:disabled,
   background: linear-gradient(to right, var(--primary-700) 0 var(--request-progress), var(--border-color) var(--request-progress) 100%);
 }
 .approval-request-track.is-six-stage { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.approval-request-checkpoint:not(.is-approved):not(.is-failed) .approval-request-track::before { background: linear-gradient(to right, var(--primary-700) 0 var(--request-progress), #facc15 var(--request-progress) 100%); }
 .approval-request-step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text-light); font-size: .66rem; white-space: nowrap; }
 .approval-request-step:not(:last-child)::after { content: "\2192"; position: absolute; top: 0; right: -7px; z-index: 2; color: var(--slate-400); font-size: 13px; font-weight: 800; line-height: 14px; }
 .approval-request-step.is-complete:not(:last-child)::after { color: var(--primary-700); }
@@ -1395,9 +1306,9 @@ button:disabled,
 .approval-checkpoint-empty { margin: 0; padding: 10px; color: var(--text-muted); font-size: .82rem; }
 .approval-checkpoint-more-dialog { width: min(1000px, calc(100% - 28px)); height: min(88vh, 850px); max-height: 88vh; }
 .approval-checkpoint-more-dialog { height: min(88dvh, 850px); max-height: 88dvh; }
-.approval-checkpoint-more-inner { display: flex; height: 100%; max-height: 100%; box-sizing: border-box; flex-direction: column; overflow: hidden; padding: 20px; }
+.approval-checkpoint-more-inner { display: flex; height: 100%; max-height: 100%; box-sizing: border-box; flex-direction: column; overflow: hidden; }
 .approval-checkpoint-more-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-.approval-checkpoint-more-list { display: grid; flex: 1 1 auto; gap: 10px; min-height: 0; max-height: none; margin-top: 12px; overflow: auto; overscroll-behavior: contain; }
+.approval-checkpoint-more-list { display: grid; flex: 1 1 auto; gap: 10px; min-height: 0; max-height: none; overflow: auto; overscroll-behavior: contain; }
 .approval-checkpoint-history-heading { grid-column: 1 / -1; padding: 9px 2px 2px; border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: .8rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
 :root[data-theme="dark"] .approval-checkpoint-more-dialog { color-scheme: dark; }
 .member-manager-dialog {
@@ -1641,7 +1552,7 @@ button:disabled,
 .applicant-filter-bar input, .applicant-filter-bar select { min-height: 44px; }
 
 #reviewModal.modal { align-items: center; overflow-y: auto; }
-#reviewModal .modal-card { max-height: min(90dvh, 900px); overflow: auto; overscroll-behavior: contain; }
+#reviewModal .modal-card { max-height: min(90dvh, 900px); overscroll-behavior: contain; }
 #reviewModal .modal-header { z-index: 5; }
 #reviewModal .close-btn { flex: 0 0 38px; width: 38px; height: 38px; font-size: 1.25rem; }
 .review-applicant-summary { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 16px; margin: 0 0 18px; padding: 14px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-soft); }
@@ -2522,9 +2433,6 @@ html.quiz-scroll-lock .quiz-launcher-circle,
 .collab-results button { width: 100%; display: flex; text-align: left; padding: 8px 12px; border: 0; background: transparent; cursor: pointer; color: inherit; min-height: 44px; }
 .collab-results button:hover, .collab-results button:focus-visible { background: var(--bg-soft); }
 .collab-empty { padding: 10px 12px; color: var(--text-muted); }
-.collab-statuses { grid-column: 1 / -1; font-size: .85rem; }
-.collab-statuses ul { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; }
-.collab-statuses li { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .collab-answer { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 800; background: var(--bg-strong); color: var(--text-main); }
 .collab-answer.is-accepted { background: var(--success-bg, #dcfce7); color: #047857; }
 .collab-answer.is-declined { background: var(--primary-100); color: var(--primary-800); }

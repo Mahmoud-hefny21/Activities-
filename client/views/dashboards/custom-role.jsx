@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { api as requestJson, el } from '../../lib/helpers.js';
-import { Board, Notifications } from '../../components/staff/workflow.jsx';
+import { Board, Notifications } from '../../components/staff/requests-board.jsx';
 import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, MenuStart, NumberCard, OverviewPanel, ReviewCard } from '../../components/shared/staff-dashboard.jsx';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;

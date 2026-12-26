@@ -73,6 +73,10 @@
 .speaker-intake-page .speaker-panel form input[type="file"] { min-height: 44px; }
 .speaker-intake-page #publicSpeakerSubmit { grid-column: 1 / -1; justify-self: start; min-width: 180px; min-height: 46px; border-radius: 12px; }
 .speaker-public-header { position: relative; }
+.speaker-public-header .site-theme-toggle { flex-basis: 48px; width: 48px; height: 48px; }
+@media (max-width: 1120px) { .speaker-public-header .site-theme-toggle { flex-basis: 36px; width: 36px; height: 36px; } }
+@media (max-width: 520px) { .speaker-public-header .site-theme-toggle { flex-basis: 37px; width: 37px; height: 37px; } }
+@media (max-width: 400px) { .speaker-public-header .site-theme-toggle { flex-basis: 33px; width: 33px; height: 33px; } }
 .speaker-public-header-inner { max-width: 1240px; }
 .speaker-public-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .speaker-public-brand-copy { display: flex; align-items: center; color: var(--text-muted, #64748b); font-size: .95rem; font-weight: 600; line-height: 1.2; }

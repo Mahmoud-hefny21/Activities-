@@ -1,13 +1,13 @@
 // The page at /pages/attendance-qr.html, served by Express (services/platform/react-pages.js) from this file.
 import { Slot } from '../../lib/slot.js';
-import { StudentQr } from '../../components/attendance/reverse-attendance.jsx';
+import { StudentQr } from '../../components/attendance/student-qr.jsx';
 import { ToolHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export const Head = () => (
   <ToolHead title="My attendance QR · MIU Activities" zoom features={false}
     styles={['modal-controls', 'mobile-sidebars']}
-    late={['pages/reverse-attendance']}
+    late={['pages/attendance-scanner']}
     scripts={['layout', 'attendance-qr-style', 'pwa-register']}>
     <Slot name="BUNDLE:bottom-bar" />
   </ToolHead>
@@ -25,7 +25,7 @@ export function Body() {
   );
 }
 
-// React logic: renders into <main data-react-root> (client/components/attendance/reverse-attendance.jsx).
+// React logic: renders into <main data-react-root> (client/components/attendance/student-qr.jsx).
 export function App() {
   return <StudentQr />;
 }

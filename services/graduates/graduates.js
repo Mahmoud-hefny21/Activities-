@@ -11,8 +11,7 @@ const { displayMiuId, faculties, facultyName } = require('../../public/assets/js
 const { CLUB_ROLES, takeSnapshot, snapshotOf, describe, restoreGraduate } = require('./graduation-undo');
 
 const OTHER_MAJOR = 'Other or no major recorded';
-const fail = (status, message) => Object.assign(new Error(message), { status });
-const norm = value => String(value || '').trim().toLowerCase();
+const { fail, norm } = require('../platform/helpers');
 const active = graduates => graduates.filter(graduate => !graduate.undoneAt);
 // The year a student entered the university: the start of their MIU ID.
 const batchOf = person => displayMiuId(person.universityId, person.email).match(/^(\d{4})\//)?.[1] || '';

@@ -4,7 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
 import { StudentClubs } from '../../client/components/student/student-clubs.jsx';
 import { StudentNextEvent } from '../../client/components/student/student-next-event.jsx';
-import '../../client/entries/homepage-copy.jsx';
+import '../../client/entries/home-page.jsx';
 
 afterEach(() => vi.unstubAllGlobals());
 

@@ -366,7 +366,7 @@ test('student profile: a call before mount waits, then fills the panel; editing 
   let saved = null;
   window.saveStudentProfile = async profile => { saved = profile; return profile; };
   render(<Body />);
-  const major = $('#studentProfileMajorInput'); // a list, filled by client/entries/homepage-copy.jsx
+  const major = $('#studentProfileMajorInput'); // a list, filled by client/entries/home-page.jsx
   MiuStudentFields.faculties.forEach(({ name }) => major.add(new Option(name, name)));
   const early = window.loadStudentProfileView();
   render(<StudentProfile />);

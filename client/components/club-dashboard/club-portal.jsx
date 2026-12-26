@@ -5,11 +5,12 @@ import { MIU_LOGO } from '../../lib/brand.js';
 import { isItCommittee } from '../../../services/clubs/committee-match.js';
 import { clubCan, isClubOwner, ownCommitteeOnly } from '../../lib/club-access.js';
 import { holdCheckpointSpace } from './approval-checkpoints.jsx';
+import { cairoToday } from '../../lib/helpers.js';
 
 // The next event first. Events that are over wait in one closed line, so the list stays short.
 function ClubRegistrationList({ events }) {
   const cards = list => <RegistrationCards events={list} emptyText="No club events are available yet." cardClass="club-registration-event" headingTag="h4" emptyClass="club-registration-empty" />;
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+  const today = cairoToday();
   const isOver = event => Boolean(event.date) && event.date < today;
   const inOrder = [...events].sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')));
   const coming = inOrder.filter(event => !isOver(event)), over = inOrder.filter(isOver).reverse();

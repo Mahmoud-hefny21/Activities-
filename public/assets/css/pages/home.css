@@ -1,5 +1,5 @@
 
-      .club-login-miu-logo { width: 88px; height: 88px; margin: 0 auto 6px; }
+      .club-login-miu-logo { margin: 0 auto 6px; }
       .club-login-panel h2 { text-align: center; font-size: 1.45rem; font-weight: 800; margin: 0 0 6px; }
       .club-login-panel > p:not(.admin-feedback) { color: var(--text-muted); margin: 0 0 16px; font-size: .9rem; line-height: 1.45; }
       .club-login-panel .field-group { margin-bottom: 13px; }
@@ -22,13 +22,12 @@
 
       @media (max-height: 800px) {
         .club-login-panel { margin: 10px auto; padding: 18px 24px; }
-        .club-login-miu-logo { width: 68px; height: 68px; margin-bottom: 4px; }
+        .club-login-miu-logo { margin-bottom: 4px; }
         .club-login-panel > p:not(.admin-feedback) { margin-bottom: 11px; }
         .club-login-panel .field-group { margin-bottom: 9px; }
       }
       @media (max-height: 680px) {
         .club-login-panel { margin: 6px auto; padding: 14px 22px; }
-        .club-login-miu-logo { width: 52px; height: 52px; }
         .club-login-panel h2 { font-size: 1.3rem; }
       }
 
@@ -81,7 +80,7 @@
 /* Hold the empty club slot open so late public data cannot pull the footer
    from the viewport while the grid is being populated. */
 #homeView #clubGrid { min-height: 240px; }
-#homeView #searchFilterSection { min-height: 54px; box-sizing: border-box; }
+#homeView #searchFilterSection { box-sizing: border-box; }
 
 #homeView .event-slide {
   gap: 14px;

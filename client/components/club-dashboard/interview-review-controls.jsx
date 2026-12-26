@@ -1,6 +1,6 @@
 import { mountInHost } from '../../lib/mount.jsx';
 import { ownCommitteeOnly } from '../../lib/club-access.js';
-import { detailOr } from './dashboard-applicants.jsx';
+import { detailOr } from './applicants.jsx';
 import { InterviewAnswers, InterviewQuestions } from './interview-review.jsx';
 
 export async function openReviewModal(appId) {

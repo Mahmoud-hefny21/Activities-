@@ -9,7 +9,7 @@ const headPermissions = require('../services/clubs/head-permissions');
 const committeeHeads = require('../services/clubs/committee-heads');
 const memberBadges = require('../services/clubs/member-badges');
 const { sameCommittee, isItCommittee } = require('../services/clubs/committee-match');
-const { ClubAccount } = require('../models');
+const { ClubAccount } = require('../database/app-models');
 const { staffRoleAssignments } = require('../services/staff/staff-google-auth');
 const { KEYS, headCan } = headPermissions;
 
@@ -29,7 +29,7 @@ async function serve(t, source, context) {
   const state = { as: president };
   const sandbox = { app, console, headPermissions, sameCommittee, isItCommittee, memberBadges, Number, Promise, URL, require: name => require(name.replace(/^\.\//, '../')),
     requireClubAuth: (req, res, next) => { req.clubAccount = state.as; next(); }, requireLiveDatabase: () => true, dbReady: true, isSameOriginRequest: () => true,
-    cleanText: (value, max) => String(value ?? '').trim().slice(0, max), clubs: [], applications: [], Graduate: require('./helpers/graduates.cjs').graduatesOf(), refuseGraduates: require('../services/graduates/graduate-check').refuseGraduates, ...context };
+    cleanText: (value, max) => String(value ?? '').trim().slice(0, max), clubs: [], applications: [], Graduate: require('./helpers/graduates.cjs').graduatesOf(), refuseGraduates: require('../services/graduates/graduate-check').refuseGraduates, ...require('../services/clubs/club-activity'), ...context };
   vm.createContext(sandbox); vm.runInContext(PRESIDENT + RULES + source, sandbox);
   const listener = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   t.after(() => new Promise(resolve => listener.close(resolve)));
@@ -371,7 +371,7 @@ test('the heads list says what Media and IT heads already have from their commit
 
 test('a vice president and the MIU Events team are recorded with a role the database accepts', () => {
   const recordedRole = vm.runInNewContext(slice('const recordedRole =', '// Innovation & Technology is an IT') + ';recordedRole');
-  const models = require('../models');
+  const models = require('../database/app-models');
   for (const [model, field, roles] of [['AttendanceActivityClosure', 'endedByRole', ['president', 'vice_president', 'head', 'pr', 'sso', 'dean', 'miu_events', 'admin', 'software_development']], ['SpeakerInvite', 'createdByRole', ['president', 'vice_president', 'head']]]) {
     for (const role of roles) assert.ok(models[model].schema.path(field).enumValues.includes(recordedRole(role)), `${model}: ${role}`);
   }

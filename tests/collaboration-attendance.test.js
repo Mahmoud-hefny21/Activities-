@@ -2,7 +2,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { attendanceStore } = require('./helpers/attendance-store.cjs');
-const { createReverseAttendance } = require('../services/attendance/reverse-attendance');
+const { createReverseAttendance } = require('../services/attendance/qr-attendance');
 const { localInstant } = require('../services/attendance/event-attendance-context');
 const { isItCommittee } = require('../services/clubs/committee-match');
 const { sharedEvents, mayShow } = require('../services/content/collaboration');

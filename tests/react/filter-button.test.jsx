@@ -5,9 +5,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { DataList } from '../../client/components/admin/admin-ui.jsx';
 import { StudentAttendance } from '../../client/components/attendance/student-attendance.jsx';
-import { initializeDashboardApplicants, renderHeadDashboard } from '../../client/components/club-dashboard/dashboard-applicant-controls.jsx';
+import { initializeDashboardApplicants, renderHeadDashboard } from '../../client/components/club-dashboard/applicants-controls.jsx';
 import { FilterButton } from '../../client/components/shared/filter-button.jsx';
-import { Board } from '../../client/components/staff/workflow.jsx';
+import { Board } from '../../client/components/staff/requests-board.jsx';
 import { Body } from '../../client/views/index.jsx';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });

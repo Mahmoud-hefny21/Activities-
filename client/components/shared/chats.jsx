@@ -3,8 +3,8 @@
 // student/support-chat.jsx and its other side admin/admin-support.jsx.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { api, timeAgo } from '../../lib/helpers.js';
-import { Chat } from './chat.jsx';
+import { api, dateTime, timeAgo } from '../../lib/helpers.js';
+import { Chat } from './chat-messages.jsx';
 import { SiteDialog, confirmAction } from './site-dialog.jsx';
 
 export const chatApi = (side, path = '') => `/api/chats/${side}${path}`;
@@ -127,12 +127,18 @@ export function usePicked(side, list, onChange) {
       {items.length < own.length && <button type="button" className="chat-end" onClick={() => setIds(own.map(item => item.id))}>Select all</button>}
       <Tidy words side={side} items={items} onChange={onChange} /><button type="button" className="chat-end" onClick={() => setIds([])}>Cancel</button></div> };
 }
+// "5 min ago", counting on by itself while the list stays open.
+function Ago({ at }) {
+  const [, again] = useState(0);
+  useEffect(() => { const timer = setInterval(() => again(count => count + 1), 30000); return () => clearInterval(timer); }, []);
+  return <time dateTime={at} title={dateTime(at)}>{timeAgo(at)}</time>;
+}
 // One conversation or person in a list. about: one more line under the name (the administrator sees everyone's).
 // picked: what usePicked answers for it.
 export const Row = ({ item, about, onOpen, picked }) => <li className="chat-item"><button type="button" className="chat-row" onClick={() => onOpen(item)}>
   <span className="chat-avatar" aria-hidden="true">{item.photo ? <img src={item.photo} alt="" /> : item.title.trim().charAt(0).toUpperCase()}</span>
   <span className="chat-who"><strong>{item.title}</strong>{about && <small className="chat-about">{about}</small>}<small>{item.last ? `${item.last.mine ? item.canWrite ? 'You: ' : `${item.office}: ` : ''}${item.last.text}` : item.note}</small></span>
-  <span className="chat-when">{item.last && timeAgo(item.last.at)}{item.waiting > 0 && <b className="sidebar-unread-badge" data-badge-state={item.fresh ? 'unread' : 'pending'}>{item.waiting}</b>}</span></button>
+  <span className="chat-when">{item.last && <Ago at={item.last.at} />}{item.waiting > 0 && <b className="sidebar-unread-badge" data-badge-state={item.fresh ? 'unread' : 'pending'}>{item.waiting}</b>}</span></button>
   {picked && <><button type="button" className="chat-pick" aria-pressed={picked.on} aria-label={`Select: ${item.title}`} title="Select" onClick={picked.toggle}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 12.5 4 4 8-9" /></svg></button>
     <Tidy side={picked.side} items={[item]} onChange={picked.onChange} /></>}</li>;
 

@@ -5,7 +5,7 @@ import { act, render } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
 import { HomepageClubStats } from '../../client/components/home/homepage-club-stats.jsx';
-import '../../client/entries/homepage-copy.jsx';
+import '../../client/entries/home-page.jsx';
 
 const source = readFileSync('client/lib/home-data.js', 'utf8').replaceAll('\r', '');
 const loader = source.slice(source.indexOf('async function loadClubs('), source.indexOf('async function loadUniversityContentInBackground('));

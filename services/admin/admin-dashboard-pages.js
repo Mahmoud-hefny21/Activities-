@@ -3,7 +3,7 @@ const tools = require('../../client/lib/admin-dashboard-tools.mjs').default;
 const toolIds = tools.map(tool => tool.id);
 const text = value => value.replaceAll('&', '&amp;');
 function renderDashboardPage(root, tool = '') {
-  let html = privatePage('admin-dashboard-v2');
+  let html = privatePage('admin-dashboard');
   const assets = [], scripts = [], modules = [];
   let content = '';
   const open = tools.find(item => item.id === tool), tabs = tools.filter(item => item.page === open?.page);
@@ -23,13 +23,13 @@ function renderDashboardPage(root, tool = '') {
     assets.push('event-reports', 'miu-events-dashboard'); scripts.push('cloudinary-upload');
   } else if (tool === 'secure-attendance') {
     content = reactTool('pages/attendance-scanner', ' class="reverse-attendance-page" data-reverse-attendance="scanner"');
-    assets.push('reverse-attendance'); scripts.push('attendance-qr-style');
+    assets.push('attendance-scanner'); scripts.push('attendance-qr-style');
   }
   html = html.replace('data-tool=""', `data-tool="${tool}"`)
     .replace(`data-nav-page="${open?.page || ''}"`, `data-nav-page="${open?.page || ''}" aria-current="page"`)
     .replace('<!-- TOOL_TABS -->', tabs.length < 2 ? '' : `<nav class="ad-tabs" aria-label="${text(open.pageTitle)}">${tabs.map(({ id, title }) => `<a href="/admin/${id}"${id === tool ? ' aria-current="true"' : ''}>${text(title)}</a>`).join('')}</nav>`)
     .replace('<!-- TOOL_CONTENT -->', content)
-    .replace('<!-- TOOL_STYLES -->', assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css?v=20261226support2">`).join('\n'))
+    .replace('<!-- TOOL_STYLES -->', assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css?v=20261227clean1">`).join('\n'))
     .replace('<!-- TOOL_SCRIPTS -->', modules.map(src => `<script type="module" src="${src}"></script>
 `).join('') + scripts.map(name => `<script src="/assets/js/${name}.js?v=${['spreadsheet-export', 'import-templates', 'pages/admin-excel-import', 'pages/admin-member-import'].includes(name) ? '20261226words1' : name === 'miu-events-dashboard' ? '20261123attn1' : '20261017clubimport2'}" defer></script>`).join('\n'));
   if (tool) {

@@ -70,6 +70,8 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
 
 /* --- 6. Native Mobile Pull-to-Refresh Indicator (Ref 10) --- */
 .pwa-refresh-indicator {
+  max-width: calc(100vw - 32px);
+  visibility: hidden;
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + 8px);
   left: 50%;
@@ -83,14 +85,14 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
   background: var(--bg-panel);
   color: var(--text-main);
   box-shadow: var(--shadow-lg);
-  font-size: 0.82rem;
-  font-weight: 700;
+  font: 700 .82rem/1.2 Inter, system-ui, sans-serif;
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, -140%);
   transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease, border-color 0.15s ease;
 }
 .pwa-refresh-indicator.is-active {
+  visibility: visible;
   opacity: 1;
   transform: translate(-50%, var(--pull-distance, 40px));
 }
@@ -115,6 +117,8 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
   color: #ffd6dc;
 }
 .pwa-refresh-indicator svg {
+  flex: 0 0 18px;
+  color: var(--primary-700);
   width: 14px;
   height: 14px;
   transform: rotate(calc(var(--pull-progress, 0) * 240deg));

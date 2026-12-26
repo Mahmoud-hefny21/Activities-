@@ -54,7 +54,7 @@ function publicClubProjection() {
   return projection;
 }
 
-function registerPublicClubMedia(app, { requireLiveDatabase, readMedia = require('../../database/public-club-media').readPublicClubMedia, ensureDatabaseReady }) {
+function registerPublicClubMedia(app, { requireLiveDatabase, readMedia = require('../../database/club-images-query').readPublicClubMedia, ensureDatabaseReady }) {
   app.get('/api/public-club-media/:clubId/:collection/:index/:field', async (req, res) => {
     const { collection, field } = req.params;
     const clubId = Number(req.params.clubId);

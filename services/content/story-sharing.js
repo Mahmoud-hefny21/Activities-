@@ -11,7 +11,7 @@ const COLLECTIONS = { posts: 'Post', events: 'Event', booths: 'Booth', sponsors:
 const safeLink = value => typeof value === 'string' && /^(?:https:\/\/|\/assets\/)[^\s<>"']{1,2035}$/i.test(value) ? value : '';
 const newId = () => Date.now() * 100 + Math.floor(Math.random() * 100);
 const recent = list => (Array.isArray(list) ? list : []).filter(item => Date.parse(item?.publishedAt || 0) > Date.now() - KEEP_DAYS * 86400000);
-const fail = (status, message) => Object.assign(new Error(message), { status });
+const { fail } = require('../platform/helpers');
 
 function shareOfClubItem(club, collection, item) {
   const image = safeLink(collection === 'sponsors' ? item.sponsorLogo || item.image : item.image) || safeLink(club.image);

@@ -136,6 +136,13 @@
 
   // Safari's engine cannot hold the old page (foundation.css): there the new one shows as soon as it is built.
   const cannotHold = Boolean(window.CSS?.supports?.('-webkit-hyphens', 'none'));
+  // Not in a stylesheet: Chrome sometimes shows the page before it has read this there, drops the change and reports an error.
+  if (!cannotHold && document.adoptedStyleSheets) {
+    const holds = new CSSStyleSheet();
+    holds.replaceSync('@view-transition { navigation: auto; }');
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, holds];
+    void window.getComputedStyle(root).opacity; // read now
+  }
 
   root.classList.add('site-startup-pending');
   // Coming from another page of the site, or with Back: nothing is painted until the new page is ready, so the browser keeps the

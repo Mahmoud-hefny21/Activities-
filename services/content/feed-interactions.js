@@ -126,7 +126,7 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
     const entry = await requireEntry(req.params.key, res);
     if (!entry) return;
     const result = require('./public-content-pagination').serialize(entry, 'feed');
-    await require('../../database/public-content-pagination').addCollaborators([result]);
+    await require('../../database/public-content-query').addCollaborators([result]);
     res.json(result);
   }));
 

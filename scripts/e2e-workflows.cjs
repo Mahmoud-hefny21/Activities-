@@ -20,7 +20,7 @@ async function db() {
   // Test records must never reach shared data (the local main database is synced to the live site).
   require('../tests/helpers/isolated-test-database.cjs').assertIsolatedTestDatabase();
   await require('../database').connect();
-  return require('../models');
+  return require('../database/app-models');
 }
 
 async function setup() {

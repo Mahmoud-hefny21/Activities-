@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { getVisitorIpAddress } = require('../services/security/visitor-network');
-const { SiteVisitorPresence } = require('../models');
+const { SiteVisitorPresence } = require('../database/app-models');
 
 test('uses and validates the platform forwarded visitor IP', () => {
   assert.equal(require('../services/security/http-security').trustedClientIp({ headers: { 'x-vercel-forwarded-for': '203.0.113.8, 10.0.0.1' }, ip: '127.0.0.1' }, { VERCEL: '1' }), '203.0.113.8');

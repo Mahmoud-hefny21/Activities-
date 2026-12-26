@@ -5,7 +5,7 @@ const { staffRoleAssignments } = require('../staff/staff-google-auth');
 // MIU Google account can head committees in several clubs (one committee per club)
 // alongside any other staff roles it already holds. Several accounts can share one committee
 // (a head and co-heads); a club's president or vice president can also head one.
-const fail = (status, message) => Object.assign(new Error(message), { status });
+const { fail } = require('../platform/helpers');
 const headFilter = clubId => ({ $or: [{ role: 'head', clubId }, { roleAssignments: { $elemMatch: { role: 'head', clubId } } }] });
 
 function headsOf(accounts, clubId = null) {

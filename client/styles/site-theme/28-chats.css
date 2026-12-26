@@ -1,4 +1,4 @@
-/* Contact admin: the conversation (client/components/shared/chat.jsx), in the student's popup and in Admin. */
+/* Contact admin: the conversation (client/components/shared/chat-messages.jsx), in the student's popup and in Admin. */
 .chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #f8eeee; }
 .chat svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .chat-note { display: flex; flex: none; align-items: center; gap: 8px; min-height: 32px; padding: 8px 12px; border-bottom: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-muted); font-size: .84rem; font-weight: 600; }

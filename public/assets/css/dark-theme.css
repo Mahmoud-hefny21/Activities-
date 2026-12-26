@@ -57,7 +57,6 @@
   --danger-border: rgba(255, 126, 135, .34);
   --info: #6fc5f2;
   --info-bg: rgba(2, 132, 199, .16);
-
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .22);
   --shadow-md: 0 5px 16px rgba(0, 0, 0, .22);
   --shadow-lg: 0 14px 32px rgba(0, 0, 0, .28);
@@ -195,8 +194,6 @@
 :root[data-theme="dark"] body :is(input, select, textarea):focus-visible { outline-color: #ed626c; border-color: #ed626c !important; }
 :root[data-theme="dark"] option { background: #111b2b; color: #edf2f8; }
 :root[data-theme="dark"] input[type="file"]::file-selector-button { border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-soft); color: var(--text-main); padding: 7px 10px; }
-:root[data-theme="dark"] input[type="checkbox"],
-:root[data-theme="dark"] input[type="radio"] { accent-color: #e5434e; }
 
 /* Buttons, tags, states, and data views. */
 :root[data-theme="dark"] body :is(.secondary-btn, .slide-arrow, .event-info-btn, .today-event-chip, .calendar-more, .tab-btn:not(.active), .record-actions button, .application-question-controls button) {
@@ -313,7 +310,7 @@
 :root[data-theme="dark"] .detail-logo-frame,
 :root[data-theme="dark"] .application-club-logo-frame,
 :root[data-theme="dark"] .attendance-qr-canvas { background: #fff !important; }
-:root[data-theme="dark"] .site-footer { background-color: #080e18 !important; color: var(--text-muted) !important; border-top-color: #a92531 !important; }
+:root[data-theme="dark"] .site-footer { color: var(--text-muted) !important; border-top-color: #a92531 !important; }
 
 /* Mobile layout adjustments previously colocated here are retained. */
 @media (max-width: 760px) {

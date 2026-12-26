@@ -170,7 +170,7 @@ function SummaryList({ items, render }) {
 
 // The <head> of the content forms. styles: the form's own stylesheets; scripts: its extra scripts.
 export const StudioHead = ({ title, styles = ['pages/content-form'], scripts = [] }) => (
-  <SiteHead title={`${title} · MIU Activities`} styles={[...styles, 'modal-controls']} scripts={['feed-media', ...scripts]} />
+  <SiteHead title={`${title} · MIU Activities`} styles={['pages/content-studio', ...styles, 'modal-controls']} scripts={['feed-media', ...scripts]} />
 );
 
 export function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, collect, fill, reset, formNote, feedbackProps, panels, after, summary = false, children }) {

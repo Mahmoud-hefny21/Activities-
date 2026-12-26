@@ -253,9 +253,6 @@
 
 .club-login-miu-logo {
   display: block;
-  width: 120px;
-  height: 120px;
-  object-fit: contain;
   margin: 0 auto 8px;
 }
 
@@ -428,7 +425,7 @@
 .approval-checkpoint-status { flex: 0 0 auto; padding: 5px 9px; border: 1px solid var(--warning-border); border-radius: var(--radius-full); background: var(--warning-bg); color: var(--warning); font-size: .72rem; font-weight: 800; }
 .approval-checkpoint-status.is-live { border-color: var(--success-border); background: var(--success-bg); color: var(--success); }
 .approval-checkpoint-more { min-height: 0; padding: 5px 10px; font-size: .78rem; }
-.approval-checkpoint-more-row { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 7px; }
+.approval-checkpoint-more-row { display: flex; align-items: center; gap: 8px; margin-top: 7px; }
 .approval-checkpoint-track {
   display: grid;
   gap: 0;
@@ -458,7 +455,6 @@
   background: linear-gradient(to right, var(--primary-700) 0 var(--request-progress), var(--border-color) var(--request-progress) 100%);
 }
 .approval-request-track.is-six-stage { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.approval-request-checkpoint:not(.is-approved):not(.is-failed) .approval-request-track::before { background: linear-gradient(to right, var(--primary-700) 0 var(--request-progress), #facc15 var(--request-progress) 100%); }
 .approval-request-step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--text-light); font-size: .66rem; white-space: nowrap; }
 .approval-request-step:not(:last-child)::after { content: "\2192"; position: absolute; top: 0; right: -7px; z-index: 2; color: var(--slate-400); font-size: 13px; font-weight: 800; line-height: 14px; }
 .approval-request-step.is-complete:not(:last-child)::after { color: var(--primary-700); }
@@ -471,9 +467,9 @@
 .approval-checkpoint-empty { margin: 0; padding: 10px; color: var(--text-muted); font-size: .82rem; }
 .approval-checkpoint-more-dialog { width: min(1000px, calc(100% - 28px)); height: min(88vh, 850px); max-height: 88vh; }
 .approval-checkpoint-more-dialog { height: min(88dvh, 850px); max-height: 88dvh; }
-.approval-checkpoint-more-inner { display: flex; height: 100%; max-height: 100%; box-sizing: border-box; flex-direction: column; overflow: hidden; padding: 20px; }
+.approval-checkpoint-more-inner { display: flex; height: 100%; max-height: 100%; box-sizing: border-box; flex-direction: column; overflow: hidden; }
 .approval-checkpoint-more-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; }
-.approval-checkpoint-more-list { display: grid; flex: 1 1 auto; gap: 10px; min-height: 0; max-height: none; margin-top: 12px; overflow: auto; overscroll-behavior: contain; }
+.approval-checkpoint-more-list { display: grid; flex: 1 1 auto; gap: 10px; min-height: 0; max-height: none; overflow: auto; overscroll-behavior: contain; }
 .approval-checkpoint-history-heading { grid-column: 1 / -1; padding: 9px 2px 2px; border-bottom: 1px solid var(--border-color); color: var(--text-muted); font-size: .8rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
 :root[data-theme="dark"] .approval-checkpoint-more-dialog { color-scheme: dark; }
 .member-manager-dialog {
@@ -717,7 +713,7 @@
 .applicant-filter-bar input, .applicant-filter-bar select { min-height: 44px; }
 
 #reviewModal.modal { align-items: center; overflow-y: auto; }
-#reviewModal .modal-card { max-height: min(90dvh, 900px); overflow: auto; overscroll-behavior: contain; }
+#reviewModal .modal-card { max-height: min(90dvh, 900px); overscroll-behavior: contain; }
 #reviewModal .modal-header { z-index: 5; }
 #reviewModal .close-btn { flex: 0 0 38px; width: 38px; height: 38px; font-size: 1.25rem; }
 .review-applicant-summary { display: grid; grid-template-columns: 76px minmax(0, 1fr); align-items: center; gap: 16px; margin: 0 0 18px; padding: 14px; border: 1px solid var(--border-color); border-radius: 16px; background: var(--bg-soft); }

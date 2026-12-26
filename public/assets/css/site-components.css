@@ -453,7 +453,7 @@
 .attendance-all-students-option { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-soft); line-height: 1.4; }
 .attendance-all-students-option input { width: auto; min-width: 18px; margin-top: 3px; }
 .attendance-review-message.is-error { color: #b91c1c; }
-.attendance-review-card { margin-top: 14px; padding: 16px; border: 1px solid var(--border-color); border-radius: var(--radius-md); }
+.attendance-review-card { margin-top: 14px; }
 .attendance-review-heading { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: 14px; margin-bottom: 12px; }
 .attendance-review-club-avatar { display: grid; width: 64px; height: 64px; place-items: center; overflow: hidden; border: 1px solid rgba(185, 27, 31, .24); border-radius: 50%; background: linear-gradient(145deg, #fff, #fff1f1); box-shadow: 0 5px 13px rgba(35, 42, 54, .12), 0 0 0 3px #fff, 0 0 0 5px rgba(185, 27, 31, .15); color: #a51d26; font-weight: 800; }
 .attendance-review-club-avatar img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
@@ -530,7 +530,7 @@
   .request-details-hero { grid-template-columns: 54px minmax(0, 1fr); gap: 8px; }
   .request-details-head { padding-right: 0; }
   .request-detail-image { width: 58px; height: 58px; }
-  .attendance-review-card { box-sizing: border-box; min-width: 0; padding: 14px; }
+  .attendance-review-card { box-sizing: border-box; min-width: 0; }
   .attendance-review-heading { grid-template-columns: 56px minmax(0, 1fr); align-items: start; gap: 12px; }
   .attendance-review-club-avatar { width: 56px; height: 56px; box-shadow: none; }
   .attendance-review-heading-copy { min-width: 0; text-align: left; }

@@ -1,6 +1,6 @@
 // A graduate cannot come back into a club: no application, membership or club role. Every place that gives one asks
 // here first. Staff roles outside the clubs are not affected, and the Admin, PR and Dean can undo a graduation.
-const norm = value => String(value || '').trim().toLowerCase();
+const { norm } = require('../platform/helpers');
 
 async function graduatedAmong(Graduate, emails, session) {
   const list = [...new Set(emails.map(norm).filter(Boolean))];

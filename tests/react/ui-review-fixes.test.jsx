@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
 import { initializeMemberRoster, loadClubMembers } from '../../client/components/club-dashboard/member-roster-controls.jsx';
-import { initializeDashboardApplicants, renderHeadDashboard } from '../../client/components/club-dashboard/dashboard-applicant-controls.jsx';
+import { initializeDashboardApplicants, renderHeadDashboard } from '../../client/components/club-dashboard/applicants-controls.jsx';
 import { RegistrationCards } from '../../client/components/content/registration-sheet-list.jsx';
 
 afterEach(() => {

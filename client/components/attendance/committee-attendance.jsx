@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
 import { arrival, checkoutLine } from '../../lib/checkout-label.js';
-import { plural } from '../../lib/helpers.js';
+import { cairoToday, plural } from '../../lib/helpers.js';
 
 const LABELS = { pending_pr: 'Waiting for Public Relations', pending_sso: 'Waiting for Student Support Office', approved: 'Student Support Office approved', rejected: 'Rejected' };
 const STAGES = { pr: 'pending_pr', sso: 'pending_sso' };
@@ -15,10 +15,6 @@ const FRESH_MS = 25_000;
 export const formatDateTime = value => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString('en-US', { dateStyle: 'short', timeStyle: 'short', hour12: true });
-};
-const cairoToday = () => {
-  const values = Object.fromEntries(new Intl.DateTimeFormat('en', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).map(part => [part.type, part.value]));
-  return `${values.year}-${values.month}-${values.day}`;
 };
 export function activityEnded(value) {
   const text = String(value || '').trim();

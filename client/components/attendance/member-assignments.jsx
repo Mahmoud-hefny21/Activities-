@@ -5,12 +5,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
+import { cairoToday } from '../../lib/helpers.js';
 
-const todayInCairo = () => {
-  const parts = new Intl.DateTimeFormat('en', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-  return `${values.year}-${values.month}-${values.day}`;
-};
 let client;
 const apiJson = (...args) => {
   client ||= window.MiuUI.createJsonClient({ defaults: { cache: 'no-store' }, fallbackMessage: 'Could not complete this request.', tolerateInvalidJson: true, includeStatus: false });
@@ -84,7 +80,7 @@ function AssignmentCard({ assignment, qrApi, reload }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const qr = useRef(null);
-  const today = todayInCairo(), day = String(assignment.eventDate || '').slice(0, 10);
+  const today = cairoToday(), day = String(assignment.eventDate || '').slice(0, 10);
   const isToday = day === today, isPast = day < today;
 
   // The QR that was open (kept in sessionStorage) comes back after a reload.
@@ -162,7 +158,7 @@ export function MemberAssignments() {
         const assignments = Array.isArray(payload) ? payload : [];
         const usherTask = await usherRequest;
         state.loadedAt = Date.now();
-        if (state.date && state.date !== todayInCairo()) forget();
+        if (state.date && state.date !== cairoToday()) forget();
         setView({ assignments, usherTask, draw: ++state.draws });
       } catch (error) {
         state.loadedAt = 0;
@@ -177,7 +173,7 @@ export function MemberAssignments() {
     if (state.token !== token || !qr.isConnected) return;
     window.clearInterval(state.countdown);
     const ended = async () => { forget(); window.clearTimeout(state.timer); qr.classList.add('hidden'); await load(true); };
-    if (String(eventDate || '').slice(0, 10) !== todayInCairo()) { await ended(); return; }
+    if (String(eventDate || '').slice(0, 10) !== cairoToday()) { await ended(); return; }
     try {
       const challenge = await apiJson('/api/member/attendance-qr-challenge', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ token }) });
       if (state.token !== token || !qr.isConnected) return;
@@ -199,7 +195,7 @@ export function MemberAssignments() {
       window.clearTimeout(state.timer);
       state.timer = window.setTimeout(() => refreshQr(qr, token, eventDate), Math.max(500, challenge.expiresAt - Date.now() + 100));
     } catch (error) {
-      if (String(eventDate || '').slice(0, 10) !== todayInCairo()) { await ended(); return; }
+      if (String(eventDate || '').slice(0, 10) !== cairoToday()) { await ended(); return; }
       if (/attendance has ended|event day is over|no longer available/i.test(error.message)) { window.clearTimeout(state.timer); forget(); await load(true); return; }
       qr.textContent = `${error.message} Retrying shortly…`;
       window.clearTimeout(state.timer);

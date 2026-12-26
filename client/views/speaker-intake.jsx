@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { asset, AppIcons, PageMeta, SiteFont } from '../components/shared/page-head.jsx';
 import { MIU_SEAL_SMALL } from '../lib/brand.js';
+import { api } from '../lib/helpers.js';
 export const htmlProps = { "lang": "en" };
 
 export function Head() {
@@ -80,12 +81,7 @@ export function Body() {
 const MIME = { pdf: 'application/pdf', doc: 'application/msword', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', ppt: 'application/vnd.ms-powerpoint', pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' };
 const ALLOWED_TYPES = new Set([...Object.values(MIME), 'application/octet-stream']);
 
-async function requestJson(url, options = {}) {
-  const response = await fetch(url, { cache: 'no-store', ...options });
-  const data = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(data.message || 'Request failed. Please try again.');
-  return data;
-}
+const requestJson = (url, options) => api(url, options, 'Request failed. Please try again.');
 
 // The chosen CV as a data URL with a MIME type that matches its extension.
 export function readAttachment(file) {

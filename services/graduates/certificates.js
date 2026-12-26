@@ -4,7 +4,7 @@ const { AUTOMATIC, readFields, defaultFields, layersOf, SAMPLE, SIZE } = require
 const { designFromUpload, pictureRatio, isPicture, certificatePdf } = require('./certificate-pdf');
 const miu = require('./miu-certificate-design');
 
-const fail = (status, message) => Object.assign(new Error(message), { status });
+const { fail } = require('../platform/helpers');
 const dayOf = date => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(date));
 const isAutomatic = layer => Object.hasOwn(AUTOMATIC, layer.type);
 const validId = id => /^[a-f0-9]{24}$/.test(String(id));

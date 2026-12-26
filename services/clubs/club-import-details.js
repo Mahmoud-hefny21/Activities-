@@ -6,7 +6,7 @@
 // Blank cells never erase saved values, so re-uploading a partial sheet only updates what it contains.
 const { displayMiuId } = require('../../public/assets/js/student-fields');
 const { personNameCase } = require('./excel-autofix');
-const clean = (value, max) => String(value ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, max);
+const { clean } = require('../platform/helpers');
 const cleanBlock = (value, max) => String(value ?? '').normalize('NFKC').replace(/\r\n?/g, '\n').replace(/[ \t]+/g, ' ').trim().slice(0, max);
 
 // Social links: split on new lines, commas or spaces; keep web links and @handles only.

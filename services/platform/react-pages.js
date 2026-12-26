@@ -63,7 +63,7 @@ if (isLocalRuntime) {
 // A public page by URL path (/pages/saved.html), or undefined.
 const publicPage = urlPath => routes.get(urlPath);
 
-// A template only the server uses (private:error-page, private:admin-dashboard-v2).
+// A template only the server uses (private:error-page, private:admin-dashboard).
 function privatePage(name) {
   const html = pages['private:' + name] && withAssets(pages['private:' + name]);
   if (!html) throw new Error(`Unknown private page ${name}`);

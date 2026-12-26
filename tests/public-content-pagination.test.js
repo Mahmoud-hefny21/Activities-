@@ -23,7 +23,7 @@ test('real counts drive empty, exact, partial and arbitrarily large page totals'
 });
 test('event pages rank newest publications before paging, with deterministic ties', () => {
   const opts = P.options('events', { page: 2 });
-  const sql = require('../database/public-content-pagination').pageQuery(opts);
+  const sql = require('../database/public-content-query').pageQuery(opts);
   assert.match(sql, /ROW_NUMBER\(\) OVER \(ORDER BY published DESC, university, clubId, collection, \[index\]\)/);
   assert.match(sql, /WHERE position>\(CAST\(@current AS BIGINT\)-1\)\*@pageSize/);
 });
@@ -32,7 +32,7 @@ test('upcoming events are filtered and sorted before paging across all publicati
   const opts = P.options('events', { filter: 'upcoming', pageSize: 12 });
   assert.equal(opts.filter, 'upcoming');
   assert.equal(P.options('feed', { filter: 'upcoming' }).filter, 'all');
-  const sql = require('../database/public-content-pagination').pageQuery(opts);
+  const sql = require('../database/public-content-query').pageQuery(opts);
   assert.match(sql, /CONVERT\(DATE,eventDate\) BETWEEN CONVERT\(DATE,@today\) AND DATEADD\(day,30,CONVERT\(DATE,@today\)\)/);
   assert.match(sql, /ROW_NUMBER\(\) OVER \(ORDER BY eventDate, published DESC, university, clubId, collection, \[index\]\)/);
 });
@@ -74,6 +74,6 @@ test('HTTP route validates section, normalizes parameters and returns briefly ed
 });
 
 test('the Events timeline includes MIU and faculty events; a single club page and the Feed stay club-only', () => {
-  const sql = fs.readFileSync(require.resolve('../database/public-content-pagination'), 'utf8');
+  const sql = fs.readFileSync(require.resolve('../database/public-content-query'), 'utf8');
   assert.match(sql, /\['updates', 'events'\]\.includes\(o\.section\) && !o\.clubId/);
 });

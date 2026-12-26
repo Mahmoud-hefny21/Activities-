@@ -1,5 +1,5 @@
 // What every admin page shares: the command palette (Ctrl K), "Open as", the sidebar's counts,
-// the account menu, refresh and unsaved-work protection. The markup is client/templates/admin-dashboard-v2.jsx.
+// the account menu, refresh and unsaved-work protection. The markup is client/templates/admin-dashboard.jsx.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import tools from '../../lib/admin-dashboard-tools.mjs';

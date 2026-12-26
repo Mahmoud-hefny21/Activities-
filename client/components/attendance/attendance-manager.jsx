@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
 import { stayText } from '../../lib/checkout-label.js';
-import { el } from '../../lib/helpers.js';
+import { cairoToday, el } from '../../lib/helpers.js';
 import { confirmAction } from '../shared/site-dialog.jsx';
 
 const formatDate = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '—' : date.toLocaleDateString(); };
@@ -20,11 +20,6 @@ const optionValue = activity => `${activity.clubId}:${activity.itemType}:${activ
 // This club's own activities, and the events it runs together with other clubs.
 const isOurs = (activity, clubId) => activity.shared || String(activity.clubId) === String(clubId);
 const kindOf = activity => (activity.itemType === 'booth' ? 'Booth' : 'Event');
-function cairoTodayKey() {
-  const parts = new Intl.DateTimeFormat('en', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
-  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
-  return `${values.year}-${values.month}-${values.day}`;
-}
 let client;
 const apiJson = (...args) => {
   client ||= window.MiuUI.createJsonClient({ defaults: { cache: 'no-store' }, fallbackMessage: 'The request failed.', tolerateInvalidJson: true, includeStatus: false });
@@ -181,7 +176,7 @@ export function AttendanceManager() {
       const options = await apiJson('/api/club/attendance-assignment-options');
       s.delegation = { members: options.members, events: options.events, collaboratorMembers: options.collaboratorMembers || [], assignments: options.assignments || [], draw: (s.delegation?.draw || 0) + 1 };
       s.delegationLoaded = true;
-      s.delegationDate = cairoTodayKey();
+      s.delegationDate = cairoToday();
     } catch (error) {
       s.delegation = { error: true };
       say(el('attendanceDelegationFeedback'), error.message, true);
@@ -194,7 +189,7 @@ export function AttendanceManager() {
     try {
       const historyOnly = dialog().dataset.historyOnly === 'true', selfCheckin = dialog().dataset.selfCheckin === 'true';
       await Promise.all([...(historyOnly && !selfCheckin ? [] : [loadEvents()]), loadRecords()]);
-      s.dataDate = cairoTodayKey();
+      s.dataDate = cairoToday();
       feedback().textContent = '';
     } catch (error) { say(feedback(), error.message, true); }
   }
@@ -204,7 +199,7 @@ export function AttendanceManager() {
     if (!s.polling && document.visibilityState === 'visible') {
       s.polling = true;
       try {
-        if (s.dataDate && s.dataDate !== cairoTodayKey()) {
+        if (s.dataDate && s.dataDate !== cairoToday()) {
           await refreshDashboard();
           if (el('attendanceDelegationPanel')?.open) await loadDelegation();
         } else {
@@ -257,7 +252,7 @@ export function AttendanceManager() {
     const delegationPanel = el('attendanceDelegationPanel'), delegationForm = el('attendanceDelegationForm');
     const selfForm = el('attendanceSelfCheckinForm'), qrForm = el('attendanceQrForm'), eventSelect = el('attendanceEventSelect');
     const filter = el('attendanceRecordsActivityFilter'), closeButton = el('closeAttendanceQrBtn'), refreshButton = el('refreshAttendanceBtn');
-    const delegationStale = () => !s.delegationLoaded || s.delegationDate !== cairoTodayKey();
+    const delegationStale = () => !s.delegationLoaded || s.delegationDate !== cairoToday();
 
     const onOpen = () => {
       stopQr();

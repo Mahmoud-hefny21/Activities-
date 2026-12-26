@@ -5,7 +5,7 @@
 // (#requestDetails) and the review history (#reviewHistoryList); the frame buttons are set as before.
 import ROLE_NAMES from '../../../services/staff/role-names.json';
 import { confirmAction } from '../shared/site-dialog.jsx';
-import { deleteRequest } from './workflow.jsx';
+import { deleteRequest } from './requests-board.jsx';
 import { CollaboratorStatuses } from '../content/collaboration.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';

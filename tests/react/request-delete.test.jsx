@@ -2,7 +2,7 @@
 // from the review cards. Its page shows the short facts first, then the long texts and pictures.
 import { afterEach, expect, test, vi } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { Board, Detail } from '../../client/components/staff/workflow.jsx';
+import { Board, Detail } from '../../client/components/staff/requests-board.jsx';
 
 const field = (id, label, kind = 'text') => ({ id, label, kind });
 const stage = { id: 'pr', name: 'PR', roles: ['pr'], enabled: true, editableFields: [], escalationTargets: [], permissions: { pr: ['approve'] } };

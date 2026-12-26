@@ -1,4 +1,4 @@
-// What a request really changed in the database: every write in models.js is noted here while the request runs, and the
+// What a request really changed in the database: every write in database/models.js is noted here while the request runs, and the
 // activity log (services/security/security-audit.js) saves it as "field, before, after". Outside a request nothing is noted.
 const { AsyncLocalStorage } = require('node:async_hooks');
 const values = require('./values');

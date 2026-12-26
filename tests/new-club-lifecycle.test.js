@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
-const { Club, ClubAccount } = require('../models');
+const { Club, ClubAccount } = require('../database/app-models');
 const { assignNewClubRole, removeClubRoleAssignment } = require('../services/clubs/new-club-accounts');
 const source = fs.readFileSync(require.resolve('../server'), 'utf8');
 

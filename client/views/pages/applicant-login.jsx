@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { googleReturnTarget, studentReturnTarget } from '../../lib/return-target.mjs';
 import { PasswordInput } from '../../components/shared/password-input.jsx';
 import { asset, SiteHead } from '../../components/shared/page-head.jsx';
-import { ClubBalloons } from '../../components/student/club-balloons.jsx';
+import { ClubBalloons } from '../../components/student/club-badges.jsx';
 export const htmlProps = { "lang": "en" };
 
 export const Head = () => <SiteHead title="Sign in · MIU Activities" styles={['pages/applicant-login', 'modal-controls']} />;

@@ -2,6 +2,7 @@
 import { confirmAction } from '../../components/shared/site-dialog.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { ToolHead } from '../../components/shared/page-head.jsx';
+import { cairoToday } from '../../lib/helpers.js';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "miu-attendance-page" };
 
@@ -25,7 +26,6 @@ export function Body() {
 // React logic: renders into <main data-react-root>. Dashboards embed it through window.mountMiuAttendance.
 export const panel = 'mountMiuAttendance';
 const MAX_TEAMS = 20;
-const todayCairo = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
 let nextTeamId = 1;
 const newTeam = () => ({ id: nextTeamId++, supervisor: '', usher: '' });
 
@@ -47,7 +47,7 @@ export function App({ standalone, onReady }) {
   async function load() {
     try {
       const data = await api('/api/report-downloads/events?clubId=0&period=all&audience=all_students');
-      const eligible = data.events.filter(event => event.attendanceEnabled === true && event.date === todayCairo());
+      const eligible = data.events.filter(event => event.attendanceEnabled === true && event.date === cairoToday());
       setEvents(eligible);
       setEventId('');
       setFeedback(eligible.length ? 'Choose an event and add teams.' : data.message || 'No MIU events today.');

@@ -59,7 +59,7 @@ function stayed(record, end) {
   if (out >= ends) return `${text} (full attendance)`;
   return `${text} of ${timeStayed(start, ends)} (left early)`;
 }
-const cairoDay = (value = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(value);
+const { cairoDay } = require('../platform/helpers');
 // Someone put on the list after the end never checked in: the time on the record is when they were added.
 const checkedInAt = record => record.reverseAttendance?.addedBy ? null : record.attendedAt;
 // Check-out state of one attendance record: 'checked_out', 'open' (still possible), 'added' (put on the list

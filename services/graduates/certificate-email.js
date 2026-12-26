@@ -1,6 +1,6 @@
-// The email that sends a graduate their certificate: the site's one email design (platform/email-template.js),
+// The email that sends a graduate their certificate: the site's one email design (platform/email-design.js),
 // a formal message, and the certificate itself attached as a PDF.
-const { emailContent } = require('../platform/email-template');
+const { emailContent } = require('../platform/email-design');
 
 const TITLE = 'Certificate of Appreciation';
 const SUBJECT = `MIU Activities: Your ${TITLE}`;

@@ -1,7 +1,7 @@
 // The scanner reads circular passes with the camera only: no image upload and no pasted codes.
 import { afterEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
-import { countdown } from '../../client/components/attendance/reverse-attendance.jsx';
+import { countdown } from '../../client/components/attendance/student-qr.jsx';
 import { Scanner } from '../../client/components/attendance/scanner.jsx';
 
 afterEach(cleanup);

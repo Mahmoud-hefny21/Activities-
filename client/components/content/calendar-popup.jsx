@@ -2,19 +2,13 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { CalendarMonth } from '../home/home-calendar.jsx';
 import { MIU_SEAL_SMALL } from '../../lib/brand.js';
+import { eventTime } from '../../lib/helpers.js';
 
 
 const parseDate = value => {
   const plain = String(value || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
   const date = plain ? new Date(+plain[1], +plain[2] - 1, +plain[3]) : new Date(value);
   return Number.isNaN(date.getTime()) ? null : date;
-};
-const formatTime = value => {
-  if (!value) return '';
-  const formatted = window.formatSiteTime?.(value);
-  if (formatted) return formatted;
-  const clock = String(value).match(/^(\d{1,2}):(\d{2})/);
-  return clock ? `${Number(clock[1]) % 12 || 12}:${clock[2]} ${Number(clock[1]) < 12 ? 'AM' : 'PM'}` : String(value);
 };
 
 // Same event list as the home page calendar: every club event plus MIU/faculty events.
@@ -58,7 +52,7 @@ function CalendarPopupDayEvent({ event, onOpen }) {
     if (image.current) window.showMiuEventPicture(image.current, event, 160);
   }, [event]);
 
-  const meta = [event.clubName, formatTime(event.time), event.location].filter(Boolean).join(' \u00b7 ');
+  const meta = [event.clubName, eventTime(event.time), event.location].filter(Boolean).join(' \u00b7 ');
   return <button type="button" className="calendar-day-event-option" onClick={() => onOpen(event)}>
     {hasImage && <img ref={image} alt="" />}
     <span className="calendar-day-event-copy"><strong>{event.title || 'Event'}</strong><span>{meta}</span></span>

@@ -16,9 +16,6 @@
 .collab-results button { width: 100%; display: flex; text-align: left; padding: 8px 12px; border: 0; background: transparent; cursor: pointer; color: inherit; min-height: 44px; }
 .collab-results button:hover, .collab-results button:focus-visible { background: var(--bg-soft); }
 .collab-empty { padding: 10px 12px; color: var(--text-muted); }
-.collab-statuses { grid-column: 1 / -1; font-size: .85rem; }
-.collab-statuses ul { list-style: none; margin: 4px 0; padding: 0; display: grid; gap: 4px; }
-.collab-statuses li { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .collab-answer { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 800; background: var(--bg-strong); color: var(--text-main); }
 .collab-answer.is-accepted { background: var(--success-bg, #dcfce7); color: #047857; }
 .collab-answer.is-declined { background: var(--primary-100); color: var(--primary-800); }

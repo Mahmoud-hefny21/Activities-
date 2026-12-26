@@ -11,7 +11,7 @@ const { sameCommittee } = require('../clubs/committee-match');
 const { headCan } = require('../clubs/head-permissions');
 const { graduatedAmong } = require('../graduates/graduate-check');
 
-const clean = (value, max) => String(value ?? '').normalize('NFKC').replace(/\s+/g, ' ').trim().slice(0, max);
+const { clean } = require('../platform/helpers');
 const normalizeName = value => clean(value, 200).toLocaleLowerCase('en-US');
 const KNOWN_ALIASES = new Map([['miu theatre', 'theater'], ['tuners', 'tunners'], ['ieee miu sb', 'ieee'], ['miu-munal', 'mun'], ['sketching', 'sketch hub']]);
 const aliasKey = name => KNOWN_ALIASES.get(normalizeName(name)) || normalizeName(name);

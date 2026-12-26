@@ -23,7 +23,7 @@ const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function db() {
   require('../tests/helpers/isolated-test-database.cjs').assertIsolatedTestDatabase();
   await require('../database').connect();
-  return require('../models');
+  return require('../database/app-models');
 }
 const member = (email, name, committee, position = 'Member') => ({ id: crypto.randomUUID(), name, email, committee, position, memberType: 'senior' });
 

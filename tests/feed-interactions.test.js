@@ -5,7 +5,7 @@ const { aggregate, matches, sort } = require('../database/values');
 const { feedEntryKey } = require('../services/content/feed-entry');
 const { registerFeedInteractions } = require('../services/content/feed-interactions');
 const { options, serialize, registerPublicContentPagination } = require('../services/content/public-content-pagination');
-const { pageQuery } = require('../database/public-content-pagination');
+const { pageQuery } = require('../database/public-content-query');
 
 const post = { requestId: 9, title: 'Campus photo walk', description: 'See campus through a new lens.' };
 const key = feedEntryKey(3, 'posts', post);

@@ -232,16 +232,6 @@ function startOfLocalDay(value) {
   return day;
 }
 
-// layout.js (which defines window.formatSiteTime) loads after the home entry, so the first
-// render formats 24-hour times itself.
-function formatHomeTime(value) {
-  if (!value) return '';
-  const formatted = window.formatSiteTime?.(value);
-  if (formatted) return formatted;
-  const clock = String(value).match(/^(\d{1,2}):(\d{2})/);
-  return clock ? `${Number(clock[1]) % 12 || 12}:${clock[2]} ${Number(clock[1]) < 12 ? 'AM' : 'PM'}` : String(value);
-}
-
 function renderTodayEvents() {
   window.updateTodayEvents?.();
 }
@@ -393,7 +383,7 @@ export function initializeHomeData() {
     photoName, modalCustomAnswers, modalApplicantPhoto, modalApplicantAvatar,
     rememberMyForm, loadMyForms, startEditingMyForm, loadClubs,
     loadUniversityContentInBackground, getClubCardImageUrl, loadApplications, renderClubGrid,
-    getAllEvents, parseEventDate, startOfLocalDay, formatHomeTime,
+    getAllEvents, parseEventDate, startOfLocalDay,
     eventIsOver, escapeHtml, getClubStatusLabel, getClubActionLabel,
     getOrderedClubs,
   });

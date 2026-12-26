@@ -14,7 +14,7 @@ function parseMiuAccount(email) {
   return { account: local, enrollmentYear: String(2000 + Number(match[1])), universityId: match[2] };
 }
 
-const norm = value => String(value || '').trim().toLowerCase();
+const { norm } = require('../platform/helpers');
 const eventKeyOf = r => `${r.clubId}:${r.itemType || 'event'}:${r.eventRequestId > 0 ? r.eventRequestId : `${r.eventTitle}|${r.eventDate}`}`;
 // Students who scan: with an attendance task, or as president, vice president or head. Before 25 December 2026 a student with a task was saved as 'admin'.
 const SCANNERS = ['student', 'president', 'vice_president', 'head', 'admin'];

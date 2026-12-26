@@ -26,7 +26,7 @@ test('only the Dean and PR pass the committee route, and it runs the administrat
 });
 
 test('what the "Add a club" forms send is a complete club for the database, and an edit keeps the saved requirements', async () => {
-  const { Club } = require('../models');
+  const { Club } = require('../database/app-models');
   const start = source.indexOf('const DEFAULT_REQUIREMENTS'), context = { cloudinaryFolders: { club: 'clubs' }, normalizeApplicationFields: () => [],
     cleanText: (value, max) => String(value ?? '').trim().slice(0, max), readCloudinaryAsset: async (url, publicId) => ({ url, publicId }) };
   vm.createContext(context); vm.runInContext(source.slice(start, source.indexOf('function removeManagedImage(', start)), context);

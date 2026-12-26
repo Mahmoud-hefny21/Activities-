@@ -1,6 +1,6 @@
 // The page at /pages/workflow.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
-import { Board, Detail, request } from '../../components/staff/workflow.jsx';
+import { Board, Detail, request } from '../../components/staff/requests-board.jsx';
 import { asset, CoreScripts, SiteFont } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
@@ -38,7 +38,7 @@ export function Body() {
 }
 
 // React logic: renders into <main data-react-root>. ?kind=&id= opens one request; otherwise the
-// approval board for the signed-in account (client/components/staff/workflow.jsx).
+// approval board for the signed-in account (client/components/staff/requests-board.jsx).
 export const panel = 'mountWorkflowBoard';
 
 export function App({ standalone = true } = {}) {

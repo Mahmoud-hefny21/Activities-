@@ -10,7 +10,7 @@ const { staffRoleAssignments } = require('../staff/staff-google-auth');
 
 const GENERAL = 'General';
 const norm = value => withoutHeadTitle(value).trim().toLowerCase();
-const fail = (status, message) => Object.assign(new Error(message), { status });
+const { fail } = require('../platform/helpers');
 // General and the Board are part of every club; they are not committees someone runs.
 const isFixed = name => ['', 'general', 'board'].includes(norm(name)) || memberBadges.isBoardBadge(name);
 const isCreated = (club, committee) => (club?.committeeAvailability || []).some(item => item?.created && norm(item.committee) === norm(committee));

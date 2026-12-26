@@ -3,7 +3,7 @@ const { isDeepStrictEqual } = require('node:util');
 const P = require('./workflow-policy');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');
 const { WorkflowDefinition, WorkflowNotification } = require('./workflow-models');
-const { emailInTemplate } = require('../platform/email-templates');
+const { emailInTemplate } = require('../platform/admin-emails');
 const { greetsAlready } = require('../platform/email-greeting');
 // An email nobody could send for three days is old news. Without this limit, a site that gets its mail server later
 // would send every notice since its first day at once. "Retry" sets nextAttemptAt again, so that still works.

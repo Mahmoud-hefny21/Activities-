@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
 import { FeaturedClubs } from '../../client/components/home/featured-clubs.jsx';
-import '../../client/entries/homepage-copy.jsx';
+import '../../client/entries/home-page.jsx';
 
 function media(matches) {
   return Object.assign(new EventTarget(), {

@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { createStore, useStore } from '../../lib/store.js';
 import { countPortal } from '../../lib/count-portal.js';
+import { eventTime } from '../../lib/helpers.js';
 
 const store = createStore(null);
 let index = 0;
@@ -16,7 +17,7 @@ function UpcomingSlide({ item, active, onClick }) {
   const attendance = isEvent && item.attendanceEnabled === true;
   const badge = { poll: 'MIU POLL', evaluation: 'MIU EVALUATION' }[item.interaction]
     || (item.publisherType === 'faculty' ? 'FACULTY ANNOUNCEMENT' : 'MIU ANNOUNCEMENT');
-  const meta = [item.location, item.time && formatHomeTime(item.time)].filter(Boolean).join(' \u00b7 ');
+  const meta = [item.location, item.time && eventTime(item.time)].filter(Boolean).join(' \u00b7 ');
   const date = item.parsedDate;
   const picture = isEvent ? window.miuEventPictures(item, 480)[0] : null;
   const image = isEvent ? picture?.src : (item.image || item.clubImage);

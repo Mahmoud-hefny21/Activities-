@@ -34,10 +34,12 @@ const { describeVisitorDevice, createVisitorDeviceCode } = require('./services/s
 const { getVisitorIpAddress } = require('./services/security/visitor-network');
 const { allowAttempt } = require('./services/security/attempt-limit');
 const { parseInteraction, registerFeedbackRoutes } = require('./services/content/student-feedback');
-const { emailContent } = require('./services/platform/email-template');
+const { emailContent } = require('./services/platform/email-design');
 const ROLE_NAMES = require('./services/staff/role-names.json');
 const pageAccess = require('./services/staff/page-access');
 const { OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush } = require('./services/platform/onesignal');
+const { cairoDay } = require('./services/platform/helpers');
+const { activityId, findActivity } = require('./services/clubs/club-activity');
 const {
   Club,
   SupervisorReview,
@@ -65,9 +67,9 @@ const {
   AdminAuthState,
   StudentEmailCode,
   AuditLog
-} = require('./models');
+} = require('./database/app-models');
 const emailGreeting = require('./services/platform/email-greeting').createEmailGreeting({ StudentAccount, Club });
-const emailTemplates = require('./services/platform/email-templates').createEmailTemplates({ SiteSetting });
+const emailTemplates = require('./services/platform/admin-emails').createEmailTemplates({ SiteSetting });
 const { CV_UPLOAD_TTL_MS, requesterKey, resolveSpeakerHosting, speakerInviteTokenHash, publicSpeakerDuplicateKey, validateSpeakerPayload, validatePublicSpeakerInvitePayload, canReviewSpeakerRequest, canClubReviewSpeakerRequest, validClubSpeakerDecision, validSpeakerDecision, speakerResubmissionStatus, validateSpeakerCvAsset, decodeSpeakerCvData } = require('./services/speakers/speaker-requests');
 require('dotenv').config();
 
@@ -178,7 +180,7 @@ app.get('/api/pwa/version', (req, res) => {
   // APP_VERSION is the build's commit id on self-hosted deployments (set in the Docker image).
   if (!process.env.APP_VERSION && !process.env.VERCEL_DEPLOYMENT_ID && !process.env.VERCEL_GIT_COMMIT_SHA && !process.env.VERCEL_URL) {
     const hash = crypto.createHash('sha256');
-    const roots = ['public', 'build', 'services', 'api', 'server.js', 'models.js'];
+    const roots = ['public', 'build', 'services', 'api', 'server.js', 'database'];
     const extensions = new Set(['.css', '.js', '.mjs', '.json', '.webmanifest']);
     const visit = (relativePath) => {
       const absolutePath = path.join(__dirname, relativePath);
@@ -1596,7 +1598,7 @@ async function announcePublishedContent(record) {
   if (!record.type || record.status !== 'published') return;
   const activeClub = await Club.findOne({ id: record.clubId, archivedAt: null }).select('id').lean();
   // An event that waited for a report past its own day appears without announcing it as something new to attend.
-  if (record.type === 'event' && /^\d{4}-\d{2}-\d{2}/.test(record.date || '') && record.date.slice(0, 10) < new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date())) return;
+  if (record.type === 'event' && /^\d{4}-\d{2}-\d{2}/.test(record.date || '') && record.date.slice(0, 10) < cairoDay()) return;
   if (activeClub) await dispatchPublishedContentNotifications({ source: 'club', contentId: record.id, revision: record.publishedAt?.getTime() || Date.now(), type: record.type, title: record.title });
 }
 const dynamicWorkflowEngine = require('./services/workflow/workflow-engine').createWorkflowEngine({
@@ -2374,7 +2376,7 @@ function accountCanReviewApplication(account, application) {
 }
 
 registerPublicClubMedia(app, { Club, requireLiveDatabase,
-  readMedia: require('./database/public-club-media').readPublicClubMedia,
+  readMedia: require('./database/club-images-query').readPublicClubMedia,
   ensureDatabaseReady: ensureReady });
 require('./services/content/public-content-pagination').registerPublicContentPagination(app, {
   Club, UniversityContent, ensureReady, requireLiveDatabase,
@@ -2384,7 +2386,7 @@ require('./services/content/public-content-pagination').registerPublicContentPag
     return (await findStudentClubMemberships(account)).map(({ club }) => club.id);
   },
   errorReason: databaseErrorReason,
-  readPage: require('./database/public-content-pagination').readPublicContentPage
+  readPage: require('./database/public-content-query').readPublicContentPage
 });
 require('./services/content/feed-interactions').registerFeedInteractions(app, {
   Club, ensureReady, requireLiveDatabase, getStudentAccount: getStudentAccountFromRequest, sameOrigin: isSameOriginRequest,
@@ -2527,7 +2529,7 @@ app.get('/api/miu-hub', async (req, res) => {
       .map(toPublicUniversityContent)
       .filter(item => !terms.length || matchesSearch(terms, item.title, item.description, item.location, item.organization?.name,
         item.question, item.date, kindLabel(item)));
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+    const today = cairoDay();
     // Same rule as the homepage: a real date from today up to one year ahead. Undated items and
     // far-future placeholder dates (e.g. 2099) are listed but never promoted as upcoming.
     const horizonDate = new Date(`${today}T12:00:00Z`); horizonDate.setUTCDate(horizonDate.getUTCDate() + 366);
@@ -2737,46 +2739,48 @@ async function emailAcceptedApplication(application) {
   }
 }
 
-async function dispatchAcceptedApplicationPush(application) {
-  void emailAcceptedApplication(application);
+// The keys and the opened page of a push, or null while pushes are not set up.
+function pushTarget(page) {
   const appId = String(process.env.ONESIGNAL_APP_ID || '').trim();
   const apiKey = String(process.env.ONESIGNAL_REST_API_KEY || '').trim();
-  const configuredBaseUrl = String(process.env.ONESIGNAL_SITE_URL || '').trim();
-  const externalId = application?.studentAccountId ? String(application.studentAccountId) : '';
-  if (!appId || !apiKey || !configuredBaseUrl || !externalId) return;
-
-  let notificationUrl;
+  const siteUrl = String(process.env.ONESIGNAL_SITE_URL || '').trim();
+  if (!appId || !apiKey || !siteUrl) return null;
   try {
-    const parsedBase = new URL(configuredBaseUrl);
-    const isLoopback = ['localhost', '127.0.0.1'].includes(parsedBase.hostname);
-    if (parsedBase.protocol !== 'https:' && !(isLoopback && parsedBase.protocol === 'http:')) throw new Error('INVALID_ORIGIN');
-    notificationUrl = new URL('/?myForms=1', parsedBase).toString();
+    const base = new URL(siteUrl);
+    const isLoopback = ['localhost', '127.0.0.1'].includes(base.hostname);
+    if (base.protocol !== 'https:' && !(isLoopback && base.protocol === 'http:')) throw new Error('INVALID_ORIGIN');
+    return { appId, apiKey, url: new URL(page, base).toString() };
   } catch {
-    return;
+    console.error('Push skipped: INVALID_SITE_URL');
+    return null;
   }
-  const eventKey = `application-accepted:${application.id}`;
+}
+
+// Sends one push once (eventKey) and keeps how it went.
+async function sendPushOnce(eventKey, push) {
   try {
     const claimed = await claimOneSignalDispatch(eventKey, (key) => NotificationDispatch.create({ eventKey: key, status: 'sending' }));
     if (!claimed) return;
-    const result = await sendOneSignalPush({
-      appId,
-      apiKey,
-      externalId,
-      title: 'MIU Activities',
-      message: 'Your club application status has been updated. Sign in to view it.',
-      url: notificationUrl
-    });
+    const result = await sendOneSignalPush(push);
     await NotificationDispatch.updateOne({ eventKey }, {
       $set: { status: result.messageId ? 'sent' : 'no_recipient', providerMessageId: result.messageId }
-    }).catch((error) => console.error('push dispatch status update failed:', error.name));
+    }).catch((error) => console.error('Push status update failed:', error.name));
   } catch (error) {
     const errorCode = error instanceof OneSignalApiError
       ? `HTTP_${error.status}`
       : error.message === 'ONESIGNAL_INVALID_RECIPIENTS' ? 'RECIPIENT_LIMIT'
         : error.name === 'TimeoutError' || error.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_ERROR';
     await NotificationDispatch.updateOne({ eventKey }, { $set: { status: 'failed', errorCode } }).catch(() => {});
-    console.error('OneSignal push dispatch failed:', errorCode);
+    console.error('OneSignal push failed:', errorCode);
   }
+}
+
+async function dispatchAcceptedApplicationPush(application) {
+  void emailAcceptedApplication(application);
+  const externalId = application?.studentAccountId ? String(application.studentAccountId) : '';
+  const target = externalId && pushTarget('/?myForms=1');
+  if (target) await sendPushOnce(`application-accepted:${application.id}`, { ...target, externalId, title: 'MIU Activities',
+    message: 'Your club application status has been updated. Sign in to view it.' });
 }
 
 async function notifySpeakerWorkflow(record) {
@@ -2803,102 +2807,33 @@ async function dispatchSpeakerRequestStatusPush(request) {
   if (request?.requesterType !== 'student' || !statusMessages[request.status]
     || !persistence.isValidObjectId(request.requesterId)) return;
 
-  const appId = String(process.env.ONESIGNAL_APP_ID || '').trim();
-  const apiKey = String(process.env.ONESIGNAL_REST_API_KEY || '').trim();
-  const configuredBaseUrl = String(process.env.ONESIGNAL_SITE_URL || '').trim();
-  if (!appId || !apiKey || !configuredBaseUrl) return;
-
-  let notificationUrl;
-  try {
-    const parsedBase = new URL(configuredBaseUrl);
-    const isLoopback = ['localhost', '127.0.0.1'].includes(parsedBase.hostname);
-    if (parsedBase.protocol !== 'https:' && !(isLoopback && parsedBase.protocol === 'http:')) throw new Error('INVALID_ORIGIN');
-    notificationUrl = new URL('/', parsedBase).toString();
-  } catch {
-    return;
-  }
-
-  let eventKey = '';
+  const target = pushTarget('/');
+  if (!target) return;
   try {
     const student = await StudentAccount.findById(request.requesterId).select('_id').lean();
     if (!student) return;
-    eventKey = `speaker-request:${request._id}:status:${request.status}:${new Date(request.updatedAt || Date.now()).getTime()}`;
-    const claimed = await claimOneSignalDispatch(eventKey, (key) => NotificationDispatch.create({ eventKey: key, status: 'sending' }));
-    if (!claimed) return;
-    const result = await sendOneSignalPush({
-      appId,
-      apiKey,
-      externalId: String(student._id),
-      title: 'MIU Activities · Speaker request',
-      message: typeof statusMessages[request.status] === 'function' ? statusMessages[request.status](request) : statusMessages[request.status],
-      url: notificationUrl
+    const message = statusMessages[request.status];
+    await sendPushOnce(`speaker-request:${request._id}:status:${request.status}:${new Date(request.updatedAt || Date.now()).getTime()}`, {
+      ...target, externalId: String(student._id), title: 'MIU Activities · Speaker request',
+      message: typeof message === 'function' ? message(request) : message
     });
-    await NotificationDispatch.updateOne({ eventKey }, {
-      $set: { status: result.messageId ? 'sent' : 'no_recipient', providerMessageId: result.messageId }
-    }).catch((error) => console.error('Speaker request push status update failed:', error.name));
   } catch (error) {
-    const errorCode = error instanceof OneSignalApiError
-      ? `HTTP_${error.status}`
-      : error.message === 'ONESIGNAL_INVALID_RECIPIENTS' ? 'RECIPIENT_LIMIT'
-        : error.name === 'TimeoutError' || error.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_ERROR';
-    if (eventKey) await NotificationDispatch.updateOne({ eventKey }, { $set: { status: 'failed', errorCode } }).catch(() => {});
-    console.error('Speaker request push dispatch failed:', errorCode);
+    console.error('Speaker request push dispatch failed:', error.name);
   }
 }
 
 async function dispatchPublishedContentNotifications({ source, contentId, revision, type, title }) {
   // A year plan updates the club calendar; it is not a feed item to announce.
   if (type === 'year_plan') return;
-  const appId = String(process.env.ONESIGNAL_APP_ID || '').trim();
-  const apiKey = String(process.env.ONESIGNAL_REST_API_KEY || '').trim();
-  const configuredBaseUrl = String(process.env.ONESIGNAL_SITE_URL || '').trim();
-  if (!appId || !apiKey || !configuredBaseUrl) return;
-
-  let feedUrl;
-  try {
-    const parsedBase = new URL(configuredBaseUrl);
-    const isLoopback = ['localhost', '127.0.0.1'].includes(parsedBase.hostname);
-    if (parsedBase.protocol !== 'https:' && !(isLoopback && parsedBase.protocol === 'http:')) throw new Error('INVALID_ORIGIN');
-    feedUrl = new URL(source === 'university' ? '/pages/miu-hub.html' : '/pages/feed.html', parsedBase).toString();
-  } catch {
-    console.error('Published content notification skipped: INVALID_SITE_URL');
-    return;
-  }
+  const target = pushTarget(source === 'university' ? '/pages/miu-hub.html' : '/pages/feed.html');
+  if (!target) return;
 
   const safeTitle = cleanText(title, 140).replace(/[\r\n\t]+/g, ' ');
   const kindLabels = { event: 'event', announcement: 'announcement', feed: 'club update', sponsor: 'sponsor update', booth: 'booth update' };
   if (!safeTitle || !kindLabels[type]) return;
   const kind = kindLabels[type];
-  const publishKey = `published-content:${source}:${contentId}:${revision}`;
-  const message = `New ${kind} published: ${safeTitle}. Open the club feed for details.`;
-
-  const sendChannel = async (channel, send) => {
-    const eventKey = `${publishKey}:${channel}`;
-    try {
-      const claimed = await claimOneSignalDispatch(eventKey, (key) => NotificationDispatch.create({ eventKey: key, status: 'sending' }));
-      if (!claimed) return;
-      const result = await send();
-      await NotificationDispatch.updateOne({ eventKey }, {
-        $set: { status: result.messageId ? 'sent' : 'no_recipient', providerMessageId: result.messageId }
-      }).catch((error) => console.error(`${channel} broadcast status update failed:`, error.name));
-    } catch (error) {
-      const errorCode = error instanceof OneSignalApiError
-        ? `HTTP_${error.status}`
-        : error.message === 'ONESIGNAL_INVALID_RECIPIENTS' ? 'RECIPIENT_LIMIT'
-          : error.name === 'TimeoutError' || error.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_ERROR';
-      await NotificationDispatch.updateOne({ eventKey }, { $set: { status: 'failed', errorCode } }).catch(() => {});
-      console.error(`OneSignal ${channel} broadcast failed:`, errorCode);
-    }
-  };
-
-  await sendChannel('push', () => sendOneSignalPush({
-    appId,
-    apiKey,
-    allSubscribers: true,
-    title: 'MIU Activities',
-    message,
-    url: feedUrl
-  }));
+  await sendPushOnce(`published-content:${source}:${contentId}:${revision}:push`, { ...target, allSubscribers: true, title: 'MIU Activities',
+    message: `New ${kind} published: ${safeTitle}. Open the club feed for details.` });
 }
 
 // Count an event detail open as an interest signal (not a unique visitor count).
@@ -3222,7 +3157,7 @@ require('./services/content/student-event-registration').registerStudentEvents(a
   Club, Application, EventRegistration, StudentInterest, persistence, requireStudentAuth,
   sameOrigin: isSameOriginRequest, databaseReady: () => dbReady, hydrateStudent: hydrateStudentProfile
 });
-const reverseAttendanceService = require('./services/attendance/reverse-attendance').createReverseAttendance({
+const reverseAttendanceService = require('./services/attendance/qr-attendance').createReverseAttendance({
   database: persistence, Club, ContentRequest, UniversityContent, Application, EventRegistration, AttendanceRecord, AttendanceSession, AttendanceAssignment, AttendanceActivityClosure, StudentAccount, ClubAccount, AuditLog,
   DeviceBinding: require('./services/attendance/attendance-device-model').AttendanceDeviceBinding, secret: sessionSecret,
   deviceHash: (req, res) => attendanceDeviceHashes(req, res)[0], isItHead: account => isItCommitteeHead(account) || headPermissions.headCan(account, 'attendance'),
@@ -3233,7 +3168,7 @@ const reverseAttendanceService = require('./services/attendance/reverse-attendan
     emails: supervisorEmail ? [supervisorEmail] : (await ClubAccount.find({ role: 'supervisor', assignedClubIds: clubId }).select('email').lean()).map(account => account.email) })
 });
 require('./services/clubs/interview-slots').registerInterviewSlotRoutes(app, { Club, Application, requireClubAuth, requireLiveDatabase, sameOrigin: isSameOriginRequest });
-require('./services/attendance/reverse-attendance-routes').registerReverseAttendance(app, {
+require('./services/attendance/qr-attendance-routes').registerReverseAttendance(app, {
   service: reverseAttendanceService, requireStudentAuth, Club, UniversityContent, EventRegistration, AttendanceRecord, AttendanceActivityClosure,
   CirclePass: require('./services/attendance/circle-pass-model').CirclePass,
   ready: () => dbReady, sameOrigin: isSameOriginRequest,
@@ -3279,12 +3214,7 @@ app.get('/api/club/attendance-events', requireClubAuth, async (req, res) => {
         if (!title) return [];
         const date = cleanText(item.date || item.boothOpenDate, 80);
         if (!isActivityScheduledToday(date) || !collaboration.mayShow(shared, club.id, itemType, item.requestId)) return [];
-        const requestId = Number(item.requestId);
-        // Keep legacy array-index IDs in separate ranges. This also avoids
-        // collisions with installations that still have the older unique
-        // index that did not include itemType.
-        const legacyOffset = itemType === 'booth' ? 1_000_000 : 0;
-        const eventRequestId = Number.isInteger(requestId) && requestId > 0 ? requestId : -(legacyOffset + itemIndex + 1);
+        const eventRequestId = activityId(item, itemType, itemIndex);
         return [{
           clubId: club.id,
           clubName: club.name,
@@ -3329,14 +3259,7 @@ app.post('/api/club/attendance-events/:clubId/:itemType/:eventRequestId/end', re
   try {
     if (!requireLiveDatabase(res)) return;
     const club = await Club.findOne({ id: clubId, archivedAt: null }).select('id events booths').lean();
-    const items = itemType === 'event' ? club?.events : club?.booths;
-    let selected = eventRequestId > 0 ? (items || []).find((item) => Number(item.requestId) === eventRequestId) : null;
-    if (eventRequestId < 0) {
-      const legacyOffset = itemType === 'booth' ? 1_000_000 : 0;
-      const itemIndex = -eventRequestId - legacyOffset - 1;
-      selected = itemIndex >= 0 ? items?.[itemIndex] : null;
-      if (selected?.requestId) selected = null;
-    }
+    const selected = findActivity(club, itemType, eventRequestId);
     const eventTitle = cleanText(selected?.title || selected?.boothName, 140);
     const eventDate = cleanText(selected?.date || selected?.boothOpenDate, 80);
     if (!club || !selected || !eventTitle) return res.status(404).json({ message: 'This event or booth could not be found in your club.' });
@@ -3441,14 +3364,7 @@ app.post('/api/attendance/admin-self-checkin', requireClubAuth, async (req, res)
     }
     const club = await Club.findOne({ id: clubId, archivedAt: null })
       .select('id name events booths').lean();
-    const items = itemType === 'event' ? club?.events : club?.booths;
-    let selected = eventRequestId > 0 ? (items || []).find((item) => Number(item.requestId) === eventRequestId) : null;
-    if (eventRequestId < 0) {
-      const legacyOffset = itemType === 'booth' ? 1_000_000 : 0;
-      const itemIndex = -eventRequestId - legacyOffset - 1;
-      selected = itemIndex >= 0 ? items?.[itemIndex] : null;
-      if (selected?.requestId) selected = null;
-    }
+    const selected = findActivity(club, itemType, eventRequestId);
     const eventTitle = cleanText(selected?.title || selected?.boothName, 140);
     const eventDate = cleanText(selected?.date || selected?.boothOpenDate, 80);
     const eventTime = cleanText(selected?.time || selected?.boothOpenTime, 80);
@@ -3539,17 +3455,8 @@ app.post('/api/club/attendance-sessions', requireAttendanceSessionManager, async
       isMiuSession ? Promise.resolve(null) : Club.findOne({ id: clubId, archivedAt: null }).select('id name events booths').lean(),
       isMiuSession ? UniversityContent.findOne({ id: eventRequestId, type: 'event', attendanceEnabled: true, publishAt: null }).select('id title date time attendanceEnabled attendanceAudience').lean() : Promise.resolve(null)
     ]);
-    const items = itemType === 'event' ? club?.events : club?.booths;
-    let selectedEvent;
-    if (isMiuSession) selectedEvent = miuEvent ? { ...miuEvent, requestId: miuEvent.id } : null;
-    else if (eventRequestId > 0) {
-      selectedEvent = items?.find((item) => Number(item.requestId) === eventRequestId);
-    } else {
-      const legacyOffset = itemType === 'booth' ? 1_000_000 : 0;
-      const itemIndex = -eventRequestId - legacyOffset - 1;
-      selectedEvent = itemIndex >= 0 ? items?.[itemIndex] : null;
-      if (selectedEvent?.requestId) selectedEvent = null;
-    }
+    const selectedEvent = !isMiuSession ? findActivity(club, itemType, eventRequestId)
+      : miuEvent ? { ...miuEvent, requestId: miuEvent.id } : null;
     const title = cleanText(selectedEvent?.title || selectedEvent?.boothName, 140);
     if ((!club && !isMiuSession) || !selectedEvent || !title) {
       return res.status(404).json({ message: 'This published event or booth could not be found.' });
@@ -3670,14 +3577,7 @@ app.post('/api/member/attendance-assignments/:id/session', requireStudentAuth, a
     if (!assignedDeviceHash) return res.status(403).json({ message: 'This attendance task is tied to the device where you accepted it.' });
     if (!isActivityScheduledToday(assignment.eventDate)) return res.status(409).json({ message: 'The attendance QR is available only on the event or booth date.' });
     const club = await Club.findOne({ id: assignment.clubId, archivedAt: null }).select('id name events booths').lean();
-    const items = assignment.itemType === 'event' ? club?.events : club?.booths;
-    let selected = assignment.eventRequestId > 0 ? (items || []).find((item) => Number(item.requestId) === assignment.eventRequestId) : null;
-    if (assignment.eventRequestId < 0) {
-      const legacyOffset = assignment.itemType === 'booth' ? 1_000_000 : 0;
-      const itemIndex = -assignment.eventRequestId - legacyOffset - 1;
-      selected = itemIndex >= 0 ? items?.[itemIndex] : null;
-      if (selected?.requestId) selected = null;
-    }
+    const selected = findActivity(club, assignment.itemType, assignment.eventRequestId);
     const title = cleanText(selected?.title || selected?.boothName, 140);
     const selectedDate = cleanText(selected?.date || selected?.boothOpenDate, 80);
     if (!club || !selected || !title || title !== assignment.eventTitle || !isActivityScheduledToday(selectedDate)) {
@@ -4028,16 +3928,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
     if (!club || (!rosterMember && !acceptedApplication)) {
       return res.status(403).json({ message: 'Attendance is for members of this club only.' });
     }
-    const items = assignment.itemType === 'booth' ? club.booths : club.events;
-    let selected = assignment.eventRequestId > 0
-      ? (items || []).find((item) => Number(item.requestId) === assignment.eventRequestId)
-      : null;
-    if (assignment.eventRequestId < 0) {
-      const legacyOffset = assignment.itemType === 'booth' ? 1_000_000 : 0;
-      const itemIndex = -assignment.eventRequestId - legacyOffset - 1;
-      selected = itemIndex >= 0 ? items?.[itemIndex] : null;
-      if (selected?.requestId) selected = null;
-    }
+    const selected = findActivity(club, assignment.itemType, assignment.eventRequestId);
     const eventTitle = cleanText(selected?.title || selected?.boothName, 140);
     const eventDate = cleanText(selected?.date || selected?.boothOpenDate, 80);
     if (!selected || eventTitle !== assignment.eventTitle || !isActivityScheduledToday(eventDate)) {
@@ -4160,9 +4051,7 @@ app.get('/api/committee/attendance-overview', requireClubAuth, async (req, res) 
         (Array.isArray(items) ? items : []).forEach((item, itemIndex) => {
           const title = cleanText(item.title || item.boothName, 140);
           if (!title) return;
-          const requestId = Number(item.requestId);
-          const legacyOffset = itemType === 'booth' ? 1_000_000 : 0;
-          const eventRequestId = Number.isInteger(requestId) && requestId > 0 ? requestId : -(legacyOffset + itemIndex + 1);
+          const eventRequestId = activityId(item, itemType, itemIndex);
           const key = `${club.id}:${itemType}:${eventRequestId}`;
           activitiesByKey.set(key, {
             clubId: club.id,
@@ -4580,21 +4469,13 @@ function assignedMiuAttendanceToken(sessionId, email) {
     .digest('base64url');
 }
 
-function cairoDateKey(date = new Date()) {
-  const parts = new Intl.DateTimeFormat('en', {
-    timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).formatToParts(date);
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
-  return `${values.year}-${values.month}-${values.day}`;
-}
-
 function isActivityScheduledToday(value) {
   const dateText = cleanText(value, 80);
   if (!dateText) return false;
   const isoDate = dateText.match(/^(\d{4}-\d{2}-\d{2})/);
-  if (isoDate) return isoDate[1] === cairoDateKey();
+  if (isoDate) return isoDate[1] === cairoDay();
   const parsed = new Date(dateText);
-  return !Number.isNaN(parsed.getTime()) && cairoDateKey(parsed) === cairoDateKey();
+  return !Number.isNaN(parsed.getTime()) && cairoDay(parsed) === cairoDay();
 }
 
 function isAttendanceActivityEnded(value) {
@@ -4603,9 +4484,9 @@ function isAttendanceActivityEnded(value) {
   const isoDate = dateText.match(/^(\d{4}-\d{2}-\d{2})/);
   const activityDay = isoDate ? isoDate[1] : (() => {
     const parsed = new Date(dateText);
-    return Number.isNaN(parsed.getTime()) ? '' : cairoDateKey(parsed);
+    return Number.isNaN(parsed.getTime()) ? '' : cairoDay(parsed);
   })();
-  return Boolean(activityDay) && activityDay < cairoDateKey();
+  return Boolean(activityDay) && activityDay < cairoDay();
 }
 
 function attendanceActivityKey(activity) {
@@ -4674,9 +4555,7 @@ app.get('/api/club/attendance-assignment-options', requireClubAuth, async (req, 
         const title = cleanText(item.title || item.boothName, 140);
         const date = cleanText(item.date || item.boothOpenDate, 80);
         if (!title || !isActivityScheduledToday(date) || !collaboration.mayShow(shared, club.id, itemType, item.requestId)) return [];
-        const requestId = Number(item.requestId);
-        const legacyOffset = itemType === 'booth' ? 1_000_000 : 0;
-        const eventRequestId = Number.isInteger(requestId) && requestId > 0 ? requestId : -(legacyOffset + itemIndex + 1);
+        const eventRequestId = activityId(item, itemType, itemIndex);
         return [{ clubId: club.id, clubName: club.name, itemType, eventRequestId, title, date, time: cleanText(item.time || item.boothOpenTime, 80),
           collaboratorClubIds: itemType === 'event' && isPresident && club.id === ownClubId ? (Array.isArray(item.collaboratorIds) ? item.collaboratorIds.map(Number) : []) : [] }];
       });
@@ -4749,14 +4628,7 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
     const rosterMember = (memberClub?.memberRoster || []).find((member) => String(member.email || '').toLowerCase() === memberEmail);
     const member = rosterMember || acceptedMember;
     if (!member) return res.status(403).json({ message: 'Choose an eligible member with a verified MIU email.' });
-    const items = itemType === 'event' ? activityClub?.events : activityClub?.booths;
-    let selected = eventRequestId > 0 ? (items || []).find((item) => Number(item.requestId) === eventRequestId) : null;
-    if (eventRequestId < 0) {
-      const legacyOffset = itemType === 'booth' ? 1_000_000 : 0;
-      const itemIndex = -eventRequestId - legacyOffset - 1;
-      selected = itemIndex >= 0 ? items?.[itemIndex] : null;
-      if (selected?.requestId) selected = null;
-    }
+    const selected = findActivity(activityClub, itemType, eventRequestId);
     const eventTitle = cleanText(selected?.title || selected?.boothName, 140);
     const eventDate = cleanText(selected?.date || selected?.boothOpenDate, 80);
     const partner = clubId !== ownClubId && itemType === 'event' && collaboration.takesPart(selected, ownClubId);
@@ -4772,7 +4644,7 @@ app.post('/api/club/attendance-assignments', requireClubAuth, async (req, res) =
       return res.status(409).json({ message: 'Attendance has ended for this event or booth.' });
     }
     const activeMemberDayKey = crypto.createHmac('sha256', sessionSecret)
-      .update(`attendance-assignment.${memberEmail}.${cairoDateKey()}`).digest('hex');
+      .update(`attendance-assignment.${memberEmail}.${cairoDay()}`).digest('hex');
     const existingActiveAssignments = await AttendanceAssignment.find({
       memberEmail, status: { $in: ['assigned', 'accepted'] }
     }).select('eventDate').lean();
@@ -6092,6 +5964,13 @@ function addCommitteeClubImage(record) {
 }
 
 // Remove a published item from the club's content list for a request.
+async function takeOffClub(record) {
+  const club = await Club.findOne({ id: record.clubId });
+  if (!club) return;
+  removePublishedItem(club, record);
+  await club.save();
+}
+
 function removePublishedItem(club, record) {
   const field = clubFieldFor(record);
   if (!club || !field) return;
@@ -6714,13 +6593,7 @@ app.post('/api/committee/requests/:id/reopen', requireClubAuth, requireCommittee
     appendWorkflowEvent(record, role, 'restarted_review', fromStatus, record.status, comment, req.clubAccount);
     record.publishedAt = undefined;
 
-    if (wasPublished) {
-      const club = await Club.findOne({ id: record.clubId });
-      if (club) {
-        removePublishedItem(club, record);
-        await club.save();
-      }
-    }
+    if (wasPublished) await takeOffClub(record);
     await record.save();
     await notifyContentRequest(record);
     const { _id, __v, ...rest } = record.toObject();
@@ -6760,13 +6633,7 @@ app.post('/api/committee/requests/:id/return-to-committee', requireClubAuth, req
     record.publishedAt = undefined;
     record.clubNotice = `Dean of Student Life returned the ${contentSingularLabel(record.type)} to ${committeeRoleLabels[targetRole]} for another review.`;
 
-    if (wasPublished) {
-      const club = await Club.findOne({ id: record.clubId });
-      if (club) {
-        removePublishedItem(club, record);
-        await club.save();
-      }
-    }
+    if (wasPublished) await takeOffClub(record);
     await record.save();
     await notifyContentRequest(record);
     const { _id, __v, ...rest } = record.toObject();
@@ -8670,47 +8537,41 @@ app.post('/api/my-forms/access', limitMyFormAccessAttempts, async (req, res) => 
   res.json({ application: toApiRecord(application), canEdit: !application.interviewed && application.status === 'pending' });
 });
 
-app.get('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
+// The form in the address, opened with its code or by the student who sent it; answers the request itself when there is none.
+async function requireMyForm(req, res) {
   const token = getMyFormToken(req);
   const account = token ? null : req.studentAccount;
   let application;
   if (token) {
     let found;
     try { found = await findMyFormByToken(req, res, token, Number(req.params.id)); }
-    catch (error) { console.error('My Forms code lookup failed:', error.name); return res.status(503).json({ message: 'This form is temporarily unavailable.' }); }
-    if (!found.application) return res.status(found.status).json({ message: found.message });
+    catch (error) { console.error('My Forms code lookup failed:', error.name); res.status(503).json({ message: 'This form is temporarily unavailable.' }); return null; }
+    if (!found.application) { res.status(found.status).json({ message: found.message }); return null; }
     application = found.application;
   } else if (account) {
     try {
       application = await Application.findOne({ id: Number(req.params.id), ...studentApplicationOwnerFilter(account) }).lean();
     } catch (error) {
       console.error('Student form lookup failed:', error.name);
-      return res.status(503).json({ message: 'This form is temporarily unavailable.' });
+      res.status(503).json({ message: 'This form is temporarily unavailable.' });
+      return null;
     }
   }
-  if (!application) return res.status(404).json({ message: 'This form could not be found.' });
+  if (!application) { res.status(404).json({ message: 'This form could not be found.' }); return null; }
+  return { token, account, application };
+}
+
+app.get('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
+  const form = await requireMyForm(req, res);
+  if (!form) return;
+  const { application } = form;
   res.json({ application: toApiRecord(application), canEdit: !application.interviewed && application.status === 'pending' });
 });
 
 app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
-  const token = getMyFormToken(req);
-  const account = token ? null : req.studentAccount;
-  let application;
-  if (token) {
-    let found;
-    try { found = await findMyFormByToken(req, res, token, Number(req.params.id)); }
-    catch (error) { console.error('My Forms code lookup failed:', error.name); return res.status(503).json({ message: 'This form is temporarily unavailable.' }); }
-    if (!found.application) return res.status(found.status).json({ message: found.message });
-    application = found.application;
-  } else if (account) {
-    try {
-      application = await Application.findOne({ id: Number(req.params.id), ...studentApplicationOwnerFilter(account) }).lean();
-    } catch (error) {
-      console.error('Student form lookup failed:', error.name);
-      return res.status(503).json({ message: 'This form is temporarily unavailable.' });
-    }
-  }
-  if (!application) return res.status(404).json({ message: 'This form could not be found.' });
+  const form = await requireMyForm(req, res);
+  if (!form) return;
+  const { token, account, application } = form;
   if (application.interviewed || application.status !== 'pending') {
     return res.status(409).json({ message: 'Interviews started, so this form cannot be edited.' });
   }
@@ -8858,25 +8719,9 @@ app.patch('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
 });
 
 app.delete('/api/my-forms/:id', limitMyFormAccessAttempts, async (req, res) => {
-  const token = getMyFormToken(req);
-  const account = token ? null : req.studentAccount;
-  let application = null;
-  if (token) {
-    let found;
-    try { found = await findMyFormByToken(req, res, token, Number(req.params.id)); }
-    catch (error) { console.error('My Forms code lookup failed:', error.name); return res.status(503).json({ message: 'This form is temporarily unavailable.' }); }
-    if (!found.application) return res.status(found.status).json({ message: found.message });
-    application = found.application;
-  }
-  if (!token && account) {
-    try {
-      application = await Application.findOne({ id: Number(req.params.id), ...studentApplicationOwnerFilter(account) }).lean();
-    } catch (error) {
-      console.error('Student form lookup failed:', error.name);
-      return res.status(503).json({ message: 'This form is temporarily unavailable.' });
-    }
-  }
-  if (!application) return res.status(404).json({ message: 'This form could not be found.' });
+  const form = await requireMyForm(req, res);
+  if (!form) return;
+  const { token, account, application } = form;
   if (application.interviewed || application.status !== 'pending') {
     return res.status(409).json({ message: 'Interviews started, so this form cannot be removed.' });
   }

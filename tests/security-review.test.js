@@ -152,8 +152,8 @@ test('UPLOAD-01: the Cloudinary signature fixes folder, random public_id and ove
 
 // --- ATTENDANCE / BUSINESS LOGIC (pointers to the existing suites) ----------------------------
 test('ATT-01..05 and BL-01 are covered by the existing suites', () => {
-  for (const file of ['reverse-attendance.test.js', 'interview-slots.test.js', 'react/attendance-scanner.test.jsx']) assert.ok(fs.existsSync(require.resolve('./' + file)), file);
-  const att = fs.readFileSync(require.resolve('./reverse-attendance.test.js'), 'utf8');
+  for (const file of ['qr-attendance.test.js', 'interview-slots.test.js', 'react/attendance-scanner.test.jsx']) assert.ok(fs.existsSync(require.resolve('./' + file)), file);
+  const att = fs.readFileSync(require.resolve('./qr-attendance.test.js'), 'utf8');
   assert.match(att, /expiry never write/); assert.match(att, /cannot record their own attendance/); assert.match(att, /duplicate red/);
   assert.match(fs.readFileSync(require.resolve('./interview-slots.test.js'), 'utf8'), /parallel bookings never overbook/);
 });

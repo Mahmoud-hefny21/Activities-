@@ -5,7 +5,7 @@ require('dotenv').config({ quiet: true });
 process.env.SQLSERVER_CONNECTION_TIMEOUT_MS = '30000';
 const assert = require('node:assert/strict');
 const db = require('../database');
-const { Club, ClubAccount, Application } = require('../models');
+const { Club, ClubAccount, Application } = require('../database/app-models');
 const { registerClubQuestions } = require('../services/clubs/club-questions');
 const id = Date.now(), email = `question-fixture-${id}@example.test`;
 const question = { key: 'fixture_q', label: 'Original question', type: 'text', required: true, options: [] };

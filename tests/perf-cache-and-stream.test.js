@@ -27,7 +27,7 @@ test('every real chunk on disk gets the immutable policy', () => {
 });
 
 test('unhashed code, ?v= assets, the service worker and the manifest keep revalidating', () => {
-  for (const url of ['/assets/react/homepage-copy.js', '/assets/js/shared.js', '/assets/js/pwa-register.js', '/assets/css/base.css', '/assets/react/modal-controls.css', '/assets/react/pages/applicant-login.js', '/assets/js/calendar.js', '/assets/manifest.webmanifest', '/assets/x.json']) {
+  for (const url of ['/assets/react/home-page.js', '/assets/js/shared.js', '/assets/js/pwa-register.js', '/assets/css/base.css', '/assets/react/modal-controls.css', '/assets/react/pages/applicant-login.js', '/assets/js/calendar.js', '/assets/manifest.webmanifest', '/assets/x.json']) {
     // express.static strips the query string from req.path, so ?v= requests look like these.
     assert.deepEqual(headersFor(url), { 'Cache-Control': 'no-cache, must-revalidate', 'CDN-Cache-Control': 'no-store' }, url);
   }

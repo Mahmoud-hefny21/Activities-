@@ -1,6 +1,7 @@
 import { memo, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { createStore, useStore } from '../../lib/store.js';
+import { eventTime } from '../../lib/helpers.js';
 
 const store = createStore(null);
 
@@ -32,7 +33,7 @@ export function TodayEvents() {
 
 const EventChip = memo(function EventChip({ event, events }) {
   const picture = window.miuEventPictures(event, 160)[0];
-  const time = event.time ? formatHomeTime(event.time) : 'Today';
+  const time = event.time ? eventTime(event.time) : 'Today';
   const href = event.university ? '/pages/event.html?university=' + event.id : '/pages/event.html?club=' + event.clubId + '&event=' + event.eventIndex;
   return <a className="today-event-chip" href={href} data-club={String(event.clubId)} data-idx={String(event.eventIndex)} onClick={click => {
     const chip = click.currentTarget;

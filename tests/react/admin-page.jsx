@@ -3,7 +3,7 @@ import { act, cleanup, render } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { vi } from 'vitest';
 import '../../public/assets/js/search-text.js';
-import { Body } from '../../client/templates/admin-dashboard-v2.jsx';
+import { Body } from '../../client/templates/admin-dashboard.jsx';
 
 // jsdom draws nothing, so it has no scrolling.
 Element.prototype.scrollIntoView ??= () => {};

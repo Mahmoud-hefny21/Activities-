@@ -2,7 +2,7 @@ const crypto = require('node:crypto');
 const { ownCommitteeOnly } = require('./head-permissions');
 const managerRoles = new Set(['president', 'vice_president', 'head']);
 const { withoutHeadTitle } = require('./committee-match');
-const norm = value => String(value || '').trim().toLowerCase();
+const { norm } = require('../platform/helpers');
 function invalid(message, status = 400) { throw Object.assign(new Error(message), { status }); }
 function text(value, max, name) {
   if (typeof value !== 'string' || !value.trim() || value.trim().length > max) invalid(`${name} must contain 1–${max} characters.`);

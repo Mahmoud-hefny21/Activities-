@@ -1,6 +1,7 @@
 const { sanitizePublicClub } = require('../clubs/public-club-media');
 const { toPublicUniversityContent } = require('./university-content');
 const { feedEntryKey } = require('./feed-entry');
+const { cairoDay } = require('../platform/helpers');
 
 const pageSizes = Object.freeze({ feed: 10, events: 8, sponsors: 8, booths: 10, updates: 10 });
 function positive(value, fallback, maximum = 1000000000) {
@@ -13,7 +14,7 @@ function options(section, query = {}) {
     filter: (section === 'feed' && query.filter === 'my-clubs') || (section === 'events' && query.filter === 'upcoming')
       || ['all', 'events', 'announcements', 'activities'].includes(query.filter) ? query.filter : 'all',
     q: String(query.q || '').trim().slice(0, 200), clubId: positive(query.clubId, 0, Number.MAX_SAFE_INTEGER),
-    post: positive(query.post, 0, Number.MAX_SAFE_INTEGER), today: new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date()) };
+    post: positive(query.post, 0, Number.MAX_SAFE_INTEGER), today: cairoDay() };
 }
 function metadata(total, requested, pageSize) {
   const totalPages = Math.ceil(total / pageSize);
@@ -41,7 +42,7 @@ function serialize(row, section) {
     ...(['feed', 'events'].includes(section) && !row.university ? { feedKey: feedEntryKey(row.clubId, row.collection, item) } : {}) };
 }
 
-function registerPublicContentPagination(app, { readPage = require('../../database/public-content-pagination').readPublicContentPage, ensureReady, requireLiveDatabase, getMemberClubIds, errorReason = error => error?.name || 'Database operation failed' }) {
+function registerPublicContentPagination(app, { readPage = require('../../database/public-content-query').readPublicContentPage, ensureReady, requireLiveDatabase, getMemberClubIds, errorReason = error => error?.name || 'Database operation failed' }) {
   app.get('/api/public-content/:section', async (req, res) => {
     const o = options(req.params.section, req.query);
     if (!o) return res.status(404).json({ message: 'Unknown content section.' });

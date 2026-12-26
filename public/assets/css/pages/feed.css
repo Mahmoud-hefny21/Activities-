@@ -49,7 +49,7 @@
   background: var(--bg-panel);
   box-shadow: var(--shadow-md);
 }
-.social-feed-page .feed-social-card { padding: 14px; border-radius: 16px; }
+.social-feed-page .feed-social-card { padding: 14px; }
 .feed-author { display: flex; align-items: center; gap: 9px; margin-bottom: 9px; }
 .feed-author-image {
   display: grid;

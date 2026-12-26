@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, expect, test, vi } from 'vitest';
 import { Body } from '../../client/views/index.jsx';
 import { ApplicationEditor } from '../../client/components/applications/application-editor.jsx';
-import '../../client/entries/homepage-copy.jsx';
+import '../../client/entries/home-page.jsx';
 
 afterEach(() => {
   vi.useRealTimers();

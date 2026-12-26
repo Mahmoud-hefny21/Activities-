@@ -5,7 +5,7 @@ import { MIU_LOGO } from '../../lib/brand.js';
 import EMAIL from '../../../services/platform/email-words.json';
 import { fillTemplate } from '../../../services/platform/email-fill.mjs';
 import { Button, Dialog, Field, Loaded, Menu, Notice, PageActions, Panel, Segmented, Status, useData, useSave } from './admin-ui.jsx';
-import { actionLabels, Board, Notifications, request, roleName, typeLabels } from '../staff/workflow.jsx';
+import { actionLabels, Board, Notifications, request, roleName, typeLabels } from '../staff/requests-board.jsx';
 
 /* ---------- Requests ---------- */
 export function Requests() {
@@ -98,7 +98,7 @@ function Templates({ value, onChange }) {
     <small>{'Upload a picture for the top, or an HTML file with {{message}} where the text goes.'}</small>
   </div>;
 }
-// The message is written inside the email as it arrives: logo, greeting, signature (services/platform/email-template.js).
+// The message is written inside the email as it arrives: logo, greeting, signature (services/platform/email-design.js).
 function Message({ onClose, onSent }) {
   const [staff, setStaff] = useState([]), [channel, setChannel] = useState('email'), { busy, error, save } = useSave();
   const [people, setPeople] = useState([]), [roles, setRoles] = useState([]), [text, setText] = useState(''), [message, setMessage] = useState(''), [greeting, setGreeting] = useState('');

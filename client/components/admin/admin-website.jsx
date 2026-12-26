@@ -1,7 +1,7 @@
 // What visitors see, edited from the admin dashboard: the welcome text and everything that is published.
 import { useEffect, useRef, useState } from 'react';
 import { confirmAction, dateTime, eventDay, plain, request, runAll, safeDocument, safeUrl, send, shortDate, smallImage, toast, valueText } from '../../lib/admin-api.mjs';
-import { DefaultHomepageTitle, defaultSubtitle, defaultTitle, legacySubtitle } from '../home/homepage-copy.jsx';
+import { DefaultHomepageTitle, defaultSubtitle, defaultTitle, legacySubtitle } from '../home/welcome-text.jsx';
 import { Button, DataList, Details, Dialog, Empty, Field, Icon, Loaded, Menu, PageActions, Panel, RowTitle, Status, useAddress, useData, useSave } from './admin-ui.jsx';
 
 export function Homepage() {

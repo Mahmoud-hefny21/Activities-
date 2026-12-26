@@ -64,7 +64,7 @@ test('SEC-01: only MIU\'s own named test events are deleted, never a real event 
 });
 
 test('BUG-12: my-attendance returns only the signed-in student\'s registrations and check-ins', async () => {
-  const { registerReverseAttendance } = require('../services/attendance/reverse-attendance-routes');
+  const { registerReverseAttendance } = require('../services/attendance/qr-attendance-routes');
   const routes = new Map();
   const app = { get: (route, ...handlers) => routes.set(route, handlers), post() {}, put() {} };
   const chain = rows => ({ sort() { return this; }, limit() { return this; }, select() { return this; }, lean: async () => rows });

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { Chats, Conversation } from '../../client/components/shared/chats.jsx';
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { Chats, Conversation, Row } from '../../client/components/shared/chats.jsx';
 
 const message = (id, from, text, more = {}) => ({ id, from, text, at: new Date(2026, 11, 26, 10, Number(id)).toISOString(), read: null, ended: null, file: null, reactions: { person: '', office: '' }, ...more });
 let chat, calls, answer;
@@ -79,6 +79,16 @@ test('Start chat: the list shows the conversations, and the button everyone who 
   fireEvent.click(screen.getByLabelText('All messages')); expect(screen.queryByText('Omar')).toBeNull();
   fireEvent.click(screen.getByText('Start chat')); fireEvent.click(screen.getByText('Omar'));
   expect(await screen.findByLabelText('Write a message')).toBeTruthy();
+});
+
+test('"min ago" in the list counts on by itself', () => {
+  vi.useFakeTimers({ now: new Date('2026-12-27T10:00:00Z') });
+  try {
+    render(<ul><Row item={{ id: 'a', title: 'Mona', waiting: 0, last: { mine: false, text: 'Hi', at: '2026-12-27T09:59:00Z' } }} onOpen={() => {}} /></ul>);
+    expect(document.querySelector('.chat-when').textContent).toBe('1 min ago');
+    act(() => { vi.advanceTimersByTime(120000); });
+    expect(document.querySelector('.chat-when').textContent).toBe('3 min ago');
+  } finally { vi.useRealTimers(); }
 });
 
 test('a conversation in the list is marked as read, and deleted after a question; a failure says "Not saved"', async () => {

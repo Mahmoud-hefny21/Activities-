@@ -1,10 +1,10 @@
 // The attendance scanner. The only one on the website: everyone who may scan (club leaders, Faculty Advisors,
 // staff, assigned members) uses it at /pages/attendance-scanner.html, and admins in the Secure attendance tool.
-// Change it here and it changes for all of them. Styles: public/assets/css/pages/reverse-attendance.css.
+// Change it here and it changes for all of them. Styles: public/assets/css/pages/attendance-scanner.css.
 import { clockTime, dateTime, timeAgo } from '../../lib/helpers.js';
 import { useEffect, useRef, useState } from 'react';
 import { decodeMiuCircleCode, findMiuCirclePass } from '../../../circle-code/circle-decoder.js';
-import { eventWhen, api, write, attendanceError, parseRef, endpointFor, useAttendanceEvents, useLifecycle } from './reverse-attendance.jsx';
+import { eventWhen, api, write, attendanceError, parseRef, endpointFor, useAttendanceEvents, useLifecycle } from './student-qr.jsx';
 
 export function decodeFrame(pixels) {
   const { data, width, height } = pixels;

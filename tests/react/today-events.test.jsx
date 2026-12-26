@@ -14,7 +14,7 @@ test('Happening Today renders the local-day events with their original navigatio
   vi.setSystemTime(new Date(2035, 5, 3, 12));
   vi.stubGlobal('startOfLocalDay', value => new Date(value.getFullYear(), value.getMonth(), value.getDate()));
   vi.stubGlobal('parseEventDate', value => new Date(value + 'T00:00:00'));
-  vi.stubGlobal('formatHomeTime', () => '9:00 AM');
+  vi.stubGlobal('formatSiteTime', () => '9:00 AM');
   vi.stubGlobal('miuEventPictures', event => event.university ? [{ isLogo: true, src: '/miu.png' }] : []);
   vi.stubGlobal('matchMedia', () => Object.assign(new EventTarget(), { matches: false }));
   const modal = vi.fn();

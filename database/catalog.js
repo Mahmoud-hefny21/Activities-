@@ -1,6 +1,6 @@
 function catalog() {
   const models = {
-    ...require('../models'),
+    ...require('./app-models'),
     AccountPhoto: require('../services/accounts/account-photo').AccountPhoto,
     EventReport: require('../services/reports/event-reports').EventReport,
     EventEvaluation: require('../services/reports/post-event-reports').EventEvaluation,

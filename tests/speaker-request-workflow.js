@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const { SpeakerRequest, SpeakerCvUpload, SpeakerInvite } = require('../models');
+const { SpeakerRequest, SpeakerCvUpload, SpeakerInvite } = require('../database/app-models');
 const {
   requesterKey,
   resolveSpeakerHosting,

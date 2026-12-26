@@ -6,8 +6,7 @@ const { staffRoleAssignments } = require('../staff/staff-google-auth');
 const { newMember } = require('./new-member');
 const { countMembers } = require('./club-member-count');
 
-const norm = value => String(value || '').trim().toLowerCase();
-const fail = (status, message) => Object.assign(new Error(message), { status });
+const { fail, norm } = require('../platform/helpers');
 const isHeadBadge = position => /\bhead\b/i.test(String(position || ''));
 const isCoHead = position => /\bco[\s-]*head\b/i.test(String(position || ''));
 // President, Vice/Co-Vice President, Secretary, Treasurer… sit on the Board, not in a committee.

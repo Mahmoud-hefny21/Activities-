@@ -39,7 +39,7 @@ test('one protected administrator dashboard replaces retired pages and preserves
   for (const file of ['private/global-admin.html', 'private/admin-club-credentials.html', 'public/assets/js/app-admin.js', 'public/assets/js/admin-data-status.js', 'public/assets/js/university-content-admin.js']) assert.equal(fs.existsSync(path.join(root, file)), false, file);
   const homepage = pageHtml('/index.html');
   assert.doesNotMatch(homepage, /id="(?:adminView|adminLoginView|archivedClubsModal|adminDataStatusDialog)"|app-admin\.js/);
-  assert.match(homepage, /<!-- BUNDLE:homepage-copy -->/);
+  assert.match(homepage, /<!-- BUNDLE:home-page -->/);
 });
 test('admin sign-in returns to safe canonical tool links and rejects external and login-loop destinations', () => {
   const { adminDestination } = require('../client/lib/return-target.mjs');

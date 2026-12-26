@@ -21,14 +21,14 @@ const native = {
   supervisors: () => import('../components/admin/admin-people.jsx').then(module => module.Advisors),
   homepage: () => import('../components/admin/admin-website.jsx').then(module => module.Homepage),
   'website-content': () => import('../components/admin/admin-website.jsx').then(module => module.WebsiteContent),
-  'club-feedback': () => import('../components/admin/admin-insight.jsx').then(module => module.ClubFeedback),
-  'university-feedback': () => import('../components/admin/admin-insight.jsx').then(module => module.UniversityFeedback),
-  'club-analytics': () => import('../components/admin/admin-insight.jsx').then(module => module.ClubPerformance),
-  'event-analytics': () => import('../components/admin/admin-insight.jsx').then(module => module.EventPerformance),
-  'quiz-points': () => import('../components/admin/admin-insight.jsx').then(module => module.QuizPoints),
-  analytics: () => import('../components/admin/admin-insight.jsx').then(module => module.Visitors),
-  data: () => import('../components/admin/admin-insight.jsx').then(module => module.DataStatus),
-  'all-activity-log': () => import('../components/admin/admin-insight.jsx').then(module => module.ActivityLog),
+  'club-feedback': () => import('../components/admin/admin-reports.jsx').then(module => module.ClubFeedback),
+  'university-feedback': () => import('../components/admin/admin-reports.jsx').then(module => module.UniversityFeedback),
+  'club-analytics': () => import('../components/admin/admin-reports.jsx').then(module => module.ClubPerformance),
+  'event-analytics': () => import('../components/admin/admin-reports.jsx').then(module => module.EventPerformance),
+  'quiz-points': () => import('../components/admin/admin-reports.jsx').then(module => module.QuizPoints),
+  analytics: () => import('../components/admin/admin-reports.jsx').then(module => module.Visitors),
+  data: () => import('../components/admin/admin-reports.jsx').then(module => module.DataStatus),
+  'all-activity-log': () => import('../components/admin/admin-reports.jsx').then(module => module.ActivityLog),
   'admin-settings': () => import('../components/admin/admin-account.jsx').then(module => module.MyAccount),
   'custom-roles': () => import('../components/admin/admin-roles.jsx').then(module => module.Roles),
   workflows: () => import('../components/admin/admin-approvals.jsx').then(module => module.Stages),
@@ -38,7 +38,7 @@ const native = {
 };
 
 // Drawn again when its data changed, or asks first while something is being edited.
-const hosted = name => () => import('../components/admin/admin-hosted.jsx').then(module => module[name]);
+const hosted = name => () => import('../components/admin/admin-imports.jsx').then(module => module[name]);
 const redrawn = {
   'blocked-requests': () => import('../components/admin/admin-approvals.jsx').then(module => module.Requests)
 };

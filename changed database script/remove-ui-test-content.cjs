@@ -16,7 +16,7 @@ const isTest = item => /^\[UI Test\]/i.test(String(item?.title || item?.sponsorC
   if (apply && (!process.argv.includes('--database') || named !== database)) throw new Error(`Add --database ${database} to confirm the database to change.`);
   const persistence = require('../database');
   await persistence.connect();
-  const { Club, ContentRequest } = require('../models');
+  const { Club, ContentRequest } = require('../database/app-models');
   let items = 0, requests = 0;
   const clubs = (await Club.find({}).select('id name').lean()).filter(club => /^rawi$/i.test(String(club.name || '').trim()));
   if (!clubs.length) console.log('No club named Rawi was found.');

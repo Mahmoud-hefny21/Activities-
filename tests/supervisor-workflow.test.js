@@ -4,7 +4,7 @@ const express = require('express');
 const { registerSupervisorDashboard } = require('../services/staff/supervisor-dashboard');
 const { contentResumeStage } = require('../services/staff/supervisor-workflow');
 const { recipientFilter } = require('../services/workflow/content-request-notifications');
-const { ContentRequest, SpeakerRequest, AttendanceRecord } = require('../models');
+const { ContentRequest, SpeakerRequest, AttendanceRecord } = require('../database/app-models');
 const query = value => ({ lean: async () => value });
 
 async function fixture(t) {

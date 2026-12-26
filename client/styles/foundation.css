@@ -189,15 +189,13 @@ html.site-startup-pending .site-startup-ring::after {
 /* Between two pages of the site (site-loading.js): no loading screen, the old page stays until this one is ready. */
 html.site-startup-quiet::before, html.site-startup-quiet::after, .site-startup-quiet :is(.site-startup-cover, .site-startup-ring) { display: none !important; }
 html.site-startup-quiet body { opacity: 0; }
-/* The browser holds a picture of the old page for as long as the class is there, then shows the new page at once.
+/* The browser holds a picture of the old page (site-loading.js asks for it) for as long as the class is there, then shows the new page at once.
    Browsers without page transitions show the plain background for that moment. */
-@view-transition { navigation: auto; }
 ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-old(root) { opacity: 0; }
 html.site-startup-quiet::view-transition-old(root) { opacity: 1; animation: site-page-hold 3s linear; }
 /* Not in Safari's engine: holding the picture crashed the page there. site-loading.js shows the new page sooner instead. */
 @supports (-webkit-hyphens: none) {
-  @view-transition { navigation: none; }
   /* The height it has once the bottom bar is there: the footer must not show at the top before the content does. */
   @media (max-width: 1024px) { html[data-spa] main[data-react-root] { min-height: calc(100dvh - 48px); } }
 }

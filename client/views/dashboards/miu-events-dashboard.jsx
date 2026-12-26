@@ -7,7 +7,7 @@ import { StorySharePanel } from '../../components/content/story-share-panel.jsx'
 import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
 import { ApprovalPage, MenuItem, MenuStart, NumberCard, OverviewPanel, StaffBanner, StaffHead } from '../../components/shared/staff-dashboard.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
-import { plural } from '../../lib/helpers.js';
+import { cairoToday, plural } from '../../lib/helpers.js';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "miu-events-dashboard-page staff-dashboard approval-dashboard" };
 
@@ -480,7 +480,7 @@ export function App({ standalone = true }) {
   }, []);
 
   const target = id => document.getElementById(id);
-  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+  const today = cairoToday();
   // Scheduled posts are not live yet, so the overview counts only published ones.
   const count = filter => (posts ? String(posts.filter(post => !post.publishAt && filter(post)).length) : '—');
   const counters = {

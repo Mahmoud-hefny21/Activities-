@@ -9,7 +9,7 @@ const { headTitle, openBadges } = require('../clubs/member-badges');
 const { bookedCounts } = require('../clubs/interview-slots');
 
 const CLUB_ROLES = { president: 'President', vice_president: 'Vice President', head: 'Head' };
-const norm = value => String(value || '').trim().toLowerCase();
+const { norm } = require('../platform/helpers');
 const clubRoles = account => staffRoleAssignments(account).filter(item => CLUB_ROLES[item.role]);
 const sameRole = (a, b) => a.role === b.role && a.clubId === b.clubId && norm(a.committee) === norm(b.committee);
 const holdersOf = (accounts, role, except) => accounts.filter(account => account.email !== except && clubRoles(account).some(item => sameRole(item, role))).map(account => account.email);

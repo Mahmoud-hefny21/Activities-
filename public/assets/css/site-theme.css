@@ -36,7 +36,6 @@
   --miu-card-shadow-hover: 0 2px 4px rgba(110, 18, 34, .06), 0 16px 32px -12px rgba(110, 18, 34, .24);
   --miu-radius-card: 18px;
   --dashboard-sidebar-width: clamp(192px, 17vw, 224px);
-  --dashboard-sidebar-photo-height: clamp(80px, 16dvh, 150px);
   --miu-ease: cubic-bezier(.2, .7, .2, 1)
 }
 
@@ -122,16 +121,6 @@ h1, h2 {
   color: #fff !important;
   border: 0 !important;
   box-shadow: var(--shadow-primary)
-}
-
-.nav-profile-trigger {
-  border-radius: 999px !important
-}
-
-:root:not([data-theme=dark]) .nav-profile-trigger {
-  background: var(--miu-blush) !important;
-  color: var(--miu-burgundy) !important;
-  border: 1px solid var(--miu-line) !important
 }
 
 .nav-profile-avatar, .primary-btn, button.primary {
@@ -435,7 +424,6 @@ table {
 }
 
 dialog::backdrop {
-  background: rgba(27, 35, 64, .38);
   backdrop-filter: blur(3px)
 }
 
@@ -548,39 +536,6 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   gap: 6px
-}
-
-.topbar-nav .nav-right .nav-profile-trigger {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
-  width: auto;
-  min-width: 47px;
-  padding-inline: 4px 6px
-}
-
-.topbar-nav .nav-profile-trigger .nav-profile-chevron {
-  width: 13px;
-  height: 13px
-}
-
-.nav-profile-initial {
-  display: grid;
-  place-items: center;
-  min-width: 26px;
-  height: 26px;
-  padding: 2px;
-  border-radius: 50%;
-  background: var(--primary-100);
-  color: var(--primary-900);
-  font-size: .84rem;
-  font-weight: 800
-}
-
-:root[data-theme=dark] .nav-profile-initial {
-  background: #572630;
-  color: #ffdedf
 }
 
 .home-page:has(#homeView.active) .app-container {
@@ -1912,33 +1867,54 @@ html.clubs-page #browseClubs>.miu-section-heading {
 
 /* The account button: as high as the round buttons next to it, with the same edge. */
 #topbarNav .nav-right .nav-profile-trigger {
+  display: inline-flex;
+  box-sizing: border-box;
   flex: none;
-  width: auto;
-  min-width: 0;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
   height: var(--site-header-auth-height);
   padding: 0 9px 0 4px;
-  border: 1px solid var(--border-color) !important;
-  background: transparent !important;
-  box-shadow: none !important
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--miu-burgundy);
+  cursor: pointer
+}
+
+:root[data-theme=dark] #topbarNav .nav-right .nav-profile-trigger {
+  color: var(--text-main)
+}
+
+#topbarNav .nav-profile-chevron {
+  width: 13px;
+  height: 13px
 }
 
 #topbarNav .nav-right .nav-profile-trigger:is(:hover, [aria-expanded=true]) {
-  border-color: var(--primary-200) !important;
-  background: var(--primary-50) !important
+  border-color: var(--primary-200);
+  background: var(--primary-50)
 }
 
 :root[data-theme=dark] #topbarNav .nav-right .nav-profile-trigger:is(:hover, [aria-expanded=true]) {
-  border-color: rgba(252, 165, 165, .55) !important;
-  background: rgba(185, 28, 28, .18) !important
+  border-color: rgba(252, 165, 165, .55);
+  background: rgba(185, 28, 28, .18);
+  color: var(--primary-800)
 }
 
 #topbarNav .nav-right .nav-profile-initial {
+  display: grid;
   flex: none;
+  place-items: center;
   box-sizing: border-box;
   width: calc(var(--site-header-auth-height) - 10px);
   height: calc(var(--site-header-auth-height) - 10px);
+  padding: 2px;
+  border-radius: 50%;
   background: var(--miu-grad);
-  color: #fff
+  color: #fff;
+  font-size: .84rem;
+  font-weight: 800
 }
 
 @media (max-width:1024px) {
@@ -10282,6 +10258,8 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
 
 /* --- 6. Native Mobile Pull-to-Refresh Indicator (Ref 10) --- */
 .pwa-refresh-indicator {
+  max-width: calc(100vw - 32px);
+  visibility: hidden;
   position: fixed;
   top: calc(env(safe-area-inset-top, 0px) + 8px);
   left: 50%;
@@ -10295,14 +10273,14 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
   background: var(--bg-panel);
   color: var(--text-main);
   box-shadow: var(--shadow-lg);
-  font-size: 0.82rem;
-  font-weight: 700;
+  font: 700 .82rem/1.2 Inter, system-ui, sans-serif;
   pointer-events: none;
   opacity: 0;
   transform: translate(-50%, -140%);
   transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease, border-color 0.15s ease;
 }
 .pwa-refresh-indicator.is-active {
+  visibility: visible;
   opacity: 1;
   transform: translate(-50%, var(--pull-distance, 40px));
 }
@@ -10327,6 +10305,8 @@ html[data-theme="dark"] body .nav-profile-dropdown .nav-profile-item[aria-curren
   color: #ffd6dc;
 }
 .pwa-refresh-indicator svg {
+  flex: 0 0 18px;
+  color: var(--primary-700);
   width: 14px;
   height: 14px;
   transform: rotate(calc(var(--pull-progress, 0) * 240deg));
@@ -14493,7 +14473,7 @@ html[data-scrolls]:has(dialog[open]) { background: #6f7078; }
 .status-pill.club-state.status-open::before { background: #4ade80; }
 .status-pill.club-state.status-opening-soon::before { background: #fbbf24; }
 .miu-featured-status { grid-area: 1 / 1; }
-/* Contact admin: the conversation (client/components/shared/chat.jsx), in the student's popup and in Admin. */
+/* Contact admin: the conversation (client/components/shared/chat-messages.jsx), in the student's popup and in Admin. */
 .chat { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #f8eeee; }
 .chat svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 .chat-note { display: flex; flex: none; align-items: center; gap: 8px; min-height: 32px; padding: 8px 12px; border-bottom: 1px solid var(--border-color); background: var(--bg-panel); color: var(--text-muted); font-size: .84rem; font-weight: 600; }

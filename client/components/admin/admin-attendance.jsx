@@ -3,12 +3,13 @@ import { useMemo, useState } from 'react';
 import { confirmAction, count, eventDay, mailName, number, peopleNames, request, send, shortDate, toast } from '../../lib/admin-api.mjs';
 import { save as download } from '../../views/pages/report-downloads.jsx';
 import { Button, DataList, Details, Dialog, Empty, Field, Loaded, Menu, Meter, MiuEmail, PageActions, Panel, RowTitle, Segmented, Stats, Status, useAddress, useData, useSave } from './admin-ui.jsx';
+import { cairoToday } from '../../lib/helpers.js';
 
 /* ---------- Event teams ---------- */
-const MAX_TEAMS = 20, todayCairo = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+const MAX_TEAMS = 20;
 let lastTeam = 0;
 const newTeam = () => ({ id: ++lastTeam, supervisor: '', usher: '' });
-const loadToday = async () => (await request('/api/report-downloads/events?clubId=0&period=all&audience=all_students')).events.filter(event => event.attendanceEnabled === true && event.date === todayCairo());
+const loadToday = async () => (await request('/api/report-downloads/events?clubId=0&period=all&audience=all_students')).events.filter(event => event.attendanceEnabled === true && event.date === cairoToday());
 
 export function EventTeams() {
   const events = useData(loadToday, 'miu-attendance'), roster = useData('/api/admin/club-members', 'members'), staff = useData('/api/admin/staff-accounts', 'staff');

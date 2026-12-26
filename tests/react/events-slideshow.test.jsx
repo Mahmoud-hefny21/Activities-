@@ -13,7 +13,7 @@ test('Upcoming Events renders slides, navigates by button and swipe, and opens t
   vi.useFakeTimers();
   const wide = Object.assign(new EventTarget(), { matches: true });
   vi.stubGlobal('matchMedia', query => query === '(min-width: 741px)' ? wide : Object.assign(new EventTarget(), { matches: false }));
-  vi.stubGlobal('formatHomeTime', () => '9:00 AM');
+  vi.stubGlobal('formatSiteTime', () => '9:00 AM');
   vi.stubGlobal('miuEventPictures', () => [{ src: '/event.png', isLogo: true }]);
   vi.stubGlobal('isMiuEventLogo', () => false);
   const open = vi.fn();

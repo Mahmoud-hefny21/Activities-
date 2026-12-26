@@ -416,7 +416,7 @@ async function main() {
   // A new connection: the SQL above leaves settings behind (NOCOUNT) that make every save look like a conflict.
   await persistence.disconnect();
   await persistence.connect();
-  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceAssignment, AttendanceSession, EventRegistration, UniversityContent, NotificationDispatch, ContentRequest, SpeakerInvite, AdminAuthState, SiteSetting } = require('../models');
+  const { Club, ClubAccount, Application, StudentAccount, AttendanceRecord, AttendanceAssignment, AttendanceSession, EventRegistration, UniversityContent, NotificationDispatch, ContentRequest, SpeakerInvite, AdminAuthState, SiteSetting } = require('../database/app-models');
   const { QuizSubmission } = require('../services/clubs/quiz-analytics');
   const { AccountPhoto } = require('../services/accounts/account-photo');
   const { StudentFeedback } = require('../services/content/student-feedback');

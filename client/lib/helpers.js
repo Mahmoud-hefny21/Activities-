@@ -9,6 +9,16 @@ const parsed = value => { const date = value ? new Date(value) : null; return da
 export const shortDate = value => parsed(value)?.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) || '';
 export const clockTime = value => parsed(value)?.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }) || '';
 export const dateTime = value => parsed(value) ? `${shortDate(value)}, ${clockTime(value)}` : '';
+// Today in Cairo: "2026-12-27".
+export const cairoToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
+// "14:30" -> "2:30 PM". layout.js brings formatSiteTime, and the home page may draw before it.
+export function eventTime(value) {
+  if (!value) return '';
+  const formatted = window.formatSiteTime?.(value);
+  if (formatted) return formatted;
+  const clock = String(value).match(/^(\d{1,2}):(\d{2})/);
+  return clock ? `${Number(clock[1]) % 12 || 12}:${clock[2]} ${Number(clock[1]) < 12 ? 'AM' : 'PM'}` : String(value);
+}
 // "Just now", "26 min ago", "1 hour ago", "3 days ago", then the date.
 export function timeAgo(value) {
   if (!parsed(value)) return '';

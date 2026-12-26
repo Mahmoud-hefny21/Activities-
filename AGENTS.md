@@ -30,7 +30,7 @@ anything users see or do. Read all of this before changing code.
 ## How the project is built
 
 - Backend: Node + Express, `server.js` + `services/` + `database/` (SQL Server through `mssql`;
-  `database/runtime.js` is the only runtime import of it). `services/` is grouped by responsibility: accounts,
+  `database/runtime.js` is the only runtime import of it); what each table keeps is in `database/app-models.js`. `services/` is grouped by responsibility: accounts,
   admin, attendance, clubs, content, platform (page serving, images, push, live updates, backups), reports,
   security, speakers, staff, workflow. `circle-code/` draws and reads the circular attendance pass; the server
   and the browser both use it.
@@ -43,6 +43,9 @@ anything users see or do. Read all of this before changing code.
 - `client/app/` is the SPA router (`routes.js` lists in-app pages). Between two other pages of the site there is no loading screen: the browser keeps the old page until the new one is ready (`site-startup-quiet` in `site-loading.js` and `foundation.css`). Safari's engine crashes when it holds that picture: there the new page shows as soon as it is built. `client/components/` holds
   the React components by feature: admin, applications, attendance, clubs, club-dashboard, content, home, staff,
   student, and shared (page head, navigation, small parts every page uses).
+- Code two files need is written once: in the browser `client/lib/helpers.js`, on the server `services/platform/helpers.js` (`norm`, `clean`, `fail`, `cairoDay`)
+  and `services/clubs/club-activity.js` (an event or booth by its request). What the Content Studio and its forms look like together is `pages/content-studio.css`.
+  A changed style replaces its old rule: never leave the old one under it.
 - `client/lib/` holds code without its own markup that several features share (`helpers.js` for the small helpers, `mount.jsx`, `when-ready.js`, `brand.js` for the
   MIU logo addresses, stores, admin and dashboard data).
 - Clubs: a president or vice president adds and removes committees (`services/clubs/club-committees.js`, saved in the club's
@@ -66,8 +69,8 @@ anything users see or do. Read all of this before changing code.
 - Attendance: two hours after an event's end time, `autoCheckOut` (`services/attendance/event-attendance-context.js`, run with the scheduled
   posts in `server.js`) checks out everyone still inside, with full attendance. `stayed()` there writes "(full attendance)" or "… of … (left early)" for every page and sheet.
   "End attendance" pressed during the event is its real end for both. A login from the last day never stops a
-  check-in; it is written next to it (`loginNote` in `reverse-attendance.js`). The student's QR page asks `/qr/status` whether it was read.
-- After an event ends the scanner page becomes "Add person": whoever may scan it adds a registered student who was missed (`addLate` in `reverse-attendance.js`),
+  check-in; it is written next to it (`loginNote` in `qr-attendance.js`). The student's QR page asks `/qr/status` whether it was read.
+- After an event ends the scanner page becomes "Add person": whoever may scan it adds a registered student who was missed (`addLate` in `qr-attendance.js`),
   until the Faculty Advisor decides. Such a record has no check-in time (`checkedInAt`) and is purple in Excel. The page address keeps the chosen event.
 - An event run by several clubs has one attendance list, saved under the club that owns the event. Clubs that accepted (`collaboratorIds`)
   scan into it, send their own members, and read and download it, and the people registered for it; nothing else of another club: `sharedEvents`, `takesPart` and `mayShow` in `services/content/collaboration.js`.
@@ -78,20 +81,20 @@ anything users see or do. Read all of this before changing code.
 - Role names on every page, sheet and message come from `services/staff/role-names.json`; `stageName` (`services/workflow/workflow-policy.js`) shows today's name for a stage saved with an old one.
   The dashboard of a role added in Admin is `client/views/dashboards/custom-role.jsx`, in the same design as the approval team's.
 - The scanner page opens for roles that take attendance and for whoever accepted a task (`mayScanAnEvent` in `server.js`); each sees only their own events, the administrator all.
-- There is one attendance scanner, `client/components/attendance/scanner.jsx`, for the scanner page and the admin tool. `reverse-attendance.jsx`
+- There is one attendance scanner, `client/components/attendance/scanner.jsx`, for the scanner page and the admin tool. `student-qr.jsx`
   next to it is the student's QR page and what both share.
 - Every Excel file has one design: `formatSheet` in `public/assets/js/spreadsheet-export.js` (report name, MIU logo, "Printed on"; the column names are in row `HEADER_ROW`), used by the server through
   `services/reports/sheets.js` and by the browser as `MiuSheets`. A sheet of people starts with the columns of `PERSON` there. Imports find the row of the column names by themselves.
 - Emails: only for what matters most (decided by the owner on 2026-12-24): a student accepted in a club, a rejected request, a certificate
   staff send to a graduate ("Send by email", `services/graduates/certificate-email.js`), and messages the administrator writes. A requester without a staff account also gets the final answer by email. All go through SMTP (`SMTP_*`,
-  `EMAIL_FROM`, `APP_BASE_URL`) with the one design in `services/platform/email-template.js`. The administrator's own designs for messages
-  are `SiteSetting` records (`services/platform/email-templates.js`); a message to several people is a separate email for each. One older than three days is never sent by itself.
+  `EMAIL_FROM`, `APP_BASE_URL`) with the one design in `services/platform/email-design.js`. The administrator's own designs for messages
+  are `SiteSetting` records (`services/platform/admin-emails.js`); a message to several people is a separate email for each. One older than three days is never sent by itself.
   Everything else is a notification: on the site, and a push through OneSignal (`createWorkflowPusher`). Nothing is sent when someone applies to a club.
 - Chats: a student with the administrator ("Help & support" on the profile, in Admin the tool of the same name) and a club's president or vice president
   with the offices of the approval team. `services/platform/chats.js` is the server and decides alone who may open one (`viewers`, `allowed`, `writes`): only the two
   sides, and the administrator, who looks at club chats without writing in them or marking them as read for the office (`adminReadAt` is only for their own list). Opening a dashboard "as" an office, they write as that office.
   Any office writes to any club, the Faculty Advisor only to their own clubs, a club only to its own advisor, the administrator to any club or student ("Start chat"). The browser side is `client/components/shared/chats.jsx` (load, send, end, the popup and the
-  numbers) and `chat.jsx` (how it looks). A number is red while a message is unseen and yellow while it has no answer; `layout.js` asks for them every half minute.
+  numbers) and `chat-messages.jsx` (how it looks). A number is red while a message is unseen and yellow while it has no answer; `layout.js` asks for them every half minute.
   No message is deleted: ending only closes a chat, and "Delete" takes it off the list of the side that pressed it (`personDeletedAt`, `officeDeletedAt`, `adminDeletedAt`, migration 025) until a new message. Files are checked by their first bytes and kept in `ChatFile` (migration 024). A new chat for another role goes through the same files.
 - `services/security/message-filter.js` refuses insults (Arabic, English, Franco) and spam in chats and in the comments of the Feed, stories and evaluations.
 - What a club must fill in before "Submit for review" is one list, `services/content/required-fields.json`: the forms (`content-studio.jsx`) and the server
@@ -115,7 +118,7 @@ anything users see or do. Read all of this before changing code.
   on a phone they then wait behind one button, and the search stays.
 - Everyone signs in with Google; only the administrator in `.env` has an email and password, on `/admin/login`. The sign-in page also has an email and password on localhost only. There is no password reset.
 - The one campus photo of the banners is `--campus-photo` in `27-shared-page-parts.css`, with its sky colours, size and fade; every banner, the dashboards' too, reads those names.
-- The student sign-in page pairs the Google button with MIU's main gate photograph and a row of club badges (`client/components/student/club-balloons.jsx`). It shows the first four open clubs in the home page's order (any club while none is open); tap a badge to open the club.
+- The student sign-in page pairs the Google button with MIU's main gate photograph and a row of club badges (`client/components/student/club-badges.jsx`). It shows the first four open clubs in the home page's order (any club while none is open); tap a badge to open the club.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
   Every popup has one frame (edge, burgundy header, title, round close button) in `client/styles/site-theme/29-popups.css`: a new popup only adds its name to the lists there.
@@ -173,7 +176,7 @@ done. Google sign-in only works on origins allowed in Google Cloud Console (`loc
 ## What is left
 
 **The home page is done.** Its three classic scripts are gone: `client/lib/home-data.js` keeps the data they
-shared, and `client/entries/homepage-copy.jsx` mounts the components. `clubs-page.js` and
+shared, and `client/entries/home-page.jsx` mounts the components. `clubs-page.js` and
 `auth-route-pending.js` must stay blocking head scripts (they run before paint).
 
 **Remaining classic scripts** (`public/assets/js/`):

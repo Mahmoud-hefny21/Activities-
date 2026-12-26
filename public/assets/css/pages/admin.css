@@ -512,7 +512,7 @@
   .ad-recipient button { flex: none; width: 24px; height: 24px; min-height: 0; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font: 700 16px/1 var(--ad-font); cursor: pointer; }
   .ad-recipient button:hover { background: var(--ad-surface); }
   .ad-private { margin: -8px 0 0; color: var(--ad-ink-3); font-size: 12.5px; }
-  /* A message is written inside the email as it arrives: always light (hence !important, against the dark theme), in the colours of services/platform/email-template.js. */
+  /* A message is written inside the email as it arrives: always light (hence !important, against the dark theme), in the colours of services/platform/email-design.js. */
   .ad-letter { color-scheme: light; display: grid; justify-items: start; gap: 12px; padding: 28px; border: 1px solid var(--ad-line); border-top: 4px solid #b3222f; border-radius: 4px 4px 14px 14px; background: #fff !important; color: #4a5170 !important; font: 400 16px/1.6 Arial, Helvetica, sans-serif; }
   .ad-letter img { width: 140px; height: auto; margin-bottom: 12px; }
   .ad-letter .ad-letter-banner { width: calc(100% + 56px); max-width: none; margin: -28px -28px 8px; }

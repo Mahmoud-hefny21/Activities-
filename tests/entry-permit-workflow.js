@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8').replace(/\r\n/g, '\n');
-const modelsSource = fs.readFileSync(path.join(root, 'models.js'), 'utf8').replace(/\r\n/g, '\n');
+const modelsSource = fs.readFileSync(path.join(root, 'database/app-models.js'), 'utf8').replace(/\r\n/g, '\n');
 const transitionMatch = serverSource.match(/function committeeNextStage\(role, action, record\) \{[\s\S]*?\n\}/);
 const prSkipMatch = serverSource.match(/function shouldSendPrApprovalToDean\(record\) \{[\s\S]*?\n\}/);
 const { canCommitteeAccess: canAccess } = require('../services/workflow/committee-workflow');

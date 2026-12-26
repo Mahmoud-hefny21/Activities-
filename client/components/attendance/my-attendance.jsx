@@ -2,14 +2,14 @@ import { useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { createStore, useStore } from '../../lib/store.js';
 import { countPortal } from '../../lib/count-portal.js';
+import { cairoToday } from '../../lib/helpers.js';
 
 let pending = null;
 const store = createStore(null);
 const publish = change => store.set({ ...store.get(), ...change });
 
 // Only what is still to come: check-in not over yet, or checked in and still inside.
-const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
-const upcoming = ({ attendance, checkIn, date }) => attendance?.verified ? attendance.checkoutStatus === 'open' : checkIn ? checkIn.state !== 'closed' : !date || date >= today();
+const upcoming = ({ attendance, checkIn, date }) => attendance?.verified ? attendance.checkoutStatus === 'open' : checkIn ? checkIn.state !== 'closed' : !date || date >= cairoToday();
 
 export function loadMyAttendance() {
   if (!document.getElementById('studentMyAttendanceList')) return Promise.resolve();

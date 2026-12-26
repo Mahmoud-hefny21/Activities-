@@ -162,7 +162,7 @@ test('strict validation rejects invalid text/types/booleans/options and duplicat
 test('editing a pending application retains removed answers and snapshots the original labels and values', async () => {
   const fs = require('node:fs'), vm = require('node:vm');
   const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const begin = source.indexOf("app.patch('/api/my-forms/:id',");
+  const begin = source.indexOf('async function requireMyForm(');
   const end = source.indexOf("app.delete('/api/my-forms/:id',", begin);
   const original = [{ key: 'why', label: 'Original text', value: 'Old answer' }, { key: 'deleted', label: 'Removed question', value: 'Keep this answer' }];
   const record = { id: 1, clubId: 1, committee: 'IT', status: 'pending', interviewed: false, answers: structuredClone(original) };
@@ -170,7 +170,7 @@ test('editing a pending application retains removed answers and snapshots the or
   let handler;
   vm.runInNewContext(source.slice(begin, end), {
     require: () => require('../services/clubs/club-questions'),
-    app: { patch(_path, _guard, callback) { handler = callback; } }, limitMyFormAccessAttempts() {},
+    app: { get() {}, patch(_path, _guard, callback) { handler = callback; } }, limitMyFormAccessAttempts() {},
     getMyFormToken: () => 'test-token', canManageMyForm: () => true, applications: [record],
     findMyFormByToken: async () => ({ application: record }),
     dbReady: true, Club: { findOne: () => query({ applicationFields: [q('why', 'Edited text')] }) },

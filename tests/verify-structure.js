@@ -73,7 +73,7 @@ for (const file of files) {
   for (const match of source.matchAll(/["'](\/(?:assets|components)\/[^"'\s`$]+)["']/g)) checkAsset(match[1], file);
 }
 const homepage = require('../services/platform/react-pages').publicPage('/index.html');
-const positions = ['/assets/js/auth-route-pending.js', '/assets/js/clubs-page.js', '/assets/react/dashboard-sidebar.js', '/assets/react/homepage-copy.js', '/assets/js/layout.js']
+const positions = ['/assets/js/auth-route-pending.js', '/assets/js/clubs-page.js', '/assets/react/dashboard-sidebar.js', '/assets/react/home-page.js', '/assets/js/layout.js']
   .map(url => homepage.indexOf(url));
 assert.doesNotMatch(homepage, /\/assets\/js\/app-(?:home|forms|dashboard)\.js/, 'The homepage uses the React entry');
 assert.ok(positions.every((pos, index) => pos >= 0 && (!index || pos > positions[index - 1])), 'Homepage guards and React entry load in order');

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createEmailGreeting, greetsAlready } = require('../services/platform/email-greeting');
-const { emailContent } = require('../services/platform/email-template');
+const { emailContent } = require('../services/platform/email-design');
 
 const query = value => { const chain = { select: () => chain, lean: async () => value }; return chain; };
 test('an email greets its recipient by name, from the student account or the club officers', async () => {

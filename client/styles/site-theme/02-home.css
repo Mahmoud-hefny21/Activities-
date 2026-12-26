@@ -17,39 +17,6 @@
   gap: 6px
 }
 
-.topbar-nav .nav-right .nav-profile-trigger {
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  gap: 5px;
-  width: auto;
-  min-width: 47px;
-  padding-inline: 4px 6px
-}
-
-.topbar-nav .nav-profile-trigger .nav-profile-chevron {
-  width: 13px;
-  height: 13px
-}
-
-.nav-profile-initial {
-  display: grid;
-  place-items: center;
-  min-width: 26px;
-  height: 26px;
-  padding: 2px;
-  border-radius: 50%;
-  background: var(--primary-100);
-  color: var(--primary-900);
-  font-size: .84rem;
-  font-weight: 800
-}
-
-:root[data-theme=dark] .nav-profile-initial {
-  background: #572630;
-  color: #ffdedf
-}
-
 .home-page:has(#homeView.active) .app-container {
   padding-top: 12px
 }
