@@ -3,7 +3,7 @@
 
 const VERSIONS = {
   '/assets/css/fonts.css': '20261226inter1',
-  '/assets/css/base.css': '20261226tidy1',
+  '/assets/css/base.css': '20261226quiz2',
   '/assets/css/content-pagination.css': '20261226tidy1',
   '/assets/css/dark-theme.css': '20261226tidy1',
   '/assets/css/event-modal.css': '20261225clean1',

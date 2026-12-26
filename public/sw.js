@@ -8,7 +8,7 @@ const PRECACHE_URLS = [
   OFFLINE_URL,
   '/assets/css/offline.css?v=20261216webp1',
   '/manifest.webmanifest',
-  '/assets/css/base.css?v=20261226tidy1',
+  '/assets/css/base.css?v=20261226quiz2',
   '/assets/css/fonts.css?v=20261226inter1',
   '/assets/fonts/inter-latin.woff2',
   '/assets/css/responsive.css?v=20261226tidy1',
