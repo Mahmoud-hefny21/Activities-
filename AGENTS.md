@@ -60,6 +60,7 @@ anything users see or do. Read all of this before changing code.
 - Whoever gets a role in a club (head, co-head, vice president, president) is in its members list: `openBadges().set` adds them (`services/clubs/new-member.js`).
   At every sign-in `syncPersonToClubs` (`server.js`) adds a leader who is still missing and fills in
   what their clubs do not know from the profile. It never replaces what a club or the university wrote; only an edit by the student does.
+  One exception: a Google sign-in proves the email, so a club list with the same MIU ID under a misspelled email nobody used gets the right one (`correctMisspelledEmail`).
 - "Senior" in a club (`memberType`) is a student in the last year of study, never a position: `isSenior` in `public/assets/js/student-fields.js` counts it from the
   MIU ID and the major each time the list is read (`buildClubMemberListing`). The `memberType` columns in the database are old: nothing writes or reads them.
 - Attendance: two hours after an event's end time, `autoCheckOut` (`services/attendance/event-attendance-context.js`, run with the scheduled

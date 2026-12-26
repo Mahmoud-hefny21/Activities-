@@ -3,7 +3,8 @@ const assert = require('node:assert/strict');
 const {
   syncStudentProfileFromMember,
   hydrateStudentProfileFromRosters,
-  syncRostersFromStudent
+  syncRostersFromStudent,
+  correctMisspelledEmail
 } = require('../services/accounts/student-profile-sync');
 
 function fakeStudentModel(rows) {
@@ -195,4 +196,27 @@ test('signing in only fills what a club does not know: a correction written in t
   assert.deepEqual(rosters[2], [{ email, name: 'Maria Adel Samir', major: 'Faculty of Dentistry', phone: '0111' }]);
   assert.deepEqual(saved, [1]);
   assert.deepEqual(updates, [[7, { phone: '0111' }]]);
+});
+
+test('a Google sign-in corrects the misspelled email in a club list, and only when the MIU ID proves it is the same student', async () => {
+  const right = 'sara2412345@miuegypt.edu.eg', wrong = 'sarra2412345@miuegypt.edu.eg', id = '2024/12345';
+  const run = async ({ twin = {}, staff = false, memberId = id, already = false } = {}) => {
+    const club = { id: 7, saved: 0, memberRoster: [{ email: wrong, universityId: memberId, phone: '1' }, ...(already ? [{ email: right, universityId: id }] : [])], async save() { this.saved += 1; } };
+    const accounts = [{ email: right }, { email: wrong, googleSub: null, lastLoginAt: null, ...twin }], cache = [{ id: 7, memberRoster: [] }];
+    const chain = value => ({ select() { return this; }, session: async () => value, lean: async () => value });
+    await correctMisspelledEmail({
+      Club: { find: filter => chain(club.memberRoster.some(m => m.email === filter['memberRoster.email']) ? [{ id: 7 }] : []), findOne: () => chain(club) },
+      StudentAccount: { find: filter => { assert.equal(filter.universityId, id); return chain(accounts.filter(a => a.email !== filter.email.$ne)); } },
+      ClubAccount: { exists: async () => staff }, clubs: cache,
+      persistence: { startSession: async () => ({ withTransaction: work => work(), endSession: async () => {} }) }
+    }, right);
+    return { email: club.memberRoster[0].email, saved: club.saved, cached: cache[0].memberRoster.length };
+  };
+  assert.deepEqual(await run(), { email: right, saved: 1, cached: 1 });
+  const untouched = { email: wrong, saved: 0, cached: 0 };
+  assert.deepEqual(await run({ twin: { googleSub: 'g' } }), untouched, 'someone signs in with that email');
+  assert.deepEqual(await run({ twin: { lastLoginAt: new Date() } }), untouched);
+  assert.deepEqual(await run({ staff: true }), untouched, 'that email has a role');
+  assert.deepEqual(await run({ memberId: '2024/99999' }), untouched, 'the club wrote another ID');
+  assert.deepEqual(await run({ already: true }), untouched, 'the student is in the list already');
 });

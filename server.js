@@ -7282,6 +7282,7 @@ async function completeGoogleSignIn(req, res, verifyIdentity) {
       return res.status(403).json({ message: 'This Google account could not be matched to a student account.' });
     }
     if (!await clearLoginSourceFailures(req, res)) return;
+    await require('./services/accounts/student-profile-sync').correctMisspelledEmail({ Club, StudentAccount, ClubAccount, persistence, clubs }, account.email);
     account = await require('./services/accounts/student-profile-sync').hydrateStudentProfileFromRosters(Club, StudentAccount, account, Application);
     req.securityActor = { email: account.email, role: 'student' };
     await recordSuccessfulSignIn('student', account.email);

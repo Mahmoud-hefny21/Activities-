@@ -172,6 +172,39 @@ async function syncRostersFromStudent({ Club, Application, persistence, clubs = 
   }
 }
 
+// A club sometimes spells a member's email wrong, and the import makes a second account for it. The MIU ID is part of the email, so once
+// Google proves the right email, lists that have the same ID under another email nobody ever signed in with get the right one.
+async function correctMisspelledEmail({ Club, StudentAccount, ClubAccount, persistence, clubs = [] }, provenEmail) {
+  const email = clean(provenEmail, 254).toLowerCase(), id = miuIdFromEmail(email);
+  if (!id) return;
+  try {
+    const twins = await StudentAccount.find({ universityId: id, email: { $ne: email } }).select('email googleSub lastLoginAt').lean();
+    for (const twin of twins) {
+      if (twin.googleSub || twin.lastLoginAt || miuIdFromEmail(twin.email) !== id || await ClubAccount.exists({ email: twin.email })) continue;
+      const wrong = entry => clean(entry.email, 254).toLowerCase() === twin.email && normalizeMiuId(clean(entry.universityId, 40)) === id;
+      for (const { id: clubId } of await Club.find({ 'memberRoster.email': twin.email }).select('id').lean()) {
+        const session = await persistence.startSession();
+        try {
+          let roster;
+          await session.withTransaction(async () => {
+            roster = null;
+            const club = await Club.findOne({ id: clubId }).select('memberRoster').session(session);
+            const members = club?.memberRoster || [], member = members.find(wrong);
+            if (!member || members.some(entry => clean(entry.email, 254).toLowerCase() === email)) return;
+            member.email = email;
+            await club.save({ session });
+            roster = club.memberRoster;
+          });
+          const cached = roster && clubs.find(club => club.id === clubId);
+          if (cached) cached.memberRoster = roster;
+        } finally { await session.endSession(); }
+      }
+    }
+  } catch (error) {
+    console.error('A misspelled email in a club list was not corrected:', error?.name || error);
+  }
+}
+
 async function saveApplicationProfile(StudentAccount, account, profile, session) {
   if (!Object.keys(profile).length) return;
   const saved = await StudentAccount.findOneAndUpdate(
@@ -189,5 +222,6 @@ module.exports = {
   syncStudentProfileFromMember,
   hydrateStudentProfileFromRosters,
   syncRostersFromStudent,
+  correctMisspelledEmail,
   saveApplicationProfile
 };
