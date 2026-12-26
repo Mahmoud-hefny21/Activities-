@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { passwordInputError, hashAccountPassword, verifyAccountPasswordSaved } = require('../accounts/account-passwords');
+const { hashAccountPassword } = require('../accounts/account-passwords');
 const { STAFF_ROUTES, STAFF_ROLE_LABELS, staffRoleAssignments } = require('./staff-google-auth');
 const { graduatedAmong, graduateMessage } = require('../graduates/graduate-check');
 const ROLE_LABELS = STAFF_ROLE_LABELS;
@@ -96,8 +96,6 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, Graduate, databaseR
     if (!databaseReady()) return res.status(503).json({ message: 'Staff accounts are temporarily unavailable.' });
     const validated = validateStaffAssignments(req.body || {});
     if (validated.error) return res.status(400).json({ message: validated.error });
-    const passwordError = passwordInputError(req.body);
-    if (passwordError) return res.status(400).json({ message: passwordError });
     const value = validated.value;
     let writeAcknowledged = false;
     try {
@@ -122,7 +120,6 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, Graduate, databaseR
         && await countOtherSoftwareDevelopmentAccounts(ClubAccount, value.email) < 1) {
         return res.status(409).json({ message: 'Keep at least one Software Development administrator account assigned before removing this role.' });
       }
-      const passwordFields = req.body.password ? await hashAccountPassword(req.body.password) : {};
       let saved;
       if (existing) {
         const currentSessionVersion = Number.isSafeInteger(Number(existing.sessionVersion)) ? Number(existing.sessionVersion) : 0;
@@ -131,29 +128,25 @@ function registerStaffAccountAdmin(app, { ClubAccount, Club, Graduate, databaseR
         const accountVersionFilter = { _id: existing._id, email: value.email, $or: versionMatch };
         if (existing.sessionVersion != null) accountVersionFilter.sessionVersion = currentSessionVersion;
         if (existing.updatedAt) accountVersionFilter.updatedAt = existing.updatedAt;
-        // Only a new password signs the person out: every request reads the roles again, so a role change needs no new sign-in.
+        // Every request reads the roles again, so a role change needs no new sign-in.
         saved = await ClubAccount.findOneAndUpdate(accountVersionFilter,
-          { $set: { ...value, ...passwordFields }, ...(req.body.password ? { $inc: { sessionVersion: 1 } } : {}) }, { new: true, runValidators: true }).lean();
+          { $set: value }, { new: true, runValidators: true }).lean();
         if (!saved) return res.status(409).json({ message: 'This account changed while saving. Reload its current roles and try again.' });
         writeAcknowledged = true;
       } else {
-        const secret = crypto.randomBytes(48).toString('base64url');
-        const credentials = req.body.password ? passwordFields : await hashAccountPassword(secret);
+        // Nobody knows this password: staff sign in with Google.
+        const credentials = await hashAccountPassword(crypto.randomBytes(48).toString('base64url'));
         const created = await ClubAccount.create({ ...value, ...credentials, sessionVersion: 0 });
         saved = created.toObject();
         writeAcknowledged = true;
       }
-      if (req.body.password) saved = await verifyAccountPasswordSaved(ClubAccount, saved, req.body.password);
       const verified = await verifyStaffAssignmentsSaved(ClubAccount, value.email, value.roleAssignments);
       if (Number(verified.sessionVersion || 0) !== Number(saved.sessionVersion || 0)) {
         throw new Error('STAFF_ASSIGNMENTS_SAVE_UNCONFIRMED');
       }
       refreshAccount(verified);
       const badgeNote = await badgeProblem(value.email, existing, verified);
-      const message = req.body.password
-          ? 'Account saved. Sign in with the new password or MIU Google.'
-          : 'Dashboard role saved. Sign in with MIU Google or the existing password.';
-      res.json({ ...publicAccount(verified), savedToDatabase: true, passwordUpdated: Boolean(req.body.password), message: message + badgeNote });
+      res.json({ ...publicAccount(verified), savedToDatabase: true, message: 'Dashboard role saved. Sign in with MIU Google.' + badgeNote });
     } catch (error) {
       res.status(error.code === 11000 ? 409 : 503).json({ message: writeAcknowledged
         ? 'The database acknowledged the write, but the final account state could not be verified. Reload the account before retrying.'

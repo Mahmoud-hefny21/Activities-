@@ -109,7 +109,7 @@ html.clubs-page #browseClubs .clubs-page-hero h1 em {
     line-height: 1.25
   }
 
-  #clubDetail .club-ref-event-info :is(p, .portal-meta, .club-ref-event-meta) {
+  #clubDetail .club-ref-event-info :is(p, .club-ref-event-meta) {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

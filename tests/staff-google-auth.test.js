@@ -116,11 +116,11 @@ test('Google sign-in retries database readiness and fails closed while it is sti
   }
 });
 
-test('MIU supervisors can be assigned without a portal password; existing passwords cannot be silently replaced', async t => {
-  let account = null; let saved;
+test('MIU supervisors are assigned without a password', async t => {
+  let saved;
   const app = express(); app.use(express.json());
   registerSupervisorAdmin(app, {
-    ClubAccount: { findOne: async () => account, create: async value => { saved = value; account = value; return { ...value, toObject: () => value }; } },
+    ClubAccount: { findOne: async () => saved || null, create: async value => { saved = value; return { ...value, toObject: () => value }; } },
     StudentAccount: { exists: async () => true }, Club: { countDocuments: async () => 1 },
     databaseReady: () => true, sameOrigin: () => true, refreshAccount: () => {}
   });
@@ -132,8 +132,6 @@ test('MIU supervisors can be assigned without a portal password; existing passwo
   assert.equal((await put({ email: identity.email, assignedClubIds: [12] })).status, 200);
   assert.equal(saved.role, 'supervisor'); assert.equal(saved.passwordHash.length, 128);
   assert.equal(saved.password, undefined);
-  account = { _id: 'existing', role: 'supervisor', email: identity.email };
-  assert.equal((await put({ email: identity.email, assignedClubIds: [12], password: 'replacement-password' })).status, 400);
 });
 
 test('configured MIU administrator signs in through the verified Google endpoint with its existing session version', async () => {

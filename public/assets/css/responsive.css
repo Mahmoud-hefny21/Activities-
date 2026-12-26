@@ -425,9 +425,7 @@
 
 /* Shared touch-friendly button sizing and wrapping across mobile pages. */
 @media (max-width: 760px) {
-  :is(.primary-btn, .secondary-btn, .submit-btn, .logout-btn, .delete-btn, .action-btn,
-      .preview-btn, .approve, .reject, .changes, .reopen-review, .return-review,
-      .text-button, .event-info-btn, .club-detail-apply, .club-rate-button) {
+  :is(.primary-btn, .secondary-btn, .submit-btn, .delete-btn, .action-btn, .preview-btn, .approve, .reject, .changes, .reopen-review, .return-review, .event-info-btn, .club-detail-apply, .club-rate-button) {
     box-sizing: border-box;
     min-width: 0;
     max-width: 100%;
@@ -443,10 +441,7 @@
     touch-action: manipulation;
   }
 
-  :is(.committee-top .top-actions, .president-form-actions,
-      .committee-head-actions, .committee-head-edit-actions, .form-actions,
-      .button-row, .button-group, .dialog-actions, .modal-actions, .card-actions,
-      .review-actions, .dashboard-actions) {
+  :is(.committee-top .top-actions, .president-form-actions, .committee-head-actions, .committee-head-edit-actions, .dialog-actions, .modal-actions, .card-actions) {
     box-sizing: border-box;
     display: flex;
     flex-wrap: wrap;
@@ -456,10 +451,7 @@
     min-width: 0;
   }
 
-  :is(.committee-top .top-actions, .president-form-actions,
-      .committee-head-actions, .committee-head-edit-actions, .form-actions,
-      .button-row, .button-group, .dialog-actions, .modal-actions, .card-actions,
-      .review-actions, .dashboard-actions) > :is(a, button, input[type="button"], input[type="submit"]) {
+  :is(.committee-top .top-actions, .president-form-actions, .committee-head-actions, .committee-head-edit-actions, .dialog-actions, .modal-actions, .card-actions) > :is(a, button, input[type="button"], input[type="submit"]) {
     box-sizing: border-box;
     flex: 1 1 140px;
     min-width: min(100%, 120px);
@@ -467,9 +459,7 @@
     margin-inline: 0;
   }
 
-  :is(.primary-btn, .secondary-btn, .submit-btn, .logout-btn, .delete-btn, .action-btn,
-      .preview-btn, .approve, .reject, .changes, .reopen-review, .return-review,
-      .event-info-btn, .club-detail-apply, .club-rate-button):disabled {
+  :is(.primary-btn, .secondary-btn, .submit-btn, .delete-btn, .action-btn, .preview-btn, .approve, .reject, .changes, .reopen-review, .return-review, .event-info-btn, .club-detail-apply, .club-rate-button):disabled {
     white-space: normal;
   }
 

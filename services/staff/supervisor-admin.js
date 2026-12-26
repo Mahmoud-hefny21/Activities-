@@ -1,5 +1,5 @@
 const crypto = require('crypto');
-const { passwordInputError, hashAccountPassword, verifyAccountPasswordSaved } = require('../accounts/account-passwords');
+const { hashAccountPassword } = require('../accounts/account-passwords');
 const { staffRoleAssignments } = require('./staff-google-auth');
 
 async function readPersistedAccount(ClubAccount, email) {
@@ -75,8 +75,6 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
     if (!databaseReady()) return res.status(503).json({ message: 'Database is temporarily unavailable.' });
     const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
     const ids = req.body.assignedClubIds;
-    const passwordError = passwordInputError(req.body);
-    if (passwordError) return res.status(400).json({ message: passwordError });
     if (Array.isArray(ids) && ids.length === 0) return res.status(400).json({ message: 'Select at least one club for this Faculty Advisor.' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254
       || !Array.isArray(ids) || ids.length > 200 || ids.some(id => !Number.isSafeInteger(id) || id <= 0)
@@ -84,17 +82,16 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
     let writeAcknowledged = false;
     try {
       const account = await ClubAccount.findOne({ email });
-      const googleOnly = /^[^\s@]+@miuegypt\.edu\.eg$/i.test(email) && !req.body.password;
-      if (!account && !googleOnly && await StudentAccount.exists({ email })) {
+      const miuEmail = /^[^\s@]+@miuegypt\.edu\.eg$/i.test(email);
+      if (!account && !miuEmail && await StudentAccount.exists({ email })) {
         return res.status(409).json({ message: 'This email belongs to another account role.' });
       }
       if (await Club.countDocuments({ id: { $in: ids } }) !== ids.length) {
         return res.status(400).json({ message: 'One or more selected clubs no longer exist.' });
       }
       let saved;
-      const passwordFields = req.body.password ? await hashAccountPassword(req.body.password) : {};
       if (account) {
-        // Assignment changes apply at the next request without signing out; a new password ends every session.
+        // Assignment changes apply at the next request without signing out.
         const assignments = staffRoleAssignments(account);
         const supervisorAssignment = { role: 'supervisor', assignedClubIds: ids, clubId: ids[0] || 0, committee: '' };
         const updatedAssignments = assignments.some(item => item.role === 'supervisor')
@@ -104,15 +101,13 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
         saved = await ClubAccount.findOneAndUpdate({ _id: account._id, sessionVersion: account.sessionVersion || 0, ...unchanged(account) },
           { $set: { role: primary.role, clubId: primary.clubId, assignedClubIds: primary.assignedClubIds,
             committee: primary.committee, roleAssignments: updatedAssignments,
-            ...(primary.role === 'supervisor' ? { assignedClubIds: ids, clubId: ids[0] || 0 } : {}), ...passwordFields }, ...(req.body.password ? { $inc: { sessionVersion: 1 } } : {}) },
+            ...(primary.role === 'supervisor' ? { assignedClubIds: ids, clubId: ids[0] || 0 } : {}) } },
           { new: true, runValidators: true });
         writeAcknowledged = Boolean(saved);
       } else {
-        const password = googleOnly ? crypto.randomBytes(48).toString('base64url') : req.body.password;
-        if (typeof password !== 'string' || password.length < 12 || password.length > 200) {
-          return res.status(400).json({ message: 'Use a password between 12 and 200 characters, or leave it empty for MIU Google sign-in.' });
-        }
-        const credentials = req.body.password ? passwordFields : await hashAccountPassword(password);
+        if (!miuEmail) return res.status(400).json({ message: 'Use an MIU email: staff sign in with Google.' });
+        // Nobody knows this password: staff sign in with Google.
+        const credentials = await hashAccountPassword(crypto.randomBytes(48).toString('base64url'));
         saved = await ClubAccount.create({ email, role: 'supervisor', assignedClubIds: ids,
           clubId: ids[0] || 0, roleAssignments: [{ role: 'supervisor', assignedClubIds: ids, clubId: ids[0] || 0, committee: '' }], ...credentials });
         writeAcknowledged = true;
@@ -124,12 +119,11 @@ function registerSupervisorAdmin(app, { ClubAccount, StudentAccount, Club, datab
             ? { role: 'supervisor', assignedClubIds: ids, clubId: ids[0] || 0, committee: '' } : item)
           : [...staffRoleAssignments(account), { role: 'supervisor', assignedClubIds: ids, clubId: ids[0] || 0, committee: '' }])
         : [{ role: 'supervisor', assignedClubIds: ids, clubId: ids[0] || 0, committee: '' }];
-      if (req.body.password) await verifyAccountPasswordSaved(ClubAccount, saved, req.body.password);
       const verified = await verifyAssignments(ClubAccount, email, expectedAssignments);
       if (Number(verified.sessionVersion || 0) !== Number(saved.sessionVersion || 0)) throw new Error('SUPERVISOR_SAVE_UNCONFIRMED');
       refreshAccount(verified);
       res.json({ email: verified.email, assignedClubIds: verified.assignedClubIds,
-        savedToDatabase: true, passwordUpdated: Boolean(req.body.password), message: req.body.password ? 'Account saved. Use the new password to sign in.' : account ? 'Assignments saved. The existing password was kept; MIU accounts can also use Google.' : 'Account saved. Use MIU Google sign-in.' });
+        savedToDatabase: true, message: account ? 'Assignments saved.' : 'Account saved. Use MIU Google sign-in.' });
     } catch (error) {
       res.status(error.code === 11000 ? 409 : 503).json({ message: writeAcknowledged
         ? 'The database acknowledged the assignment write, but the final saved state could not be verified. Reload before retrying.'

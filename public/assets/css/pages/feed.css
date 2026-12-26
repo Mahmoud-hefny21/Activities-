@@ -245,9 +245,9 @@
 .social-feed-page #communityFeedList:not([data-post-view]) .feed-author-date { color: var(--text-muted); }
 html body #communityFeedList .feed-social-body { padding: 0; }
 html body #communityFeedList .feed-carousel-track { border-radius: 0; }
-html body #communityFeedList :is(.feed-carousel .feed-photo, .feed-brand-media) { aspect-ratio: 1 / 1; border-radius: 0; background: #000; }
+html body #communityFeedList :is(.feed-carousel .feed-photo) { aspect-ratio: 1 / 1; border-radius: 0; background: #000; }
 .social-feed-page #communityFeedList:not([data-post-view]) .feed-carousel-track { border-radius: 10px; }
-.social-feed-page #communityFeedList:not([data-post-view]) :is(.feed-carousel .feed-photo, .feed-brand-media) { aspect-ratio: 6 / 5; }
+.social-feed-page #communityFeedList:not([data-post-view]) :is(.feed-carousel .feed-photo) { aspect-ratio: 6 / 5; }
 html body #communityFeedList .feed-carousel .feed-photo img { width: 100%; height: 100%; object-fit: cover; }
 html body #communityFeedList .feed-carousel .feed-photo :is(video, .feed-video-preview, .feed-video-preview img) { width: 100%; height: 100%; object-fit: cover; }
 html body #communityFeedList .feed-carousel-dots { margin: 8px 0 0; }
@@ -307,7 +307,7 @@ html body .feed-post-view-body > .feed-social-card { margin: 0; border: 0 !impor
 html body .feed-post-view-body .feed-caption { display: block; -webkit-line-clamp: unset; line-clamp: unset; overflow: visible; max-height: none; white-space: pre-wrap; }
 html body .feed-post-view-body .feed-social-body { padding: 0; }
 html body .feed-post-view-body .feed-carousel-track { border-radius: 0; }
-html body .feed-post-view-body :is(.feed-carousel .feed-photo, .feed-brand-media) { aspect-ratio: 1 / 1; border-radius: 0; background: #000; }
+html body .feed-post-view-body :is(.feed-carousel .feed-photo) { aspect-ratio: 1 / 1; border-radius: 0; background: #000; }
 html body .feed-post-view-body .feed-carousel .feed-photo img { width: 100%; height: 100%; object-fit: cover; }
 
 /* Comments: MIU Hub burgundy header, sleek pill sort control, circular close button. */

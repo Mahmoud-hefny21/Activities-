@@ -24,14 +24,7 @@ p { text-wrap: pretty; }
 .app-container { max-width: 1280px; }
 
 /* Shared surfaces keep public, account, and administration screens related. */
-body :is(
-  .welcome-box, .hero-panel, .committee-card, .app-form-card, .admin-panel,
-  .admin-settings-form, .club-login-panel, .content-card,
-  .event-timeline-content, .feed-timeline-content, .event-page-content,
-  .event-modal-panel, .modal-card, .calendar-panel, .empty-state,
-  .summary-card, .stat-box, .stat-card, .detail-box, .application-card,
-  .head-applicant-card, .record-card, .report-card
-) {
+body :is(.welcome-box, .hero-panel, .committee-card, .app-form-card, .admin-panel, .club-login-panel, .content-card, .event-page-content, .event-modal-panel, .modal-card, .calendar-panel, .empty-state, .stat-box, .detail-box, .application-card, .head-applicant-card) {
   border-color: var(--border-color);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-sm);
@@ -39,11 +32,11 @@ body :is(
 body :is(.welcome-box, .hero-panel) { padding: clamp(20px, 3vw, 32px); }
 body :is(.welcome-box, .hero-panel) > :is(h1, h2) { margin-top: 0; }
 body :is(.welcome-box, .hero-panel) > p { color: var(--text-muted); line-height: 1.65; }
-body :is(.admin-header, .section-header, .admin-section-heading) { row-gap: 10px; }
-body :is(.admin-panel, .admin-settings-form, .content-card, .empty-state) { min-width: 0; }
+body :is(.admin-header, .admin-section-heading) { row-gap: 10px; }
+body :is(.admin-panel, .content-card, .empty-state) { min-width: 0; }
 
 /* Predictable action sizing and states; icon-only controls keep their own sizing. */
-body :is(.primary-btn, .secondary-btn, .submit-btn, .action-btn, .delete-btn, .logout-btn) {
+body :is(.primary-btn, .secondary-btn, .submit-btn, .action-btn, .delete-btn) {
   min-height: 42px;
   padding: 9px 15px;
   border-radius: 11px;
@@ -82,7 +75,7 @@ body table:not(.calendar-grid) { border-collapse: separate; border-spacing: 0; }
 body table:not(.calendar-grid) :is(th, td) { padding: 10px 12px; border-color: var(--border-color); vertical-align: middle; }
 body table:not(.calendar-grid) th { background: var(--bg-soft); color: var(--text-main); font-weight: 750; text-align: left; }
 body table:not(.calendar-grid) tbody tr:nth-child(even) { background: color-mix(in srgb, var(--bg-soft) 48%, transparent); }
-body :is(.badge, .status-pill, .feed-post-type) { border-radius: 999px; font-weight: 700; }
+body :is(.badge, .status-pill) { border-radius: 999px; font-weight: 700; }
 
 /* Shared navigation refinements without changing destinations or menu behavior. */
 .topbar-nav { box-shadow: 0 1px 8px rgba(17, 31, 52, .07); }
@@ -308,11 +301,11 @@ body:has(#calendarModal:not(.hidden)) :is(.quiz-launcher-circle, .quiz-launcher-
   body { font-size: .94rem; }
   .app-container { padding: 18px clamp(12px, 4vw, 20px) 34px; }
   body :is(.welcome-box, .hero-panel) { margin-bottom: 18px; padding: 20px 17px; border-radius: 17px; }
-  body :is(.admin-panel, .admin-settings-form, .app-form-card, .content-card) { border-radius: 15px; }
-  body :is(.admin-grid, .dashboard-grid, .form-grid, .form-row) { min-width: 0; }
+  body :is(.admin-panel, .app-form-card, .content-card) { border-radius: 15px; }
+  body :is(.form-row) { min-width: 0; }
   body :is(.field-group, .modal-field) { min-width: 0; }
-  body :is(.primary-btn, .secondary-btn, .submit-btn, .action-btn, .delete-btn, .logout-btn) { max-width: 100%; white-space: normal; }
-  body :is(.admin-header, .section-header, .admin-section-heading) { align-items: flex-start; }
+  body :is(.primary-btn, .secondary-btn, .submit-btn, .action-btn, .delete-btn) { max-width: 100%; white-space: normal; }
+  body :is(.admin-header, .admin-section-heading) { align-items: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }

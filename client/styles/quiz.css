@@ -252,5 +252,4 @@ html.quiz-scroll-lock .quiz-launcher-circle,
 [data-task-entry][hidden] { display: none !important; }
 
 /* Utility classes that replace inline style attributes (keeps the pages free of inline styles). */
-.u-end-note { text-align: right; margin-top: 10px; }
 .u-gap-above { margin-top: 10px; }

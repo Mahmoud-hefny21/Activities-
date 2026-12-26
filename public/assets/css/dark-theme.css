@@ -75,7 +75,7 @@
 
 :root[data-theme="dark"] body { color-scheme: dark; }
 :root[data-theme="dark"] body :is(h1, h2, h3, h4, h5, h6, strong, b, label, legend) { color: var(--text-main) !important; }
-:root[data-theme="dark"] body :is(p, small, .subtitle, .muted, .text-muted, .record-meta, .applicant-meta, .club-description, .club-tagline, .detail-meta, .detail-tagline, .event-slide-meta, .event-tile-desc, .event-page-description) { color: var(--text-muted) !important; }
+:root[data-theme="dark"] body :is(p, small, .subtitle, .muted, .record-meta, .club-description, .club-tagline, .detail-meta, .detail-tagline, .event-slide-meta, .event-page-description) { color: var(--text-muted) !important; }
 :root[data-theme="dark"] .nav-link { color: #c6d2e2 !important; }
 :root[data-theme="dark"] .nav-link:hover { background: #1b293d !important; color: #fff !important; }
 :root[data-theme="dark"] .nav-link.active { background: rgba(185, 28, 28, .24) !important; color: var(--miu-dark-accent) !important; }
@@ -133,7 +133,7 @@
   background-color: var(--bg-soft) !important;
   color: var(--text-main) !important;
 }
-:root[data-theme="dark"] body :is(.topbar-nav, .brand-wrap) { background-color: rgba(17, 27, 43, .94) !important; backdrop-filter: blur(14px); }
+:root[data-theme="dark"] body :is(.topbar-nav) { background-color: rgba(17, 27, 43, .94) !important; backdrop-filter: blur(14px); }
 
 /* theme.js picks the logo: the white MIU logo on dark areas, the red one on white boxes. */
 :root[data-theme="dark"] img[src*="/assets/img/brand/miu-logo-dark.webp"] {
@@ -199,7 +199,7 @@
 :root[data-theme="dark"] input[type="radio"] { accent-color: #e5434e; }
 
 /* Buttons, tags, states, and data views. */
-:root[data-theme="dark"] body :is(.secondary-btn, .logout-btn, .slide-arrow, .event-info-btn, .today-event-chip, .calendar-more, .tab-btn:not(.active), .record-actions button, .application-question-controls button) {
+:root[data-theme="dark"] body :is(.secondary-btn, .slide-arrow, .event-info-btn, .today-event-chip, .calendar-more, .tab-btn:not(.active), .record-actions button, .application-question-controls button) {
   background-color: var(--bg-soft) !important;
   color: var(--text-main) !important;
   border-color: var(--border-color) !important;
@@ -208,7 +208,7 @@
 :root[data-theme="dark"] body :is(.status-pill.status-pending, .is-pending, .committee-approval-row > strong.is-pending) { background: rgba(217, 119, 6, .2) !important; color: #ffd279 !important; border-color: rgba(243, 187, 83, .35) !important; }
 :root[data-theme="dark"] body :is(.status-pill.status-accepted, .is-approved, .committee-approval-row > strong.is-approved) { background: rgba(22, 163, 74, .18) !important; color: #72e2a8 !important; border-color: rgba(74, 222, 153, .3) !important; }
 :root[data-theme="dark"] body :is(.status-pill.status-rejected, .danger, .delete-request) { background: rgba(220, 38, 38, .16) !important; color: var(--miu-dark-accent) !important; border-color: rgba(255, 126, 135, .35) !important; }
-:root[data-theme="dark"] body :is(.content-type-badge.event, .today-event-badge) { background: rgba(37, 99, 235, .2) !important; color: #9bbcff !important; }
+:root[data-theme="dark"] body :is(.content-type-badge.event) { background: rgba(37, 99, 235, .2) !important; color: #9bbcff !important; }
 :root[data-theme="dark"] body .event-attendance-status { border-color: rgba(96, 165, 250, .3) !important; background: rgba(37, 99, 235, .2) !important; color: #9bbcff !important; }
 :root[data-theme="dark"] body .content-type-badge.feed { background: rgba(124, 58, 237, .2) !important; color: #c5a8ff !important; }
 :root[data-theme="dark"] body .content-type-badge.sponsor { background: rgba(217, 119, 6, .2) !important; color: #ffd279 !important; }
@@ -220,13 +220,13 @@
 :root[data-theme="dark"] body :is(.status-published, .type-feed) { background: rgba(22, 163, 74, .18) !important; color: #72e2a8 !important; }
 :root[data-theme="dark"] body .type-event { background: rgba(37, 99, 235, .2) !important; color: #9bbcff !important; }
 :root[data-theme="dark"] body .module-nav a.is-active { background: #a92531 !important; color: #fff !important; border-color: #a92531 !important; }
-:root[data-theme="dark"] body :is(.event-timeline-title, .feed-timeline-title, .event-tile-body strong, .post-tile-label, .post-detail h4, .detail-section h3, .event-page-copy h1, .feed-timeline-head h2, .committee-top h2, .committee-timeline-description) { color: var(--text-main) !important; }
-:root[data-theme="dark"] body :is(.event-timeline-meta, .event-timeline-location, .feed-timeline-text, .post-detail p, .event-slide-copy p, .event-slide-meta, .calendar-day-event-copy span, .committee-timeline-date, .committee-timeline-empty, .dashboard-sync-head p) { color: var(--text-muted) !important; }
-:root[data-theme="dark"] body :is(.calendar-day, .calendar-detail, .calendar-detail-card, .calendar-day-event, .feed-timeline-marker, .event-timeline-marker) { border-color: var(--border-color) !important; }
-:root[data-theme="dark"] body :is(.calendar-day-event, .calendar-event) { background: var(--bg-soft) !important; color: var(--text-main) !important; }
+:root[data-theme="dark"] body :is(.feed-timeline-title, .post-tile-label, .post-detail h4, .detail-section h3, .event-page-copy h1, .committee-top h2, .committee-timeline-description) { color: var(--text-main) !important; }
+:root[data-theme="dark"] body :is(.event-timeline-location, .post-detail p, .event-slide-copy p, .event-slide-meta, .calendar-day-event-copy span, .committee-timeline-date, .committee-timeline-empty) { color: var(--text-muted) !important; }
+:root[data-theme="dark"] body :is(.calendar-day) { border-color: var(--border-color) !important; }
+:root[data-theme="dark"] body :is(.calendar-event) { background: var(--bg-soft) !important; color: var(--text-main) !important; }
 :root[data-theme="dark"] body :is(.calendar-day-event-option, .calendar-month-filter > button, .calendar-month-filter select) { background: var(--bg-soft) !important; color: var(--text-main) !important; border-color: var(--border-color) !important; }
 :root[data-theme="dark"] body :is(.calendar-month-filter > strong, .calendar-month-filter label, .calendar-month-prompt) { color: var(--text-muted) !important; }
-:root[data-theme="dark"] body :is(.event-modal-club, .event-detail-club, .event-timeline-link, .event-tile-date, .event-slide-club) { color: #f07880 !important; }
+:root[data-theme="dark"] body :is(.event-modal-club, .event-detail-club, .event-slide-club) { color: #f07880 !important; }
 :root[data-theme="dark"] body :is(.event-modal-meta, .event-modal-description) { color: var(--text-muted) !important; }
 :root[data-theme="dark"] body .event-page-status { color: #f07880 !important; }
 :root[data-theme="dark"] body .event-modal { background: rgba(2, 6, 15, .76) !important; }

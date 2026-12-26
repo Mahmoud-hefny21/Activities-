@@ -10,10 +10,9 @@ const { registerStaffAccountAdmin } = require('../services/staff/staff-account-a
 const { matchesAccountPassword, hashAccountPassword } = require('../services/accounts/account-passwords');
 const source = fs.readFileSync(require.resolve('../server'), 'utf8');
 const firstPassword = 'Test-first-password-123';
-const secondPassword = 'Test-second-password-456';
 
 async function fixture(t) {
-  const records = new Map(); let available = true; let failConfirmation = false; let studentShadow = null;
+  const records = new Map(); let failConfirmation = false; let studentShadow = null;
   function query(value, { confirmation = false } = {}) {
     return { select() { return this; }, sort() { return this; },
       async lean() { if (confirmation && failConfirmation) throw new Error('READ_CONFIRMATION_FAILED'); return value?.toObject ? value.toObject() : value; },
@@ -45,7 +44,7 @@ async function fixture(t) {
   vm.runInContext(source.slice(start, end), context);
   app.use('/api/admin', (req, res, next) => req.headers['x-admin'] === 'yes' ? next() : res.status(403).json({ message: 'Admin required' }));
   const deps = { ClubAccount, Graduate: require('./helpers/graduates.cjs').graduatesOf(), Club: { countDocuments: async () => 1 }, StudentAccount: { exists: async () => false },
-    databaseReady: () => available, sameOrigin: () => true, refreshAccount: account => { context.clubAccounts = [account]; } };
+    databaseReady: () => true, sameOrigin: () => true, refreshAccount: account => { context.clubAccounts = [account]; } };
   registerSupervisorAdmin(app, deps); registerStaffAccountAdmin(app, deps);
   const server = await new Promise(resolve => { const instance = app.listen(0, '127.0.0.1', () => resolve(instance)); });
   t.after(() => new Promise(resolve => server.close(resolve)));
@@ -55,56 +54,27 @@ async function fixture(t) {
     });
     return { status: response.status, body: await response.json() };
   }
-  return { records, request, context, fail: () => { failConfirmation = true; },
-    offline: () => { available = false; context.dbReady = false; }, shadow: value => { studentShadow = value; } };
+  return { records, request, fail: () => { failConfirmation = true; },
+    shadow: value => { studentShadow = value; } };
 }
 
-test('supervisor creation saves a usable password; replacement rejects the old password and preserves Google binding', async t => {
+test('no staff account gets a password from Admin: the one that is sent is ignored', async t => {
   const state = await fixture(t);
-  const email = 'test-supervisor@edu.eg';
-  const payload = { email, assignedClubIds: [1], password: firstPassword, confirmPassword: firstPassword };
-  const created = await state.request('/api/admin/supervisors', payload);
-  assert.equal(created.status, 200); assert.equal(created.body.savedToDatabase, true); assert.equal(created.body.passwordUpdated, true);
-  assert.equal((await state.request('/api/auth/login', { email, password: firstPassword }, 'POST')).status, 200);
-  const original = state.records.get(email).toObject();
-  state.records.get(email).googleSub = 'preserved-google-subject';
-  const updated = await state.request('/api/admin/supervisors', { ...payload, password: secondPassword, confirmPassword: secondPassword });
-  assert.equal(updated.status, 200); assert.equal(updated.body.savedToDatabase, true);
-  const saved = state.records.get(email);
-  assert.notEqual(saved.salt, original.salt); assert.notEqual(saved.passwordHash, original.passwordHash);
-  assert.equal(saved.googleSub, 'preserved-google-subject'); assert.equal(saved.sessionVersion, original.sessionVersion + 1);
-  assert.equal((await state.request('/api/auth/login', { email, password: firstPassword }, 'POST')).status, 401);
-  assert.equal((await state.request('/api/auth/login', { email, password: secondPassword }, 'POST')).status, 200);
-  state.context.clubAccounts = [original];
-  state.offline();
-  assert.equal((await state.request('/api/auth/login', { email, password: firstPassword }, 'POST')).status, 503);
-});
-test('every dashboard role can be created with an explicit password and sign in immediately', async t => {
-  const state = await fixture(t);
-  for (const role of ['president', 'head', 'supervisor', 'pr', 'english', 'security', 'sso', 'dean', 'software_development']) {
-    const email = `${role}@miuegypt.edu.eg`;
-    const result = await state.request('/api/admin/staff-accounts', { email, role,
-      assignedClubIds: ['president', 'head', 'supervisor'].includes(role) ? [1] : [], committee: 'IT',
-      password: firstPassword, confirmPassword: firstPassword });
-    assert.equal(result.status, 200, role);
-    const login = await state.request('/api/auth/login', { email, password: firstPassword }, 'POST');
-    assert.equal(login.status, 200, role); assert.equal(login.body.role, role);
+  for (const [path, role] of [['/api/admin/supervisors', 'supervisor'], ['/api/admin/staff-accounts', 'pr'], ['/api/admin/staff-accounts', 'president']]) {
+    const email = `${role}@miuegypt.edu.eg`, payload = { email, role, assignedClubIds: role === 'pr' ? [] : [1], password: firstPassword, confirmPassword: firstPassword };
+    for (const time of ['created', 'edited']) assert.equal((await state.request(path, payload)).status, 200, `${role} ${time}`);
+    assert.equal(state.records.get(email).sessionVersion, 0, 'an edit signs nobody out');
+    assert.equal((await state.request('/api/auth/login', { email, password: firstPassword }, 'POST')).status, 401, role);
   }
+  assert.equal((await state.request('/api/admin/supervisors', { email: 'someone@edu.eg', assignedClubIds: [1], password: firstPassword })).status, 400, 'only an MIU email can sign in');
 });
-test('confirmation mismatch never writes; an unconfirmed database read never reports success', async t => {
-  const state = await fixture(t);
-  const payload = { email: 'staff@miuegypt.edu.eg', role: 'pr', assignedClubIds: [], password: firstPassword, confirmPassword: 'different-password' };
-  assert.equal((await state.request('/api/admin/staff-accounts', payload)).status, 400);
-  assert.equal(state.records.size, 0);
-  state.fail();
-  assert.equal((await state.request('/api/admin/staff-accounts', { ...payload, confirmPassword: firstPassword })).status, 503);
+test('an unconfirmed database read never reports success', async t => {
+  const state = await fixture(t); state.fail();
+  assert.equal((await state.request('/api/admin/staff-accounts', { email: 'staff@miuegypt.edu.eg', role: 'pr', assignedClubIds: [] })).status, 503);
 });
-test('blank password preserves the existing password; a student record cannot revive an old staff password', async t => {
+test('a student record cannot sign in to a staff account', async t => {
   const state = await fixture(t); const email = 'staff@miuegypt.edu.eg';
-  const payload = { email, role: 'pr', assignedClubIds: [], password: secondPassword, confirmPassword: secondPassword };
-  assert.equal((await state.request('/api/admin/staff-accounts', payload)).status, 200);
-  assert.equal((await state.request('/api/admin/staff-accounts', { ...payload, password: '', confirmPassword: '' })).status, 200);
+  assert.equal((await state.request('/api/admin/staff-accounts', { email, role: 'pr', assignedClubIds: [] })).status, 200);
   state.shadow({ email, ...await hashAccountPassword(firstPassword) });
   assert.equal((await state.request('/api/auth/login', { email, password: firstPassword }, 'POST')).status, 401);
-  assert.equal((await state.request('/api/auth/login', { email, password: secondPassword }, 'POST')).status, 200);
 });

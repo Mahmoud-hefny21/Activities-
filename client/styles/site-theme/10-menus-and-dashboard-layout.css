@@ -113,7 +113,7 @@
   }
 
   html body :is(.committee-sidebar, .president-sidebar, .student-dashboard-sidebar):not(.mobile-dashboard-drawer)
-    :is(h2, h3, h4, p, small, strong, .staff-sidebar-group, .president-sidebar-title, .president-sidebar-group-title, .student-sidebar-label) {
+    :is(h2, h3, h4, p, small, strong, .president-sidebar-title, .president-sidebar-group-title, .student-sidebar-label) {
     color: rgba(255, 255, 255, .78) !important;
   }
 
@@ -383,7 +383,7 @@
     grid-row: 1 / span 2 !important;
     align-self: stretch !important;
   }
-  html body #headDashboardView .president-dashboard-layout.is-president > :is(.president-dashboard-header, .president-dashboard-main) {
+  html body #headDashboardView .president-dashboard-layout.is-president > :is(.president-dashboard-main) {
     grid-column: 2 !important;
     margin-block: 0 !important;
   }

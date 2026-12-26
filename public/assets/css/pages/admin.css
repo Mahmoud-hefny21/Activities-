@@ -604,7 +604,6 @@
   .ad-questions .ad-switch { background: var(--ad-surface); }
   .ad-form-actions select.ad-input { width: auto; border-radius: 999px; font-weight: 650; }
   .ad-form-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
-  .ad-narrow { max-width: 860px; }
   .ad-inline { display: flex; align-items: center; gap: 8px; }
   .ad-inline :is(select, .miu-select-ui) { width: 220px; }
 

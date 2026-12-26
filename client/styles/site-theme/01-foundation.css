@@ -162,38 +162,38 @@ h1, h2 {
   transition: background-color .18s var(--miu-ease), border-color .18s var(--miu-ease), transform .18s var(--miu-ease)
 }
 
-:root:not([data-theme=dark]) :is(.secondary-btn, .btn-secondary) {
+:root:not([data-theme=dark]) :is(.secondary-btn) {
   background: #fff !important;
   border: 1px solid var(--primary-200) !important;
   color: var(--miu-burgundy) !important
 }
 
-:root:not([data-theme=dark]) :is(.secondary-btn, .btn-secondary):hover:not(:disabled) {
+:root:not([data-theme=dark]) :is(.secondary-btn):hover:not(:disabled) {
   background: var(--miu-blush) !important;
   border-color: var(--primary-700) !important
 }
 
-:is(.primary-btn, .secondary-btn, .btn-primary, .btn-secondary):focus-visible {
+:is(.primary-btn, .secondary-btn):focus-visible {
   outline: 3px solid rgba(155, 28, 44, .35) !important;
   outline-offset: 2px
 }
 
-:root:not([data-theme=dark]) :is(.admin-panel, .club-card, .summary-card, .club-detail-card, .event-card, .feed-card, .feed-post, .sponsor-card, .booth-card, .listing-card, .content-card, .dashboard-card, .stat-card, .panel, .card) {
+:root:not([data-theme=dark]) :is(.admin-panel, .club-card, .club-detail-card, .feed-card, .content-card, .panel, .card) {
   background: #fff;
   border: 1px solid var(--miu-line) !important;
   box-shadow: var(--miu-card-shadow) !important
 }
 
-:is(.admin-panel, .club-card, .club-detail-card, .event-card, .feed-card, .feed-post, .sponsor-card, .booth-card, .listing-card, .content-card, .dashboard-card) {
+:is(.admin-panel, .club-card, .club-detail-card, .feed-card, .content-card) {
   border-radius: var(--miu-radius-card) !important
 }
 
-:is(.club-card, .event-card, .feed-card, .sponsor-card, .booth-card, .listing-card, .summary-card) {
+:is(.club-card, .feed-card) {
   transition: transform .22s var(--miu-ease), box-shadow .22s var(--miu-ease)
 }
 
 @media (hover:hover) {
-  :is(.club-card, .event-card, .sponsor-card, .booth-card, .listing-card, .summary-card):hover {
+  :is(.club-card):hover {
     transform: translateY(-3px);
     box-shadow: var(--miu-card-shadow-hover) !important
   }
@@ -203,7 +203,7 @@ h1, h2 {
   position: relative
 }
 
-:is(.student-dashboard-section>h2, .student-dashboard-section>header h2, .section-title)::before {
+:is(.student-dashboard-section>h2, .student-dashboard-section>header h2)::before {
   content: "";
   display: inline-block;
   width: 4px;
@@ -226,22 +226,22 @@ h1, h2 {
   transition: background-color .18s var(--miu-ease), color .18s var(--miu-ease), box-shadow .18s var(--miu-ease)
 }
 
-:root:not([data-theme=dark]) :is(.category-chips button, .chip, .filter-chip, .tab-button, [role=tab]) {
+:root:not([data-theme=dark]) :is(.category-chips button, .chip, [role=tab]) {
   background: #fff;
   border: 1px solid var(--miu-line) !important;
   color: var(--miu-navy-soft)
 }
 
-:root:not([data-theme=dark]) :is(.category-chips button, .chip, .filter-chip, .tab-button, [role=tab]):hover {
+:root:not([data-theme=dark]) :is(.category-chips button, .chip, [role=tab]):hover {
   background: var(--miu-blush);
   color: var(--miu-burgundy)
 }
 
-:is(.category-chips button, .chip, .filter-chip, .tab-button, [role=tab]):is(.active, .is-active, [aria-pressed=true], [aria-selected=true]) {
+:is(.category-chips button, .chip, [role=tab]):is(.active, .is-active, [aria-pressed=true], [aria-selected=true]) {
   box-shadow: none !important
 }
 
-:root:not([data-theme=dark]) :is(.category-chips button, .chip, .filter-chip, .tab-button, [role=tab]):is(.active, .is-active, [aria-pressed=true], [aria-selected=true]) {
+:root:not([data-theme=dark]) :is(.category-chips button, .chip, [role=tab]):is(.active, .is-active, [aria-pressed=true], [aria-selected=true]) {
   background: var(--miu-grad) !important;
   color: #fff !important;
   border-color: transparent !important;
@@ -429,7 +429,7 @@ table {
   border-radius: 22px !important
 }
 
-:root:not([data-theme=dark]) :is(dialog, .modal-content, .event-modal-panel) {
+:root:not([data-theme=dark]) :is(dialog, .event-modal-panel) {
   border: 1px solid var(--miu-line) !important;
   box-shadow: var(--shadow-xl) !important
 }

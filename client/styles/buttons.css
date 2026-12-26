@@ -182,18 +182,3 @@ button:disabled,
   box-shadow: none !important;
 }
 
-.text-button {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-weight: 600;
-  font-size: 0.88rem;
-  cursor: pointer;
-  text-decoration: underline;
-  padding: 4px 8px;
-}
-
-.text-button:hover {
-  color: var(--primary-700);
-}
-

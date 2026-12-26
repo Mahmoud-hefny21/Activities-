@@ -119,13 +119,7 @@ dialog::backdrop {
 
 /* Keep action buttons aligned and easy to tap in cards on narrow screens. */
 @media (max-width: 600px) {
-  :is(.committee-dashboard-layout, .admin-v2) :is(
-    .committee-top .top-actions, .president-form-actions,
-    .committee-head-actions, .committee-head-edit-actions, .form-actions,
-    .button-row, .button-group, .dialog-actions, .modal-actions, .card-actions,
-    .review-actions, .dashboard-actions, .supervisor-decision-actions,
-    .supervisor-request-actions
-  ) {
+  :is(.committee-dashboard-layout, .admin-v2) :is(.committee-top .top-actions, .president-form-actions, .committee-head-actions, .committee-head-edit-actions, .dialog-actions, .modal-actions, .card-actions, .supervisor-decision-actions, .supervisor-request-actions) {
     box-sizing: border-box;
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -135,13 +129,7 @@ dialog::backdrop {
     min-width: 0;
   }
 
-  :is(.committee-dashboard-layout, .admin-v2) :is(
-    .committee-top .top-actions, .president-form-actions,
-    .committee-head-actions, .committee-head-edit-actions, .form-actions,
-    .button-row, .button-group, .dialog-actions, .modal-actions, .card-actions,
-    .review-actions, .dashboard-actions, .supervisor-decision-actions,
-    .supervisor-request-actions
-  ) > :is(a, button, input, select, textarea) {
+  :is(.committee-dashboard-layout, .admin-v2) :is(.committee-top .top-actions, .president-form-actions, .committee-head-actions, .committee-head-edit-actions, .dialog-actions, .modal-actions, .card-actions, .supervisor-decision-actions, .supervisor-request-actions) > :is(a, button, input, select, textarea) {
     box-sizing: border-box;
     width: 100%;
     min-width: 0;
@@ -149,28 +137,16 @@ dialog::backdrop {
     min-height: 44px;
   }
 
-  :is(.committee-dashboard-layout, .admin-v2) :is(
-    .committee-top .top-actions, .president-form-actions,
-    .committee-head-actions, .committee-head-edit-actions, .form-actions,
-    .button-row, .button-group, .dialog-actions, .modal-actions, .card-actions,
-    .review-actions, .dashboard-actions, .supervisor-decision-actions,
-    .supervisor-request-actions
-  ) > :is(input[type="text"], input[type="email"], input[type="search"], select, textarea, [role="status"]) {
+  :is(.committee-dashboard-layout, .admin-v2) :is(.committee-top .top-actions, .president-form-actions, .committee-head-actions, .committee-head-edit-actions, .dialog-actions, .modal-actions, .card-actions, .supervisor-decision-actions, .supervisor-request-actions) > :is(input[type="text"], input[type="email"], input[type="search"], select, textarea, [role="status"]) {
     grid-column: 1 / -1;
   }
 
-  :is(.committee-dashboard-layout, .admin-v2) :is(
-    .committee-top .top-actions, .president-form-actions,
-    .committee-head-actions, .committee-head-edit-actions, .form-actions,
-    .button-row, .button-group, .dialog-actions, .modal-actions, .card-actions,
-    .review-actions, .dashboard-actions, .supervisor-decision-actions,
-    .supervisor-request-actions
-  ) > :is(button, a, input[type="button"], input[type="submit"]):last-of-type:nth-of-type(odd) {
+  :is(.committee-dashboard-layout, .admin-v2) :is(.committee-top .top-actions, .president-form-actions, .committee-head-actions, .committee-head-edit-actions, .dialog-actions, .modal-actions, .card-actions, .supervisor-decision-actions, .supervisor-request-actions) > :is(button, a, input[type="button"], input[type="submit"]):last-of-type:nth-of-type(odd) {
     grid-column: 1 / -1;
   }
 
   :is(.req-card, .application-card, .record, .content-card, .speaker-request-card)
-  :is(.req-actions, .card-actions, .record-actions, .application-actions, .content-card-actions) {
+  :is(.req-actions, .card-actions, .record-actions, .application-actions) {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
@@ -181,7 +157,7 @@ dialog::backdrop {
   }
 
   :is(.req-card, .application-card, .record, .content-card, .speaker-request-card)
-  :is(.req-actions, .card-actions, .record-actions, .application-actions, .content-card-actions)
+  :is(.req-actions, .card-actions, .record-actions, .application-actions)
   > :is(button, a, input) {
     box-sizing: border-box;
     display: inline-flex;
@@ -199,13 +175,13 @@ dialog::backdrop {
   }
 
   :is(.req-card, .application-card, .record, .content-card, .speaker-request-card)
-  :is(.req-actions, .card-actions, .record-actions, .application-actions, .content-card-actions)
+  :is(.req-actions, .card-actions, .record-actions, .application-actions)
   > :is(input, .view-details, [role="status"]) { grid-column: 1 / -1; }
 
   .req-card .req-actions > .view-details svg { display: block; flex: 0 0 18px; width: 18px; height: 18px; }
 
   :is(.req-card, .application-card, .record, .content-card, .speaker-request-card)
-  :is(.req-actions, .card-actions, .record-actions, .application-actions, .content-card-actions)
+  :is(.req-actions, .card-actions, .record-actions, .application-actions)
   > :is(.delete, .delete-request, [data-action="delete"]) { grid-column: 1 / -1; }
 
   /* Keep request-card actions balanced: decision buttons and edit/delete share rows. */

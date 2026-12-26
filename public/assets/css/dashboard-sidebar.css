@@ -48,7 +48,7 @@ html[data-theme="dark"]:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboard
 /* Headings, brand text and section labels */
 html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar) :is(strong, h2, h3, h4) { color: var(--sb-text) !important; }
 html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar) :is(small, p) { color: var(--sb-muted) !important; opacity: 1 !important; }
-html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar) :is(.president-sidebar-group-title, .president-sidebar-title, .student-sidebar-label, .committee-sidebar-heading, h2, h3, h4):not(:is(a, button) *) {
+html:not(#_sb1):not(#_sb2):not(#_sb3) body :is(#headDashboardView .president-sidebar, .committee-sidebar, #myFormsView .student-dashboard-sidebar) :is(.president-sidebar-group-title, .president-sidebar-title, .student-sidebar-label, h2, h3, h4):not(:is(a, button) *) {
   color: var(--sb-label) !important;
   border-color: var(--sb-divider) !important;
 }

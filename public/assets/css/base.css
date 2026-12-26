@@ -818,21 +818,6 @@ button:disabled,
   box-shadow: none !important;
 }
 
-.text-button {
-  background: none;
-  border: none;
-  color: var(--text-muted);
-  font-weight: 600;
-  font-size: 0.88rem;
-  cursor: pointer;
-  text-decoration: underline;
-  padding: 4px 8px;
-}
-
-.text-button:hover {
-  color: var(--primary-700);
-}
-
 /* ==========================================================================
    FORMS & INPUTS
    ========================================================================== */
@@ -2529,7 +2514,6 @@ html.quiz-scroll-lock .quiz-launcher-circle,
 [data-task-entry][hidden] { display: none !important; }
 
 /* Utility classes that replace inline style attributes (keeps the pages free of inline styles). */
-.u-end-note { text-align: right; margin-top: 10px; }
 .u-gap-above { margin-top: 10px; }
 /* Multi-club collaboration: Add Collaborators picker, invitation answers and "In collaboration with" attribution. */
 .collab-picker { position: relative; border: 1px solid var(--border-color); border-radius: 14px; padding: 12px 14px; margin: 0 0 14px; background: var(--bg-panel); min-width: 0; }

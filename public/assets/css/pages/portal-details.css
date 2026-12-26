@@ -167,7 +167,7 @@ body.dedicated-event-body { background: var(--bg-main) !important; }
 #clubDetail .detail-section { margin: 0 !important; }
 #clubDetail .detail-info { margin: 0; }
 #clubDetail .detail-description { margin-top: 6px; color: var(--text-main); font-size: .85rem; line-height: 1.5; }
-#clubDetail :is(.detail-section, .detail-requirements) h3 {
+#clubDetail :is(.detail-section) h3 {
   margin: 0;
   padding-left: 8px;
   border-left: 4px solid var(--miu-burgundy);
