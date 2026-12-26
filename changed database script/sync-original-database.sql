@@ -825,6 +825,11 @@ IF COL_LENGTH(N''dbo.ChatMessage'', N''officeDeletedAt'') IS NULL ALTER TABLE [d
 IF COL_LENGTH(N''dbo.ChatMessage'', N''adminDeletedAt'') IS NULL ALTER TABLE [dbo].[ChatMessage] ADD [adminDeletedAt] DATETIME2(3) NULL;
 IF COL_LENGTH(N''dbo.ChatMessage'', N''adminReadAt'') IS NULL ALTER TABLE [dbo].[ChatMessage] ADD [adminReadAt] DATETIME2(3) NULL;';
 
+  PRINT N'026-remove-password-reset.sql';
+  EXEC sys.sp_executesql N'-- Everyone signs in with Google and only the administrator in .env has a password, so the site has no password reset any more.
+-- The table held only links that expired after 20 minutes. Safe to run twice. Changes no other table.
+DROP TABLE IF EXISTS [dbo].[PasswordResetToken];';
+
   DECLARE @missing TABLE (tableName SYSNAME, columnName SYSNAME);
   INSERT INTO @missing
   SELECT expected.tableName, col.value FROM (VALUES
@@ -860,7 +865,6 @@ IF COL_LENGTH(N''dbo.ChatMessage'', N''adminReadAt'') IS NULL ALTER TABLE [dbo].
     (N'LoginAttempt', N'sourceHash,windowStart,failures,lockedUntil,expiresAt,_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'NotificationDispatch', N'eventKey,status,providerMessageId,errorCode,attemptedAt,_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'PasswordRecoveryRateLimit', N'sourceHash,windowStart,count,expiresAt,_id,createdAt,updatedAt,__v,_payload,_version'),
-    (N'PasswordResetToken', N'accountType,email,tokenHash,expiresAt,_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'QuizSubmission', N'attemptId,_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'SavedContent', N'accountKey,entryKey,_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'SiteNetwork', N'ipHash,firstSeenAt,lastSeenAt,_id,_payload,_version'),

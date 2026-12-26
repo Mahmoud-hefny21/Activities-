@@ -789,25 +789,6 @@ CREATE TABLE [dbo].[PasswordRecoveryRateLimit] (
 CREATE UNIQUE NONCLUSTERED INDEX [IX_PasswordRecoveryRateLimit_0_d52a82] ON [dbo].[PasswordRecoveryRateLimit] ([sourceHash] ASC);
 CREATE NONCLUSTERED INDEX [IX_PasswordRecoveryRateLimit_1_cd5875] ON [dbo].[PasswordRecoveryRateLimit] ([expiresAt] ASC);
 
-CREATE TABLE [dbo].[PasswordResetToken] (
-  [accountType] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NOT NULL,
-  [email] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NOT NULL,
-  [tokenHash] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NOT NULL,
-  [expiresAt] DATETIME2(3) NOT NULL,
-  [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
-  [createdAt] DATETIME2(3) NULL,
-  [updatedAt] DATETIME2(3) NULL,
-  [__v] FLOAT(53) NULL,
-  [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
-  [_version] BIGINT NOT NULL DEFAULT 0,
-  CONSTRAINT [PK_PasswordResetToken] PRIMARY KEY ([_id]),
-  CHECK ([accountType] IS NULL OR [accountType] IN (N'admin', N'club', N'student')),
-  CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE '%[^0-9a-f]%'))
-);
-CREATE UNIQUE NONCLUSTERED INDEX [IX_PasswordResetToken_0_78c8ef] ON [dbo].[PasswordResetToken] ([tokenHash] ASC);
-CREATE UNIQUE NONCLUSTERED INDEX [IX_PasswordResetToken_1_915415] ON [dbo].[PasswordResetToken] ([accountType] ASC, [email] ASC);
-CREATE NONCLUSTERED INDEX [IX_PasswordResetToken_2_cd5875] ON [dbo].[PasswordResetToken] ([expiresAt] ASC);
-
 CREATE TABLE [dbo].[QuizSubmission] (
   [attemptId] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NOT NULL,
   [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,

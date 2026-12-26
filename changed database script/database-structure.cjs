@@ -16,6 +16,7 @@ async function missingStructure() {
   if (await one("SELECT COUNT(*) AS total FROM sys.triggers WHERE name IN (N'TR_Club_PublicRevision', N'TR_Application_PublicRevision', N'TR_UniversityContent_PublicRevision', N'TR_StudentFeedback_PublicRevision') AND is_disabled = 0") < 4) missing.push('the live update triggers are not complete');
   if (!await one("SELECT COUNT(*) AS total FROM sys.indexes WHERE object_id = OBJECT_ID(N'dbo.AttendanceAssignment') AND name = N'IX_AttendanceAssignment_3_3fd03c'")) missing.push('only one member can be assigned to take attendance at an event');
   if (await one("SELECT COUNT(*) AS total FROM sys.triggers WHERE name IN (N'TR_Club_Members', N'TR_Application_Members', N'TR_StudentAccount_Members') AND is_disabled = 0") < 3) missing.push('the club members table does not follow the member lists');
+  if (await one("SELECT COUNT(*) AS total FROM sys.tables WHERE object_id = OBJECT_ID(N'dbo.PasswordResetToken')")) missing.push('the table of the removed password reset is still there');
   return missing;
 }
 

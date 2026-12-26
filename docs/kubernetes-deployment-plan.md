@@ -76,7 +76,7 @@ Main tables: `Club` (clubs with members, events, posts, booths, sponsors and sto
 `StudentAccount`, `Application`, `AttendanceSession`, `AttendanceRecord`, `EventRegistration`,
 `EventReport`, `ContentRequest`, `SpeakerRequest`, `WorkflowDefinition`, `WorkflowNotification`,
 `UniversityContent`, `CustomStaffRole`, `AuditLog`, `CirclePass`, `SavedContent`, `FeedInteraction`,
-plus security tables (`LoginAttempt`, `PasswordResetToken`, ...) and platform tables
+plus security tables (`LoginAttempt`, ...) and platform tables
 (`PlatformMigrationRun`, `PlatformDatabaseState`, ...).
 
 ---

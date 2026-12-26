@@ -561,15 +561,6 @@ const loginAttemptSchema = new documents.Schema({
 }, { timestamps: true });
 loginAttemptSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
-const passwordResetTokenSchema = new documents.Schema({
-  accountType: { type: String, enum: ['admin', 'club', 'student'], required: true },
-  email: { type: String, required: true, lowercase: true, trim: true },
-  tokenHash: { type: String, required: true, unique: true },
-  expiresAt: { type: Date, required: true }
-}, { timestamps: true });
-passwordResetTokenSchema.index({ accountType: 1, email: 1 }, { unique: true });
-passwordResetTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-
 const passwordRecoveryRateLimitSchema = new documents.Schema({
   sourceHash: { type: String, required: true, unique: true },
   windowStart: { type: Date, required: true },
@@ -616,7 +607,6 @@ const StudentAccount = documents.models.StudentAccount || documents.model('Stude
 const StudentInterest = documents.models.StudentInterest || documents.model('StudentInterest', studentInterestSchema);
 const StudentEmailCode = documents.models.StudentEmailCode || documents.model('StudentEmailCode', studentEmailCodeSchema);
 const LoginAttempt = documents.models.LoginAttempt || documents.model('LoginAttempt', loginAttemptSchema);
-const PasswordResetToken = documents.models.PasswordResetToken || documents.model('PasswordResetToken', passwordResetTokenSchema);
 const PasswordRecoveryRateLimit = documents.models.PasswordRecoveryRateLimit || documents.model('PasswordRecoveryRateLimit', passwordRecoveryRateLimitSchema);
 const NotificationDispatch = documents.models.NotificationDispatch || documents.model('NotificationDispatch', notificationDispatchSchema);
 const AdminAuthState = documents.models.AdminAuthState || documents.model('AdminAuthState', adminAuthStateSchema);
@@ -659,7 +649,6 @@ module.exports = Object.fromEntries(Object.entries({
   StudentInterest,
   StudentEmailCode,
   LoginAttempt,
-  PasswordResetToken,
   PasswordRecoveryRateLimit,
   NotificationDispatch,
   AdminAuthState

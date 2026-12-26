@@ -172,7 +172,6 @@ async function main(directory) {
         const fields = {
           LoginAttempt: { sourceHash: key, windowStart: new Date(), failures: 0 },
           PasswordRecoveryRateLimit: { sourceHash: key, windowStart: new Date(), count: 0 },
-          PasswordResetToken: { accountType: 'student', email: key + '@example.test', tokenHash: key },
           SpeakerCvUpload: { _id: key, publicId: key, requesterKey: key },
           StudentEmailCode: { email: key + '@example.test', name: 'QA', ...hash, codeHash: key },
           SiteVisitorPresence: { visitorId: key }
