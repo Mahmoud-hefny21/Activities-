@@ -234,7 +234,7 @@ export function App() {
         </div>
         {['localhost', '127.0.0.1'].includes(window.location.hostname) && <LocalSignIn />}
         <a className="login-contact" href="/pages/help.html">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8 9h8m-8 3h5" /></svg>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8 9h8m-8 3h5" /></svg>
           Help &amp; support
         </a>
       </div>
