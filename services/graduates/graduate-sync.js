@@ -2,7 +2,6 @@
 // as staff do it on the Graduate Students page, and can be undone there. The news comes in either way:
 // - they send it to POST /api/integrations/graduates (works only when GRADUATES_SYNC_KEY is set);
 // - this site reads it from them (graduate-source.js, works only with its own settings).
-// The contract for the university is docs/graduates-sync.md.
 const crypto = require('node:crypto');
 const { readRecord, listOf, finder } = require('./graduate-records');
 const { startGraduateSource } = require('./graduate-source');

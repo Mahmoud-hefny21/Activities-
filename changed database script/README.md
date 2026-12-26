@@ -4,10 +4,7 @@
 fixes its data, then opens the site (`scripts/sync-database.cjs`). It does this once for each version and each database;
 if something could not be saved, the next start tries again. Check `.env` before you start.
 
-The university's deployment (`azure-pipelines.yml`, kept in its Azure DevOps only) does not use `npm start`: its step "Update the database" runs
-`deploy-database.cjs`, which makes a backup and does the same work before the new version starts. It uses the secret
-variables `SQLSERVER_OPERATIONS_USER` and `SQLSERVER_OPERATIONS_PASSWORD`, or else the site's own login. A login that may not
-change tables only checks, and an older database stops the deployment. A container started another way does it at its start.
+`deploy-database.cjs` makes a backup and does the same work. A login that may not change tables only checks.
 
 A site on Vercel does not run `npm start`. For its database, put that database in `.env` on a PC and start the site
 there once, or use the double-click file:
@@ -31,7 +28,7 @@ a problem; **LOOK** is something for a person to decide.
 
 # The database updates by itself when the branch is taken
 
-For a computer or server that takes the branch with git, and does not use the pipeline. Once, in the project folder there:
+For a computer or server that takes the branch with git. Once, in the project folder there:
 
 1. Check that `.env` points to the database to update, with a login that may change tables and back up (db_owner).
 2. Make a backup yourself and test on a restored copy first.

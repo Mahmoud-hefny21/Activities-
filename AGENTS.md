@@ -12,9 +12,8 @@ anything users see or do. Read all of this before changing code.
 2. **Git:** work only on branch `test-bugs-and-admin-bugs` and push only that branch. Never commit to or push
    `main` (it deploys production on Vercel) or `react-spa`.
 3. **Database:** local writes go to a real database. `npm start` and `npm run dev` update and fix the database in `.env`
-   once per version (`scripts/sync-database.cjs`); `node server.js` does not. The university deploys with `azure-pipelines.yml`, which is kept in its Azure DevOps only (never add it here),
-   which runs `changed database script/deploy-database.cjs` first. `auto-update.cjs`
-   next to it does the same there after every `git pull` or merge (a git hook, once turned on), so what is on this branch reaches the original database. Never run destructive SQL, migrations or
+   once per version (`scripts/sync-database.cjs`); `node server.js` does not. `changed database script/deploy-database.cjs` does the same work with a backup, and `auto-update.cjs`
+   next to it runs it after every `git pull` or merge (a git hook, once turned on), so what is on this branch reaches the original database. Never run destructive SQL, migrations or
    imports, and never touch Azure, without the owner's explicit OK.
    Every change to a table, or to how something is saved, comes in the same commit with the step that updates the owner's
    original database by itself at the next `npm start`: structure = the next file in `database/migrations/`, then
@@ -104,8 +103,7 @@ anything users see or do. Read all of this before changing code.
   A graduate cannot be in a club: every place that adds a member, accepts an application or gives a club role asks
   `services/graduates/graduate-check.js`. All three can undo a graduation: `services/graduates/graduation-undo.js` puts back the
   snapshot taken that day, or refuses and changes nothing. The Graduate row stays with `undoneAt`; skip those rows when reading Graduate.
-  The university's system graduates students by itself (`services/graduates/graduate-sync.js`, contract in
-  `docs/graduates-sync.md`): it posts to `/api/integrations/graduates`, or this site reads their address or SQL view every hour
+  The university's system graduates students by itself (`services/graduates/graduate-sync.js`): it posts to `/api/integrations/graduates`, or this site reads their address or SQL view every hour
   (`graduate-source.js`). Each is off without its settings. It never overrules an undo by staff.
   Everything on a template is a layer in its `fields.layers` (`client/lib/certificate-layout.mjs`: the editor and the PDF both place with it; `layersOf` reads older layouts).
   `services/graduates/miu-certificate-design.js` is the site's own design; adding it copies it into the database. Deleting a design only takes it off the list;
