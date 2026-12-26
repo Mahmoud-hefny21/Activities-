@@ -1,6 +1,6 @@
 # The database
 
-49 tables in SQL Server. Every table has a primary key, and the links below are checked by the database itself.
+48 tables in SQL Server. Every table has a primary key, and the links below are checked by the database itself.
 The same descriptions are inside the database (SQL Server Management Studio: Properties, Extended Properties).
 
 ## How the tables are linked
@@ -104,7 +104,6 @@ SELECT organizer, title, eventDate, startTime, location FROM dbo.EventList WHERE
 | `SpeakerInvite` | A link sent to an external speaker. |
 | `SpeakerRequest` | A request for an external speaker, and its approval. |
 | `StudentAccount` | Students who signed in: name, email, MIU ID, major and phone. |
-| `StudentEmailCode` | Old: email codes from before Google sign-in. Nothing writes it. |
 | `StudentFeedback` | A student's rating and comment on a club or MIU post or event. |
 | `StudentInterest` | A student who is interested in a club event. |
 | `SupervisorReview` | A note of the Faculty Advisor on a request. |

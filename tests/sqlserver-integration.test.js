@@ -23,9 +23,9 @@ test('real SQL: CRUD, uniqueness, token consumption, references and retained sup
     assert.equal((await models.StudentAccount.findById(student._id).session(session).lean()).universityId, '00012');
     await models.StudentAccount.updateOne({ _id: student._id }, { $inc: { sessionVersion: 1 } }, { session });
     assert.equal((await models.StudentAccount.findById(student._id).session(session).lean()).sessionVersion, 1);
-    const token = (await models.StudentEmailCode.create([{ email: student.email, name: 'SQL Test', passwordHash: suffix, codeHash: suffix, salt: suffix, expiresAt: new Date(Date.now() + 60000) }], { session }))[0];
-    assert.ok(await models.StudentEmailCode.findOneAndDelete({ _id: token._id }).session(session).lean());
-    assert.equal(await models.StudentEmailCode.findById(token._id).session(session).lean(), null);
+    const attempt = (await models.LoginAttempt.create([{ sourceHash: suffix, windowStart: new Date(), failures: 0, expiresAt: new Date(Date.now() + 60000) }], { session }))[0];
+    assert.ok(await models.LoginAttempt.findOneAndDelete({ _id: attempt._id }).session(session).lean());
+    assert.equal(await models.LoginAttempt.findById(attempt._id).session(session).lean(), null);
     // Verify declared relationship metadata against real catalog, without creating
     // synthetic club data or disabling constraints.
     const constraints = await runtime.request(session).query("SELECT name FROM sys.foreign_keys WHERE is_disabled=0 AND is_not_trusted=0;");

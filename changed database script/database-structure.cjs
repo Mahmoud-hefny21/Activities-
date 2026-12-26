@@ -18,6 +18,8 @@ async function missingStructure() {
   if (await one("SELECT COUNT(*) AS total FROM sys.triggers WHERE name IN (N'TR_Club_Members', N'TR_Application_Members', N'TR_StudentAccount_Members') AND is_disabled = 0") < 3) missing.push('the club members table does not follow the member lists');
   if (await one("SELECT COUNT(*) AS total FROM sys.tables WHERE object_id = OBJECT_ID(N'dbo.PasswordResetToken')")) missing.push('the table of the removed password reset is still there');
   if (await one("SELECT COUNT(*) AS total FROM sys.views WHERE schema_id = SCHEMA_ID(N'dbo') AND name IN (N'EventList', N'EventRequest', N'FeedRequest', N'SponsorRequest', N'BoothRequest', N'EntryPermitRequest', N'YearPlanRequest')") < 7) missing.push('the views that make events and requests easy to read');
+  // Only an empty one is removed (028), so one with rows is not missing work.
+  if (await one("SELECT COUNT(*) AS total FROM sys.partitions WHERE object_id = OBJECT_ID(N'dbo.StudentEmailCode') AND index_id < 2 AND rows = 0")) missing.push('the empty table of the old email codes is still there');
   return missing;
 }
 

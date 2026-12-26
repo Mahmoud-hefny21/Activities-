@@ -173,7 +173,6 @@ async function main(directory) {
           LoginAttempt: { sourceHash: key, windowStart: new Date(), failures: 0 },
           PasswordRecoveryRateLimit: { sourceHash: key, windowStart: new Date(), count: 0 },
           SpeakerCvUpload: { _id: key, publicId: key, requesterKey: key },
-          StudentEmailCode: { email: key + '@example.test', name: 'QA', ...hash, codeHash: key },
           SiteVisitorPresence: { visitorId: key }
         }[targetSpec.name];
         const record = await models[targetSpec.name].create({ ...fields, expiresAt: new Date(Date.now() + (expired ? -3600000 : 86400000)) });

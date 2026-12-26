@@ -6,12 +6,12 @@ const read = file => fs.readFileSync(path.join(dir, file), 'utf8').replace(/\r\n
 
 // 008 supersedes 004 (replaying 004 rejects existing custom roles).
 // 017 permanently erases legacy ages, so it is intentionally separate.
-const steps = [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27];
+const steps = [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28];
 
 function migration(file) {
   const sql = read(file).replace(/^(?:SET XACT_ABORT ON;|SET QUOTED_IDENTIFIER ON;|BEGIN TRANSACTION;|COMMIT TRANSACTION;|GO)\n?/gm, '').trim();
-  // 026 removes the one table the owner named: the links of the password reset the site no longer has.
-  if (!file.startsWith('026-') && /^(?:GO|BEGIN TRAN|COMMIT|ROLLBACK)|DROP (?:COLUMN|TABLE)|TRUNCATE TABLE/im.test(sql)) throw Error(file);
+  // The owner named the two tables these remove: 026 the links of the password reset, 028 the email codes (only when empty).
+  if (!/^02[68]-/.test(file) && /^(?:GO|BEGIN TRAN|COMMIT|ROLLBACK)|DROP (?:COLUMN|TABLE)|TRUNCATE TABLE/im.test(sql)) throw Error(file);
   // Early 001 releases used table-level CHECKs (parent_column_id = 0).
   // Match those as well as column constraints and quote their generated names.
   if (/^01[01]-/.test(file)) {
@@ -51,7 +51,7 @@ function requiredColumns() {
 
 function generate() {
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
-  if (files.length !== 27 || files.some((f, i) => Number(f.slice(0, 3)) !== i + 1)) throw Error('Review migration list');
+  if (files.length !== 28 || files.some((f, i) => Number(f.slice(0, 3)) !== i + 1)) throw Error('Review migration list');
   const batches = steps.map(n => {
     const file = files[n - 1];
     return `  PRINT N'${file}';

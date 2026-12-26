@@ -541,17 +541,6 @@ const studentInterestSchema = new documents.Schema({
 studentInterestSchema.index({ studentEmail: 1, clubId: 1, eventIndex: 1 }, { unique: true });
 studentInterestSchema.index({ clubId: 1, eventIndex: 1 });
 
-const studentEmailCodeSchema = new documents.Schema({
-  email: { type: String, required: true, unique: true, lowercase: true, trim: true },
-  name: { type: String, required: true, trim: true, maxlength: 160 },
-  salt: { type: String, required: true },
-  passwordHash: { type: String, required: true },
-  codeHash: { type: String, required: true },
-  attempts: { type: Number, default: 0 },
-  expiresAt: { type: Date, required: true }
-}, { timestamps: true });
-studentEmailCodeSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-
 const loginAttemptSchema = new documents.Schema({
   sourceHash: { type: String, required: true, unique: true },
   windowStart: { type: Date, required: true },
@@ -605,7 +594,6 @@ const AttendanceAssignment = documents.models.AttendanceAssignment || documents.
 const AttendanceRecord = documents.models.AttendanceRecord || documents.model('AttendanceRecord', attendanceRecordSchema);
 const StudentAccount = documents.models.StudentAccount || documents.model('StudentAccount', studentAccountSchema);
 const StudentInterest = documents.models.StudentInterest || documents.model('StudentInterest', studentInterestSchema);
-const StudentEmailCode = documents.models.StudentEmailCode || documents.model('StudentEmailCode', studentEmailCodeSchema);
 const LoginAttempt = documents.models.LoginAttempt || documents.model('LoginAttempt', loginAttemptSchema);
 const PasswordRecoveryRateLimit = documents.models.PasswordRecoveryRateLimit || documents.model('PasswordRecoveryRateLimit', passwordRecoveryRateLimitSchema);
 const NotificationDispatch = documents.models.NotificationDispatch || documents.model('NotificationDispatch', notificationDispatchSchema);
@@ -647,7 +635,6 @@ module.exports = Object.fromEntries(Object.entries({
   AttendanceRecord,
   StudentAccount,
   StudentInterest,
-  StudentEmailCode,
   LoginAttempt,
   PasswordRecoveryRateLimit,
   NotificationDispatch,

@@ -954,6 +954,12 @@ BEGIN
     EXEC sys.sp_addextendedproperty N''MS_Description'', @text, N''SCHEMA'', N''dbo'', @kind, @name;
 END;';
 
+  PRINT N'028-remove-student-email-codes.sql';
+  EXEC sys.sp_executesql N'-- Students sign in with Google only, so the site sends no email codes any more and nothing reads or writes this table.
+-- It is removed only when it is empty: a table that still holds rows stays. Safe to run twice. Changes no other table.
+IF OBJECT_ID(N''dbo.StudentEmailCode'', N''U'') IS NOT NULL
+  EXEC(N''IF NOT EXISTS (SELECT 1 FROM [dbo].[StudentEmailCode]) DROP TABLE [dbo].[StudentEmailCode]; ELSE PRINT N''''StudentEmailCode still holds rows, so it was kept.'''';'');';
+
   DECLARE @missing TABLE (tableName SYSNAME, columnName SYSNAME);
   INSERT INTO @missing
   SELECT expected.tableName, col.value FROM (VALUES
@@ -997,7 +1003,6 @@ END;';
     (N'SiteVisitorPresence', N'visitorId,ipAddress,expiresAt,_id,_payload,_version'),
     (N'SpeakerCvUpload', N'_id,publicId,requesterKey,expiresAt,consumedAt,createdAt,updatedAt,__v,_payload,_version'),
     (N'SpeakerRequest', N'clubId,clubName,hostingType,requesterType,requesterId,requesterEmail,requesterName,requesterRole,inviteId,assignedHeadEmail,speakerEmail,speakerName,jobTitleCompany,linkedinProfile,speakerSelectionReason,expectedStudentBenefit,shortBio,sessionFormat,availability,specialRequirements,professionalDetails,contactDetails,proposedTopic,eventPurpose,proposedDate,cvPublicId,cvFormat,cvName,status,activeRequesterKey,supervisorReviewerEmail,supervisorReviewedAt,clubReviewerEmail,clubReviewerRole,clubReviewerComment,clubReviewedAt,reviewerEmail,reviewerRole,reviewerComment,submittedAt,decidedAt,_id,createdAt,updatedAt,__v,_payload,_version,_has_activeRequesterKey,_clubReference'),
-    (N'StudentEmailCode', N'email,name,salt,passwordHash,codeHash,attempts,expiresAt,_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'StudentFeedback', N'kind,targetId,targetKey,email,value,comment,_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'StudentInterest', N'studentEmail,clubId,eventIndex,eventTitle,detailViews,registered,lastViewedAt,_id,createdAt,updatedAt,__v,_payload,_version,_clubReference'),
     (N'SupervisorReview', N'supervisorId,supervisorEmail,clubId,targetType,targetId,note,_id,createdAt,updatedAt,__v,_payload,_version,_supervisorReference,_clubReference'),

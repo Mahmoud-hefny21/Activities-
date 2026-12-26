@@ -65,7 +65,6 @@ const {
   PasswordRecoveryRateLimit,
   NotificationDispatch,
   AdminAuthState,
-  StudentEmailCode,
   AuditLog
 } = require('./database/app-models');
 const emailGreeting = require('./services/platform/email-greeting').createEmailGreeting({ StudentAccount, Club });
@@ -7757,7 +7756,7 @@ app.get('/api/admin/system/data-status', async (req, res) => {
     const [
       totalClubs, activeClubs, archivedClubs, clubContent, applicationsByStatus,
       contentByType, contentByStatus, attendanceByStatus, eventRegistrations,
-      attendanceSessions, clubAccounts, studentAccounts, studentEmailCodes,
+      attendanceSessions, clubAccounts, studentAccounts,
       loginAttempts, auditLogs, siteSettings, adminAccounts,
       namedMemberProfiles, memberTotals, acceptedMemberProfiles
     ] = await Promise.all([
@@ -7770,7 +7769,7 @@ app.get('/api/admin/system/data-status', async (req, res) => {
       ContentRequest.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
       AttendanceRecord.aggregate([{ $group: { _id: '$approvalStatus', count: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
       EventRegistration.countDocuments(), AttendanceSession.countDocuments(),
-      ClubAccount.countDocuments(), StudentAccount.countDocuments(), StudentEmailCode.countDocuments(),
+      ClubAccount.countDocuments(), StudentAccount.countDocuments(),
       LoginAttempt.countDocuments(), AuditLog.countDocuments(),
       SiteSetting.countDocuments(), AdminAuthState.countDocuments(),
       Club.aggregate([{ $unwind: '$memberRoster' }, { $count: 'count' }]),
@@ -7792,7 +7791,7 @@ app.get('/api/admin/system/data-status', async (req, res) => {
         { title: 'Content approval workflow', count: Object.values(countMap(contentByStatus)).reduce((sum, value) => sum + value, 0), detail: Object.entries(countMap(contentByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'No requests', methods: 'GET /api/committee/requests · POST /api/committee/requests/:id/action · Entry Permits: Public Relations → Security Office → Dean of Student Life; other content: Public Relations → English → Dean of Student Life' },
         { title: 'Event attendance', count: await AttendanceRecord.countDocuments(), detail: `${attendanceSessions} QR sessions · ${eventRegistrations} event registrations · ${Object.entries(countMap(attendanceByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'no review records'}`, methods: 'GET /api/club/attendance-events · POST /api/club/attendance-sessions · POST /api/attendance/:token · GET attendance records/reviews · POST approval' },
         { title: 'Accounts and sign-in', count: clubAccounts + studentAccounts + adminAccounts, detail: `${clubAccounts} club/committee · ${studentAccounts} student · ${adminAccounts} admin accounts`, methods: 'POST /api/admin/login · POST /api/auth/login · POST /api/student-auth/google · session checks' },
-        { title: 'Security', count: studentEmailCodes + loginAttempts, detail: `${studentEmailCodes} verification codes · ${loginAttempts} login protection records`, methods: 'email verification · login rate limits' },
+        { title: 'Security', count: loginAttempts, detail: `${loginAttempts} login protection records`, methods: 'login rate limits' },
         { title: 'Site settings and audit log', count: siteSettings + auditLogs, detail: `${siteSettings} settings records · ${auditLogs} audit records`, methods: 'GET /api/admin/homepage · administrative changes' }
       ]
     });

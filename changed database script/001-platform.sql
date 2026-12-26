@@ -964,26 +964,6 @@ CREATE NONCLUSTERED INDEX [IX_SpeakerRequest_4_587fa9] ON [dbo].[SpeakerRequest]
 CREATE UNIQUE NONCLUSTERED INDEX [IX_SpeakerRequest_5_ff2c98] ON [dbo].[SpeakerRequest] ([activeRequesterKey] ASC) WHERE ([_has_activeRequesterKey] = 1);
 CREATE NONCLUSTERED INDEX [IX_SpeakerRequest_6_ffbf7b] ON [dbo].[SpeakerRequest] ([status] ASC, [submittedAt] DESC);
 
-CREATE TABLE [dbo].[StudentEmailCode] (
-  [email] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NOT NULL,
-  [name] NVARCHAR(160) COLLATE Latin1_General_100_BIN2 NOT NULL,
-  [salt] NVARCHAR(MAX) COLLATE Latin1_General_100_BIN2 NOT NULL,
-  [passwordHash] NVARCHAR(MAX) COLLATE Latin1_General_100_BIN2 NOT NULL,
-  [codeHash] NVARCHAR(MAX) COLLATE Latin1_General_100_BIN2 NOT NULL,
-  [attempts] FLOAT(53) NULL,
-  [expiresAt] DATETIME2(3) NOT NULL,
-  [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
-  [createdAt] DATETIME2(3) NULL,
-  [updatedAt] DATETIME2(3) NULL,
-  [__v] FLOAT(53) NULL,
-  [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
-  [_version] BIGINT NOT NULL DEFAULT 0,
-  CONSTRAINT [PK_StudentEmailCode] PRIMARY KEY ([_id]),
-  CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE '%[^0-9a-f]%'))
-);
-CREATE UNIQUE NONCLUSTERED INDEX [IX_StudentEmailCode_0_37e5e5] ON [dbo].[StudentEmailCode] ([email] ASC);
-CREATE NONCLUSTERED INDEX [IX_StudentEmailCode_1_cd5875] ON [dbo].[StudentEmailCode] ([expiresAt] ASC);
-
 CREATE TABLE [dbo].[StudentFeedback] (
   [kind] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NOT NULL,
   [targetId] FLOAT(53) NOT NULL,
