@@ -36,7 +36,7 @@ beforeEach(() => {
   window.fetch = async (url, init = {}) => {
     const path = String(url);
     if (init.method && init.method !== 'GET') { sent.push({ path, method: init.method, body: init.body && JSON.parse(init.body) }); return reply({ url: '/pages/speaker-intake.html?invite=abc', reused: false }); }
-    if (path === '/api/supervisor/clubs') return reply({ profile: { name: 'Dr. Lee', email: 'lee@x.test' }, clubs: [{ id: 7 }] });
+    if (path === '/api/supervisor/clubs') return reply({ clubs: [{ id: 7 }] });
     if (path === '/api/my-details/missing') return reply({ missing: window.missingDetails || [] });
     if (path === '/api/supervisor/clubs/7') return reply(club);
     if (path === '/api/supervisor/clubs/7/registrations') return reply({ events: [{ title: 'Expo', date: '2099-01-01', registrations: [{ name: 'Sam', email: 's@x.test' }] }] });
@@ -63,11 +63,9 @@ test('an advisor whose phone is missing is asked for it here', async () => {
   expect([...document.querySelectorAll('.site-dialog .field-group label')].map(label => label.textContent)).toEqual(['Phone number']);
 });
 
-test('loads the assigned club: title, profile, overview counts and the club in the address', async () => {
+test('loads the assigned club: title, overview counts and the club in the address', async () => {
   await open();
   expect($('#supervisorTitle').textContent).toBe('Robotics');
-  expect($('#facultyAdvisorProfile').textContent).toBe('Dr. Lee · lee@x.test');
-  expect($('#facultyAdvisorProfile').hidden).toBe(false);
   expect($('#supervisorFeedback').textContent).toBe('');
   expect(content().getAttribute('aria-busy')).toBe('false');
   expect(location.search).toBe('?club=7');

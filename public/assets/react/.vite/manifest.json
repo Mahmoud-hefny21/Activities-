@@ -122,7 +122,7 @@
       "_jsx-runtime-DU-12f7g.js",
       "_public-content-BmwNq42W.js",
       "_collaboration-Dwmhv_u9.js",
-      "_details-prompt-Bqc44TCj.js",
+      "_details-prompt-D95el1Va.js",
       "_staff-attention-BpneKWqT.js",
       "_speaker-invitations-DGeriw7Y.js",
       "_registration-sheet-list-D6RsBJX8.js",
@@ -153,7 +153,7 @@
       "_event-modal-Cv-tcc-0.js",
       "_slot-BvRk9kiK.js",
       "_club-access-DIui6yYE.js",
-      "_details-prompt-Bqc44TCj.js",
+      "_details-prompt-D95el1Va.js",
       "_page-head-CpUtrsQu.js",
       "_mount-BdTJ6ZAA.js"
     ]
@@ -407,8 +407,8 @@
       "_site-dialog-BbWu17xP.js"
     ]
   },
-  "_details-prompt-Bqc44TCj.js": {
-    "file": "chunks/details-prompt-Bqc44TCj.js",
+  "_details-prompt-D95el1Va.js": {
+    "file": "chunks/details-prompt-D95el1Va.js",
     "name": "details-prompt",
     "imports": [
       "_jsx-runtime-DU-12f7g.js",

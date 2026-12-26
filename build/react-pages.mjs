@@ -5214,7 +5214,7 @@ function StaffBrand({ name, note = "Approval Dashboard" }) {
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: note })] })]
 	});
 }
-function StaffBanner({ title, note, children }) {
+function StaffBanner({ title, note }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "committee-top",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -5237,7 +5237,6 @@ function StaffBanner({ title, note, children }) {
 					className: "club-dashboard-subtitle",
 					children: note
 				}),
-				children,
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "top-actions",
 					children: [
@@ -15201,7 +15200,7 @@ function PhotoField({ required }) {
 		})]
 	});
 }
-function DetailsPrompt({ onSaved }) {
+function DetailsPrompt() {
 	const [missing, setMissing] = (0, import_react.useState)([]), [busy, setBusy] = (0, import_react.useState)(false), [error, setError] = (0, import_react.useState)(""), done = (0, import_react.useRef)(false);
 	(0, import_react.useEffect)(() => {
 		const wanted = photoWanted();
@@ -15237,7 +15236,6 @@ function DetailsPrompt({ onSaved }) {
 			done.current = !missing.includes("photo") || Boolean(photo?.size);
 			closeDialog();
 			window.loadStudentProfileView?.();
-			onSaved?.();
 		} catch (failure) {
 			setError(failure.message);
 			setBusy(false);
@@ -15421,19 +15419,10 @@ function Body$33() {
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffBanner, {
 					title: "Faculty Advisor",
-					note: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-						"Requests and events of ",
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
-							id: "supervisorTitle",
-							children: "your club"
-						}),
-						"."
-					] }),
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						id: "facultyAdvisorProfile",
-						className: "club-dashboard-subtitle",
-						hidden: true
-					})
+					note: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: ["of ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
+						id: "supervisorTitle",
+						children: "your club"
+					})] })
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					id: "supervisorFeedback",
@@ -16523,23 +16512,10 @@ function App$30() {
 			if (current === st.revision) busy(false);
 		}
 	}
-	function showProfile({ profile: contact }) {
-		const profile = el("facultyAdvisorProfile");
-		if (!profile || !contact) return;
-		profile.textContent = [
-			contact.name,
-			contact.email,
-			contact.phone
-		].filter(Boolean).join(" · ");
-		const at = profile.textContent.indexOf("@");
-		if (at > 0) profile.firstChild.splitText(at).before(document.createElement("wbr"));
-		profile.hidden = !profile.textContent;
-	}
 	async function initialize() {
 		try {
 			const requestedClub = st.url.searchParams.get("club");
 			const result = await st.api("/api/supervisor/clubs" + (requestedClub === null ? "" : "?" + new URLSearchParams({ club: requestedClub })));
-			showProfile(result);
 			if (!result.clubs.length) {
 				feedback("No club dashboard is available for this account.");
 				busy(false);
@@ -16651,7 +16627,7 @@ function App$30() {
 			open: dialog,
 			ctl
 		}), el("supervisorRequestDialog")),
-		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DetailsPrompt, { onSaved: () => st.api("/api/supervisor/clubs").then(showProfile).catch(() => {}) })
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DetailsPrompt, {})
 	] });
 }
 // client/components/attendance/attendance-manager.jsx
@@ -41779,13 +41755,13 @@ var info = [
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=73799e555d",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=7900e9e736",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=1d2d1f784f",
+		"script": "/assets/react/index.js?v=ffcc126e4d",
 		"preloads": [],
 		"spa": false
 	},
@@ -42162,8 +42138,8 @@ var bundles = {
 	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=8fd6f7c889",
 	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=92a8b2deac",
 	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=ed36551c6a",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=73799e555d",
-	"index": "/assets/react/index.js?v=1d2d1f784f",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=7900e9e736",
+	"index": "/assets/react/index.js?v=ffcc126e4d",
 	"pages/admin-login": "/assets/react/pages/admin-login.js?v=4d77a69841",
 	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=ab94a3d2f4",
 	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=d44d521cb3",

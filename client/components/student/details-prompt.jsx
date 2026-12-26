@@ -49,7 +49,7 @@ function PhotoField({ required }) {
     </div>);
 }
 
-export function DetailsPrompt({ onSaved }) {
+export function DetailsPrompt() {
   const [missing, setMissing] = useState([]), [busy, setBusy] = useState(false), [error, setError] = useState(''), done = useRef(false);
   useEffect(() => {
     const wanted = photoWanted();
@@ -83,7 +83,6 @@ export function DetailsPrompt({ onSaved }) {
       done.current = !missing.includes('photo') || Boolean(photo?.size);
       closeDialog();
       window.loadStudentProfileView?.();
-      onSaved?.();
     } catch (failure) { setError(failure.message); setBusy(false); }
   }
   // On the body: the home page's React root is hidden, and a popup inside it would open without being seen.

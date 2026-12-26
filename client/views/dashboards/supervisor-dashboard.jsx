@@ -40,9 +40,7 @@ export function Body() {
         <dialog id="supervisorRequestDialog" className="request-dialog supervisor-request-dialog" aria-labelledby="supervisorRequestDetailTitle"></dialog>
       </>}>
       <section className="committee-card supervisor-main" aria-labelledby="committeeTitle">
-        <StaffBanner title="Faculty Advisor" note={<>Requests and events of <strong id="supervisorTitle">your club</strong>.</>}>
-          <p id="facultyAdvisorProfile" className="club-dashboard-subtitle" hidden></p>
-        </StaffBanner>
+        <StaffBanner title="Faculty Advisor" note={<>of <strong id="supervisorTitle">your club</strong></>} />
         <p id="supervisorFeedback" role="status" aria-live="polite">Loading assigned clubs…</p>
         <SpeakerLinkPanel id="deanSpeakerInvitePanel" hidden>
           <div id="supervisorSpeakerLinkContent" className="speaker-panel"></div>
@@ -565,19 +563,10 @@ export function App() {
     } catch (error) { if (current === st.revision) feedback(hadData ? `Showing the last loaded club information. ${error.message}` : error.message); }
     finally { if (current === st.revision) busy(false); }
   }
-  function showProfile({ profile: contact }) {
-    const profile = el('facultyAdvisorProfile');
-    if (!profile || !contact) return;
-    profile.textContent = [contact.name, contact.email, contact.phone].filter(Boolean).join(' · ');
-    const at = profile.textContent.indexOf('@');
-    if (at > 0) profile.firstChild.splitText(at).before(document.createElement('wbr')); // a long email breaks before the @, not inside a word
-    profile.hidden = !profile.textContent;
-  }
   async function initialize() {
     try {
       const requestedClub = st.url.searchParams.get('club');
       const result = await st.api('/api/supervisor/clubs' + (requestedClub === null ? '' : '?' + new URLSearchParams({ club: requestedClub })));
-      showProfile(result);
       if (!result.clubs.length) { feedback('No club dashboard is available for this account.'); busy(false); return; }
       st.clubId = result.clubs[0].id;
       st.url.searchParams.set('club', st.clubId);
@@ -650,7 +639,7 @@ export function App() {
       {createPortal(shown && <PanelContent key={shown.key} panel={shown.panel} ctl={ctl} />, content())}
       {createPortal(<SpeakerInvitations base="/api/supervisor/speaker-invites" setupClassName="speaker-form-actions speaker-invite-setup-actions" />, el('supervisorSpeakerLinkContent'))}
       {createPortal(<RequestDialog open={dialog} ctl={ctl} />, el('supervisorRequestDialog'))}
-      <DetailsPrompt onSaved={() => st.api('/api/supervisor/clubs').then(showProfile).catch(() => {})} />
+      <DetailsPrompt />
     </>
   );
 }

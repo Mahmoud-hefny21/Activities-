@@ -30,7 +30,7 @@ function StaffBrand({ name, note = 'Approval Dashboard' }) {
 }
 
 // Logo, name, one short line, Home and Back (phones and tablets have those two in the bottom bar and menu).
-export function StaffBanner({ title, note, children }) {
+export function StaffBanner({ title, note }) {
   return (
     <div className="committee-top">
       <span className="staff-banner-line" aria-hidden="true"></span>
@@ -39,7 +39,6 @@ export function StaffBanner({ title, note, children }) {
         <div>
           <h2 id="committeeTitle">{title}</h2>
           <p className="club-dashboard-subtitle">{note}</p>
-          {children}
           <div className="top-actions">
             <a className="secondary-btn" href="/">Home</a>
             {' '}
