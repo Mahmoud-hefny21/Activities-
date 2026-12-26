@@ -40,10 +40,19 @@ export function holdPass(held, code, time) {
 // What the student has to change, shown over the camera while their pass is not confirmed. `pass` is where it is in the
 // picture and how wide (parts of the picture's width); null when there is none. The words stay 1.5 s after the pass is gone.
 export const TIPS = { hold: 'Hold still', shake: 'Don’t shake', closer: 'Move closer' };
+// A phone held still in the frame, a phone between two waves, arrows that bring it in, and an arrow through a door.
+const ICONS = {
+  hold: 'M9 7h6v10H9zM4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4',
+  shake: 'M8 5h8v14H8zM4.5 8v8M1.5 10v4M19.5 8v8M22.5 10v4',
+  closer: 'M4 4l6 6M10 5v5H5M20 4l-6 6M14 5v5h5M4 20l6-6M10 19v-5H5M20 20l-6-6M14 19v-5h5',
+  in: 'M14 4h5v16h-5M4 12h10M10 8l4 4-4 4',
+  out: 'M10 4H5v16h5M10 12h10M16 8l4 4-4 4'
+};
+const Icon = ({ name }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICONS[name]} /></svg>;
 export function watchPass(watch, { code, pass, time }) {
   const still = size => size < 0.35 ? 'closer' : 'hold';
   if (!pass && code) return { ...watch, tip: 'hold', until: time + 1500 };
-  if (!pass) return time < watch.until && (watch.tip || watch.frames > 1) ? { tip: watch.tip || still(watch.last.size), until: watch.until } : {};
+  if (!pass) return time < watch.until ? { ...watch, tip: watch.tip || (watch.frames > 1 ? still(watch.last.size) : '') } : {}; // a shaken pass leaves the picture for moments
   const fresh = !watch.last || time - watch.since > 1200;
   const since = fresh ? time : watch.since, path = fresh ? 0 : watch.path + Math.hypot(pass.x - watch.last.x, pass.y - watch.last.y);
   const next = { since, path, last: pass, frames: (watch.frames || 0) + 1, until: time + 1500, tip: watch.tip };
@@ -282,7 +291,7 @@ export function Scanner() {
       return decodeRegion(source, sx, sy, Math.min(side, width - sx), Math.min(side, height - sy), 840);
     };
     // The video fills the square viewport (object-fit: cover), so the visible area is the centred
-    // square of side minSide and the guide ring covers 84% of it. Every frame reads the part that worked
+    // square of side minSide and the guide ring covers 77% of it. Every frame reads the part that worked
     // last (first the ring plus a small margin) and one of the others: closer, the full square, the whole frame.
     const parts = [() => squareAt(0.92), () => squareAt(0.72), () => squareAt(1.0), () => decodeRegion(source, 0, 0, width, height, 960)];
     const other = (s.part + 1 + s.cropStep++ % 3) % 4;
@@ -447,9 +456,9 @@ export function Scanner() {
             <video data-ra-video="" playsInline muted aria-label="Attendance scanner camera" hidden={camera.videoHidden} ref={videoRef}></video>{' '}
             <div className="ra-circle-guide" aria-hidden="true" hidden={camera.videoHidden}>
               <span className="ra-circle-reticle"></span>
-              <span className="ra-circle-hint">{mode === 'out' ? 'Check-out · Fit pass inside ring' : 'Check-in · Fit pass inside ring'}</span>
+              <span className="ra-circle-hint" data-tip={mode}><Icon name={mode} />{mode === 'out' ? 'Check out' : 'Check in'}</span>
             </div>{' '}
-            <p className="ra-scan-tip" role="status" data-tip={tip || undefined}>{TIPS[tip]}</p>{' '}
+            <p className="ra-scan-tip" role="status" data-tip={tip || undefined}>{tip && <><Icon name={tip} />{TIPS[tip]}</>}</p>{' '}
             <div className="ra-scanner-idle" hidden={!camera.videoHidden}>
               <div className="ra-idle-ring" aria-hidden="true">
                 <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">

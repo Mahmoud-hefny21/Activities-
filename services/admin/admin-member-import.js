@@ -1,6 +1,6 @@
 // Admin: import club members from the standard members sheet.
-// Columns (header names are matched loosely): Full Name, University ID, Major, Phone Number,
-// Club Name, MIU Email Address, Role / Position in the club, Board Position (e.g. Head of PR), Member Committee.
+// Columns (header names are matched loosely): Full Name, University ID, Major, MIU Email Address,
+// Phone Number, Club Name, Role / Position in the club, Board Position (e.g. Head of PR), Member Committee.
 // Each row is added to that club, updates the member with the same email when something differs, or is skipped
 // when nothing differs. Nothing is deleted.
 const crypto = require('node:crypto');

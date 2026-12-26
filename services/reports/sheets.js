@@ -14,10 +14,10 @@ function newWorkbook() {
 }
 
 // Every sheet that lists people starts with these. club: the clubs the person is in.
-const PERSON = ['Full name', 'University ID', 'Major', 'Enrollment year', 'Phone', 'Club', 'MIU email'];
+const PERSON = ['Full name', 'University ID', 'Major', 'MIU email', 'Enrollment year', 'Phone', 'Club'];
 function personCells({ name, universityId, major, phone, club, email }) {
   const id = displayMiuId(universityId, email);
-  return [name || '', id, major || '', /^(\d{4})\/\d{5}$/.exec(id)?.[1] || '', phone || '', club || '', email || ''];
+  return [name || '', id, major || '', email || '', /^(\d{4})\/\d{5}$/.exec(id)?.[1] || '', phone || '', club || ''];
 }
 
 // "2026-10-10T03:09:05.616Z" -> "10 Oct 2026, 5:09 am" (Cairo time).

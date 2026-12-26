@@ -85,6 +85,7 @@ test('while a pass is not confirmed the scanner says what to change', () => {
   expect(play(20, () => null).tip).toBeUndefined(); // no pass
   expect(play(5, i => at(i / 10)).tip).toBeUndefined(); // the phone is only being brought in front
   expect(play(9, i => at(i % 2 ? 0.4 : 0.6)).tip).toBe('shake');
+  expect(play(9, i => i % 2 ? null : at(i % 4 ? 0.2 : 0.8)).tip).toBe('shake'); // out of the picture in between
   expect(play(9, () => at(0.5, 0.2)).tip).toBe('closer');
   expect(play(9, () => at(0.5)).tip).toBe('hold');
   expect(watchPass({}, { code: 'a', pass: at(0.5, 0.2), time: 0 }).tip).toBe('closer'); // far, though it can be read

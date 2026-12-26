@@ -15,7 +15,7 @@ const FIELDS = {
   role: { label: 'Role / Position', header: /role|position|title/i },
   committee: { label: 'Member Committee', header: /committee|team|لجنة/i }
 };
-const ORDER = ['name', 'universityId', 'faculty', 'phone', 'clubName', 'email', 'boardPosition', 'role', 'committee'];
+const ORDER = ['name', 'universityId', 'faculty', 'email', 'phone', 'clubName', 'boardPosition', 'role', 'committee'];
 
 const text = value => String(value ?? '').normalize('NFKC').replace(/[​-‏﻿]/g, '').replace(/\s+/g, ' ').trim();
 const looksEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);

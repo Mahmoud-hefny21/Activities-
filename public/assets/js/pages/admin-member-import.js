@@ -53,7 +53,7 @@
   async function downloadCleaned(rows, changes) {
     const { HEADER_ROW, newWorkbook, formatSheet, save } = window.MiuSheets, book = await newWorkbook();
     // [field, column, its name in the list of fixes when that differs]
-    const heads = [['name', 'Full Name'], ['universityId', 'University ID'], ['faculty', 'Major'], ['phone', 'Phone Number'], ['clubName', 'Club Name'], ['email', 'MIU Email Address'], ['role', 'Role / Position in the club', 'Role / Position'], ['boardPosition', 'Board Position'], ['committee', 'Member Committee']];
+    const heads = [['name', 'Full Name'], ['universityId', 'University ID'], ['faculty', 'Major'], ['email', 'MIU Email Address'], ['phone', 'Phone Number'], ['clubName', 'Club Name'], ['role', 'Role / Position in the club', 'Role / Position'], ['boardPosition', 'Board Position'], ['committee', 'Member Committee']];
     const sheet = formatSheet(book, [heads.map(head => head[1]), ...rows.map(row => heads.map(([field]) => row[field] || ''))], 'Members (cleaned)', { title: 'Club Members', subtitle: 'Corrected cells are yellow.' });
     rows.forEach((row, at) => heads.forEach(([, column, label = column], i) => {
       const fix = changes.find(c => c.rowNumber === row.rowNumber && c.column === label); if (!fix) return;
@@ -66,7 +66,7 @@
   window.mountAdminMemberImport = ({ request, escape, invalidate, refresh, host = null, endpoint = '/api/admin/members/import', clubName = '' }) => {
     const $ = id => document.getElementById(id);
     (host || $('toolContent')).innerHTML = `<section class="v2-excel-review">
-      ${clubName ? `<p class="v2-panel-note">Upload ${escape(clubName)}’s members: download the template, fill it in, then upload it. Columns: <b>Full Name, University ID, Major, Phone Number, Club Name, MIU Email Address, Role / Position in the club, Board Position, Member Committee</b>. Full Name and MIU Email Address are required. Messy sheets are fine: titles above the header, extra spaces, wrong capital letters, email and phone typos and misspelled club names are fixed automatically, and every fix is shown before saving. Every row is compared with the website: new people are added, anything that differs (even one letter) is updated to the file, identical rows are skipped and nobody is added twice. Members missing from the file are listed and kept. Nothing is saved until you confirm.</p>`
+      ${clubName ? `<p class="v2-panel-note">Upload ${escape(clubName)}’s members: download the template, fill it in, then upload it. Columns: <b>Full Name, University ID, Major, MIU Email Address, Phone Number, Club Name, Role / Position in the club, Board Position, Member Committee</b>. Full Name and MIU Email Address are required. Messy sheets are fine: titles above the header, extra spaces, wrong capital letters, email and phone typos and misspelled club names are fixed automatically, and every fix is shown before saving. Every row is compared with the website: new people are added, anything that differs (even one letter) is updated to the file, identical rows are skipped and nobody is added twice. Members missing from the file are listed and kept. Nothing is saved until you confirm.</p>`
         : `<p class="v2-panel-note">You see every change before it is saved. Members missing from the file are kept.</p>
         <details class="ad-more"><summary>How the sheet is read</summary><ul>
           <li>One sheet for all clubs, or one for each club. Summary sheets are skipped.</li>

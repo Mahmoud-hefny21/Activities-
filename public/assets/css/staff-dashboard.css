@@ -100,8 +100,10 @@ html body.approval-dashboard:not(#_a) #supervisorContent:empty,
   html body.approval-dashboard:not(#_a) main > .committee-card { padding-bottom: 40px !important; }
   .approval-dashboard .committee-sidebar > h2 { display: none; }
 }
-.approval-dashboard .committee-sidebar .president-sidebar-brand img { object-fit: contain; padding: 3px; box-sizing: border-box; }
-.approval-dashboard .committee-sidebar .president-sidebar-brand strong { white-space: normal; }
+/* The MIU logo is wide, a club's is round: here it gets the width it needs, and a long name breaks into even lines. */
+.approval-dashboard .committee-sidebar .president-sidebar-brand { gap: 12px; }
+.approval-dashboard .committee-sidebar .president-sidebar-brand img { flex-basis: 66px; width: 66px; height: 46px; box-sizing: border-box; padding: 2px; border: 1px solid var(--border-color); border-radius: 12px; object-fit: contain; }
+.approval-dashboard .committee-sidebar .president-sidebar-brand strong { font-size: .95rem; line-height: 1.2; white-space: normal; text-wrap: balance; }
 /* A tool shown as a tab keeps its place in the sidebar for the scripts that open it, but is neither seen nor focusable. */
 .committee-sidebar.committee-sidebar > .is-in-section { position: absolute !important; visibility: hidden !important; width: 1px !important; height: 1px !important; min-height: 0 !important; margin: -1px !important; padding: 0 !important; overflow: hidden !important; }
 
