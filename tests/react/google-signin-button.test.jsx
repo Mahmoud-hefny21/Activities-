@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import '../../public/assets/js/google-signin-button.js';
@@ -34,4 +35,9 @@ test('Google sign-in fits the form after small phone resizes and rotation', asyn
   }
   resize();
   expect(renderButton).toHaveBeenCalledTimes(5);
+});
+
+test("Google's frame stays light, so a dark page puts no white box behind the button", () => {
+  const css = readFileSync('public/assets/css/pages/applicant-login.css', 'utf8');
+  expect(css).toMatch(/\.miu-google-button iframe \{[^}]*color-scheme: light/);
 });
