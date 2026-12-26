@@ -377,6 +377,12 @@
   white-space: nowrap;
   backdrop-filter: blur(6px);
 }
+/* What the student has to change ("Hold still"), over the camera: nothing on the page moves. */
+.reverse-attendance-page .ra-scan-tip { position: absolute; inset: 50% auto auto 50%; z-index: 2; display: flex; align-items: center; gap: 10px; width: max-content; max-width: 88%; margin: 0; padding: 12px 20px; border-radius: 16px; background: #fff; color: #172b4d; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); font-size: 1.15rem; font-weight: 850; line-height: 1.2; transform: translate(-50%, -50%); pointer-events: none; }
+.ra-scan-tip:not([data-tip]) { visibility: hidden; }
+.ra-scan-tip::before { content: "✋"; font-size: 1.5rem; line-height: 1; }
+.ra-scan-tip[data-tip="closer"]::before { content: "🔍"; }
+.reverse-attendance-page .ra-scan-tip[data-tip="shake"] { background: #b91c1c; color: #fff; }
 .ra-scanner-capture [data-ra-status] {
   margin: 0;
   color: var(--text-main);

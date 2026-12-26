@@ -413,7 +413,7 @@
       if(!/\.xlsx$/i.test(file.name)){status.textContent='Choose an .xlsx workbook.';return;}
       if(file.size>50*1024*1024){status.textContent='Choose a workbook up to 50 MB.';return;}
       input.disabled=true;status.textContent='Reading and validating every row locally…';
-      try{const ExcelJS=await loadExcel();const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(await file.arrayBuffer());const sheets=workbook.worksheets.filter(sheet=>sheet.rowCount>0&&findHeaderRow(sheet));if(!sheets.length)throw new Error('No club sheet was found. One sheet needs a "Club Name" (or "Club") column in its top 10 rows.');await review(workbook, sheets.length === 1 ? sheets[0] : mergeClubSheets(workbook, sheets), { fileName: file.name, sheetNames: sheets.map(sheet => sheet.name) });}
+      try{const ExcelJS=await loadExcel();const workbook=new ExcelJS.Workbook();await workbook.xlsx.load(await file.arrayBuffer());const sheets=workbook.worksheets.filter(sheet=>sheet.name!=='How to fill'&&sheet.rowCount>0&&findHeaderRow(sheet));if(!sheets.length)throw new Error('No club sheet was found. One sheet needs a "Club Name" (or "Club") column in its top 10 rows.');await review(workbook, sheets.length === 1 ? sheets[0] : mergeClubSheets(workbook, sheets), { fileName: file.name, sheetNames: sheets.map(sheet => sheet.name) });}
       catch(error){status.textContent=error.message||'Could not read this .xlsx workbook.';}
       finally{input.disabled=false;}
     });

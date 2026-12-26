@@ -28,17 +28,16 @@
     if (!response.ok) throw new Error('Could not load your account photo.');
     return response.json();
   };
-  let spreadsheetLibraries;
-  window.downloadFormattedExcel = async (rows, filename) => {
-    if (!spreadsheetLibraries) spreadsheetLibraries = Promise.all(['/assets/vendor/exceljs.min.js', '/assets/js/spreadsheet-export.js?v=20261013formatted1'].map(src => new Promise((resolve, reject) => {
-      const script = document.createElement('script'); script.src = src; script.onload = resolve; script.onerror = () => reject(new Error('Could not load Excel export. Please retry.')); document.head.append(script);
-    }))).catch(error => { spreadsheetLibraries = null; throw error; });
-    await spreadsheetLibraries;
-    const workbook = new window.ExcelJS.Workbook();
-    window.formatSpreadsheetSheet(workbook, rows);
-    const bytes = await workbook.xlsx.writeBuffer();
-    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
-    const link = document.createElement('a'); link.href = url; link.download = filename.replace(/\.(csv|xlsx)$/i, '') + '.xlsx'; document.body.append(link); link.click(); link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  let spreadsheets;
+  window.downloadFormattedExcel = async (rows, filename, title) => {
+    spreadsheets ||= window.MiuSheets ? Promise.resolve() : new Promise((resolve, reject) => {
+      const script = document.createElement('script'); script.src = '/assets/js/spreadsheet-export.js?v=20261226letterhead1'; script.onload = resolve;
+      script.onerror = () => { spreadsheets = null; reject(new Error('Could not load Excel export. Please retry.')); }; document.head.append(script);
+    });
+    await spreadsheets;
+    const workbook = await window.MiuSheets.newWorkbook();
+    window.MiuSheets.formatSheet(workbook, rows, title);
+    await window.MiuSheets.save(workbook, filename);
   };
   let qrCodeLibraryPromise = null;
   window.ensureQRCode = () => {

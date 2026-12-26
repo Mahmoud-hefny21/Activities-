@@ -7,15 +7,15 @@
 const FIELDS = {
   name: { label: 'Full Name', header: /full\s*name|student\s*name|^name$|الاسم/i },
   phone: { label: 'Phone Number', header: /phone|mobile|whats\s*app|رقم/i },
-  universityId: { label: 'MIU ID', header: /miu\s*id|university\s*id|student\s*id|^id$/i },
+  universityId: { label: 'University ID', header: /miu\s*id|university\s*id|student\s*id|^id$/i },
   email: { label: 'MIU Email Address', header: /e-?\s*mail|^mail$|البريد/i },
-  faculty: { label: 'Faculty', header: /faculty|major|department|كلية/i },
+  faculty: { label: 'Major', header: /faculty|major|department|كلية/i },
   clubName: { label: 'Club Name', header: /club\s*name|^club$|النادي/i },
   boardPosition: { label: 'Board Position', header: /board\s*position|board/i },
   role: { label: 'Role / Position', header: /role|position|title/i },
   committee: { label: 'Member Committee', header: /committee|team|لجنة/i }
 };
-const ORDER = ['name', 'phone', 'universityId', 'email', 'faculty', 'clubName', 'boardPosition', 'role', 'committee'];
+const ORDER = ['name', 'universityId', 'faculty', 'phone', 'clubName', 'email', 'boardPosition', 'role', 'committee'];
 
 const text = value => String(value ?? '').normalize('NFKC').replace(/[​-‏﻿]/g, '').replace(/\s+/g, ' ').trim();
 const looksEmail = v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
@@ -131,7 +131,7 @@ function autofixMembers(grid, { clubNames = [], aliases = new Map() } = {}) {
       if (field === 'universityId' && after) after = normalizeMiuId(after) || after;
       if (field === 'clubName') after = matchClub(after, clubNames, aliases);
       if (['committee', 'faculty', 'role', 'boardPosition'].includes(field) && after && (after === after.toLowerCase() || after === after.toUpperCase()) && after.length > 3) after = nameCase(after);
-      const why = { name: 'Fixed capital letters', email: 'Fixed email format', phone: 'Fixed phone format', universityId: 'Standard MIU ID format (2024/06700)', clubName: 'Matched the club name on the website', committee: 'Fixed capital letters', faculty: 'Fixed capital letters', role: 'Fixed capital letters', boardPosition: 'Fixed capital letters' }[field];
+      const why = { name: 'Fixed capital letters', email: 'Fixed email format', phone: 'Fixed phone format', universityId: 'Standard university ID format (2024/06700)', clubName: 'Matched the club name on the website', committee: 'Fixed capital letters', faculty: 'Fixed capital letters', role: 'Fixed capital letters', boardPosition: 'Fixed capital letters' }[field];
       const reasons = [spaced ? 'Removed extra spaces' : '', after !== text(before) ? why : ''].filter(Boolean);
       if (reasons.length) pending.push({ rowNumber, column: FIELDS[field].label, before: String(before), after, why: reasons.join(' + ') });
       out[field] = after;

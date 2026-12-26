@@ -52,7 +52,7 @@ function harness() {
 async function readBook(buffer) {
   const workbook = new ExcelJS.Workbook();
   await workbook.xlsx.load(buffer);
-  const rows = name => { const out = []; workbook.getWorksheet(name).eachRow(row => out.push(row.values.slice(1))); return out; };
+  const rows = name => { const out = []; workbook.getWorksheet(name).eachRow((row, number) => number > 3 && out.push(row.values.slice(1))); return out; };
   return { names: workbook.worksheets.map(ws => ws.name), rows };
 }
 
@@ -79,7 +79,7 @@ test('admin and PR download every active club, one sheet each, without archived 
   const book = await readBook(res.body);
   assert.deepEqual(book.names, ['Summary', 'All members', 'Drama Club', 'Model United Nations', 'Robotics Club']);
   assert.deepEqual(book.rows('Summary').slice(1, 4).map(row => row.slice(0, 2)), [['Drama Club', 2], ['Model United Nations', 1], ['Robotics Club', 2]]);
-  // Omar's stored MIU ID "00123" is not a valid MIU ID: flagged orange and counted in the summary note.
+  // Omar's stored university ID "00123" is not valid: flagged orange and counted in the summary note.
   assert.match(String(book.rows('Summary').at(-1)[0]), /^1 orange cell$/);
   assert.equal(book.rows('All members').length, 6);
   assert.ok(!JSON.stringify(book.rows('All members')).includes('Archived Member'));
@@ -91,9 +91,9 @@ test('one club: members sheet keeps IDs as text and labels type, source and join
   assert.deepEqual(book.names, ['Summary', 'Robotics Club']);
   assert.match(res.headers['Content-Disposition'], /filename="robotics-club-members-/);
   const [header, first, second] = book.rows('Robotics Club');
-  assert.deepEqual(header, ['Full name', 'MIU email', 'MIU ID', 'Major', 'Phone', 'Committee', 'Position', 'Member type', 'Joined through', 'Joined on']);
-  assert.deepEqual(first, ['Sara Ali', 'sara@miuegypt.edu.eg', '2024/24001', 'Business', '01000000002', 'HR', 'Member', 'New', 'Application', '5 Oct 2026']);
-  assert.deepEqual(second, ['Omar Adel', 'omar@miuegypt.edu.eg', '00123', 'CS', '+201000000001', 'Media', 'Designer', 'Senior', 'Added by club', '1 Sept 2026']);
+  assert.deepEqual(header, ['Full name', 'University ID', 'Major', 'Enrollment year', 'Phone', 'Club', 'MIU email', 'Committee', 'Position', 'Member type', 'Joined through', 'Joined on']);
+  assert.deepEqual(first, ['Sara Ali', '2024/24001', 'Business', '2024', '01000000002', 'Robotics Club', 'sara@miuegypt.edu.eg', 'HR', 'Member', 'New', 'Application', '5 Oct 2026']);
+  assert.deepEqual(second, ['Omar Adel', '00123', 'CS', '', '+201000000001', 'Robotics Club', 'omar@miuegypt.edu.eg', 'Media', 'Designer', 'Senior', 'Added by club', '1 Sept 2026']);
 });
 
 test('only presidents can download', async () => {

@@ -78,7 +78,7 @@ test('attendance exports join only checked-in profiles and preserve unavailable 
   for (const role of ['supervisor', 'sso', 'dean']) {
     const result = await request('/attendance.csv?year=2026&clubId=1', role);
     assert.equal(result.status, 200);
-    for (const value of ['Full Student Name', 'student@miuegypt.edu.eg', '2026-001', 'Computer Science', 'Missing Profile', 'pending_supervisor', 'Missing ID or major']) assert.ok(result.text.includes(value), value);
+    for (const value of ['Full Student Name', 'student@miuegypt.edu.eg', '2026-001', 'Computer Science', 'Missing Profile', 'pending_supervisor']) assert.ok(result.text.includes(value), value);
     for (const value of ['never-export', 'private@example.edu', 'outside@example.edu']) assert.ok(!result.text.includes(value));
   }
   assert.ok(filters.some(f => f.email?.$in?.includes('student@miuegypt.edu.eg')));
@@ -142,7 +142,7 @@ test('registered sheet contains registrations rather than check-ins and handles 
   assert.match(response.text, /Current Event/);
   assert.doesNotMatch(response.text, /Replaced Event/);
   assert.equal(response.status, 200); assert.match(response.text, /Registered Only/);
-  assert.match(response.text, /not proof of attendance/); assert.ok(!response.text.includes('Other event'));
+  assert.ok(response.text.trimEnd().endsWith('"Opening","Engineering","2026-01-01"'), 'nothing about attendance'); assert.ok(!response.text.includes('Other event'));
   assert.ok(!response.text.includes('Check-in name'));
   const empty = await harness(t, { EventRegistration: { find: () => q([]) } });
   const result = await empty.request('/event-sheet.csv?year=2026&clubId=1&eventKey=request:10&sheet=registered');
@@ -188,16 +188,14 @@ test('published event choices load without dates and remain club scoped', async 
   assert.equal((await request('/events?clubId=1&period=all&year=2026')).status, 400);
   assert.equal((await request('/event-sheet.csv?clubId=1&period=all&eventKey=request:10&sheet=verified', 'president')).status, 200);
 });
-test('event sheets export scheduled times and requested identity columns without guessing end time', async t => {
-  const club = { id: 1, name: 'MUN', events: [{ requestId: 10, title: 'Opening', date: '2026-01-01', time: '09:00', endTime: '12:30' }] };
-  const { request } = await harness(t, { Club: { find: () => q([club]) } });
+test('every sheet of people starts with the same columns, with the year read from the university ID and the clubs of today', async t => {
+  const club = { id: 1, name: 'MUN', events: [{ requestId: 10, title: 'Opening', date: '2026-01-01' }], memberRoster: [{ email: 'mona2100002@miuegypt.edu.eg', phone: '011' }] };
+  const records = [{ clubId: 1, itemType: 'event', eventRequestId: 10, eventTitle: 'Opening', eventDate: '2026-01-01', name: 'Mona', major: 'Pharmacy', email: 'mona2100002@miuegypt.edu.eg' }];
+  const { request } = await harness(t, { Club: { find: () => q([club]) }, AttendanceRecord: { find: () => q(records) } });
   const result = await request('/event-sheet.csv?clubId=1&period=all&eventKey=request:10&sheet=verified');
   assert.equal(result.status, 200);
-  assert.ok(result.text.startsWith('"Club","Event","Event date","From time","To time","Type","Full name","MIU ID","MIU email","Phone","Major"'));
-  assert.ok(result.text.includes('"2026-01-01","09:00","12:30","event","Full Student Name","2026-001","student@miuegypt.edu.eg","","Computer Science"'));
-  delete club.events[0].endTime;
-  const missing = await request('/event-sheet.csv?clubId=1&period=all&eventKey=request:10&sheet=verified');
-  assert.ok(missing.text.includes('"09:00","","event"'));
+  assert.ok(result.text.startsWith('"Full name","University ID","Major","Enrollment year","Phone","Club","MIU email","Event","Organizing club","Event date","Event role"'));
+  assert.ok(result.text.includes('"Mona","2021/00002","Pharmacy","2021","011","MUN","mona2100002@miuegypt.edu.eg","Opening","MUN","2026-01-01","Attendee"'));
 });
 test('the event sheet says who attended in full and who left early, from the end time in the attendance settings', async t => {
   const club = { id: 1, name: 'MUN', events: [{ requestId: 10, title: 'Opening', date: '2026-01-10', time: '18:00', attendanceSettings: { endTime: '20:00' } }] };
@@ -216,7 +214,7 @@ test('legacy check-ins without itemType are exported, and empty attendance still
   const response = await empty.request('/event-sheet.csv?clubId=1&period=all&eventKey=request:10&sheet=verified');
   assert.equal(response.status, 200); assert.equal(response.headers.get('x-export-empty'), 'verified');
   assert.match(response.headers.get('content-disposition'), /attachment; filename=".+\.csv"/);
-  assert.match(response.text, /"Club","Event"/); assert.equal(response.text.trim().split('\r\n').length, 1, 'only the heading row');
+  assert.match(response.text, /"Event","Organizing club"/); assert.equal(response.text.trim().split('\r\n').length, 1, 'only the heading row');
   const workbook = await empty.request('/event-sheet.xlsx?clubId=1&period=all&eventKey=request:10&sheet=verified');
   assert.equal(workbook.status, 200); assert.match(workbook.headers.get('content-type'), /spreadsheetml/);
   const unknown = await empty.request('/event-sheet.xlsx?clubId=1&period=all&eventKey=request:999&sheet=verified');
@@ -303,8 +301,8 @@ test('open-event attendance stays in its own per-event sheet and labels membersh
   const listed = JSON.parse((await request('/events?clubId=1&period=all&audience=all_students', 'president')).text);
   assert.equal(listed.events[0].verifiedCount, 2);
   const sheet = await request('/event-sheet.csv?clubId=1&period=all&eventKey=request:10&sheet=verified&audience=all_students', 'president');
-  assert.equal(sheet.status, 200); assert.match(sheet.text, /Club member/); assert.match(sheet.text, /Member/);
-  assert.match(sheet.text, /Engineering/); assert.match(sheet.text, /Non-member/); assert.doesNotMatch(sheet.text, /Member lane only/);
+  assert.equal(sheet.status, 200); assert.match(sheet.text, /Club member/);
+  assert.match(sheet.text, /Engineering/); assert.match(sheet.text, /"Not a member"/); assert.doesNotMatch(sheet.text, /Member lane only/);
   assert.ok(filters.some(filter => filter.attendanceAudience === 'all_students'));
 });
 
@@ -316,13 +314,11 @@ test('organizer and usher event roles export separately from membership and memb
   const { request } = await harness(t, { AttendanceRecord: { find: () => q(records) }, StudentAccount: { find: () => q([]) } });
   const perEvent = await request('/event-sheet.csv?clubId=1&period=all&eventKey=request:10&sheet=verified', 'president');
   assert.equal(perEvent.status, 200); assert.match(perEvent.text, /"Event role"/);
-  assert.match(perEvent.text, /"Attendance category"/);
-  // Attendance category is followed by the check-in verification and scanned-by columns.
-  assert.match(perEvent.text, /"Organizer","Self check-in with the event QR","",""\r?\n/); assert.match(perEvent.text, /"Usher","Self check-in with the event QR","",""(\r?\n|$)/);
-  assert.match(perEvent.text, /"Check-in verification","Scanned by"/);
-  assert.match(perEvent.text, /"Member","Engineering","Organizer"/); assert.match(perEvent.text, /"Non-member","","Usher"/);
+  assert.match(perEvent.text, /"Check-in method","Scanned by"/); assert.match(perEvent.text, /"Self check-in with the event QR","",""\r?\n/);
+  const lines = [/"Engineering","organizer@example.test","Opening","Engineering","2026-01-01","Organizer"/, /"Not a member","usher@example.test","Opening","Engineering","2026-01-01","Usher"/];
+  for (const line of lines) assert.match(perEvent.text, line);
   const annual = await request('/attendance.csv?clubId=1&year=2026', 'president');
-  assert.equal(annual.status, 200); assert.match(annual.text, /"Member","Engineering","Organizer"/); assert.match(annual.text, /"Non-member","","Usher"/);
+  assert.equal(annual.status, 200); for (const line of lines) assert.match(annual.text, line);
 });
 test('all events download: a list, everyone once, and one short sheet for each event, for the chosen days', async t => {
   const ExcelJS = require('exceljs');
@@ -337,15 +333,15 @@ test('all events download: a list, everyone once, and one short sheet for each e
   for (const days of ['start=2026-13-01', 'end=x', 'start=2026-02-01&end=2026-01-01']) assert.equal((await request('/all-events.xlsx?' + days, 'pr')).status, 400, days);
   assert.equal((await request('/all-events.xlsx?start=2030-01-01', 'pr')).status, 404);
   const load = async query => { const book = new ExcelJS.Workbook(); await book.xlsx.load(await request.bytes('/all-events.xlsx' + query, 'pr')); return book; };
-  const rows = sheet => sheet.getSheetValues().slice(2).map(row => row.slice(1).map(cell => cell?.text ?? cell));
+  const rows = sheet => sheet.getSheetValues().slice(5).map(row => row.slice(1).map(cell => cell?.text ?? cell));
   const book = await load(''), long = 'Books old new A very long name';
   assert.deepEqual(book.worksheets.map(sheet => sheet.name), ['Events', 'All people', 'Closing', long, 'Opening', 'Opening (2)']);
   assert.deepEqual(rows(book.getWorksheet('Events')).map(row => [row[0], row[2], row[3]]), [['Outside', '2027-01-01', 0], ['Closing', '2026-12-31', 1], ['Books: old/new? A very long name of a booth', '2026-02-03', 1], ['Opening', '2026-02-02', 1], ['Opening', '2026-01-01', 2], ['Undated', '', 0]]);
-  assert.equal(book.getWorksheet('Events').getCell('A6').value.hyperlink, "#'Opening (2)'!A1");
-  assert.deepEqual(rows(book.getWorksheet('All people')), [['Full Student Name', '2021/00001', 'student@miuegypt.edu.eg', '010', 'Faculty of Pharmacy', 'Yes', 2], ['mona2100002', '2021/00002', 'mona2100002@miuegypt.edu.eg', '', '', 'No', 3]]);
-  assert.deepEqual(rows(book.getWorksheet('Opening (2)')).map(row => [row[0], row[6], row[7]]), [['Full Student Name', '1 Jan 2026, 12:00 pm', '1 Jan 2026, 1:30 pm'], ['mona2100002', '1 Jan 2026, 12:00 pm', 'Not checked out']]);
-  assert.equal(book.getWorksheet('Opening (2)').getCell('H3').fill.fgColor.argb, 'FFFFF3C4');
+  assert.equal(book.getWorksheet('Events').getCell('A9').value.hyperlink, "#'Opening (2)'!A1");
+  assert.deepEqual(rows(book.getWorksheet('All people')), [['Full Student Name', '2021/00001', 'Faculty of Pharmacy', '2021', '010', 'Not a member', 'student@miuegypt.edu.eg', 'Yes', 2], ['mona2100002', '2021/00002', '', '2021', '', 'Not a member', 'mona2100002@miuegypt.edu.eg', 'No', 3]]);
+  assert.deepEqual(rows(book.getWorksheet('Opening (2)')).map(row => [row[0], row[8], row[9], row[10]]), [['Full Student Name', '1 Jan 2026, 12:00 pm', '1 Jan 2026, 1:30 pm', '1 h 30 min'], ['mona2100002', '1 Jan 2026, 12:00 pm', '', 'Not checked out']]);
+  assert.equal(book.getWorksheet('Opening (2)').getCell('K6').fill.fgColor.argb, 'FFFFF3C4');
   const february = await load('?start=2026-02-01&end=2026-02-28');
   assert.deepEqual(february.worksheets.map(sheet => sheet.name), ['Events', 'All people', long, 'Opening']);
-  assert.deepEqual(rows(february.getWorksheet('All people')).map(row => [row[0], row[6]]), [['mona2100002', 2]]);
+  assert.deepEqual(rows(february.getWorksheet('All people')).map(row => [row[0], row[8]]), [['mona2100002', 2]]);
 });

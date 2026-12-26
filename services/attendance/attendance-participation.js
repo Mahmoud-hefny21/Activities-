@@ -24,11 +24,6 @@ async function acceptedTask(AttendanceRecord, { clubId, itemType, eventRequestId
   try { await AttendanceRecord.updateOne({ clubId, itemType, eventRequestId, email, 'eventParticipation.role': { $in: ['attendee', null] } }, { $set: { eventParticipation: { role } } }); }
   catch (error) { console.error('Organizer role not saved:', error.code || error.name); }
 }
-function attendanceCategory(record) {
-  const role = record?.eventParticipation?.role;
-  if (role === 'organizer' || role === 'usher') return labels[role];
-  return record?.membershipStatus === 'member' ? 'Member' : record?.membershipStatus === 'non_member' ? 'Non-member' : '';
-}
 async function membershipSnapshot(email, { Club, Application }, session) {
   const normalized = String(email || '').trim().toLowerCase();
   const rosterQuery = Club.find({ archivedAt: null, 'memberRoster.email': normalized }).select('id name memberRoster');
@@ -132,4 +127,4 @@ function checkInVerification(record) {
   return 'Self check-in with the event QR';
 }
 const checkInScannedBy = record => record?.reverseAttendance?.scannedBy || '';
-module.exports = { eventRoleLabel, isOrganizer, CLUB_ROLES, clubsRunning, participationRole, acceptedTask, attendanceCategory, checkInVerification, checkInScannedBy, membershipSnapshot, registerUsherSelfCheckin, selfCheckOut };
+module.exports = { eventRoleLabel, isOrganizer, CLUB_ROLES, clubsRunning, participationRole, acceptedTask, checkInVerification, checkInScannedBy, membershipSnapshot, registerUsherSelfCheckin, selfCheckOut };

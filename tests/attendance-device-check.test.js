@@ -25,10 +25,10 @@ test('attendance workbook colours flagged rows and adds a Phone alerts sheet', a
     ['Ali', 'a@miuegypt.edu.eg', 'Talk', '2026-11-20T10:00:00Z', 'approved', 'Same phone as b@miuegypt.edu.eg'],
     ['Eman', 'e@miuegypt.edu.eg', 'Talk', '2026-11-20T10:01:00Z', 'pending_supervisor', 'OK']];
   const book = new ExcelJS.Workbook(); await book.xlsx.load(await attendanceWorkbook(rows));
-  assert.deepEqual(book.worksheets.map(s => s.name), ['Summary', 'Event details', 'Attendance', 'Phone alerts', 'Review history']);
+  assert.deepEqual(book.worksheets.map(s => s.name), ['Summary', 'Event details', 'Attendance', 'Phone alerts']);
   const sheet = book.getWorksheet('Attendance');
-  assert.equal(sheet.getRow(2).getCell(1).fill.fgColor.argb, 'FFFFE0B2');
-  assert.notEqual(sheet.getRow(3).getCell(1).fill.fgColor.argb, 'FFFFE0B2');
-  assert.equal(sheet.getRow(2).getCell(5).fill.fgColor.argb, 'FFC8E6C9');
-  assert.equal(book.getWorksheet('Phone alerts').rowCount, 2);
+  assert.equal(sheet.getRow(5).getCell(1).fill.fgColor.argb, 'FFFFE0B2');
+  assert.notEqual(sheet.getRow(6).getCell(1).fill.fgColor.argb, 'FFFFE0B2');
+  assert.equal(sheet.getRow(5).getCell(5).fill.fgColor.argb, 'FFC8E6C9');
+  assert.equal(book.getWorksheet('Phone alerts').rowCount, 5);
 });

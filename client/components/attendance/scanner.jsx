@@ -2,7 +2,7 @@
 // staff, assigned members) uses it at /pages/attendance-scanner.html, and admins in the Secure attendance tool.
 // Change it here and it changes for all of them. Styles: public/assets/css/pages/reverse-attendance.css.
 import { useEffect, useRef, useState } from 'react';
-import { decodeMiuCircleCode } from '../../../circle-code/circle-decoder.js';
+import { decodeMiuCircleCode, findMiuCirclePass } from '../../../circle-code/circle-decoder.js';
 import { eventWhen, api, write, attendanceError, parseRef, endpointFor, useAttendanceEvents, useLifecycle } from './reverse-attendance.jsx';
 
 export function decodeFrame(pixels) {
@@ -35,6 +35,20 @@ export function holdPass(held, code, time) {
   const same = held?.code === code;
   const next = same ? { ...held, last: time, reads: held.reads + 1 } : { code, since: time, last: time, reads: 1 };
   return { ...next, sure: next.reads >= 3 && time - next.since >= 500 };
+}
+
+// What the student has to change, shown over the camera while their pass is not confirmed. `pass` is where it is in the
+// picture and how wide (parts of the picture's width); null when there is none. The words stay 1.5 s after the pass is gone.
+export const TIPS = { hold: 'Hold still', shake: 'Don’t shake', closer: 'Move closer' };
+export function watchPass(watch, { code, pass, time }) {
+  if (code) return { ...watch, tip: 'hold', until: time + 1500 };
+  if (!pass) return time < watch.until && (watch.tip || watch.frames > 1) ? { tip: watch.tip || 'hold', until: watch.until } : {};
+  const fresh = !watch.last || time - watch.since > 1200;
+  const since = fresh ? time : watch.since, path = fresh ? 0 : watch.path + Math.hypot(pass.x - watch.last.x, pass.y - watch.last.y);
+  const next = { since, path, last: pass, frames: (watch.frames || 0) + 1, until: time + 1500, tip: watch.tip };
+  // Bringing the phone in front of the camera is not shaking: nothing is said before 0.6 s.
+  if (time - since >= 600) next.tip = path / (time - since) > 0.00035 ? 'shake' : pass.size < 0.35 ? 'closer' : 'hold';
+  return next;
 }
 
 // Colour per outcome: green checked in, orange already checked in (nothing saved twice), red phone or account problem.
@@ -119,6 +133,7 @@ export function Scanner() {
   const [mode, setMode] = useState('in');
   const [details, setDetails] = useState(null);
   const [result, setResult] = useState(null);
+  const [tip, setTip] = useState('');
   const [resultVersion, setResultVersion] = useState(0);
   const [verifyVisible, setVerifyVisible] = useState(false);
   const [nextVisible, setNextVisible] = useState(false);
@@ -136,7 +151,7 @@ export function Scanner() {
   const { live, setStatus } = events;
   // Mutable scanner state the camera loop reads between renders.
   const scan = useRef({ mode: 'in', stream: null, frame: 0, detector: null, paused: true, scanning: false, window: null, serverOffset: 0,
-    verificationToken: null, cameraGeneration: 0, lastCode: '', lastCodeAt: 0, canvas: null, context: null, cropStep: 0, part: 0, held: null });
+    verificationToken: null, cameraGeneration: 0, lastCode: '', lastCodeAt: 0, canvas: null, context: null, cropStep: 0, part: 0, held: null, watch: {} });
   const s = scan.current;
   const endpoint = suffix => endpointFor(live.current.selected, suffix);
 
@@ -144,7 +159,7 @@ export function Scanner() {
     s.cameraGeneration++;
     cancelAnimationFrame(s.frame);
     s.stream?.getTracks().forEach(track => track.stop());
-    s.stream = null; s.paused = true; s.held = null;
+    s.stream = null; s.paused = true; s.held = null; s.watch = {}; setTip('');
     if (videoRef.current) videoRef.current.srcObject = null;
     setCamera({ open: false, buttonDisabled: !scanOpen(s.window), closeHidden: true, videoHidden: true });
   }
@@ -237,15 +252,22 @@ export function Scanner() {
     } finally { s.scanning = false; setNextDisabled(false); }
   }
 
-  function decodeRegion(source, sx, sy, sw, sh, maxDim = 960) {
+  function capture(source, sx, sy, sw, sh, maxDim) {
     if (!s.canvas) { s.canvas = document.createElement('canvas'); s.context = s.canvas.getContext('2d', { willReadFrequently: true }); }
     const { canvas, context } = s;
     const scale = Math.min(1, maxDim / Math.max(sw, sh));
     canvas.width = Math.max(1, Math.round(sw * scale));
     canvas.height = Math.max(1, Math.round(sh * scale));
     context.drawImage(source, sx, sy, sw, sh, 0, 0, canvas.width, canvas.height);
-    const image = context.getImageData(0, 0, canvas.width, canvas.height);
-    return decodeFrame(image) || '';
+    return context.getImageData(0, 0, canvas.width, canvas.height);
+  }
+  const decodeRegion = (...region) => decodeFrame(capture(...region)) || '';
+
+  // The visible square in a small picture: enough to see where the pass is.
+  function findPass(video) {
+    const side = Math.min(video.videoWidth, video.videoHeight), { data, width } = capture(video, (video.videoWidth - side) / 2, (video.videoHeight - side) / 2, side, side, 320);
+    const pass = findMiuCirclePass(data, width, width);
+    return pass && { x: pass.cx / width, y: pass.cy / width, size: pass.radius * 2 / width };
   }
 
   function decode(source, width, height) {
@@ -314,15 +336,17 @@ export function Scanner() {
           last = time;
           try {
             const code = decode(video, video.videoWidth, video.videoHeight);
-            if (code && !(code === s.lastCode && Date.now() - s.lastCodeAt < 4000)) {
+            const again = code === s.lastCode && Date.now() - s.lastCodeAt < 4000; // the phone that was just scanned
+            s.watch = again ? {} : watchPass(s.watch, { code, pass: code ? null : findPass(video), time });
+            setTip(s.watch.tip || '');
+            if (code && !again) {
               const held = s.held = holdPass(s.held, code, time);
               if (held.reads === 1) {
-                setStatus('Hold still…');
                 held.payload = resolvePass(code); // asked while the pass is held, so the answer is ready
                 held.payload.catch(() => {}); // submitCircleCode shows the error
               }
-              if (held.sure) { s.held = null; await submitCircleCode(code, held.payload); }
-            } else if (s.held && time - s.held.last > 400) { s.held = null; setStatus('Fit the pass inside the ring.'); }
+              if (held.sure) { s.held = null; s.watch = {}; setTip(''); await submitCircleCode(code, held.payload); }
+            } else if (s.held && time - s.held.last > 400) s.held = null;
           }
           catch { setStatus('Hold the pass steady inside the ring.'); }
         }
@@ -423,6 +447,7 @@ export function Scanner() {
               <span className="ra-circle-reticle"></span>
               <span className="ra-circle-hint">{mode === 'out' ? 'Check-out · Fit pass inside ring' : 'Check-in · Fit pass inside ring'}</span>
             </div>{' '}
+            <p className="ra-scan-tip" role="status" data-tip={tip || undefined}>{TIPS[tip]}</p>{' '}
             <div className="ra-scanner-idle" hidden={!camera.videoHidden}>
               <div className="ra-idle-ring" aria-hidden="true">
                 <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">

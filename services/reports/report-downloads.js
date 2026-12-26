@@ -1,10 +1,13 @@
 const express = require('express');
-const { displayMiuId } = require('../../public/assets/js/student-fields');
 const { assignedIds } = require('../staff/supervisor-dashboard');
 const { headCan } = require('../clubs/head-permissions');
 const { isItCommittee } = require('../clubs/committee-match');
 const { sharedEvents, mayShow } = require('../content/collaboration');
 const { graduatedAmong } = require('../graduates/graduate-check');
+const { eventRoleLabel, checkInVerification, checkInScannedBy } = require('../attendance/attendance-participation');
+const { PERSON, personCells } = require('./sheets');
+const EVENT_COLUMNS = ['Event', 'Organizing club', 'Event date'];
+const CHECK_IN_COLUMNS = ['Event role', 'Checked in at', 'Checked out at', 'Time stayed', 'Approval status', 'Check-in method', 'Scanned by', 'Phone check'];
 const { EventReport, period, eventsFor, statistics, fields } = require('./event-reports');
 
 // Check-out columns: when the person left and how long they stayed; "Not checked out" once the
@@ -19,6 +22,8 @@ function csv(rows) {
     return '"' + text.replace(/"/g, '""') + '"';
   }).join(',')).join('\r\n');
 }
+const checkInCells = (record, endTime, phoneCheck) => [eventRoleLabel(record), record.attendedAt ? new Date(record.attendedAt).toISOString() : '', ...stayRow(record, endTime),
+  record.approvalStatus || '', checkInVerification(record), checkInScannedBy(record), phoneCheck || ''];
 // Events run by several clubs say which club took each check-in; every other sheet stays as it was.
 function addScannerClub(rows, records) {
   if (!records.some(record => record.reverseAttendance?.scannedByClub)) return;
@@ -105,16 +110,24 @@ function registerReportDownloads(app, deps) {
       res.status(503).json({ message: 'Could not load authorized clubs.' });
     }
   });
-  // The student's own profile phone, else the one they gave on an application or a club roster.
-  async function phonesByEmail(emails, students) {
-    const phones = new Map();
-    const add = (email, phone) => { const key = String(email || '').trim().toLowerCase(); if (key && !phones.has(key) && String(phone || '').trim()) phones.set(key, String(phone).trim()); };
+  // The student's own profile phone, else the one they gave on an application or a club roster; and the clubs they are in now.
+  async function contactsByEmail(emails, students) {
+    const phones = new Map(), joined = new Map(emails.map(email => [email, new Set()])), keyOf = email => String(email || '').trim().toLowerCase();
+    const add = (email, phone) => { const key = keyOf(email); if (key && !phones.has(key) && String(phone || '').trim()) phones.set(key, String(phone).trim()); };
     for (const s of students) add(s.email, s.phone);
-    if (!emails.some(email => !phones.has(email))) return phones;
-    if (Application) for (const a of await Application.find({ email: { $in: emails } }).select('email phone').lean()) add(a.email, a.phone);
-    for (const club of await Club.find({}).select('memberRoster').lean()) for (const m of club.memberRoster || []) add(m.email, m.phone);
-    return phones;
+    if (emails.length) {
+      const [applications, clubs] = await Promise.all([Application ? Application.find({ email: { $in: emails } }).select('email phone clubId status').lean() : [], Club.find({}).select('id name archivedAt memberRoster').lean()]);
+      const names = new Map(clubs.filter(club => !club.archivedAt).map(club => [Number(club.id), club.name]));
+      const join = (email, clubId) => { if (names.has(Number(clubId))) joined.get(keyOf(email))?.add(names.get(Number(clubId))); };
+      for (const a of applications) { add(a.email, a.phone); if (a.status === 'accepted') join(a.email, a.clubId); }
+      for (const club of clubs) for (const m of club.memberRoster || []) { add(m.email, m.phone); join(m.email, club.id); }
+    }
+    return { phones, clubsOf: email => [...(joined.get(keyOf(email)) || [])].sort().join('; ') || 'Not a member' };
   }
+  // The person of a check-in or registration. The clubs saved with a check-in are the ones of that day.
+  const personOf = (record, profile, { phones, clubsOf }) => ({ name: profile?.name || record.name, universityId: record.universityId || profile?.universityId, email: record.email,
+    major: record.major || profile?.major, phone: phones.get(String(record.email || '').trim().toLowerCase()),
+    club: (record.memberClubNames || []).join('; ') || (record.membershipStatus === 'non_member' ? 'Not a member' : clubsOf(record.email)) });
   const isCheckInOf = (event, record) => record.clubId === event.clubId && (record.itemType || 'event') === event.itemType && record.eventRequestId === event.attendanceId;
   // The published events of these clubs, and every event or booth that has check-ins, with the number of check-ins.
   function activitiesOf(clubs, records, shared, within) {
@@ -188,17 +201,15 @@ function registerReportDownloads(app, deps) {
       const emails = [...new Set(people.map(p => String(p.email || '').trim().toLowerCase()).filter(Boolean))];
       const students = emails.length ? await StudentAccount.find({ email: { $in: emails } }).select('name email universityId major phone').lean() : [];
       const profiles = new Map(students.map(s => [s.email.toLowerCase(), s]));
-      const phones = await phonesByEmail(emails, students);
-      const rows = [['Club', 'Event', 'Event date', 'From time', 'To time', 'Type', 'Full name', 'MIU ID', 'MIU email', 'Phone', 'Major', 'Membership', 'Member clubs', 'Event role', 'Sheet type', 'Checked in at', 'Checked out at', 'Time stayed', 'Approval status', 'Attendance category', 'Check-in verification', 'Scanned by', 'Phone check']];
-      const phoneChecks = sheet === 'registered' ? new Map() : await require('../attendance/attendance-device-check').deviceChecks(AttendanceRecord, people);
-      const endTime = (await require('../attendance/event-attendance-context').checkoutEndTimes([{ clubId: event.clubId, itemType: event.itemType, eventRequestId: event.attendanceId }], { Club, UniversityContent, AttendanceActivityClosure }))({ clubId: event.clubId, itemType: event.itemType, eventRequestId: event.attendanceId });
+      const contacts = await contactsByEmail(emails, students), verified = sheet !== 'registered';
+      const rows = [[...PERSON, ...EVENT_COLUMNS, ...(verified ? CHECK_IN_COLUMNS : [])]];
+      const phoneChecks = verified ? await require('../attendance/attendance-device-check').deviceChecks(AttendanceRecord, people) : new Map();
+      const activity = { clubId: event.clubId, itemType: event.itemType, eventRequestId: event.attendanceId };
+      const endTime = (await require('../attendance/event-attendance-context').checkoutEndTimes([activity], { Club, UniversityContent, AttendanceActivityClosure }))(activity);
       people.sort((a, b) => String(a.name).localeCompare(String(b.name)));
-      for (const person of people) {
-        const profile = profiles.get(String(person.email || '').trim().toLowerCase());
-        const membership = person.membershipStatus === 'member' ? 'Member' : person.membershipStatus === 'non_member' ? 'Non-member' : '';
-        rows.push([event.clubName, event.title, event.date, event.startTime, event.endTime, event.itemType, profile?.name || person.name, displayMiuId(person.universityId || profile?.universityId, person.email), person.email, phones.get(String(person.email || '').trim().toLowerCase()) || '', person.major || profile?.major || '', membership, (person.memberClubNames || []).join('; '), sheet === 'registered' ? '' : require('../attendance/attendance-participation').eventRoleLabel(person), sheet === 'registered' ? 'Registered (not proof of attendance)' : 'Verified check-in', person.attendedAt ? new Date(person.attendedAt).toISOString() : '', ...(sheet === 'registered' ? ['', ''] : stayRow({ ...person, itemType: event.itemType, eventDate: person.eventDate || event.date }, endTime)), person.approvalStatus || '', sheet === 'registered' ? '' : require('../attendance/attendance-participation').attendanceCategory(person), sheet === 'registered' ? '' : require('../attendance/attendance-participation').checkInVerification(person), sheet === 'registered' ? '' : require('../attendance/attendance-participation').checkInScannedBy(person), phoneChecks.get(person) || '']);
-      }
-      if (sheet !== 'registered') addScannerClub(rows, people);
+      for (const person of people) rows.push([...personCells(personOf(person, profiles.get(String(person.email || '').trim().toLowerCase()), contacts)), event.title, event.clubName, event.date,
+        ...(verified ? checkInCells({ ...person, itemType: event.itemType, eventDate: person.eventDate || event.date }, endTime, phoneChecks.get(person)) : [])]);
+      if (verified) addScannerClub(rows, people);
       if (req.path.endsWith('.xlsx')) {
         const buffer = await require('../attendance/attendance-workbook').attendanceWorkbook(rows, { event, sheet, people, period: range, attendanceAudience: audience });
         const filenamePrefix = audience === 'all_students' ? 'open-event-attendance' : `${sheet}-club-attendance`;
@@ -225,9 +236,9 @@ function registerReportDownloads(app, deps) {
         Club.find({}).select('id name').lean(),
         StudentAccount.find({ email: { $in: emails } }).select('email name universityId major phone').lean()
       ]);
-      const phones = await phonesByEmail(emails, students);
+      const { phones, clubsOf } = await contactsByEmail(emails, students);
       const profiles = new Map(students.map(s => [String(s.email).toLowerCase(), s])), records = withScanners(saved, email => profiles.has(email));
-      for (const [email, phone] of phones) profiles.set(email, { ...profiles.get(email), phone });
+      for (const email of emails) profiles.set(email, { ...profiles.get(email), phone: phones.get(email) || '', club: clubsOf(email) });
       const endOf = await require('../attendance/event-attendance-context').checkoutEndTimes(records, { Club, UniversityContent, AttendanceActivityClosure });
       const report = buildStudentAttendance(records, new Map(clubs.map(c => [c.id, c.name])), profiles, endOf);
       if (req.path.endsWith('.xlsx')) {
@@ -256,14 +267,14 @@ function registerReportDownloads(app, deps) {
       const emailOf = r => String(owners.get(String(r.studentAccountId)) || r.email || '').trim().toLowerCase();
       const emails = [...new Set(saved.map(emailOf).filter(Boolean))];
       const students = emails.length ? await StudentAccount.find({ email: { $in: emails } }).select('email name universityId major phone').lean() : [];
-      const profiles = new Map(students.map(s => [s.email.toLowerCase(), s])), phones = await phonesByEmail(emails, students), graduated = await graduatedAmong(Graduate, emails);
+      const profiles = new Map(students.map(s => [s.email.toLowerCase(), s])), { phones, clubsOf } = await contactsByEmail(emails, students), graduated = await graduatedAmong(Graduate, emails);
       const { checkoutEndTimes, stayLabel } = require('../attendance/event-attendance-context'), endOf = await checkoutEndTimes(saved, { Club, UniversityContent, AttendanceActivityClosure });
-      const personOf = record => {
+      const attendeeOf = record => {
         const email = emailOf(record), profile = profiles.get(email);
-        return [email, { name: profile?.name || record.name || email, universityId: displayMiuId(profile?.universityId || record.universityId, email), email, phone: phones.get(email) || '',
-          major: profile?.major || record.major || '', graduate: graduated.has(email), attendedAt: record.attendedAt, checkedOutAt: record.checkedOutAt, stayed: stayLabel(record, endOf(record)) }];
+        return [email, { name: profile?.name || record.name || email, universityId: profile?.universityId || record.universityId, email, phone: phones.get(email) || '',
+          major: profile?.major || record.major || '', club: clubsOf(email), graduate: graduated.has(email), attendedAt: record.attendedAt, checkedOutAt: record.checkedOutAt, stayed: stayLabel(record, endOf(record)) }];
       };
-      const buffer = await require('./all-events-workbook').allEventsWorkbook(events.map(event => ({ ...event, people: [...new Map(saved.filter(r => isCheckInOf(event, r)).map(personOf)).values()] })));
+      const buffer = await require('./all-events-workbook').allEventsWorkbook(events.map(event => ({ ...event, people: [...new Map(saved.filter(r => isCheckInOf(event, r)).map(attendeeOf)).values()] })), start || end ? `${start ? `From ${start}` : ''}${end ? `${start ? ' to' : 'Until'} ${end}` : ''}` : undefined);
       if (!events.some(event => event.verifiedCount)) res.setHeader('X-Export-Empty', 'verified');
       res.setHeader('Content-Disposition', `attachment; filename="all-events${start ? `-from-${start}` : ''}${end ? `-to-${end}` : ''}.xlsx"`);
       res.type('application/vnd.openxmlformats-officedocument.spreadsheetml.sheet').send(Buffer.from(buffer));
@@ -298,26 +309,12 @@ function registerReportDownloads(app, deps) {
         const emails = [...new Set(attendance.map(r => String(r.email || '').trim().toLowerCase()).filter(Boolean))];
         const students = emails.length ? await StudentAccount.find({ email: { $in: emails } }).select('email name universityId major phone').lean() : [];
         const profiles = new Map(students.map(s => [s.email.toLowerCase(), s]));
-        const phones = await phonesByEmail(emails, students);
-        rows = [['Club', 'Event', 'Event date', 'From time', 'To time', 'Type', 'Full name', 'MIU ID', 'MIU email', 'Phone', 'Major', 'Checked in at', 'Checked out at', 'Time stayed', 'Approval status', 'Profile data status', 'Membership', 'Member clubs', 'Event role', 'Attendance category', 'Check-in verification', 'Scanned by', 'Phone check']];
+        const contacts = await contactsByEmail(emails, students);
+        rows = [[...PERSON, ...EVENT_COLUMNS, ...CHECK_IN_COLUMNS]];
         const phoneChecks = await require('../attendance/attendance-device-check').deviceChecks(AttendanceRecord, attendance);
         attendance.sort((a, b) => String(a.eventDate).localeCompare(String(b.eventDate)) || String(a.eventTitle).localeCompare(String(b.eventTitle)) || String(a.name).localeCompare(String(b.name)));
-        for (const record of attendance) {
-          const profile = profiles.get(String(record.email || '').trim().toLowerCase());
-          const club = selected.find(c => c.id === record.clubId);
-          const type = record.itemType || 'event';
-          const activity = (type === 'booth' ? club?.booths || [] : club?.events || []).find((item, index) => {
-            const id = Number(item.requestId) > 0 ? Number(item.requestId) : -((type === 'booth' ? 1000000 : 0) + index + 1);
-            return id === record.eventRequestId && (id > 0 || (item.title || item.boothName) === record.eventTitle);
-          });
-          rows.push([names.get(record.clubId), record.eventTitle, record.eventDate,
-            activity?.startTime || activity?.time || activity?.boothOpenTime || record.eventTime || '', activity?.endTime || activity?.boothCloseTime || '', type,
-            profile?.name || record.name, displayMiuId(record.universityId || profile?.universityId, record.email), record.email, phones.get(String(record.email || '').trim().toLowerCase()) || '', record.major || profile?.major || '',
-            record.attendedAt ? new Date(record.attendedAt).toISOString() : '', ...stayRow(record, endOf(record)), record.approvalStatus,
-            (record.universityId || profile?.universityId) && (record.major || profile?.major) ? 'Available (attendance record or student profile)' : 'Missing ID or major in student profile',
-            record.membershipStatus === 'member' ? 'Member' : record.membershipStatus === 'non_member' ? 'Non-member' : '',
-            (record.memberClubNames || []).join('; '), require('../attendance/attendance-participation').eventRoleLabel(record), require('../attendance/attendance-participation').attendanceCategory(record), require('../attendance/attendance-participation').checkInVerification(record), require('../attendance/attendance-participation').checkInScannedBy(record), phoneChecks.get(record) || '']);
-        }
+        for (const record of attendance) rows.push([...personCells(personOf(record, profiles.get(String(record.email || '').trim().toLowerCase()), contacts)), record.eventTitle, names.get(record.clubId), record.eventDate,
+          ...checkInCells(record, endOf(record), phoneChecks.get(record))]);
         addScannerClub(rows, attendance);
       } else {
         const [reports, registrations, attendance] = await Promise.all([

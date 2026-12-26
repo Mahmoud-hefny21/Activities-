@@ -1,6 +1,6 @@
 // Admin: import club members from the standard members sheet.
-// Columns (header names are matched loosely): Full Name, Phone Number, MIU ID, MIU Email Address, Faculty,
-// Club Name, Role / Position in the club, Board Position (e.g. Head of PR), Member Committee.
+// Columns (header names are matched loosely): Full Name, University ID, Major, Phone Number,
+// Club Name, MIU Email Address, Role / Position in the club, Board Position (e.g. Head of PR), Member Committee.
 // Each row is added to that club, updates the member with the same email when something differs, or is skipped
 // when nothing differs. Nothing is deleted.
 const crypto = require('node:crypto');
@@ -26,7 +26,7 @@ function validateRow(row, rowNumber) {
   const problems = [];
   // MIU ID in the standard form (2024/06700); the one in the MIU email wins over the typed one.
   const universityId = resolveMiuId(member.universityId, member.email);
-  if (universityId === null) problems.push('MIU ID must look like 2024/06700');
+  if (universityId === null) problems.push('University ID must look like 2024/06700');
   else member.universityId = universityId;
   if (!member.name) problems.push('Full Name is empty');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(member.email)) problems.push('MIU Email Address is not a valid email');
@@ -52,7 +52,7 @@ function toRosterEntry(member, existing) {
 }
 
 // What changes between the saved member and the sheet: only fields the sheet fills and that differ.
-const DIFF_FIELDS = [['name', 'Name'], ['universityId', 'MIU ID'], ['major', 'Faculty'], ['phone', 'Phone'], ['committee', 'Committee'], ['position', 'Badge'], ['memberType', 'Level']];
+const DIFF_FIELDS = [['name', 'Name'], ['universityId', 'University ID'], ['major', 'Major'], ['phone', 'Phone'], ['committee', 'Committee'], ['position', 'Badge'], ['memberType', 'Level']];
 function memberChanges(current, next) {
   if (!current) return [];
   return DIFF_FIELDS.filter(([field]) => String(current[field] ?? '').trim() !== String(next[field] ?? '').trim())

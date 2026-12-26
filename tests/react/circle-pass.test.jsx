@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'vitest';
 import { act, cleanup, render } from '@testing-library/react';
 import { StudentQr } from '../../client/components/attendance/reverse-attendance.jsx';
-import { holdPass, resolvePass } from '../../client/components/attendance/scanner.jsx';
+import { holdPass, resolvePass, watchPass } from '../../client/components/attendance/scanner.jsx';
 
 afterEach(cleanup);
 
@@ -76,4 +76,18 @@ test('a pass counts only after the same reading three times over half a second',
   expect(read(['a', 0], ['a', 600])).toBe(false); // too few
   expect(read(['a', 0], ['a', 250], ['b', 500], ['a', 750])).toBe(false); // another reading in between starts again
   expect(read(['a', 0], ['a', 250], ['a', 500])).toBe(true);
+});
+
+test('while a pass is not confirmed the scanner says what to change', () => {
+  const at = (x, size = 0.8) => ({ x, y: 0.5, size });
+  const play = (count, passAt, watch = {}, start = 0) => { for (let i = 0; i < count; i++) watch = watchPass(watch, { code: '', pass: passAt(i), time: start + i * 100 }); return watch; };
+  expect(watchPass({}, { code: 'a', pass: null, time: 0 }).tip).toBe('hold'); // being read
+  expect(play(20, () => null).tip).toBeUndefined(); // no pass
+  expect(play(5, i => at(i / 10)).tip).toBeUndefined(); // the phone is only being brought in front
+  expect(play(9, i => at(i % 2 ? 0.4 : 0.6)).tip).toBe('shake');
+  expect(play(9, () => at(0.5, 0.2)).tip).toBe('closer');
+  expect(play(9, () => at(0.5)).tip).toBe('hold');
+  const passedBy = play(3, i => at(i / 5));
+  expect(watchPass(passedBy, { code: '', pass: null, time: 400 }).tip).toBe('hold'); // gone before it was read
+  expect(watchPass(passedBy, { code: '', pass: null, time: 2000 }).tip).toBeUndefined();
 });

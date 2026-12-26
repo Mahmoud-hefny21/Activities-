@@ -72,6 +72,8 @@ anything users see or do. Read all of this before changing code.
 - The scanner page opens for roles that take attendance and for whoever accepted a task (`mayScanAnEvent` in `server.js`); each sees only their own events, the administrator all.
 - There is one attendance scanner, `client/components/attendance/scanner.jsx`, for the scanner page and the admin tool. `reverse-attendance.jsx`
   next to it is the student's QR page and what both share.
+- Every Excel file has one design: `formatSheet` in `public/assets/js/spreadsheet-export.js` (report name, MIU logo, "Printed on"; the column names are in row `HEADER_ROW`), used by the server through
+  `services/reports/sheets.js` and by the browser as `MiuSheets`. A sheet of people starts with the columns of `PERSON` there. Imports find the row of the column names by themselves.
 - Emails: only for what matters most (decided by the owner on 2026-12-24): a student accepted in a club, a rejected request, a new password, a certificate
   staff send to a graduate ("Send by email", `services/graduates/certificate-email.js`), and messages the administrator writes. A requester without a staff account also gets the final answer by email. All go through SMTP (`SMTP_*`,
   `EMAIL_FROM`, `APP_BASE_URL`) with the one design in `services/platform/email-template.js`. The administrator's own designs for messages

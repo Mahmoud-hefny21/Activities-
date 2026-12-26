@@ -124,7 +124,7 @@ async function report() {
   const pass = results.filter(r => r.result === 'PASS').length;
   formatSheet(book, [['Metric', 'Value'], ['Steps tested', results.length], ['Passed', pass], ['Failed', results.length - pass], ['Server', BASE], ['Run at', new Date().toISOString()]], 'Summary');
   const sheet = formatSheet(book, [['#', 'Area', 'Step', 'Result', 'Details', 'Time (ms)'], ...results.map((r, i) => [i + 1, r.area, r.name, r.result, r.detail, r.ms])], 'Every step');
-  sheet.eachRow((row, n) => { if (n > 1) row.getCell(4).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: row.getCell(4).value === 'PASS' ? 'FFC8E6C9' : 'FFFFCDD2' } }; });
+  sheet.eachRow((row, n) => { if (n > 4) row.getCell(4).fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: row.getCell(4).value === 'PASS' ? 'FFC8E6C9' : 'FFFFCDD2' } }; });
   fs.mkdirSync(OUT, { recursive: true });
   await book.xlsx.writeFile(path.join(OUT, 'E2E test results.xlsx'));
   console.log(`\n${pass}/${results.length} passed. Report: ${OUT}/E2E test results.xlsx`);

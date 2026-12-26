@@ -51,33 +51,27 @@
     return { grid, origins };
   }
   async function downloadCleaned(rows, changes) {
-    const ExcelJS = await loadExcel();
-    const book = new ExcelJS.Workbook(), sheet = book.addWorksheet('Members (cleaned)');
-    const heads = [['name', 'Full Name'], ['phone', 'Phone Number'], ['universityId', 'MIU ID'], ['email', 'MIU Email Address'], ['faculty', 'Faculty'], ['clubName', 'Club Name'], ['role', 'Role / Position in the club'], ['boardPosition', 'Board Position'], ['committee', 'Member Committee']];
-    sheet.addRow(heads.map(h => h[1])).font = { bold: true, color: { argb: 'FFFFFFFF' } };
-    sheet.getRow(1).eachCell(c => { c.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFA8202B' } }; });
-    const labels = { name: 'Full Name', phone: 'Phone Number', universityId: 'MIU ID', email: 'MIU Email Address', faculty: 'Faculty', clubName: 'Club Name', role: 'Role / Position', boardPosition: 'Board Position', committee: 'Member Committee' };
-    for (const r of rows) {
-      const row = sheet.addRow(heads.map(([f]) => r[f] || ''));
-      heads.forEach(([f], i) => { const fix = changes.find(c => c.rowNumber === r.rowNumber && c.column === labels[f]); if (fix) { const cell = row.getCell(i + 1); cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF3C4' } }; cell.note = `${fix.why}. Was: ${fix.before || '(empty)'}`; } });
-    }
-    sheet.columns.forEach(col => { col.width = 24; }); sheet.views = [{ state: 'frozen', ySplit: 1 }];
-    sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: 1, column: heads.length } };
-    const blob = new Blob([await book.xlsx.writeBuffer()], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const link = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'members-cleaned.xlsx' });
-    link.click(); setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+    const { HEADER_ROW, newWorkbook, formatSheet, save } = window.MiuSheets, book = await newWorkbook();
+    // [field, column, its name in the list of fixes when that differs]
+    const heads = [['name', 'Full Name'], ['universityId', 'University ID'], ['faculty', 'Major'], ['phone', 'Phone Number'], ['clubName', 'Club Name'], ['email', 'MIU Email Address'], ['role', 'Role / Position in the club', 'Role / Position'], ['boardPosition', 'Board Position'], ['committee', 'Member Committee']];
+    const sheet = formatSheet(book, [heads.map(head => head[1]), ...rows.map(row => heads.map(([field]) => row[field] || ''))], 'Members (cleaned)', { title: 'Club Members', subtitle: 'Corrected cells are yellow.' });
+    rows.forEach((row, at) => heads.forEach(([, column, label = column], i) => {
+      const fix = changes.find(c => c.rowNumber === row.rowNumber && c.column === label); if (!fix) return;
+      const cell = sheet.getCell(HEADER_ROW + 1 + at, i + 1); cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFF3C4' } }; cell.note = `${fix.why}. Was: ${fix.before || '(empty)'}`;
+    }));
+    await save(book, 'members-cleaned.xlsx');
   }
 
   // The same uploader serves the admin (every club) and a club's owners (their club only, endpoint and host given).
   window.mountAdminMemberImport = ({ request, escape, invalidate, refresh, host = null, endpoint = '/api/admin/members/import', clubName = '' }) => {
     const $ = id => document.getElementById(id);
     (host || $('toolContent')).innerHTML = `<section class="v2-excel-review">
-      ${clubName ? `<p class="v2-panel-note">Upload ${escape(clubName)}’s members: download the template, fill it in, then upload it. Columns: <b>Full Name, Phone Number, MIU ID, MIU Email Address, Faculty, Club Name, Role / Position in the club, Board Position, Member Committee</b>. Full Name and MIU Email Address are required. Messy sheets are fine: titles above the header, extra spaces, wrong capital letters, email and phone typos and misspelled club names are fixed automatically, and every fix is shown before saving. Every row is compared with the website: new people are added, anything that differs (even one letter) is updated to the file, identical rows are skipped and nobody is added twice. Members missing from the file are listed and kept. Nothing is saved until you confirm.</p>`
+      ${clubName ? `<p class="v2-panel-note">Upload ${escape(clubName)}’s members: download the template, fill it in, then upload it. Columns: <b>Full Name, University ID, Major, Phone Number, Club Name, MIU Email Address, Role / Position in the club, Board Position, Member Committee</b>. Full Name and MIU Email Address are required. Messy sheets are fine: titles above the header, extra spaces, wrong capital letters, email and phone typos and misspelled club names are fixed automatically, and every fix is shown before saving. Every row is compared with the website: new people are added, anything that differs (even one letter) is updated to the file, identical rows are skipped and nobody is added twice. Members missing from the file are listed and kept. Nothing is saved until you confirm.</p>`
         : `<p class="v2-panel-note">You see every change before it is saved. Members missing from the file are kept.</p>
         <details class="ad-more"><summary>How the sheet is read</summary><ul>
           <li>One sheet for all clubs, or one for each club. Summary sheets are skipped.</li>
           <li>Needed: <b>Full Name, MIU Email Address, Club Name</b>.</li>
-          <li>Also read: Phone Number, MIU ID, Faculty, Role / Position in the club, Board Position, Member Committee.</li>
+          <li>Also read: University ID, Major, Phone Number, Role / Position in the club, Board Position, Member Committee.</li>
           <li>Typos in emails, phones and club names are fixed, and each fix is listed.</li></ul></details>`}
       <label class="v2-form">Members workbook (.xlsx)<input id="memberImportFile" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
       <p id="memberImportStatus" class="v2-panel-note" role="status" aria-live="polite"></p>

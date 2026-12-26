@@ -228,6 +228,13 @@ function decodeLayout(data, width, height, disc, fractions) {
   return null;
 }
 
+// Where a pass is in the picture, also when it is too blurred or too far to read: a dark disc with the burgundy
+// marks on its ring. Null when there is none.
+export function findMiuCirclePass(data, width, height) {
+  return findAdaptiveDiscCandidates(data, width, height).find(({ cx, cy, radius }) => [RING_FRACTIONS_6, RING_FRACTIONS_5]
+    .some(fractions => findOrientationAngleAt(data, width, height, cx, cy, radius, fractions[4]) !== null)) || null;
+}
+
 export function decodeMiuCircleCode(data, width, height) {
   const tryDisc = (disc) => {
     if (!disc || disc.radius < 38) return null;
