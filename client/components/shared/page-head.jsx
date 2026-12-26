@@ -60,7 +60,7 @@ const VERSIONS = {
   '/assets/js/pwa-register.js': '20261223tidy1',
   '/assets/js/saved-content.js': '20261226saves1',
   '/assets/js/search-text.js': '20261202search1',
-  '/assets/js/shared.js': '20261226evening6',
+  '/assets/js/shared.js': '20261226round1',
   '/assets/js/site-loading.js': '20261226saves1',
   '/assets/js/story-layout-editor.js': '20261202sharemenu',
   '/assets/js/story-share-card.js': '20261202sharemenu',

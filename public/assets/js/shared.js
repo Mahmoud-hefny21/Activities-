@@ -909,7 +909,7 @@ document.addEventListener('load', (event) => {
     '.collab-logos img', '.collab-mark img', '.feed-club-list img', '.fq-result img', '.my-form-logo', '.student-club-card img',
     '.supervisor-request-card > img', '.about-logos img', '#supervisorRequestDetailImage', 'img.ad-avatar:not(.is-photo)'
   ].join(', ');
-  const MARGIN = .1;
+  const MARGIN = .1, ROUND_MARGIN = .02; // a round logo already leaves the corners of its tile empty
   const sources = new WeakMap();
   // shortcut: unbounded per-page cache of data URLs, fine for the few dozen club logos a page shows.
   const fittedCache = new Map();
@@ -1001,6 +1001,15 @@ document.addEventListener('load', (event) => {
           return bounds([l, t, r, b], color);
         };
 
+        // A circle: as wide as it is high, empty corners, and artwork all along its edge.
+        const isRound = ([left, top, right, bottom], color) => {
+          const rx = (right - left) / 2, ry = (bottom - top) / 2;
+          if (Math.abs(rx / ry - 1) > .06) return false;
+          const drawn = (angle, r) => distance(at(Math.round(left + rx + rx * r * Math.cos(angle)), Math.round(top + ry + ry * r * Math.sin(angle))), color) >= 36;
+          const angles = Array.from({ length: 48 }, (_, i) => i * Math.PI / 24);
+          return ![1, 3, 5, 7].some(i => drawn(i * Math.PI / 4, 1.3)) && angles.filter(angle => drawn(angle, .94) || drawn(angle, .97)).length >= 43;
+        };
+
         const full = [0, 0, w - 1, h - 1];
         const outer = uniform(full);
         if (!outer) return;
@@ -1065,7 +1074,7 @@ document.addEventListener('load', (event) => {
           const artwork = withoutFrame(full, fill);
           if (!artwork) return;
           crop = artwork;
-          margin = Math.ceil(Math.max(crop[2] - crop[0], crop[3] - crop[1]) * MARGIN);
+          margin = Math.ceil(Math.max(crop[2] - crop[0], crop[3] - crop[1]) * (isRound(crop, fill) ? ROUND_MARGIN : MARGIN));
         }
         const [x1, y1, x2, y2] = crop;
         const fitted = document.createElement('canvas');

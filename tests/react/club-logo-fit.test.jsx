@@ -43,6 +43,12 @@ test('a blurred frame along the edges of the upload is left out', () => {
   expect(box).toEqual([30, 30, 40, 40, 4, 4, 40, 40]);
 });
 
+test('a round logo gets a smaller margin, its corners are empty already', () => {
+  const ring = (x, y) => Math.abs(Math.hypot(x - 50, y - 50) - 37) <= 3.5;
+  const { box } = fit((x, y) => ring(x, y) ? 0 : 255, '<div id="clubGrid"><img class="club-image"></div>', 'https://x.test/round.png');
+  expect(box).toEqual([10, 10, 81, 81, 2, 2, 81, 81]);
+});
+
 test.each([
   '<span class="collab-logos"><img></span>', '<span class="collab-mark"><img></span>', '<ul class="feed-club-list"><img></ul>',
   '<li class="fq-result"><img></li>', '<img class="my-form-logo">', '<button class="student-club-card"><img></button>',
