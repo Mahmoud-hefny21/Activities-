@@ -274,11 +274,11 @@ function MemberCard({ member, options, president, base, advisor, clubPresident, 
       }} /> : <>
         <div>
           <strong>{text(member.name)}</strong><p>{String(member.position || 'Member')}{member.unassignedFrom ? ` · General member, was in ${member.unassignedFrom}` : ''}</p>
-          {advisor ? <MemberActivity activity={member.activity} /> : null}
+          {advisor ? <><span className="member-type-pill">{badge}</span><MemberActivity activity={member.activity} /></> : null}
           <MemberDetails member={member} />
         </div>
         <div className="member-roster-actions">
-          <span className="member-type-pill">{badge}</span>
+          {advisor ? null : <span className="member-type-pill">{badge}</span>}
           {advisor ? <button type="button" className="secondary-btn member-role-edit-btn" disabled={!member.email}
             aria-label={`Change ${member.name}\u2019s role`} onClick={() => setMode('role')}>Change role</button> : <button type="button" className="secondary-btn member-role-edit-btn"
             aria-label={`Edit ${member.name}\u2019s committee and badge`} onClick={() => setMode('edit')}>{member.unassignedFrom && options.canManage ? 'Assign committee' : 'Edit badge'}</button>}

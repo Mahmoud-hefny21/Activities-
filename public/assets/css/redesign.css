@@ -15494,7 +15494,17 @@ html[data-theme="dark"] body .nav-profile-dropdown #headerAttendanceScannerLink 
 @media (max-width: 1024px) { html body:not(.admin-v2):has(> #site-footer) { min-height: calc(100dvh + 240px); } }
 
 /* The Faculty Advisor's "Club members" panel: the president's list (15-club-members.css) on the page instead of in a window. */
-.club-members-panel:not(#a#b) .member-dialog-toolbar { padding-inline: 0 !important; }
+.club-members-panel:not(#a#b) .member-dialog-toolbar { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; gap: 2px 12px !important; padding: 0 0 4px !important; border: 0; }
+.club-members-panel:not(#a#b) .member-dialog-toolbar h2 { margin: 0; }
+.club-members-panel:not(#a#b) #memberRosterCount { grid-area: 2 / 1 !important; }
+.club-members-panel:not(#a#b) #downloadMembersExcelBtn { grid-area: 1 / 2 / 3 !important; align-self: center; width: auto !important; }
+/* One card: name, then role and committee on one line, then activity; the two buttons are quiet, since every card has them. */
+.club-members-panel:not(#a#b) .member-roster-card > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.club-members-panel:not(#a#b) .member-roster-card > div:first-child > :is(strong, .member-activity, .member-intake-details) { flex: 1 0 100%; min-width: 0; margin: 0; }
+.club-members-panel:not(#a#b) .member-roster-card > div:first-child > p { margin: 0; }
+.club-members-panel:not(#a#b) .member-type-pill { padding: 3px 10px; font-size: .74rem; }
+.club-members-panel:not(#a#b) .member-roster-actions { justify-content: flex-end; }
+.club-members-panel:not(#a#b) .member-roster-actions .delete-btn { border-color: transparent !important; background: transparent !important; }
 html body .club-members-panel:not(#a#b) :is(.member-roster-controls, .member-committee-filter, .member-search-status) { margin-inline: 0 !important; }
 .club-members-panel:not(#a#b) .member-roster-list { max-height: none; padding-inline: 0; overflow: visible; }
 .club-members-panel:not(#a#b) .member-activity .is-top { color: var(--primary-700) !important; }

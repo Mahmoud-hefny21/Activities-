@@ -30,8 +30,8 @@ export function ClubMembers({ clubId, api }) {
   }, [clubId]);
   return (
     <section className="club-members-panel">
-      <h2>Club members</h2>
       <div className="member-dialog-toolbar">
+        <h2>Club members</h2>
         <span id="memberRosterCount" role="status">Loading members…</span>
         <button id="downloadMembersExcelBtn" className="secondary-btn" type="button">Download Excel</button>
       </div>
