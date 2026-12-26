@@ -4,7 +4,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 
 test('the page freezes behind the account menu, the top menu, the bottom-bar menu, drawers and popups', () => {
-  const css = fs.readFileSync('public/assets/css/redesign.css', 'utf8').replace(/\r\n/g, '\n');
+  const css = fs.readFileSync('public/assets/css/site-theme.css', 'utf8').replace(/\r\n/g, '\n');
   const start = css.indexOf('/* Freeze the page behind any open popup');
   const rule = css.slice(start, css.indexOf('}', start));
   for (const open of ['body.modal-open', 'dialog[open]:modal', 'body.dashboard-drawer-open', '#navLinks.open', '.bottom-bar-menu.is-open', '.nav-profile-backdrop:not([hidden])']) {

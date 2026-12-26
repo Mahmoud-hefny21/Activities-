@@ -21,7 +21,7 @@ export function Head() {
       <SiteFont />
       <CoreStyles />
       <Slot name="TOOL_STYLES" />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/site-theme.css')} />
       <script src={asset('/assets/js/feed-media.js')}></script>
       <Slot name="BUNDLE:admin-dashboard-data" />
       <script src={asset('/assets/js/theme.js')} defer></script>

@@ -94,3 +94,18 @@ test('a conversation in the list is marked as read, and deleted after a question
   fireEvent.click(screen.getByLabelText('Delete: Mona')); fireEvent.click(await screen.findByText('Delete', { selector: '.primary-btn' }));
   await screen.findByText('No messages yet'); expect(sent).toEqual([['/api/chats/club/a/read', { until: at }], ['/api/chats/club/a/delete', { until: at }]]);
 });
+
+test('several conversations are chosen and deleted together; when one is not saved it says so and stays', async () => {
+  const at = '2026-12-26T08:00:00.000Z', row = (id, fresh) => ({ id, title: `Person ${id}`, note: '', email: '', photo: '', canWrite: true, owns: true, waiting: 0, fresh, last: { mine: false, text: 'Hi', at } });
+  let threads = [row('a', true), row('b', false), row('c', false)]; const toast = window.showSavedToast = vi.fn();
+  vi.stubGlobal('fetch', vi.fn(async (url, options) => {
+    if (options?.method === 'PUT') { const id = url.split('/').at(-2); if (id === 'c') return new Response('{}', { status: 503 }); threads = threads.filter(item => item.id !== id); return new Response('{"saved":true}', { status: 200 }); }
+    return new Response(JSON.stringify(/contacts/.test(url) ? [] : threads), { status: 200 });
+  }));
+  render(<><button type="button" data-open-chats="">Open</button><Chats /></>); fireEvent.click(screen.getByText('Open'));
+  fireEvent.click(await screen.findByLabelText('Select: Person a')); expect(screen.getByText('1 selected')).toBeTruthy();
+  fireEvent.click(screen.getByText('Select all')); expect(screen.getByText('3 selected')).toBeTruthy(); expect(screen.queryByText('Select all')).toBeNull();
+  fireEvent.click(document.querySelector('.chat-picked [title="Delete"]')); await screen.findByText('Delete 3 chats?'); fireEvent.click(screen.getByText('Delete', { selector: '.primary-btn' }));
+  await waitFor(() => expect(screen.queryByText('Person a')).toBeNull()); expect(screen.getByText('Person c')).toBeTruthy(); expect(screen.getByText('1 selected')).toBeTruthy();
+  expect(toast).toHaveBeenCalledWith(expect.objectContaining({ variant: 'error' }));
+});

@@ -18,7 +18,7 @@ export function Head() {
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
       <link rel="stylesheet" href={asset('/assets/css/base.css')} />
       <link rel="stylesheet" href={asset('/assets/css/responsive.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark-theme.css')} />
       <link rel="icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png" />
       <meta name="apple-mobile-web-app-title" content="MIU Activities" />
@@ -29,8 +29,8 @@ export function Head() {
       <link rel="stylesheet" href={asset('/assets/css/pages/applicant-login.css')} />
       <link rel="stylesheet" href={asset('/assets/css/pages/admin-login.css')} />
       <script src={asset('/assets/js/theme.js')} defer></script>
-      <link rel="stylesheet" href={asset('/assets/css/site-polish.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/shared-controls.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/site-theme.css')} />
     </>
   );
 }

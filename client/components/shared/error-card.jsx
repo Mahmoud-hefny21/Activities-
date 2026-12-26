@@ -11,10 +11,10 @@ export function ErrorHead({ title }) {
       <title>{`${title} | MIU Activities`}</title>
       <SiteFont />
       <link rel="stylesheet" href={asset('/assets/css/pages/error-page.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/dark.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/dark-theme.css')} />
       <script defer src={asset('/assets/js/pwa-register.js')}></script>
       <link rel="stylesheet" href={asset('/assets/css/modal-controls.css')} />
-      <link rel="stylesheet" href={asset('/assets/css/redesign.css')} />
+      <link rel="stylesheet" href={asset('/assets/css/site-theme.css')} />
       <AppIcons />
       <script src={asset('/assets/js/inline-actions.js')} defer></script>
     </>

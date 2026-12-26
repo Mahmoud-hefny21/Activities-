@@ -70,7 +70,7 @@
   }
 
   function maybeShowNotificationWelcome() {
-    showNotificationOptions(document.querySelector('.site-dialog[data-prompt][open], .notification-welcome-dialog[open]'));
+    showNotificationOptions(document.querySelector('.site-dialog[data-prompt][open]'));
   }
 
   window.addEventListener('miu:startup-prompt-open', event => showNotificationOptions(event.detail.dialog));

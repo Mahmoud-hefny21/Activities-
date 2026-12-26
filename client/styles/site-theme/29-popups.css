@@ -1,0 +1,102 @@
+/* One frame for every popup: edge, burgundy header, title and close button. A new popup only adds its name to these lists;
+   its own part keeps what is inside it. The administrator's popups have their own design (pages/admin.css).
+   A section that is a <dialog> on the page (.committee-inline-panel) is not a popup. */
+html body dialog:is(.site-dialog, .club-rating-dialog, .portal-profile-editor, .approval-checkpoint-more-dialog, .member-manager-dialog, .member-directory-dialog, #entryPermitDialog, #requestDialog, #supervisorRequestDialog, #reviewHistoryDialog, #clubQrDialog, #collabInvitationsDialog, #miuListDialog, .feed-share-dialog, .club-feedback-dialog, .feed-clubs-dialog):not(.committee-inline-panel) {
+  box-sizing: border-box;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 1px solid var(--miu-line, var(--border-color)) !important;
+  border-radius: 22px !important;
+  background: var(--bg-panel) !important;
+  color: var(--text-main) !important;
+  box-shadow: 0 28px 60px -24px rgba(15, 23, 42, .55) !important;
+}
+html body dialog:is(.site-dialog, .club-rating-dialog, .portal-profile-editor, .approval-checkpoint-more-dialog, .member-manager-dialog, .member-directory-dialog, #entryPermitDialog, #requestDialog, #supervisorRequestDialog, #reviewHistoryDialog, #clubQrDialog, #collabInvitationsDialog, #miuListDialog, .feed-share-dialog, .club-feedback-dialog, .feed-clubs-dialog)::backdrop {
+  background: rgba(10, 14, 24, .62) !important;
+  backdrop-filter: blur(4px);
+}
+html body :is(dialog:not(.committee-inline-panel), #reviewModal) :is(.site-dialog-header, .club-rating-dialog h3, .portal-profile-editor > h3, .approval-checkpoint-more-header, .member-dialog-header, .member-directory-header, .committee-attendance-header, .request-details-hero, .review-history-head, .club-qr-head, .collab-dialog-header, .miu-list-dialog-header, .feed-share-dialog > header, .club-feedback-dialog-heading, .feed-clubs-dialog .feed-dialog-heading, .modal-header):not(#a) {
+  box-sizing: border-box;
+  margin: 0 !important;
+  padding: 18px 64px 16px 20px !important;
+  border-bottom: 0 !important;
+  background: radial-gradient(120% 140% at 100% 0, rgba(255, 255, 255, .14), transparent 55%), linear-gradient(110deg, #341824, #722237) !important;
+  color: #fff !important;
+}
+html body :is(dialog:not(.committee-inline-panel), #reviewModal) :is(.site-dialog-header h4, .club-rating-dialog h3, .portal-profile-editor > h3, .approval-checkpoint-more-header h2, .member-dialog-header h2, .member-directory-header h2, .committee-attendance-header h2, .request-details-hero h2, .review-history-head h2, .club-qr-head h2, .collab-dialog-header h2, .miu-list-dialog-header h2, .feed-share-dialog h2, .club-feedback-dialog-heading h3, .feed-clubs-dialog h2, .modal-header h3):not(#a) {
+  color: #fff !important;
+  font-size: clamp(1.08rem, 2.8vw, 1.32rem) !important;
+  font-weight: 850 !important;
+  line-height: 1.25 !important;
+  overflow-wrap: anywhere;
+}
+html body :is(dialog:not(.committee-inline-panel), #reviewModal) :is(.site-dialog-header, .approval-checkpoint-more-header, .member-dialog-header, .member-directory-header, .committee-attendance-header, .request-details-hero, .review-history-head, .club-qr-head, .collab-dialog-header, .miu-list-dialog-header, .feed-share-dialog > header, .club-feedback-dialog-heading, .feed-clubs-dialog .feed-dialog-heading, .modal-header) :is(h2, h3, h4) {
+  margin: 0 !important;
+}
+html body dialog:not(.committee-inline-panel) :is(.site-dialog-header, .approval-checkpoint-more-header, .member-dialog-header, .member-directory-header, .committee-attendance-header, .request-details-hero, .review-history-head) :is(.committee-label, .admin-eyebrow), html body .collab-dialog-eyebrow {
+  display: block;
+  margin: 0 0 3px !important;
+  color: rgba(255, 232, 236, .86) !important;
+  font-size: .7rem !important;
+  font-weight: 800 !important;
+  letter-spacing: .09em !important;
+}
+html body dialog:not(.committee-inline-panel) :is(.site-dialog-header, .member-dialog-header, .member-directory-header, .committee-attendance-header, .collab-dialog-header, .miu-list-dialog-header, .feed-share-dialog > header) p {
+  margin: 4px 0 0 !important;
+  color: rgba(255, 236, 239, .85) !important;
+  font-size: .85rem !important;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+/* Here the button stands in the header's own row. */
+html body :is(dialog, #reviewModal) :is(.club-qr-head, .collab-dialog-header, .miu-list-dialog-header, .feed-share-dialog > header, .club-feedback-dialog-heading, .feed-clubs-dialog .feed-dialog-heading, .modal-header):not(#a):not(#b):has(> :is(button, form, .modal-close-rail)) { padding-right: 14px !important; }
+.approval-checkpoint-more-inner > .modal-close-rail { padding-right: 14px; }
+/* A title that takes the focus only for screen readers. */
+html body dialog :is(h2, h3)[tabindex="-1"]:focus { outline: none !important; box-shadow: none !important; }
+/* The same round button everywhere. It stays in view over the text while a popup scrolls, so it is dark by itself. */
+html body :is(dialog:not(.committee-inline-panel):not(.ad-dialog), #reviewModal) :is(.site-dialog-close, .club-rating-dialog > .club-detail-close, #closeApprovalCheckpointMoreBtn, #closeReviewHistoryXBtn, .member-dialog-inner .modal-close-rail > button, .member-directory-inner .modal-close-rail > button, .committee-attendance-inner .modal-close-rail > button, .approval-checkpoint-more-inner .modal-close-rail > button, .request-dialog-close, .club-qr-head > button, .collab-dialog-header button, .miu-list-dismiss, .feed-share-dialog > header button, .club-feedback-dialog-close, .feed-clubs-dialog .feed-dialog-close, .modal-header > button) {
+  display: grid !important;
+  place-items: center;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
+  border: 1.5px solid rgba(255, 255, 255, .42) !important;
+  border-radius: 50% !important;
+  background: rgba(52, 24, 36, .88) !important;
+  color: #fff !important;
+  font-size: 1.25rem !important;
+  line-height: 1 !important;
+  box-shadow: 0 4px 14px rgba(24, 10, 16, .28) !important;
+  pointer-events: auto;
+  cursor: pointer;
+}
+html body :is(dialog:not(.committee-inline-panel):not(.ad-dialog), #reviewModal) :is(.site-dialog-close, .club-rating-dialog > .club-detail-close, #closeApprovalCheckpointMoreBtn, #closeReviewHistoryXBtn, .member-dialog-inner .modal-close-rail > button, .member-directory-inner .modal-close-rail > button, .committee-attendance-inner .modal-close-rail > button, .approval-checkpoint-more-inner .modal-close-rail > button, .request-dialog-close, .club-qr-head > button, .collab-dialog-header button, .miu-list-dismiss, .feed-share-dialog > header button, .club-feedback-dialog-close, .feed-clubs-dialog .feed-dialog-close, .modal-header > button):is(:hover, :focus-visible) {
+  border-color: rgba(255, 255, 255, .68) !important;
+  background: #8e1b2c !important;
+}
+
+/* Edit profile */
+.portal-profile-editor > form {
+  max-height: calc(90dvh - 58px);
+  box-sizing: border-box;
+  padding: 16px 20px 20px;
+  overflow-y: auto;
+}
+/* All requests of a club */
+.approval-checkpoint-more-inner { padding: 0 !important; }
+.approval-checkpoint-more-list { margin: 0 !important; padding: 16px 20px 20px; }
+/* The Faculty Advisor answers inside the request */
+#supervisorRequestDialogActions { max-height: 46dvh; padding: 0 18px; overflow-y: auto; }
+#supervisorRequestDialogActions .dialog-actions { padding-inline: 0 !important; }
+
+@media (max-width: 700px) {
+  html body dialog:is(.site-dialog:not(:has(.chat)), .club-rating-dialog, .portal-profile-editor, .approval-checkpoint-more-dialog, .member-manager-dialog, .member-directory-dialog, #entryPermitDialog, #requestDialog, #supervisorRequestDialog, #reviewHistoryDialog, #clubQrDialog, #collabInvitationsDialog, #miuListDialog, .club-feedback-dialog, .feed-clubs-dialog):not(.committee-inline-panel) {
+    width: calc(100vw - 20px) !important;
+    max-width: none !important;
+    border-radius: 20px !important;
+  }
+  /* Share: a sheet at the bottom */
+  html body dialog.feed-share-dialog:not(#a) { border-radius: 22px 22px 0 0 !important; }
+}

@@ -1,0 +1,618 @@
+/* ==========================================================================
+   UI REVIEW COMPREHENSIVE POLISH
+   1. Club Members Popup & Badge Combobox (Refs 02, 03, 04)
+   2. Event & Sponsor Popup Unification & Mobile Fit (Refs 06, 07, 15, 17)
+   3. Social Media Icons (Ref 16)
+   4. Student Dashboard Attendance & Quiz FAB Guard (Refs 12, 13)
+   5. Open Navbar Design — Desktop & Mobile, Light & Dark (General)
+   6. Native Mobile Pull-to-Refresh Indicator (Ref 10)
+   7. Calendar Modal Fallback Grid & Day Events Sheet (Ref 19)
+   ========================================================================== */
+
+/* --- 1. Unified MIU Hub Dialog System (Members, Attendance QR, Entry Permit, Club QR, Rating, Review, etc.) --- */
+dialog.member-manager-dialog,
+dialog#entryPermitDialog,
+dialog#clubQrDialog,
+dialog.member-directory-dialog:not(.committee-inline-panel),
+dialog.club-rating-dialog,
+dialog.club-feedback-dialog,
+dialog.feed-share-dialog {
+  padding: 0 !important;
+  border: 1px solid var(--border-color);
+  border-radius: 24px !important;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  width: min(760px, calc(100vw - 24px));
+  max-width: 760px;
+  max-height: min(88dvh, 840px);
+  overflow: hidden;
+  box-shadow: var(--shadow-xl);
+}
+dialog#clubQrDialog,
+dialog.club-rating-dialog,
+dialog.feed-share-dialog {
+  width: min(480px, calc(100vw - 24px));
+  max-width: 480px;
+}
+/* Attendance sheet list dialog (MiuUI.openListDialog) — unified MIU Hub popup design */
+dialog#miuListDialog.miu-list-dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-width: 560px;
+  max-height: min(86dvh, 720px);
+  color-scheme: light;
+}
+:root[data-theme="dark"] dialog#miuListDialog.miu-list-dialog {
+  color-scheme: dark;
+}
+
+dialog#miuListDialog .miu-list-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+dialog#miuListDialog .miu-list-dialog-header > div {
+  min-width: 0;
+}
+
+:root body dialog#miuListDialog .miu-list-dialog-header > .miu-list-dismiss {
+  position: relative !important;
+  top: 0 !important;
+  right: auto !important;
+  flex: none;
+  margin: 0 !important;
+}
+
+dialog#miuListDialog .miu-list-dialog-body {
+  padding: 16px 18px 20px;
+  scrollbar-width: thin;
+}
+dialog#miuListDialog .attendance-review-people {
+  display: grid;
+  gap: 10px;
+}
+dialog#miuListDialog .attendance-review-person {
+  position: relative;
+  display: grid;
+  gap: 3px;
+  padding: 14px 16px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 16px;
+  background: var(--miu-blush, var(--bg-soft));
+}
+dialog#miuListDialog .attendance-review-person:has(> button) strong,
+dialog#miuListDialog .attendance-review-person:has(> button) small:first-of-type {
+  padding-right: 88px;
+}
+dialog#miuListDialog .attendance-review-person strong {
+  color: var(--text-main);
+  font-size: 0.98rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+dialog#miuListDialog .attendance-review-person small {
+  color: var(--text-muted);
+  font-size: 0.83rem;
+  line-height: 1.42;
+}
+dialog#miuListDialog .attendance-review-person > button.attendance-review-reject {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  min-height: 32px;
+  padding: 4px 13px;
+  border: 1px solid #fecaca;
+  border-radius: 999px;
+  background: #fff1f2;
+  color: #b91c1c;
+  font-size: 0.78rem;
+  font-weight: 750;
+}
+dialog#miuListDialog .attendance-review-person > button.attendance-review-reject:hover {
+  background: #ffe4e6;
+  border-color: #fca5a5;
+}
+:root[data-theme="dark"] dialog#miuListDialog .attendance-review-person {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--border-color);
+}
+:root[data-theme="dark"] dialog#miuListDialog .attendance-review-person > button.attendance-review-reject {
+  background: rgba(185, 28, 28, 0.22);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #fecaca;
+}
+
+/* Committee attendance review card polish */
+.attendance-review-card {
+  display: grid;
+  gap: 12px;
+  padding: 18px 20px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 20px;
+  background: var(--bg-panel);
+  box-shadow: var(--miu-card-shadow, var(--shadow-sm));
+}
+.attendance-review-card .attendance-review-heading {
+  grid-template-columns: 56px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 0;
+}
+.attendance-review-card .attendance-review-club-avatar {
+  width: 56px;
+  height: 56px;
+}
+.attendance-review-card .attendance-review-heading-copy {
+  text-align: left;
+}
+.attendance-review-card .attendance-review-heading-copy h3 {
+  margin: 0 0 4px;
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+.attendance-review-card .attendance-review-meta {
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.attendance-review-card .attendance-review-notes:empty {
+  display: none;
+}
+.attendance-review-card .attendance-review-notes p {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+.attendance-review-card .attendance-review-sheet {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  padding: 11px 16px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 14px;
+  background: var(--miu-blush, var(--bg-soft));
+  font-size: 0.9rem;
+  font-weight: 750;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.attendance-review-card .attendance-review-sheet::after {
+  content: "›";
+  font-size: 1.2rem;
+  line-height: 1;
+  opacity: 0.7;
+}
+.attendance-review-card .attendance-review-sheet:hover {
+  border-color: var(--primary-700);
+}
+.attendance-review-card .attendance-review-note-field {
+  border-radius: 12px;
+  padding: 10px 13px;
+}
+.attendance-review-card .attendance-review-add {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color);
+}
+@media (max-width: 700px) {
+  dialog#miuListDialog.miu-list-dialog {
+    width: calc(100vw - 16px);
+    border-radius: 20px !important;
+  }
+  dialog#miuListDialog .miu-list-dialog-header {
+    padding: 15px 16px !important;
+  }
+  :root body dialog#miuListDialog .miu-list-dialog-header > .miu-list-dismiss {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+  }
+  .attendance-review-card {
+    padding: 15px;
+    border-radius: 18px;
+  }
+  .attendance-review-card .attendance-review-add {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+dialog.club-rating-dialog {
+  position: fixed;
+  padding: 0 !important;
+  overflow: hidden;
+}
+:root body dialog.club-rating-dialog > .club-detail-close {
+  position: absolute !important;
+  top: 14px !important;
+  right: 14px !important;
+  z-index: 12 !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.42) !important;
+  border-radius: 50% !important;
+  background: rgba(52, 24, 36, 0.88) !important;
+  color: #ffffff !important;
+  font-size: 1.25rem !important;
+  line-height: 1 !important;
+  box-shadow: 0 4px 14px rgba(24, 10, 16, 0.28) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  backdrop-filter: blur(8px) !important;
+}
+:root body dialog.club-rating-dialog > .club-detail-close:hover {
+  background: #8e1b2c !important;
+  border-color: rgba(255, 255, 255, 0.68) !important;
+  color: #ffffff !important;
+}
+dialog.club-rating-dialog .student-feedback {
+  display: grid;
+  gap: 14px;
+  max-height: min(88dvh, 840px);
+  margin: 0 !important;
+  padding: 0 0 22px !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent;
+}
+dialog.club-rating-dialog .student-feedback h3 {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+dialog.club-rating-dialog .student-feedback > :not(h3) {
+  margin-inline: 22px;
+}
+dialog.club-rating-dialog .student-feedback > h3 + * {
+  margin-top: 4px;
+}
+dialog.club-rating-dialog .student-feedback label {
+  gap: 7px;
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+dialog.club-rating-dialog .student-feedback select,
+dialog.club-rating-dialog .student-feedback textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--bg-soft);
+  color: var(--text-main);
+  font-size: 0.94rem;
+}
+dialog.club-rating-dialog .student-feedback select:focus,
+dialog.club-rating-dialog .student-feedback textarea:focus {
+  border-color: var(--primary-700);
+  background: var(--bg-panel);
+  outline: none;
+}
+dialog.club-rating-dialog .student-feedback textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+dialog.club-rating-dialog .student-feedback > p {
+  margin-block: 0;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+dialog.club-rating-dialog .student-feedback > button {
+  justify-self: stretch;
+  width: auto !important;
+  min-height: 46px;
+  margin-top: 2px;
+  padding: 11px 22px;
+  border-radius: 999px;
+  font-size: 0.94rem;
+  font-weight: 750;
+}
+dialog.club-rating-dialog .student-feedback > [role="status"]:empty {
+  display: none;
+}
+@media (max-width: 700px) {
+  dialog.club-rating-dialog {
+    width: calc(100vw - 16px);
+    border-radius: 20px !important;
+  }
+  :root body dialog.club-rating-dialog > .club-detail-close {
+    top: 12px !important;
+    right: 12px !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+  }
+  dialog.club-rating-dialog .student-feedback {
+    gap: 12px;
+    padding: 0 0 18px !important;
+  }
+
+  dialog.club-rating-dialog .student-feedback > :not(h3) {
+    margin-inline: 16px;
+  }
+  dialog.club-rating-dialog .student-feedback textarea {
+    min-height: 84px;
+  }
+}
+dialog.member-manager-dialog::backdrop,
+dialog#entryPermitDialog::backdrop,
+dialog#clubQrDialog::backdrop,
+dialog.member-directory-dialog::backdrop,
+dialog.club-rating-dialog::backdrop,
+dialog.club-feedback-dialog::backdrop,
+dialog.feed-share-dialog::backdrop {
+  background: rgba(10, 14, 24, 0.62);
+  backdrop-filter: blur(4px);
+}
+dialog.member-manager-dialog .member-dialog-inner,
+dialog#entryPermitDialog .committee-attendance-inner,
+dialog.member-directory-dialog:not(.committee-inline-panel) .member-directory-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: min(88dvh, 840px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 0 20px !important;
+  gap: 0;
+}
+dialog.member-manager-dialog .modal-close-rail,
+dialog#entryPermitDialog .modal-close-rail,
+dialog.member-directory-dialog:not(.committee-inline-panel) .modal-close-rail {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 12;
+  display: flex !important;
+  justify-content: flex-end;
+  height: 0 !important;
+  margin: 0 !important;
+  padding: 0 14px !important;
+  overflow: visible !important;
+  pointer-events: none;
+}
+dialog.member-manager-dialog .modal-close-rail > button,
+dialog#entryPermitDialog .modal-close-rail > button,
+dialog.member-directory-dialog:not(.committee-inline-panel) .modal-close-rail > button,
+dialog#clubQrDialog .club-qr-head > button,
+#reviewModal .modal-header > button {
+  position: relative !important;
+  top: 14px !important;
+  margin: 0 !important;
+}
+dialog#clubQrDialog .club-qr-head > button,
+#reviewModal .modal-header > button {
+  top: 0 !important;
+}
+
+dialog.member-manager-dialog .member-dialog-header,
+dialog#entryPermitDialog .committee-attendance-header,
+dialog.member-directory-dialog:not(.committee-inline-panel) .member-directory-header,
+dialog#clubQrDialog .club-qr-head,
+#reviewModal .modal-header {
+  position: relative !important;
+  top: auto !important;
+}
+dialog#clubQrDialog .club-qr-head,
+#reviewModal .modal-header {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px 16px 20px !important;
+}
+
+dialog#attendanceQrDialog .attendance-qr-dialog-inner > :not(.modal-close-rail):not(.member-dialog-header),
+dialog#entryPermitDialog .committee-attendance-inner > :not(.modal-close-rail):not(.committee-attendance-header),
+dialog#clubQrDialog > :not(.club-qr-head) {
+  margin-inline: 20px;
+}
+dialog#attendanceQrDialog .attendance-qr-form,
+dialog#entryPermitDialog .entry-permit-form {
+  margin-top: 16px;
+}
+/* Event attendance dialog (#attendanceQrDialog) section cards & dark-mode polish */
+dialog#attendanceQrDialog .attendance-qr-dialog-inner {
+  gap: 0;
+  padding: 0 0 22px !important;
+}
+dialog#attendanceQrDialog .hidden,
+dialog#attendanceQrDialog [hidden],
+dialog#attendanceQrDialog .admin-feedback:empty {
+  display: none !important;
+}
+dialog#attendanceQrDialog .attendance-qr-dialog-inner > :not(.modal-close-rail):not(.member-dialog-header) {
+  margin: 14px 18px 0;
+}
+dialog#attendanceQrDialog :is(.attendance-qr-form, .attendance-activity-manager, .attendance-self-checkin-form, .attendance-delegation-panel, .attendance-records-details) {
+  padding: 16px;
+  border: 1px solid var(--miu-line, var(--border-color));
+  border-radius: 16px;
+  background: var(--miu-blush, var(--bg-soft));
+}
+dialog#attendanceQrDialog .attendance-qr-form {
+  display: grid;
+  gap: 12px;
+  margin-top: 2px;
+}
+dialog#attendanceQrDialog .attendance-qr-form label:not(.attendance-all-students-option),
+dialog#attendanceQrDialog .attendance-self-checkin-form label {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+dialog#attendanceQrDialog .attendance-all-students-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+}
+dialog#attendanceQrDialog .attendance-all-students-option:has(input:checked) {
+  border-color: var(--primary-700, #8e1b2c);
+}
+dialog#attendanceQrDialog .attendance-qr-form > button[type="submit"],
+dialog#attendanceQrDialog .attendance-self-checkin-form > button {
+  min-height: 44px;
+  border-radius: 999px;
+  font-weight: 750;
+}
+dialog#attendanceQrDialog .attendance-activity-manager {
+  display: grid;
+  gap: 10px;
+}
+dialog#attendanceQrDialog .attendance-activity-manager-heading h3 {
+  margin: 0 0 3px;
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+dialog#attendanceQrDialog .attendance-activity-manager-heading p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+dialog#attendanceQrDialog #attendanceActivityList > p {
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  text-align: center;
+}
+dialog#attendanceQrDialog .attendance-self-checkin-heading {
+  display: grid;
+  gap: 2px;
+}
+dialog#attendanceQrDialog .attendance-self-checkin-heading strong {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: var(--text-main);
+}
+dialog#attendanceQrDialog .attendance-self-checkin-heading span {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+dialog#attendanceQrDialog .attendance-self-checkin-who {
+  position: relative;
+  overflow: hidden;
+  margin: 0;
+  padding: 10px 14px 10px 18px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+  font-size: 0.83rem;
+  font-weight: 700;
+  line-height: 1.45;
+}
+dialog#attendanceQrDialog .attendance-self-checkin-who::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 7px;
+  width: 3.5px;
+  border-radius: 999px;
+  background: var(--primary-700, #8e1b2c);
+}
+dialog#attendanceQrDialog .attendance-self-checkin-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 13px;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  color: var(--text-main);
+}
+dialog#attendanceQrDialog .attendance-self-checkin-form > p:not(.attendance-self-checkin-who):not(.admin-feedback) {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+dialog#attendanceQrDialog .attendance-records-details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  list-style: none;
+  color: var(--text-main);
+  font-size: 0.96rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+dialog#attendanceQrDialog .attendance-records-details > summary::-webkit-details-marker {
+  display: none;
+}
+dialog#attendanceQrDialog .attendance-records-details > summary::after {
+  content: "▾";
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  transition: transform 0.16s ease;
+}
+dialog#attendanceQrDialog .attendance-records-details[open] > summary::after {
+  transform: rotate(180deg);
+}
+dialog#attendanceQrDialog .attendance-records-toolbar {
+  margin: 12px 0 10px;
+}
+dialog#attendanceQrDialog .attendance-records-toolbar > button {
+  border-radius: 999px;
+  font-weight: 750;
+}
+dialog#attendanceQrDialog #attendanceRecordsList > p {
+  margin: 4px 0 0;
+  padding: 14px 16px;
+  border: 1px dashed var(--border-color);
+  border-radius: 12px;
+  background: var(--bg-panel);
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  text-align: center;
+}
+:root[data-theme="dark"] dialog#attendanceQrDialog :is(.attendance-qr-form, .attendance-activity-manager, .attendance-self-checkin-form, .attendance-delegation-panel, .attendance-records-details) {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(255, 255, 255, 0.1);
+}
+:root[data-theme="dark"] dialog#attendanceQrDialog :is(.attendance-all-students-option, #attendanceActivityList > p, #attendanceRecordsList > p, .attendance-self-checkin-who, .attendance-self-checkin-form input) {
+  background: var(--bg-panel);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+dialog#clubQrDialog .club-qr-help {
+  margin-top: 14px;
+}
+dialog#clubQrDialog .club-qr-actions {
+  margin-bottom: 18px;
+}
+#reviewModal .modal-card {
+  overflow: hidden auto;
+}
+#reviewModal .modal-card > :not(.modal-header) {
+  padding-inline: 20px;
+}
+#reviewModal .modal-card > .head-applicant-details { margin: 0 0 18px; }

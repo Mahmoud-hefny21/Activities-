@@ -1,4 +1,4 @@
-// The website's popup: burgundy header, body and buttons (styles: "site-dialog" in redesign.css).
+// The website's popup: burgundy header, body and buttons (styles: "site-dialog" in site-theme.css).
 // SiteDialog is the frame; confirmAction asks "are you sure?" in it and answers true or false. The admin dashboard
 // has its own popup design and answers through window.miuConfirmAction (client/components/admin/admin-ui.jsx).
 import { useEffect, useRef } from 'react';

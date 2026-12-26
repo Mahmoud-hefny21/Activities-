@@ -17,7 +17,7 @@ test('the SPA head swap still reads viewport, title, stylesheets and scripts thr
     const spec = headSpec(page.Head);
     expect(spec.viewport).toBe('width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover');
     expect(spec.title).toMatch(/MIU Activities/);
-    expect(spec.styles).toContain(asset('/assets/css/redesign.css'));
+    expect(spec.styles).toContain(asset('/assets/css/site-theme.css'));
     expect(spec.scripts).toContain(asset('/assets/js/pwa-register.js'));
   }
 });
