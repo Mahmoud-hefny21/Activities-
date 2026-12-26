@@ -1580,31 +1580,6 @@ dialog::backdrop {
   }
 }
 
-.miu-intro-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 37px;
-  padding: 5px 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
-  background: var(--bg-panel);
-  color: var(--text-main);
-  font-size: .76rem;
-  font-weight: 700;
-  text-decoration: none
-}
-
-.miu-intro-link:hover {
-  color: var(--primary-800);
-  border-color: var(--primary-700)
-}
-
-.miu-intro-link svg {
-  width: 16px;
-  height: 16px
-}
-
 .miu-listing-nav {
   display: flex;
   flex-wrap: wrap;
@@ -2317,14 +2292,6 @@ footer.site-footer .footer-bottom {
   background: linear-gradient(126deg, transparent 38%, #ff8d99 40% 58%, transparent 60%) 2px 0/10px 10px no-repeat, linear-gradient(156deg, transparent 38%, #ff8d99 40% 58%, transparent 60%)0 8px/13px 7px no-repeat, linear-gradient(14deg, transparent 38%, #ff8d99 40% 58%, transparent 60%) 2px 15px/11px 7px no-repeat
 }
 
-.miu-ref-hero-sub {
-  margin: 8px 0 0 26px;
-  max-width: 44ch;
-  color: var(--text-muted);
-  font-size: clamp(.86rem, 1.3vw, 1rem);
-  line-height: 1.45
-}
-
 .miu-ref-toolbar {
   display: flex;
   flex-wrap: wrap;
@@ -2447,10 +2414,6 @@ footer.site-footer .footer-bottom {
 
   .miu-ref-hero-title {
     padding-inline-start: 22px
-  }
-
-  .miu-ref-hero-sub {
-    margin-inline-start: 22px
   }
 
   .miu-ref-search-group {
@@ -4044,19 +4007,10 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline {
   content: none
 }
 
-.miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-sub {
-  margin-left: 0
-}
-
 @media (max-width:740px) {
 
   .miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-title {
     padding-inline-start: 0
-  }
-
-  .miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-sub {
-    max-width: 24ch;
-    margin-inline-start: 0
   }
 }
 
@@ -7384,7 +7338,6 @@ html:has(.nav-profile-backdrop:not([hidden])) {
 /* Tablets: the short line wraps before it reaches the building. */
 @media (min-width: 741px) and (max-width: 1024px) {
   #homeView #homePageSubtitle { max-width: 34ch !important; }
-  .miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-sub { max-width: 28ch; }
 }
 
 /* Desktop dashboard layouts use their actual content height. */

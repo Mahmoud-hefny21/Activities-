@@ -1,8 +1,3 @@
-html:has(.bottom-bar-menu.is-open),
-html:has(.nav-profile-backdrop:not([hidden])) {
-  overflow: hidden !important;
-  overscroll-behavior: none
-}
 /* Scrolling to the end of a long menu never carries on into the page behind it. */
 .nav-profile-dropdown,
 .bottom-bar-menu,
@@ -79,7 +74,6 @@ html:has(.nav-profile-backdrop:not([hidden])) {
 /* Tablets: the short line wraps before it reaches the building. */
 @media (min-width: 741px) and (max-width: 1024px) {
   #homeView #homePageSubtitle { max-width: 34ch !important; }
-  .miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-sub { max-width: 28ch; }
 }
 
 /* Desktop dashboard layouts use their actual content height. */

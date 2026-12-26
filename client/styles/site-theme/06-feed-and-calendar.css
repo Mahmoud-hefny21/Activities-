@@ -156,19 +156,10 @@
   content: none
 }
 
-.miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-sub {
-  margin-left: 0
-}
-
 @media (max-width:740px) {
 
   .miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-title {
     padding-inline-start: 0
-  }
-
-  .miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-sub {
-    max-width: 24ch;
-    margin-inline-start: 0
   }
 }
 

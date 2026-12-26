@@ -503,7 +503,6 @@
 .account-photo-prompt-actions button { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: 10px; font: inherit; cursor: pointer; background: var(--bg-soft); color: var(--text-main); }
 .startup-notification-options { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border-color); }
 .startup-notification-options p { margin: 0 0 8px; }
-.notification-welcome-dialog .startup-notification-options .account-photo-prompt-actions { justify-content: center; }
 .nav-profile-account-copy { display: grid; flex: 1; min-width: 0; gap: 3px; }
 .nav-profile-account-copy strong { color: var(--text-main); font-size: .9rem; font-weight: 800; }
 /* Emails wrap after the "@" (a <wbr> is added there); only a part that still cannot fit is broken. */

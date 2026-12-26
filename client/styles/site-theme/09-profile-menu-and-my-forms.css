@@ -1177,3 +1177,8 @@ body.modal-open,
 html:has(dialog[open]:modal),
 html:has(body.dashboard-drawer-open),
 html:has(#navLinks.open),
+html:has(.bottom-bar-menu.is-open),
+html:has(.nav-profile-backdrop:not([hidden])) {
+  overflow: hidden !important;
+  overscroll-behavior: none
+}

@@ -1037,28 +1037,3 @@
   }
 }
 
-.miu-intro-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  min-height: 37px;
-  padding: 5px 12px;
-  border: 1px solid var(--border-color);
-  border-radius: 999px;
-  background: var(--bg-panel);
-  color: var(--text-main);
-  font-size: .76rem;
-  font-weight: 700;
-  text-decoration: none
-}
-
-.miu-intro-link:hover {
-  color: var(--primary-800);
-  border-color: var(--primary-700)
-}
-
-.miu-intro-link svg {
-  width: 16px;
-  height: 16px
-}
-

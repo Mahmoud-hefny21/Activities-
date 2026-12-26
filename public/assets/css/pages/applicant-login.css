@@ -22,9 +22,6 @@
       }
       :root[data-theme="dark"] .login-wrap { color-scheme: dark; }
       .login-wrap > img { display: block; width: 146px; height: 68px; object-fit: contain; border-radius: 0; margin: 0 auto 12px; }
-      .login-wrap .login-logo-dark { display: none; }
-      :root[data-theme="dark"] .login-wrap .login-logo-light { display: none; }
-      :root[data-theme="dark"] .login-wrap .login-logo-dark { display: block; background: transparent; padding: 0; }
       .login-wrap h1 { text-align: center; font-size: 1.55rem; letter-spacing: -0.02em; margin: 0 0 4px; font-weight: 800; color: var(--text-main); }
       .login-wrap p.sub { text-align: center; color: var(--text-muted); margin: 0 0 18px; font-size: .9rem; line-height: 1.45; }
       .login-wrap .field-group { margin-bottom: 12px; }
