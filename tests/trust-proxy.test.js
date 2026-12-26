@@ -50,7 +50,7 @@ test('behind one proxy the client address and https come from the forwarded head
     Origin: 'https://activities.example.edu'
   } });
   const body = await response.json();
-  // Only the hop the proxy added is trusted; a client-supplied first entry is not.
+  // Only the hop the ingress added is trusted; a client-supplied first entry is not.
   assert.equal(body.ip, '203.0.113.9');
   assert.equal(body.secure, true);
   assert.equal(body.host, 'activities.example.edu');

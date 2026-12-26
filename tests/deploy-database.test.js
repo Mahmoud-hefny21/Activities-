@@ -57,8 +57,13 @@ test('a container updates an older database before it opens, and a restart does 
   db.steps.length = 0;
   assert.equal(await start(db, true, { starting: true }), 'current');
   assert.deepEqual(db.steps, ['closed']);
+  assert.match(read('Dockerfile'), /deploy-database\.cjs' --start; exec node server\.js/);
 });
 
-test('the database step needs nothing from the scripts folder', () => {
+test('the image can update the database by itself before the site opens', () => {
+  assert.match(read('Dockerfile'), /deploy-database\.cjs' --start; exec node server\.js/);
+  // The image must hold everything the step needs.
+  const ignored = read('.dockerignore').split('\n');
+  for (const folder of ['changed database script/', 'services/', 'database/', 'public/', 'models.js']) assert.ok(!ignored.includes(folder), folder);
   assert.doesNotMatch(read('changed database script/fix-club-data.cjs') + read('changed database script/deploy-database.cjs'), /require\('\.\.\/scripts\//);
 });

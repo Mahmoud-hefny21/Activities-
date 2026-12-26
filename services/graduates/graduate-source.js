@@ -1,5 +1,5 @@
 // The other way round: this site asks the university's system who graduated, every hour. Two kinds of source, each on only
-// when its settings are there: an address that answers with JSON (GRADUATES_SOURCE_URL), or a
+// when its settings are there (docs/graduates-sync.md): an address that answers with JSON (GRADUATES_SOURCE_URL), or a
 // view in their SQL Server (GRADUATES_SQL_*). Both are only read, never written.
 const { fieldsOf, listOf } = require('./graduate-records');
 

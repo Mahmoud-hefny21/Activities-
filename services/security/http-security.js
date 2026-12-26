@@ -7,8 +7,8 @@ function trustedClientIp(req, env = process.env) {
   const normalized = address.startsWith('::ffff:') ? address.slice(7) : address;
   return net.isIP(normalized) ? normalized : '';
 }
-// Behind a reverse proxy req.ip, req.secure and req.hostname must come from
-// X-Forwarded-*. TRUST_PROXY is the number of proxies in front of the app (e.g. 1,
+// Behind a reverse proxy (Kubernetes ingress) req.ip, req.secure and req.hostname must come from
+// X-Forwarded-*. TRUST_PROXY is the number of proxies in front of the app (e.g. 1 for the ingress,
 // 2 with a public load balancer in front of it) or a comma-separated list of subnets. Unset: off.
 function trustProxySetting(env = process.env) {
   const value = String(env.TRUST_PROXY || '').trim();

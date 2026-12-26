@@ -11,7 +11,7 @@ shared: it contains personal data of students and staff. Create your own test da
 
 | Tool | Notes |
 | --- | --- |
-| [Node.js 22](https://nodejs.org) (LTS) | The site runs on Node 22. |
+| [Node.js 22](https://nodejs.org) (LTS) | The production image uses Node 22. |
 | [Git](https://git-scm.com) | |
 | [SQL Server 2019 or later](https://www.microsoft.com/sql-server/sql-server-downloads) | **Express** or **Developer** edition, both free. |
 | [SSMS](https://learn.microsoft.com/sql/ssms/download-sql-server-management-studio-ssms) | SQL Server Management Studio. |
@@ -82,7 +82,7 @@ The app connects over TCP with a SQL login (user name and password), not Windows
 3. Press *Execute*. It creates every table, index and trigger in one transaction. It refuses to
    run in a database that already has tables.
 4. Mark the empty database as ready. The app checks this at startup and refuses to start without
-   it:
+   it (on the real servers the official import tool sets it):
 
    ```sql
    USE miu_activities_dev;

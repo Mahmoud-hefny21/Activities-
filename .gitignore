@@ -52,3 +52,4 @@ database-backup/
 
 # Local Claude Code settings (per machine)
 .claude/
+docker/build-certs/*.crt
