@@ -72,7 +72,9 @@
     }
   }
   async function set(id, saved, aliases = []) {
-    const canonical = await store(id, saved, aliases);
+    let canonical;
+    try { canonical = await store(id, saved, aliases); }
+    catch (error) { window.showSavedToast?.({ title: error.message, variant: 'error' }); throw error; }
     toast(saved, canonical, aliases);
     return canonical;
   }

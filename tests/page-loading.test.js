@@ -250,3 +250,16 @@ test('compressed public pages and shared assets preserve bytes while reducing tr
     assert.match((await get(url, 'identity')).headers['cache-control'], /no-store, no-cache, must-revalidate/);
   }
 });
+
+test('a lost connection and an error page of the hosting become a plain sentence for the person', async () => {
+  const code = require('node:fs').readFileSync(require('node:path').join(__dirname, '../public/assets/js/site-loading.js'), 'utf8').replaceAll('\r', '');
+  const body = code.slice(code.indexOf('  const networkFetch = async'), code.indexOf('  const browserFetch ='));
+  const using = realFetch => new Function('realFetch', `${body}\nreturn networkFetch;`)(realFetch);
+  await assert.rejects(using(async () => { throw new TypeError('Failed to fetch'); })('/api/x'), { name: 'TypeError', message: 'Could not connect. Check your internet and try again.' });
+  await assert.rejects(using(async () => { throw new DOMException('stopped', 'AbortError'); })('/api/x'), { name: 'AbortError' });
+  const answer = (text, status, type) => using(async () => new Response(text, { status, headers: { 'Content-Type': type } }));
+  const page = await answer('<h1>502</h1>', 502, 'text/html')('/api/x');
+  assert.equal(page.status, 502); assert.deepEqual(await page.json(), { message: 'The website did not answer. Try again.' });
+  assert.deepEqual(await (await answer('{"message":"Full."}', 409, 'application/json')('/api/x')).json(), { message: 'Full.' });
+  assert.equal(await (await answer('<p>ok</p>', 200, 'text/html')('/api/x')).text(), '<p>ok</p>');
+});

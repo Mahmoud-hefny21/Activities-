@@ -1057,7 +1057,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
     text-align: center;
     word-break: normal;
   }
-  .committee-top .top-actions > #logoutBtn { white-space: nowrap; }
 }
 
 /* Member directory: one accessible club picker and a stable modal header. */
