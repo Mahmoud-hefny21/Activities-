@@ -44,7 +44,8 @@
       /* Google's frame has transparent margins outside the visible pill. Let it center at its own width. */
       .miu-google-button { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; max-width: 400px; margin-inline: auto; border-radius: 999px; }
       .miu-google-button > div { flex: none; }
-      .miu-google-button iframe { max-width: none; }
+      /* Google's page is light. In a dark form the browser would put a solid white box behind it, around the pill. */
+      .miu-google-button iframe { max-width: none; color-scheme: light; }
       .miu-google-button:focus-within { outline: 2px solid var(--border-focus); outline-offset: 2px; }
       .google-btn { box-sizing: border-box; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; border: 1px solid #dadce0; padding: 8px 14px; border-radius: 12px; font-weight: 650; cursor: pointer; color: #1f1f1f; transition: background-color .15s ease, border-color .15s ease; }
       .google-btn[hidden] { display: none !important; }
@@ -288,6 +289,9 @@ html:root body .login-campus .login-line {
   .login-scene .login-divider { margin: 12px 0; }
 }
 @media (max-width: 899px) and (max-height: 630px) {
+  /* Small phones: the Google button stays above the browser's bar. */
+  .login-campus { height: 68px; }
+  .club-wall { display: none; }
   .login-scene .login-wrap { --inset: 12px; padding-top: 8px; margin-top: 6px; }
   .login-scene .login-divider { margin: 8px 0; }
   #studentLoginForm label, #studentLoginForm .login-foot { margin-bottom: 5px; }
