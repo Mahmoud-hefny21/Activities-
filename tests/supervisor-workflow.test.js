@@ -128,8 +128,10 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
     canManageClubContent: account => ['president', 'vice_president'].includes(account?.role) || account?.role === 'head' && /\bmedia\b/i.test(String(account.committee || '')),
     cleanText: value => String(value || '').trim(), contentTitle: (type, body) => body.title || '',
     contentSingularLabel: type => type, contentRequiresTitle: () => true,
-    validEntryPermitItems: () => true, extractContentFields: () => ({}), extractSponsorFields: () => ({}),
-    missingRequiredPublicContentImage: () => false, notifyContentRequest: async () => {}, contentPublishAt: require('../services/content/content-schedule').contentPublishAt,
+    validEntryPermitItems: () => true, extractSponsorFields: () => ({}),
+    extractContentFields: type => type === 'sponsor' ? { sponsorCompany: 'Co', sponsorContact: 'Sara', sponsorEmail: 's@co.test', sponsorPhone: '01000000000', sponsorAmount: '5000', sponsorDescription: 'Text' }
+      : type === 'booth' ? { boothPurpose: 'Games', boothLocation: 'Hall', boothOpenDate: '2090-01-01', boothCloseDate: '2090-01-02', boothContact: 'Sara' } : {},
+    missingRequiredPublicContentImage: () => false, reviewProblem: require('../services/content/content-requirements').reviewProblem, notifyContentRequest: async () => {}, contentPublishAt: require('../services/content/content-schedule').contentPublishAt,
     committeeStage: { supervisor: 'pending_supervisor', pr: 'pending_pr', english: 'pending_english', security: 'pending_security' },
     appendWorkflowEvent(doc, role, action, fromStatus, toStatus) { doc.workflowHistory.push({ role, action, fromStatus, toStatus }); },
     AuditLog: { find: () => ({ select: () => ({ session: () => ({ lean: async () => [] }) }) }) },
@@ -147,12 +149,17 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
   const start = source.indexOf('async function createContentRequest(req, res, type)');
   const end = source.indexOf("app.put('/api/club/content/:id'", start);
   vm.runInContext(source.slice(start, end), context);
-  const req = { body: { title: 'Proposal', submit: true, attendanceAudience: 'all_students' }, clubAccount: { clubId: 1, role: 'president', email: 'club@example.edu' }, params: { id: '1' } };
+  const req = { body: { title: 'Proposal', submit: true, attendanceAudience: 'all_students', date: '2090-01-01', time: '10:00', endTime: '12:00', location: 'Hall', description: 'Text' }, clubAccount: { clubId: 1, role: 'president', email: 'club@example.edu' }, params: { id: '1' } };
   let code = 200;
   const res = { status(value) { code = value; return this; }, json() {} };
   await context.createContentRequest({ ...req, body: { title: 'Proposal', submit: true } }, res, 'event');
   assert.equal(code, 400);
   assert.equal(record, undefined);
+  for (const wrong of [{ endTime: '' }, { endTime: '09:00' }, { date: '2020-01-01' }, { location: ' ' }]) {
+    await context.createContentRequest({ ...req, body: { ...req.body, ...wrong } }, res, 'event');
+    assert.equal(code, 422);
+    assert.equal(record, undefined);
+  }
   for (const type of ['event', 'feed', 'sponsor', 'booth', 'entry_permit']) {
     await context.createContentRequest(req, res, type);
     assert.equal(code, 201);
@@ -164,7 +171,11 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
   context.ContentRequest.findOne = async () => record;
   record.type = 'event'; record.status = 'changes_requested'; record.editRequestedBy = 'english';
   record.resubmitTo = 'pending_english';
+  code = 200;
+  await handler({ ...req, body: { ...req.body, endTime: '' } }, res);
+  assert.equal(code, 422); assert.equal(record.status, 'changes_requested');
   await handler(req, res);
+  assert.equal(record.endTime, '12:00');
   assert.equal(record.status, 'pending_supervisor'); assert.equal(record.supervisorNextStage, 'pending_english');
   record.status = 'changes_requested'; record.editRequestedBy = 'supervisor';
   await handler(req, res);

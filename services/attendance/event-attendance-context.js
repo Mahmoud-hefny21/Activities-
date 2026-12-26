@@ -170,4 +170,4 @@ function createEventContext({ Club, UniversityContent, Application, EventRegistr
   async function admitted(context, student, session) { return !requiresRegistration(context) || Boolean(await registration(context, student, session)); }
   return { resolve, eligible, registration, requiresRegistration, admitted };
 }
-module.exports = { checkedInAt, createEventContext, attendanceWindow, checkoutWindow, timeStayed, stayed, autoCheckOut, checkoutStatus, stayLabel, checkoutEndTimes, withCheckout, localInstant, fail };
+module.exports = { cairoDay, checkedInAt, createEventContext, attendanceWindow, checkoutWindow, timeStayed, stayed, autoCheckOut, checkoutStatus, stayLabel, checkoutEndTimes, withCheckout, localInstant, fail };

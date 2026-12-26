@@ -2099,7 +2099,7 @@ export function Body() {
                 <div className="entry-permit-field">
                   <label htmlFor="dashboardPermitTime">Entry time</label>
                   <div className="entry-permit-picker">
-                    <input id="dashboardPermitTime" name="time" type="time" />
+                    <input id="dashboardPermitTime" name="time" type="time" required />
                     <button type="button" data-open-picker="dashboardPermitTime" aria-label="Choose entry time" title="Choose time">
                       <svg viewBox="0 0 24 24" aria-hidden="true">
                         <circle cx="12" cy="12" r="8.5"></circle>

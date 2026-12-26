@@ -2,6 +2,8 @@
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { act, cleanup, fireEvent, render } from '@testing-library/react';
 import { App as EventForm } from '../../client/views/pages/event-form.jsx';
+import { App as BoothForm } from '../../client/views/pages/booth-form.jsx';
+import { App as SponsorForm } from '../../client/views/pages/sponsor-form.jsx';
 import { App as PermitForm } from '../../client/views/pages/entry-permit-form.jsx';
 import { App as ClubContent, Body as ClubContentBody } from '../../client/views/pages/club-content.jsx';
 import { App as FeedForm, Body as FeedFormBody } from '../../client/views/pages/feed-form.jsx';
@@ -108,13 +110,52 @@ test('an unconfirmed event write preserves the draft form and shows no success',
   expect($('#formFeedback').textContent).toContain('Could not confirm');
 });
 
-test('submitting an event without an audience or image is refused before any request', async () => {
+test('an event missing something needed is refused before any request; a draft is not', async () => {
   render(<EventForm />);
   await settle();
-  fireEvent.change($('#titleInput'), { target: { value: 'New' } });
-  await act(async () => { fireEvent.click($('#submitReviewBtn')); });
-  expect($('#formFeedback').textContent).toBe('Choose whether this event is for club members or all university students.');
+  const set = (id, value) => fireEvent.change($(id), { target: { value } });
+  const submit = async () => { await act(async () => { fireEvent.click($('#submitReviewBtn')); }); return $('#formFeedback').textContent; };
+  set('#titleInput', 'New');
+  for (const [id, value, message] of [
+    ['#dateInput', '2020-01-01', 'Event date is required.'], ['#timeInput', '14:00', 'Start time is required.'], ['#endTimeInput', '13:00', 'End time is required.'],
+    ['#locationInput', 'Hall', 'Location is required.'], ['#eventAudienceInput', 'members', 'Who can attend is required.'], ['#descInput', 'Text', 'Description is required.']]) {
+    expect(await submit()).toBe(message);
+    expect(document.activeElement).toBe($(id));
+    set(id, value);
+  }
+  expect(await submit()).toBe('End time must be after the start time.');
+  set('#endTimeInput', '15:00');
+  expect(await submit()).toBe('Choose a date that has not passed.');
+  set('#dateInput', '2090-01-01');
+  expect(await submit()).toBe('Add an image before submitting this content for review.');
   expect(sent).toEqual([]);
+  set('#locationInput', '');
+  await act(async () => { fireEvent.submit($('#contentForm')); });
+  await settle();
+  expect(sent[0].body).toMatchObject({ submit: false, time: '14:00', endTime: '15:00', location: '' });
+});
+
+test.each([
+  [BoothForm, '#boothNameInput', 'Booth purpose is required.'],
+  [SponsorForm, '#sponsorNameInput', 'Company name is required.'],
+  [PermitForm, '#titleInput', 'Requested date is required.']
+])('the other forms are refused the same way', async (Form, name, message) => {
+  render(<Form />);
+  await settle();
+  fireEvent.change($(name), { target: { value: 'New' } });
+  await act(async () => { fireEvent.click($('#submitReviewBtn')); });
+  expect($('#formFeedback').textContent).toBe(message);
+  expect(sent).toEqual([]);
+});
+
+test('"All content" says why a draft was not sent', async () => {
+  render(<ClubContent />);
+  await settle();
+  const answer = window.fetch;
+  window.fetch = async (url, init) => (init?.method === 'PUT' ? reply({ message: 'End time is required.' }, 422) : answer(url, init));
+  await act(async () => { fireEvent.click($('[data-submit="1"]')); });
+  await settle();
+  expect($('#formFeedback').textContent).toBe('End time is required.');
 });
 
 test('entry permit rows can be added, cleared and are sent with the request', async () => {

@@ -93,6 +93,8 @@ anything users see or do. Read all of this before changing code.
   numbers) and `chat.jsx` (how it looks). A number is red while a message is unseen and yellow while it has no answer; `layout.js` asks for them every half minute.
   No message is deleted: ending only closes a chat, and "Delete" takes it off the list of the side that pressed it (`personDeletedAt`, `officeDeletedAt`, `adminDeletedAt`, migration 025) until a new message. Files are checked by their first bytes and kept in `ChatFile` (migration 024). A new chat for another role goes through the same files.
 - `services/security/message-filter.js` refuses insults (Arabic, English, Franco) and spam in chats and in the comments of the Feed, stories and evaluations.
+- What a club must fill in before "Submit for review" is one list, `services/content/required-fields.json`: the forms (`content-studio.jsx`) and the server
+  (`content-requirements.js`, dates and times too) both read it. A draft needs only its title. An event's end time is `endTime` on the request and `attendanceSettings.endTime` once published.
 - Dates and times on the site come from `dateTime`, `clockTime`, `shortDate` and `timeAgo` in `client/lib/helpers.js` (12 hours, no seconds). A club's Open / Closed / Full badge is `.status-pill.club-state`.
 - A person added to an event's attendance after it ended (`addLate`) waits for the Faculty Advisor's accept or decline; the list cannot be approved before that.
 - Graduate Students (Admin, PR, Dean): `services/graduates/` and `client/components/graduates/`, one page with each dashboard's own parts

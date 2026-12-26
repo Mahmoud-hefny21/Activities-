@@ -5,7 +5,7 @@ const types = ['event', 'feed', 'sponsor', 'booth', 'entry_permit', 'year_plan',
 const actions = ['approve', 'reject', 'request_changes', 'comment', 'forward', 'assign', 'history', 'view_all'];
 const common = { title: ['Title', 'text', 140, true], description: ['Description', 'textarea', 2000], date: ['Date', 'date', 40], time: ['Time', 'time', 40], location: ['Location', 'text', 140], image: ['Image', 'image', 4194304] };
 const fields = {
-  event: { ...common, budget: ['Budget', 'text', 80], registrationEnabled: ['Registration enabled', 'boolean'], attendanceEnabled: ['Record attendance', 'boolean'], attendanceAudience: ['Audience', 'audience'] },
+  event: { ...common, endTime: ['End time', 'time', 40], budget: ['Budget', 'text', 80], registrationEnabled: ['Registration enabled', 'boolean'], attendanceEnabled: ['Record attendance', 'boolean'], attendanceAudience: ['Audience', 'audience'] },
   feed: { title: common.title, description: common.description, image: ['Cover photo or video', 'image', 4194304], images: ['More photos and videos', 'media'] },
   sponsor: Object.fromEntries(['sponsorName', 'sponsorCompany', 'sponsorContact', 'sponsorEmail', 'sponsorPhone', 'sponsorType', 'sponsorAmount', 'sponsorBenefits', 'sponsorDescription', 'sponsorLogo', 'sponsorAttachment', 'sponsorNotes'].map(key => [key, [key.replace(/^sponsor/, '').replace(/([A-Z])/g, ' $1').trim(), key === 'sponsorLogo' ? 'image' : key === 'sponsorAttachment' ? 'file' : key.includes('Description') || key.includes('Notes') || key.includes('Benefits') ? 'textarea' : 'text', ['sponsorLogo', 'sponsorAttachment'].includes(key) ? 4194304 : 2000, key === 'sponsorName']])),
   booth: { ...common, ...Object.fromEntries(['boothName', 'boothPurpose', 'boothDescription', 'boothLocation', 'boothSize', 'boothEquipment', 'boothSetupDate', 'boothOpenDate', 'boothCloseDate', 'boothContact', 'boothNotes'].map(key => [key, [key.replace(/^booth/, '').replace(/([A-Z])/g, ' $1').trim(), key.includes('Date') ? 'date' : key.includes('Description') || key.includes('Notes') ? 'textarea' : 'text', 2000, key === 'boothName']])) },
@@ -20,6 +20,8 @@ class WorkflowError extends Error { constructor(status, message) { super(message
 const fail = (status, message) => { throw new WorkflowError(status, message); };
 const clone = value => JSON.parse(JSON.stringify(value));
 const clean = (value, max = 2000) => typeof value === 'string' ? value.trim().slice(0, max) : '';
+// Approval steps saved before events had an end time name only 'time': whoever sees or corrects it has the end time too.
+const withEndTime = (type, ids) => type === 'event' && ids?.includes('time') && !ids.includes('endTime') ? [...ids, 'endTime'] : ids;
 const descriptors = type => Object.entries(fields[type] || {}).map(([id, [label, kind, maxLength, required]]) => ({ id, label, kind, maxLength, required: !!required }));
 // Why a custom role cannot review `type` requests with the permissions a stage grants it. Codes: 'disabled',
 // 'inbox' (request inbox off), 'type' (request type not selected), 'permission' (an action the role does not allow).
@@ -168,7 +170,7 @@ function authorize(actor, record, action) {
 function visibleFields(record) { return Object.fromEntries(Object.keys(fields[record.type || 'speaker']).map(key => { const kind = fields[record.type || 'speaker'][key][1]; return [key, record[key] ?? (kind === 'boolean' ? false : kind === 'media' ? [] : '')]; })); }
 function revisionPatch(record, patch) {
   if (!patch || typeof patch !== 'object' || Array.isArray(patch) || !Object.keys(patch).length) fail(422, 'Enter the requested corrections.');
-  const allowed = record.workflow.revisionFields || [], result = {};
+  const allowed = withEndTime(record.type, record.workflow.revisionFields || []), result = {};
   for (const [key, value] of Object.entries(patch)) {
     if (!allowed.includes(key) || !Object.hasOwn(fields[record.type || 'speaker'], key)) fail(403, `Field ${key} is locked for this revision.`);
     const [label, kind, maxLength, required] = fields[record.type || 'speaker'][key];
@@ -198,4 +200,4 @@ function revisionPatch(record, patch) {
   if (!Object.entries(result).some(([key, value]) => !isDeepStrictEqual(value, record[key]))) fail(422, 'Change at least one requested field before resubmitting.');
   return result;
 }
-module.exports = { roles, types, actions, fields, descriptors, validateDefinition, customRoleProblems, defaults, assignments, scoped, permitted, owner, eligibleRoles, mayView, mayDelete, clubMayTakeBack, authorize, visibleFields, revisionPatch, stageName, WorkflowError, fail, clone, clean };
+module.exports = { roles, types, actions, fields, descriptors, withEndTime, validateDefinition, customRoleProblems, defaults, assignments, scoped, permitted, owner, eligibleRoles, mayView, mayDelete, clubMayTakeBack, authorize, visibleFields, revisionPatch, stageName, WorkflowError, fail, clone, clean };

@@ -69,7 +69,7 @@ export function App() {
         {' '}
         <input id="sponsorAmountInput" type="text" placeholder="e.g. 50,000 EGP" />
         {' '}
-        <label htmlFor="sponsorBenefitsInput">Sponsorship benefits</label>
+        <label htmlFor="sponsorBenefitsInput">Sponsorship benefits (optional)</label>
         {' '}
         <textarea id="sponsorBenefitsInput" placeholder="What benefits will the sponsor receive?" />
         {' '}
@@ -91,7 +91,7 @@ export function App() {
           if (file) media.current.attachment = await fileToDataUrl(file);
         }} />
         {' '}
-        <label htmlFor="sponsorNotesInput">Additional notes</label>
+        <label htmlFor="sponsorNotesInput">Additional notes (optional)</label>
         {' '}
         <textarea id="sponsorNotesInput" />
       </>}

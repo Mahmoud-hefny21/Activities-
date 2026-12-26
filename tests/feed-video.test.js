@@ -51,7 +51,7 @@ test('the actual create and publish workflow preserves video URLs in the existin
   const context = {
     collaboration: require('../services/content/collaboration'), dbReady: true, validateFeedMedia, validateFeedMediaList, cloudinary: deps.cloudinary, cloudinaryCredentials: { cloud_name: 'demo' },
     contentTitle: (type, body) => body.title, cleanText: value => String(value || '').trim(), clubs: [{ id: 1, name: 'Club' }],
-    extractContentFields: () => ({}), missingRequiredPublicContentImage: (type, body) => !body.image, contentPublishAt: require('../services/content/content-schedule').contentPublishAt,
+    extractContentFields: () => ({}), reviewProblem: require('../services/content/content-requirements').reviewProblem, missingRequiredPublicContentImage: (type, body) => !body.image, contentPublishAt: require('../services/content/content-schedule').contentPublishAt,
     contentSingularLabel: type => type, appendWorkflowEvent: () => {}, notifyContentRequest: async () => { notifications++; }, console,
     AuditLog: { find: () => ({ select: () => ({ session: () => ({ lean: async () => [] }) }) }) },
     ContentRequest: { findOne: () => ({ sort: () => ({ select: () => ({ session: () => ({ lean: async () => null }) }) }) }), create: async data => {

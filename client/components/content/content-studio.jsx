@@ -12,6 +12,7 @@ import { CollaboratorPicker, CollaboratorStatuses } from './collaboration.jsx';
 import { activeComment, plainWords } from '../../lib/helpers.js';
 import { clubCan } from '../../lib/club-access.js';
 import { confirmAction } from '../shared/site-dialog.jsx';
+import REQUIRED from '../../../services/content/required-fields.json';
 
 const REVIEWERS = { pr: 'Public Relations', english: 'English Department', security: 'Security Office', dean: 'Dean of Student Life', supervisor: 'Faculty Advisor' };
 const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year plan' };
@@ -45,7 +46,7 @@ function contentMeta(item) {
   if (item.type === 'sponsor') return [item.sponsorCompany, item.sponsorType, item.sponsorAmount].filter(Boolean).join(' · ');
   if (item.type === 'booth') return [item.boothLocation, item.boothSize, item.boothOpenDate].filter(Boolean).join(' · ');
   if (item.type === 'feed') return [item.date, siteTime(item.time)].filter(Boolean).join(' · ');
-  return [item.date, siteTime(item.time), item.location].filter(Boolean).join(' · ');
+  return [item.date, [item.time, item.endTime].filter(Boolean).map(siteTime).join(' – '), item.location].filter(Boolean).join(' · ');
 }
 
 // The opener of a date or time input's native picker (also Alt+ArrowDown in the field).
@@ -224,6 +225,8 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
       const item = (await clubContent('Could not load this content.')).find(entry => entry.id === id);
       if (!item || (type && item.type !== type)) throw new Error('This content could not be found.');
       if (item.workflow) { window.location.assign(`/pages/workflow.html?kind=content&id=${Number(item.id)}`); return; }
+      // "All content" has no form of its own.
+      if (!type) { window.location.assign(`/pages/${item.type.replace('_', '-')}-form.html?edit=${Number(item.id)}`); return; }
       state.current.editing = id;
       setAssigned(item.assignedHeadEmail || '');
       setPublishLater(Boolean(item.publishAt));
@@ -312,11 +315,24 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
     const form = formRef.current;
     setFeedback('');
     if (window.validateDataEntryForm && !window.validateDataEntryForm(form)) return;
+    const refuse = (message, id) => {
+      setFeedback(message);
+      const field = document.getElementById(id);
+      field?.setCustomValidity(message);
+      field?.reportValidity();
+      field?.focus();
+    };
+    const read = id => form.elements[id].value.trim();
+    // Before collect(), which uploads the image.
+    const missing = submit && REQUIRED[type]?.find(([, , id]) => !read(id));
+    if (missing) return refuse(`${missing[1]} is required.`, missing[2]);
+    if (type === 'event' && read('timeInput') && read('endTimeInput') && read('endTimeInput') <= read('timeInput')) return refuse('End time must be after the start time.', 'endTimeInput');
+    const day = type === 'booth' ? 'boothOpenDateInput' : 'dateInput';
+    if (submit && REQUIRED[type]?.some(([, , id]) => id === day) && read(day) < localInputValue(new Date()).slice(0, 10)) return refuse('Choose a date that has not passed.', day);
     let payload;
     try { payload = { ...(page.current.collect ? await page.current.collect(form, setFeedback) : {}), submit }; }
     catch (error) { setFeedback(error.message || 'Could not upload this media. Try again.'); return; }
     if (role === 'president' && type !== 'entry_permit') payload.assignedHeadEmail = assigned;
-    const refuse = (message, field) => { setFeedback(message); document.getElementById(field)?.focus(); };
     if (COLLABORATIVE.includes(type)) payload.collaboratorIds = collaborators.map(club => club.id);
     if (SCHEDULABLE.includes(type)) {
       const at = publishLater ? new Date(publishAt) : null;
@@ -324,7 +340,6 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
       if (publishLater && at.getTime() <= Date.now()) return refuse('Choose a publication time in the future.', 'publishAtInput');
       payload.publishAt = at ? at.toISOString() : null;
     }
-    if (submit && type === 'event' && !['members', 'all_students'].includes(payload.attendanceAudience)) return refuse('Choose whether this event is for club members or all university students.', 'eventAudienceInput');
     if (submit && (type === 'event' || type === 'feed') && !String(payload.image || '').trim()) return refuse(type === 'feed' ? 'Add an image or video before submitting this post for review.' : 'Add an image before submitting this content for review.', 'imageInput');
     if (submit && type === 'sponsor' && !String(payload.sponsorLogo || '').trim()) return refuse('Add the company logo before submitting this sponsor for review.', 'sponsorLogoInput');
     const editing = state.current.editing;
@@ -391,7 +406,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
       }, 15000);
       await loadContent();
       const requested = Number(new URLSearchParams(window.location.search).get('edit'));
-      if (live && club.role === 'head' && requested > 0) await startEdit(requested);
+      if (live && type && requested > 0) await startEdit(requested);
     })();
     return () => { live = false; clearInterval(access); if (embed) document.body.classList.remove('embed'); };
   }, []);
@@ -458,12 +473,12 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
           </div>
         )}
         <div className="content-layout" id="contentLayout" hidden={!session.ready}>
-          {panels ? panels(role, session) : (
+          {panels ? <>{panels(role, session)}<p id="formFeedback" role="status">{feedback}</p></> : (
             <div className={'panel' + (formOpen ? '' : ' hidden')}>
               <h2 id="formTitle">{title}</h2>
               {' '}
               {formNote}
-              <form id="contentForm" ref={formRef} onSubmit={event => { event.preventDefault(); void save(false); }}>
+              <form id="contentForm" ref={formRef} noValidate onSubmit={event => { event.preventDefault(); void save(false); }}>
                 {typeof children === 'function' ? children(setFeedback) : children}
                 {' '}
                 {COLLABORATIVE.includes(type) && role !== 'head' && <CollaboratorPicker value={collaborators} onChange={setCollaborators} />}

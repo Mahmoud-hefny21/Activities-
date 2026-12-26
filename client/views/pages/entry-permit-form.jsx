@@ -97,7 +97,7 @@ export function App() {
         </div>
       </section>
       {' '}
-      <label htmlFor="imageInput">Supporting image</label>
+      <label htmlFor="imageInput">Supporting image (optional)</label>
       {' '}
       <input id="imageInput" type="file" accept="image/*" onChange={async event => { const file = event.currentTarget.files[0]; if (file) image.current = await fileToDataUrl(file); }} />
     </ContentStudio>

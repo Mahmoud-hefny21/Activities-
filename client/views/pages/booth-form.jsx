@@ -22,7 +22,7 @@ export function App() {
       {' '}
       <textarea id="boothPurposeInput" />
       {' '}
-      <label htmlFor="boothDescInput">Description</label>
+      <label htmlFor="boothDescInput">Description (optional)</label>
       {' '}
       <textarea id="boothDescInput" />
       {' '}
@@ -30,15 +30,15 @@ export function App() {
       {' '}
       <input id="boothLocationInput" placeholder="e.g. Main hall, Gate area" />
       {' '}
-      <label htmlFor="boothSizeInput">Booth size</label>
+      <label htmlFor="boothSizeInput">Booth size (optional)</label>
       {' '}
       <input id="boothSizeInput" type="text" placeholder="e.g. 3x3 meters" />
       {' '}
-      <label htmlFor="boothEquipmentInput">Required equipment</label>
+      <label htmlFor="boothEquipmentInput">Equipment needed (optional)</label>
       {' '}
       <textarea id="boothEquipmentInput" placeholder="List required equipment" />
       {' '}
-      <label htmlFor="boothSetupDateInput">Setup date</label>
+      <label htmlFor="boothSetupDateInput">Setup date (optional)</label>
       {' '}
       <PickerInput id="boothSetupDateInput" label="Setup date" />
       {' '}
@@ -54,7 +54,7 @@ export function App() {
       {' '}
       <input id="boothContactInput" />
       {' '}
-      <label htmlFor="boothNotesInput">Additional notes</label>
+      <label htmlFor="boothNotesInput">Additional notes (optional)</label>
       {' '}
       <textarea id="boothNotesInput" />
     </ContentStudio>

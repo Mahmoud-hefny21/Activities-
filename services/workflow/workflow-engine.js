@@ -261,7 +261,7 @@ function createWorkflowEngine({ database, ContentRequest, SpeakerRequest, ClubAc
         record.image = rest[0]; record.images = rest.slice(1);
         event.removedMedia = url;
       } else if (action === 'request_changes') {
-        if (!Array.isArray(body.fields) || !body.fields.length || body.fields.some(field => !stage.editableFields.includes(field))) P.fail(422, 'Select eligible fields for correction.');
+        if (!Array.isArray(body.fields) || !body.fields.length || body.fields.some(field => !P.withEndTime(record.type, stage.editableFields).includes(field))) P.fail(422, 'Select eligible fields for correction.');
         flow.revisionFields = [...new Set(body.fields)]; flow.fieldComments = {};
         for (const field of flow.revisionFields) flow.fieldComments[field] = P.clean(body.fieldComments?.[field]) || comment;
         flow.state = 'changes_requested'; record.status = 'changes_requested'; flow.approvals = [];

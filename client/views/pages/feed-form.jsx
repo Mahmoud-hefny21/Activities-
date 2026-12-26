@@ -109,15 +109,15 @@ export function App() {
         {' '}
         <input id="titleInput" required={!story} />
         {' '}
-        <label htmlFor="dateInput">Post date</label>
+        <label htmlFor="dateInput">Post date (optional)</label>
         {' '}
         <PickerInput id="dateInput" label="Post date" />
         {' '}
-        <label htmlFor="timeInput">Time</label>
+        <label htmlFor="timeInput">Time (optional)</label>
         {' '}
         <PickerInput id="timeInput" type="time" label="Time" />
         {' '}
-        <label htmlFor="descInput">Description</label>
+        <label htmlFor="descInput">Description (optional)</label>
         {' '}
         <textarea id="descInput" />
         {' '}

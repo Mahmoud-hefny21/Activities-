@@ -1,0 +1,30 @@
+{
+  "event": [
+    ["date", "Event date", "dateInput"],
+    ["time", "Start time", "timeInput"],
+    ["endTime", "End time", "endTimeInput"],
+    ["location", "Location", "locationInput"],
+    ["attendanceAudience", "Who can attend", "eventAudienceInput"],
+    ["description", "Description", "descInput"]
+  ],
+  "sponsor": [
+    ["sponsorCompany", "Company name", "sponsorCompanyInput"],
+    ["sponsorContact", "Contact person", "sponsorContactInput"],
+    ["sponsorEmail", "Email", "sponsorEmailInput"],
+    ["sponsorPhone", "Phone number", "sponsorPhoneInput"],
+    ["sponsorAmount", "Sponsorship amount/value", "sponsorAmountInput"],
+    ["sponsorDescription", "Description", "sponsorDescInput"]
+  ],
+  "booth": [
+    ["boothPurpose", "Booth purpose", "boothPurposeInput"],
+    ["boothLocation", "Preferred location", "boothLocationInput"],
+    ["boothOpenDate", "Opening date", "boothOpenDateInput"],
+    ["boothCloseDate", "Closing date", "boothCloseDateInput"],
+    ["boothContact", "Contact person", "boothContactInput"]
+  ],
+  "entry_permit": [
+    ["date", "Requested date", "dateInput"],
+    ["time", "Entry time", "timeInput"],
+    ["location", "Campus location / destination", "locationInput"]
+  ]
+}

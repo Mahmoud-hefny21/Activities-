@@ -27,20 +27,20 @@ function shapeCommitteeWorkflowRequest(record, account, role, { activeOnly = fal
   const viewerStage = activeOnly ? current : flow.definition.stages.find(stage => stage.roles.some(stageRole =>
     Policy.scoped(actor, stageRole, record) && (stage.id === flow.stageId || stage.permissions[stageRole]?.includes('view_all') && Policy.permitted(actor, stageRole, 'view_all'))));
   if (!viewerStage) return null;
-  const visible = new Set(viewerStage.reviewFields || []);
+  const visible = new Set(Policy.withEndTime(record.type, viewerStage.reviewFields || []));
   const result = { id: record.id, clubId: record.clubId, clubName: record.clubName, clubImage,
     type: record.type, title: record.title || record.sponsorName || record.boothName || '', status: record.status,
     workflow: true, workflowRevision: flow.revision, canDelete: Policy.mayDelete(actor, record), updatedAt: record.updatedAt, submittedAt: record.createdAt };
   if (workflowActions.length) {
     result.workflowActions = workflowActions;
     result.workflowEditableFields = workflowActions.includes('request_changes')
-      ? (current.editableFields || []).filter(key => Object.hasOwn(Policy.fields[record.type] || {}, key))
+      ? Policy.withEndTime(record.type, current.editableFields || []).filter(key => Object.hasOwn(Policy.fields[record.type] || {}, key))
         .map(id => ({ id, label: Policy.fields[record.type][id][0] }))
       : [];
   } else {
     result.workflowActions = [];
   }
-  const summaryFields = ['date', 'time', 'location', 'image', 'sponsorName', 'sponsorCompany', 'sponsorType', 'sponsorAmount', 'sponsorLogo',
+  const summaryFields = ['date', 'time', 'endTime', 'location', 'image', 'sponsorName', 'sponsorCompany', 'sponsorType', 'sponsorAmount', 'sponsorLogo',
     'boothName', 'boothLocation', 'boothOpenDate', 'clubNotice'];
   for (const key of summaryFields) if (visible.has(key) && Object.hasOwn(Policy.fields[record.type] || {}, key) && record[key] !== undefined) {
     const value = record[key];

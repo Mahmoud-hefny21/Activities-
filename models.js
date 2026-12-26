@@ -227,6 +227,8 @@ const contentRequestSchema = new documents.Schema({
   images: { type: [String], default: undefined },
   // Events and feed posts: invited collaborating clubs { clubId, clubName, status: pending|accepted|declined } (payload only).
   collaborators: { type: [documents.Schema.Types.Mixed], default: undefined },
+  // Events: when it ends ('HH:MM', same day). Published as attendanceSettings.endTime. Payload only.
+  endTime: { type: documents.Schema.Types.Mixed, default: undefined },
   // Feed requests: 'story' publishes into club.stories (24-hour stories) instead of club.posts. Payload only.
   format: { type: documents.Schema.Types.Mixed, default: undefined },
   permitItems: [{

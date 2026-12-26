@@ -1642,6 +1642,8 @@ const dynamicWorkflowEngine = require('./services/workflow/workflow-engine').cre
     if (patch.sponsorAttachment !== undefined && !validSponsorAttachment(patch.sponsorAttachment)) throw new WorkflowError(422, 'Choose a valid supporting attachment.');
     if (patch.sponsorLogo !== undefined && patch.sponsorLogo && !/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=\r\n]+$/.test(patch.sponsorLogo)
       && !isOwnCloudinaryImageUrl(patch.sponsorLogo)) throw new WorkflowError(422, 'Choose a valid company logo image.');
+    const problem = record.type && correctionProblem(record, patch);
+    if (problem) throw new WorkflowError(422, problem);
     if (!record.type) {
       const merged = { ...record, ...patch };
       if (record.requesterType === 'club') {
@@ -6076,6 +6078,8 @@ function contentRequiresTitle(type) {
   return ['event', 'feed', 'entry_permit'].includes(type);
 }
 
+const { reviewProblem, correctionProblem } = require('./services/content/content-requirements');
+
 function missingRequiredPublicContentImage(type, content) {
   if (type === 'event' || type === 'feed') return !String(content?.image || '').trim();
   if (type === 'sponsor') return !String(content?.sponsorLogo || '').trim();
@@ -6117,9 +6121,11 @@ function buildPublishedItem(record, club) {
   const collaboratorIds = collaboration.acceptedIds(record);
   if (collaboratorIds.length && collaboration.allowsCollaborators(record.type, record.format)) item.collaboratorIds = collaboratorIds;
   if (record.type === 'event') {
-    if (record.attendanceSettings) {
-      item.attendanceSettings = record.attendanceSettings;
-      item.capacity = record.attendanceSettings.registrationCapacity ?? null;
+    // An end time staff set in the attendance settings wins over the club's.
+    const settings = { ...(record.endTime ? { endTime: record.endTime } : {}), ...record.attendanceSettings };
+    if (Object.keys(settings).length) {
+      item.attendanceSettings = settings;
+      item.capacity = settings.registrationCapacity ?? null;
     }
     item.registrationEnabled = record.registrationEnabled !== false;
     // Attendance does not need registration: without it, any student in the audience can check in.
@@ -6388,6 +6394,7 @@ async function createContentRequest(req, res, type) {
       date: type === 'booth' ? (cleanText(req.body.boothOpenDate, 40) || cleanText(req.body.date, 40)) : cleanText(req.body.date, 40),
       time: cleanText(req.body.time, 40),
       ...(type === 'event' ? {
+        endTime: cleanText(req.body.endTime, 40),
         registrationEnabled: req.body.registrationEnabled === undefined ? true : req.body.registrationEnabled === true,
         attendanceEnabled: req.body.attendanceEnabled === true,
         attendanceAudience: req.body.attendanceAudience === 'members' ? 'members' : req.body.attendanceAudience === 'all_students' ? 'all_students' : undefined
@@ -6403,6 +6410,8 @@ async function createContentRequest(req, res, type) {
       status: req.body.submit === true ? 'pending_supervisor' : 'draft',
       clubNotice: req.body.submit === true ? `Club submitted a new ${contentSingularLabel(type)} for Faculty Advisor review.` : ''
     };
+    const problem = req.body.submit === true && reviewProblem(type, contentValues);
+    if (problem) return res.status(422).json({ message: problem });
     const managed = req.body.submit === true && typeof dynamicWorkflowEngine !== 'undefined';
     const record = await createWithNextContentId(id => managed
       ? dynamicWorkflowEngine.createNew('content', { id, ...contentValues }, { email: req.clubAccount.email, role: req.clubAccount.role })
@@ -6483,6 +6492,7 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
     }
     if (req.body.date !== undefined) record.date = cleanText(req.body.date, 40);
     if (req.body.time !== undefined) record.time = cleanText(req.body.time, 40);
+    if (type === 'event' && req.body.endTime !== undefined) record.endTime = cleanText(req.body.endTime, 40);
     if (type === 'event' && req.body.registrationEnabled !== undefined) {
       record.registrationEnabled = req.body.registrationEnabled === true;
       if (!record.registrationEnabled) record.attendanceEnabled = false;
@@ -6534,6 +6544,8 @@ app.put('/api/club/content/:id', requireClubAuth, async (req, res) => {
       if (collaborators.error) return res.status(422).json({ message: collaborators.error });
       if (collaborators.value) record.collaborators = collaborators.value;
     }
+    const problem = req.body.submit === true && reviewProblem(type, record);
+    if (problem) return res.status(422).json({ message: problem });
     if (req.body.submit === true && !record.workflow && typeof dynamicWorkflowEngine !== 'undefined') {
       await dynamicWorkflowEngine.submitNew(record, { email: req.clubAccount.email, role: req.clubAccount.role });
       return res.json(shapeClubContentRecord(record.toObject()));

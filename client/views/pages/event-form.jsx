@@ -23,7 +23,7 @@ export function App() {
     }
     const value = id => form.elements[id].value;
     return {
-      title: value('titleInput'), date: value('dateInput'), time: value('timeInput'), location: value('locationInput'),
+      title: value('titleInput'), date: value('dateInput'), time: value('timeInput'), endTime: value('endTimeInput'), location: value('locationInput'),
       registrationEnabled: value('registrationEnabledInput') === 'true',
       // Attendance can be taken with or without registration (without it, any student in the audience checks in).
       attendanceEnabled: value('registrationEnabledInput') === 'true' && value('attendanceEnabledInput') === 'true',
@@ -32,7 +32,7 @@ export function App() {
   }
   function fill(form, item) {
     const set = (id, value) => { form.elements[id].value = value; };
-    set('titleInput', item.title || ''); set('dateInput', item.date || ''); set('timeInput', item.time || ''); set('locationInput', item.location || '');
+    set('titleInput', item.title || ''); set('dateInput', item.date || ''); set('timeInput', item.time || ''); set('endTimeInput', item.endTime || ''); set('locationInput', item.location || '');
     set('registrationEnabledInput', item.registrationEnabled === false ? 'false' : 'true');
     set('attendanceEnabledInput', item.attendanceEnabled === true ? 'true' : 'false');
     set('eventAudienceInput', ['members', 'all_students'].includes(item.attendanceAudience) ? item.attendanceAudience : '');
@@ -49,9 +49,13 @@ export function App() {
       {' '}
       <PickerInput id="dateInput" label="Event date" />
       {' '}
-      <label htmlFor="timeInput">Time</label>
+      <label htmlFor="timeInput">Start time</label>
       {' '}
-      <PickerInput id="timeInput" type="time" label="Time" />
+      <PickerInput id="timeInput" type="time" label="Start time" />
+      {' '}
+      <label htmlFor="endTimeInput">End time</label>
+      {' '}
+      <PickerInput id="endTimeInput" type="time" label="End time" />
       {' '}
       <label htmlFor="locationInput">Location</label>
       {' '}

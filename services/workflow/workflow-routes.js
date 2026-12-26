@@ -1,10 +1,11 @@
 const P = require('./workflow-policy');
 const { isCustomRole } = require('../staff/staff-role-keys');
-const displayStages = stages => stages.map(stage => ({ ...stage, name: P.stageName(stage) }));
+const displayStages = (stages, type) => stages.map(stage => ({ ...stage, name: P.stageName(stage),
+  reviewFields: P.withEndTime(type, stage.reviewFields), editableFields: P.withEndTime(type, stage.editableFields) }));
 // A request's workflow carries the stages directly; a saved definition row keeps them in `config`.
 const displayDefinition = definition => definition.config
-  ? { ...definition, config: { ...definition.config, stages: displayStages(definition.config.stages) } }
-  : { ...definition, stages: displayStages(definition.stages) };
+  ? { ...definition, config: { ...definition.config, stages: displayStages(definition.config.stages, definition.config.type) } }
+  : { ...definition, stages: displayStages(definition.stages, definition.type) };
 function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sameOrigin, uploadAttachment, attachmentUrl, emailTemplates }) {
   const attempts = new Map();
   const safe = fn => async (req, res) => {
@@ -64,7 +65,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
     const viewerStage = flow.definition.stages.find(item => item.roles.some(role => P.scoped(actor, role, record) && (item.id === flow.stageId || item.permissions[role]?.includes('view_all') && P.permitted(actor, role, 'view_all'))));
     const baseFields = actor.admin || P.owner(actor, record) ? Object.keys(P.fields[record.type || 'speaker']) : viewerStage?.reviewFields || [];
     // Reviewers who see a post's cover also see its other photos/videos (older workflow setups predate them).
-    const viewFields = baseFields.includes('image') && record.type === 'feed' && !baseFields.includes('images') ? [...baseFields, 'images'] : baseFields;
+    const viewFields = baseFields.includes('image') && record.type === 'feed' && !baseFields.includes('images') ? [...baseFields, 'images'] : P.withEndTime(record.type, baseFields);
     const filterValues = values => values ? Object.fromEntries(Object.entries(values).filter(([key]) => viewFields.includes(key))) : values;
     const canReadHistory = actor.admin || P.owner(actor, record) || viewerStage?.roles.some(role => P.scoped(actor, role, record) && viewerStage.permissions[role]?.includes('history') && P.permitted(actor, role, 'history'));
     const history = canReadHistory ? flow.history.map(event => ({ ...event, before: filterValues(event.before), after: filterValues(event.after), values: filterValues(event.values) })) : [];
@@ -73,7 +74,7 @@ function registerWorkflowRoutes(app, { engine, actorFor, requireAdmin, ready, sa
       // Requested publication time: only the requester and reviewers (who can open this request) see it.
       publishAt: record.publishAt || null, status: record.status,
       collaborators: (record.collaborators || []).map(item => ({ clubId: item.clubId, clubName: item.clubName, status: item.status })),
-      values: filterValues(P.visibleFields(record)), fields: P.descriptors(record.type || 'speaker').filter(field => viewFields.includes(field.id)), workflow: (flow => reviewsRecord(actor, record) ? flow : hideReviewers(flow, actor))({ ...flow, definition: displayDefinition(flow.definition), history }),
+      values: filterValues(P.visibleFields(record)), fields: P.descriptors(record.type || 'speaker').filter(field => viewFields.includes(field.id)), workflow: (flow => reviewsRecord(actor, record) ? flow : hideReviewers(flow, actor))({ ...flow, revisionFields: P.withEndTime(record.type, flow.revisionFields), definition: displayDefinition(flow.definition), history }),
       actions: [...new Set([...allowed, ...(allowed.includes('approve') && record.type === 'feed' ? ['remove_media'] : []), ...(actor.admin && flow.state === 'review' ? ['assign', ...(stage?.escalationTargets.length ? ['forward'] : [])] : [])])], canDelete: P.mayDelete(actor, record), canResubmit: !actor.admin && P.owner(actor, record) && flow.state === 'changes_requested',
       adminReviewRoles: actor.admin && stage && flow.state === 'review' ? stage.roles.map(role => ({ id: role, actions: [...new Set([...(stage.permissions[role] || []), 'assign', ...(stage.escalationTargets.length ? ['forward'] : [])])] })) : [],
       eligibleReviewers: stage && (actor.admin || allowed.includes('assign')) ? (await engine.eligible({ ...record, workflow: { ...flow, assignedEmails: [] } }, stage)).map(account => account.email) : [],

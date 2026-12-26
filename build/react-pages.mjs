@@ -28611,7 +28611,8 @@ function Body$32() {
 													children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 														id: "dashboardPermitTime",
 														name: "time",
-														type: "time"
+														type: "time",
+														required: true
 													}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 														type: "button",
 														"data-open-picker": "dashboardPermitTime",
@@ -32689,6 +32690,116 @@ function Body$26() {
 function App$24() {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Scanner, {});
 }
+var required_fields_default = {
+	event: [
+		[
+			"date",
+			"Event date",
+			"dateInput"
+		],
+		[
+			"time",
+			"Start time",
+			"timeInput"
+		],
+		[
+			"endTime",
+			"End time",
+			"endTimeInput"
+		],
+		[
+			"location",
+			"Location",
+			"locationInput"
+		],
+		[
+			"attendanceAudience",
+			"Who can attend",
+			"eventAudienceInput"
+		],
+		[
+			"description",
+			"Description",
+			"descInput"
+		]
+	],
+	sponsor: [
+		[
+			"sponsorCompany",
+			"Company name",
+			"sponsorCompanyInput"
+		],
+		[
+			"sponsorContact",
+			"Contact person",
+			"sponsorContactInput"
+		],
+		[
+			"sponsorEmail",
+			"Email",
+			"sponsorEmailInput"
+		],
+		[
+			"sponsorPhone",
+			"Phone number",
+			"sponsorPhoneInput"
+		],
+		[
+			"sponsorAmount",
+			"Sponsorship amount/value",
+			"sponsorAmountInput"
+		],
+		[
+			"sponsorDescription",
+			"Description",
+			"sponsorDescInput"
+		]
+	],
+	booth: [
+		[
+			"boothPurpose",
+			"Booth purpose",
+			"boothPurposeInput"
+		],
+		[
+			"boothLocation",
+			"Preferred location",
+			"boothLocationInput"
+		],
+		[
+			"boothOpenDate",
+			"Opening date",
+			"boothOpenDateInput"
+		],
+		[
+			"boothCloseDate",
+			"Closing date",
+			"boothCloseDateInput"
+		],
+		[
+			"boothContact",
+			"Contact person",
+			"boothContactInput"
+		]
+	],
+	entry_permit: [
+		[
+			"date",
+			"Requested date",
+			"dateInput"
+		],
+		[
+			"time",
+			"Entry time",
+			"timeInput"
+		],
+		[
+			"location",
+			"Campus location / destination",
+			"locationInput"
+		]
+	]
+};
 // client/components/content/content-studio.jsx
 var REVIEWERS = {
 	pr: "Public Relations",
@@ -32799,7 +32910,7 @@ function contentMeta(item) {
 	if (item.type === "feed") return [item.date, siteTime$1(item.time)].filter(Boolean).join(" · ");
 	return [
 		item.date,
-		siteTime$1(item.time),
+		[item.time, item.endTime].filter(Boolean).map(siteTime$1).join(" – "),
 		item.location
 	].filter(Boolean).join(" · ");
 }
@@ -33181,6 +33292,10 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 				window.location.assign(`/pages/workflow.html?kind=content&id=${Number(item.id)}`);
 				return;
 			}
+			if (!type) {
+				window.location.assign(`/pages/${item.type.replace("_", "-")}-form.html?edit=${Number(item.id)}`);
+				return;
+			}
 			state.current.editing = id;
 			setAssigned(item.assignedHeadEmail || "");
 			setPublishLater(Boolean(item.publishAt));
@@ -33300,6 +33415,19 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 		const form = formRef.current;
 		setFeedback("");
 		if (window.validateDataEntryForm && !window.validateDataEntryForm(form)) return;
+		const refuse = (message, id) => {
+			setFeedback(message);
+			const field = document.getElementById(id);
+			field?.setCustomValidity(message);
+			field?.reportValidity();
+			field?.focus();
+		};
+		const read = (id) => form.elements[id].value.trim();
+		const missing = submit && required_fields_default[type]?.find(([, , id]) => !read(id));
+		if (missing) return refuse(`${missing[1]} is required.`, missing[2]);
+		if (type === "event" && read("timeInput") && read("endTimeInput") && read("endTimeInput") <= read("timeInput")) return refuse("End time must be after the start time.", "endTimeInput");
+		const day = type === "booth" ? "boothOpenDateInput" : "dateInput";
+		if (submit && required_fields_default[type]?.some(([, , id]) => id === day) && read(day) < localInputValue(/* @__PURE__ */ new Date()).slice(0, 10)) return refuse("Choose a date that has not passed.", day);
 		let payload;
 		try {
 			payload = {
@@ -33311,10 +33439,6 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 			return;
 		}
 		if (role === "president" && type !== "entry_permit") payload.assignedHeadEmail = assigned;
-		const refuse = (message, field) => {
-			setFeedback(message);
-			document.getElementById(field)?.focus();
-		};
 		if (COLLABORATIVE.includes(type)) payload.collaboratorIds = collaborators.map((club) => club.id);
 		if (SCHEDULABLE.includes(type)) {
 			const at = publishLater ? new Date(publishAt) : null;
@@ -33322,7 +33446,6 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 			if (publishLater && at.getTime() <= Date.now()) return refuse("Choose a publication time in the future.", "publishAtInput");
 			payload.publishAt = at ? at.toISOString() : null;
 		}
-		if (submit && type === "event" && !["members", "all_students"].includes(payload.attendanceAudience)) return refuse("Choose whether this event is for club members or all university students.", "eventAudienceInput");
 		if (submit && (type === "event" || type === "feed") && !String(payload.image || "").trim()) return refuse(type === "feed" ? "Add an image or video before submitting this post for review." : "Add an image before submitting this content for review.", "imageInput");
 		if (submit && type === "sponsor" && !String(payload.sponsorLogo || "").trim()) return refuse("Add the company logo before submitting this sponsor for review.", "sponsorLogoInput");
 		const editing = state.current.editing;
@@ -33423,7 +33546,7 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 			}, 15e3);
 			await loadContent();
 			const requested = Number(new URLSearchParams(window.location.search).get("edit"));
-			if (live && club.role === "head" && requested > 0) await startEdit(requested);
+			if (live && type && requested > 0) await startEdit(requested);
 		})();
 		return () => {
 			live = false;
@@ -33559,7 +33682,11 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 					id: "contentLayout",
 					hidden: !session.ready,
 					children: [
-						panels ? panels(role, session) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						panels ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [panels(role, session), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+							id: "formFeedback",
+							role: "status",
+							children: feedback
+						})] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 							className: "panel" + (formOpen ? "" : " hidden"),
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
@@ -33571,6 +33698,7 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
 									id: "contentForm",
 									ref: formRef,
+									noValidate: true,
 									onSubmit: (event) => {
 										event.preventDefault();
 										save(false);
@@ -33770,7 +33898,7 @@ function App$23() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothDescInput",
-				children: "Description"
+				children: "Description (optional)"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { id: "boothDescInput" }),
@@ -33787,7 +33915,7 @@ function App$23() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothSizeInput",
-				children: "Booth size"
+				children: "Booth size (optional)"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -33798,7 +33926,7 @@ function App$23() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothEquipmentInput",
-				children: "Required equipment"
+				children: "Equipment needed (optional)"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
@@ -33808,7 +33936,7 @@ function App$23() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothSetupDateInput",
-				children: "Setup date"
+				children: "Setup date (optional)"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PickerInput, {
@@ -33845,7 +33973,7 @@ function App$23() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothNotesInput",
-				children: "Additional notes"
+				children: "Additional notes (optional)"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { id: "boothNotesInput" })
@@ -34609,7 +34737,7 @@ function App$20() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "imageInput",
-				children: "Supporting image"
+				children: "Supporting image (optional)"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -34657,6 +34785,7 @@ function App$19() {
 			title: value("titleInput"),
 			date: value("dateInput"),
 			time: value("timeInput"),
+			endTime: value("endTimeInput"),
 			location: value("locationInput"),
 			registrationEnabled: value("registrationEnabledInput") === "true",
 			attendanceEnabled: value("registrationEnabledInput") === "true" && value("attendanceEnabledInput") === "true",
@@ -34673,6 +34802,7 @@ function App$19() {
 		set("titleInput", item.title || "");
 		set("dateInput", item.date || "");
 		set("timeInput", item.time || "");
+		set("endTimeInput", item.endTime || "");
 		set("locationInput", item.location || "");
 		set("registrationEnabledInput", item.registrationEnabled === false ? "false" : "true");
 		set("attendanceEnabledInput", item.attendanceEnabled === true ? "true" : "false");
@@ -34715,13 +34845,24 @@ function App$19() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "timeInput",
-				children: "Time"
+				children: "Start time"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PickerInput, {
 				id: "timeInput",
 				type: "time",
-				label: "Time"
+				label: "Start time"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
+				htmlFor: "endTimeInput",
+				children: "End time"
+			}),
+			" ",
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PickerInput, {
+				id: "endTimeInput",
+				type: "time",
+				label: "End time"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
@@ -36199,7 +36340,7 @@ function App$15() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "dateInput",
-				children: "Post date"
+				children: "Post date (optional)"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PickerInput, {
@@ -36209,7 +36350,7 @@ function App$15() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "timeInput",
-				children: "Time"
+				children: "Time (optional)"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PickerInput, {
@@ -36220,7 +36361,7 @@ function App$15() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "descInput",
-				children: "Description"
+				children: "Description (optional)"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { id: "descInput" }),
@@ -41887,7 +42028,7 @@ function App$4() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "sponsorBenefitsInput",
-				children: "Sponsorship benefits"
+				children: "Sponsorship benefits (optional)"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
@@ -41939,7 +42080,7 @@ function App$4() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "sponsorNotesInput",
-				children: "Additional notes"
+				children: "Additional notes (optional)"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { id: "sponsorNotesInput" })
@@ -43593,13 +43734,13 @@ var info = [
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
-			"/assets/react/chunks/booth-form-CkLLiV59.js",
+			"/assets/react/chunks/booth-form-BF6v1OA9.js",
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-DWg0eOFY.js",
-			"/assets/react/chunks/content-studio-Czf775Ov.js",
+			"/assets/react/chunks/content-studio-BNF-Os7m.js",
 			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/page-head--RfX8YLA.js",
@@ -43613,7 +43754,7 @@ var info = [
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/booths-CwwZtD9J.js",
 			"/assets/react/chunks/brand-DuAM0DqV.js",
@@ -43627,13 +43768,13 @@ var info = [
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/club-content-DRx3uasm.js",
+			"/assets/react/chunks/club-content-vaMyPVka.js",
 			"/assets/react/chunks/collaboration-DWg0eOFY.js",
-			"/assets/react/chunks/content-studio-Czf775Ov.js",
+			"/assets/react/chunks/content-studio-BNF-Os7m.js",
 			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/page-head--RfX8YLA.js",
@@ -43647,13 +43788,13 @@ var info = [
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-DWg0eOFY.js",
-			"/assets/react/chunks/content-studio-Czf775Ov.js",
-			"/assets/react/chunks/entry-permit-form-D7-HzTNz.js",
+			"/assets/react/chunks/content-studio-BNF-Os7m.js",
+			"/assets/react/chunks/entry-permit-form-A_lWSlv9.js",
 			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/page-head--RfX8YLA.js",
@@ -43667,13 +43808,13 @@ var info = [
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-DWg0eOFY.js",
-			"/assets/react/chunks/content-studio-Czf775Ov.js",
-			"/assets/react/chunks/event-form-CpUaxMg0.js",
+			"/assets/react/chunks/content-studio-BNF-Os7m.js",
+			"/assets/react/chunks/event-form-BBvrvwCV.js",
 			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/page-head--RfX8YLA.js",
@@ -43687,13 +43828,13 @@ var info = [
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/collaboration-DWg0eOFY.js",
@@ -43711,7 +43852,7 @@ var info = [
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/collaboration-DWg0eOFY.js",
 			"/assets/react/chunks/events-BgfqL4Xr.js",
@@ -43725,13 +43866,13 @@ var info = [
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-DWg0eOFY.js",
-			"/assets/react/chunks/content-studio-Czf775Ov.js",
-			"/assets/react/chunks/feed-form-PBK52kre.js",
+			"/assets/react/chunks/content-studio-BNF-Os7m.js",
+			"/assets/react/chunks/feed-form-a-K2Kwry.js",
 			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/page-head--RfX8YLA.js",
@@ -43746,7 +43887,7 @@ var info = [
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/collaboration-DWg0eOFY.js",
 			"/assets/react/chunks/feed-D0zjc5Nl.js",
@@ -43766,7 +43907,7 @@ var info = [
 	},
 	{
 		"key": "/pages/help.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/help-C5FT98c1.js",
 			"/assets/react/chunks/helpers-BN8C1C5o.js",
@@ -43780,13 +43921,13 @@ var info = [
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
@@ -43799,7 +43940,7 @@ var info = [
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/my-attendance-task-CEdzNxH_.js",
@@ -43815,7 +43956,7 @@ var info = [
 	},
 	{
 		"key": "/pages/privacy-policy.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
@@ -43840,7 +43981,7 @@ var info = [
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
@@ -43853,19 +43994,19 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
 			"/assets/react/chunks/collaboration-DWg0eOFY.js",
-			"/assets/react/chunks/content-studio-Czf775Ov.js",
+			"/assets/react/chunks/content-studio-BNF-Os7m.js",
 			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
 			"/assets/react/chunks/page-head--RfX8YLA.js",
 			"/assets/react/chunks/public-content-iV5pRVST.js",
 			"/assets/react/chunks/publish-time-CnBor_Rl.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/sponsor-form-Ci9VFbtp.js",
+			"/assets/react/chunks/sponsor-form-MyOwT2Ux.js",
 			"/assets/react/chunks/student-feedback-CPJa6nEF.js",
 			"/assets/react/chunks/webp-DOF3LGjn.js"
 		],
@@ -43873,7 +44014,7 @@ var info = [
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=871b16a431",
+		"script": "/assets/react/app.js?v=7b6d3e83aa",
 		"preloads": [
 			"/assets/react/chunks/brand-DuAM0DqV.js",
 			"/assets/react/chunks/helpers-BN8C1C5o.js",

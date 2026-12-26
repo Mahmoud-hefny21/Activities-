@@ -94,10 +94,10 @@ test('entry permit dialog: one row on open, add/remove rows, submit sends the ro
   await type(rows()[0].querySelector('[name="number"]'), ' B2 ');
   await type(rows()[0].querySelector('[name="details"]'), 'Speakers');
   const form = $('#dashboardEntryPermitForm');
-  form.elements.title.value = 'Gear'; form.elements.date.value = '2026-12-20'; form.elements.location.value = 'Gate 1';
+  form.elements.title.value = 'Gear'; form.elements.date.value = '2026-12-20'; form.elements.time.value = '09:00'; form.elements.location.value = 'Gate 1';
   await act(async () => { form.requestSubmit(); });
   await settle();
-  expect(sent).toEqual({ url: '/api/club/content/entry_permit', body: { title: 'Gear', date: '2026-12-20', time: '', location: 'Gate 1', permitItems: [{ quantity: 3, number: 'B2', details: 'Speakers' }], submit: true } });
+  expect(sent).toEqual({ url: '/api/club/content/entry_permit', body: { title: 'Gear', date: '2026-12-20', time: '09:00', location: 'Gate 1', permitItems: [{ quantity: 3, number: 'B2', details: 'Speakers' }], submit: true } });
   expect($('#dashboardEntryPermitFeedback').textContent).toBe('Entry permit submitted to Public Relations. You can follow its progress in Approval checkpoints.');
   expect(events).toBe(1);
   expect(form.elements.title.value).toBe('');
