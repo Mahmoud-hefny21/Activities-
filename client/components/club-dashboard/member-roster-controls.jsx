@@ -173,7 +173,7 @@ export function initializeMemberRoster() {
     document.getElementById('clubMemberForm')?.classList.add('hidden');
     host.textContent = 'Loading the Excel importer…';
     try {
-      await loadScriptOnce('/assets/js/spreadsheet-export.js?v=20261226letterhead1');
+      await loadScriptOnce('/assets/js/spreadsheet-export.js?v=20261226noselect1');
       await loadScriptOnce('/assets/js/import-templates.js?v=20261226email1');
       await loadScriptOnce('/assets/js/pages/admin-member-import.js?v=20261226email1');
       const request = async (url, options = {}) => {

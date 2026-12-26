@@ -31,7 +31,7 @@
   let spreadsheets;
   window.downloadFormattedExcel = async (rows, filename, title) => {
     spreadsheets ||= window.MiuSheets ? Promise.resolve() : new Promise((resolve, reject) => {
-      const script = document.createElement('script'); script.src = '/assets/js/spreadsheet-export.js?v=20261226letterhead1'; script.onload = resolve;
+      const script = document.createElement('script'); script.src = '/assets/js/spreadsheet-export.js?v=20261226noselect1'; script.onload = resolve;
       script.onerror = () => { spreadsheets = null; reject(new Error('Could not load Excel export. Please retry.')); }; document.head.append(script);
     });
     await spreadsheets;

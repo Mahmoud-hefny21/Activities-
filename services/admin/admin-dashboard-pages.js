@@ -31,7 +31,7 @@ function renderDashboardPage(root, tool = '') {
     .replace('<!-- TOOL_CONTENT -->', content)
     .replace('<!-- TOOL_STYLES -->', assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css?v=20261226tips4">`).join('\n'))
     .replace('<!-- TOOL_SCRIPTS -->', modules.map(src => `<script type="module" src="${src}"></script>
-`).join('') + scripts.map(name => `<script src="/assets/js/${name}.js?v=${['spreadsheet-export', 'import-templates', 'pages/admin-excel-import', 'pages/admin-member-import'].includes(name) ? '20261226email1' : name === 'miu-events-dashboard' ? '20261123attn1' : '20261017clubimport2'}" defer></script>`).join('\n'));
+`).join('') + scripts.map(name => `<script src="/assets/js/${name}.js?v=${['spreadsheet-export', 'import-templates', 'pages/admin-excel-import', 'pages/admin-member-import'].includes(name) ? '20261226noselect1' : name === 'miu-events-dashboard' ? '20261123attn1' : '20261017clubimport2'}" defer></script>`).join('\n'));
   if (tool) {
     html = html.replace('id="overviewPage"', 'id="overviewPage" hidden').replace(/id="toolPage" hidden(?:="")?/, 'id="toolPage"')
       .replace('<title>', `<title>${text(open.title)} · `).replace('id="toolTitle">', `id="toolTitle">${text(open.pageTitle)}`);

@@ -108,3 +108,12 @@ test('sheet names are valid and unique in Excel', () => {
   assert.equal(sheetName('Summary', used), 'Summary 2');
   assert.notEqual(sheetName('Chess Club', used), sheetName('Chess Club', used));
 });
+
+test('every sheet opens from the top with no visible cell selected', async () => {
+  const { newWorkbook, formatSheet, HEADER_ROW } = require('../services/reports/sheets');
+  const book = newWorkbook(), copy = new ExcelJS.Workbook();
+  formatSheet(book, [['Full name'], ['Sara']], 'Data');
+  await copy.xlsx.load(await book.xlsx.writeBuffer());
+  const [view] = copy.worksheets[0].views;
+  assert.deepEqual([view.ySplit, view.topLeftCell, view.activeCell], [HEADER_ROW, `A${HEADER_ROW + 1}`, `AZ${HEADER_ROW + 1}`]);
+});

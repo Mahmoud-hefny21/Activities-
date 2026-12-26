@@ -29,7 +29,8 @@
 
   // rows[0] are the column names. headings: the rows drawn as column names, when a sheet has several small tables.
   function formatSheet(workbook, rows, name = 'Data', { title = name, subtitle = '', headings = [0] } = {}) {
-    const sheet = workbook.addWorksheet(name, { views: [{ state: 'frozen', ySplit: HEADER_ROW, showGridLines: false }] });
+    // Excel always has one cell selected: an empty one far to the right, so the file opens with no box around a cell.
+    const sheet = workbook.addWorksheet(name, { views: [{ state: 'frozen', ySplit: HEADER_ROW, showGridLines: false, activeCell: `AZ${HEADER_ROW + 1}` }] });
     const headers = rows[0] || [];
     const widths = headers.map((header, index) => {
       const length = Math.max(String(header).length, ...rows.slice(1, 301).map(row => String(row[index] ?? '').split('\n').reduce((max, part) => Math.max(max, part.length), 0)));
