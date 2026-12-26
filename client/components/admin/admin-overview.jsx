@@ -4,7 +4,7 @@ import { CLUB_GAPS, clubGaps, count, eventDay, isSign, isStaff, number, readChan
 import { Button, Empty, Icon, Loading, Notice, Panel, Stats, STATUS_LABELS, useData } from './admin-ui.jsx';
 
 const ACTIONS = [['/admin/clubs?club=new', 'plus', 'Add a club'], ['/admin/publishing', 'megaphone', 'Publish'], ['/admin/staff?email=new', 'userPlus', 'Give access'],
-  ['/admin/account-passwords', 'key', 'Reset a password'], ['/admin/member-import', 'upload', 'Import members'], ['/admin/reports', 'download', 'Download reports']];
+  ['/admin/member-import', 'upload', 'Import members'], ['/admin/reports', 'download', 'Download reports']];
 const names = list => list.slice(0, 3).map(club => club.name).join(', ') + (list.length > 3 ? ` and ${list.length - 3} more` : '');
 const startOfToday = () => { const day = new Date(); day.setHours(0, 0, 0, 0); return day; };
 

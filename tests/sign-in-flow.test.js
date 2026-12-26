@@ -64,7 +64,6 @@ test('login page uses the same Sign in / Log in wording', () => {
   assert.match(loginPage, /getItem\('miu:signed-in-before'\) === '1'/);
   assert.match(loginPage, /signedInBefore\(\) \? 'Log in' : 'Sign in'/);
   assert.match(loginPage, /<h1 id="loginTitle">\{wording\}<\/h1>/);
-  assert.match(loginPage, /id="loginSubmitBtn">\{wording\}<\/button>/);
 });
 
 test('security: labels are set as plain text, never as HTML', () => {

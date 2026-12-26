@@ -652,7 +652,6 @@
 /* ---------------------------------------------------------------------------
    Dark theme: one navy page, burgundy cards on top, no warm-brown hero fade.
    --------------------------------------------------------------------------- */
-:root[data-theme="dark"] #homeView > .miu-home-hero { background: var(--bg-main) !important; }
 :root[data-theme="dark"] body #homeView .today-events-viewport .today-event-chip {
   border: 1px solid rgb(255 255 255 / .14) !important;
   background: rgb(255 255 255 / .08) !important;
@@ -720,14 +719,9 @@
 
 /* ---------------------------------------------------------------------------
    "Be a part of something bigger!" banner (links to /clubs). The only rules for
-   it on the site. Light and dark share the same photo framing and the same soft
-   round fade from the left; only the fade colour (--campus-wash) changes.
+   it on the site; its photo and fade are the page heroes' (site-theme/27-shared-page-parts.css).
    --------------------------------------------------------------------------- */
 #homeView .miu-campus-banner {
-  --campus-wash: 251 233 232;
-  --campus-dim: 0;
-  /* As on the page heroes: plain behind the words, then the whole building with its flags and sign. */
-  --campus-fade: linear-gradient(90deg, rgb(var(--campus-wash)) 36%, rgb(var(--campus-wash) / .82) 41%, rgb(var(--campus-wash) / .42) 48%, rgb(var(--campus-wash) / .12) 56%, rgb(var(--campus-wash) / 0) 64%);
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -746,12 +740,7 @@
   padding: 12px clamp(16px, 4vw, 44px);
   border: 1px solid #efcdd0;
   border-radius: 20px;
-  background:
-    var(--campus-fade),
-    linear-gradient(rgb(11 18 32 / var(--campus-dim)), rgb(11 18 32 / var(--campus-dim))),
-    url("https://res.cloudinary.com/dksecydgj/image/upload/c_scale,w_2400/e_sharpen:85/q_92/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") right 26% / 76% auto no-repeat,
-    rgb(var(--campus-wash));
-  background-origin: border-box;
+  background: var(--hero-sky);
   box-shadow: var(--miu-card-shadow);
   color: #781724;
   text-decoration: none;
@@ -765,31 +754,24 @@
   font: 850 clamp(1.7rem, 3vw, 2.6rem)/1 Inter, system-ui, sans-serif;
   letter-spacing: -.05em;
   color: #1d2340;
-  text-shadow: 0 1px 12px rgb(var(--campus-wash) / .8);
 }
 #homeView .miu-banner-heading em { color: #991c28; font-style: normal; }
 
 @media (max-width: 740px) {
   #homeView .miu-campus-banner {
-    --campus-fade:
-      linear-gradient(90deg, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash)) 14%, rgb(var(--campus-wash) / 0) 34%),
-      radial-gradient(98% 120% at 0% 50%, rgb(var(--campus-wash)) 0%, rgb(var(--campus-wash) / .92) 30%, rgb(var(--campus-wash) / .55) 55%, rgb(var(--campus-wash) / .15) 80%, rgb(var(--campus-wash) / 0) 100%);
     justify-content: space-between;
     gap: 10px;
-    aspect-ratio: 9 / 5;
+    aspect-ratio: 2 / 1;
     min-height: 180px;
     max-height: 240px;
     padding: 18px 20px;
-    /* Photo always covers (never scaled by height alone); keep the building in view. */
-    background-position: 0 0, 0 0, 0 0, 30% 40%, 0 0;
-    background-size: auto, auto, auto, cover, auto;
   }
   #homeView .miu-banner-heading { flex: 1 1 0%; align-self: center; max-width: 62%; }
   #homeView .miu-banner-heading span { font-size: 1.55rem; line-height: 1.04; letter-spacing: -.04em; }
 }
 
-/* Dark: same banner, navy fade and a lightly dimmed photo. */
-:root[data-theme="dark"] #homeView .miu-campus-banner { --campus-wash: 11 18 32; --campus-dim: .06; border-color: rgb(255 255 255 / .1); }
+/* Dark: same banner on navy. */
+:root[data-theme="dark"] #homeView .miu-campus-banner { border-color: rgb(255 255 255 / .1); }
 :root[data-theme="dark"] #homeView .miu-banner-heading { color: #ffdedf; }
 :root[data-theme="dark"] #homeView .miu-banner-heading span { color: #fff6f4; }
 :root[data-theme="dark"] #homeView .miu-banner-heading em { color: var(--miu-dark-accent); }

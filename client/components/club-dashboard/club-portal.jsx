@@ -61,16 +61,6 @@ function showClubAccess(club) {
   // The vice president runs the club like the president: same tiles, tools and sections.
   const isPresident = ['president', 'vice_president'].includes(club.role);
   const canManageQuestions = ['president', 'vice_president', 'head'].includes(club.role);
-  // Use the same resolved image for the foreground logo and both responsive covers.
-  const dashboardHeader = clubDashboardLogo.closest('.committee-top');
-  if (dashboardHeader) {
-    // The banner of the club's page: the whole logo on its own colour.
-    const cover = dashboardHeader.querySelector('.club-profile-cover');
-    dashboardHeader.classList.toggle('has-club-cover', Boolean(club.image && cover));
-    if (club.image && cover) cover.src = (window.miuImage || String)(club.image, 1080);
-    if (club.image) dashboardHeader.style.setProperty('--club-flag', 'url(' + JSON.stringify(clubDashboardLogo.src) + ')');
-    else dashboardHeader.style.removeProperty('--club-flag');
-  }
   // Sidebar header: the club's logo, name and dashboard type.
   const sidebarLogo = document.getElementById('presidentSidebarLogo');
   if (sidebarLogo) { sidebarLogo.src = club.image || MIU_LOGO; sidebarLogo.alt = `${club.name} logo`; }

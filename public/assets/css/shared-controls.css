@@ -26,7 +26,7 @@ p { text-wrap: pretty; }
 /* Shared surfaces keep public, account, and administration screens related. */
 body :is(
   .welcome-box, .hero-panel, .committee-card, .app-form-card, .admin-panel,
-  .admin-settings-form, .admin-login-panel, .club-login-panel, .content-card,
+  .admin-settings-form, .club-login-panel, .content-card,
   .event-timeline-content, .feed-timeline-content, .event-page-content,
   .event-modal-panel, .modal-card, .calendar-panel, .empty-state,
   .summary-card, .stat-box, .stat-card, .detail-box, .application-card,

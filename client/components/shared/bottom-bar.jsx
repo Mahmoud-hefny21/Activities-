@@ -103,7 +103,7 @@ function keepBarAtBottom(bar, signal) {
 export function initializeBottomBar() {
   const small = window.matchMedia('(max-width: 1024px)');
   // Sign-in, password and error pages are single-purpose screens: no bottom bar there.
-  const standalone = /(?:forgot-password|reset-password|applicant-login|admin-login|club-login|\/login|404|500|offline)(?:\.html)?$/.test(location.pathname)
+  const standalone = /(?:applicant-login|admin-login|club-login|\/login|404|500|offline)(?:\.html)?$/.test(location.pathname)
     || document.querySelector('.home-action, .retry-action, .error-reference');
   if (document.querySelector('.bottom-bar') || standalone) return;
 

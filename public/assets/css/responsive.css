@@ -129,7 +129,6 @@
   .committee-card,
   .app-form-card,
   .admin-panel,
-  .admin-login-panel,
   .club-login-panel {
     padding: 20px 16px;
     border-radius: var(--radius-lg);
@@ -193,7 +192,6 @@
     flex-direction: column;
   }
 
-  .admin-login-panel,
   .club-login-panel {
     margin: 20px auto;
   }
@@ -276,7 +274,7 @@
   .nav-signin-btn { min-height: 40px; padding: 9px 10px; font-size: .78rem; }
   .mobile-menu-toggle { margin-left: 0; }
   .app-container { padding: 16px clamp(10px, 3.2vw, 16px) 30px; }
-  .welcome-box, .committee-card, .app-form-card, .admin-panel, .admin-login-panel, .club-login-panel { padding: 18px 14px; }
+  .welcome-box, .committee-card, .app-form-card, .admin-panel, .club-login-panel { padding: 18px 14px; }
   .card-actions, .modal-actions { display: grid; grid-template-columns: 1fr; }
   .card-actions > *, .modal-actions > * { width: 100%; min-width: 0; }
   /* Keep interview decision actions compact instead of stretching into tall cards. */

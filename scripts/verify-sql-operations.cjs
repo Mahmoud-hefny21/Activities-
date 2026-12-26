@@ -44,7 +44,7 @@ async function browserChecks(origin, accounts, password, directory) {
     };
     const wait = async (expression, label) => {
       for (let i = 0; i < 300; i++) { if (await evaluate(expression)) return; await sleep(100); }
-      const detail = await evaluate("JSON.stringify({page:location.pathname, loginFeedback:document.getElementById('loginFeedback')?.textContent, feedback:document.getElementById('usherSelfCheckinFeedback')?.textContent, status:document.getElementById('usherAttendanceStatus')?.textContent, invalid:[...document.querySelectorAll('#usherSelfCheckinForm input')].filter(e=>!e.validity.valid).map(e=>({id:e.id,message:e.validationMessage}))})");
+      const detail = await evaluate("JSON.stringify({page:location.pathname, feedback:document.getElementById('usherSelfCheckinFeedback')?.textContent, status:document.getElementById('usherAttendanceStatus')?.textContent, invalid:[...document.querySelectorAll('#usherSelfCheckinForm input')].filter(e=>!e.validity.valid).map(e=>({id:e.id,message:e.validationMessage}))})");
       const screenshot = await send('Page.captureScreenshot', { format: 'png' });
       await fs.writeFile(path.join(directory, 'browser-failure.png'), Buffer.from(screenshot.data, 'base64'));
       throw new Error('Browser wait failed: ' + label + ' ' + detail);
@@ -56,9 +56,9 @@ async function browserChecks(origin, accounts, password, directory) {
     for (const account of accounts) {
       await send('Network.clearBrowserCookies');
       await send('Page.navigate', { url: origin + '/pages/applicant-login.html?redirect=/' });
-      await wait("document.readyState === 'complete' && Boolean(document.getElementById('studentLoginForm')) && typeof studentReturnTarget === 'function'", 'login form scripts');
-      await evaluate(`document.getElementById('uniId').value=${JSON.stringify(account.email)}; document.getElementById('uniPassword').value=${JSON.stringify(password)}; for(const id of ['uniId','uniPassword']) document.getElementById(id).dispatchEvent(new Event('input',{bubbles:true})); document.getElementById('studentLoginForm').requestSubmit(); true;`);
-      await wait("!location.pathname.includes('applicant-login')", account.role + ' redirect');
+      await wait("document.readyState === 'complete'", 'sign-in page');
+      // The sign-in page is Google only: the test accounts' passwords go to the server directly.
+      assert.equal(await evaluate(`fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: ${JSON.stringify(JSON.stringify({ email: account.email, password }))} }).then(r => r.status)`), 200, account.role + ' sign-in');
       const sessionPath = account.role === 'admin' ? '/api/admin/session' : ['student', 'usher'].includes(account.role) ? '/api/student-auth/session' : '/api/club-auth/session';
       assert.equal(await evaluate(`fetch(${JSON.stringify(sessionPath)}).then(async r => r.status===200 && (await r.json()).authenticated===true)`), true, account.role + ' browser session');
       if (account.role === 'usher') {

@@ -26,23 +26,16 @@ test('only open clubs are shown, and a tap opens the club', async () => {
   expect([...container.querySelectorAll('a.club-balloon')].map(link => link.getAttribute('href'))).toEqual(['/?club=2', '/?club=5', '/?club=6', '/?club=8']);
 });
 
-test('without the clubs the sign-in form still works', async () => {
+test('without the clubs the sign-in page still works, with Google (and a password on localhost)', async () => {
   answer({ message: 'Unavailable' }, false);
   const { container } = render(<Body />);
   await act(async () => render(<App />, { container: container.querySelector('[data-react-root]') }));
   expect(container.querySelector('.club-balloon')).toBeNull();
-  for (const id of ['loginTitle', 'studentLoginForm', 'uniId', 'uniPassword', 'loginSubmitBtn', 'loginFeedback', 'googleLoginArea', 'googleLoginButton', 'googleUnavailableButton', 'googleLoginFeedback']) expect(container.querySelector(`#${id}`)).not.toBeNull();
-  expect(container.querySelector('.login-password-label a').getAttribute('href')).toBe('/pages/forgot-password.html');
-  const password = container.querySelector('#uniPassword');
-  fireEvent.change(password, { target: { value: 'sample' } });
-  fireEvent.click(container.querySelector('.password-visibility-toggle'));
-  expect(password.type).toBe('text');
-  expect(password.value).toBe('sample');
-  fireEvent.change(container.querySelector('#uniId'), { target: { value: 'test@miuegypt.edu.eg' } });
+  for (const id of ['loginTitle', 'googleLoginArea', 'googleLoginButton', 'googleUnavailableButton', 'googleLoginFeedback']) expect(container.querySelector(`#${id}`)).not.toBeNull();
+  const form = container.querySelector('#localLoginForm');
+  form.elements.email.value = ' test@miuegypt.edu.eg '; form.elements.password.value = 'sample';
   fetch.mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Try again.' }) });
-  await act(async () => fireEvent.click(container.querySelector('#loginSubmitBtn')));
-  expect(fetch).toHaveBeenLastCalledWith('/api/auth/login', expect.objectContaining({
-    method: 'POST', body: JSON.stringify({ email: 'test@miuegypt.edu.eg', password: 'sample' })
-  }));
-  expect(container.querySelector('#loginFeedback').textContent).toBe('Try again.');
+  await act(async () => fireEvent.submit(form));
+  expect(fetch).toHaveBeenLastCalledWith('/api/auth/login', expect.objectContaining({ body: JSON.stringify({ email: 'test@miuegypt.edu.eg', password: 'sample' }) }));
+  expect(form.querySelector('.is-error').textContent).toBe('Try again.');
 });

@@ -146,7 +146,6 @@ export function Staff({ leaders = false }) {
           { key: 'in', label: 'Club', all: 'All clubs', options: clubOptions(clubs), test: (account, value) => account.assignments.some(item => [item.clubId, ...(item.assignedClubIds || [])].map(String).includes(value)) }]}
         actions={account => <Menu label={`More for ${names.name(account.email)}`} items={[{ label: 'Edit roles', icon: 'edit', onClick: () => open(account) },
           ...account.assignments.filter(item => !['software_development', 'supervisor'].includes(item.role)).slice(0, 3).map(item => ({ label: `Open as ${describe(item)}`, icon: 'switch', onClick: () => void openDashboard({ role: item.role, clubId: ONE_CLUB.includes(item.role) ? Number(item.clubId) : 0, committee: item.committee || '' }).catch(toastError) })),
-          { label: 'Reset password', icon: 'key', href: `/admin/account-passwords?email=${encodeURIComponent(account.email)}` },
           !account.isGlobalAdmin && { label: 'Remove account', icon: 'trash', danger: true, onClick: () => void remove([account]) }]} />}
         bulk={(chosen, clear) => <Button small icon="trash" onClick={() => void remove(chosen, clear)}>Remove accounts</Button>} />
       {address.email && <StaffEditor key={address.email} leaders={leaders} account={accounts.find(account => account.email.toLowerCase() === address.email.toLowerCase())} adding={address.email === 'new'} prefill={address} accounts={accounts} clubs={clubs} roles={roles} names={names} describe={describe} onRemove={remove} onClose={close}
@@ -184,7 +183,6 @@ function StaffEditor({ leaders, account, adding, prefill, accounts, clubs, roles
   return <Dialog side wide title={adding ? leaders ? 'Add a club leader' : 'Add staff' : names.name(account.email)} note={adding ? SIGN_IN : `${account.email}, last changed ${shortDate(account.updatedAt)}`} onClose={onClose} footer={<><Problem error={error} />
     {!adding && !account.isGlobalAdmin && <Button kind="danger" icon="trash" className="is-start" onClick={() => void onRemove([account]).then(done => done && onClose())}>Remove account</Button>}
     <Button data-close>Cancel</Button><Button kind="primary" type="submit" form="staffForm" busy={busy}>{adding && !known ? leaders ? 'Add leader' : 'Add staff' : 'Save roles'}</Button></>}>
-    {!adding && <nav className="ad-jump" aria-label="More about this account"><Button small icon="key" href={`/admin/account-passwords?email=${encodeURIComponent(account.email)}`}>Reset password</Button></nav>}
     <form id="staffForm" ref={form} className="ad-form" autoComplete="off" onSubmit={submit}>
       {adding && <Field wide label="MIU email" hint="Type a name"><MiuEmail value={email} list={names.list} autoFocus={!email} onChange={event => type(event.target.value)} /></Field>}
       {adding && known && <Notice>{names.name(known.email)} already has these roles:</Notice>}

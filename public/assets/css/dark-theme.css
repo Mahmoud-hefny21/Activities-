@@ -90,7 +90,7 @@
 :root[data-theme="dark"] body :is(
   .topbar-nav, .topbar, .brand-wrap, .welcome-box, .hero-panel, .committee-card,
   .app-form-card, .summary-card, .stat-box, .stat-card, .detail-box,
-  .club-card, .club-detail-card, .club-login-panel, .admin-panel, .admin-login-panel,
+  .club-card, .club-detail-card, .club-login-panel, .admin-panel,
   .application-card, .application-row, .record, .modal-card,
   .committee-sidebar, .committee-sidebar-link.is-active, .president-sidebar,
   .president-sidebar-action.is-active, .sso-hero, .attendance-review-panel,

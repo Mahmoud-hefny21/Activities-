@@ -95,7 +95,7 @@ const TOPICS = [
   [/applications/, 'an application'], [/homepage/, 'the home page text'], [/club\/status/, 'club registration'],
   [/university-content|miu-events/, 'an MIU event or announcement'], [/club\/content|content-requests|committee\/requests/, 'a club content request'],
   [/speaker/, 'a speaker request'], [/members/, 'club members'], [/attendance/, 'event attendance'], [/account-photo/, 'an account photo'],
-  [/password-reset|accounts\/password|admin\/setup/, 'an account password'], [/post-event-reports|event-reports/, 'an event report'],
+  [/admin\/setup/, 'an account password'], [/post-event-reports|event-reports/, 'an event report'],
   [/chats/, 'a message'], [/feedback/, 'student feedback'], [/year-plan/, 'a year plan'], [/uploads/, 'a file'], [/notifications/, 'notification settings']
 ];
 export function actionName(action, changes = []) {

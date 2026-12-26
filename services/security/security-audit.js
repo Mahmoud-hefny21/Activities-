@@ -24,7 +24,7 @@ function auditMiddleware({ model, ready, ip, adminEmail, clubNames = async () =>
     // Opening a dashboard changes nothing.
     if (path === '/api/club-auth/switch-dashboard') return next();
     // Listed areas are always recorded; any other change is recorded when the administrator acts as a role.
-    const listed = /^\/api\/(?:admin|club|applications|committee|dean|supervisor|miu-events|speaker-requests|graduates|password-reset|auth|student-auth)(?:\/|-|$)/.test(path);
+    const listed = /^\/api\/(?:admin|club|applications|committee|dean|supervisor|miu-events|speaker-requests|graduates|auth|student-auth)(?:\/|-|$)/.test(path);
     const background = /^\/api\/site\/|\/view$|visitor|presence|ping/.test(path);
     const end = res.end;
     let notes, person = null;

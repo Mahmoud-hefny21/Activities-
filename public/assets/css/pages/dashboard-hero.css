@@ -1,7 +1,5 @@
-/* Student / student-attendance dashboard hero: same layout as the home hero (copy left, campus photo right). */
-#myFormsView .miu-campus-dashboard-hero,
-.reverse-attendance-page .miu-campus-dashboard-hero {
-  --campus-hero-surface: #fdf1ef;
+/* Student dashboard hero: same layout as the home hero (copy left, campus photo right). */
+#myFormsView .miu-campus-dashboard-hero {
   box-sizing: border-box;
   width: 100%;
   max-width: none;
@@ -9,31 +7,10 @@
   min-height: clamp(190px, 20vw, 260px);
   margin-inline: 0;
   padding: clamp(20px, 3.6vw, 44px);
-  background: var(--campus-hero-surface) !important;
+  background: var(--hero-sky) !important;
 }
 
-:root[data-theme="dark"] #myFormsView .miu-campus-dashboard-hero,
-:root[data-theme="dark"] .reverse-attendance-page .miu-campus-dashboard-hero {
-  --campus-hero-surface: #0b1220;
-}
-
-#myFormsView .miu-campus-dashboard-hero::before,
-.reverse-attendance-page .miu-campus-dashboard-hero::before {
-  display: block !important;
-  inset: 0 0 0 30%;
-  background: url('https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp') center 26% / cover no-repeat;
-  clip-path: none !important;
-  -webkit-mask-image: var(--photo-fade) !important;
-  mask-image: var(--photo-fade) !important;
-}
-
-#myFormsView .miu-campus-dashboard-hero::after,
-.reverse-attendance-page .miu-campus-dashboard-hero::after {
-  content: none !important;
-}
-
-#myFormsView .miu-campus-dashboard-hero .miu-ref-hero-copy,
-.reverse-attendance-page .miu-campus-dashboard-hero .miu-ref-hero-copy {
+#myFormsView .miu-campus-dashboard-hero .miu-ref-hero-copy {
   width: min(100%, 48ch);
   max-width: 50%;
   margin-inline: 0 auto;
@@ -41,27 +18,18 @@
 }
 
 @media (max-width: 740px) {
-  #myFormsView .miu-campus-dashboard-hero,
-  .reverse-attendance-page .miu-campus-dashboard-hero {
+  #myFormsView .miu-campus-dashboard-hero {
     min-height: 190px;
     padding: 20px 18px;
   }
 
-  #myFormsView .miu-campus-dashboard-hero::before,
-  .reverse-attendance-page .miu-campus-dashboard-hero::before {
-    inset: 0 0 0 22%;
-    background-position: 45% 60%;
-  }
-
-  #myFormsView .miu-campus-dashboard-hero .miu-ref-hero-copy,
-  .reverse-attendance-page .miu-campus-dashboard-hero .miu-ref-hero-copy {
+  #myFormsView .miu-campus-dashboard-hero .miu-ref-hero-copy {
     width: auto;
     max-width: 64%;
     margin-inline: 0 auto;
   }
 
-  #myFormsView .miu-campus-dashboard-hero .miu-ref-hero-title,
-  .reverse-attendance-page .miu-campus-dashboard-hero .miu-ref-hero-title {
+  #myFormsView .miu-campus-dashboard-hero .miu-ref-hero-title {
     font-size: clamp(1.15rem, 5.4vw, 1.5rem) !important;
     overflow-wrap: break-word;
   }
@@ -70,18 +38,12 @@
 /* Club dashboard on small screens: let the identity and permitted actions size the header. */
 @media (max-width: 960px) {
   html body #headDashboardView > .committee-card > .committee-top {
-    min-height: 0 !important;
+    min-height: var(--dashboard-hero-height) !important;
     height: auto !important;
     padding: 16px !important;
     gap: 12px !important;
     align-items: center;
     border-radius: 18px !important;
-  }
-  html body #headDashboardView > .committee-card > .committee-top::after {
-    background: linear-gradient(105deg, rgba(24, 10, 23, .86), rgba(65, 12, 33, .68)) !important;
-  }
-  html[data-theme="dark"] body #headDashboardView > .committee-card > .committee-top::after {
-    background: linear-gradient(105deg, rgba(9, 17, 34, .9), rgba(50, 15, 36, .72)) !important;
   }
   html body #headDashboardView > .committee-card > .committee-top .club-dashboard-identity {
     align-items: center;
@@ -101,9 +63,9 @@
     overflow-wrap: anywhere;
   }
   #headDashboardView .committee-top #clubDashboardRoleLabel {
-    font-size: .72rem !important;
+    font-size: .62rem !important;
     line-height: 1.4;
-    letter-spacing: .035em;
+    letter-spacing: .02em;
   }
   #headDashboardView .committee-top #clubDashboardName {
     margin: 3px 0 0;

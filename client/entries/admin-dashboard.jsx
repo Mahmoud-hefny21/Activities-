@@ -29,7 +29,6 @@ const native = {
   analytics: () => import('../components/admin/admin-insight.jsx').then(module => module.Visitors),
   data: () => import('../components/admin/admin-insight.jsx').then(module => module.DataStatus),
   'all-activity-log': () => import('../components/admin/admin-insight.jsx').then(module => module.ActivityLog),
-  'account-passwords': () => import('../components/admin/admin-account.jsx').then(module => module.Passwords),
   'admin-settings': () => import('../components/admin/admin-account.jsx').then(module => module.MyAccount),
   'custom-roles': () => import('../components/admin/admin-roles.jsx').then(module => module.Roles),
   workflows: () => import('../components/admin/admin-approvals.jsx').then(module => module.Stages),

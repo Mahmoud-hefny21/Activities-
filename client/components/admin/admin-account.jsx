@@ -1,38 +1,6 @@
-// Access of the admin dashboard: passwords and reset links of other accounts, the administrator's own login and photo.
-import { useState } from 'react';
-import { confirmAction, peopleNames, mailName, safeUrl, send, toast } from '../../lib/admin-api.mjs';
-import { Avatar, Button, Details, Field, Loaded, MiuEmail, Notice, Panel, Segmented, useAddress, useData, useSave } from './admin-ui.jsx';
-import { PasswordInput } from '../shared/password-input.jsx';
-
-// The staff list and the person menu link here with ?email=. Staff accounts are offered while typing.
-function AccountEmail() {
-  const staff = useData('/api/admin/staff-accounts', 'staff'), roster = useData('/api/admin/club-members', 'members'), names = peopleNames(roster.data);
-  return <Field label="Account email" hint="Type a name"><MiuEmail name="email" pattern={undefined} title={undefined} defaultValue={new URLSearchParams(location.search).get('email') || ''}
-    list={(staff.data?.accounts || []).map(({ email }) => [email, names.get(email.toLowerCase()) || mailName(email)])} /></Field>;
-}
-const WAYS = [{ value: 'link', label: 'Send a reset link' }, { value: 'set', label: 'Set a password' }];
-export function Passwords() {
-  const [address, setAddress] = useAddress({ way: 'link' }), setting = address.way === 'set';
-  const [done, setDone] = useState(''), { busy, error, save } = useSave();
-  const submit = event => { setDone(''); void save(async form => {
-    const { email, password, confirmPassword } = Object.fromEntries(new FormData(form));
-    if (setting && password !== confirmPassword) throw new Error('The passwords do not match.');
-    const answer = await send('POST', setting ? '/api/admin/accounts/password' : '/api/admin/accounts/password-reset', { email: email.trim(), ...(setting && { password, confirmPassword }) });
-    // Only the passwords are cleared: the email stays to show whose password changed.
-    form.reset(); form.elements.email.value = email;
-    setDone(answer.message || (setting ? 'New password saved.' : 'Reset link sent.'));
-  }, event); };
-  const rules = { required: true, minLength: 12, maxLength: 200, autoComplete: 'new-password' };
-  return <div className="ad-narrow"><Panel><form className="ad-form is-single" onSubmit={submit}>
-    <Segmented label="How" value={address.way} options={WAYS} onChange={way => { setDone(''); setAddress({ way }); }} />
-    <AccountEmail />
-    {setting ? <><Field label="New password" hint="At least 12 characters. Signs out everywhere."><PasswordInput name="password" {...rules} /></Field>
-      <Field label="Repeat the password"><PasswordInput name="confirmPassword" {...rules} /></Field></>
-      : <p className="ad-quiet">Sends a reset email. Students use Google.</p>}
-    {error && <p className="ad-error" role="alert">{error}</p>}{done && <Notice tone="good">{done}</Notice>}
-    <div className="ad-form-actions"><Button kind="primary" type="submit" busy={busy}>{setting ? 'Save password' : 'Send link'}</Button></div>
-  </form></Panel></div>;
-}
+// The administrator's own login and photo.
+import { confirmAction, safeUrl, send, toast } from '../../lib/admin-api.mjs';
+import { Avatar, Button, Details, Field, Loaded, Panel, useData, useSave } from './admin-ui.jsx';
 
 export const MyAccount = () => <div className="ad-columns is-even"><AccountPhoto /><AdminLogin /></div>;
 function AdminLogin() {

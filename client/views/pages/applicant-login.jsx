@@ -25,8 +25,8 @@ export function Body() {
   );
 }
 
-// React logic: renders into <main data-react-root>. Email + password sign-in, and Google sign-in
-// (popup, or full-page in in-app browsers and the installed app). The Google button itself comes
+// React logic: renders into <main data-react-root>. Google sign-in only (popup, or full-page in in-app browsers and the
+// installed app); on localhost also an email and password, to try the site. The administrator's are on /admin/login. The Google button itself comes
 // from window.createMiuGoogleButton (/assets/js/google-signin-button.js).
 const returnTarget = () => studentReturnTarget(window.location.search, window.location.origin);
 // Set by the home page (Apply, Rate) when a staff account is signed in: those need a student account.
@@ -62,7 +62,7 @@ function readGoogleError() {
   const params = new URLSearchParams(window.location.search);
   if (!params.has('google_error')) return '';
   const stored = document.cookie.split(';').map(part => part.trim()).find(part => part.startsWith('miu_google_error='));
-  let message = 'Google sign-in did not finish. Try again or use your email and password.';
+  let message = 'Google sign-in did not finish. Try again.';
   try { if (stored) message = decodeURIComponent(stored.slice('miu_google_error='.length)) || message; } catch { /* keep the default */ }
   document.cookie = 'miu_google_error=; Max-Age=0; Path=/; SameSite=Lax';
   params.delete('google_error');
@@ -81,14 +81,35 @@ function GoogleIcon() {
   );
 }
 
+function LocalSignIn() {
+  const [error, setError] = useState('');
+  async function submit(event) {
+    event.preventDefault();
+    setError('');
+    try {
+      const { email, password } = Object.fromEntries(new FormData(event.target));
+      const response = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim(), password }) });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.message || 'Sign-in failed. Try again.');
+      window.location.replace(returnTarget());
+    } catch (problem) { setError(problem.message); }
+  }
+  return (
+    <form id="localLoginForm" onSubmit={submit}>
+      <div className="login-divider">OR</div>
+      <div className="field-group"><label htmlFor="localEmail">Email</label><input id="localEmail" name="email" type="email" autoComplete="username" required /></div>
+      <div className="field-group has-password-toggle"><label htmlFor="localPassword">Password</label><PasswordInput id="localPassword" name="password" autoComplete="current-password" required /></div>
+      <button className="primary-btn" type="submit">Log in</button>
+      <p className="admin-feedback is-error" aria-live="polite">{error}</p>
+    </form>
+  );
+}
+
 export function App() {
   const [wording] = useState(() => (signedInBefore() ? 'Log in' : 'Sign in'));
-  const [feedback, setFeedback] = useState({ text: '', error: false });
   const [google, setGoogle] = useState(() => { const text = takeGoogleError(); return { text, error: Boolean(text), busy: false }; });
   const [fallback, setFallback] = useState(false);
   const [staffNote] = useState(studentRequired);
-  const emailRef = useRef(null);
-  const passwordRef = useRef(null);
   const buttonHostRef = useRef(null);
 
   useEffect(() => { if (wording === 'Log in') document.title = 'Log in · MIU Activities'; }, [wording]);
@@ -149,10 +170,10 @@ export function App() {
               // Linking an existing account stays popup-only: it needs this page's signed-in session.
               ...(redirectMode && !linkExistingAccount ? { ux_mode: 'redirect', login_uri: `${window.location.origin}/api/student-auth/google/redirect` } : {}),
               ...(studentSession?.email ? { login_hint: studentSession.email } : {}),
-              error_callback: () => showGoogleError('Google sign-in was closed or could not be opened. You can try again or use your email and password.'),
+              error_callback: () => showGoogleError('Google sign-in was closed or could not be opened. Try again.'),
               callback: async credentialResponse => {
                 if (!credentialResponse?.credential) {
-                  showGoogleError('Google did not return a sign-in credential. Try again or use your email and password.');
+                  showGoogleError('Google did not return a sign-in credential. Try again.');
                   return;
                 }
                 // Immediate feedback after choosing an account, and no double submit while the server checks it.
@@ -197,54 +218,12 @@ export function App() {
     return () => { active = false; window.removeEventListener('pageshow', recheck); };
   }, []);
 
-  async function submit(event) {
-    event.preventDefault();
-    setFeedback({ text: '', error: false });
-    try {
-      const response = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: emailRef.current.value.trim(), password: passwordRef.current.value })
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.message || 'Sign-in failed. Try again.');
-      // A staff password sign-in has no student identity: going back would only return here.
-      // The administrator has full access (its own student record is used), so it is never stopped here.
-      if (studentRequired() && !['student', 'admin', 'software_development'].includes(result.role)) { setFeedback({ text: STAFF_NOTE, error: true }); return; }
-      window.location.replace(returnTarget());
-    } catch (error) {
-      setFeedback({ text: error.message, error: true });
-    }
-  }
-
   return (
     <div className="login-scene">
       <div className="login-wrap">
         <h1 id="loginTitle">{wording}</h1>{' '}
         <p className="sub">Sign in with your MIU account.</p>{' '}
-        <form id="studentLoginForm" onSubmit={submit}>
-          <div className="field-group">
-            <label htmlFor="uniId">Email</label>{' '}
-            <div className="login-input">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="15" rx="3" /><path d="m3.5 6 8.5 6.5L20.5 6" /></svg>
-              <input id="uniId" name="email" type="email" placeholder="name@miuegypt.edu.eg" autoComplete="username" autoCapitalize="none" spellCheck="false" required ref={emailRef} />
-            </div>
-          </div>{' '}
-          <div className="field-group has-password-toggle">
-            <div className="login-password-label">
-              <label htmlFor="uniPassword">Password</label>
-              <p className="login-foot u-end-note"><a href="/pages/forgot-password.html">Forgot password?</a></p>
-            </div>
-            <div className="login-input">
-              <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3" /><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 4.5v2" /></svg>
-              <PasswordInput id="uniPassword" name="password" placeholder="••••••••" autoComplete="current-password" required ref={passwordRef} />
-            </div>
-          </div>{' '}
-          <button className="primary-btn" type="submit" id="loginSubmitBtn">{wording}</button>
-        </form>{' '}
-        <p id="loginFeedback" className={'admin-feedback' + (feedback.error ? ' is-error' : '')} aria-live="polite">{feedback.text}</p>{' '}
         <div id="googleLoginArea" className={google.busy ? 'is-busy' : undefined} aria-busy={google.busy ? 'true' : undefined}>
-          <div className="login-divider">OR</div>{' '}
           <p id="googleLoginHint" className="login-foot" hidden={!staffNote}>{staffNote ? STAFF_NOTE : null}</p>{' '}
           <div id="googleLoginButton" className="miu-google-button" ref={buttonHostRef}></div>{' '}
           <button id="googleUnavailableButton" className="google-btn" type="button" hidden={!fallback}
@@ -253,6 +232,7 @@ export function App() {
           </button>{' '}
           <p id="googleLoginFeedback" className={'admin-feedback' + (google.error ? ' is-error' : '')} aria-live="polite">{google.text}</p>
         </div>
+        {['localhost', '127.0.0.1'].includes(window.location.hostname) && <LocalSignIn />}
       </div>
       <ClubBalloons />
     </div>

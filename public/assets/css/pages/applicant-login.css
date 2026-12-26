@@ -28,16 +28,7 @@
       .login-wrap .field-group label { display: block; margin-bottom: 5px; font-size: .85rem; font-weight: 700; color: var(--text-main); }
       .login-wrap .field-group input { width: 100%; box-sizing: border-box; min-height: 44px; padding: 10px 14px; border-radius: 12px; background: var(--bg-panel); color: var(--text-main); }
       .login-wrap .field-group input:autofill { -webkit-text-fill-color: var(--text-main); box-shadow: 0 0 0 1000px var(--bg-panel) inset; }
-      #studentLoginForm .primary-btn,
-      #loginSubmitBtn {
-        width: 100%;
-        min-height: 46px;
-        margin-top: 6px;
-        border-radius: 12px;
-        font-size: .95rem;
-        font-weight: 750;
-        justify-content: center;
-      }
+      #localLoginForm .primary-btn { width: 100%; min-height: 48px; border-radius: 24px; justify-content: center; }
       .login-divider { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--text-light); font-size: .76rem; font-weight: 750; letter-spacing: .06em; }
       .login-divider::before, .login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border-color); }
       #googleLoginArea { box-sizing: border-box; width: 100%; min-width: 0; }
@@ -60,14 +51,11 @@
       :root[data-theme="dark"] .google-btn:hover { background: #1f3047; }
       .google-btn svg { width: 18px; height: 18px; flex: none; }
       .login-foot { text-align: center; margin: 12px 0 0; font-size: .84rem; line-height: 1.45; color: var(--text-muted); }
-      .login-foot.u-end-note { text-align: right; margin-top: 10px; }
       .login-foot[hidden] { display: none !important; }
       .login-foot a { color: var(--primary-700); font-weight: 700; text-decoration: none; }
       .login-foot a:hover { text-decoration: underline; }
       :root[data-theme="dark"] .login-foot a { color: #f08a94; }
-      #loginFeedback,
       #googleLoginFeedback { margin: 10px 0 0; text-align: center; font-size: .84rem; line-height: 1.45; }
-      #loginFeedback:empty,
       #googleLoginFeedback:empty { display: none; margin: 0; }
       @media (max-width: 480px) {
         .login-wrap { margin: 10px auto; padding: 24px 18px 20px; border-radius: 18px; }
@@ -130,60 +118,6 @@ html body main:has(> .login-scene) { width: 100% !important; max-width: none !im
   margin: 0;
 }
 .login-scene .login-wrap p.sub { text-align: left; font-size: 1rem; margin: 10px 0 32px; }
-#studentLoginForm .field-group { margin-bottom: 22px; }
-#studentLoginForm label { font-size: .9rem; font-weight: 650; margin: 0 0 8px; }
-.login-password-label { display: flex; flex-wrap: wrap; gap: 0 12px; justify-content: space-between; align-items: baseline; }
-#studentLoginForm .login-foot { margin: 0 0 8px; }
-#studentLoginForm .login-foot a { font-weight: 600; }
-:root:not([data-theme="dark"]) #studentLoginForm .login-foot a { color: var(--login-red); }
-.login-input { position: relative; }
-.login-input > svg {
-  position: absolute;
-  z-index: 1;
-  top: 50%;
-  left: 16px;
-  transform: translateY(-50%);
-  width: 19px;
-  height: 19px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  color: var(--login-accent);
-  pointer-events: none;
-}
-#studentLoginForm .login-input input {
-  background: color-mix(in srgb, var(--login-paper) 45%, var(--bg-panel));
-  min-height: 52px;
-  font-size: 1rem;
-  padding-left: 46px;
-  border: 1px solid color-mix(in srgb, var(--text-main) 20%, transparent);
-  border-radius: 12px;
-}
-#studentLoginForm input::placeholder { color: var(--text-light); opacity: .9; }
-#studentLoginForm .login-input input:focus { border-color: var(--border-focus); box-shadow: 0 0 0 3px rgb(182 28 53 / .12); }
-#studentLoginForm #loginSubmitBtn {
-  display: flex;
-  gap: 12px;
-  margin: 4px 0 0;
-  min-height: 52px;
-  border: 0;
-  border-radius: 12px;
-  background: var(--login-red);
-  color: white;
-  font-size: 1rem;
-  font-weight: 650;
-  box-shadow: 0 5px 12px rgb(120 12 34 / .13);
-}
-#studentLoginForm #loginSubmitBtn::after {
-  content: "";
-  width: 18px;
-  height: 18px;
-  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12h17m-7-7 7 7-7 7'/%3E%3C/svg%3E");
-}
-#studentLoginForm #loginSubmitBtn:hover { background: #870c24; }
-.login-scene .login-divider { margin: 24px 0; font-size: .78rem; font-weight: 500; letter-spacing: 0; text-transform: lowercase; }
 .login-scene .google-btn { min-height: 48px; border-radius: 24px; font-size: .95rem; font-weight: 550; }
 .login-scene #googleLoginHint { margin: 0 0 14px; }
 
@@ -267,32 +201,11 @@ html:root body .login-campus .login-line {
   .login-scene .login-wrap::before { margin-bottom: 8px; width: 42px; }
   .login-scene #loginTitle { font-size: 2.35rem; }
   .login-scene .login-wrap p.sub { margin: 5px 0 22px; font-size: .94rem; }
-  #studentLoginForm .field-group { margin-bottom: 16px; }
-  .login-scene .login-divider { margin: 18px 0; }
   .login-campus { order: -1; height: clamp(148px, 45vw, 290px); border-radius: 18px; justify-content: center; }
-  .login-campus::before { left: 39%; background-position: center 61%; mask-image: linear-gradient(90deg, transparent, black 28%); }
+  .login-campus::before { left: 24%; background-position: 0 61%; background-size: 119% auto; mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / .08) 10%, rgb(0 0 0 / .22) 20%, rgb(0 0 0 / .42) 30%, rgb(0 0 0 / .66) 40%, rgb(0 0 0 / .88) 50%, black 60%); }
   html:root body .login-campus .login-line { margin: 0; font-size: min(5.7cqw, 17cqh, 2.5rem); text-align: left; }
   .login-welcome { align-self: flex-start; margin-left: 5%; }
   .club-wall { justify-content: flex-start; gap: 4%; margin-top: min(4cqw, 10cqh, 24px); }
   .club-balloon { width: 18%; }
   .club-balloon:first-child .club-balloon-tag { left: 0; transform: none; }
-}
-@media (max-width: 899px) and (max-height: 740px) {
-  .login-scene { padding-block: 10px 16px; }
-  .login-campus { height: clamp(100px, 100svh - 510px, 160px); }
-  .login-scene .login-wrap { --inset: 14px; margin-top: 10px; background-size: 86px auto; }
-  .login-scene .login-wrap::before { display: none; }
-  .login-scene #loginTitle { font-size: 2rem; }
-  .login-scene .login-wrap p.sub { margin: 4px 0 14px; }
-  #studentLoginForm .field-group { margin-bottom: 12px; }
-  #studentLoginForm .login-input input, #studentLoginForm #loginSubmitBtn, .login-scene .google-btn { min-height: 46px; }
-  .login-scene .login-divider { margin: 12px 0; }
-}
-@media (max-width: 899px) and (max-height: 630px) {
-  /* Small phones: the Google button stays above the browser's bar. */
-  .login-campus { height: 68px; }
-  .club-wall { display: none; }
-  .login-scene .login-wrap { --inset: 12px; padding-top: 8px; margin-top: 6px; }
-  .login-scene .login-divider { margin: 8px 0; }
-  #studentLoginForm label, #studentLoginForm .login-foot { margin-bottom: 5px; }
 }

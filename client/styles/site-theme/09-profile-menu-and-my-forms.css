@@ -434,16 +434,13 @@ html body #headDashboardView .president-quick-card {
 html body #myFormsView .portal-profile .portal-heading {
   position: relative;
   overflow: hidden !important;
-  min-height: 130px !important;
+  min-height: var(--dashboard-hero-height) !important;
   margin: 0 !important;
   padding: 26px 28px !important;
   border: 1px solid #f1dcdc !important;
   border-radius: 22px !important;
-  /* The same photo and fade as the page headers; the dark theme only changes the wash. */
-  --profile-wash: 251 238 237;
-  --profile-mid: .8;
-  --profile-low: .3;
-  background: linear-gradient(90deg, rgb(var(--profile-wash)) 36%, rgb(var(--profile-wash)/var(--profile-mid)) 45%, rgb(var(--profile-wash)/var(--profile-low)) 56%, rgb(var(--profile-wash)/0) 68%) border-box, url(https://res.cloudinary.com/dksecydgj/image/upload/c_scale,w_2400/e_sharpen:85/q_92/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp) right 26%/76% auto no-repeat, rgb(var(--profile-wash)) !important
+  isolation: isolate;
+  background: var(--hero-sky) !important
 }
 
 html body #myFormsView .portal-profile .portal-heading h2 {
@@ -497,10 +494,7 @@ html body #myFormsView .portal-profile-actions {
 }
 
 :root[data-theme=dark] body #myFormsView .portal-profile .portal-heading {
-  border-color: rgba(255, 255, 255, .1) !important;
-  --profile-wash: 11 18 32;
-  --profile-mid: .58;
-  --profile-low: .14
+  border-color: rgba(255, 255, 255, .1) !important
 }
 
 :root[data-theme=dark] body #myFormsView .portal-profile .portal-heading h2 {
@@ -513,10 +507,7 @@ html body #myFormsView .portal-profile-actions {
 
 @media (max-width:640px) {
   html body #myFormsView .portal-profile .portal-heading {
-    min-height: 126px !important;
-    padding: 18px 18px 46px !important;
-    background-size: auto, auto 100% !important;
-    background-position: 0 0, right -40px center !important
+    padding: 18px 18px 46px !important
   }
 
   html body #myFormsView .portal-profile .portal-heading > div {
@@ -554,7 +545,7 @@ html body #myFormsView .portal-profile-actions {
 
 /* From a tablet up: the photo stands on the banner's edge with the name beside it, and the actions are two by two. */
 @media (min-width:641px) {
-  html body #myFormsView .portal-profile .portal-heading { align-items: flex-start !important; min-height: clamp(170px, 14vw, 230px) !important; }
+  html body #myFormsView .portal-profile .portal-heading { align-items: flex-start !important; }
   html body #myFormsView .portal-profile-identity {
     grid-template-columns: auto minmax(0, 1fr);
     justify-items: start;
@@ -685,30 +676,6 @@ html body #myFormsView .student-dashboard-sidebar::after {
     display: none !important
   }
 
-  html body #headDashboardView .committee-top .top-actions {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 8px !important;
-    width: 100% !important;
-    max-width: none !important;
-    margin: 0 !important;
-    align-self: stretch !important
-  }
-
-  html body #headDashboardView .committee-top .top-actions>:is(a, button) {
-    justify-content: center;
-    width: 100% !important;
-    min-height: 38px !important;
-    margin: 0 !important;
-    padding: 6px 8px !important;
-    font-size: .76rem !important;
-    text-align: center;
-    white-space: nowrap
-  }
-
-  html body #headDashboardView .committee-top .top-actions>:only-child {
-    grid-column: 1/-1
-  }
 }
 
 @media (max-width:760px) {
@@ -995,24 +962,6 @@ html body .approval-checkpoint-history-heading {
     display: none !important
   }
 
-  html body #headDashboardView .committee-card>.committee-top>.top-actions {
-    display: grid !important;
-    grid-template-columns: 1fr 1fr !important;
-    gap: 8px !important
-  }
-
-  html body #headDashboardView .committee-card>.committee-top>.top-actions>* {
-    width: 100% !important;
-    min-width: 0 !important;
-    margin: 0 !important;
-    font-size: .74rem !important;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    grid-column: auto !important;
-    grid-row: auto !important;
-    flex: none !important
-  }
 
   html body #headDashboardView .president-recent-applicant {
     display: grid !important;

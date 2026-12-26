@@ -105,8 +105,8 @@ test('the copy stays until the page before is back in its place, and a page left
   touch(target, 'touchend', 10, 80);
 });
 
-test('a sign-in or password page has no swipe back', () => {
-  for (const path of ['/pages/applicant-login.html', '/admin/login', '/pages/forgot-password.html']) {
+test('a sign-in page has no swipe back', () => {
+  for (const path of ['/pages/applicant-login.html', '/admin/login']) {
     history.replaceState(null, '', path);
     const { container, back, gesture } = mountGesture();
     const target = container.querySelector('#homeView');
@@ -167,7 +167,7 @@ test('keeps every page as it is left, and an account page only for that account'
   container.append(Object.assign(document.createElement('input'), { type: 'password' }));
   container.querySelector('input[type=password]').setAttribute('value', 'typed');
   leaveFrom('/dashboards/dean-dashboard.html');
-  leaveFrom('/pages/forgot-password.html');
+  leaveFrom('/admin/login');
   expect(kept()).toEqual([]);
   leaveFrom('/clubs');
   vi.stubGlobal('__miuAccountSession', { email: 'dean@example.test' });

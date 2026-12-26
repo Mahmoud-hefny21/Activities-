@@ -58,7 +58,7 @@
 .miu-hub-cover { position: relative; width: 100%; background: var(--bg-soft); overflow: clip; }
 .miu-hub-cover-campus {
   background: linear-gradient(112deg, rgb(98 18 31 / .52), rgb(98 18 31 / .12)),
-    url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp") center 57% / cover;
+    var(--campus-photo) 50% 94% / cover;
 }
 .miu-hub-type-pill {
   position: absolute;

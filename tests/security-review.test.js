@@ -185,7 +185,7 @@ test('F1 / AUTH-07: admin logout ends the admin session; a developer staff sessi
       AdminAuthState: { updateOne: async (filter, update, options) => { updates.push([filter.email, update.$inc.sessionVersion, options.upsert]); } },
       isAdminSessionValid: async req => adminValid && /^miu_admin=/.test(req.headers.cookie), getConfiguredAdminEmail: () => 'admin@miuegypt.edu.eg', loadAdminAuthState: async () => null };
     vm.createContext(ctx);
-    vm.runInContext(slice('// Logout ends the session on the server', "app.get('/api/club/dashboard'") + slice("app.post('/api/admin/logout'", 'const PASSWORD_RESET_TTL_MS'), ctx);
+    vm.runInContext(slice('// Logout ends the session on the server', "app.get('/api/club/dashboard'") + slice("app.post('/api/admin/logout'", 'function getMailTransport('), ctx);
     return { base: await listen(t, app), updates };
   };
   const valid = await make(true);
@@ -218,15 +218,6 @@ test('F4 / HDR-01: HSTS includes subdomains (server pages and static pages)', ()
   assert.match(fs.readFileSync(require.resolve('../services/security/http-security'), 'utf8'), /max-age=31536000; includeSubDomains/);
   const vercel = JSON.parse(fs.readFileSync(require.resolve('../vercel.json'), 'utf8'));
   assert.ok(vercel.headers.some(block => block.headers.some(h => h.key === 'Strict-Transport-Security' && /includeSubDomains/.test(h.value))));
-});
-
-test('F7 / AUTH-04: password recovery replies take at least 1.5 s whether or not the account exists', async () => {
-  const ctx = { crypto: require('node:crypto'), Date, setTimeout, Promise }; vm.createContext(ctx);
-  vm.runInContext(slice('const PASSWORD_RECOVERY_MIN_RESPONSE_MS', "app.post('/api/password-reset/request'"), ctx);
-  const started = Date.now(); await ctx.padPasswordRecoveryResponse(started);
-  assert.ok(Date.now() - started >= 1500);
-  const route = staticRoute("app.post('/api/password-reset/request'");
-  assert.equal((route.match(/await padPasswordRecoveryResponse\(recoveryStartedAt\)/g) || []).length, 2, 'both the unknown-email and the sent-email replies are padded');
 });
 
 test('Publishing: attendance can be turned on without registration (any student in the audience checks in)', () => {

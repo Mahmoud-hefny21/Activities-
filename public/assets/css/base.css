@@ -944,7 +944,6 @@ button:disabled,
 .committee-card,
 .app-form-card,
 .admin-panel,
-.admin-login-panel,
 .club-login-panel {
   background-color: var(--bg-panel);
   border: 1px solid var(--border-color);
@@ -954,7 +953,6 @@ button:disabled,
   margin-bottom: 32px;
 }
 
-.admin-login-panel,
 .club-login-panel {
   max-width: 460px;
   margin: 48px auto;

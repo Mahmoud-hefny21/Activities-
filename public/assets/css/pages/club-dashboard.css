@@ -64,10 +64,10 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   #headDashboardView .committee-card:has(.president-dashboard-layout.is-president) > * { grid-column: 2; min-width: 0; }
   #headDashboardView .committee-card:has(.president-dashboard-layout.is-president) > .president-dashboard-layout { display: contents; }
   #headDashboardView .committee-card:has(.president-dashboard-layout.is-president) > .committee-top { margin-top: 24px !important; }
-  /* Burgundy sidebar with the campus photo fading in at the bottom */
+  /* Burgundy sidebar */
   :root:not([data-theme="dark"]) #headDashboardView .president-sidebar:not(.hidden) {
     padding: 14px 10px calc(var(--dashboard-sidebar-photo-height) + 10px);
-    background: var(--dashboard-sidebar-campus) !important;
+    background: var(--dashboard-sidebar-surface) !important;
   }
   :root:not([data-theme="dark"]) #headDashboardView .president-sidebar :is(.president-sidebar-title, .president-sidebar-group-title) { color: rgba(255, 255, 255, .7); }
   :root:not([data-theme="dark"]) #headDashboardView .president-sidebar .president-sidebar-group-title { border-top: 1px solid rgba(255, 255, 255, .14); }
@@ -101,7 +101,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 @media (max-width: 1024px) { .president-sidebar-brand { display: none; } #headDashboardView .president-sidebar .president-sidebar-title { display: block; } }
 
 /* ---------- Header card with campus photo ---------- */
-/* Hero styling lives in site-theme.css so President, Vice President, Committee Head, and all Staff Dashboards share the exact same 1:1 Club View hero on desktop and mobile. */
+/* Its photo and colours are in client/styles/site-theme/19-collaborations-and-roles.css. */
 #headDashboardView .committee-top {
   margin: 0 0 14px !important;
 }
@@ -418,7 +418,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   :root:not([data-theme="dark"]) #myFormsView .student-dashboard-sidebar {
     padding: 14px 10px calc(var(--dashboard-sidebar-photo-height) + 10px) !important;
     border: 0 !important;
-    background: var(--dashboard-sidebar-campus) !important;
+    background: var(--dashboard-sidebar-surface) !important;
   }
   :root:not([data-theme="dark"]) #myFormsView .student-sidebar-label { color: rgba(255, 255, 255, .7); }
   :root:not([data-theme="dark"]) #myFormsView .student-dashboard-nav-item { border-color: transparent !important; color: rgba(255, 255, 255, .92) !important; background: transparent !important; box-shadow: none !important; }
@@ -447,7 +447,6 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 #myFormsView .portal-profile .portal-heading {
   box-shadow: none;
 }
-#myFormsView .portal-profile .portal-heading::before,
 #myFormsView .portal-profile .portal-heading::after { content: none !important; }
 #myFormsView .portal-profile .portal-heading h2 { font-weight: 850; }
 #myFormsView .portal-avatar { width: 92px; height: 92px; border: 3px solid #fff; }
@@ -575,11 +574,6 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 :root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]) { color: #e5e7eb !important; }
 :root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]) .sidebar-icon { color: #9ca3af !important; }
 :root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]):hover { color: #fff !important; background: rgb(255 255 255 / .06) !important; }
-/* Dark mode: the curved edge beside the header photo in burgundy instead of bright pink (desktop only; mobile uses ::before for the blurred club logo) */
-@media (min-width: 961px) {
-  :root[data-theme="dark"] body #headDashboardView .committee-top::before { background: linear-gradient(165deg, #6b1f30, #a0283c) !important; }
-}
-
 /* Keep the student dashboard on the same centered rail as committee dashboards. */
 @media (min-width: 1025px) {
   html body.home-page:has(#myFormsView.active) main.app-container {
@@ -622,7 +616,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   }
 }
 
-/* Student dashboard sidebar: the same rounded burgundy card with the fading campus photo as the club and
+/* Student dashboard sidebar: the same rounded burgundy card as the club and
    approval-team dashboards (light), and the same dark panel in dark mode */
 @media (min-width: 1025px) {
   html body.home-page #myFormsView .student-dashboard-sidebar {
@@ -639,8 +633,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 @media (min-width: 1025px) {
 :root:not([data-theme="dark"]) body.home-page #myFormsView .student-dashboard-sidebar {
   background:
-    linear-gradient(180deg, #8e1b2c 0%, #761627 calc(100% - 190px), rgba(118, 22, 39, .55) calc(100% - 125px), rgba(118, 22, 39, .2) calc(100% - 60px), rgba(90, 14, 28, .6) 100%),
-    url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto 190px no-repeat,
+    linear-gradient(180deg, #8e1b2c 0%, #761627 calc(100% - 190px), transparent),
     #6e1222 !important;
   border-radius: 22px !important;
   box-shadow: 0 18px 38px -22px rgba(110, 18, 34, .8) !important;
@@ -749,27 +742,6 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   #headDashboardView .head-recruitment-stats span { font-size: .64rem; }
   :is(#headDashboardView, #miuListDialog) .head-next-item { gap: 10px; }
   :is(#headDashboardView, #miuListDialog) .head-next-time { min-width: 72px; padding: 10px 6px; font-size: .86rem; }
-}
-
-/* Custom-role dashboards use the MIU Hub page hero (.miu-ref-hero) for their header. Home / Back live in the page's back button and the phone bottom bar, not in the hero. */
-body.staff-dashboard .committee-top.miu-ref-hero { margin: 0 0 16px; padding-bottom: 0; border-bottom: 0; }
-body.staff-dashboard .committee-top.miu-ref-hero .top-actions > :is(a[href="/"], a[href="/?explore=clubs"]) { display: none !important; }
-body.staff-dashboard .committee-top.miu-ref-hero .top-actions:not(:has(> :not(a[href="/"], a[href="/?explore=clubs"], [hidden]))) { display: none !important; }
-body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-copy { align-self: flex-start; margin-inline: 0; max-width: min(72%, 520px); text-align: left; }
-body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-title { padding-inline: 0; font-size: clamp(1.75rem, 2.85vw, 2.85rem); font-weight: 850; line-height: 1; letter-spacing: -.052em; overflow-wrap: anywhere; word-break: normal; hyphens: none; }
-@media (max-width: 640px) {
-  body.staff-dashboard .committee-card:has(> .committee-top.miu-ref-hero) { box-sizing: border-box; min-width: 0; max-width: 100%; }
-  body.staff-dashboard .committee-top.miu-ref-hero {
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    min-height: 144px;
-    padding: 16px;
-    justify-content: center;
-  }
-  body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-copy { width: 100%; min-width: 0; }
-  body.staff-dashboard .committee-top.miu-ref-hero .miu-ref-hero-title { font-size: clamp(1.375rem, 5.5vw, 1.9rem); }
 }
 
 /* Tiles a committee head may not use (data-president-only, Content Studio without an assigned task) are

@@ -29,10 +29,10 @@ test('Ctrl K finds tools, clubs and people in one box, and the arrow keys move t
   expect(choices().some(item => item.startsWith('Add a club'))).toBe(true);
   typed('chess'); expect(choices()).toEqual(['CChess ClubMind sports']);
   typed('mona'); expect(choices()).toEqual(['MMona Adelmona@miuegypt.edu.eg, President, Chess Club']);
-  typed('password');
-  expect(text(document.querySelector('[aria-selected="true"]'))).toContain('Passwords');
+  typed('performance');
+  expect(text(document.querySelector('[aria-selected="true"]'))).toContain('Club performance');
   fireEvent.keyDown(document.querySelector('[role="combobox"]'), { key: 'ArrowDown' });
-  expect(text(document.querySelector('[aria-selected="true"]'))).not.toContain('Passwords');
+  expect(text(document.querySelector('[aria-selected="true"]'))).not.toContain('Club performance');
   typed('zzzz'); expect(text(document.querySelector('.ad-choices'))).toContain('Nothing matches');
   fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
   expect(document.querySelector('.ad-palette')).toBeNull();

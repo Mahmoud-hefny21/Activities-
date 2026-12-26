@@ -127,7 +127,7 @@ if (typeof window !== 'undefined') {
 }
 export function showView(viewName) {
   const current = Object.entries(views).find(([, view]) => view.classList.contains('active'))?.[0];
-  if (!returningToAppView && current && current !== viewName && !['authLoading', 'signIn'].includes(current)) appViewBackStack.push(current);
+  if (!returningToAppView && current && current !== viewName && current !== 'authLoading') appViewBackStack.push(current);
   if (current === 'home') listScroll = window.scrollY;
   if (!returningToAppView && current && current !== viewName && viewName === 'club') window.miuKeepPage?.();
   Object.entries(views).forEach(([key, view]) => {
@@ -173,10 +173,6 @@ async function restoreLastAppView() {
   }
   if (savedView.viewName === 'head') {
     await openClubPortal();
-    return true;
-  }
-  if (savedView.viewName === 'signIn') {
-    showView('signIn');
     return true;
   }
   return false;

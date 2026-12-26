@@ -178,13 +178,13 @@ h1, h2 {
   outline-offset: 2px
 }
 
-:root:not([data-theme=dark]) :is(.admin-panel, .club-card, .summary-card, .club-detail-card, .admin-login-panel, .event-card, .feed-card, .feed-post, .sponsor-card, .booth-card, .listing-card, .content-card, .dashboard-card, .stat-card, .panel, .card) {
+:root:not([data-theme=dark]) :is(.admin-panel, .club-card, .summary-card, .club-detail-card, .event-card, .feed-card, .feed-post, .sponsor-card, .booth-card, .listing-card, .content-card, .dashboard-card, .stat-card, .panel, .card) {
   background: #fff;
   border: 1px solid var(--miu-line) !important;
   box-shadow: var(--miu-card-shadow) !important
 }
 
-:is(.admin-panel, .club-card, .club-detail-card, .admin-login-panel, .event-card, .feed-card, .feed-post, .sponsor-card, .booth-card, .listing-card, .content-card, .dashboard-card) {
+:is(.admin-panel, .club-card, .club-detail-card, .event-card, .feed-card, .feed-post, .sponsor-card, .booth-card, .listing-card, .content-card, .dashboard-card) {
   border-radius: var(--miu-radius-card) !important
 }
 
@@ -281,7 +281,6 @@ h1, h2 {
   border-left: 0 !important;
   border-radius: 26px !important;
   overflow: hidden;
-  background: #fbeff0 !important;
   box-shadow: var(--miu-card-shadow) !important
 }
 
@@ -289,8 +288,7 @@ h1, h2 {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -2;
-  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)right 30%center/cover no-repeat
+  z-index: -2
 }
 
 .welcome-box.hero-panel::after {
@@ -459,14 +457,6 @@ dialog::backdrop {
 
 .auth-loading-spinner {
   border-top-color: var(--miu-burgundy) !important
-}
-
-:root:not([data-theme=dark]) body:has(.admin-login-panel):not(:has(#signInView:not(.active))) {
-  background: linear-gradient(180deg, rgba(253, 246, 245, .9)0, rgba(253, 246, 245, .97) 55%, #fdf8f6 100%), url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp)center top/cover no-repeat fixed
-}
-
-.admin-login-panel {
-  border-radius: 24px !important
 }
 
 .club-login-miu-logo {

@@ -120,34 +120,6 @@
   min-height: clamp(190px, 16vw, 240px)
 }
 
-.miu-ref-hero:not(.miu-hero-wide)::before {
-  inset: 0;
-  background: url(https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp)right 17%/cover no-repeat
-}
-
-/* Wide desktop headers: show the building from the flags down to the entrance */
-@media (min-width:900px) {
-  .miu-ref-hero:not(.miu-hero-wide)::before {
-    inset: 0 0 0 28%;
-    background-position: right 30%;
-    background-size: cover;
-    -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 32%);
-    mask-image: linear-gradient(90deg, transparent 0%, #000 32%)
-  }
-}
-
-.miu-ref-hero:not(.miu-hero-wide)::after {
-  background: linear-gradient(90deg, #fdf3f2 0, rgb(253 243 242/.96) 28%, rgb(253 243 242/.7) 40%, rgb(253 243 242/0) 58%)
-}
-
-:root[data-theme=dark] .miu-ref-hero:not(.miu-hero-wide) {
-  background: #0b1220
-}
-
-:root[data-theme=dark] .miu-ref-hero:not(.miu-hero-wide)::after {
-  background: linear-gradient(90deg, #0b1220 0, rgb(11 18 32/.94) 30%, rgb(11 18 32/.6) 44%, rgb(11 18 32/0) 62%)
-}
-
 .miu-ref-hero:not(.miu-hero-wide) .miu-ref-hero-title {
   padding-inline-start: 0
 }
@@ -169,16 +141,6 @@
 }
 
 @media (max-width:740px) {
-  .miu-ref-hero:not(.miu-hero-wide)::before {
-    inset: 0 0 0 46%;
-    background-size: cover;
-    background-position: 30% 40%
-  }
-
-  .miu-ref-hero:not(.miu-hero-wide)::after {
-    background: linear-gradient(90deg, #fdf3f2 0, #fdf3f2 54%, rgb(253 243 242/.72) 62%, rgb(253 243 242/0) 80%) !important
-  }
-
   .miu-ref-hero:not(.miu-hero-wide) {
     box-sizing: border-box;
     width: calc(100vw - 24px);
@@ -333,10 +295,6 @@
     box-shadow: 0 0 0 2px #fdf5f5
   }
 
-  .miu-ref-hero:not(.miu-hero-wide)::before {
-    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 38%);
-    mask-image: linear-gradient(90deg, transparent 0, #000 38%)
-  }
 }
 
 :root[data-theme=dark] #calendarModal .calendar-month-filter>strong {

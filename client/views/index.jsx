@@ -300,42 +300,6 @@ export function Body() {
             </section>
           </section>
           {' '}
-          <section id="signInView" className="view">
-            <div className="admin-login-panel">
-              <img className="club-login-miu-logo" src={MIU_LOGO} width="1940" height="800" alt="MIU logo" />
-              {' '}
-              <span className="admin-eyebrow">SIGN IN</span>
-              {' '}
-              <h2>Welcome back</h2>
-              {' '}
-              <p>
-                Sign in with your MIU or club account.
-              </p>
-              {' '}
-              <form id="unifiedLoginForm">
-                <div className="field-group">
-                  <label htmlFor="unifiedEmail">Email</label>
-                  {' '}
-                  <input id="unifiedEmail" name="email" type="text" autoComplete="username" autoCapitalize="none" spellCheck="false" required />
-                </div>
-                {' '}
-                <div className="field-group">
-                  <label htmlFor="unifiedPassword">Password</label>
-                  {' '}
-                  <input id="unifiedPassword" name="password" type="password" autoComplete="current-password" required />
-                </div>
-                {' '}
-                <button className="primary-btn" type="submit">Sign in</button>
-              </form>
-              {' '}
-              <a className="text-button" href="/pages/forgot-password.html">Forgot password?</a>
-              {' '}
-              <p id="unifiedLoginFeedback" className="admin-feedback"></p>
-              {' '}
-              <button id="unifiedLoginBackBtn" className="text-button" type="button">Back to home page</button>
-            </div>
-          </section>
-          {' '}
           <section id="clubView" className="view"><div id="clubDetail" className="club-detail-card"></div></section>
           {' '}
           <section id="myFormsView" className="view">
@@ -836,8 +800,7 @@ export function Body() {
             {' '}
             <div className="committee-card">
               <div className="committee-top">
-                <img className="club-profile-cover is-logo" alt="" decoding="async" />
-                <span className="club-profile-flag" aria-hidden="true"></span>
+                <span className="staff-banner-line" aria-hidden="true"></span>
                 <div className="club-dashboard-identity">
                   <img id="clubDashboardLogo" className="club-dashboard-logo" alt="Club logo" />
                   {' '}

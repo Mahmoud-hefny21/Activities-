@@ -26,8 +26,7 @@ const pageRows = [
     ['club-leaders', 'Club leaders', 'president vice president students dashboard access'],
     ['heads', 'Committee heads', 'head co-head'],
     ['supervisors', 'Faculty Advisors', 'advisor supervisor clubs'],
-    ['custom-roles', 'Roles', 'create role dashboards custom'],
-    ['account-passwords', 'Passwords', 'password reset link account recovery']]],
+    ['custom-roles', 'Roles', 'create role dashboards custom']]],
   ['website', 'Publishing', 'megaphone', 'Manage', [
     ['publishing', 'Publish', 'university events announcements polls evaluations news'],
     ['website-content', 'Published content', 'club events news booths sponsors updates'],
@@ -57,7 +56,7 @@ const pages = pageRows.map(([key, title, symbol, section, rows]) => ({ key, titl
 Object.defineProperty(tools, 'pages', { value: pages });
 // Tools that became part of another one: their old addresses still work.
 Object.defineProperty(tools, 'moved', { value: {
-  recovery: 'account-passwords', profile: 'admin-settings', attendance: 'reports', 'open-attendance': 'reports?audience=all_students',
+  recovery: 'staff', 'account-passwords': 'staff', profile: 'admin-settings', attendance: 'reports', 'open-attendance': 'reports?audience=all_students',
   'developer-activity-log': 'all-activity-log?role=Software+Development'
 } });
 

@@ -14,7 +14,7 @@ test('SQL Server and Azure SQL register exactly the same HTTP methods, paths and
   const report = require('../scripts/verify-provider-routes.cjs').verifyRoutes();
   assert.equal(report.passed, true); assert.ok(report.routeCount > 150);
   assert.deepEqual(report.providers, ['sqlserver', 'azuresql']);
-  for (const route of ['/api/clubs', '/api/auth/login', '/api/password-reset/confirm', '/api/applications', '/api/club/attendance-records']) assert.ok(report.routes.some(r => r.path === route), route);
+  for (const route of ['/api/clubs', '/api/auth/login', '/api/applications', '/api/club/attendance-records']) assert.ok(report.routes.some(r => r.path === route), route);
 });
 test('both providers share legacy sorting, pinning and role cache normalization without modifying stored data', () => {
   const input = { clubRecords: [{ id: 1, status: 'closed', pinned: true }, { id: 2, status: 'open', pinned: true, sortOrder: '9' }], applicationRecords: [{ id: 1 }], accountRecords: [{ role: 'legacy', email: 'a' }, { role: 'supervisor', email: 'b' }] };

@@ -11,12 +11,12 @@ html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top {
   overflow: hidden !important;
   display: flex !important;
   align-items: center !important;
-  min-height: clamp(156px, 14vw, 196px) !important;
+  min-height: var(--dashboard-hero-height) !important;
   margin: 0 0 16px !important;
   padding: 22px 28px !important;
   border: 1px solid rgba(142, 27, 44, .1) !important;
   border-radius: 22px !important;
-  background: linear-gradient(180deg, #fff 0%, #fff7f6 100%) !important;
+  background: var(--hero-sky) !important;
   color: var(--text-main) !important;
   box-shadow: var(--miu-card-shadow, var(--shadow-md)) !important;
 }
@@ -28,15 +28,12 @@ html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top::a
   inset: 0 0 0 52% !important;
   z-index: -1 !important;
   clip-path: ellipse(100% 150% at 100% 100%) !important;
-  background: #3a1226 url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") center / cover no-repeat !important;
+  background: #3a1226 var(--campus-photo) center / cover no-repeat !important;
   pointer-events: none !important;
 }
 /* The pink curve beside the photo */
 html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top::before { left: calc(52% - 22px) !important; z-index: -2 !important; background: linear-gradient(165deg, #f7dadf 0%, #e9aab3 55%, #d9808e 100%) !important; }
-/* The burgundy line between the two, as on a club's page */
-.approval-dashboard .committee-top > .staff-banner-line { position: absolute; z-index: -1; inset: 0 0 0 calc(52% - 9px); clip-path: ellipse(100% 150% at 100% 100%); background: linear-gradient(180deg, #b0263a, #7d1426); pointer-events: none; }
 @media (min-width: 961px) { .approval-dashboard .committee-top .club-dashboard-identity > div { padding-left: 18px; border-left: 1px solid color-mix(in srgb, var(--primary-700, #8e1b2c) 45%, transparent); } }
-@media (max-width: 960px) { .approval-dashboard .committee-top > .staff-banner-line { display: none; } }
 html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .club-dashboard-identity { position: relative !important; z-index: 1 !important; max-width: 50% !important; }
 .approval-dashboard .committee-top .club-dashboard-identity > div { min-width: 0; overflow-wrap: anywhere; }
 .approval-dashboard .committee-top .club-dashboard-logo { box-sizing: border-box; flex: 0 0 72px; width: 72px; height: 72px; padding: 6px; border-radius: 18px; background: #fff; box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .45); }
@@ -47,24 +44,24 @@ html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top p 
 html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .top-actions { display: flex !important; flex-wrap: wrap; justify-content: flex-start !important; gap: 8px !important; width: auto !important; margin: 10px 0 0 !important; }
 html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .top-actions > a { flex: 0 0 auto !important; width: auto !important; min-height: 34px !important; padding: 5px 16px !important; border: 1px solid rgba(142, 27, 44, .24) !important; border-radius: 999px !important; background: var(--bg-panel, #fff) !important; color: var(--primary-700, #8e1b2c) !important; font-size: .8rem !important; font-weight: 700 !important; box-shadow: none !important; }
 html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .top-actions > a:hover { border-color: var(--primary-700, #8e1b2c) !important; background: var(--miu-blush, #fff5f5) !important; }
-html[data-theme="dark"] body.approval-dashboard:not(#_a) main > .committee-card > .committee-top { border-color: rgba(255, 255, 255, .1) !important; background: linear-gradient(180deg, #1b2234 0%, #141927 100%) !important; }
+html[data-theme="dark"] body.approval-dashboard:not(#_a) main > .committee-card > .committee-top { border-color: rgba(255, 255, 255, .1) !important; }
 html[data-theme="dark"] body.approval-dashboard:not(#_a) main > .committee-card > .committee-top::before { background: linear-gradient(165deg, #6e1829 0%, #4c111e 100%) !important; }
 html[data-theme="dark"] body.approval-dashboard:not(#_a) main > .committee-card > .committee-top h2 { color: #f8fafc !important; }
+html[data-theme="dark"] body.approval-dashboard:not(#_a) main > .committee-card > .committee-top p { color: #dbe1ee !important; }
 html[data-theme="dark"] body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .top-actions > a { border-color: var(--border-color) !important; background: var(--bg-soft) !important; color: var(--text-main) !important; }
 @media (max-width: 1024px) {
   /* The bottom bar has Back, its menu has Home. */
   html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .top-actions { display: none !important; }
 }
+@media (max-width: 740px) { .approval-dashboard { --photo-max: 66vw; } }
 @media (max-width: 960px) {
-  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top { min-height: 140px !important; padding: 20px 18px !important; }
-  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top::before { inset: 0 0 0 48% !important; clip-path: none !important; -webkit-mask-image: var(--photo-fade); mask-image: var(--photo-fade); background: url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 60% 45% / cover no-repeat !important; }
+  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top { padding: 20px 18px !important; }
+  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top::before { clip-path: none !important; inset: 0 0 0 auto !important; width: auto !important; height: 100% !important; aspect-ratio: var(--photo-ratio) !important; max-width: var(--photo-max) !important; transform: translateX(var(--photo-shift)) !important; background: var(--campus-photo) center / cover no-repeat !important; -webkit-mask-image: var(--photo-fade) !important; mask-image: var(--photo-fade) !important; }
   html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top::after { content: none !important; }
   html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .club-dashboard-identity { max-width: 54% !important; }
 }
 @media (max-width: 640px) {
-  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top { min-height: 0 !important; margin-bottom: 14px !important; padding: 16px !important; border-radius: 18px !important; }
-  /* Wide enough for a slow fade, and moved so the entrance with the MIU sign stands clear of it. */
-  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top::before { left: 44% !important; background-position: 24% 50% !important; }
+  html body.approval-dashboard:not(#_a):not(#_b) main > .committee-card > .committee-top { margin-bottom: 14px !important; padding: 16px !important; border-radius: 18px !important; }
   html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top p { font-size: .82rem; line-height: 1.35; text-wrap: balance; }
   /* Names and text wrap before the photo starts, so nothing sits on the building. */
   html body.approval-dashboard:not(#_a) main > .committee-card > .committee-top .club-dashboard-identity { max-width: 64% !important; }

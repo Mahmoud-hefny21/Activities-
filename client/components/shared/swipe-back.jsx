@@ -9,7 +9,7 @@ import { useLayoutEffect } from 'react';
 // `by` is who was signed in when it was left: the header shows it, so a page left before signing in is not shown after.
 const KEPT = 'miu:swipe-pages';
 const PUBLIC = /^\/(?:index\.html|clubs\/?|pages\/(?:miu-hub|feed|events|event|sponsors|booths|help|privacy-policy)\.html)?$/;
-const NEVER = /(?:login|sign-in|reset-password|forgot-password)/i;
+const NEVER = /(?:login|sign-in)/i;
 const address = () => location.pathname + location.search + location.hash;
 const account = () => window.__miuAccountSession?.email || '';
 const keptPages = () => { try { return JSON.parse(sessionStorage.getItem(KEPT)) || []; } catch { return []; } };

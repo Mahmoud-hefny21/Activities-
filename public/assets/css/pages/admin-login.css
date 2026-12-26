@@ -16,4 +16,3 @@
 .admin-signin .field-group input { background: var(--bg-panel); color: var(--text-main); }
 .admin-signin .admin-feedback { font-size: .86rem; overflow-wrap: anywhere; }
 .admin-signin .admin-feedback:empty { display: none; }
-.admin-signin #adminLoginForgotWrap { text-align: right; margin: 10px 0; font-size: .86rem; }

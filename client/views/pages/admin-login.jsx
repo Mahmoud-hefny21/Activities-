@@ -201,7 +201,6 @@ export function App() {
           </div>{' '}
           <button id="adminLoginSubmit" className="primary-btn" type="submit" disabled={busy || blocked}>{mode === null ? 'Unlock dashboard' : setup ? 'Create account and continue' : 'Sign in'}</button>
         </form>{' '}
-        <p id="adminLoginForgotWrap"><a className="text-button" href="/pages/forgot-password.html">Forgot password?</a></p>{' '}
         <GoogleSignIn start={mode !== null} />{' '}
         <p id="adminLoginFeedback" className={'admin-feedback' + (feedback.error ? ' is-error' : '')} aria-live="polite">{feedback.text}</p>{' '}
         <p className="login-foot">Back to home page?{' '}<a className="login-foot-link" href="/">Click here</a></p>

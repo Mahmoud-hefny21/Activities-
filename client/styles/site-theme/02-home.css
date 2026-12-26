@@ -55,16 +55,10 @@
 }
 
 #homeView>.miu-home-hero {
-  min-height: clamp(280px, 30vw, 380px);
   padding: clamp(28px, 5vw, 64px) !important;
   border-radius: 0 0 34px 0 !important;
   margin: 0;
-  background: #fbeeed !important
-}
-
-#homeView>.miu-home-hero::before {
-  left: 24%;
-  background-position: center 59%
+  background: var(--hero-sky) !important
 }
 
 #homeView .miu-hero-copy {
@@ -633,7 +627,6 @@
   }
 
   #homeView>.miu-home-hero {
-    min-height: 214px;
     margin-inline: -16px;
     padding: 15px 23px 11px !important
   }
@@ -747,7 +740,6 @@
 
   #homeView>.miu-home-hero {
     box-sizing: border-box;
-    min-height: clamp(235px, 19vw, 320px);
     margin-inline: calc(-1*var(--miu-home-gutter));
     padding: clamp(18px, 1.7vw, 30px) var(--miu-home-gutter) !important;
     border-radius: 0 0 48px !important
@@ -998,7 +990,6 @@
 
 @media (min-width:1025px) and (max-height:800px) {
   #homeView>.miu-home-hero {
-    min-height: 215px;
     padding-block: 15px !important
   }
 

@@ -65,7 +65,7 @@
       const url = new URL(value, location.origin);
       // Never send Back to a link that reopens the application form.
       url.searchParams.delete('apply');
-      if (url.origin !== location.origin || url.href === location.href || /(?:login|sign-in|reset-password|forgot-password)/i.test(url.pathname)) return '';
+      if (url.origin !== location.origin || url.href === location.href || /(?:login|sign-in)/i.test(url.pathname)) return '';
       return url.pathname + url.search + url.hash;
     } catch { return ''; }
   };
@@ -133,9 +133,9 @@
       }
     } else go(fallback);
   };
-  if (typeof document.querySelectorAll === 'function' && !/(?:forgot-password|reset-password)/.test(location.pathname)) {
+  if (typeof document.querySelectorAll === 'function') {
     document.querySelectorAll('[data-history-back]').forEach(control => {
-      if (!control.closest('.login-foot, .recovery-card') && !control.closest('[hidden], .view:not(.active)')) {
+      if (!control.closest('.login-foot') && !control.closest('[hidden], .view:not(.active)')) {
         control.classList.add('page-back-control');
       }
     });
@@ -144,7 +144,6 @@
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     const control = event.target.closest('[data-history-back], a, button');
     if (!control || control.hasAttribute('data-fq-back') || (!control.hasAttribute('data-history-back') && !/^(?:[←‹«]\s*)?(?:Back|Exit)(?:\b|$)/i.test(control.textContent.trim()))) return;
-    if (control.closest('.recovery-card') || /(?:forgot-password|reset-password)/.test(location.pathname)) return;
     event.preventDefault(); event.stopImmediatePropagation();
     if (control.closest('.report-panel-back')) window.miuInnerView = null; // It says "Back to dashboard".
     window.miuGoBack(control.getAttribute('href') || '/');
@@ -171,7 +170,6 @@ window.formatSiteTime = (value) => {
 
 // Keep the page's Back control reachable: once it scrolls under the header, a floating copy appears.
 const initFloatingBack = () => {
-  if (/(?:forgot-password|reset-password)/.test(location.pathname)) return () => {};
   const backSelector = '[data-history-back], .club-profile-back, .event-back-link, #backHomeBtn, #myFormsBackHomeBtn, a.secondary-btn, button.secondary-btn';
   const isBackLabel = (el) => el.hasAttribute('data-history-back') || /^(?:←\s*)?Back(?:\b|$)/i.test(el.textContent.trim());
   const floating = document.createElement('button');
@@ -188,12 +186,12 @@ const initFloatingBack = () => {
   const headerOffset = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sticky-site-header-height')) || 72;
   const findBack = (except) => [...document.querySelectorAll(backSelector)].find((el) =>
     el !== floating && el !== except && el.getClientRects().length && isBackLabel(el)
-    && !el.closest('#site-header, header.site-header, dialog, .modal, .event-modal, .login-foot, .recovery-card'));
+    && !el.closest('#site-header, header.site-header, dialog, .modal, .event-modal, .login-foot'));
 
   // Give every Back control on the page the same look: pill style with a leading arrow.
   const matchBackStyle = () => document.querySelectorAll(backSelector).forEach((el) => {
     if (el === floating || el.classList.contains('page-back-control') || !isBackLabel(el)
-      || el.closest('#site-header, header.site-header, dialog, .modal, .event-modal, .login-foot, .recovery-card')) return;
+      || el.closest('#site-header, header.site-header, dialog, .modal, .event-modal, .login-foot')) return;
     el.classList.add('page-back-control');
     if (!el.textContent.includes('←') && !el.querySelector('svg')) el.prepend('← ');
   });
@@ -215,7 +213,7 @@ const initFloatingBack = () => {
   const addInlineBack = () => {
     if (findBack() || isHome() || location.pathname === '/' || /^\/admin\/?$/.test(location.pathname)) return;
     // Sign-in, password and error pages have no Back button.
-    if (/(?:forgot-password|reset-password|applicant-login|admin-login|club-login|\/login|404|500|offline)(?:\.html)?$/.test(location.pathname)
+    if (/(?:applicant-login|admin-login|club-login|\/login|404|500|offline)(?:\.html)?$/.test(location.pathname)
       || document.querySelector('.home-action, .retry-action, .error-reference')) return;
     const main = document.querySelector('main') || document.querySelector('.page-shell, .container');
     if (!main) return;

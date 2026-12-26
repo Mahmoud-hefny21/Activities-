@@ -6,7 +6,7 @@ import { StudentFeedbackForm } from '../content/student-feedback.jsx';
 import { splitCategories, text } from '../../lib/helpers.js';
 
 const tabs = { event: 'Events', feed: 'Feed', sponsor: 'Sponsors', booth: 'Booths' };
-const fallbackCover = 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119896/miu-activities/static/brand/miu-campus.webp';
+const fallbackCover = '/assets/img/brand/miu-campus-evening.webp';
 
 const socialIcons = {
   instagram: ['Instagram', <><rect x="3" y="3" width="18" height="18" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor" stroke="none" /></>],

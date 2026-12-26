@@ -82,7 +82,7 @@ anything users see or do. Read all of this before changing code.
   next to it is the student's QR page and what both share.
 - Every Excel file has one design: `formatSheet` in `public/assets/js/spreadsheet-export.js` (report name, MIU logo, "Printed on"; the column names are in row `HEADER_ROW`), used by the server through
   `services/reports/sheets.js` and by the browser as `MiuSheets`. A sheet of people starts with the columns of `PERSON` there. Imports find the row of the column names by themselves.
-- Emails: only for what matters most (decided by the owner on 2026-12-24): a student accepted in a club, a rejected request, a new password, a certificate
+- Emails: only for what matters most (decided by the owner on 2026-12-24): a student accepted in a club, a rejected request, a certificate
   staff send to a graduate ("Send by email", `services/graduates/certificate-email.js`), and messages the administrator writes. A requester without a staff account also gets the final answer by email. All go through SMTP (`SMTP_*`,
   `EMAIL_FROM`, `APP_BASE_URL`) with the one design in `services/platform/email-template.js`. The administrator's own designs for messages
   are `SiteSetting` records (`services/platform/email-templates.js`); a message to several people is a separate email for each. One older than three days is never sent by itself.
@@ -113,7 +113,9 @@ anything users see or do. Read all of this before changing code.
   comes with the database script (`changed database script/add-signed-certificate.cjs`): keep it out of `public/`.
 - A list with several filters: give their box the class `filter-fold` and put `FilterButton` (`client/components/shared/filter-button.jsx`) in it;
   on a phone they then wait behind one button, and the search stays.
-- The student sign-in page pairs the form with MIU's main gate photograph and a row of club badges (`client/components/student/club-balloons.jsx`). It shows the first four open clubs in the home page's order (any club while none is open); tap a badge to open the club.
+- Everyone signs in with Google; only the administrator in `.env` has an email and password, on `/admin/login`. The sign-in page also has an email and password on localhost only. There is no password reset.
+- The one campus photo of the banners is `--campus-photo` in `27-shared-page-parts.css`, with its sky colours, size and fade; every banner, the dashboards' too, reads those names.
+- The student sign-in page pairs the Google button with MIU's main gate photograph and a row of club badges (`client/components/student/club-balloons.jsx`). It shows the first four open clubs in the home page's order (any club while none is open); tap a badge to open the club.
 - Popups: `client/components/shared/site-dialog.jsx` has the website's popup (`SiteDialog`) and "are you sure?"
   (`await confirmAction(...)`). Never use `window.confirm`.
   Every popup has one frame (edge, burgundy header, title, round close button) in `client/styles/site-theme/29-popups.css`: a new popup only adds its name to the lists there.

@@ -59,7 +59,7 @@ export const Body = () => pageFrame('app-container privacy-page', true, <Content
 
 // The newest pictures of the clubs' own events and posts.
 const newestPhotos = clubs => clubs.flatMap(club => [...club.events || [], ...club.posts || []]
-  .filter(item => item?.image).map(item => ({ src: item.image, alt: `${club.name}: ${item.title || ''}`, date: String(item.date || '') })))
+  .filter(item => item?.image).map(item => ({ src: (window.miuImage || String)(item.image, 800), alt: `${club.name}: ${item.title || ''}`, date: String(item.date || '') })))
   .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
 
 const COUNT_MS = 1300;

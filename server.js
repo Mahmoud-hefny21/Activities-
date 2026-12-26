@@ -60,7 +60,6 @@ const {
   StudentAccount,
   StudentInterest,
   LoginAttempt,
-  PasswordResetToken,
   PasswordRecoveryRateLimit,
   NotificationDispatch,
   AdminAuthState,
@@ -1603,7 +1602,7 @@ async function announcePublishedContent(record) {
 const dynamicWorkflowEngine = require('./services/workflow/workflow-engine').createWorkflowEngine({
   database: persistence, ContentRequest, SpeakerRequest, ClubAccount, AuditLog, adminEmail: getConfiguredAdminEmail,
   customRoles: require('./services/staff/custom-staff-role-model').CustomStaffRole,
-  transport: getPasswordRecoveryTransport,
+  transport: getMailTransport,
   greetingFor: emailGreeting,
   emailTemplate: emailTemplates.get,
   afterCommit: announcePublishedContent,
@@ -2722,7 +2721,7 @@ app.get('/api/notifications/identity', async (req, res) => {
 
 // Being accepted is one of the few things that are also emailed, to every student.
 async function emailAcceptedApplication(application) {
-  const transporter = getPasswordRecoveryTransport(), baseUrl = getPasswordResetBaseUrl();
+  const transporter = getMailTransport(), baseUrl = getSiteBaseUrl();
   if (!transporter || !baseUrl || !application?.email) return;
   const eventKey = `application-accepted:${application.id}:email`;
   try {
@@ -7150,7 +7149,7 @@ app.get('/api/student-auth/google-config', (req, res) => {
     const origin = URL.parse(`${req.protocol}://${req.get('host')}`)?.origin;
     const localOrigins = (process.env.GOOGLE_LOCAL_ORIGINS || '').split(',').map(value => URL.parse(value.trim())?.origin).filter(Boolean);
     if (!localOrigins.includes(origin)) {
-      return res.json({ enabled: false, message: 'Google sign-in is unavailable on this local address. Use your email and password.' });
+      return res.json({ enabled: false, message: 'Google sign-in is unavailable on this local address.' });
     }
   }
   const nonce = crypto.randomBytes(24).toString('base64url');
@@ -7181,7 +7180,7 @@ app.post('/api/student-auth/google/redirect', async (req, res) => {
   const loginPage = (params, destination = returnTo) => `/pages/applicant-login.html?${new URLSearchParams({ ...params, ...(destination !== '/' ? { redirect: destination } : {}) })}`;
   // The message goes in a short-lived cookie, not the URL, so a link cannot put its own text on the login page.
   const fail = (message) => {
-    const text = encodeURIComponent(String(message || 'Google sign-in failed. Try again or use your email and password.').slice(0, 300));
+    const text = encodeURIComponent(String(message || 'Google sign-in failed. Try again.').slice(0, 300));
     res.append('Set-Cookie', `miu_google_error=${text}; Max-Age=120; SameSite=Lax; Path=/;${secureCookieSuffix(req)}`);
     return res.redirect(303, loginPage({ google_error: '1' }));
   };
@@ -7559,7 +7558,6 @@ app.post('/api/admin/setup', async (req, res) => {
     try {
       await databaseSession.withTransaction(async () => {
         await AdminAuthState.deleteMany({}).session(databaseSession);
-        await PasswordResetToken.deleteMany({ accountType: 'admin' }).session(databaseSession);
         await AdminAuthState.create([{
           email,
           salt,
@@ -7625,18 +7623,7 @@ app.post('/api/admin/logout', async (req, res) => {
   res.status(204).end();
 });
 
-const PASSWORD_RESET_TTL_MS = 20 * 60 * 1000;
-const PASSWORD_RECOVERY_WINDOW_MS = 15 * 60 * 1000;
-const PASSWORD_RECOVERY_MAX_REQUESTS = 10;
-const PASSWORD_RECOVERY_SOURCE_WINDOW_MS = 60 * 60 * 1000;
-const PASSWORD_RECOVERY_SOURCE_MAX_REQUESTS = 10;
-const PASSWORD_RECOVERY_MESSAGE = 'If an account exists for this email, a password reset link has been sent.';
-
-function hashResetToken(token) {
-  return crypto.createHash('sha256').update(String(token)).digest('hex');
-}
-
-function getPasswordRecoveryTransport() {
+function getMailTransport() {
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, EMAIL_FROM } = process.env;
   if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASSWORD || !EMAIL_FROM) return null;
   const port = Number(SMTP_PORT);
@@ -7652,7 +7639,7 @@ function getPasswordRecoveryTransport() {
   });
 }
 
-function getPasswordResetBaseUrl() {
+function getSiteBaseUrl() {
   if (!process.env.APP_BASE_URL) return null;
   try {
     const baseUrl = new URL(process.env.APP_BASE_URL);
@@ -7663,212 +7650,6 @@ function getPasswordResetBaseUrl() {
     return null;
   }
 }
-
-async function limitPasswordResetRequests(req, res, next) {
-  if (!dbReady) {
-    return res.status(503).json({ message: 'Password recovery is temporarily unavailable. Please try again later.' });
-  }
-
-  const now = Date.now();
-  async function countRequest(sourceHash, windowMs) {
-    const resetWindow = {
-      $or: [
-        { $eq: [{ $ifNull: ['$windowStart', null] }, null] },
-        { $lte: ['$windowStart', new Date(now - windowMs)] }
-      ]
-    };
-    const updates = [
-      {
-        $set: {
-          sourceHash,
-          windowStart: { $cond: [resetWindow, new Date(now), '$windowStart'] },
-          count: { $cond: [resetWindow, 1, { $add: [{ $ifNull: ['$count', 0] }, 1] }] },
-          expiresAt: new Date(now + windowMs)
-        }
-      }
-    ];
-    try {
-      return await PasswordRecoveryRateLimit.findOneAndUpdate({ sourceHash }, updates, { upsert: true, new: true }).lean();
-    } catch (error) {
-      if (error.code !== 11000) throw error;
-      return await PasswordRecoveryRateLimit.findOneAndUpdate({ sourceHash }, updates, { new: true }).lean();
-    }
-  }
-
-  try {
-    // One bucket per IP and email, plus one per IP across all emails (stops mail bombing many addresses).
-    const entry = await countRequest(loginAttemptKey(req), PASSWORD_RECOVERY_WINDOW_MS);
-    const sourceEntry = await countRequest(loginAttemptKey(req, 'recovery-source'), PASSWORD_RECOVERY_SOURCE_WINDOW_MS);
-    if (entry.count > PASSWORD_RECOVERY_MAX_REQUESTS || sourceEntry.count > PASSWORD_RECOVERY_SOURCE_MAX_REQUESTS) {
-      return res.status(429).json({ message: 'Too many password recovery requests. Please try again in 15 minutes.' });
-    }
-    next();
-  } catch (error) {
-    console.error('Password recovery rate limit failed:', error.name);
-    res.status(503).json({ message: 'Password recovery is temporarily unavailable. Please try again later.' });
-  }
-}
-
-const passwordResetEmail = (url, greeting) => ({ subject: 'MIU Activities: Password Reset Request', ...emailContent({
-  title: 'Password Reset Request', greeting, message: 'We received a request to reset the password of your MIU Activities account. Please use the link below to choose a new password.', button: { label: 'Choose a new password', url },
-  note: 'This link can be used once and expires in 20 minutes. If you did not make this request, please disregard this email.' }) });
-
-// Saves a new reset link for a club or dashboard account and emails it. `mail(url)` gives the subject, text and html.
-// The link is taken back when the email cannot be sent.
-async function sendPasswordResetLink({ email, transporter, baseUrl, mail }) {
-  const account = { accountType: 'club', email };
-  const token = crypto.randomBytes(32).toString('base64url');
-  const tokenHash = hashResetToken(token);
-  const expiresAt = new Date(Date.now() + PASSWORD_RESET_TTL_MS);
-  try {
-    await PasswordResetToken.findOneAndUpdate(account, { $set: { ...account, tokenHash, expiresAt } }, { upsert: true, new: true, runValidators: true });
-  } catch (error) {
-    if (error.code !== 11000) throw error;
-    await PasswordResetToken.findOneAndUpdate(account, { $set: { tokenHash, expiresAt } }, { new: true, runValidators: true });
-  }
-  const savedToken = await PasswordResetToken.findOne({ ...account, tokenHash }).lean();
-  if (!savedToken || savedToken.expiresAt <= new Date()) throw new Error('Could not confirm the reset request. Please try again.');
-
-  const resetUrl = new URL('/pages/reset-password.html', baseUrl);
-  resetUrl.searchParams.set('token', token);
-  try {
-    await transporter.sendMail({ from: process.env.EMAIL_FROM, to: email, ...mail(resetUrl.toString()) });
-  } catch (error) {
-    await PasswordResetToken.deleteOne({ ...account, tokenHash }).catch((cleanupError) => {
-      console.error('Failed password reset cleanup:', cleanupError.name);
-    });
-    throw error;
-  }
-}
-
-async function requestClubPasswordReset(email) {
-  if (!dbReady) throw new Error('Password recovery is temporarily unavailable. Please try again later.');
-  const [studentAccount, clubAccount] = await Promise.all([
-    StudentAccount.findOne({ email }).select('_id').lean(),
-    ClubAccount.findOne({ email }).select('email role').lean()
-  ]);
-  if (studentAccount && !clubAccount) return { status: 'student' };
-  if (!clubAccount) return { status: 'not_found' };
-
-  const transporter = getPasswordRecoveryTransport();
-  const baseUrl = getPasswordResetBaseUrl();
-  if (!transporter || !baseUrl) throw new Error('Password recovery email is not configured. Ask the site administrator to configure email delivery.');
-
-  const greeting = await emailGreeting(email);
-  await sendPasswordResetLink({ email, transporter, baseUrl, mail: url => passwordResetEmail(url, greeting) });
-  return { status: 'sent', email };
-}
-
-// Recovery answers take about the same time whether or not the email has an account (sending the email
-// is slow), so response time does not reveal which emails exist.
-const PASSWORD_RECOVERY_MIN_RESPONSE_MS = 1500;
-async function padPasswordRecoveryResponse(startedAt) {
-  const wait = startedAt + PASSWORD_RECOVERY_MIN_RESPONSE_MS + crypto.randomInt(500) - Date.now();
-  if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
-}
-
-app.post('/api/password-reset/request', limitPasswordResetRequests, async (req, res) => {
-  const recoveryStartedAt = Date.now();
-  res.setHeader('Cache-Control', 'no-store');
-  const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-  if (!email) return res.status(400).json({ message: 'Enter your email address.' });
-  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({ message: 'Enter a valid email address.' });
-  }
-
-  const transporter = getPasswordRecoveryTransport();
-  const baseUrl = getPasswordResetBaseUrl();
-  if (!transporter || !baseUrl || !dbReady) {
-    return res.status(503).json({ message: 'Password recovery is temporarily unavailable. Please try again later.' });
-  }
-
-  try {
-    if (!await ClubAccount.exists({ email })) { await padPasswordRecoveryResponse(recoveryStartedAt); return res.json({ message: PASSWORD_RECOVERY_MESSAGE }); }
-
-    const greeting = await emailGreeting(email);
-    await sendPasswordResetLink({ email, transporter, baseUrl, mail: url => passwordResetEmail(url, greeting) });
-
-    await padPasswordRecoveryResponse(recoveryStartedAt);
-    return res.json({ message: PASSWORD_RECOVERY_MESSAGE });
-  } catch (error) {
-    console.error('Password recovery request failed:', error.name);
-    return res.status(503).json({ message: 'Password recovery is temporarily unavailable. Please try again later.' });
-  }
-});
-
-app.post('/api/password-reset/confirm', limitPasswordResetRequests, async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
-  const token = typeof req.body.token === 'string' ? req.body.token.trim() : '';
-  const newPassword = req.body.newPassword;
-  const confirmPassword = req.body.confirmPassword;
-
-  if (typeof newPassword !== 'string' || newPassword.length < 12 || newPassword.length > 200) {
-    return res.status(400).json({ message: 'Password must be between 12 and 200 characters.' });
-  }
-  if (newPassword !== confirmPassword) return res.status(400).json({ message: 'Passwords do not match.' });
-  if (!/^[A-Za-z0-9_-]{40,60}$/.test(token)) {
-    return res.status(400).json({ message: 'This password reset link is no longer valid. Please request a new one.' });
-  }
-
-  const tokenHash = hashResetToken(token);
-  try {
-    const tokenRecord = await PasswordResetToken.findOne({ tokenHash }).lean();
-    if (!tokenRecord) {
-      return res.status(400).json({ message: 'This password reset link is no longer valid. Please request a new one.' });
-    }
-    if (tokenRecord.expiresAt <= new Date()) {
-      await PasswordResetToken.deleteOne({ _id: tokenRecord._id });
-      return res.status(400).json({ message: 'This password reset link has expired. Please request a new one.' });
-    }
-    if (tokenRecord.accountType !== 'club') {
-      await PasswordResetToken.deleteOne({ _id: tokenRecord._id });
-      return res.status(422).json({ message: 'This reset link is not for a club or dashboard account. Students use Google sign-in or can contact the MIU IT Office.' });
-    }
-
-    const salt = crypto.randomBytes(16).toString('hex');
-    const passwordHash = crypto.scryptSync(newPassword, salt, 64).toString('hex');
-    const now = new Date();
-    let updatedAccount = null;
-    const session = await persistence.startSession();
-    try {
-      await session.withTransaction(async () => {
-        const consumed = await PasswordResetToken.findOneAndDelete({ tokenHash, expiresAt: { $gt: new Date() } })
-          .session(session).lean();
-        if (!consumed) {
-          const invalidTokenError = new Error('RESET_TOKEN_UNAVAILABLE');
-          invalidTokenError.code = 'RESET_TOKEN_UNAVAILABLE';
-          throw invalidTokenError;
-        }
-
-        updatedAccount = await ClubAccount.findOneAndUpdate(
-          { email: tokenRecord.email },
-          { $set: { salt, passwordHash, passwordChangedAt: now }, $inc: { sessionVersion: 1 } },
-          { new: true, session }
-        ).lean();
-        if (!updatedAccount || !clubPasswordMatches(newPassword, updatedAccount)) throw new Error('RESET_ACCOUNT_UNAVAILABLE');
-      });
-    } finally {
-      await session.endSession();
-    }
-
-    if (updatedAccount) {
-      const accountIndex = clubAccounts.findIndex((account) => account.email === updatedAccount.email);
-      if (accountIndex >= 0) clubAccounts[accountIndex] = updatedAccount;
-      try {
-        writePrivateClubAccountsFile();
-      } catch (error) {
-        console.error('Club credential cache update failed:', error.name);
-      }
-    }
-    res.json({ message: 'Password updated. Sign in with it.' });
-  } catch (error) {
-    if (error.code === 'RESET_TOKEN_UNAVAILABLE') {
-      return res.status(400).json({ message: 'This password reset link is no longer valid. Please request a new one.' });
-    }
-    console.error('Password reset failed:', error.name);
-    res.status(503).json({ message: 'Password reset is temporarily unavailable. Please try again later.' });
-  }
-});
 
 registerFeedbackRoutes(app, { Club, UniversityContent, requireStudentAuth, isAdminSessionValid, getClubAccountFromRequest, requireLiveDatabase });
 require('./services/clubs/quiz-analytics').registerQuizAnalytics(app, {
@@ -7960,7 +7741,7 @@ require('./services/graduates/graduate-routes').registerGraduates(app, {
   getAccount: getClubAccountFromRequest, isAdmin: isAdminSessionValid, inTransaction, recordClosedStaffAccount,
   // The site's SMTP email (SMTP_*, EMAIL_FROM), read on every send; null when it is not set up.
   emailSender() {
-    const transporter = getPasswordRecoveryTransport();
+    const transporter = getMailTransport();
     return transporter && (mail => transporter.sendMail({ from: process.env.EMAIL_FROM, ...mail }));
   },
   async afterGraduation(email, ended, closed) {
@@ -8033,70 +7814,6 @@ require('./services/staff/supervisor-dashboard').registerSupervisorDashboard(app
     leaders: (clubId, role) => committeeHeads.listLeaders(ClubAccount, clubId, role) }
 });
 
-
-app.post('/api/admin/accounts/password-reset', limitPasswordResetRequests, async (req, res) => {
-  const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({ message: 'Enter a valid account email address.' });
-  }
-  try {
-    const result = await requestClubPasswordReset(email);
-    if (result.status === 'student') {
-      return res.status(422).json({ message: 'Student accounts use Google sign-in. The student must use Google or contact the MIU IT Office.' });
-    }
-    if (result.status === 'not_found') {
-      return res.status(404).json({ message: 'No club or dashboard account was found for this email.' });
-    }
-    return res.json({ message: `A password reset link was sent to ${result.email}. The account owner must use it to choose and confirm a new password.` });
-  } catch (error) {
-    console.error('Admin password reset request failed:', error.name);
-    return res.status(503).json({ message: error.message || 'The reset request could not be confirmed. Please try again.' });
-  }
-});
-
-app.post('/api/admin/accounts/password', limitPasswordResetRequests, async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
-  const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
-  const { password, confirmPassword } = req.body;
-  if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return res.status(400).json({ message: 'Enter a valid club or dashboard email address.' });
-  }
-  if (typeof password !== 'string' || password.length < 12 || password.length > 200) {
-    return res.status(400).json({ message: 'Use a password between 12 and 200 characters.' });
-  }
-  if (password !== confirmPassword) return res.status(400).json({ message: 'The passwords do not match.' });
-  if (!requireLiveDatabase(res)) return;
-
-  try {
-    const studentAccount = await StudentAccount.findOne({ email }).select('_id').lean();
-    if (studentAccount && !await ClubAccount.exists({ email })) {
-      return res.status(422).json({ message: 'Student accounts use Google sign-in. They cannot have a portal password set here; contact the MIU IT Office for access help.' });
-    }
-
-    const salt = crypto.randomBytes(16).toString('hex');
-    const passwordHash = crypto.scryptSync(password, salt, 64).toString('hex');
-    const updatedAccount = await ClubAccount.findOneAndUpdate(
-      { email },
-      { $set: { salt, passwordHash, passwordChangedAt: new Date() }, $inc: { sessionVersion: 1 } },
-      { new: true, runValidators: true }
-    ).lean();
-    if (!updatedAccount) return res.status(404).json({ message: 'No club or dashboard account was found for this email.' });
-
-    const verifiedAccount = await ClubAccount.findOne({ email }).lean();
-    if (!verifiedAccount || verifiedAccount.passwordHash !== passwordHash || verifiedAccount.salt !== salt
-      || !clubPasswordMatches(password, verifiedAccount)) {
-      return res.status(503).json({ message: 'The database could not confirm the new password. Do not treat it as saved; try again after checking the account.' });
-    }
-
-    const accountIndex = clubAccounts.findIndex((account) => account.email === email);
-    if (accountIndex >= 0) clubAccounts[accountIndex] = verifiedAccount;
-    writePrivateClubAccountsFile();
-    return res.json({ message: 'New password saved. Share it with the account owner securely.' });
-  } catch (error) {
-    console.error('Admin direct account password update failed:', error.name);
-    return res.status(503).json({ message: 'Could not confirm the password change. Please try again.' });
-  }
-});
 
 require('./services/content/university-content-admin').registerUniversityContentAdmin(app, universityPublishingDeps, '/api/admin/university-content');
 require('./services/admin/admin-published-content').registerAdminPublishedContent(app, { Club, ContentRequest, sameOrigin: isSameOriginRequest,
@@ -8174,7 +7891,7 @@ app.get('/api/admin/system/data-status', async (req, res) => {
       totalClubs, activeClubs, archivedClubs, clubContent, applicationsByStatus,
       contentByType, contentByStatus, attendanceByStatus, eventRegistrations,
       attendanceSessions, clubAccounts, studentAccounts, studentEmailCodes,
-      passwordResetTokens, loginAttempts, auditLogs, siteSettings, adminAccounts,
+      loginAttempts, auditLogs, siteSettings, adminAccounts,
       namedMemberProfiles, memberTotals, acceptedMemberProfiles
     ] = await Promise.all([
       Club.countDocuments(),
@@ -8187,7 +7904,7 @@ app.get('/api/admin/system/data-status', async (req, res) => {
       AttendanceRecord.aggregate([{ $group: { _id: '$approvalStatus', count: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
       EventRegistration.countDocuments(), AttendanceSession.countDocuments(),
       ClubAccount.countDocuments(), StudentAccount.countDocuments(), StudentEmailCode.countDocuments(),
-      PasswordResetToken.countDocuments(), LoginAttempt.countDocuments(), AuditLog.countDocuments(),
+      LoginAttempt.countDocuments(), AuditLog.countDocuments(),
       SiteSetting.countDocuments(), AdminAuthState.countDocuments(),
       Club.aggregate([{ $unwind: '$memberRoster' }, { $count: 'count' }]),
       Club.aggregate([{ $group: { _id: null, total: { $sum: { $ifNull: ['$members', 0] } } } }]),
@@ -8208,7 +7925,7 @@ app.get('/api/admin/system/data-status', async (req, res) => {
         { title: 'Content approval workflow', count: Object.values(countMap(contentByStatus)).reduce((sum, value) => sum + value, 0), detail: Object.entries(countMap(contentByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'No requests', methods: 'GET /api/committee/requests · POST /api/committee/requests/:id/action · Entry Permits: Public Relations → Security Office → Dean of Student Life; other content: Public Relations → English → Dean of Student Life' },
         { title: 'Event attendance', count: await AttendanceRecord.countDocuments(), detail: `${attendanceSessions} QR sessions · ${eventRegistrations} event registrations · ${Object.entries(countMap(attendanceByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'no review records'}`, methods: 'GET /api/club/attendance-events · POST /api/club/attendance-sessions · POST /api/attendance/:token · GET attendance records/reviews · POST approval' },
         { title: 'Accounts and sign-in', count: clubAccounts + studentAccounts + adminAccounts, detail: `${clubAccounts} club/committee · ${studentAccounts} student · ${adminAccounts} admin accounts`, methods: 'POST /api/admin/login · POST /api/auth/login · POST /api/student-auth/google · session checks' },
-        { title: 'Security and recovery', count: studentEmailCodes + passwordResetTokens + loginAttempts, detail: `${studentEmailCodes} verification codes · ${passwordResetTokens} reset tokens · ${loginAttempts} login protection records`, methods: 'POST /api/password-reset/request · POST /api/password-reset/confirm · email verification · login rate limits' },
+        { title: 'Security', count: studentEmailCodes + loginAttempts, detail: `${studentEmailCodes} verification codes · ${loginAttempts} login protection records`, methods: 'email verification · login rate limits' },
         { title: 'Site settings and audit log', count: siteSettings + auditLogs, detail: `${siteSettings} settings records · ${auditLogs} audit records`, methods: 'GET /api/admin/homepage · administrative changes' }
       ]
     });

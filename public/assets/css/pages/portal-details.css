@@ -16,21 +16,6 @@
   --portal-wash-rgb: 17 27 43;
 }
 
-.portal-heading::before,
-.club-profile-banner::before {
-  position: absolute;
-  z-index: -1;
-  top: -65%;
-  right: -6%;
-  width: clamp(160px, 38%, 460px);
-  aspect-ratio: 1;
-  border: clamp(10px, 2.1vw, 25px) solid #a91d30;
-  border-radius: 50%;
-  content: "";
-  opacity: .45;
-  mask-image: linear-gradient(#000 18%, transparent 75%);
-}
-
 .portal-heading {
   display: flex;
   align-items: center;
@@ -59,7 +44,6 @@
 body.has-bottom-bar #eventBackLink.page-back-control { display: inline-flex !important; }
 .miu-hub-event .miu-hub-cover { border-bottom: 1px solid var(--border-color); }
 .miu-hub-event .miu-hub-cover > .miu-hub-media.university-brand-image { padding: 14px; }
-.miu-hub-event .miu-hub-cover-campus { background-position: center 60%; }
 
 .portal-date {
   display: grid;

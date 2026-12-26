@@ -339,7 +339,6 @@ export function initializeHomeData() {
   const views = {
     authLoading: document.getElementById('authLoadingView'),
     home: document.getElementById('homeView'),
-    signIn: document.getElementById('signInView'),
     myForms: document.getElementById('myFormsView'),
     club: document.getElementById('clubView'),
     application: document.getElementById('applicationView'),

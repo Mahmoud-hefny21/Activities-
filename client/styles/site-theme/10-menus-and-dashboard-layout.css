@@ -7,7 +7,7 @@
 
 @media (min-width: 1025px) {
   :root:not([data-theme="dark"]) body .committee-sidebar {
-    background: var(--dashboard-sidebar-campus) !important;
+    background: var(--dashboard-sidebar-surface) !important;
     color: #fff !important;
   }
   :root:not([data-theme="dark"]) body .committee-sidebar :is(h2, h3, h4, p, small, strong, .staff-sidebar-group) { color: rgba(255, 255, 255, .72) !important; }
@@ -58,19 +58,6 @@
   :root body main.app-container:has(> #headDashboardView.active #presidentDashboardLayout.is-president) > button.secondary-btn { display: none !important; }
 }
 
-/* Keep the same photo and crop while using higher-quality delivery for the home hero. */
-#homeView > .miu-home-hero::before {
-  background-image: url("https://res.cloudinary.com/dksecydgj/image/upload/c_scale,w_2400/e_sharpen:85/q_92/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") !important;
-}
-
-@media (max-width: 740px) {
-  #homeView > .miu-home-hero::before {
-    background-image: url("https://res.cloudinary.com/dksecydgj/image/upload/c_limit,w_1440/e_sharpen:60/q_92/f_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") !important;
-    background-size: cover !important;
-    background-position: 30% 40% !important;
-    left: 30% !important;
-  }
-}
 /* Tablets: the short line wraps before it reaches the building. */
 @media (min-width: 741px) and (max-width: 1024px) {
   #homeView #homePageSubtitle { max-width: 34ch !important; }
@@ -79,14 +66,8 @@
 /* Desktop dashboard layouts use their actual content height. */
 :root {
   --dashboard-sidebar-photo-height: clamp(76px, 10dvh, 112px);
-  --dashboard-sidebar-campus:
-    linear-gradient(180deg, rgba(112, 18, 36, .1), rgba(83, 13, 27, .72)) center bottom / 100% var(--dashboard-sidebar-photo-height) no-repeat,
-    url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto var(--dashboard-sidebar-photo-height) no-repeat,
-    linear-gradient(160deg, #922034, #681424);
-  --dashboard-sidebar-campus-dark:
-    linear-gradient(180deg, rgba(31, 13, 22, .04), rgba(13, 12, 20, .82)) center bottom / 100% var(--dashboard-sidebar-photo-height) no-repeat,
-    url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto var(--dashboard-sidebar-photo-height) no-repeat,
-    linear-gradient(160deg, #571526, #28111b);
+  --dashboard-sidebar-surface: linear-gradient(160deg, #922034, #681424);
+  --dashboard-sidebar-surface-dark: linear-gradient(160deg, #571526, #28111b);
 }
 
 @media (min-width: 1025px) {
@@ -122,12 +103,12 @@
     padding: 14px 10px calc(var(--dashboard-sidebar-photo-height) + 10px) !important;
     border: 0 !important;
     border-radius: 0 !important;
-    background: var(--dashboard-sidebar-campus) !important;
+    background: var(--dashboard-sidebar-surface) !important;
     color: #fff !important;
   }
 
   :root[data-theme="dark"] body :is(.committee-sidebar, .president-sidebar, .student-dashboard-sidebar):not(.mobile-dashboard-drawer) {
-    background: var(--dashboard-sidebar-campus-dark) !important;
+    background: var(--dashboard-sidebar-surface-dark) !important;
     color: #fff !important;
   }
 
@@ -216,10 +197,6 @@
 /* Dashboard rails reach the footer; the content card keeps its natural height. */
 :root:not([data-theme="dark"]) {
   --dashboard-sidebar-photo-height: clamp(96px, 14dvh, 132px);
-  --dashboard-sidebar-campus:
-    linear-gradient(180deg, #861b2c 0%, rgba(134, 27, 44, .99) 18%, rgba(111, 21, 38, .88) 48%, rgba(72, 15, 29, .42) 82%, rgba(72, 15, 29, .20) 100%) center bottom / 100% var(--dashboard-sidebar-photo-height) no-repeat,
-    url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto var(--dashboard-sidebar-photo-height) no-repeat,
-    linear-gradient(160deg, #922034, #681424);
 }
 
 @media (min-width: 1025px) {
@@ -229,13 +206,9 @@
 
 :root[data-theme="dark"] {
   --dashboard-sidebar-photo-height: clamp(96px, 14dvh, 132px);
-  --dashboard-sidebar-campus-dark:
-    linear-gradient(180deg, #28111b 0%, rgba(40, 17, 27, .98) 22%, rgba(40, 17, 27, .82) 52%, rgba(28, 15, 23, .48) 82%, rgba(14, 12, 19, .22) 100%) center bottom / 100% var(--dashboard-sidebar-photo-height) no-repeat,
-    url("https://res.cloudinary.com/dksecydgj/image/upload/v1796119895/miu-activities/static/brand/miu-campus-wide.webp") 46% bottom / auto var(--dashboard-sidebar-photo-height) no-repeat,
-    linear-gradient(160deg, #571526, #28111b);
 }
 
-/* Dashboard sidebars use a clean solid surface; campus photography belongs in page heroes only. */
+/* Dashboard sidebars use a clean solid surface. */
 :root :is(.committee-sidebar, .president-sidebar, .student-dashboard-sidebar, .report-admin-sidebar, .admin-sidebar, .dashboard-sidebar) {
   color: var(--text-main) !important;
   background-image: none !important;
