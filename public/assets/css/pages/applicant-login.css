@@ -81,29 +81,47 @@
 html body main:has(> .login-scene) { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
 .login-scene {
   --login-red: #a20d29;
+  --login-accent: #941b32;
+  --login-paper: #f8f5ef;
+  --login-edge: #e6dcd2;
   display: grid;
   grid-template-columns: 1fr 1.06fr;
   min-height: calc(100svh - 63px);
   padding: 24px 28px 28px 0;
-  background: var(--bg-panel);
+  background: radial-gradient(ellipse at 15% 0%, var(--bg-panel), transparent 62%), var(--login-paper);
+}
+:root[data-theme="dark"] .login-scene {
+  --login-accent: #f596a4;
+  --login-paper: #081322;
+  --login-edge: #2d3b50;
 }
 @media (min-aspect-ratio: 2/1) and (min-width: 1300px) {
   .login-scene { padding-inline: max(28px, 50% - max(640px, 98svh)); }
 }
 .login-scene .login-wrap {
   align-self: center;
-  width: min(400px, 100% - 80px);
-  padding: 24px 0;
+  --inset: clamp(24px, 3.2vw, 46px);
+  max-width: calc(402px + 2 * var(--inset));
+  width: calc(100% - 48px);
+  padding: clamp(30px, 5vh, 50px) var(--inset);
   margin: 0 auto;
-  border: 0;
-  box-shadow: none;
+  border: 1px solid var(--login-edge);
+  border-radius: 26px;
+  background: url("/assets/img/brand/login-globe.svg") right top / 162px auto no-repeat, var(--bg-panel);
+  box-shadow: 0 22px 56px rgb(40 22 12 / .08), 0 3px 8px rgb(40 22 12 / .035);
   overflow: visible;
 }
-.login-scene .login-wrap::before { content: none; }
+.login-scene .login-wrap::before {
+  position: static;
+  display: block;
+  width: 56px;
+  height: 3px;
+  margin-bottom: 16px;
+  background: linear-gradient(90deg, var(--login-accent) 65%, transparent 65% 72%, #bf9555 72%);
+}
 .login-scene #loginTitle {
-  font-size: clamp(2.25rem, 3vw, 3rem);
-  line-height: 1.12;
-  letter-spacing: -.055em;
+  font: 500 clamp(2.65rem, 4vw, 3.6rem)/1.12 Georgia, "Times New Roman", serif;
+  letter-spacing: -.045em;
   text-align: left;
   margin: 0;
 }
@@ -128,10 +146,11 @@ html body main:has(> .login-scene) { width: 100% !important; max-width: none !im
   stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
-  color: var(--text-light);
+  color: var(--login-accent);
   pointer-events: none;
 }
 #studentLoginForm .login-input input {
+  background: color-mix(in srgb, var(--login-paper) 45%, var(--bg-panel));
   min-height: 52px;
   font-size: 1rem;
   padding-left: 46px;
@@ -245,8 +264,9 @@ html:root body .login-campus .login-line {
 }
 @media (max-width: 899px) {
   .login-scene { display: flex; flex-direction: column; padding: 14px 16px 28px; }
-  .login-scene .login-wrap { width: min(400px, 100% - 16px); padding: 24px 0 0; }
-  .login-scene #loginTitle { font-size: 2rem; }
+  .login-scene .login-wrap { --inset: 20px; width: 100%; margin-top: 14px; padding: var(--inset); border-radius: 18px; background-size: 108px auto; }
+  .login-scene .login-wrap::before { margin-bottom: 8px; width: 42px; }
+  .login-scene #loginTitle { font-size: 2.35rem; }
   .login-scene .login-wrap p.sub { margin: 5px 0 22px; font-size: .94rem; }
   #studentLoginForm .field-group { margin-bottom: 16px; }
   .login-scene .login-divider { margin: 18px 0; }
@@ -262,15 +282,16 @@ html:root body .login-campus .login-line {
   .login-scene { padding-block: 10px 16px; }
   .login-campus { height: clamp(100px, 100svh - 510px, 160px); }
   .club-balloon-tag { top: auto; bottom: 100%; }
-  .login-scene .login-wrap { padding-top: 16px; }
-  .login-scene #loginTitle { font-size: 1.75rem; }
+  .login-scene .login-wrap { --inset: 14px; margin-top: 10px; background-size: 86px auto; }
+  .login-scene .login-wrap::before { display: none; }
+  .login-scene #loginTitle { font-size: 2rem; }
   .login-scene .login-wrap p.sub { margin: 4px 0 14px; }
   #studentLoginForm .field-group { margin-bottom: 12px; }
   #studentLoginForm .login-input input, #studentLoginForm #loginSubmitBtn, .login-scene .google-btn { min-height: 46px; }
   .login-scene .login-divider { margin: 12px 0; }
 }
 @media (max-width: 899px) and (max-height: 630px) {
-  .login-scene .login-wrap { padding-top: 12px; }
+  .login-scene .login-wrap { --inset: 12px; padding-top: 8px; margin-top: 6px; }
   .login-scene .login-divider { margin: 8px 0; }
   #studentLoginForm label, #studentLoginForm .login-foot { margin-bottom: 5px; }
 }

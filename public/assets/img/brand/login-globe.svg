@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 150" fill="none">
+  <defs>
+    <linearGradient id="gold" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#b68a48" stop-opacity="0"/>
+      <stop offset="1" stop-color="#b68a48" stop-opacity=".48"/>
+    </linearGradient>
+    <clipPath id="corner"><path d="M0 0h152q28 0 28 28v122H0Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#corner)">
+    <g transform="translate(145 28) rotate(-24)" stroke="url(#gold)">
+      <circle r="112"/>
+      <circle r="104"/>
+      <circle r="92"/>
+      <ellipse rx="82" ry="92"/>
+      <ellipse rx="58" ry="92"/>
+      <ellipse rx="29" ry="92"/>
+      <path d="M0-92V92M-92 0Q0 52 92 0M-87 30Q0 86 87 30M-71 58Q0 106 71 58M-87-30Q0 12 87-30M-71-58Q0-28 71-58"/>
+    </g>
+  </g>
+</svg>
