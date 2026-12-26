@@ -264,7 +264,8 @@ export function Scanner() {
     if (!email.endsWith('@miuegypt.edu.eg')) return;
     const current = () => s.asked === email && ticket === live.current.generation;
     s.lookUp = setTimeout(async () => {
-      try { const found = await api(endpoint('/late') + '?email=' + encodeURIComponent(email)); if (current()) setPerson(found); }
+      const url = endpoint('/late');
+      try { const found = await api(`${url}${url.includes('?') ? '&' : '?'}email=${encodeURIComponent(email)}`); if (current()) setPerson(found); }
       catch (error) { if (current()) setAddFeedback(error.message); }
     }, 300);
   }

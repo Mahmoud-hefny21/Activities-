@@ -14916,7 +14916,7 @@ html body .chat .chat-write textarea:not(#_a, #_b) { flex: 1 1 auto; box-sizing:
 .chat-when { display: grid; flex: none; justify-items: end; gap: 4px; color: var(--text-muted); font-size: .72rem; }
 .president-quick-card .sidebar-unread-badge { margin: 0 0 0 6px; }
 .portal-profile-actions .sidebar-unread-badge { margin: 0 0 0 auto; color: #fff !important; }
-.portal-profile-actions .sidebar-unread-badge + [aria-hidden] { margin-left: 10px !important; }
+.portal-profile-actions .sidebar-unread-badge:not([hidden]) + [aria-hidden] { margin-left: 10px !important; }
 /* Every chat popup has one size, the administrator's too: nothing moves between the list, a search and a chat. */
 html body dialog.site-dialog:has(.chat), html body dialog.ad-dialog.is-chat { --chat-height: min(720px, 100dvh - 48px); width: min(620px, calc(100vw - 32px)) !important; height: var(--chat-height) !important; max-height: none !important; }
 html body dialog.site-dialog:has(.chat) .site-dialog-inner { height: 100%; max-height: none; }
