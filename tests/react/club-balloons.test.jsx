@@ -12,18 +12,18 @@ const names = root => [...root.querySelectorAll('.club-balloon-tag')].map(tag =>
 test('each balloon is a different club, and a club without a logo has none', async () => {
   answer([...clubs, { id: 11, name: 'No logo', image: '' }]);
   const { container } = await act(async () => render(<ClubBalloons />));
-  expect(names(container)).toHaveLength(7);
-  expect(new Set(names(container)).size).toBe(7);
+  expect(names(container)).toHaveLength(4);
+  expect(new Set(names(container)).size).toBe(4);
   expect(names(container)).not.toContain('No logo');
   expect(container.querySelector('.login-line').getAttribute('aria-hidden')).toBe('true');
   expect(container.querySelector('.club-balloon').getAttribute('aria-label')).toBe(names(container)[0]);
 });
 
 test('only open clubs are shown, and a tap opens the club', async () => {
-  answer(clubs.map(club => ({ ...club, status: [2, 5].includes(club.id) ? 'open' : 'closed' })));
+  answer(clubs.map(club => ({ ...club, status: [2, 5, 6, 8, 9].includes(club.id) ? 'open' : 'closed' })));
   const { container } = await act(async () => render(<ClubBalloons />));
-  expect(names(container).sort()).toEqual(['Club 2', 'Club 5']);
-  expect([...container.querySelectorAll('a.club-balloon')].map(link => link.getAttribute('href')).sort()).toEqual(['/?club=2', '/?club=5']);
+  expect(names(container)).toEqual(['Club 2', 'Club 5', 'Club 6', 'Club 8']);
+  expect([...container.querySelectorAll('a.club-balloon')].map(link => link.getAttribute('href'))).toEqual(['/?club=2', '/?club=5', '/?club=6', '/?club=8']);
 });
 
 test('without the clubs the sign-in form still works', async () => {

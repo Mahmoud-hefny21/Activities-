@@ -216,9 +216,9 @@ html:root body .login-campus .login-line {
 .club-wall { display: flex; justify-content: center; gap: 1cqw; margin-top: 3.5cqh; }
 .club-balloon {
   position: relative;
-  width: min(7cqw, 6.3cqh);
+  width: min(6.4cqw, 5.8cqh);
   aspect-ratio: 1;
-  border-radius: 50%;
+  border-radius: 24%;
 }
 .club-balloon:is(:hover, :focus-visible) { z-index: 1; }
 .club-balloon:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
@@ -227,8 +227,9 @@ html:root body .login-campus .login-line {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: 50%;
-  border: 2px solid #fff;
+  aspect-ratio: 1;
+  object-fit: contain;
+  border-radius: 24%;
   background: white;
   box-shadow: 0 3px 8px rgb(50 0 10 / .2);
 }
@@ -270,8 +271,7 @@ html:root body .login-campus .login-line {
   .login-campus::before { left: 39%; background-position: center 61%; mask-image: linear-gradient(90deg, transparent, black 28%); }
   html:root body .login-campus .login-line { margin: 0 0 0 5%; font-size: min(5.7cqw, 17cqh, 2.5rem); text-align: left; }
   .club-wall { justify-content: flex-start; gap: 6px; margin: min(5cqw, 12cqh, 28px) 0 0 5%; }
-  .club-balloon { width: clamp(28px, min(10cqw, 24cqh), 48px); }
-  .club-balloon:nth-child(n + 5) { display: none; }
+  .club-balloon { width: clamp(26px, min(8.6cqw, 21cqh), 42px); }
 }
 @media (max-width: 899px) and (max-height: 740px) {
   .login-scene { padding-block: 10px 16px; }
