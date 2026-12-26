@@ -15494,10 +15494,16 @@ html[data-theme="dark"] body .nav-profile-dropdown #headerAttendanceScannerLink 
 @media (max-width: 1024px) { html body:not(.admin-v2):has(> #site-footer) { min-height: calc(100dvh + 240px); } }
 
 /* The Faculty Advisor's "Club members" panel: the president's list (15-club-members.css) on the page instead of in a window. */
-.club-members-panel:not(#a#b) .member-dialog-toolbar { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; gap: 2px 12px !important; padding: 0 0 4px !important; border: 0; }
-.club-members-panel:not(#a#b) .member-dialog-toolbar h2 { margin: 0; }
-.club-members-panel:not(#a#b) #memberRosterCount { grid-area: 2 / 1 !important; }
-.club-members-panel:not(#a#b) #downloadMembersExcelBtn { grid-area: 1 / 2 / 3 !important; align-self: center; width: auto !important; }
+.club-members-panel:not(#a#b) .member-dialog-toolbar { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; gap: 3px 12px !important; position: relative; margin-bottom: 4px !important; padding: 0 0 0 13px !important; border: 0; }
+/* The red line stands beside both the title and the number under it. */
+.club-members-panel:not(#a#b) .member-dialog-toolbar::before { content: ""; position: absolute; inset: 2px auto 2px 0; width: 4px; border-radius: 4px; background: linear-gradient(180deg, #a51c30, #6f1524); }
+.club-members-panel:not(#a#b) .member-dialog-toolbar h2::before { content: none !important; }
+.club-members-panel:not(#a#b) .member-dialog-toolbar h2 { margin: 0 !important; padding: 0 !important; line-height: 1.25; }
+.club-members-panel:not(#a#b) #memberRosterCount { grid-area: 2 / 1 !important; font-size: .82rem; line-height: 1.3; }
+.club-members-panel:not(#a#b) #downloadMembersExcelBtn { grid-area: 1 / 2 / 3 !important; align-self: center; width: auto !important; min-height: 36px; padding: 7px 14px !important; font-size: .8rem !important; }
+.club-members-panel:not(#a#b) .member-intake-details > summary { min-height: 0; padding: 4px 0; border: 0; background: none; color: var(--primary-700); font-size: .82rem; }
+:root[data-theme="dark"] .club-members-panel:not(#a#b) .member-intake-details > summary { color: #f4a1aa; }
+.club-members-panel:not(#a#b) .member-roster-card > div:first-child > .member-activity { font-size: .82rem; }
 /* One card: name, then role and committee on one line, then activity; the two buttons are quiet, since every card has them. */
 .club-members-panel:not(#a#b) .member-roster-card > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
 .club-members-panel:not(#a#b) .member-roster-card > div:first-child > :is(strong, .member-activity, .member-intake-details) { flex: 1 0 100%; min-width: 0; margin: 0; }

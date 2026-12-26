@@ -37,7 +37,7 @@ export function sortMembers(members, mode = 'role') {
   return [...members].sort((a, b) => { for (const compare of order) { const result = compare(a, b); if (result) return result; } return 0; });
 }
 
-function MemberDetails({ member }) {
+function MemberDetails({ member, title = 'Student and interview details' }) {
   const answers = Array.isArray(member.interviewAnswers) ? member.interviewAnswers : [];
   const profile = [
     member.universityId && 'MIU ID: ' + (window.MiuStudentFields?.displayMiuId(member.universityId, member.email) ?? member.universityId),
@@ -45,7 +45,7 @@ function MemberDetails({ member }) {
   ].filter(Boolean).join(' \u00b7 ');
   if (!(profile || member.motivation || answers.length || member.interviewNotes || member.interviewRating)) return null;
   return <details className="member-intake-details">
-    <summary>Student and interview details</summary>
+    <summary>{title}</summary>
     {profile ? <p>{profile}</p> : null}
     {member.motivation ? <p>Motivation: {text(member.motivation)}</p> : null}
     {answers.map((answer, index) => <p key={index}>{text(answer.label || 'Interview answer')}: {text(answer.value || '\u2014')}</p>)}
@@ -274,8 +274,8 @@ function MemberCard({ member, options, president, base, advisor, clubPresident, 
       }} /> : <>
         <div>
           <strong>{text(member.name)}</strong><p>{String(member.position || 'Member')}{member.unassignedFrom ? ` · General member, was in ${member.unassignedFrom}` : ''}</p>
-          {advisor ? <><span className="member-type-pill">{badge}</span><MemberActivity activity={member.activity} /></> : null}
-          <MemberDetails member={member} />
+          {advisor ? <><span className="member-type-pill">{/^board$/i.test(member.committee || '') ? 'Board' : badge}</span><MemberActivity activity={member.activity} /></> : null}
+          <MemberDetails member={member} title={advisor ? 'Details' : undefined} />
         </div>
         <div className="member-roster-actions">
           {advisor ? null : <span className="member-type-pill">{badge}</span>}
