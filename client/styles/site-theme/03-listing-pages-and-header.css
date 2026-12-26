@@ -637,15 +637,19 @@ footer.site-footer .footer-bottom {
 }
 
 :root[data-theme=dark] .miu-ref-hero-title {
-  color: #fff4f4
+  color: #fff
 }
 
-:root[data-theme=dark] .miu-ref-hero-title em, :root[data-theme=dark] .miu-ref-hero-title.is-burgundy, :root[data-theme=dark] .miu-ref-section-head .miu-ref-section-meta {
+:root[data-theme=dark] .miu-ref-hero-title em, :root[data-theme=dark] .miu-ref-hero-title.is-burgundy {
+  color: var(--hero-accent)
+}
+
+:root[data-theme=dark] .miu-ref-section-head .miu-ref-section-meta {
   color: var(--miu-dark-accent)
 }
 
 :root[data-theme=dark] .miu-ref-hero-title::before {
-  background: linear-gradient(126deg, transparent 38%, #ff8d99 40% 58%, transparent 60%) 2px 0/10px 10px no-repeat, linear-gradient(156deg, transparent 38%, #ff8d99 40% 58%, transparent 60%)0 8px/13px 7px no-repeat, linear-gradient(14deg, transparent 38%, #ff8d99 40% 58%, transparent 60%) 2px 15px/11px 7px no-repeat
+  background: linear-gradient(126deg, transparent 38%, var(--hero-accent) 40% 58%, transparent 60%) 2px 0/10px 10px no-repeat, linear-gradient(156deg, transparent 38%, var(--hero-accent) 40% 58%, transparent 60%)0 8px/13px 7px no-repeat, linear-gradient(14deg, transparent 38%, var(--hero-accent) 40% 58%, transparent 60%) 2px 15px/11px 7px no-repeat
 }
 
 .miu-ref-toolbar {

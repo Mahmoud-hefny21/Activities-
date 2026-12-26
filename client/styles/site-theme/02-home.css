@@ -86,16 +86,11 @@
 }
 
 :root[data-theme=dark] #homeView #homePageTitle {
-  color: #fff6f4 !important
+  color: #fff !important
 }
 
-/* Dark hero highlight: rose to soft peach, the site's accent with a warm finish. */
 :root[data-theme=dark] #homeView .miu-hero-line em {
-  color: var(--miu-dark-accent);
-  background: linear-gradient(100deg, #ff7f95 0%, #ffb3a1 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent
+  color: var(--hero-accent)
 }
 
 #homeView .miu-hero-copy p {
@@ -103,10 +98,6 @@
   max-width: 31ch;
   font-size: clamp(.78rem, 1.5vw, 1rem);
   line-height: 1.4
-}
-
-:root[data-theme=dark] #homeView .miu-hero-copy p {
-  color: #f0d9de !important
 }
 
 #homeView .miu-hero-actions {

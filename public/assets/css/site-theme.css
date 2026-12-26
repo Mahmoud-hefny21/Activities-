@@ -619,16 +619,11 @@ dialog::backdrop {
 }
 
 :root[data-theme=dark] #homeView #homePageTitle {
-  color: #fff6f4 !important
+  color: #fff !important
 }
 
-/* Dark hero highlight: rose to soft peach, the site's accent with a warm finish. */
 :root[data-theme=dark] #homeView .miu-hero-line em {
-  color: var(--miu-dark-accent);
-  background: linear-gradient(100deg, #ff7f95 0%, #ffb3a1 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent
+  color: var(--hero-accent)
 }
 
 #homeView .miu-hero-copy p {
@@ -636,10 +631,6 @@ dialog::backdrop {
   max-width: 31ch;
   font-size: clamp(.78rem, 1.5vw, 1rem);
   line-height: 1.4
-}
-
-:root[data-theme=dark] #homeView .miu-hero-copy p {
-  color: #f0d9de !important
 }
 
 #homeView .miu-hero-actions {
@@ -2200,15 +2191,19 @@ footer.site-footer .footer-bottom {
 }
 
 :root[data-theme=dark] .miu-ref-hero-title {
-  color: #fff4f4
+  color: #fff
 }
 
-:root[data-theme=dark] .miu-ref-hero-title em, :root[data-theme=dark] .miu-ref-hero-title.is-burgundy, :root[data-theme=dark] .miu-ref-section-head .miu-ref-section-meta {
+:root[data-theme=dark] .miu-ref-hero-title em, :root[data-theme=dark] .miu-ref-hero-title.is-burgundy {
+  color: var(--hero-accent)
+}
+
+:root[data-theme=dark] .miu-ref-section-head .miu-ref-section-meta {
   color: var(--miu-dark-accent)
 }
 
 :root[data-theme=dark] .miu-ref-hero-title::before {
-  background: linear-gradient(126deg, transparent 38%, #ff8d99 40% 58%, transparent 60%) 2px 0/10px 10px no-repeat, linear-gradient(156deg, transparent 38%, #ff8d99 40% 58%, transparent 60%)0 8px/13px 7px no-repeat, linear-gradient(14deg, transparent 38%, #ff8d99 40% 58%, transparent 60%) 2px 15px/11px 7px no-repeat
+  background: linear-gradient(126deg, transparent 38%, var(--hero-accent) 40% 58%, transparent 60%) 2px 0/10px 10px no-repeat, linear-gradient(156deg, transparent 38%, var(--hero-accent) 40% 58%, transparent 60%)0 8px/13px 7px no-repeat, linear-gradient(14deg, transparent 38%, var(--hero-accent) 40% 58%, transparent 60%) 2px 15px/11px 7px no-repeat
 }
 
 .miu-ref-toolbar {
@@ -14168,8 +14163,8 @@ html.clubs-page #categoryChips:empty::before {
   border-radius: 1em;
   background: #a8202f;
 }
-:root[data-theme=dark] #homeView .miu-hero-copy #homePageSubtitle { color: #f6cfd2 !important; }
-:root[data-theme=dark] #homeView .miu-hero-copy #homePageSubtitle::before { background: var(--miu-dark-accent); }
+:root[data-theme=dark] #homeView .miu-hero-copy #homePageSubtitle { color: #dce5f2 !important; }
+:root[data-theme=dark] #homeView .miu-hero-copy #homePageSubtitle::before { background: var(--hero-accent); }
 @media (max-width: 740px) {
   #homeView .miu-hero-copy #homePageSubtitle { margin-block: 10px 13px; padding-left: .65em; font-size: .75rem; line-height: 1.25; letter-spacing: -.02em; }
 }
@@ -14217,7 +14212,7 @@ html body :is(.collab-logos img, .collab-mark img, .feed-club-list img, .fq-resu
   --photo-shift: 0%;
   --photo-fade: linear-gradient(90deg, transparent 0%, rgb(0 0 0/.001) 2.7%, rgb(0 0 0/.009) 5.4%, rgb(0 0 0/.027) 8.1%, rgb(0 0 0/.058) 10.8%, rgb(0 0 0/.104) 13.5%, rgb(0 0 0/.163) 16.2%, rgb(0 0 0/.235) 18.9%, rgb(0 0 0/.317) 21.6%, rgb(0 0 0/.407) 24.3%, rgb(0 0 0/.5) 27%, rgb(0 0 0/.593) 29.7%, rgb(0 0 0/.683) 32.4%, rgb(0 0 0/.765) 35.1%, rgb(0 0 0/.837) 37.8%, rgb(0 0 0/.896) 40.5%, rgb(0 0 0/.942) 43.2%, rgb(0 0 0/.973) 45.9%, rgb(0 0 0/.991) 48.6%, rgb(0 0 0/.999) 51.3%, #000 54%);
 }
-:root[data-theme=dark] { --hero-sky: linear-gradient(180deg, #14304b 0%, #11233a 50%, #0e1828 100%); }
+:root[data-theme=dark] { --hero-accent: #ff5f6b; --hero-sky: linear-gradient(180deg, #14304b 0%, #11233a 50%, #0e1828 100%); }
 @media (max-width: 740px) {
   :root {
     --photo-ratio: 2.12;
@@ -14293,8 +14288,8 @@ html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .club
   border-radius: 1em;
   background: #a8202f;
 }
-:root[data-theme=dark] body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .admin-eyebrow { color: #f6cfd2 !important; }
-:root[data-theme=dark] body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .admin-eyebrow::before { background: var(--miu-dark-accent); }
+:root[data-theme=dark] body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .admin-eyebrow { color: #dce5f2 !important; }
+:root[data-theme=dark] body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) .admin-eyebrow::before { background: var(--hero-accent); }
 @media (min-width: 741px) {
   html body .miu-ref-hero.miu-ref-hero:is(main > *, main > .events-page > *, .clubs-page-hero) {
     --hero-gutter: clamp(32px, 6vw, 112px);
