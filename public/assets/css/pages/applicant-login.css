@@ -120,6 +120,7 @@ html body main:has(> .login-scene) { width: 100% !important; max-width: none !im
 .login-scene .login-wrap p.sub { text-align: left; font-size: 1rem; margin: 10px 0 32px; }
 .login-scene .google-btn { min-height: 48px; border-radius: 24px; font-size: .95rem; font-weight: 550; }
 .login-scene #googleLoginHint { margin: 0 0 14px; }
+.login-scene .login-rule { height: 1px; margin: 18px 0; border: 0; background: var(--login-edge); }
 /* In the navy of the campus picture next to it. */
 .login-scene .login-contact {
   display: flex;
@@ -127,7 +128,6 @@ html body main:has(> .login-scene) { width: 100% !important; max-width: none !im
   justify-content: center;
   gap: 8px;
   min-height: 44px;
-  margin-top: 14px;
   border: 1px solid #2b5275;
   border-radius: 24px;
   background: #0c2c46;
