@@ -75,3 +75,73 @@
       }
       /* While the server checks the chosen Google account: dim the button and block a second click. */
       #googleLoginArea.is-busy #googleLoginButton { opacity: .55; pointer-events: none; transition: opacity .15s ease; }
+
+/* The student sign-in page: the campus, the clubs as balloons (club-balloons.jsx) and the form beside them.
+   On a phone the picture is a band above the form. */
+html body main:has(> .login-scene) { width: 100% !important; max-width: none !important; margin: 0 !important; padding: 0 !important; }
+.login-scene { --balloon: 62px; position: relative; display: flex; flex-direction: column; padding: 0 16px 32px; }
+.login-scene .login-wrap { z-index: 1; margin: -34px auto 0; }
+.login-campus {
+  position: relative;
+  order: -1;
+  height: 250px;
+  margin-inline: -16px;
+  overflow: hidden;
+  background: #3f93e6 url(https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp) 45% 100% / cover no-repeat;
+  user-select: none;
+}
+.login-lawn { display: none; }
+.club-balloon {
+  position: absolute;
+  left: clamp(66px, calc(var(--x) * 1%), calc(100% - 66px)); /* room for a long name at the edge */
+  top: calc(var(--y) * 1%);
+  width: calc(var(--balloon) * var(--size));
+  margin-left: calc(var(--balloon) * var(--size) / -2);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.club-balloon.is-leaving { pointer-events: none; }
+.club-balloon-sway { display: flex; flex-direction: column; align-items: center; transform-origin: 50% 100%; }
+.club-balloon img { display: block; width: 100%; height: auto; aspect-ratio: 1; border: 3px solid #fff; border-radius: 50%; background: #fff; box-shadow: 0 8px 18px rgb(20 40 80 / .28); }
+/* The string, then the name tag on its end. */
+.club-balloon-sway::before { content: ""; order: 1; width: 2px; height: calc(var(--balloon) * .26); background: #fff; }
+.club-balloon-tag { order: 2; padding: 2px 7px; border-radius: 4px; background: #fff; color: #7b1427; font-size: .66rem; font-weight: 700; line-height: 1.35; white-space: nowrap; }
+:root[data-theme="dark"] .login-campus { background-image: linear-gradient(rgb(8 14 40 / .74), rgb(8 14 40 / .5)), url(https://res.cloudinary.com/dksecydgj/image/upload/f_auto,q_auto/v1796119895/miu-activities/static/brand/miu-campus-wide.webp); }
+@keyframes balloon-rise { from { transform: translateY(480px); opacity: 0; } }
+@keyframes balloon-leave { to { transform: translate(24px, -640px) rotate(8deg); } }
+@keyframes balloon-settle { 25% { transform: rotate(-5deg); } 50% { transform: rotate(4deg); } 75% { transform: rotate(-2deg); } }
+@keyframes balloon-nod { 30% { transform: rotate(-5deg); } 70% { transform: rotate(4deg); } }
+@media (max-width: 899px) {
+  .club-balloon:nth-of-type(n + 5) { display: none; }
+  .club-balloon { left: clamp(66px, calc((var(--x) - 45) * 1.9%), calc(100% - 66px)); }
+}
+@media (min-width: 900px) {
+  .login-scene { --balloon: clamp(84px, 7.6vw, 124px); justify-content: center; min-height: calc(100vh - 64px); padding: 28px clamp(32px, 6vw, 112px); }
+  .login-scene .login-wrap { margin: 0; }
+  .login-campus { position: absolute; inset: 0; height: auto; margin: 0; background-position: 58% 100%; }
+  .club-balloon-tag { font-size: .76rem; }
+  /* Painted on the grass, like the lines of a pitch. */
+  html:root body .login-campus .login-lawn {
+    display: block;
+    position: absolute;
+    right: 5%;
+    bottom: 3%;
+    margin: 0;
+    color: #fff !important;
+    font-size: clamp(2.2rem, 4.1vw, 4.4rem);
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -.03em;
+    text-align: center;
+    text-shadow: 0 0 18px rgb(20 60 10 / .55);
+    transform: perspective(420px) rotateX(34deg);
+    transform-origin: 50% 100%;
+  }
+}
+/* They rise, settle and stay still: motion that never stops would need a pause button. */
+@media (prefers-reduced-motion: no-preference) {
+  .club-balloon { animation: balloon-rise 1.5s cubic-bezier(.2, .75, .3, 1) calc(var(--turn) * 90ms) backwards; }
+  .club-balloon-sway { animation: balloon-settle 3.4s ease-in-out calc(var(--turn) * 90ms); }
+  .club-balloon:hover .club-balloon-sway { animation: balloon-nod .9s ease-in-out; }
+  .club-balloon.is-leaving { animation: balloon-leave .8s cubic-bezier(.5, 0, .85, .5) forwards; }
+}

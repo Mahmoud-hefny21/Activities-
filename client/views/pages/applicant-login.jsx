@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { googleReturnTarget, studentReturnTarget } from '../../lib/return-target.mjs';
 import { PasswordInput } from '../../components/shared/password-input.jsx';
 import { asset, SiteHead } from '../../components/shared/page-head.jsx';
-import { MIU_LOGO } from '../../lib/brand.js';
+import { ClubBalloons } from '../../components/student/club-balloons.jsx';
 export const htmlProps = { "lang": "en" };
 
 export const Head = () => <SiteHead title="Sign in · MIU Activities" styles={['pages/applicant-login', 'modal-controls']} />;
@@ -38,7 +38,6 @@ async function accountSignedIn() {
     return response.ok && (await response.json()).authenticated === true;
   } catch { return false; }
 }
-const LOGO_DARK = '/assets/img/brand/miu-logo-dark.webp';
 const STAFF_NOTE = 'Signed in as staff. Student actions require your MIU Google account.';
 
 // Same wording as the header: "Sign In" the first time, "Login" once this browser has signed in before.
@@ -218,34 +217,35 @@ export function App() {
   }
 
   return (
-    <div className="login-wrap">
-      <img className="club-login-miu-logo login-logo-light" src={MIU_LOGO} width="1940" height="800" alt="MIU logo" />
-      <img className="club-login-miu-logo login-logo-dark" src={LOGO_DARK} width="1940" height="800" alt="MIU logo" />{' '}
-      <h1 id="loginTitle">{wording}</h1>{' '}
-      <p className="sub">Sign in with your MIU account.</p>{' '}
-      <form id="studentLoginForm" onSubmit={submit}>
-        <div className="field-group">
-          <label htmlFor="uniId">Email</label>{' '}
-          <input id="uniId" name="email" type="email" placeholder="name@miuegypt.edu.eg" autoComplete="username" autoCapitalize="none" spellCheck="false" required ref={emailRef} />
-        </div>{' '}
-        <div className="field-group has-password-toggle">
-          <label htmlFor="uniPassword">Password</label>{' '}
-          <PasswordInput id="uniPassword" name="password" placeholder="••••••••" autoComplete="current-password" required ref={passwordRef} />
-        </div>{' '}
-        <button className="primary-btn" type="submit" id="loginSubmitBtn">{wording}</button>
-      </form>{' '}
-      <p className="login-foot u-end-note"><a href="/pages/forgot-password.html">Forgot password?</a></p>{' '}
-      <p id="loginFeedback" className={'admin-feedback' + (feedback.error ? ' is-error' : '')} aria-live="polite">{feedback.text}</p>{' '}
-      <div id="googleLoginArea" className={google.busy ? 'is-busy' : undefined} aria-busy={google.busy ? 'true' : undefined}>
-        <div className="login-divider">OR</div>{' '}
-        <p id="googleLoginHint" className="login-foot" hidden={!staffNote}>{staffNote ? STAFF_NOTE : null}</p>{' '}
-        <div id="googleLoginButton" className="miu-google-button" ref={buttonHostRef}></div>{' '}
-        <button id="googleUnavailableButton" className="google-btn" type="button" hidden={!fallback}
-          onClick={() => setGoogle({ text: 'Google sign-in is not enabled on this server.', error: true, busy: false })}>
-          {' '}<GoogleIcon />{' '}Sign in with Google{' '}
-        </button>{' '}
-        <p id="googleLoginFeedback" className={'admin-feedback' + (google.error ? ' is-error' : '')} aria-live="polite">{google.text}</p>
+    <div className="login-scene">
+      <div className="login-wrap">
+        <h1 id="loginTitle">{wording}</h1>{' '}
+        <p className="sub">Sign in with your MIU account.</p>{' '}
+        <form id="studentLoginForm" onSubmit={submit}>
+          <div className="field-group">
+            <label htmlFor="uniId">Email</label>{' '}
+            <input id="uniId" name="email" type="email" placeholder="name@miuegypt.edu.eg" autoComplete="username" autoCapitalize="none" spellCheck="false" required ref={emailRef} />
+          </div>{' '}
+          <div className="field-group has-password-toggle">
+            <label htmlFor="uniPassword">Password</label>{' '}
+            <PasswordInput id="uniPassword" name="password" placeholder="••••••••" autoComplete="current-password" required ref={passwordRef} />
+          </div>{' '}
+          <button className="primary-btn" type="submit" id="loginSubmitBtn">{wording}</button>
+        </form>{' '}
+        <p className="login-foot u-end-note"><a href="/pages/forgot-password.html">Forgot password?</a></p>{' '}
+        <p id="loginFeedback" className={'admin-feedback' + (feedback.error ? ' is-error' : '')} aria-live="polite">{feedback.text}</p>{' '}
+        <div id="googleLoginArea" className={google.busy ? 'is-busy' : undefined} aria-busy={google.busy ? 'true' : undefined}>
+          <div className="login-divider">OR</div>{' '}
+          <p id="googleLoginHint" className="login-foot" hidden={!staffNote}>{staffNote ? STAFF_NOTE : null}</p>{' '}
+          <div id="googleLoginButton" className="miu-google-button" ref={buttonHostRef}></div>{' '}
+          <button id="googleUnavailableButton" className="google-btn" type="button" hidden={!fallback}
+            onClick={() => setGoogle({ text: 'Google sign-in is not enabled on this server.', error: true, busy: false })}>
+            {' '}<GoogleIcon />{' '}Sign in with Google{' '}
+          </button>{' '}
+          <p id="googleLoginFeedback" className={'admin-feedback' + (google.error ? ' is-error' : '')} aria-live="polite">{google.text}</p>
+        </div>
       </div>
+      <ClubBalloons />
     </div>
   );
 }
