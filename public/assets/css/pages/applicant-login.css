@@ -44,8 +44,9 @@
       .login-divider { display: flex; align-items: center; gap: 12px; margin: 16px 0; color: var(--text-light); font-size: .76rem; font-weight: 750; letter-spacing: .06em; }
       .login-divider::before, .login-divider::after { content: ''; flex: 1; height: 1px; background: var(--border-color); }
       #googleLoginArea { box-sizing: border-box; width: 100%; min-width: 0; }
-      .miu-google-button { display: flex; justify-content: center; width: 100%; min-width: 0; max-width: 400px; margin-inline: auto; border-radius: 999px; overflow: hidden; }
-      .miu-google-button > div { max-width: 100%; }
+      /* Google's frame has transparent margins outside the visible pill. Let it center at its own width. */
+      .miu-google-button { display: flex; align-items: center; justify-content: center; width: 100%; min-width: 0; max-width: 400px; margin-inline: auto; border-radius: 999px; }
+      .miu-google-button > div { flex: none; }
       .miu-google-button iframe { max-width: none; }
       .miu-google-button:focus-within { outline: 2px solid var(--border-focus); outline-offset: 2px; }
       .google-btn { box-sizing: border-box; width: 100%; min-height: 44px; display: flex; align-items: center; justify-content: center; gap: 10px; background: #fff; border: 1px solid #dadce0; padding: 8px 14px; border-radius: 12px; font-weight: 650; cursor: pointer; color: #1f1f1f; transition: background-color .15s ease, border-color .15s ease; }

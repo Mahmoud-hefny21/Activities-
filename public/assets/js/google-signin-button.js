@@ -4,7 +4,7 @@
     let frame;
     const render = () => {
       const availableWidth = Math.min(400, Math.floor(host.clientWidth));
-      if (availableWidth < 120 || Math.abs(availableWidth - width) < 4) return;
+      if (availableWidth < 120 || availableWidth === width) return;
       width = availableWidth;
       host.replaceChildren();
       window.google.accounts.id.renderButton(host, {
