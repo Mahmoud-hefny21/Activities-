@@ -310,7 +310,7 @@ export function initializeBottomBar() {
       entry('Events', 'events', '/pages/events.html'),
       entry('Feed', 'feed', '/pages/feed.html'),
       entry('Saved', 'saved', '/pages/saved.html'),
-      entry('Explore Clubs', 'users', '/clubs'),
+      entry('Explore clubs', 'users', '/clubs'),
       entry('Calendar', 'calendar', '/#calendar'),
       entry('Sponsors', 'sponsors', '/pages/sponsors.html'),
       entry('Booths', 'booths', '/pages/booths.html'),

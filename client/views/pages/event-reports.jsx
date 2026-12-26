@@ -1,6 +1,6 @@
 // The page at /pages/event-reports.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
-import { api as requestJson } from '../../lib/helpers.js';
+import { api as requestJson, dateTime } from '../../lib/helpers.js';
 import { ToolHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
@@ -22,7 +22,7 @@ export function Body() {
 export const panel = 'mountEventReports';
 const FIELDS = { summary: 'Event summary', objectives: 'Objectives', activities: 'Activities', outcomes: 'Outcomes', lessonsLearned: 'Lessons learned' };
 const count = value => value === null ? 'Unavailable' : String(value);
-const when = value => new Date(value).toLocaleString();
+const when = dateTime;
 
 const api = (path, options) => requestJson('/api/event-reports' + path, options, 'Reporting request failed.');
 

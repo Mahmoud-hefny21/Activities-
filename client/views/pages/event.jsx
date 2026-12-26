@@ -10,7 +10,7 @@ export const htmlProps = { "lang": "en" };
 export const bodyProps = { "className": "dedicated-event-body" };
 
 export const Head = () => (
-  <SiteHead title="Event - MIU Activities" live
+  <SiteHead title="Event · MIU Activities" live
     styles={['pages/events', 'modal-controls']}
     late={['pages/portal-details']} />
 );
@@ -86,7 +86,7 @@ export function App() {
         if (signature.current !== next) {
           signature.current = next;
           setView({ event, clubName: event.organization?.name || 'Misr International University', imageEvent: { ...event, university: true } });
-          document.title = (event.title || 'University Event') + ' · MIU Activities';
+          document.title = (event.title || 'University event') + ' · MIU Activities';
         }
         setStatus('');
       } catch (error) {
@@ -118,11 +118,11 @@ export function App() {
   const date = event ? dateParts(event.date) : null;
   let audience = null, registration = null;
   if (event && university) {
-    if (event.registrationEnabled === true) audience = event.attendanceAudience === 'members' ? 'Registration and QR check-in are limited to current members of any MIU club.' : 'Open to all university students, including non-members.';
+    if (event.registrationEnabled === true) audience = event.attendanceAudience === 'members' ? 'Open to MIU club members only.' : 'Open to all MIU students.';
     const endpoint = '/api/university-content/' + event.id + '/registrations';
     registration = { hidden: event.registrationEnabled !== true, endpoint, mode: 'student' };
   } else if (event) {
-    if (event.registrationEnabled !== false) audience = event.attendanceAudience === 'members' ? 'Registration and QR check-in are limited to current club members.' : 'Open to all university students, including non-members.';
+    if (event.registrationEnabled !== false) audience = event.attendanceAudience === 'members' ? 'Open to members of this club only.' : 'Open to all MIU students.';
     registration = { hidden: event.registrationEnabled === false, mode: 'student',
       endpoint: `/api/events/${clubId}/${eventIndex}/registrations${event.requestId > 0 ? '?eventRequestId=' + event.requestId : ''}` };
   }
@@ -164,7 +164,7 @@ export function App() {
           {' '}
           {audience && <p className="event-timeline-location">{audience}</p>}
           <section className="portal-event-about" aria-labelledby="eventPageAboutTitle" hidden={!event?.description}>
-            <h2 id="eventPageAboutTitle">About the Event</h2>
+            <h2 id="eventPageAboutTitle">About the event</h2>
             {' '}
             <p id="eventPageDescription" className="event-page-description">{event?.description || ''}</p>
           </section>

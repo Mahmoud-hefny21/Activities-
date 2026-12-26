@@ -34,7 +34,7 @@ export function Body() {
           <div className="speaker-public-brand" aria-label="Misr International University Clubs">
             <img className="brand-logo" src={MIU_SEAL_SMALL} alt="Misr International University logo" />
             {' '}
-            <span className="speaker-public-brand-copy">University Speaker Request</span>
+            <span className="speaker-public-brand-copy">University speaker request</span>
           </div>
           {' '}
           <div className="nav-right" aria-label="Display settings"></div>
@@ -163,7 +163,7 @@ export function App() {
         <header className="miu-ref-hero">
           <div className="miu-ref-hero-copy">
             <span className="admin-eyebrow">MIU ACTIVITIES · SPEAKER INVITATION</span>
-            <h1 className="miu-ref-hero-title">Speaker Proposal</h1>
+            <h1 className="miu-ref-hero-title">Speaker proposal</h1>
             <p id="speakerInviteClubName" className="speaker-request-meta">{hostLabel}</p>
           </div>
         </header>
@@ -171,13 +171,13 @@ export function App() {
         <section id="speakerInviteFormPanel" className="speaker-panel" hidden={!invite}>
           <form id="publicSpeakerForm" ref={formRef} onSubmit={submit} aria-busy={busy || undefined}>
             <p className="speaker-form-guidance">All fields are required unless marked optional.</p>
-            <label>Full Name<input name="fullName" minLength="2" maxLength="160" autoComplete="name" required /></label>
-            <label>{'Job Title & Company'}<input name="jobTitleCompany" minLength="2" maxLength="300" autoComplete="organization-title" required /></label>
-            <label>Email Address<input name="email" type="email" maxLength="254" autoComplete="email" required /></label>
-            <label><Optional>LinkedIn Profile</Optional><input name="linkedinProfile" type="url" maxLength="500" autoComplete="url" placeholder="https://www.linkedin.com/in/..." /></label>
-            <label>Proposed Talk Topic<input name="proposedTopic" minLength="3" maxLength="300" required /></label>
-            <label><Optional>Short Bio</Optional><textarea name="shortBio" maxLength="2000" rows="3" /></label>
-            <label>Preferred Session Format
+            <label>Full name<input name="fullName" minLength="2" maxLength="160" autoComplete="name" required /></label>
+            <label>{'Job title & company'}<input name="jobTitleCompany" minLength="2" maxLength="300" autoComplete="organization-title" required /></label>
+            <label>Email address<input name="email" type="email" maxLength="254" autoComplete="email" required /></label>
+            <label><Optional>LinkedIn profile</Optional><input name="linkedinProfile" type="url" maxLength="500" autoComplete="url" placeholder="https://www.linkedin.com/in/..." /></label>
+            <label>Proposed talk topic<input name="proposedTopic" minLength="3" maxLength="300" required /></label>
+            <label><Optional>Short bio</Optional><textarea name="shortBio" maxLength="2000" rows="3" /></label>
+            <label>Preferred session format
               <select name="sessionFormat" required defaultValue="">
                 <option value="">Choose a format</option>
                 <option>On-campus</option>
@@ -186,7 +186,7 @@ export function App() {
               </select>
             </label>
             <label>Availability<input name="availability" minLength="3" maxLength="500" required placeholder="Dates, days, or time ranges that work for you" /></label>
-            <label className="speaker-field-wide"><Optional>Special Requirements</Optional><textarea name="specialRequirements" maxLength="1500" rows="3" placeholder="Accessibility, equipment, or other requirements" /></label>
+            <label className="speaker-field-wide"><Optional>Special requirements</Optional><textarea name="specialRequirements" maxLength="1500" rows="3" placeholder="Accessibility, equipment, or other requirements" /></label>
             <label className="speaker-field-wide speaker-attachment-field">
               <Optional note="(optional; PDF, Word or PowerPoint, 5 MB)">CV or other material to share</Optional>
               <input id="publicSpeakerCv" ref={fileRef} type="file" disabled={sent} accept=".pdf,.doc,.docx,.ppt,.pptx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-powerpoint,application/vnd.openxmlformats-officedocument.presentationml.presentation" />

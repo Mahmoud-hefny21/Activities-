@@ -6,7 +6,7 @@ import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export const Head = () => (
-  <SiteHead title="Sponsors - MIU Activities" live
+  <SiteHead title="Sponsors · MIU Activities" live
     styles={['pages/events', 'pages/public-listings', 'event-modal', 'modal-controls', 'content-pagination']}
     late={['pages/miu-hub', 'pages/portal-details']} />
 );
@@ -14,7 +14,7 @@ export const Head = () => (
 export const Body = () => pageFrame('app-container catalog-page miu-hub-page miu-sponsors-page');
 
 // React logic: renders into <main data-react-root>.
-const FILTERS = [['all', 'All'], ['with-logo', 'Featured Brands'], ['with-company', 'Organizations']];
+const FILTERS = [['all', 'All'], ['with-logo', 'Featured brands'], ['with-company', 'Organizations']];
 
 function sponsorDescription(sponsor) {
   const description = sponsor.sponsorDescription || sponsor.description || '';
@@ -33,7 +33,7 @@ function SponsorCard({ sponsor, onOpen }) {
       pill="Sponsor" title={title}
       meta={<>{company ? <Meta icon="company">{company}</Meta> : null}<Meta icon="people">Supports {sponsor.clubName || 'MIU student activities'}</Meta></>}
       description={desc && desc.trim().toLowerCase() !== company.toLowerCase() ? desc : ''}
-      publisher={{ image: image(sponsor.clubImage || MIU_LOGO, 160), name: sponsor.clubName || 'MIU Club', role: 'Club Sponsor' }} />
+      publisher={{ image: image(sponsor.clubImage || MIU_LOGO, 160), name: sponsor.clubName || 'MIU Club', role: 'Club sponsor' }} />
   );
 }
 
@@ -69,10 +69,10 @@ export function App() {
       </div>
       {' '}
       <header className="miu-ref-section-head">
-        <h2>Our Sponsors</h2>
+        <h2>Our sponsors</h2>
         {' '}
         <a className="miu-ref-section-meta" href="/clubs">
-          Explore Clubs
+          Explore clubs
           {' '}
           <span aria-hidden="true">→</span>
         </a>

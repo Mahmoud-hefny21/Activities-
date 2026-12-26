@@ -58,12 +58,12 @@ function createContentRequestNotifier({ ClubAccount, NotificationDispatch, env =
 
 // The push of a managed request (workflow-engine.js): one message for everyone it concerns.
 function createWorkflowPusher({ ClubAccount, NotificationDispatch, getAdminEmail = () => '', env = process.env, send = sendOneSignalPush, logger = console }) {
-  return async function pushNotice({ eventKey, title, message, link, emails }) {
+  return async function pushNotice({ eventKey, title, message, link, emails, externalIds: students = [] }) {
     if (!env.ONESIGNAL_APP_ID || !env.ONESIGNAL_REST_API_KEY || !env.ONESIGNAL_SITE_URL) return;
     const base = new URL(env.ONESIGNAL_SITE_URL);
     if (base.protocol !== 'https:' && !(base.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(base.hostname))) return;
     const admin = getAdminEmail().toLowerCase();
-    const externalIds = (await ClubAccount.find({ email: { $in: emails } }).select('_id').lean()).map(clubExternalId);
+    const externalIds = [...students, ...emails.length ? (await ClubAccount.find({ email: { $in: emails } }).select('_id').lean()).map(clubExternalId) : []];
     if (admin && emails.includes(admin)) externalIds.push(`admin-account:${crypto.createHash('sha256').update(admin).digest('hex')}`);
     if (!externalIds.length) return;
     const key = `workflow-push:${eventKey}`;

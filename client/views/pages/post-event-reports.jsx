@@ -1,7 +1,7 @@
 // The page at /pages/post-event-reports.html, served by Express (services/platform/react-pages.js) from this file.
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { api as requestJson } from '../../lib/helpers.js';
+import { api as requestJson, dateTime } from '../../lib/helpers.js';
 import { toWebp } from '../../lib/webp.js';
 import ROLE_NAMES from '../../../services/staff/role-names.json';
 import { asset, SiteHead } from '../../components/shared/page-head.jsx';
@@ -34,7 +34,7 @@ const STATUS_CLASS = {
   missing: 'is-required', draft: 'is-draft', changes_requested: 'is-changes', approved: 'is-approved',
   pending_dean: 'is-pending'
 };
-const CHIPS = [['missing', 'Missing'], ['draft', 'Drafts'], ['pending_dean', 'Pending Dean of Student Life'], ['changes_requested', 'Changes Requested'], ['approved', 'Fully Approved']];
+const CHIPS = [['missing', 'Missing'], ['draft', 'Drafts'], ['pending_dean', 'Pending Dean of Student Life'], ['changes_requested', 'Changes requested'], ['approved', 'Fully approved']];
 const HISTORY_LABELS = { draft_saved: 'Draft saved', submitted: 'Submitted', resubmitted: 'Resubmitted', approved: 'Approved', changes_requested: 'Changes requested' };
 const HISTORY_ROLES = { ...ROLE_NAMES, president: 'Club President', vice_president: 'Club Vice President', head: 'Head of Media' };
 const LOADING_REPORTS = 'Loading reports…';
@@ -45,7 +45,7 @@ const formatDate = value => {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value || '');
   return match ? new Date(+match[1], +match[2] - 1, +match[3]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : (value || '—');
 };
-const formatTime = value => (value ? new Date(value).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '');
+const formatTime = dateTime;
 
 const api = (path, options = {}) => requestJson(`/api/post-event-reports${path}`, { ...options, headers: { 'Content-Type': 'application/json', ...options.headers } },
   'Something went wrong. Please try again.');

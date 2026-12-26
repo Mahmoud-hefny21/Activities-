@@ -3,11 +3,10 @@
 // MIU Hub story, or share an MIU Hub post. Layouts come from story-layout-editor.js (in the page Head).
 // The list collapses after 5 items through shared.js ([data-collapse-after]).
 import { useEffect, useState } from 'react';
-import { api } from '../../lib/helpers.js';
+import { api, timeAgo } from '../../lib/helpers.js';
 import { image } from './public-content.jsx';
 
 const request = (url, options) => api(url, { headers: { 'Content-Type': 'application/json' }, ...options }, 'Stories are temporarily unavailable.');
-const ago = value => { const hours = Math.floor((Date.now() - Date.parse(value)) / 3600000); return hours < 1 ? 'Less than an hour ago' : `${hours} h ago`; };
 const plural = count => `${count} photo${count === 1 ? '' : 's'} / video${count === 1 ? '' : 's'}`;
 
 // The club panel is a div.panel; the MIU Events dashboard passes its own tag and classes.
@@ -70,7 +69,7 @@ export function StorySharePanel({ mode = 'club', as: Tag = 'div', className = 'p
           {data.stories.length ? data.stories.map(story => (
             <li key={story.id} className="story-share-live">
               <span>{story.share ? `${story.share.kind}: ${story.share.title}` : plural(story.mediaCount)}</span>
-              <small>{`${ago(story.publishedAt)} · disappears after 24 h`}</small>
+              <small>{`${timeAgo(story.publishedAt)} · disappears after 24 h`}</small>
               {(mode === 'miu' || story.removable) && <button type="button" className="secondary-btn" data-story-remove={story.id} disabled={busy === 'remove' + story.id} onClick={() => removeStory(story.id)}>{confirming === story.id ? 'Press again to remove' : 'Remove'}</button>}
             </li>
           )) : <li className="story-share-empty">Nothing on your story right now.</li>}

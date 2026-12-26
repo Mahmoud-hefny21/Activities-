@@ -36,7 +36,7 @@ test('with no assigned event nothing is sent to the scan endpoint', async () => 
   expect(calls.some(url => url.includes('/scan'))).toBe(false);
 });
 
-const ended = { state: 'closed', ended: { ago: '25 min', reviewed: false }, checkoutState: 'open', checkoutClosesAt: Date.now() + 3600000, serverNow: Date.now(), settings: {}, registrationCount: 3, attendanceCount: 2, checkedOutCount: 1, title: 'Workshop' };
+const ended = { state: 'closed', ended: { at: Date.now() - 25 * 60000, reviewed: false }, checkoutState: 'open', checkoutClosesAt: Date.now() + 3600000, serverNow: Date.now(), settings: {}, registrationCount: 3, attendanceCount: 2, checkedOutCount: 1, title: 'Workshop' };
 const button = name => [...document.querySelectorAll('button')].find(item => item.textContent === name);
 
 test('after check-in ends the camera gives way to Add person, for the same event; Check out still scans', async () => {
@@ -71,7 +71,7 @@ test('after check-in ends the camera gives way to Add person, for the same event
 });
 
 test('once the Faculty Advisor reviewed the list nobody can be added', async () => {
-  await page(async url => reply(url.endsWith('/managed-events') ? { items: [event] } : { ...ended, checkoutState: 'closed', ended: { ago: '3 d 2 h', reviewed: true } }));
+  await page(async url => reply(url.endsWith('/managed-events') ? { items: [event] } : { ...ended, checkoutState: 'closed', ended: { at: Date.now() - 74 * 3600000, reviewed: true } }));
   expect($('[data-ra-late]').textContent).toContain('already reviewed');
   expect($('[data-ra-late] input')).toBeNull();
   expect($('.ra-mode-switch').hidden).toBe(true);

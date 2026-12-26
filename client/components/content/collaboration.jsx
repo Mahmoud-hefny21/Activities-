@@ -40,7 +40,7 @@ export function CollaboratorPicker({ value, onChange }) {
   const choices = clubs.filter(club => !chosen.has(club.id));
   return (
     <fieldset className="collab-picker" ref={box}>
-      <legend>Add Collaborators <span className="collab-optional">(optional)</span></legend>
+      <legend>Add collaborators <span className="collab-optional">(optional)</span></legend>
       <p className="collab-help">Your club stays the organizer.</p>
       <ul className="collab-chosen" aria-label="Selected collaborating clubs">
         {value.map(club => (
@@ -164,7 +164,7 @@ export function CollaborationsDialog() {
                 <ClubMark club={item.owner} />
                 <span className="collab-meta-sep" aria-hidden="true">·</span>
                 <span className={'type-badge type-' + item.type}>{item.type === 'event' ? 'Event' : 'Feed'}</span>
-                <span className="collab-invite-date">{[item.date, item.time].filter(Boolean).join(' · ') || 'No date set'}</span>
+                <span className="collab-invite-date">{[item.date, window.formatSiteTime?.(item.time) || item.time].filter(Boolean).join(' · ') || 'No date set'}</span>
               </div>
               {item.publishAt && <p className="meta content-publish-time">{'Requested publication: ' + publishTime(item.publishAt)}</p>}
               <div className="collab-invite-actions">

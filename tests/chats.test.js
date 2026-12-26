@@ -1,0 +1,147 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const express = require('express');
+const { registerChats } = require('../services/platform/chats');
+const { refusedMessage } = require('../services/security/message-filter');
+
+// Just enough of a table: equality, $in, $gte, $lte and null.
+function table(rows = []) {
+  let count = 0;
+  const fits = (row, filter) => Object.entries(filter).every(([key, want]) => {
+    const have = row[key] ?? null;
+    if (want && typeof want === 'object' && !(want instanceof Date)) return (!want.$in || want.$in.includes(have)) && (!want.$gte || have >= want.$gte) && (!want.$lte || have <= want.$lte);
+    return have === (want ?? null);
+  });
+  const query = result => ({ select: () => query(result), sort: order => query(Array.isArray(result) ? [...result].sort((a, b) => (a.createdAt - b.createdAt) * order.createdAt) : result), lean: async () => structuredClone(result) });
+  return {
+    rows, find: filter => query(rows.filter(row => fits(row, filter))), findOne: filter => query(rows.find(row => fits(row, filter)) || null),
+    exists: async filter => rows.some(row => fits(row, filter)), countDocuments: async filter => rows.filter(row => fits(row, filter)).length,
+    async create(data) {
+      if (data.key && rows.some(row => row.key === data.key)) throw Object.assign(new Error('duplicate'), { code: 11000 });
+      const row = { _id: (++count).toString(16).padStart(24, '0'), createdAt: new Date(), ...data }; rows.push(row); return row;
+    },
+    async updateMany(filter, { $set }) { const found = rows.filter(row => fits(row, filter)); found.forEach(row => Object.assign(row, $set)); return { matchedCount: found.length }; },
+    async updateOne(filter, change) { return this.updateMany(filter, change); },
+    async deleteOne(filter) { rows.splice(rows.findIndex(row => fits(row, filter)), 1); }
+  };
+}
+
+async function site(t) {
+  const staff = (email, role, more = {}) => ({ _id: email, email, role, clubId: 0, committee: '', assignedClubIds: [], ...more });
+  const accounts = Object.fromEntries([staff('pres1@x', 'president', { clubId: 1 }), staff('vice1@x', 'vice_president', { clubId: 1 }), staff('pres2@x', 'president', { clubId: 2 }), staff('head1@x', 'head', { clubId: 1, committee: 'Media' }),
+    staff('adv1@x', 'supervisor', { assignedClubIds: [1] }), staff('adv2@x', 'supervisor', { assignedClubIds: [2] }), staff('pr@x', 'pr'), staff('sso@x', 'sso'), staff('dean@x', 'dean'), staff('nobodyhead@x', 'head'), staff('english@x', 'english')].map(item => [item.email, item]));
+  const chats = table(), files = table(), pushed = [];
+  const app = express(); app.use(express.json({ limit: '15mb' }));
+  const who = req => req.headers['x-who'];
+  registerChats(app, { model: chats, files, ClubAccount: table(Object.values(accounts)), Club: table([{ id: 1, name: 'Club One' }, { id: 2, name: 'Club Two' }]), AccountPhoto: table(),
+    StudentAccount: table([{ _id: 's1', email: 'sara@x', name: 'Sara', universityId: '2024/1' }, { _id: 's2', email: 'omar@x', name: 'Omar' }, { _id: 's3', email: 'pres1@x', name: 'Mona' }]), clubsOf: async () => [],
+    requireStudentAuth: (req, res, next) => /^(sara|omar)@x$/.test(who(req)) ? (req.studentAccount = { email: who(req) }, next()) : res.status(401).json({}),
+    getStudent: async req => /^(sara|omar)@x$/.test(who(req)) ? { email: who(req) } : null,
+    requireAdmin: (req, res, next) => who(req) === 'admin' ? next() : res.status(401).json({}), getAccount: async req => accounts[who(req)] || null, isActing: req => req.headers['x-acting'] === '1',
+    sameOrigin: req => !req.headers['x-evil'], databaseReady: () => true, push: async notice => { pushed.push(notice); }, adminEmail: () => 'admin@x' });
+  const server = await new Promise(resolve => { const started = app.listen(0, '127.0.0.1', () => resolve(started)); });
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  let key = 0;
+  const call = async (user, side, method, path = '', body, headers = {}) => {
+    const response = await fetch(`http://127.0.0.1:${server.address().port}/api/chats/${side}${path}`, { method, headers: { 'x-who': user, 'Content-Type': 'application/json', ...headers }, ...(body && { body: JSON.stringify(body) }) });
+    const raw = Buffer.from(await response.arrayBuffer()); let data = null; try { data = JSON.parse(raw); } catch { /* a file */ }
+    return { status: response.status, data, raw, headers: response.headers };
+  };
+  const contact = async (user, side, title, q = '') => (await call(user, side, 'GET', `/contacts?q=${q}`)).data.find(item => item.title === title || item.email === title);
+  const say = (user, side, id, text, more = {}) => call(user, side, 'POST', `/${id}`, { text, key: `message-${++key}`, ...more });
+  return { call, contact, say, chats, files, pushed };
+}
+
+test('chat: only the two sides and the administrator open a conversation', async t => {
+  const { call, contact, say, chats, pushed } = await site(t);
+  assert.deepEqual((await call('pres1@x', 'club', 'GET', '/contacts')).data.map(item => item.title), ['Administrator', 'Faculty Advisor', 'Public Relations', 'English Department', 'Dean of Student Life', 'Student Support Office', 'Security Office', 'University Events']);
+  const advisor = (await contact('pres1@x', 'club', 'Faculty Advisor')).id, pr = (await contact('pres1@x', 'club', 'Public Relations')).id;
+  assert.equal((await say('pres1@x', 'club', advisor, 'A question')).status, 201);
+  assert.equal((await say('pres1@x', 'club', pr, 'For PR only')).status, 201);
+  assert.deepEqual(pushed.map(item => item.emails), [['adv1@x'], ['pr@x']]);
+  assert.ok(!JSON.stringify(pushed).includes('A question'), 'a notification never carries the words');
+  assert.equal((await call('adv1@x', 'club', 'GET', `/${advisor}`)).data.messages[0].text, 'A question');
+  for (const [user, id] of [['vice1@x', advisor], ['pres2@x', advisor], ['head1@x', advisor], ['adv2@x', advisor], ['pr@x', advisor], ['english@x', advisor], ['nobody', advisor], ['adv1@x', pr], ['dean@x', pr], ['sso@x', pr]]) {
+    for (const [method, path, body] of [['GET', ''], ['POST', '', { text: 'x', key: 'intruder-1' }], ['PUT', '/read', { until: new Date() }], ['PUT', '/end', { until: new Date() }], ['PUT', '/react', { message: chats.rows[0]._id, reaction: '👍' }], ['GET', `/files/${chats.rows[0]._id}`]]) {
+      assert.ok([401, 403].includes((await call(user, 'club', method, `/${id}${path}`, body)).status), `${user} ${method} ${path}`);
+    }
+  }
+  assert.equal((await call('sara@x', 'student', 'GET', `/${advisor}`)).status, 403);
+  assert.deepEqual((await call('adv2@x', 'club', 'GET')).data, []);
+  assert.deepEqual((await call('pr@x', 'club', 'GET')).data.map(item => item.last.text), ['For PR only']);
+  assert.equal(chats.rows.length, 2);
+  // The administrator reads it, leaves no "read" and cannot write in it. "Open as" the same.
+  assert.equal((await call('admin', 'admin', 'GET', `/${pr}`)).data.canWrite, false);
+  for (const [path, body, method = 'PUT'] of [['/read', { until: new Date() }], ['', { text: 'x', key: 'from-admin' }, 'POST'], ['/end', { until: new Date() }]]) assert.equal((await call('admin', 'admin', method, `/${pr}${path}`, body)).status, 403);
+  assert.equal((await call('pr@x', 'club', 'PUT', `/${pr}/read`, { until: new Date() }, { 'x-acting': '1' })).status, 403);
+  assert.ok(chats.rows.every(row => !row.readAt));
+  const inbox = async user => (await (await call(user, 'inbox', 'GET')).data);
+  assert.deepEqual(await inbox('pr@x'), { student: { fresh: 0, open: 0 }, club: { fresh: 1, open: 0 } });
+  assert.deepEqual(await inbox('nobody'), { student: { fresh: 0, open: 0 }, club: { fresh: 0, open: 0 } });
+  assert.equal((await call('admin', 'admin', 'GET', '?count=1')).data.fresh, 0, 'nothing in the clubs waits for the administrator');
+});
+
+test('chat: a club writes to the administrator, who answers it', async t => {
+  const { call, contact, say, pushed } = await site(t), id = (await contact('pres1@x', 'club', 'Administrator')).id;
+  assert.equal((await say('pres1@x', 'club', id, 'From the club')).status, 201);
+  assert.deepEqual((await call('admin', 'admin', 'GET', '?count=1')).data, { fresh: 1, open: 0 });
+  assert.equal((await say('admin', 'admin', id, 'Answer')).status, 201);
+  assert.deepEqual(pushed.map(item => [item.emails[0], item.link.split('?')[0]]), [['admin@x', '/admin/support'], ['pres1@x', '/club-dashboard']]);
+  for (const user of ['vice1@x', 'pr@x', 'adv1@x']) assert.equal((await call(user, 'club', 'GET', `/${id}`)).status, 403, user);
+  const former = Buffer.from(JSON.stringify(['admin', 2, 'pres1@x', ''])).toString('base64url');
+  assert.equal((await say('admin', 'admin', former, 'x')).status, 409, 'not a leader of that club');
+});
+
+test('chat: read, answered, ended, started again; every side keeps the old messages', async t => {
+  const { call, contact, say, chats } = await site(t), id = (await call('sara@x', 'student', 'GET', '/contacts')).data[0].id;
+  assert.equal((await say('sara@x', 'student', id, 'My club is missing', { file: undefined })).status, 201);
+  assert.deepEqual((await call('admin', 'admin', 'GET', '?count=1')).data, { fresh: 1, open: 0 });
+  const first = (await call('admin', 'admin', 'GET', `/${id}`)).data.messages[0];
+  chats.rows.push({ ...chats.rows[0], _id: 'f'.repeat(24), key: 'later', text: 'Arrived meanwhile', createdAt: new Date(Date.now() + 5000) });
+  await call('admin', 'admin', 'PUT', `/${id}/read`, { until: first.at });
+  assert.deepEqual(chats.rows.map(row => Boolean(row.readAt)), [true, false], 'only what was on the screen is read');
+  const later = chats.rows.pop();
+  assert.deepEqual((await call('admin', 'admin', 'GET', '?count=1')).data, { fresh: 0, open: 1 }, 'seen, without an answer');
+  chats.rows.push(later);
+  await say('admin', 'admin', id, 'Fixed');
+  assert.equal((await call('admin', 'admin', 'GET', '?count=1')).data.fresh, 1, 'the message nobody opened still waits');
+  assert.equal((await call('sara@x', 'student', 'GET', '?count=1')).data.fresh, 1);
+  await call('sara@x', 'student', 'PUT', `/${id}/react`, { message: chats.rows[2]._id, reaction: '🙏' });
+  assert.equal((await call('sara@x', 'student', 'PUT', `/${id}/react`, { message: chats.rows[2]._id, reaction: '<b>' })).status, 400);
+  assert.deepEqual((await call('admin', 'admin', 'GET', `/${id}`)).data.messages.find(item => item.text === 'Fixed').reactions, { person: '🙏', office: '' });
+  const { version } = (await call('sara@x', 'student', 'GET', '/admin')).data;
+  assert.deepEqual((await call('sara@x', 'student', 'GET', `/admin?seen=${version}`)).data, { same: true }, 'nothing new: a small answer');
+  await call('sara@x', 'student', 'PUT', `/${id}/end`, { until: new Date(Date.now() + 9000) });
+  assert.deepEqual((await call('admin', 'admin', 'GET', '?count=1')).data, { fresh: 0, open: 0 });
+  await say('sara@x', 'student', id, 'A new question');
+  const both = (await call('admin', 'admin', 'GET', `/${id}`)).data.messages;
+  assert.deepEqual(both.map(item => Boolean(item.ended)).sort(), [false, true, true, true]);
+  assert.equal((await call('sara@x', 'student', 'GET', `/${id}`)).data.messages.length, 4);
+  // The administrator writes first to a student who never wrote; to somebody unknown never.
+  assert.equal((await say('admin', 'admin', (await contact('admin', 'admin', 'Omar', 'omar')).id, 'Hello')).status, 201);
+  const unknown = Buffer.from(JSON.stringify(['admin', 0, 'ghost@x', ''])).toString('base64url');
+  assert.equal((await say('admin', 'admin', unknown, 'Hello')).status, 409);
+});
+
+test('chat: pressed twice is saved once; insults, spam, strange files and other sites are refused', async t => {
+  const { call, say, chats, files } = await site(t), id = (await call('sara@x', 'student', 'GET', '/contacts')).data[0].id;
+  const same = await Promise.all(Array.from({ length: 5 }, () => call('sara@x', 'student', 'POST', `/${id}`, { text: 'Once', key: 'same-key-1' })));
+  assert.ok(same.every(result => result.data.saved === true)); assert.equal(chats.rows.length, 1);
+  assert.equal((await call('sara@x', 'student', 'POST', `/${id}`, { text: 'x', key: 'evil-key-1' }, { 'x-evil': '1' })).status, 403);
+  for (const text of ['', 'x'.repeat(1001), 'يا ابن الكلب', 'f u c k', 'a'.repeat(30)]) assert.equal((await say('sara@x', 'student', id, text)).status, 400, text.slice(0, 20));
+  const pdf = `data:application/pdf;base64,${Buffer.from('%PDF-1.4 test').toString('base64')}`;
+  assert.equal((await say('sara@x', 'student', id, '', { file: { name: 'a.pdf', data: pdf.replace('JVBER', 'AAAAA') } })).status, 400, 'a name proves nothing');
+  assert.equal((await say('sara@x', 'student', id, '', { file: { name: 'x.html', data: `data:text/html;base64,${Buffer.from('<script>').toString('base64')}` } })).status, 400);
+  const sent = await say('sara@x', 'student', id, '', { file: { name: 'تقرير "1".pdf', data: pdf } });
+  assert.equal(sent.data.message.file.name, 'تقرير 1.pdf');
+  const file = await call('admin', 'admin', 'GET', `/${id}/files/${sent.data.message.id}`);
+  assert.equal(file.raw.toString(), '%PDF-1.4 test'); assert.match(file.headers.get('content-disposition'), /^attachment/); assert.equal(file.headers.get('x-content-type-options'), 'nosniff');
+  assert.equal((await call('omar@x', 'student', 'GET', `/${id}/files/${sent.data.message.id}`)).status, 403);
+  assert.equal(files.rows.length, 1); assert.equal(chats.rows.length, 2);
+});
+
+test('message filter: ordinary Arabic, English and Franco pass', () => {
+  for (const text of ['مش عارف احجز في الايفنت', 'ana msh 3aref a7gez el event', 'Class assignment, please assist', 'الكسوة جميلة', 'thanks!!!!', '👍', 'هههههههه', 'https://miu.edu.eg']) assert.equal(refusedMessage(text), '', text);
+  for (const text of ['كـسـم', 'shiiiit', 'ya 7omar', 'أحا']) assert.notEqual(refusedMessage(text), '', text);
+  assert.equal(refusedMessage('Ok', ['ok', 'ok']), ''); assert.match(refusedMessage('hello!', ['Hello', 'hello', 'HELLO']), /spam/);
+});

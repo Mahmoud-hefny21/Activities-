@@ -21,7 +21,7 @@ function personCells({ name, universityId, major, phone, club, email }) {
 }
 
 // "2026-10-10T03:09:05.616Z" -> "10 Oct 2026, 5:09 am" (Cairo time).
-const cairoTime = value => value ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(value)) : '';
+const cairoTime = value => value ? new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }).format(new Date(value)).replace(/[ap]m$/, half => half.toUpperCase()) : '';
 const periodText = period => period?.start ? `${period.start} to ${period.end}` : 'All dates';
 
 // "pending_pr" -> "Waiting for Public Relations", "changes_requested" -> "Changes requested".
@@ -52,7 +52,7 @@ function colourAttendance(sheet) {
     const text = at => at > 0 ? String(row.getCell(at).value || '') : '', check = text(phone);
     if (check && check !== 'OK') row.eachCell({ includeEmpty: true }, cell => paint(cell, 'flag'));
     else if (text(stayed) === 'Not checked out') paint(row.getCell(stayed), 'wait');
-    else if (/\(partial/.test(text(stayed))) paint(row.getCell(stayed), 'part');
+    else if (/\(left early/.test(text(stayed))) paint(row.getCell(stayed), 'part');
     else if (text(stayed) === 'No check-in') paint(row.getCell(stayed), 'added');
     if (check) row.getCell(phone).font = { name: 'Calibri', size: 11, bold: check !== 'OK', color: { argb: check === 'OK' ? 'FF2E7D32' : 'FFB45309' } };
     const colour = text(status) === 'Approved' ? 'good' : text(status) === 'Rejected' ? 'bad' : /^Waiting/.test(text(status)) ? 'wait' : '';

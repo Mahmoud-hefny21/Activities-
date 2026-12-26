@@ -19,7 +19,7 @@ export function Body() {
       dialogs={<>
         <RequestDialog />
         <AttachmentPreviewDialog />
-        <StatusOverviewDialog label="REQUEST TRACKING" title="All Requests" />
+        <StatusOverviewDialog label="REQUEST TRACKING" title="All requests" />
       </>}>
       <ReviewCard title="English Department" note="Language review">
         <OverviewPanel columns="2">

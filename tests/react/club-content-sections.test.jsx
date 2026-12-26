@@ -27,7 +27,7 @@ test('opening a club mounts the same content sections and preserves the original
   vi.stubGlobal('formatSiteTime', () => '');
   vi.stubGlobal('FeedMedia', { isVideo: () => false });
   vi.stubGlobal('getClubStatusLabel', status => status === 'open' ? 'Open' : 'Closed');
-  vi.stubGlobal('getClubActionLabel', () => 'Applications Closed');
+  vi.stubGlobal('getClubActionLabel', () => 'Applications closed');
   vi.stubGlobal('openClubCalendar', calendar);
 
   vi.stubGlobal('fetch', fetch);

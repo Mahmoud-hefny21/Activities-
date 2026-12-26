@@ -63,19 +63,19 @@ export function App() {
   return (
     <section className="recovery-wrap" aria-labelledby="resetTitle">
       <span className="admin-eyebrow">ACCOUNT RECOVERY</span>{' '}
-      <h1 id="resetTitle">Reset Password</h1>{' '}
+      <h1 id="resetTitle">Reset password</h1>{' '}
       <p id="resetIntro">{done || 'Choose a new password for your account.'}</p>{' '}
       <form id="resetPasswordForm" noValidate hidden={!token || Boolean(done)} onSubmit={submit}>
         <div className="field-group has-password-toggle">
-          <label htmlFor="newPassword">New Password</label>{' '}
+          <label htmlFor="newPassword">New password</label>{' '}
           <PasswordInput id="newPassword" name="newPassword" autoComplete="new-password" minLength="12" maxLength="200" required ref={newRef} />
         </div>{' '}
         <div className="field-group has-password-toggle">
-          <label htmlFor="confirmNewPassword">Confirm New Password</label>{' '}
+          <label htmlFor="confirmNewPassword">Confirm new password</label>{' '}
           <PasswordInput id="confirmNewPassword" name="confirmPassword" autoComplete="new-password" minLength="12" maxLength="200" required ref={confirmRef} />
         </div>{' '}
         <div className="recovery-actions">
-          <button className="primary-btn" id="resetPasswordBtn" type="submit" disabled={busy}>Reset Password</button>
+          <button className="primary-btn" id="resetPasswordBtn" type="submit" disabled={busy}>Reset password</button>
         </div>
       </form>{' '}
       <p id="resetPasswordFeedback" className={'admin-feedback recovery-feedback' + (feedback.error ? ' is-error' : '')} aria-live="polite">{feedback.text}</p>{' '}

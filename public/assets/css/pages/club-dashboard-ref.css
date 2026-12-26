@@ -203,6 +203,7 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 }
 /* Six cards (president and vice president): two even rows, not five and one. */
 @media (min-width: 901px) { html body #headDashboardView .president-quick-grid:has(> .president-quick-card:nth-child(6):not(.hidden)) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
+@media (min-width: 901px) { html body #headDashboardView .president-quick-card:last-child:nth-child(3n + 1) { grid-column: 1 / -1; } }
 #headDashboardView .president-quick-actions .president-quick-card:hover { transform: translateY(-2px); box-shadow: 0 16px 28px -16px rgba(110, 18, 34, .95); }
 #headDashboardView .president-quick-actions .president-quick-icon {
   flex: 0 0 44px;

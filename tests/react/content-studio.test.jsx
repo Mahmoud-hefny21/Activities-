@@ -55,7 +55,7 @@ test('signed-out visitors see the sign-in message and no studio', async () => {
   session = { authenticated: false };
   render(<EventForm />);
   await settle();
-  expect($('#sessionMessage').textContent).toBe('Please log in as a club president or head to manage content.');
+  expect($('#sessionMessage').textContent).toBe('Sign in as a club president or head to manage content.');
   expect($('#contentLayout').hidden).toBe(true);
 });
 
@@ -181,7 +181,7 @@ test('scheduled publishing: the club chooses a time, sends it, and sees the sche
   expect($('input[name="publishTiming"][value="approval"]').checked).toBe(true);
   expect($('#publishAtInput')).toBeNull();
   const gala = [...document.querySelectorAll('.content-card')].find(card => card.textContent.includes('Gala'));
-  expect(gala.querySelector('.status-badge').textContent).toBe('Approved & Scheduled');
+  expect(gala.querySelector('.status-badge').textContent).toBe('Approved & scheduled');
   expect(gala.querySelector('.content-publish-time').textContent).toMatch(/^Goes live: /);
   fireEvent.change($('#titleInput'), { target: { value: 'Later' } });
   fireEvent.click($('input[name="publishTiming"][value="later"]'));
@@ -208,7 +208,7 @@ test('an approved event that waits for a report says so and links to it, and the
   expect($('.post-event-block-banner strong').textContent).toBe('Your new events are waiting for a report');
   expect($('.post-event-block-banner a').textContent).toBe('Expo — Report Required');
   const labels = [...document.querySelectorAll('.status-badge')].map(node => node.textContent);
-  expect(labels).toEqual(['Approved · waiting for your event report', 'Approved & Scheduled']);
+  expect(labels).toEqual(['Approved · waiting for your event report', 'Approved & scheduled']);
   expect(document.querySelectorAll('.content-report-wait a')).toHaveLength(1);
   expect($('.content-report-wait a').getAttribute('href')).toBe('/pages/post-event-reports.html');
   expect($('#contentForm button[type="submit"], #contentForm .primary-btn').disabled).toBe(false);

@@ -31,7 +31,7 @@ const RULES = [
   [/^events$/i, 'events'],
   [/registrations/i, 'sheet'],
   [/^notifications/i, 'bell'],
-  [/feedback/i, 'feedback'],
+  [/feedback|club messages/i, 'feedback'],
   [/open event attendance|miu event attendance/i, 'globe'],
   [/attendance sheets|download attendance/i, 'sheet'],
   [/attendance/i, 'attendance'],

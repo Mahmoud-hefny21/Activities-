@@ -191,7 +191,7 @@ export function MemberAssignments() {
       const updateCountdown = () => {
         const expiresAt = typeof challenge.expiresAt === 'number' ? challenge.expiresAt : Date.parse(challenge.expiresAt);
         const secondsRemaining = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1000));
-        note.textContent = `This check-in code refreshes in ${secondsRemaining} seconds. It is tied to your MIU account; keep this account signed in on this device.`;
+        note.textContent = `Refreshes in ${secondsRemaining} s. Stay signed in on this phone.`;
       };
       qr.append(note);
       updateCountdown();

@@ -165,7 +165,7 @@ test('check-out: its own QR, open from check-in until 2 hours after the end time
   const qr=await f.issue();assert.equal(qr.attended,true);assert.equal(qr.available,true);assert.equal(qr.checkout,'open');
   f.setNow(localInstant(f.event.date,'13:25'));
   const done=await f.service.checkout(ref,admin,{token:(await f.issue()).token},{},{});
-  assert.equal(done.result,'checked_out');assert.equal(done.color,'green');assert.equal(done.savedToDatabase,true);assert.equal(done.stayed,'1 h 25 min (partial, 70% of 2 h)');
+  assert.equal(done.result,'checked_out');assert.equal(done.color,'green');assert.equal(done.savedToDatabase,true);assert.equal(done.stayed,'1 h 25 min of 2 h (left early)');
   assert.equal(new Date(f.store.rows.AttendanceRecord[0].checkedOutAt).getTime(),f.now());
   const after=await f.issue();assert.equal(after.available,undefined);assert.match(after.message,/checked out/);
   const again=await f.service.checkout(ref,admin,{token:qr.token},{},{}).catch(error=>error);assert.ok(again.code==='EXPIRED_QR'||again.result==='already_checked_out');
@@ -177,19 +177,19 @@ test('check-out: its own QR, open from check-in until 2 hours after the end time
 test('time stayed: full from the event end on, partial before it, and only time inside the event counts for the share',()=>{
   const {stayed}=require('../services/attendance/event-attendance-context');
   const at=time=>new Date(localInstant('2026-10-19',time)),of=(from,to,extra={},end='14:00')=>stayed({itemType:'event',eventDate:'2026-10-19',eventTime:'12:00',attendedAt:at(from),checkedOutAt:to?at(to):null,...extra},end);
-  assert.equal(of('12:00','12:30'),'30 min (partial, 25% of 2 h)');
-  assert.equal(of('11:40','13:00'),'1 h 20 min (partial, 50% of 2 h)');// 20 minutes before the start do not count
-  assert.equal(of('11:35','11:50'),'15 min (partial, 0% of 2 h)');
-  assert.equal(of('12:00','13:59'),'1 h 59 min (partial, 99% of 2 h)');
-  assert.equal(of('12:00','14:00'),'2 h (full)');assert.equal(of('13:30','15:00'),'1 h 30 min (full)');
-  assert.equal(of('13:30','14:00',{reverseAttendance:{autoCheckedOut:true}},'16:00'),'30 min (full)');// the end time was corrected later
+  assert.equal(of('12:00','12:30'),'30 min of 2 h (left early)');
+  assert.equal(of('11:40','13:00'),'1 h 20 min of 2 h (left early)');// 20 minutes before the start do not count
+  assert.equal(of('11:35','11:50'),'15 min of 2 h (left early)');
+  assert.equal(of('12:00','13:59'),'1 h 59 min of 2 h (left early)');
+  assert.equal(of('12:00','14:00'),'2 h (full attendance)');assert.equal(of('13:30','15:00'),'1 h 30 min (full attendance)');
+  assert.equal(of('13:30','14:00',{reverseAttendance:{autoCheckedOut:true}},'16:00'),'30 min (full attendance)');// the end time was corrected later
   assert.equal(of('12:00','12:30',{},''),'30 min');assert.equal(of('12:00','12:30',{itemType:'booth'}),'30 min');assert.equal(of('12:00',null),'');
 });
 test('"End attendance" during the event is its real end: leaving before it is partial, after it full',async()=>{
   const {stayed,autoCheckOut}=require('../services/attendance/event-attendance-context'),at=time=>new Date(localInstant('2026-10-19',time));
   const of=(from,to,closed)=>stayed({itemType:'event',eventDate:'2026-10-19',eventTime:'12:00',attendedAt:at(from),checkedOutAt:at(to)},{endTime:'14:00',closedAt:at(closed)});
-  assert.equal(of('12:00','12:30','13:00'),'30 min (partial, 50% of 1 h)');assert.equal(of('12:00','13:00','13:00'),'1 h (full)');assert.equal(of('12:00','13:05','13:00'),'1 h 5 min (full)');
-  assert.equal(of('12:00','13:30','14:30'),'1 h 30 min (partial, 75% of 2 h)');assert.equal(of('12:00','13:30','11:50'),'1 h 30 min (partial, 75% of 2 h)');// pressed after the end or before the start: the end time counts
+  assert.equal(of('12:00','12:30','13:00'),'30 min of 1 h (left early)');assert.equal(of('12:00','13:00','13:00'),'1 h (full attendance)');assert.equal(of('12:00','13:05','13:00'),'1 h 5 min (full attendance)');
+  assert.equal(of('12:00','13:30','14:30'),'1 h 30 min of 2 h (left early)');assert.equal(of('12:00','13:30','11:50'),'1 h 30 min of 2 h (left early)');// pressed after the end or before the start: the end time counts
   const f=fixture();f.store.rows.Club[0].events[0].attendanceSettings={timeZone:'Africa/Cairo',endTime:'14:00'};
   f.store.rows.AttendanceActivityClosure=[{clubId:1,itemType:'event',eventRequestId:99,endedAt:at('13:00')}];
   f.store.rows.AttendanceRecord=[{_id:'x',itemType:'event',clubId:1,eventRequestId:99,eventDate:'2026-10-19',eventTime:'12:00',email:'x',attendedAt:at('12:10'),checkedOutAt:null}];
@@ -257,7 +257,7 @@ test('after the end whoever scans adds a person who missed the check-in; the lis
   await assert.rejects(add(a.email),code('ATTENDANCE_NOT_ENDED'));
   assert.equal((await f.service.overview(ref,president,{},{})).ended,null);
   f.setNow(localInstant(f.event.date,'14:25'));
-  assert.deepEqual((await f.service.overview(ref,president,{},{})).ended,{ago:'25 min',reviewed:false});
+  assert.deepEqual((await f.service.overview(ref,president,{},{})).ended,{at:localInstant(f.event.date,'14:00'),reviewed:false});
   await assert.rejects(add(a.email,{role:'president',clubId:2,email:'x@example.test'}),code('UNAUTHORIZED_SUPERVISOR'));
   await assert.rejects(add(a.email,{...president,email:a.email}),code('SELF_SCAN_FORBIDDEN'));
   await assert.rejects(add('nobody@example.test'),code('STUDENT_NOT_FOUND'));await assert.rejects(add('x'),code('INVALID_EMAIL'));

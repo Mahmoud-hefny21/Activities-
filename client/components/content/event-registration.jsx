@@ -20,7 +20,7 @@ function qrHref(endpoint, eventRequestId) {
 
 export function EventRegistration({ mode, endpoint, hidden, idPrefix = 'reg', formId = 'regForm', feedbackId = 'regFeedback', profile, qrEventId }) {
   const [feedback, setFeedback] = useState({ text: '', link: null, error: false });
-  const [submit, setSubmit] = useState({ text: 'Register for event', disabled: false });
+  const [submit, setSubmit] = useState({ text: 'Register for event', disabled: mode !== 'public' }); // a press before the first answer would be lost
   const [student, setStudent] = useState({ cancel: false, qr: false, needsSignIn: false, eventRequestId: null });
   const [capacity, setCapacity] = useState(null);
   const [name, setName] = useState('');
@@ -48,9 +48,9 @@ export function EventRegistration({ mode, endpoint, hidden, idPrefix = 'reg', fo
       return null;
     }
     if (!response.ok) throw new Error(data.message || 'Could not check registration.');
-    const messageWithCapacity = data.capacity != null && !data.registered ? `${data.message} ${data.registeredCount} / ${data.capacity} places.` : data.message;
+    const messageWithCapacity = data.capacity != null && !data.registered ? `${data.message} ${data.registeredCount} of ${data.capacity} places taken.` : data.message;
     setFeedback({ text: messageWithCapacity, link: null, error: false });
-    setSubmit({ text: data.registered ? 'Already registered' : data.full ? 'Full Capacity' : 'Register for event', disabled: data.registered || !data.eligible });
+    setSubmit({ text: data.registered ? 'Already registered' : data.full ? 'Full capacity' : 'Register for event', disabled: data.registered || !data.eligible });
     setStudent({ needsSignIn: false, cancel: Boolean(data.cancellationAllowed), qr: Boolean(data.registered), eventRequestId: data.eventRequestId || null });
     return data;
   }, [endpoint]);
@@ -80,8 +80,8 @@ export function EventRegistration({ mode, endpoint, hidden, idPrefix = 'reg', fo
         const response = await fetch(endpoint, { credentials: 'same-origin', cache: 'no-store', signal: controller.signal });
         const data = await response.json();
         if (!response.ok) throw new Error(data.message || 'Registration availability could not be checked.');
-        setSubmit({ disabled: data.registered || !data.eligible, text: data.registered ? 'Already registered' : data.full ? 'Full Capacity' : 'Register for event' });
-        setCapacity(data.capacity == null ? data.message : `${data.message} ${data.registeredCount} / ${data.capacity} places.`);
+        setSubmit({ disabled: data.registered || !data.eligible, text: data.registered ? 'Already registered' : data.full ? 'Full capacity' : 'Register for event' });
+        setCapacity(data.capacity == null ? data.message : `${data.message} ${data.registeredCount} of ${data.capacity} places taken.`);
       } catch (error) {
         if (error.name !== 'AbortError') { setCapacity(error.message); setSubmit(value => ({ ...value, disabled: true })); }
       } finally { if (!controller.signal.aborted) timer = setTimeout(refresh, 20000); }
@@ -157,13 +157,13 @@ export function EventRegistration({ mode, endpoint, hidden, idPrefix = 'reg', fo
     <>
       <form id={formId} hidden={hidden} className={studentMode ? 'student-event-registration-active' : undefined} onSubmit={onSubmit}>
         <div className="field-group" hidden={studentMode} style={studentMode ? { display: 'none' } : undefined}>
-          <label htmlFor={`${idPrefix}Name`}>Your Name</label>
+          <label htmlFor={`${idPrefix}Name`}>Your name</label>
           {' '}
           <input id={`${idPrefix}Name`} name="name" placeholder="Full name" autoComplete="name" required={!studentMode} value={name} onChange={event => setName(event.target.value)} />
         </div>
         {' '}
         <div className="field-group" hidden={studentMode} style={studentMode ? { display: 'none' } : undefined}>
-          <label htmlFor={`${idPrefix}Email`}>University Email</label>
+          <label htmlFor={`${idPrefix}Email`}>University email</label>
           {' '}
           <input id={`${idPrefix}Email`} name="email" type="email" placeholder="example@miuegypt.edu.eg" autoComplete="email" required={!studentMode} value={email} onChange={event => setEmail(event.target.value)} />
         </div>

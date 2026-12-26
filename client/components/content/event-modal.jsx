@@ -102,7 +102,7 @@ export function EventModal() {
   const facts = event ? [['Date', event.date ? shortDate(event.date) : 'To be announced'], ['Time', siteTime(event.time)], ['Location', event.location]].filter(([, value]) => String(value || '').trim()) : [];
   let description = event?.description || '';
   if (event?.registrationEnabled === true && event.attendanceAudience) {
-    description += `\n\n${event.attendanceAudience === 'members' ? (event.university ? 'MIU club members only.' : 'Club members only.') : 'Open to all university students, including non-members.'}`;
+    description += `\n\n${event.attendanceAudience === 'members' ? (event.university ? 'MIU club members only.' : 'Club members only.') : 'Open to all MIU students.'}`;
   }
   const registration = registrationFor(event);
   const onLogo = () => {

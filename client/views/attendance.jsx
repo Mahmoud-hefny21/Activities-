@@ -52,7 +52,7 @@ export function App() {
     fallbackMessage: 'Could not confirm attendance.', tolerateInvalidJson: true, includeStatus: true
   }), []);
   const [title, setTitle] = useState(validToken ? 'Confirm your attendance' : 'QR code unavailable');
-  const [details, setDetails] = useState(validToken ? 'Loading attendance details...' : 'This attendance link is invalid. Ask the club for a current QR code.');
+  const [details, setDetails] = useState(validToken ? 'Loading attendance details…' : 'This attendance link is invalid. Ask the club for a current QR code.');
   const [account, setAccount] = useState('');
   const [signInHref, setSignInHref] = useState('');
   const [formOpen, setFormOpen] = useState(false);

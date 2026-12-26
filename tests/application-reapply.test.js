@@ -50,7 +50,7 @@ function harness({ status = 'removed', signedIn = true, failRelease = false, fai
       },
       async create(record) {
         if (Array.isArray(record)) [record] = record;
-        if (failCreate) throw new Error('Save failed');
+        if (failCreate) throw new Error('Not saved. Try again.');
         if (keyConflict || (record.studentClubKey && records.some(row => row.studentClubKey === record.studentClubKey))) {
           throw Object.assign(new Error('Duplicate'), { code: 11000, keyPattern: { studentClubKey: 1 } });
         }

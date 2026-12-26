@@ -62,6 +62,6 @@ it('lists changes first and shows what was sent, never as markup', async () => {
   expect(screen.getAllByText('Not saved: no permission')).toHaveLength(1);
   expect(screen.getAllByText('Approved a request')).toHaveLength(1);
   expect(document.querySelectorAll('tbody tr')).toHaveLength(4);
-  await press('Edited the homepage text');
+  await press('Edited the home page text');
   expect(text(within(dialog()).getByText('title').parentElement)).toBe('title<b>Hi</b>');
 });

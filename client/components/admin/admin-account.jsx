@@ -37,7 +37,7 @@ export function Passwords() {
 export const MyAccount = () => <div className="ad-columns is-even"><AccountPhoto /><AdminLogin /></div>;
 function AdminLogin() {
   const settings = useData('/api/admin/login-settings', 'admin-settings');
-  return <Loaded sources={[settings]}>{({ email, environmentManaged }) => <Panel title="Administrator login">
+  return <Loaded sources={[settings]}>{({ email, environmentManaged }) => <Panel title="Administrator sign-in">
     <Details items={[['Email', email || 'Not set'], ['Saved in', environmentManaged ? 'Server settings' : 'Database']]} />
     <p className="ad-quiet is-spaced">{environmentManaged ? 'To change it, set ADMIN_EMAIL and ADMIN_PASSWORD on the server and restart it.' : 'It can only be changed on the server.'}</p>
   </Panel>}</Loaded>;

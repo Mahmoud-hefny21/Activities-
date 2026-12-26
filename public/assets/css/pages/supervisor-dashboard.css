@@ -135,3 +135,16 @@
   .supervisor-request-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
   .supervisor-request-actions button { width: 100%; }
 }
+/* People added after the event without a check-in: answered one by one, above the sheet's own buttons. */
+.supervisor-added { display: grid; gap: 10px; margin: 14px 0; padding: 14px; border: 1px solid #c4a7ec; border-radius: 14px; background: #f7f2fd; }
+.supervisor-added h4 { margin: 0; color: #4c1d95; font-size: .95rem; }
+.supervisor-added-person { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 12px 14px; border-radius: 12px; background: var(--bg-panel); }
+.supervisor-added-person > div:first-child { display: grid; flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.supervisor-added-person small { color: var(--text-muted); }
+.supervisor-added-actions { display: flex; gap: 8px; }
+.supervisor-added-actions button { min-width: 96px; min-height: 44px; }
+.supervisor-added-error { margin: 0; color: var(--danger, #b91c1c); }
+.supervisor-added-error:empty { display: none; }
+:root[data-theme="dark"] .supervisor-added { border-color: rgba(196, 167, 236, .35); background: rgba(139, 92, 246, .1); }
+:root[data-theme="dark"] .supervisor-added h4 { color: #d8c4f5; }
+@media (max-width: 640px) { .supervisor-added-actions, .supervisor-added-actions button { flex: 1; } }

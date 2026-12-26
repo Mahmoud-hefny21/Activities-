@@ -23,7 +23,7 @@ export function StudentProfile() {
     function renderProfile(account) {
       profile = account;
       byId('studentProfileName').textContent = profile.name || 'Student';
-      byId('studentProfileMajor').textContent = profile.major || 'MIU Student';
+      byId('studentProfileMajor').textContent = profile.major || 'MIU student';
       initial.textContent = Array.from(profile.email || profile.name || 'S')[0].toUpperCase();
       details.hidden = false;
     }

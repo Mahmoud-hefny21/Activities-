@@ -81,12 +81,12 @@ export function ClubProfile({ club, host, applyForClub }) {
         </div>
         <div className="club-detail-actions">
           <button className="primary-btn club-detail-apply" data-action="apply-club" data-id={String(club.id)} disabled={!canApply}>
-            {canApply && <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7Z" /></svg>}{' '}{canApply ? 'Apply Now' : getClubActionLabel(club.status)}
+            {canApply && <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 2 11 13" /><path d="M22 2 15 22l-4-9-9-4 20-7Z" /></svg>}{' '}{canApply ? 'Apply now' : getClubActionLabel(club.status)}
           </button>
           <button className="secondary-btn club-rate-button club-calendar-button" data-action="show-year-plan" type="button">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="4" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg> Calendar
           </button>
-          <button className="secondary-btn club-rate-button" data-action="rate-club" type="button" aria-haspopup="dialog" aria-label="Rate this club"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 2.8 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.6l6.5-.9L12 2.8Z" /></svg> Rate<span className="detail-label-extra" aria-hidden="true"> this Club</span></button>
+          <button className="secondary-btn club-rate-button" data-action="rate-club" type="button" aria-haspopup="dialog" aria-label="Rate this club"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m12 2.8 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5-5.8-3.1-5.8 3.1 1.1-6.5L2.6 9.6l6.5-.9L12 2.8Z" /></svg> Rate<span className="detail-label-extra" aria-hidden="true"> this club</span></button>
         </div>
       </div>
     </div>
@@ -96,7 +96,7 @@ export function ClubProfile({ club, host, applyForClub }) {
     </nav>
     <div className="club-profile-overview" id="clubOverview">
       <section className="detail-section">
-        <h3>About the Club</h3>
+        <h3>About the club</h3>
         <p className="detail-description">{text(club.description)}</p>
         <button className="detail-read-more" type="button" data-action="read-more" hidden>Read more {'\u2192'}</button>
       </section>

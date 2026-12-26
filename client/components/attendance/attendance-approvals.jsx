@@ -8,7 +8,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ClubAvatar } from './committee-attendance.jsx';
 import { whenReady } from '../../lib/when-ready.js';
-import { api } from '../../lib/helpers.js';
+import { api, plural } from '../../lib/helpers.js';
 import { arrival, checkoutLine } from '../../lib/checkout-label.js';
 import { confirmAction } from '../shared/site-dialog.jsx';
 
@@ -144,10 +144,10 @@ export function AttendanceApprovals() {
         throw new Error('Could not confirm the attendance review was saved.');
       }
       s.cached = null; s.loadedAt = 0;
-      const confirmation = action === 'note' ? `Note saved for all ${data.recordsUpdated} attendance record(s).`
-        : action === 'reject' ? `Rejected ${data.recordsUpdated} attendance record(s) for this activity.`
-          : data.nextStage === 'complete' ? `Final approval saved for ${data.recordsUpdated} attendance record(s).`
-            : `Approved all ${data.recordsUpdated} attendance record(s). Sent to ${data.nextStage.toUpperCase()} for review.`;
+      const confirmation = action === 'note' ? `Note saved for all ${plural(data.recordsUpdated, 'attendance record')}.`
+        : action === 'reject' ? `Rejected ${plural(data.recordsUpdated, 'attendance record')} for this activity.`
+          : data.nextStage === 'complete' ? `Final approval saved for ${plural(data.recordsUpdated, 'attendance record')}.`
+            : `Approved all ${plural(data.recordsUpdated, 'attendance record')}. Sent to ${data.nextStage.toUpperCase()} for review.`;
       if (note) noteField.value = '';
       await loadReviews();
       say(confirmation);

@@ -2,7 +2,7 @@
 // useFeedSummaries(keys) keeps each post's like / comment totals; <FeedComments> is the
 // comments dialog; <FeedShare> the share dialog (story, device, copy link, email).
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { api as requestJson } from '../../lib/helpers.js';
+import { api as requestJson, dateTime, timeAgo } from '../../lib/helpers.js';
 
 const endpoint = '/api/feed-interactions';
 
@@ -107,16 +107,6 @@ export function FeedShare({ post, onClose, onStatus, onStoryPublished }) {
 }
 
 const initials = name => String(name || 'MIU').trim().split(/\s+/).slice(0, 2).map(part => part[0] || '').join('').toUpperCase() || 'M';
-function when(value) {
-  const time = new Date(value);
-  if (Number.isNaN(time.getTime())) return '';
-  const seconds = Math.round((Date.now() - time) / 1000);
-  if (seconds < 60) return 'Just now';
-  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
-  if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`;
-  if (seconds < 7 * 86400) return `${Math.floor(seconds / 86400)} d ago`;
-  return time.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: time.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' });
-}
 const heartIcon = <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.4C1.5 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 2.9 1.4-1.8 3-2.9 5-2.9 3.4 0 5.5 3.4 4.3 6.6-1.8 4.8-9.3 9.4-9.3 9.4Z" /></svg>;
 const EMOJI = ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂'];
 
@@ -167,7 +157,7 @@ function Comment({ comment, parentId, api }) {
       <div className="feed-comment-main">
         <p className="feed-comment-text" hidden={mode === 'edit'}><strong>{name}</strong>{comment.own && <span className="feed-comment-you">You</span>} <span className="feed-comment-body">{state.body}</span></p>
         <div className="feed-comment-actions" hidden={mode === 'edit'}>
-          {created && <time dateTime={created.toISOString()} title={created.toLocaleString()}>{when(comment.createdAt)}</time>}
+          {created && <time dateTime={created.toISOString()} title={dateTime(created)}>{timeAgo(comment.createdAt)}</time>}
           {state.edited && <span className="feed-comment-edited">edited</span>}
           <span className="feed-comment-likes" data-comment-likes="" hidden={!state.likes}>{state.likes} {state.likes === 1 ? 'like' : 'likes'}</span>
           <button type="button" data-reply-comment={parentId || comment.id} onClick={async () => {

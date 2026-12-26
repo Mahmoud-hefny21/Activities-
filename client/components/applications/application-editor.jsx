@@ -36,7 +36,7 @@ export async function openApplicationForm(clubId, allowClosedClub = false) {
   clearApplicantPhotoPreview();
   applicantPhotoInput.required = true;
   applicationForm.querySelector('.applicant-photo-field small').textContent = 'PNG, JPG, or WebP. Maximum size: 10 MB.';
-  applicationForm.querySelector('[type="submit"]').textContent = 'Submit Application';
+  applicationForm.querySelector('[type="submit"]').textContent = 'Submit application';
   applicationForm.querySelector('[type="submit"]').disabled = submission.pending;
   applicationFeedback.textContent = '';
   applicationFeedback.classList.remove('is-error');
@@ -151,7 +151,7 @@ export async function loadPublicApplicationQuestions(clubId) {
   const button = applicationForm.querySelector('[type="submit"]');
   button.disabled = true;
   state.applicationQuestionsReady = false;
-  applicationFeedback.textContent = 'Loading application questions...';
+  applicationFeedback.textContent = 'Loading application questions…';
   try {
     const response = await fetch('/api/clubs/' + clubId + '/application-form', { cache: 'no-store' });
     const result = await response.json();

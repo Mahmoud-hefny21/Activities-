@@ -23,7 +23,7 @@ export function InterviewRows({ upcoming, committee, onSelect }) {
     const applicantCommittee = app.committee || committee;
     return <button key={index} type="button" className="head-next-item" data-head-interview={String(id)} onClick={() => onSelect(id)}>
       <span className="head-next-time">{text(slot.time)}</span>
-      <span className="head-next-copy"><strong>{text(app.studentName || 'Candidate Interview')}</strong><span>
+      <span className="head-next-copy"><strong>{text(app.studentName || 'Candidate interview')}</strong><span>
         {[slot.day, applicantCommittee && applicantCommittee + ' Committee'].filter(Boolean).join(' \u00b7 ')}
       </span></span>
       <span className="head-next-pill">{slot.date.toDateString() === today ? 'Today' : 'Upcoming'}</span>
@@ -49,7 +49,7 @@ function Applicant({ app, committee, onReview, onDelete }) {
       <div><span>Interview slot</span><strong>{text(app.slot || 'Not selected')}</strong></div>
     </div>
     <div className="card-actions head-applicant-actions">
-      <button className={'preview-btn' + (app.interviewed ? ' is-preview' : ' is-interview')} data-action="preview" data-id={String(id)} onClick={() => onReview(id)}>{app.interviewed ? 'Preview' : 'Interview Now'}</button>
+      <button className={'preview-btn' + (app.interviewed ? ' is-preview' : ' is-interview')} data-action="preview" data-id={String(id)} onClick={() => onReview(id)}>{app.interviewed ? 'Preview' : 'Interview now'}</button>
       <button className="delete-btn" data-action="delete" data-id={String(id)} onClick={() => onDelete(id)}>Delete</button>
     </div>
   </article>;

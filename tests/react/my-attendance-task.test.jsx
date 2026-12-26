@@ -4,7 +4,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 afterEach(cleanup);
 
 test('usher page accepts the task, then offers Take my attendance (self only) and the scanner', async () => {
-  const task = { eventTitle: 'MIU Event', eventDate: 'today', accepted: false, attendanceAsUsher: false, profile: { name: 'Verified Student', universityId: '2024/00012', major: 'Engineering' } };
+  const task = { eventTitle: 'MIU event', eventDate: 'today', accepted: false, attendanceAsUsher: false, profile: { name: 'Verified Student', universityId: '2024/00012', major: 'Engineering' } };
   const calls = [];
   const api = async (url, options = {}) => {
     calls.push({ url, ...options });

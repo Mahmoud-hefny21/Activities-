@@ -55,24 +55,6 @@
   box-shadow: 0 4px 15px rgb(28 11 18 / .21);
 }
 
-#homeView #featuredClubsTrack .miu-featured-status {
-  position: static;
-  grid-area: 1 / 1;
-  z-index: 0;
-  width: fit-content;
-  margin: 0;
-  padding: 3px 8px;
-  border: 1px solid #f2d7d8;
-  background: #f9edeb;
-  box-shadow: none;
-  color: #671f31;
-  font-size: .66rem;
-  font-weight: 750;
-  letter-spacing: .01em;
-  text-shadow: none;
-}
-#homeView #featuredClubsTrack .miu-featured-status::before { width: 6px; height: 6px; background: currentColor; }
-#homeView #featuredClubsTrack .miu-featured-status.status-open { border-color: #d6e8d6; background: #edf6eb; color: #285638; }
 #homeView #featuredClubsTrack .miu-featured-copy { grid-area: 2 / 1; align-self: start; gap: 4px; }
 #homeView #featuredClubsTrack .miu-featured-details { color: #fff; }
 #homeView #featuredClubsTrack .miu-featured-copy strong {
@@ -307,7 +289,7 @@
   white-space: nowrap;
 }
 
-/* Same pill as the RECRUITING status on Featured Clubs. */
+/* Same pill as the status on Featured clubs. */
 #homeView #eventsSlideshowTrack .event-slide .event-slide-copy .event-attendance-status {
   display: inline-flex;
   align-items: center;

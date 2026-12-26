@@ -5,7 +5,7 @@
 // React port of pages/feed-stories.js; `reloadRef.current()` reloads the row (after a share).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useLiveRefresh } from './public-content.jsx';
-import { image } from '../../lib/helpers.js';
+import { image, timeAgo } from '../../lib/helpers.js';
 
 const isVideo = src => window.FeedMedia?.isVideo ? window.FeedMedia.isVideo(src) : /\/video\/upload\//.test(src);
 const SEEN_KEY = 'miu-seen-stories';
@@ -19,10 +19,6 @@ const frameKey = (club, story, index) => `${club.id}:${story.id}:${index}`;
 const framesOf = club => club.stories.flatMap(story => story.share
   ? [{ club, story, share: story.share, key: frameKey(club, story, 0) }]
   : story.media.map((src, index) => ({ club, story, src, key: frameKey(club, story, index) })));
-const ago = value => {
-  const minutes = Math.max(0, Math.round((Date.now() - Date.parse(value)) / 60000));
-  return minutes < 1 ? 'now' : minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h`;
-};
 const storyApi = frame => `/api/club-stories/${frame.club.id}/${frame.story.id}`;
 const StoryLogo = ({ club }) => club.image ? <img src={image(club.image, 192)} alt="" /> : <b>{club.name.charAt(0) || 'M'}</b>;
 
@@ -222,7 +218,7 @@ function Viewer({ viewing, start, onClose }) {
       setReply({ value: '', placeholder: 'Comment sent', disabled: false });
       if (comments) await openComments();
     } catch (error) {
-      if (error.message && current.current?.key === target.key) setReply(value => ({ ...value, placeholder: error.message }));
+      window.showSavedToast?.({ title: error.message || 'Not sent. Try again.', variant: 'error' });
     } finally { setReply(value => ({ ...value, disabled: false })); }
   }
 
@@ -270,7 +266,7 @@ function Viewer({ viewing, start, onClose }) {
         </div>
         {frame && <header className="feed-story-head">
           <span className="feed-story-avatar feed-story-logo"><StoryLogo club={frame.club} /></span>
-          <span className="feed-story-who"><strong>{frame.club.name}</strong><time>{ago(frame.story.publishedAt)}</time></span>
+          <span className="feed-story-who"><strong>{frame.club.name}</strong><time>{timeAgo(frame.story.publishedAt)}</time></span>
           <button type="button" className="feed-story-pause" aria-label={paused ? 'Play story' : 'Pause story'} onClick={() => setPaused(!timing.current.paused)}>{paused ? '▶' : '❚❚'}</button>
           <button type="button" className="feed-story-close" aria-label="Close story" onClick={close}>×</button>
         </header>}
@@ -290,7 +286,7 @@ function Viewer({ viewing, start, onClose }) {
               {comments?.loading && <li className="is-empty">Loading…</li>}
               {comments?.error !== undefined && <li className="is-empty">{comments.error}</li>}
               {comments?.items && (comments.items.length
-                ? comments.items.map((comment, index) => <li key={index}><strong>{comment.name}</strong> {comment.body}<small>{ago(comment.createdAt)}</small></li>)
+                ? comments.items.map((comment, index) => <li key={index}><strong>{comment.name}</strong> {comment.body}<small>{timeAgo(comment.createdAt)}</small></li>)
                 : <li className="is-empty">No comments yet. Be the first.</li>)}
             </ol>
           </section>

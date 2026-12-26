@@ -34,7 +34,7 @@ test('opens the popup for this month and preserves month controls and the day ev
     .mockResolvedValueOnce(ok([{ id: 4, name: 'Test Club', events: [
       { title: 'Club Fair', date }, { title: 'Meeting', date, time: '14:30', location: 'Hall A' }
     ] }]))
-    .mockResolvedValueOnce(ok([{ id: 9, type: 'event', title: 'University Event', date }]));
+    .mockResolvedValueOnce(ok([{ id: 9, type: 'event', title: 'University event', date }]));
   const openEvent = renderCalendar(fetch);
   await act(() => window.openSiteCalendar());
   expect(fetch.mock.calls).toEqual([
@@ -47,7 +47,7 @@ test('opens the popup for this month and preserves month controls and the day ev
   expect(calendar.querySelector('.modal-close-rail > #calendarClose').getAttribute('aria-label')).toBe('Close calendar');
   expect(grid.querySelector('[data-shift="-1"]').textContent).toBe('\u2039');
   const cell = grid.querySelector('.calendar-day[data-day="12"]');
-  expect([...cell.querySelectorAll('.calendar-event')].map(event => event.textContent)).toEqual(['Club Fair', 'Meeting', 'University Event']);
+  expect([...cell.querySelectorAll('.calendar-event')].map(event => event.textContent)).toEqual(['Club Fair', 'Meeting', 'University event']);
   expect(cell.querySelector('.calendar-more').dataset.day).toBe('12');
   expect(cell.querySelector('.calendar-more').textContent).toBe('See 2 more');
 

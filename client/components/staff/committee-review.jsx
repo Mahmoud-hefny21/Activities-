@@ -10,9 +10,9 @@ import { CollaboratorStatuses } from '../content/collaboration.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
-import { activeComment, el, plainWords as plain } from '../../lib/helpers.js';
+import { activeComment, el, plainWords as plain, dateTime } from '../../lib/helpers.js';
 
-const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year Plan' };
+const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year plan' };
 const ITEM_LABELS = { event: 'event', feed: 'feed post', sponsor: 'sponsor request', booth: 'booth request', entry_permit: 'Entry Permit', year_plan: 'year plan' };
 const CLOSED = new Set(['draft', 'approved', 'rejected', 'published', 'scheduled', 'deleted']);
 const STAGE_OF = { pr: 'pending_pr', english: 'pending_english', security: 'pending_security', dean: 'pending_dean' };
@@ -20,12 +20,12 @@ const FRESH_MS = 25_000;
 const STATUS_LABELS = {
   draft: 'Draft', pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for Public Relations', pending_english: 'Waiting for English Department',
   pending_security: 'Waiting for Security Office', pending_dean: 'Waiting for Dean of Student Life', changes_requested: 'Changes requested', rejected: 'Rejected',
-  published: 'Published · Dean of Student Life approved', scheduled: 'Approved & Scheduled', approved: 'Approved · Internal', deleted: 'Deleted'
+  published: 'Published · Dean of Student Life approved', scheduled: 'Approved & scheduled', approved: 'Approved · Internal', deleted: 'Deleted'
 };
 const TIMELINE_STATUS = {
-  draft: 'Draft', pending_supervisor: 'Under Faculty Advisor review', pending_pr: 'Under Public Relations Review', pending_english: 'Under English Department Review',
-  pending_security: 'Under Security Office Review', pending_dean: 'Under Dean of Student Life Review', changes_requested: 'Edit Requested', rejected: 'Rejected',
-  published: 'Approved / Published', scheduled: 'Approved & Scheduled', approved: 'Approved · Internal only'
+  draft: 'Draft', pending_supervisor: 'Under Faculty Advisor review', pending_pr: 'Under Public Relations review', pending_english: 'Under English Department review',
+  pending_security: 'Under Security Office review', pending_dean: 'Under Dean of Student Life review', changes_requested: 'Edits requested', rejected: 'Rejected',
+  published: 'Approved / Published', scheduled: 'Approved & scheduled', approved: 'Approved · Internal only'
 };
 const ACTIONS = {
   submitted: 'Submitted the request', resubmitted: 'Resubmitted the request', approve: 'Approved the request', reject: 'Rejected the request',
@@ -84,7 +84,7 @@ function WorkflowActions({ item, source, busy, comment, r }) {
       {[['approve', 'Approve'], ['reject', 'Reject']].filter(([action]) => allowed.has(action)).map(([action, label]) => (
         <button key={action} type="button" className={action} disabled={busy} onClick={() => r.act(item, action, { source, comment: comment.current.value })}>{label}</button>
       ))}
-      {allowed.has('request_changes') && <button type="button" className="changes" disabled={busy} onClick={() => r.openDetails(item)}>Request Edit</button>}
+      {allowed.has('request_changes') && <button type="button" className="changes" disabled={busy} onClick={() => r.openDetails(item)}>Request edits</button>}
     </>
   );
 }
@@ -95,7 +95,7 @@ function Decisions({ role, busy, run }) {
     <>
       <button type="button" className="approve" disabled={busy} onClick={() => run('approve')}>Approve</button>
       <button type="button" className="reject" disabled={busy} onClick={() => run('reject')}>Reject</button>
-      {['pr', 'english', 'security'].includes(role) && <button type="button" className="changes" disabled={busy} onClick={() => run('request_edit')}>Request Edit</button>}
+      {['pr', 'english', 'security'].includes(role) && <button type="button" className="changes" disabled={busy} onClick={() => run('request_edit')}>Request edits</button>}
     </>
   );
 }
@@ -112,7 +112,7 @@ function QueueCard({ item, r }) {
       {image && <img src={window.FeedMedia.poster(image)} alt={`${item.clubName || 'Club'} ${item.image || item.sponsorLogo ? 'request image' : 'logo'}`} loading="lazy" decoding="async" />}
       <div className="req-summary" style={{ flex: '1' }}>
         <strong>{item.title || 'Untitled request'}</strong><div className="req-meta">{listMeta(item)}</div>
-        {item.publishAt && <div className="req-meta content-publish-time">{`Requested publication: ${new Date(item.publishAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`}</div>}
+        {item.publishAt && <div className="req-meta content-publish-time">{`Requested publication: ${dateTime(item.publishAt)}`}</div>}
         <CollaboratorStatuses collaborators={item.collaborators} />
         {returned?.comment && <div className="status-overview-meta" style={{ whiteSpace: 'pre-wrap', color: '#92400e' }}>{`Dean's note for ${{ pr: 'Public Relations', english: 'English Department', security: 'Security Office' }[role] || 'committee'}: ${returned.comment}`}</div>}
       </div>
@@ -125,7 +125,7 @@ function QueueCard({ item, r }) {
             {(role === 'dean' || role === 'pr') && <button type="button" className="delete" disabled={busy} onClick={async () => { if (await confirmAction(`Are you sure you want to delete this ${itemLabel(item)}? It will be removed from the published content.`)) run('delete'); }}>Delete</button>}
           </>
         )}
-        <button type="button" className="view-details" aria-label={`View details for ${item.title || 'request'}`} disabled={busy} onClick={() => r.openDetails(item)}>{EYE}<span>View Details</span></button>
+        <button type="button" className="view-details" aria-label={`View details for ${item.title || 'request'}`} disabled={busy} onClick={() => r.openDetails(item)}>{EYE}<span>View details</span></button>
         {item.workflow && item.canDelete && <button type="button" className="delete" disabled={busy} onClick={() => r.deleteForGood(item)}>Delete</button>}
       </div>
     </article>
@@ -158,8 +158,8 @@ function StatusCard({ item, r }) {
             ) : <button type="button" className="reopen-review" onClick={event => r.restartReview(item, comment.current.value, false, event.currentTarget)}>{`Restart ${ROLE_NAMES[role] || ''} review`}</button>}
           </>
         )}
-        <button type="button" className="view-details" disabled={busy} onClick={() => (item.workflow ? r.openDetails(item, 'status') : r.loadStatusDetails(item.id))}>{EYE}<span>View Details</span></button>
-        {role === 'dean' && !item.workflow && <button type="button" className="view-details" disabled={busy} onClick={() => r.loadReviewHistory(item.id)}>Review All Edits</button>}
+        <button type="button" className="view-details" disabled={busy} onClick={() => (item.workflow ? r.openDetails(item, 'status') : r.loadStatusDetails(item.id))}>{EYE}<span>View details</span></button>
+        {role === 'dean' && !item.workflow && <button type="button" className="view-details" disabled={busy} onClick={() => r.loadReviewHistory(item.id)}>Review all edits</button>}
         {(item.workflow ? item.canDelete : role === 'dean' || role === 'pr') && <button type="button" className="delete" disabled={busy} onClick={() => (item.workflow ? r.deleteForGood(item) : r.deleteFromStatus(item))}>Delete</button>}
       </div>
     </article>
@@ -172,8 +172,8 @@ function RequestDetails({ open, r }) {
   const role = r.role();
   const statusContext = context === 'status';
   const rows = [['Club', item.clubName], ['Type', typeLabel(item.type)]];
-  if (item.type === 'sponsor') rows.push(['Sponsor Name', item.sponsorName || item.title], ['Company Name', item.sponsorCompany], ['Contact Person', item.sponsorContact], ['Email', item.sponsorEmail], ['Phone Number', item.sponsorPhone], ['Sponsorship Type', item.sponsorType], ['Sponsorship Amount/Value', item.sponsorAmount], ['Sponsorship Benefits', item.sponsorBenefits, true], ['Description', item.sponsorDescription || item.description, true], ['Additional Notes', item.sponsorNotes, true]);
-  else if (item.type === 'booth') rows.push(['Booth Name', item.boothName || item.title], ['Booth Purpose', item.boothPurpose, true], ['Description', item.boothDescription || item.description, true], ['Preferred Location', item.boothLocation], ['Booth Size', item.boothSize], ['Required Equipment', item.boothEquipment, true], ['Setup Date', item.boothSetupDate], ['Opening Date', item.boothOpenDate], ['Closing Date', item.boothCloseDate], ['Contact Person', item.boothContact], ['Additional Notes', item.boothNotes, true]);
+  if (item.type === 'sponsor') rows.push(['Sponsor name', item.sponsorName || item.title], ['Company name', item.sponsorCompany], ['Contact person', item.sponsorContact], ['Email', item.sponsorEmail], ['Phone number', item.sponsorPhone], ['Sponsorship type', item.sponsorType], ['Sponsorship amount/value', item.sponsorAmount], ['Sponsorship benefits', item.sponsorBenefits, true], ['Description', item.sponsorDescription || item.description, true], ['Additional notes', item.sponsorNotes, true]);
+  else if (item.type === 'booth') rows.push(['Booth name', item.boothName || item.title], ['Booth purpose', item.boothPurpose, true], ['Description', item.boothDescription || item.description, true], ['Preferred location', item.boothLocation], ['Booth size', item.boothSize], ['Required equipment', item.boothEquipment, true], ['Setup date', item.boothSetupDate], ['Opening date', item.boothOpenDate], ['Closing date', item.boothCloseDate], ['Contact person', item.boothContact], ['Additional notes', item.boothNotes, true]);
   else rows.push(['Date', item.date], ['Time', window.formatSiteTime(item.time)], ['Location', item.location], ['Budget', item.budget]);
   const permits = item.type === 'entry_permit' && Array.isArray(item.permitItems) && item.permitItems.length > 0;
   const showDescription = item.type !== 'sponsor' && item.type !== 'booth' && (item.type !== 'entry_permit' || !item.permitItems?.length);
@@ -221,7 +221,7 @@ function RequestDetails({ open, r }) {
         <textarea id="dialogComment" rows={3} maxLength={2000} style={{ width: '100%', marginTop: '6px', padding: '10px 12px', border: '1px solid #ddd', borderRadius: '12px', resize: 'vertical' }}
           placeholder={role === 'dean' ? 'What should they check? The club does not see this note.' : 'Write a comment for the club'}
           onInput={event => { if (canReturn) ['returnToPrBtn', 'returnToEnglishBtn', 'returnToSecurityBtn'].forEach(id => { if (el(id)) el(id).disabled = !event.currentTarget.value.trim(); }); }}></textarea>
-        <button id="sendCommentBtn" type="button" className="secondary-btn" style={{ marginTop: '8px' }} hidden={statusContext && role !== 'dean'} onClick={() => r.act(item, 'comment', { fromDialog: true })}>Send Comment</button>
+        <button id="sendCommentBtn" type="button" className="secondary-btn" style={{ marginTop: '8px' }} hidden={statusContext && role !== 'dean'} onClick={() => r.act(item, 'comment', { fromDialog: true })}>Send comment</button>
       </section>
       {role === 'dean' && (
         <section className="detail-item detail-wide">
@@ -273,7 +273,7 @@ function ReviewHistory({ item, focus, r }) {
     const moment = event.createdAt ? new Date(event.createdAt) : null;
     const valid = moment && !Number.isNaN(moment.getTime());
     const approve = event.action === 'approve';
-    const badge = event.action === 'request_edit' ? 'Request Edit' : event.action === 'returned_to_pr' ? 'Returned to Public Relations' : event.action === 'returned_to_english' ? 'Returned to English Department' : event.action === 'returned_to_security' ? 'Returned to Security Office' : event.action === 'reject' ? 'Rejected' : event.action === 'deleted' ? 'Deleted' : event.action === 'resubmitted' ? 'Resubmitted' : 'Comment';
+    const badge = event.action === 'request_edit' ? 'Request edits' : event.action === 'returned_to_pr' ? 'Returned to Public Relations' : event.action === 'returned_to_english' ? 'Returned to English Department' : event.action === 'returned_to_security' ? 'Returned to Security Office' : event.action === 'reject' ? 'Rejected' : event.action === 'deleted' ? 'Deleted' : event.action === 'resubmitted' ? 'Resubmitted' : 'Comment';
     return (
       <article key={index} className={`review-history-entry ${key}${focus && event.role === focus ? ' focused-review' : ''}`} data-role={event.role || ''}>
         <h3>{`${role} ${displayAction(event.action)}`}{approve ? <span className="review-history-badge">Done</span> : <span className={`review-history-badge ${key}`}>{badge}</span>}</h3>
@@ -486,15 +486,15 @@ export function CommitteeReview() {
     const canReturn = role === 'dean' && item.type !== 'entry_permit' && ['pending_dean', 'published'].includes(item.status);
     const approve = el('dialogApproveBtn');
     approve.hidden = statusContext;
-    if (item.type === 'entry_permit' && role === 'security') approve.textContent = 'Approve & Send back to Public Relations';
+    if (item.type === 'entry_permit' && role === 'security') approve.textContent = 'Approve & send back to Public Relations';
     else if (item.type === 'entry_permit' && role === 'pr') {
       const security = [...(item.workflowHistory || [])].reverse().find(event => event.role === 'security' && ['approve', 'request_edit', 'reject', 'restarted_review'].includes(event.action));
-      approve.textContent = security?.action === 'approve' ? 'Final approve · Send to Dean of Student Life view' : 'Approve & Send to Security';
+      approve.textContent = security?.action === 'approve' ? 'Final approval · Send to Dean of Student Life view' : 'Approve & send to Security';
     } else approve.textContent = 'Accept';
     el('dialogRejectBtn').hidden = statusContext;
     const changes = el('requestChangesBtn');
     changes.hidden = statusContext || !['pr', 'english', 'security'].includes(role);
-    changes.textContent = 'Request Edit'; changes.dataset.dialogAction = 'request_edit';
+    changes.textContent = 'Request edits'; changes.dataset.dialogAction = 'request_edit';
     el('reopenRequestBtn').hidden = !canRestart;
     el('reopenRequestBtn').textContent = `Restart ${ROLE_NAMES[role] || ''} review`;
     const remove = el('deleteRequestBtn');
@@ -636,7 +636,7 @@ export function CommitteeReview() {
     const dialog = el('reviewHistoryDialog');
     if (!dialog || !el('reviewHistoryList')) return;
     setHistory({ text: 'Loading review history…' });
-    el('reviewHistoryTitle').textContent = 'Review All Edits';
+    el('reviewHistoryTitle').textContent = 'Review all edits';
     dialog.showModal();
     try {
       const response = await fetch(`/api/committee/status/${id}`, { cache: 'no-store' });
@@ -698,14 +698,14 @@ export function CommitteeReview() {
     on(el('deleteRequestBtn'), 'click', deleteDeanContent);
     on(el('openStatusOverviewBtn'), 'click', () => {
       if (st.role === 'security') window.dashboardUnread?.activate('entryPermits');
-      return openOverview('all', 'All Requests', 'Loading request statuses…');
+      return openOverview('all', 'All requests', 'Loading request statuses…');
     });
-    on(el('openRestartOverviewBtn'), 'click', () => openOverview('restartable', 'Restart Review', 'Loading requests…'));
+    on(el('openRestartOverviewBtn'), 'click', () => openOverview('restartable', 'Restart review', 'Loading requests…'));
     document.querySelectorAll('[data-entry-permit-overview]').forEach(button => on(button, 'click', () => {
       const nav = document.querySelector('.committee-sidebar [data-entry-permit-overview]');
       if (nav && nav !== button) { nav.click(); return undefined; } // the overview card opens the sidebar's own entry
       window.dashboardUnread?.activate('entryPermits');
-      return openOverview('entry_permits', 'Entry Permits', 'Loading Entry Permits…');
+      return openOverview('entry_permits', 'Entry permits', 'Loading entry permits…');
     }));
     on(el('overviewRestartsBtn'), 'click', () => el('openRestartOverviewBtn')?.click());
     on(el('closeStatusOverviewBtn'), 'click', () => window.dashboardPanels?.showOverview());
@@ -741,7 +741,7 @@ export function CommitteeReview() {
 }
 
 // The frames this file fills, rendered on the server by the dashboards that share them.
-export function RequestDialog({ label = 'REQUEST DETAILS', imageAlt = 'Club request image', approve = 'Accept', restart = 'Restart Review', children }) {
+export function RequestDialog({ label = 'REQUEST DETAILS', imageAlt = 'Club request image', approve = 'Accept', restart = 'Restart review', children }) {
   return (
     <dialog id="requestDialog" className="request-dialog" aria-labelledby="detailTitle">
       <div className="request-dialog-inner">
@@ -770,7 +770,7 @@ export function RequestDialog({ label = 'REQUEST DETAILS', imageAlt = 'Club requ
           <button id="dialogApproveBtn" className="approve" data-dialog-action="approve">{approve}</button>
           <button id="dialogRejectBtn" className="reject" data-dialog-action="reject">Reject</button>
           <button id="requestChangesBtn" className="changes" data-dialog-action="request_edit" hidden>
-            Request Edit
+            Request edits
           </button>
           <button id="reopenRequestBtn" className="reopen-review" type="button" hidden>{restart}</button>
           {children}
@@ -793,7 +793,7 @@ export function AttachmentPreviewDialog({ alt = 'Request attachment' }) {
   );
 }
 
-export function StatusOverviewDialog({ label = 'TRACKING', title = 'All Requests Status' }) {
+export function StatusOverviewDialog({ label = 'TRACKING', title = 'Request statuses' }) {
   return (
     <dialog id="statusOverviewDialog" className="status-overview-dialog" aria-labelledby="statusOverviewTitle">
       <div className="status-overview-inner">

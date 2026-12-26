@@ -659,7 +659,7 @@ async function requireAdmin(req, res, next) {
       if (req.method === 'GET' && /^\/admin(?:\/|$)/.test(req.path)) {
         return res.set('Cache-Control', 'no-store').redirect('/admin/login?returnTo=' + encodeURIComponent(req.originalUrl));
       }
-      return res.status(401).json({ message: 'Admin login required.' });
+      return res.status(401).json({ message: 'Admin sign-in required.' });
     }
   } catch (error) {
     console.error('Admin session validation failed:', error.name);
@@ -1050,7 +1050,7 @@ async function requireClubAuth(req, res, next) {
     const clubRole = value => value && !['supervisor', 'miu_events', 'software_development'].includes(value.role) && !value.role.startsWith('custom_');
     // The administrator never meets "use your assigned dashboard": without a club role chosen, it acts as a president.
     if (!clubRole(account) && typeof adminClubFallbackAccount === 'function') account = await adminClubFallbackAccount(req, res) || account;
-    if (!account) return res.status(401).json({ message: 'Club login required.' });
+    if (!account) return res.status(401).json({ message: 'Club sign-in required.' });
     if (!clubRole(account)) return res.status(403).json({ message: 'Use your assigned dashboard for access.' });
     req.clubAccount = account;
     next();
@@ -1574,6 +1574,7 @@ function speakerInviteResponse(invite, token, reused) {
   };
 }
 
+const pushNotice = require('./services/workflow/content-request-notifications').createWorkflowPusher({ ClubAccount, NotificationDispatch, getAdminEmail: getConfiguredAdminEmail });
 async function workflowActor(req, res) {
   // An administrator acting as a club role sees that club's requests only, exactly as the club does.
   const acting = await getClubAccountFromRequest(req, res);
@@ -1604,7 +1605,7 @@ const dynamicWorkflowEngine = require('./services/workflow/workflow-engine').cre
   greetingFor: emailGreeting,
   emailTemplate: emailTemplates.get,
   afterCommit: announcePublishedContent,
-  push: require('./services/workflow/content-request-notifications').createWorkflowPusher({ ClubAccount, NotificationDispatch, getAdminEmail: getConfiguredAdminEmail }),
+  push: pushNotice,
   owesEventReport: async clubId => (await postEventReports.blockStatus(Number(clubId))).blocked,
   publish: async (record, session) => {
     if (record.type === 'entry_permit') return;
@@ -3222,7 +3223,11 @@ const reverseAttendanceService = require('./services/attendance/reverse-attendan
   database: persistence, Club, ContentRequest, UniversityContent, Application, EventRegistration, AttendanceRecord, AttendanceSession, AttendanceAssignment, AttendanceActivityClosure, StudentAccount, ClubAccount, AuditLog,
   DeviceBinding: require('./services/attendance/attendance-device-model').AttendanceDeviceBinding, secret: sessionSecret,
   deviceHash: (req, res) => attendanceDeviceHashes(req, res)[0], isItHead: account => isItCommitteeHead(account) || headPermissions.headCan(account, 'attendance'),
-  bindAssignedDevice: (assignment, source, email, req, res) => source === 'miu' ? bindUsherDevice(assignment, email, req, res) : bindMemberAttendanceDevice(assignment, email, req, res)
+  bindAssignedDevice: (assignment, source, email, req, res) => source === 'miu' ? bindUsherDevice(assignment, email, req, res) : bindMemberAttendanceDevice(assignment, email, req, res),
+  // The Faculty Advisor answers for everyone added without a check-in before the list goes on.
+  notifyAdded: async ({ id, clubId, supervisorEmail, name, eventTitle }) => pushNotice({ eventKey: `attendance-added:${id}`, title: `Accept or decline: ${name}`, message: `Added without a check-in to ${eventTitle}.`,
+    link: `/dashboards/supervisor-dashboard.html?${clubId ? `club=${clubId}&panel=reports` : 'panel=miuAttendance'}`,
+    emails: supervisorEmail ? [supervisorEmail] : (await ClubAccount.find({ role: 'supervisor', assignedClubIds: clubId }).select('email').lean()).map(account => account.email) })
 });
 require('./services/clubs/interview-slots').registerInterviewSlotRoutes(app, { Club, Application, requireClubAuth, requireLiveDatabase, sameOrigin: isSameOriginRequest });
 require('./services/attendance/reverse-attendance-routes').registerReverseAttendance(app, {
@@ -3354,7 +3359,7 @@ app.post('/api/club/attendance-events/:clubId/:itemType/:eventRequestId/end', re
     res.json({ ended: true, alreadyEnded, endedAt: closure.endedAt });
   } catch (error) {
     console.error('Attendance could not be ended:', error.name);
-    res.status(503).json({ message: 'Attendance was not ended. Please retry.' });
+    res.status(503).json({ message: 'Attendance was not ended. Please try again.' });
   }
 });
 
@@ -4018,7 +4023,7 @@ app.post('/api/member/attendance-assignments/:id/check-in', requireStudentAuth, 
     ]);
     const rosterMember = ((memberClub || club)?.memberRoster || []).find((member) => String(member.email || '').trim().toLowerCase() === email);
     if (!club || (!rosterMember && !acceptedApplication)) {
-      return res.status(403).json({ message: 'Attendance is limited to current members of this club.' });
+      return res.status(403).json({ message: 'Attendance is for members of this club only.' });
     }
     const items = assignment.itemType === 'booth' ? club.booths : club.events;
     let selected = assignment.eventRequestId > 0
@@ -5216,7 +5221,7 @@ app.patch('/api/club/members/:memberId', requireClubAuth, async (req, res) => {
   const memberId = cleanText(req.params.memberId, 100);
   const position = cleanText(req.body.position, 100);
   const requestedCommittee = cleanText(req.body.committee, 100);
-  if (!position) return res.status(400).json({ message: 'Enter the member role.' });
+  if (!position) return res.status(400).json({ message: 'Enter the member’s role.' });
   if (requestedCommittee && !canManageMembers(req.clubAccount)) return res.status(403).json({ message: 'Only the club president or vice president can move a member to another committee.' });
   // The president, vice presidents and other officers are on the Board, whatever committee they were in.
   const boardBadge = require('./services/clubs/member-badges').isBoardBadge(position);
@@ -7090,7 +7095,7 @@ async function checkLoginSourceLock(req, res) {
     return true;
   } catch (error) {
     console.error('Login protection unavailable:', error.name);
-    res.status(503).json({ message: 'Login is temporarily unavailable. Please try again shortly.' });
+    res.status(503).json({ message: 'Sign-in is temporarily unavailable. Please try again shortly.' });
     return true;
   }
 }
@@ -7105,7 +7110,7 @@ async function countLoginSourceFailure(req, res) {
     return await checkLoginSourceLock(req, res);
   } catch (error) {
     console.error('Login protection unavailable:', error.name);
-    res.status(503).json({ message: 'Login is temporarily unavailable. Please try again shortly.' });
+    res.status(503).json({ message: 'Sign-in is temporarily unavailable. Please try again shortly.' });
     return true;
   }
 }
@@ -7118,7 +7123,7 @@ async function clearLoginSourceFailures(req, res) {
     return true;
   } catch (error) {
     console.error('Login protection unavailable:', error.name);
-    res.status(503).json({ message: 'Login is temporarily unavailable. Please try again shortly.' });
+    res.status(503).json({ message: 'Sign-in is temporarily unavailable. Please try again shortly.' });
     return false;
   }
 }
@@ -7431,7 +7436,7 @@ app.post('/api/auth/login', async (req, res) => {
       adminPasswordValid = await passwordMatches(password);
     } catch (error) {
       console.error('Admin login failed:', error.name);
-      return res.status(503).json({ message: 'Login is temporarily unavailable. Please try again shortly.' });
+      return res.status(503).json({ message: 'Sign-in is temporarily unavailable. Please try again shortly.' });
     }
   }
   if (adminPasswordValid) {
@@ -7447,7 +7452,7 @@ app.post('/api/auth/login', async (req, res) => {
     account = await ClubAccount.findOne({ email }).lean();
   } catch (error) {
     console.error('Club login failed:', error.name);
-    return res.status(503).json({ message: 'Login is temporarily unavailable. Please try again shortly.' });
+    return res.status(503).json({ message: 'Sign-in is temporarily unavailable. Please try again shortly.' });
   }
   if (account && typeof password === 'string' && clubPasswordMatches(password, account)) {
     if (account.role?.startsWith('custom_')) {
@@ -7584,7 +7589,7 @@ app.post('/api/admin/login', async (req, res) => {
       passwordValid = await passwordMatches(req.body.password);
     } catch (error) {
       console.error('Admin login failed:', error.name);
-      return res.status(503).json({ message: 'Admin login is temporarily unavailable.' });
+      return res.status(503).json({ message: 'Admin sign-in is temporarily unavailable.' });
     }
   }
   if (!passwordValid) {
@@ -7955,6 +7960,11 @@ require('./services/graduates/graduate-routes').registerGraduates(app, {
     for (const { id, ...change } of restoredApplications) Object.assign(applications.find(application => application.id === id) || {}, change);
     await refreshCachedClubAccounts([email]);
   }
+});
+require('./services/platform/chats').registerChats(app, {
+  StudentAccount, ClubAccount, Club, AccountPhoto: require('./services/accounts/account-photo').AccountPhoto, requireStudentAuth, requireAdmin, getStudent: getStudentAccountFromRequest, getAccount: getClubAccountFromRequest, isActing: req => Boolean(req.adminActing),
+  sameOrigin: isSameOriginRequest, databaseReady: () => dbReady, push: pushNotice, adminEmail: getConfiguredAdminEmail,
+  clubsOf: async person => (await findStudentClubMemberships(person)).map(({ club, member }) => [club.name, member.position || member.committee || 'Member'])
 });
 require('./services/reports/event-reports').registerEventReports(app, {
   getAccount: getClubAccountFromRequest, databaseReady: () => dbReady,
@@ -8441,7 +8451,7 @@ app.put('/api/admin/homepage', async (req, res) => {
   const subtitle = cleanText(req.body.subtitle, 240);
 
   if (!title || !subtitle) {
-    return res.status(400).json({ message: 'A homepage title and subtitle are required.' });
+    return res.status(400).json({ message: 'A home page title and subtitle are required.' });
   }
 
   try {
@@ -8451,7 +8461,7 @@ app.put('/api/admin/homepage', async (req, res) => {
       { $set: { title, subtitle } },
       { upsert: true, new: true, runValidators: true }
     );
-    if (!savedSettings) throw new Error('Homepage settings were not saved.');
+    if (!savedSettings) throw new Error('Home page settings were not saved. Try again.');
     homepageSettings = { title: savedSettings.title, subtitle: savedSettings.subtitle };
     res.json({ ...homepageSettings, saved: true });
   } catch (error) {

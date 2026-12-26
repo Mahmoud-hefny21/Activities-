@@ -22,7 +22,7 @@ function shareOfClubItem(club, collection, item) {
 }
 
 function shareOfUniversityPost(post) {
-  return { kind: post.type === 'event' ? 'MIU Event' : 'Announcement', title: String(post.title || '').slice(0, 140), image: safeLink(post.image),
+  return { kind: post.type === 'event' ? 'MIU event' : 'Announcement', title: String(post.title || '').slice(0, 140), image: safeLink(post.image),
     link: `/pages/miu-hub.html#post-${post.id}`, date: String(post.date || '').slice(0, 40), location: String(post.location || '').slice(0, 140) };
 }
 
@@ -129,7 +129,7 @@ function registerStorySharing(app, { Club, SiteSetting, UniversityContent, requi
       const [record, posts] = await Promise.all([miuRecord(), UniversityContent.find({ publishAt: null }).sort({ createdAt: -1, id: -1 }).limit(60).lean()]);
       const since = Date.now() - 24 * 3600000;
       res.json({ author: 'MIU', canPost: miuWriter(req), stories: recent(record?.stories).filter(story => Date.parse(story.publishedAt) > since).map(miuView),
-        shareable: posts.map(post => ({ id: post.id, title: post.title, kind: post.type === 'event' ? 'MIU Event' : 'Announcement', image: safeLink(post.image), date: post.date || '', location: post.location || '' })) });
+        shareable: posts.map(post => ({ id: post.id, title: post.title, kind: post.type === 'event' ? 'MIU event' : 'Announcement', image: safeLink(post.image), date: post.date || '', location: post.location || '' })) });
     } catch (error) { send(res, error); }
   });
   app.post('/api/miu-events/stories', async (req, res) => {

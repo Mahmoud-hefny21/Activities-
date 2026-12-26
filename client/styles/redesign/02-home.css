@@ -303,31 +303,6 @@
   background: linear-gradient(92deg, rgb(27 12 15/.92), rgb(27 12 15/.62) 49%, rgb(27 12 15/.1))
 }
 
-.miu-featured-card .miu-featured-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  width: fit-content;
-  margin: 0;
-  padding: 4px 9px;
-  background: #f9edeb;
-  color: #52232a;
-  font-size: .66rem
-}
-
-.miu-featured-card .miu-featured-status.status-open {
-  background: #eff5ea;
-  color: #25462e
-}
-
-.miu-featured-status::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor
-}
-
 .miu-featured-copy {
   display: grid;
   gap: 4px

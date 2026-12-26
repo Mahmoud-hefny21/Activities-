@@ -28,7 +28,7 @@ test('Featured Clubs keeps desktop arrows, mobile rotation, swipe, focus and emp
   vi.stubGlobal('matchMedia', query => query === '(min-width: 741px)' ? wide : reduced);
   vi.stubGlobal('getOrderedClubs', clubs => [...clubs].sort((a, b) => a.rank - b.rank));
   vi.stubGlobal('getClubCardImageUrl', url => url);
-  vi.stubGlobal('getClubStatusLabel', () => 'Applications Closed');
+  vi.stubGlobal('getClubStatusLabel', () => 'Applications closed');
   vi.useFakeTimers();
 
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
@@ -106,7 +106,7 @@ test('Featured Clubs keeps desktop arrows, mobile rotation, swipe, focus and emp
 
   act(() => window.updateFeaturedClubs([closed]));
   expect(names()).toEqual(['Closed']);
-  expect(track.querySelector('.miu-featured-status').textContent).toBe('Applications Closed');
+  expect(track.querySelector('.miu-featured-status').textContent).toBe('Applications closed');
   expect(track.querySelector('.miu-featured-count').textContent).toBe('0 Applicants');
   expect(track.querySelector('.miu-featured-apply')).toBeNull();
   expect(dotList.hidden).toBe(true);

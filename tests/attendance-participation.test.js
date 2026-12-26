@@ -9,7 +9,7 @@ const query = value => ({ sort() { return this; }, select() { return this; }, re
 async function fixture(t, options = {}) {
   const records = options.records || [];
   const sessions = ['usher', 'other'].map(email => ({ _id: email + '-session', assignedMemberEmail: email + '@example.test',
-    active: true, sourceType: 'miu', assignedMemberAccepted: true, eventRequestId: 9, eventTitle: 'MIU Event',
+    active: true, sourceType: 'miu', assignedMemberAccepted: true, eventRequestId: 9, eventTitle: 'MIU event',
     eventDate: 'today', eventTime: '12:00', attendanceAudience: 'members', assignedSupervisorEmail: 'reviewer@example.test', ...options.session }));
   const AttendanceSession = {
     findOne: filter => query(() => sessions.find(row => Object.entries(filter).every(([key, value]) => row[key] === value)) || null),
@@ -165,7 +165,7 @@ test('MIU supervisor reviews both audience lanes, preserves event roles and appr
     eventTitle: 'Event', eventDate: 'past', attendanceAudience, supervisorEmail: 'supervisor@example.test',
     approvalStatus: 'pending_supervisor', name: 'Usher ' + index, email: 'usher-' + index + '@example.test', eventParticipation: { role: 'usher' }
   }));
-  const matches = (row, filter) => Object.entries(filter).every(([key, value]) => row[key] === value);
+  const matches = (row, filter) => Object.entries(filter).every(([key, value]) => value?.$in ? value.$in.includes(row[key]) : row[key] === value);
   const app = express(); app.use(express.json());
   require('../services/staff/supervisor-dashboard').registerSupervisorDashboard(app, {
     databaseReady: () => true, getAccount: async req => ({ _id: 'sup', email: req.headers['x-email'] || 'supervisor@example.test', role: 'supervisor', assignedClubIds: [] }),

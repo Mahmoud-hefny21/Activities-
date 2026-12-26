@@ -6,7 +6,7 @@ import { Icon } from './admin-ui.jsx';
 
 const pages = tools.pages.filter(page => page.section !== null), titles = new Map(tools.map(tool => [tool.id, tool.title]));
 // Pages with work waiting show how much.
-const COUNTS = { applications: 'applications', approvals: 'blocked-requests' };
+const COUNTS = { applications: 'applications', approvals: 'blocked-requests', support: 'support' };
 const links = section => pages.filter(page => page.section === section).map(({ key, title, symbol, toolIds }) => <a key={key} href={`/admin/${toolIds[0]}`} data-nav-page={key}>
   <Icon name={symbol} /><span>{title}</span>{COUNTS[key] && <b data-unread-badge="" data-nav-count={COUNTS[key]} hidden></b>}
 </a>);

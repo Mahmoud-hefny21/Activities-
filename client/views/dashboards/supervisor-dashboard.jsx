@@ -8,10 +8,10 @@ import { AttentionList } from '../../components/staff/staff-attention.jsx';
 import { SpeakerInvitations, SpeakerLinkPanel } from '../../components/staff/speaker-invitations.jsx';
 import { ClubMembers } from '../../components/staff/advisor-members.jsx';
 import { RegistrationCards } from '../../components/content/registration-sheet-list.jsx';
-import { ApprovalHead, approvalBodyProps, ApprovalPage, MenuItem, StaffBanner } from '../../components/shared/staff-dashboard.jsx';
+import { ApprovalHead, approvalBodyProps, ApprovalPage, ChatsCard, MenuItem, StaffBanner } from '../../components/shared/staff-dashboard.jsx';
 import { MIU_SEAL } from '../../lib/brand.js';
 import ROLE_NAMES from '../../../services/staff/role-names.json';
-import { el, plainWords as plain } from '../../lib/helpers.js';
+import { el, plainWords as plain, dateTime } from '../../lib/helpers.js';
 export const htmlProps = { "lang": "en" };
 export const bodyProps = approvalBodyProps;
 
@@ -33,7 +33,7 @@ export function Body() {
         <h3>SPEAKERS</h3>
         <MenuItem data-panel="speakers" data-unread-section="speakerRequests" badge="speakerRequests">External speaker requests</MenuItem>
         <h3>REPORTS</h3>
-        <MenuItem data-panel="reports">Attendance approvals</MenuItem>
+        <MenuItem data-panel="reports" badge="addedPeople">Attendance approvals</MenuItem>
         <MenuItem href="/pages/report-downloads.html?type=attendance">Download attendance</MenuItem>
         <MenuItem data-panel="miuAttendance" data-unread-section="miuAttendance" badge="miuAttendance">MIU event attendance</MenuItem>
         <MenuItem href="/pages/post-event-reports.html">Post-event reports</MenuItem>
@@ -113,7 +113,7 @@ function ReviewForm({ type, id, ctl }) {
 
 const DetailsButton = ({ id, ctl }) => (
   <button className="view-details" type="button" data-request-details={str(id)} onClick={() => ctl.openDetails(ctl.data()?.requests.find(request => String(request.id) === String(id)))}>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg><span>View Details</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" /><circle cx="12" cy="12" r="3" /></svg><span>View details</span>
   </button>
 );
 
@@ -155,8 +155,38 @@ function DecisionForm({ type, id, status: itemStatus, workflow, ctl }) {
   );
 }
 
+// People added after the event, without a check-in. The advisor answers for each one; then the sheet can be approved.
+const peopleOf = item => item.records || item.people || [];
+const addedTo = item => peopleOf(item).filter(person => person.addedBy);
+const waitingIn = item => addedTo(item).filter(person => !person.decision).length;
+function AddedPeople({ item, reload, ctl }) {
+  const [busy, setBusy] = useState(''), [error, setError] = useState('');
+  const people = addedTo(item);
+  if (!people.length) return null;
+  async function decide(person, action) {
+    setBusy(person.id); setError('');
+    try { await ctl.api(`/api/supervisor/attendance-added/${person.id}`, json({ action })); await reload(); }
+    catch (failure) { setError(failure.message); }
+    finally { setBusy(''); }
+  }
+  return (
+    <section className="supervisor-added">
+      <h4>Added without a check-in</h4>
+      {people.map(person => (
+        <div key={person.id} className="supervisor-added-person">
+          <div><strong>{str(person.name)}</strong><small>{str(person.email)}</small><small>{str(person.note)}</small></div>
+          {person.decision ? <span className="supervisor-status">{person.decision === 'declined' ? 'Declined' : 'Accepted'}</span> : <div className="supervisor-added-actions">
+            <button type="button" className="primary-btn" disabled={busy === person.id} aria-label={`Accept ${str(person.name)}`} onClick={() => decide(person, 'accept')}>Accept</button>
+            <button type="button" className="secondary-btn" disabled={busy === person.id} aria-label={`Decline ${str(person.name)}`} onClick={() => decide(person, 'decline')}>Decline</button></div>}
+        </div>
+      ))}
+      <p role="alert" className="supervisor-added-error">{error}</p>
+    </section>
+  );
+}
+
 // Approve / reject one attendance sheet: a club's (Attendance approvals) or an MIU event's.
-function AttendanceDecision({ path, miu = false, audience, dataProps, label, placeholder, ctl }) {
+function AttendanceDecision({ path, waiting = 0, miu = false, audience, dataProps, label, placeholder, ctl }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState('');
   async function submit(event) {
@@ -179,8 +209,8 @@ function AttendanceDecision({ path, miu = false, audience, dataProps, label, pla
   return (
     <form {...dataProps} onSubmit={submit}>
       <label>{label}<textarea name="comment" maxLength="500" placeholder={placeholder}></textarea></label>
-      <div className="supervisor-decision-actions"><button className="primary-btn" name="action" value="approve" disabled={busy}>Approve and send to Public Relations</button><button className="secondary-btn" name="action" value="reject" disabled={busy}>Reject</button></div>
-      <span role="status" aria-live="polite">{status}</span>
+      <div className="supervisor-decision-actions"><button className="primary-btn" name="action" value="approve" disabled={busy || waiting > 0}>Approve and send to Public Relations</button><button className="secondary-btn" name="action" value="reject" disabled={busy}>Reject</button></div>
+      <span role="status" aria-live="polite">{status || (waiting > 0 ? 'Accept or decline the added people first.' : '')}</span>
     </form>
   );
 }
@@ -188,7 +218,7 @@ function AttendanceDecision({ path, miu = false, audience, dataProps, label, pla
 const SheetButton = ({ index, onClick }) => <button type="button" className="attendance-review-sheet" data-supervisor-sheet={index} aria-haspopup="dialog" onClick={onClick}>View attendance sheet</button>;
 function openSheet(item, miu) {
   const escape = window.MiuUI.escapeHtml;
-  const people = item.records || item.people || [];
+  const people = [...addedTo(item), ...peopleOf(item).filter(person => !person.addedBy)];
   const list = document.createElement('div');
   list.className = 'attendance-review-people';
   list.innerHTML = people.map(person => {
@@ -239,7 +269,7 @@ function ClubRequest({ item, ctl }) {
     <article className="supervisor-record req-card supervisor-request-card">
       <img src={item.clubImage || MIU_SEAL} alt={`${item.clubName || 'Club'} logo`} loading="lazy" />
       <div className="req-summary supervisor-request-heading"><strong>{item.title || 'Untitled request'}</strong><div className="req-meta">{[item.clubName, type, item.date].filter(Boolean).map(str).join(' · ')}</div><span className="badge-status">{plain(item.status)}</span></div>
-      {item.publishAt && <p className="req-meta content-publish-time">{'Requested publication: ' + new Date(item.publishAt).toLocaleString()}</p>}
+      {item.publishAt && <p className="req-meta content-publish-time">{'Requested publication: ' + dateTime(item.publishAt)}</p>}
       <CollaboratorStatuses collaborators={item.collaborators} />
       {item.clubNotice && <details className="supervisor-request-notice"><summary title="Open the full review update">Review update</summary><p>{window.MiuUI.facultyAdvisorText(item.clubNotice)}</p></details>}
       <DecisionForm type="content" id={item.id} status={item.status} workflow={workflowOf(item)} ctl={ctl} />
@@ -283,7 +313,8 @@ function PanelContent({ panel, ctl }) {
           return (
             <article key={index} className="supervisor-record">
               <h3>{str(review.eventTitle)}</h3><p>{`${str(review.eventDate)} · ${review.records.length} verified check-ins`}</p><SheetButton index={index} onClick={() => openSheet(review, true)} />
-              <AttendanceDecision miu audience={audience} label="Review note" placeholder="Required if rejecting" ctl={ctl}
+              <AddedPeople item={review} reload={ctl.reloadMiuAttendance} ctl={ctl} />
+              <AttendanceDecision miu waiting={waitingIn(review)} audience={audience} label="Review note" placeholder="Required if rejecting" ctl={ctl}
                 dataProps={{ 'data-miu-attendance-id': review.eventRequestId, 'data-miu-attendance-audience': audience }}
                 path={() => `/api/supervisor/miu-attendance/${encodeURIComponent(review.eventRequestId)}/decision`} />
             </article>
@@ -300,10 +331,14 @@ function PanelContent({ panel, ctl }) {
     const open = id => { ctl.selectPanel(id); if (id === 'requests') void ctl.loadClub(true); };
     const isWaiting = item => item.status === 'pending_supervisor';
     const pendingRequests = requests.filter(isWaiting).length, pendingSpeakers = speakers.filter(isWaiting).length;
+    const pendingLists = attendance.filter(item => item._id.approvalStatus === 'pending_supervisor');
+    const count = lists => lists.reduce((sum, item) => sum + waitingIn(item), 0);
     const waiting = [
+      ['reports', count(pendingLists), 'Added without a check-in', 'Accept or decline'],
+      ['miuAttendance', count(ctl.miuReviews()), 'Added without a check-in to MIU events', 'Accept or decline'],
       ['requests', pendingRequests, 'Pending club requests', 'Review club submissions'],
       ['speakers', pendingSpeakers, 'Speaker requests', 'Review speaker proposals'],
-      ['reports', attendance.filter(item => item._id.approvalStatus === 'pending_supervisor').length, 'Attendance approvals', 'Approve club attendance'],
+      ['reports', pendingLists.length, 'Attendance approvals', 'Approve club attendance'],
       ['miuAttendance', ctl.miuReviews().length, 'MIU event attendance', 'Approve check-ins']
     ];
     const stat = (id, label, count, note) => <button className="overview-stat-card" type="button" data-panel={id} onClick={() => open(id)}><span>{label}</span><strong>{count}</strong><small>{note}</small></button>;
@@ -315,6 +350,7 @@ function PanelContent({ panel, ctl }) {
           {stat('requests', 'Pending club requests', pendingRequests, 'Review club submissions')}
           {stat('speakers', 'Speaker requests', pendingSpeakers, 'Review speaker proposals')}
           {stat('reports', 'Check-ins', attendance.reduce((sum, item) => sum + item.count, 0), 'Open club attendance')}
+          <ChatsCard />
         </div>
         <section className="president-todo staff-todo" aria-labelledby="staffTodoTitle">
           <AttentionList loaded waiting={waiting.filter(([, count]) => count > 0).map(([id, count, label, note]) => ({ label, value: String(count), note, open: () => open(id) }))} />
@@ -333,7 +369,7 @@ function PanelContent({ panel, ctl }) {
       <Fragment key={title}>
         <h2>{`${title} events`}</h2>
         {events.length ? events.map((event, index) => (
-          <article key={index} className="supervisor-record"><h3>{str(event.title)}</h3><small>{`${str(event.date)} ${str(event.time)} · ${str(event.location)}`}</small><p>{str(event.description)}</p><a className="secondary-btn" href={`/pages/event.html?club=${club.id}&event=${event.index}`}>View event</a></article>
+          <article key={index} className="supervisor-record"><h3>{str(event.title)}</h3><small>{`${str(event.date)} ${str(window.formatSiteTime?.(event.time) || event.time)} · ${str(event.location)}`}</small><p>{str(event.description)}</p><a className="secondary-btn" href={`/pages/event.html?club=${club.id}&event=${event.index}`}>View event</a></article>
         )) : <Empty>No events in this category.</Empty>}
       </Fragment>
     ));
@@ -355,8 +391,9 @@ function PanelContent({ panel, ctl }) {
             <h3>{str(item.title)}</h3><span className="supervisor-status">{plain(approvalStatus)}</span>
             <p>{`${str(item.date)} · ${plain(itemType)} · ${attendanceAudience === 'all_students' ? 'Open student attendance' : 'Club member attendance'} · ${item.count} check-ins`}</p>
             <SheetButton index={index} onClick={() => openSheet(item, false)} />
+            <AddedPeople item={item} reload={ctl.loadClub} ctl={ctl} />
             {approvalStatus === 'pending_supervisor' && (
-              <AttendanceDecision label="Review feedback" ctl={ctl} dataProps={{ 'data-attendance-type': itemType, 'data-attendance-id': eventRequestId, 'data-attendance-audience': audience }}
+              <AttendanceDecision waiting={waitingIn(item)} label="Review feedback" ctl={ctl} dataProps={{ 'data-attendance-type': itemType, 'data-attendance-id': eventRequestId, 'data-attendance-audience': audience }}
                 path={clubId => `/api/supervisor/clubs/${clubId}/attendance/${itemType}/${eventRequestId}/decision?audience=${encodeURIComponent(audience)}`} />
             )}
           </article>
@@ -457,7 +494,7 @@ function DialogActions({ item, comment, ctl }) {
   return (
     <>
       <section className="supervisor-details-review">
-        <button className="secondary-btn" type="button" data-toggle-review-history="" aria-expanded={String(historyOpen)} onClick={() => setHistoryOpen(open => !open)}>{historyOpen ? 'Hide Review History' : 'Review All Edits'}</button>
+        <button className="secondary-btn" type="button" data-toggle-review-history="" aria-expanded={String(historyOpen)} onClick={() => setHistoryOpen(open => !open)}>{historyOpen ? 'Hide review history' : 'Review all edits'}</button>
         <div className="detail-grid supervisor-history-panel" data-review-history-panel="" hidden={!historyOpen}>
           <section className="detail-item detail-wide"><h3>Review history</h3><RequestHistory item={item} /></section>
           <section className="detail-item detail-wide"><h3>My review note</h3><ReviewForm type="content" id={item.id} ctl={ctl} /></section>
@@ -532,6 +569,7 @@ export function App() {
     const waiting = list => list.filter(item => item.status === 'pending_supervisor').map(item => `${data.club.id}:${item.id}:${item.updatedAt || item.status}`);
     window.dashboardUnread?.update('requests', waiting(data.requests));
     window.dashboardUnread?.update('speakerRequests', waiting(data.speakers));
+    window.dashboardUnread?.update('addedPeople', data.attendance.filter(item => item._id.approvalStatus === 'pending_supervisor').flatMap(item => addedTo(item).filter(person => !person.decision).map(person => person.id)));
     el('supervisorTitle').textContent = data.club.name;
     show(st.panel);
   }
@@ -542,7 +580,7 @@ export function App() {
       return;
     }
     const hadData = st.miuLoadedAt > 0;
-    if (!quiet) { busy(true); feedback(hadData ? 'Refreshing attendance in the background...' : 'Loading MIU event attendance...'); }
+    if (!quiet) { busy(true); feedback(hadData ? 'Refreshing attendance in the background…' : 'Loading MIU event attendance…'); }
     try {
       const result = await st.api('/api/supervisor/miu-attendance'); st.miuReviews = result.reviews || []; st.miuLoadedAt = Date.now();
       window.dashboardUnread?.update('miuAttendance', st.miuReviews.map(item => `${item.eventRequestId}:${item.attendanceAudience}:${item.eventDate}`));
@@ -559,7 +597,7 @@ export function App() {
     const hadData = Boolean(sameClub);
     if (!hadData) { st.data = null; st.clubLoadedAt = 0; setShown(null); }
     busy(true);
-    feedback(hadData ? 'Refreshing club information in the background...' : 'Loading club information...');
+    feedback(hadData ? 'Refreshing club information in the background…' : 'Loading club information…');
     try {
       const result = await st.api(`/api/supervisor/clubs/${encodeURIComponent(st.clubId)}`);
       if (current !== st.revision) return;
@@ -590,7 +628,7 @@ export function App() {
       item.classList.toggle('is-active', active);
       if (active) item.setAttribute('aria-current', 'page'); else item.removeAttribute('aria-current');
     });
-    const unreadSection = ({ requests: 'requests', speakers: 'speakerRequests', miuAttendance: 'miuAttendance' })[next];
+    const unreadSection = ({ requests: 'requests', speakers: 'speakerRequests', miuAttendance: 'miuAttendance', reports: 'addedPeople' })[next];
     if (unreadSection) window.dashboardUnread?.activate(unreadSection);
     if (next === 'miuAttendance') void loadMiuAttendance();
     else if (Date.now() - st.clubLoadedAt >= FRESH_MS) void loadClub(false);
@@ -618,6 +656,12 @@ export function App() {
     };
     document.addEventListener('visibilitychange', onVisible);
     const startup = initialize().then(() => {
+      // A notification opens its own page.
+      const asked = st.url.searchParams.get('panel');
+      if (asked && buttons.some(b => b.dataset.panel === asked)) {
+        st.url.searchParams.delete('panel'); window.history.replaceState(window.history.state, '', st.url);
+        selectPanel(asked); return;
+      }
       const navEntry = window.performance?.getEntriesByType?.('navigation')?.[0];
       const isReload = ['reload', 'back_forward'].includes(navEntry?.type) || (!navEntry && window.performance?.navigation?.type === 1);
       if (!isReload) return;

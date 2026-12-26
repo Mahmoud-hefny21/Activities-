@@ -317,7 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeader();
     if (!document.querySelector('script[data-miu-push-client]')) {
       const pushClient = document.createElement('script');
-      pushClient.src = '/assets/js/onesignal-notifications.js?v=20261224push1';
+      pushClient.src = '/assets/js/onesignal-notifications.js?v=20261226words1';
       pushClient.async = true;
       pushClient.dataset.miuPushClient = 'true';
       document.head.appendChild(pushClient);
@@ -437,7 +437,7 @@ document.addEventListener('DOMContentLoaded', () => {
       accountPhotoButton.disabled = true;
       accountPhotoDeleteButton.disabled = true;
       accountPhotoStatus.hidden = false;
-      accountPhotoStatus.textContent = 'Deleting photo...';
+      accountPhotoStatus.textContent = 'Deleting photo…';
       try {
         const response = await fetch('/api/site/account-photo', { method: 'DELETE' });
         const photo = await response.json();
@@ -480,7 +480,7 @@ document.addEventListener('DOMContentLoaded', () => {
       accountPhotoButton.disabled = true;
       if (accountPhotoDeleteButton) accountPhotoDeleteButton.disabled = true;
       accountPhotoStatus.hidden = false;
-      accountPhotoStatus.textContent = 'Saving photo...';
+      accountPhotoStatus.textContent = 'Saving photo…';
       try {
         await window.saveAccountPhoto(file);
         accountPhotoStatus.textContent = 'Photo saved.';
@@ -595,6 +595,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (_) {}
           }
           currentHeaderSession = session;
+          if (!fromCache) void window.loadInbox?.();
           if (!fromCache) {
             window.__miuAccountSession = session;
             window.dispatchEvent(new CustomEvent('miu:push-account-session-changed', { detail: session }));
@@ -612,7 +613,7 @@ document.addEventListener('DOMContentLoaded', () => {
             dean: { label: 'Dean of Student Life Dashboard', href: '/dashboards/dean-dashboard.html' },
             software_development: { label: 'Admin Dashboard', href: '/admin' },
             miu_events: { label: 'University Events Dashboard', href: '/dashboards/miu-events-dashboard.html' },
-            student: { label: 'My Profile', href: '/?myForms=1' }
+            student: { label: 'My profile', href: '/?myForms=1' }
           };
           for (const choice of session.dashboards || []) {
             if (!/^custom_[a-z_]{1,30}$/.test(choice.role)) continue;
@@ -621,7 +622,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const accountKey = session.type === 'club' ? session.role : session.type;
           const account = session?.authenticated
             ? (Object.hasOwn(destinations, accountKey) ? destinations[accountKey]
-              : fromCache ? { label: 'My Account', href: '/' } : null)
+              : fromCache ? { label: 'My account', href: '/' } : null)
             : null;
 
           if (account) {
@@ -635,8 +636,8 @@ document.addEventListener('DOMContentLoaded', () => {
             authBtn.href = '/pages/applicant-login.html';
             authBtn.removeAttribute('title');
             // First visit says "Sign In"; once this device has signed in before, it says "Login".
-            let label = 'Sign In';
-            try { if (localStorage.getItem('miu:signed-in-before') === '1') label = 'Login'; } catch (_) {}
+            let label = 'Sign in';
+            try { if (localStorage.getItem('miu:signed-in-before') === '1') label = 'Log in'; } catch (_) {}
             authBtn.setAttribute('aria-label', label);
             const span = authBtn.querySelector('span');
             if (span) span.textContent = label;
@@ -745,7 +746,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (!pushHost && notificationStatus) notificationStatus.hidden = true;
           if (!isStudent && notificationStatus) notificationStatus.hidden = true;
           if (isAuthenticated) {
-            const accountName = String(session.name || account.label || 'My Account').trim();
+            const accountName = String(session.name || account.label || 'My account').trim();
             const accountIdentity = String(session.email || accountName);
             if (studentProfileName) {
               const at = accountIdentity.indexOf('@');
@@ -773,6 +774,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const refreshHeaderAccountState = () => renderHeaderAccountState();
       window.refreshHeaderAccountState = refreshHeaderAccountState;
       window.addEventListener('miu:account-session-changed', refreshHeaderAccountState);
+      // New messages: the numbers that client/components/shared/chats.jsx shows.
+      const loadInbox = async () => {
+        if (!currentHeaderSession?.authenticated || document.hidden || !document.querySelector('[data-open-chats], [data-open-support]')) return;
+        const response = await fetch('/api/chats/inbox', { cache: 'no-store', siteStartupNonBlocking: true }).catch(() => null);
+        if (!response?.ok) return;
+        window.miuInbox = await response.json();
+        window.dispatchEvent(new Event('miu:inbox'));
+      };
+      window.loadInbox = loadInbox;
+      setInterval(loadInbox, 60000);
+      document.addEventListener('visibilitychange', loadInbox);
       try {
         const cached = JSON.parse(localStorage.getItem(headerSessionCacheKey) || 'null');
         const validHint = cached?.authenticated === true

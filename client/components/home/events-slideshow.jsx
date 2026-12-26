@@ -40,7 +40,7 @@ function UpcomingSlide({ item, active, onClick }) {
       {meta ? <p className="event-slide-meta">{meta}</p> : <span className="event-slide-meta" aria-hidden="true"></span>}
       <button className="event-slide-cta" type="button"
         aria-label={(isEvent ? 'View event' : 'Read update') + ': ' + (item.title || (isEvent ? 'Event' : 'Announcement'))}>
-        <span className="miu-slide-action-label">{isEvent ? 'View Event' : 'Read Update'}</span> <span aria-hidden="true">{'\u2192'}</span>
+        <span className="miu-slide-action-label">{isEvent ? 'View event' : 'Read update'}</span> <span aria-hidden="true">{'\u2192'}</span>
       </button>
     </div>
   </div>;

@@ -7,7 +7,7 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 test('has the mission, the vision and the policy without any script', () => {
   const { container } = render(<Body />);
   const titles = [...container.querySelectorAll('h2, h3')].map(node => node.textContent);
-  expect(titles).toEqual(expect.arrayContaining(['Our Mission', 'Our Vision', 'Privacy Policy', 'Your Rights']));
+  expect(titles).toEqual(expect.arrayContaining(['Our mission', 'Our vision', 'Privacy Policy', 'Your rights']));
   expect(container.querySelector('a[href^="tel:"]').textContent).toBe('Call 19648');
   expect(container.querySelector('a[href^="mailto:"]')).toBeNull();
 });
@@ -47,5 +47,5 @@ test('shows the clubs’ live numbers, pictures and logos, and only the text whe
   await waitFor(() => expect(fetch).toHaveBeenCalled());
   expect(offline.container.querySelector('.about-numbers')).toBeNull();
   expect(offline.container.querySelector('.about-photos')).toBeNull();
-  expect(offline.container.textContent).toContain('Our Mission');
+  expect(offline.container.textContent).toContain('Our mission');
 });

@@ -8,7 +8,7 @@ const formatDay = day => {
 };
 const STATUS = {
   registered: ['Registered', 'is-registered'], attended: ['Attended', 'is-attended'],
-  did_not_attend: ['Did Not Attend', 'is-missed'], evaluation_submitted: ['Evaluation Submitted', 'is-submitted']
+  did_not_attend: ['Did not attend', 'is-missed'], evaluation_submitted: ['Evaluation submitted', 'is-submitted']
 };
 const stars = [1, 2, 3, 4, 5].map(value => ({ value, label: `${value} ★` }));
 const scale = [1, 2, 3, 4, 5].map(value => ({ value, label: String(value) }));

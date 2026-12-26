@@ -62,7 +62,7 @@ test('attendance approvals: cards with notes; a reason is needed to reject; SSO 
   await act(async () => { fireEvent.click(card.querySelector('.attendance-review-approve')); });
   await settle();
   expect(sent[0]).toEqual({ path: '/api/committee/attendance-reviews/3/event/4/approve?audience=all_students', body: { action: 'approve' } });
-  expect($('[data-attendance-review-message]').textContent).toBe('Final approval saved for 1 attendance record(s).');
+  expect($('[data-attendance-review-message]').textContent).toBe('Final approval saved for 1 attendance record.');
 });
 
 test('attendance history: grouped by activity, searchable, and the reviewer\'s stage can approve', async () => {

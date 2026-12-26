@@ -6,6 +6,8 @@ const pageRows = [
   ['approvals', 'Approvals', 'flow', '', [
     ['blocked-requests', 'Requests', 'approval requests blocked stuck missing reviewers messages'],
     ['workflows', 'Approval stages', 'workflow stages reviewers permissions corrections']]],
+  ['support', 'Help & support', 'mail', '', [
+    ['support', 'Help & support', 'student messages problem help contact admin chat reply']]],
   ['clubs', 'Clubs', 'users', 'Manage', [
     ['clubs', 'All clubs', 'club details logo images registration president'],
     ['committees', 'Committees', 'committee registration open close full'],

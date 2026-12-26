@@ -19,7 +19,7 @@ test('both question builders render controls that preserve edits and save the sa
   const fetch = vi.fn()
     .mockResolvedValueOnce(ok(appData))
     .mockResolvedValueOnce(ok(interviewData))
-    .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Save failed' }) })
+    .mockResolvedValueOnce({ ok: false, json: async () => ({ message: 'Not saved. Try again.' }) })
     .mockResolvedValueOnce(ok({ ...interviewData, version: 21, sections: [{ ...interviewData.sections[0], title: 'New title' }] }))
     .mockResolvedValueOnce(ok(emptyData));
   const state = { clubAccount: { id: 12, role: 'head', committee: 'Design' }, clubs: [] };
@@ -40,7 +40,7 @@ test('both question builders render controls that preserve edits and save the sa
   expect(document.activeElement.dataset.qo).toBe('2');
   fireEvent.input(document.activeElement, { target: { value: 'C' } });
   await act(async () => { fireEvent.submit(get('presidentFormEditor')); });
-  expect(get('presidentFormFeedback').textContent).toBe('Save failed');
+  expect(get('presidentFormFeedback').textContent).toBe('Not saved. Try again.');
   expect(appList.querySelector('[data-qp="label"]').value).toBe('Choose a team & role');
   expect(JSON.parse(fetch.mock.calls[2][1].body)).toEqual({
     applicationIntro: '', committee: 'Design', version: 10,

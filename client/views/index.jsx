@@ -25,6 +25,7 @@ import { Slot } from '../lib/slot.js';
 import { MemberAssignments } from '../components/attendance/member-assignments.jsx';
 import { PresidentOverview } from '../components/club-dashboard/president-overview.jsx';
 import { StudentNextEvent } from '../components/student/student-next-event.jsx';
+import { SupportChat } from '../components/student/support-chat.jsx';
 import { StudentProfile } from '../components/student/student-profile.jsx';
 import { DetailsPrompt } from '../components/student/details-prompt.jsx';
 import { StudentCheckinAuto } from '../components/attendance/student-checkin-auto.jsx';
@@ -101,7 +102,7 @@ export function Body() {
                 {' '}
                 <div className="miu-hero-actions">
                   <a className="primary-btn miu-explore" href="/clubs">
-                    Explore Clubs
+                    Explore clubs
                     {' '}
                     <span aria-hidden="true">→</span>
                   </a>
@@ -121,7 +122,7 @@ export function Body() {
                 </svg>
                 {' '}
                 <strong id="totalClubsStat">—</strong>
-                <span>Total Clubs</span>
+                <span>Total clubs</span>
               </div>
               {' '}
               <div className="miu-home-stat">
@@ -131,7 +132,7 @@ export function Body() {
                 </svg>
                 {' '}
                 <strong id="openClubsStat">—</strong>
-                <span>Open for Recruitment</span>
+                <span>Open for recruitment</span>
               </div>
               {' '}
               <div className="miu-home-stat">
@@ -140,14 +141,14 @@ export function Body() {
                 </svg>
                 {' '}
                 <strong id="upcomingEventsStat">—</strong>
-                <span>Upcoming Events</span>
+                <span>Upcoming events</span>
               </div>
             </div>
             {' '}
             <div className="miu-home-spotlights">
               <section id="featuredClubs" className="miu-featured-section" aria-labelledby="featuredClubsTitle" hidden>
                 <header className="miu-section-heading">
-                  <h2 id="featuredClubsTitle">Featured Clubs</h2>
+                  <h2 id="featuredClubsTitle">Featured clubs</h2>
                   {' '}
                   <div className="miu-upcoming-actions">
                     <button className="slide-arrow slide-prev" id="featuredPrev" type="button" aria-label="Previous club" hidden>
@@ -159,7 +160,7 @@ export function Body() {
                     </button>
                     {' '}
                     <a href="/clubs">
-                      View All Clubs
+                      View all clubs
                       {' '}
                       <span aria-hidden="true">→</span>
                     </a>
@@ -173,7 +174,7 @@ export function Body() {
               {' '}
               <section className="events-slideshow miu-upcoming-section" id="eventsSlideshow" aria-labelledby="miuUpcomingTitle">
                 <header className="miu-section-heading">
-                  <h2 id="miuUpcomingTitle">What’s Happening at MIU?</h2>
+                  <h2 id="miuUpcomingTitle">What’s happening at MIU?</h2>
                   {' '}
                   <div className="miu-upcoming-actions">
                     <button className="slide-arrow slide-prev" id="slidePrev" type="button" aria-label="Previous event" hidden>
@@ -185,7 +186,7 @@ export function Body() {
                     </button>
                     {' '}
                     <a href="/pages/events.html">
-                      View All Events
+                      View all events
                       {' '}
                       <span aria-hidden="true">→</span>
                     </a>
@@ -198,7 +199,7 @@ export function Body() {
               </section>
             </div>
             {' '}
-            <a className="miu-campus-banner" href="/clubs" aria-label="Be a part of something bigger, explore clubs">
+            <a className="miu-campus-banner" href="/clubs" aria-label="Be a part of something bigger. Explore clubs">
               {' '}
               <div className="miu-banner-heading">
                 <span>
@@ -229,7 +230,7 @@ export function Body() {
               </div>
               {' '}
               <header className="miu-section-heading clubs-ref-heading">
-                <h2 id="browseClubsTitle">All Clubs</h2>
+                <h2 id="browseClubsTitle">All clubs</h2>
                 {' '}
                 <p className="miu-club-availability">
                   <strong id="fullClubsStat">—</strong>
@@ -257,7 +258,7 @@ export function Body() {
                     {' '}
                   </label>
                   {' '}
-                  <button id="clubFilterToggleBtn" className="clubs-ref-filter-btn" type="button" aria-label="Filter recruiting clubs" aria-pressed="false" title="Toggle recruiting clubs only">
+                  <button id="clubFilterToggleBtn" className="clubs-ref-filter-btn" type="button" aria-label="Show open clubs only" aria-pressed="false" title="Show open clubs only">
                     {' '}
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M4 6h16M7 12h10m-7 6h4"></path>
@@ -324,14 +325,14 @@ export function Body() {
                   <input id="unifiedPassword" name="password" type="password" autoComplete="current-password" required />
                 </div>
                 {' '}
-                <button className="primary-btn" type="submit">Sign In</button>
+                <button className="primary-btn" type="submit">Sign in</button>
               </form>
               {' '}
-              <a className="text-button" href="/pages/forgot-password.html">Forgot Password?</a>
+              <a className="text-button" href="/pages/forgot-password.html">Forgot password?</a>
               {' '}
               <p id="unifiedLoginFeedback" className="admin-feedback"></p>
               {' '}
-              <button id="unifiedLoginBackBtn" className="text-button" type="button">Back to homepage</button>
+              <button id="unifiedLoginBackBtn" className="text-button" type="button">Back to home page</button>
             </div>
           </section>
           {' '}
@@ -366,7 +367,7 @@ export function Body() {
                         <circle cx="12" cy="8" r="3"></circle>
                         <path d="M5 21v-2a7 7 0 0 1 14 0v2"></path>
                       </svg>
-                      <span>My Profile</span>
+                      <span>My profile</span>
                     </button>
                     {' '}
                     <button className="student-dashboard-nav-item" type="button" data-student-section="clubs">
@@ -404,8 +405,16 @@ export function Body() {
                         <rect x="3" y="14" width="7" height="7" rx="1"></rect>
                         <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"></path>
                       </svg>
-                      <span>My Events &amp; QR</span>
+                      <span>My events &amp; QR</span>
                       <span className="student-nav-count" id="studentSidebarEventCount">—</span>
+                    </button>
+                    {' '}
+                    <button className="student-dashboard-nav-item" type="button" data-open-support="" aria-haspopup="dialog">
+                      <svg className="student-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <path d="M4 5h16v11H9l-5 4zM8 9h8m-8 3h5"></path>
+                      </svg>
+                      <span>Help &amp; support</span>
+                      <span className="sidebar-unread-badge" data-chat-badge="student" hidden></span>
                     </button>
                   </nav>
                   {' '}
@@ -474,10 +483,10 @@ export function Body() {
                     {' '}
                     <section className="student-clubs-preview" id="studentClubsPreview" aria-labelledby="studentClubsPreviewTitle" hidden>
                       <header className="miu-section-heading">
-                        <h2 id="studentClubsPreviewTitle">My Clubs</h2>
+                        <h2 id="studentClubsPreviewTitle">My clubs</h2>
                         {' '}
                         <button type="button" data-student-section="clubs">
-                          View All
+                          View all
                           {' '}
                           <span aria-hidden="true">→</span>
                         </button>
@@ -488,10 +497,10 @@ export function Body() {
                     {' '}
                     <section className="student-clubs-preview" id="studentNextEvent" aria-labelledby="studentNextEventTitle" hidden>
                       <header className="miu-section-heading">
-                        <h2 id="studentNextEventTitle">Next Club Event</h2>
+                        <h2 id="studentNextEventTitle">Next club event</h2>
                         {' '}
                         <a href="/pages/events.html">
-                          View All
+                          View all
                           {' '}
                           <span aria-hidden="true">→</span>
                         </a>
@@ -504,7 +513,7 @@ export function Body() {
                   <section className="student-dashboard-section portal-profile" data-student-panel="profile" aria-labelledby="studentProfileTitle">
                     <header className="portal-heading">
                       <div>
-                        <h2 id="studentProfileTitle">My Profile</h2>
+                        <h2 id="studentProfileTitle">My profile</h2>
                       </div>
                     </header>
                     {' '}
@@ -537,17 +546,17 @@ export function Body() {
                       <div className="portal-profile-stats">
                         <button type="button" data-student-section="clubs">
                           <strong id="studentProfileClubCount">—</strong>
-                          My Clubs
+                          My clubs
                         </button>
                         {' '}
                         <button type="button" data-student-section="my-attendance">
                           <strong id="studentProfileEventCount">—</strong>
-                          Upcoming Events
+                          Upcoming events
                         </button>
                         {' '}
                         <button type="button" disabled>
                           <strong id="studentProfileCheckInCount">—</strong>
-                          Verified Check-ins
+                          Verified check-ins
                         </button>
                       </div>
                       {' '}
@@ -556,7 +565,7 @@ export function Body() {
                           <svg viewBox="0 0 24 24" aria-hidden="true">
                             <path d="m14 5 5 5M4 20l5-1L21 7l-4-4L5 15z"></path>
                           </svg>
-                          Edit Profile
+                          Edit profile
                           <span aria-hidden="true">›</span>
                         </button>
                         {' '}
@@ -565,7 +574,7 @@ export function Body() {
                             <rect x="5" y="3" width="14" height="18" rx="2"></rect>
                             <path d="M8 8h8m-8 4h8m-8 4h5"></path>
                           </svg>
-                          My Applications
+                          My applications
                           <span aria-hidden="true">›</span>
                         </button>
                         {' '}
@@ -574,7 +583,7 @@ export function Body() {
                             <rect x="4" y="5" width="16" height="16" rx="2"></rect>
                             <path d="M8 3v5m8-5v5m-8 7 3 3 5-5"></path>
                           </svg>
-                          My Events &amp; QR
+                          My events &amp; QR
                           <span aria-hidden="true">›</span>
                         </button>
                         {' '}
@@ -583,14 +592,23 @@ export function Body() {
                             <circle cx="9" cy="7" r="3"></circle>
                             <path d="M3 20v-2a6 6 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2"></path>
                           </svg>
-                          My Clubs
+                          My clubs
+                          <span aria-hidden="true">›</span>
+                        </button>
+                        {' '}
+                        <button type="button" data-open-support="" aria-haspopup="dialog">
+                          <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 5h16v11H9l-5 4zM8 9h8m-8 3h5"></path>
+                          </svg>
+                          Help &amp; support
+                          <span className="sidebar-unread-badge" data-chat-badge="student" hidden></span>
                           <span aria-hidden="true">›</span>
                         </button>
                       </div>
                     </div>
                     {' '}
                     <dialog id="studentProfileEditor" className="portal-profile-editor" aria-labelledby="studentProfileEditorTitle">
-                      <h3 id="studentProfileEditorTitle">Edit Profile</h3>
+                      <h3 id="studentProfileEditorTitle">Edit profile</h3>
                       {' '}
                       <form id="studentProfileForm">
                         <div className="field-group">
@@ -656,7 +674,7 @@ export function Body() {
                   <section className="student-dashboard-section" data-student-panel="my-attendance" aria-labelledby="studentMyAttendanceTitle" hidden>
                     <div className="student-section-heading">
                       <div>
-                        <h3 id="studentMyAttendanceTitle">My Events &amp; QR</h3>
+                        <h3 id="studentMyAttendanceTitle">My events &amp; QR</h3>
                       </div>
                     </div>
                     {' '}
@@ -711,13 +729,13 @@ export function Body() {
                 <h3 className="application-section-title">Your details</h3>
                 {' '}
                 <div className="field-group">
-                  <label htmlFor="applicationFirstName">First Name</label>
+                  <label htmlFor="applicationFirstName">First name</label>
                   {' '}
                   <input id="applicationFirstName" type="text" name="firstName" placeholder="Enter first name" autoComplete="given-name" required />
                 </div>
                 {' '}
                 <div className="field-group">
-                  <label htmlFor="applicationLastName">Last Name</label>
+                  <label htmlFor="applicationLastName">Last name</label>
                   {' '}
                   <input id="applicationLastName" type="text" name="lastName" placeholder="Enter last name" autoComplete="family-name" required />
                 </div>
@@ -737,13 +755,13 @@ export function Body() {
                 </div>
                 {' '}
                 <div className="field-group">
-                  <label htmlFor="applicationEmail">University Email</label>
+                  <label htmlFor="applicationEmail">University email</label>
                   {' '}
                   <input id="applicationEmail" type="email" name="email" placeholder="example@miuegypt.edu.eg" autoComplete="email" required />
                 </div>
                 {' '}
                 <div className="field-group">
-                  <label htmlFor="applicationPhone">Phone Number</label>
+                  <label htmlFor="applicationPhone">Phone number</label>
                   {' '}
                   <input id="applicationPhone" type="tel" name="phone" placeholder="012XXXXXXXXX" autoComplete="tel" required />
                 </div>
@@ -795,7 +813,7 @@ export function Body() {
                 <div className="field-group">
                   <label htmlFor="applicationMotivation">Why do you want to join this?</label>
                   {' '}
-                  <textarea id="applicationMotivation" name="motivation" rows="4" placeholder="Write your motivation here..." />
+                  <textarea id="applicationMotivation" name="motivation" rows="4" placeholder="Write your motivation here…" />
                 </div>
                 {' '}
                 <div className="field-group">
@@ -806,7 +824,7 @@ export function Body() {
                 {' '}
                 <div id="applicationCustomFields" className="application-custom-fields"></div>
                 {' '}
-                <button className="submit-btn" type="submit">Submit Application</button>
+                <button className="submit-btn" type="submit">Submit application</button>
                 {' '}
                 <p id="applicationFeedback" className="application-feedback" aria-live="polite"></p>
               </form>
@@ -848,7 +866,7 @@ export function Body() {
                   </button>
                   {' '}
                   <span id="approvalCheckpointStatus" className="approval-checkpoint-status is-live">
-                    Loading timeline...
+                    Loading timeline…
                   </span>
                 </div>
               </section>
@@ -906,7 +924,7 @@ export function Body() {
                       <path d="M3 20v-1a6 6 0 0 1 12 0v1"></path>
                       <path d="M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6"></path>
                     </LineIcon>
-                    <span className="sidebar-label">Committee Heads</span>
+                    <span className="sidebar-label">Committee heads</span>
                     <span className="sidebar-unread-badge" data-unread-badge="committeeHeads" hidden></span>
                   </a>
                   {' '}
@@ -917,6 +935,14 @@ export function Body() {
                     </LineIcon>
                     <span className="sidebar-label">Club members</span>
                     <span className="sidebar-unread-badge" data-unread-badge="clubMembers" hidden></span>
+                  </button>
+                  {' '}
+                  <button className="president-sidebar-action" data-president-only="" data-open-chats="" type="button">
+                    <LineIcon className="sidebar-icon">
+                      <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"></path>
+                    </LineIcon>
+                    <span className="sidebar-label">Messages</span>
+                    <span className="sidebar-unread-badge" data-chat-badge="club" hidden></span>
                   </button>
                   {' '}
                   <span className="president-sidebar-group-title">Recruitment</span>
@@ -1110,7 +1136,7 @@ export function Body() {
                       <div>
                         <span className="admin-eyebrow">TEAM</span>
                         {' '}
-                        <h3>Committee Heads</h3>
+                        <h3>Committee heads</h3>
                       </div>
                       {' '}
                       <span id="committeeHeadCount" className="admin-club-count">0 committees</span>
@@ -1197,7 +1223,7 @@ export function Body() {
                     <section id="vicePresidentManager" className="hidden" data-team-panel="vps" aria-labelledby="vicePresidentHeading">
                       <div className="admin-section-heading">
                         <div>
-                          <h4 id="vicePresidentHeading">Vice Presidents</h4>
+                          <h4 id="vicePresidentHeading">Vice presidents</h4>
                           {' '}
                           <p>Full club dashboard access.</p>
                         </div>
@@ -1556,6 +1582,16 @@ export function Body() {
                             <span>Accept or decline club invitations</span>
                           </span>
                         </button>
+                        {' '}
+                        <button className="president-quick-card" type="button" data-president-only="" data-open-chats="">
+                          <LineIcon className="president-quick-icon">
+                            <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"></path>
+                          </LineIcon>
+                          <span className="president-quick-text">
+                            <strong>Messages <b className="sidebar-unread-badge" data-chat-badge="club" hidden></b></strong>
+                            <span>Contact the MIU offices</span>
+                          </span>
+                        </button>
                       </div>
                     </section>
                     {' '}
@@ -1588,7 +1624,7 @@ export function Body() {
                     <section id="headInterviewOverview" className="head-interview-overview" aria-label="Interview overview">
                       <section className="head-card head-recruitment" aria-labelledby="headRecruitmentTitle">
                         <header className="head-card-heading">
-                          <h3 id="headRecruitmentTitle">Recruitment Overview</h3>
+                          <h3 id="headRecruitmentTitle">Recruitment overview</h3>
                           <span className="head-cycle-pill">This cycle</span>
                         </header>
                         {' '}
@@ -1599,7 +1635,7 @@ export function Body() {
                               <path d="M3 20v-1a6 6 0 0 1 12 0v1M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6"></path>
                             </svg>
                             <strong id="headStatTotal">0</strong>
-                            <span>Total Applicants</span>
+                            <span>Total applicants</span>
                           </div>
                           {' '}
                           <div className="is-accepted">
@@ -1626,13 +1662,13 @@ export function Body() {
                               <path d="M12 7v5l3 2"></path>
                             </svg>
                             <strong id="headStatPending">0</strong>
-                            <span>Pending Review</span>
+                            <span>Pending review</span>
                           </div>
                         </div>
                         {' '}
                         <div className="head-completion">
                           <div className="head-completion-label">
-                            <span id="headCompletionLabel">Recruitment Completion</span>
+                            <span id="headCompletionLabel">Recruitment completion</span>
                             <strong id="headCompletionValue">0%</strong>
                           </div>
                           {' '}
@@ -1649,11 +1685,11 @@ export function Body() {
                               <rect x="3" y="4" width="18" height="17" rx="2"></rect>
                               <path d="M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path>
                             </svg>
-                            Next Interviews
+                            Next interviews
                           </h3>
                           {' '}
                           <button id="headViewScheduleBtn" className="head-card-link" type="button" aria-haspopup="dialog">
-                            View Schedule
+                            View schedule
                             {' '}
                             <span aria-hidden="true">→</span>
                           </button>
@@ -2148,7 +2184,7 @@ export function Body() {
       <div id="reviewModal" className="modal hidden">
         <div className="modal-card">
           <div className="modal-header">
-            <h3>Interview Evaluation</h3>
+            <h3>Interview evaluation</h3>
             {' '}
             <button id="closeModalBtn" className="close-btn" type="button" aria-label="Close interview">×</button>
           </div>
@@ -2283,5 +2319,5 @@ export function Body() {
 }
 
 export function App() {
-  return <><HomepageCopy /><HomepageClubStats /><FeaturedClubs /><ClubFilters /><ClubGrid /><TodayEvents /><EventsSlideshow /><HomeCalendar /><MyForms /><ApplicantPhoto /><ApplicationEditor /><ApplicationSubmission /><StudentCheckinAuto /><StudentNextEvent /><StudentClubs /><MyAttendance /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><CollaborationsDialog /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /><DetailsPrompt /></>;
+  return <><HomepageCopy /><HomepageClubStats /><FeaturedClubs /><ClubFilters /><ClubGrid /><TodayEvents /><EventsSlideshow /><HomeCalendar /><MyForms /><ApplicantPhoto /><ApplicationEditor /><ApplicationSubmission /><StudentCheckinAuto /><StudentNextEvent /><StudentClubs /><MyAttendance /><PresidentOverview /><EntryPermitDialog /><InterviewSlots /><ClubQr /><CollaborationsDialog /><EventModal /><EventInfoPopup /><MemberAssignments /><AttendanceManager /><StudentProfile /><SupportChat /><DetailsPrompt /></>;
 }

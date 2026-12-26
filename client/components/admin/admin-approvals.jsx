@@ -39,7 +39,7 @@ function Stuck() {
   return <Panel title={`${count(data.total, 'request')} nobody can review`}>
     <ul className="ad-lines">{data.items.map(item => { const roles = item.blocked.missingRoles || [], emails = item.blocked.assignedEmails || [], custom = String(roles[0]).startsWith('custom_'); return <li key={item.kind + item.id}>
       <div><strong>{item.title}</strong><span>{[item.clubName || 'MIU', typeLabels[item.type] || item.type, item.stage].join(' · ')}</span>
-        <span className="ad-missing-note">{[roles.length > 0 && `Needs: ${roles.map(roleName).join(', ')}`, emails.length > 0 && `Cannot review any more: ${emails.join(', ')}`].filter(Boolean).join(' · ') || 'Needs more reviewers'}</span></div>
+        <span className="ad-missing-note">{[roles.length > 0 && `Needs: ${roles.map(roleName).join(', ')}`, emails.length > 0 && `Can no longer review: ${emails.join(', ')}`].filter(Boolean).join(' · ') || 'Needs more reviewers'}</span></div>
       <Button small icon="userPlus" href={custom ? '/admin/custom-roles' : `/admin/staff?email=new${roles[0] ? `&role=${encodeURIComponent(roles[0])}` : ''}`}>Add reviewer</Button>
       <Button small kind="primary" href={`/pages/workflow.html?kind=${encodeURIComponent(item.kind)}&id=${encodeURIComponent(item.id)}`}>Review</Button></li>; })}</ul>
     {data.total > PAGE && <nav className="ad-pages" aria-label="Pages"><span>Page {page} of {Math.ceil(data.total / PAGE)}</span>

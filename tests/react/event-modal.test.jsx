@@ -56,11 +56,11 @@ test('an MIU event open to everyone: signed-in student registration uses profile
   await act(async () => { window.openEventModal({ id: 9, university: true, organization: { name: 'MIU' }, title: 'Fair', registrationEnabled: true, attendanceAudience: 'all', description: '' }); });
   await settle();
   expect($('#eventModalClub').textContent).toBe('MIU');
-  expect($('#eventModalDescription').textContent).toBe('\n\nOpen to all university students, including non-members.');
+  expect($('#eventModalDescription').textContent).toBe('\n\nOpen to all MIU students.');
   expect($('#eventModalForm').className).toBe('student-event-registration-active');
   expect($('#eventModalName').closest('.field-group').hidden).toBe(true);
   expect($('#eventModalEmail').closest('.field-group').hidden).toBe(true);
-  expect($('#eventModalFeedback').textContent).toBe('Open. 3 / 50 places.');
+  expect($('#eventModalFeedback').textContent).toBe('Open. 3 of 50 places taken.');
   expect($('.booth-sheet-cta').getAttribute('href')).toBe('/pages/event.html?university=9');
   expect($('.booth-sheet-logo').hidden).toBe(true);
   await act(async () => { $('#eventModalForm').requestSubmit(); });

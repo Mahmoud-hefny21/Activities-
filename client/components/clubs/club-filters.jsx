@@ -101,8 +101,8 @@ export function ClubFilters() {
 
   if (!filters || !container) return null;
   const chips = [
-    { value: 'All', label: 'All Clubs' },
-    { value: '__recruiting__', label: 'Recruiting' },
+    { value: 'All', label: 'All clubs' },
+    { value: '__recruiting__', label: 'Open' },
     ...filters.categories.map(cat => ({ value: cat, label: cat }))
   ];
   return createPortal(chips.map(({ value, label }, index) => {

@@ -25,7 +25,7 @@ async function attendanceWorkbook(rows, details = {}) {
       const stays = records.filter(row => value(row, 'Checked out at')).map(row => (new Date(value(row, 'Checked out at')) - new Date(value(row, 'Checked in at'))) / 60000).filter(minutes => minutes >= 0);
       const average = stays.length ? Math.round(stays.reduce((sum, minutes) => sum + minutes, 0) / stays.length) : 0;
       summary.push(['Checked out', stays.length, ''],
-        ['Partial attendance', records.filter(row => /\(partial/.test(value(row, 'Time stayed'))).length, 'Left before the event ended; counted as attendance. Marked in blue.'],
+        ['Left early', records.filter(row => /\(left early/.test(value(row, 'Time stayed'))).length, 'Counted as attendance. Marked in blue.'],
         ['Not checked out', count('Time stayed', 'Not checked out'), 'Marked in yellow.'],
         ['Added without a check-in', count('Time stayed', 'No check-in'), 'Put on the list after the event ended or during review. Marked in purple.'],
         ['Average time stayed', stays.length ? timeStayed(new Date(0), new Date(average * 60000)) : 'Not available', '']);

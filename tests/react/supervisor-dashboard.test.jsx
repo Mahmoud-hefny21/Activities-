@@ -69,7 +69,7 @@ test('loads the assigned club: title, overview counts and the club in the addres
   expect($('#supervisorFeedback').textContent).toBe('');
   expect(content().getAttribute('aria-busy')).toBe('false');
   expect(location.search).toBe('?club=7');
-  expect([...content().querySelectorAll('.overview-stat-card strong')].map(node => node.textContent)).toEqual(['1', '1', '1', '2']);
+  expect([...content().querySelectorAll('.overview-stat-card strong')].map(node => node.textContent)).toEqual(['1', '1', '1', '2', '0']);
   // The club description card was removed from the overview (only the counts stay).
   expect(content().textContent).not.toContain('Robots.');
   expect(content().querySelector('h2').textContent).toBe('Overview');

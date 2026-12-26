@@ -33,7 +33,7 @@ export function App() {
   const reset = () => { image.current = ''; setRows([newRow()]); };
   const picker = id => () => openPicker(document.getElementById(id));
   return (
-    <ContentStudio type="entry_permit" pageTitle="Entry Permit" label="ENTRY PERMIT" formTitle="New Entry Permit" listTitle="Your Entry Permits"
+    <ContentStudio type="entry_permit" pageTitle="Entry Permit" label="ENTRY PERMIT" formTitle="New entry permit" listTitle="Your entry permits"
       formNote={<><p className="meta">Public Relations → Security Office → Public Relations</p>{' '}</>} feedbackProps={{ role: 'status', 'aria-live': 'polite' }}
       collect={collect} fill={fill} reset={reset}>
       <label htmlFor="titleInput">Request title</label>

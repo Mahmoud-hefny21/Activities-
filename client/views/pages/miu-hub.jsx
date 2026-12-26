@@ -5,7 +5,7 @@ import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export const Head = () => (
-  <SiteHead title="MIU Hub - MIU Activities" live
+  <SiteHead title="MIU Hub · MIU Activities" live
     meta={<meta name="description" content="Official MIU and faculty events and announcements in one place." />}
     styles={['event-modal', 'pages/events', 'modal-controls']}
     late={['pages/miu-hub', 'pages/portal-details']}
@@ -70,7 +70,7 @@ function EventCard({ item }) {
   const date = eventDate(item.date);
   const time = item.time && siteTime(item.time);
   const picture = window.miuEventPictures({ ...item, university: true }, 1200)[0];
-  const kind = publisher.type === 'faculty' ? 'Faculty Event' : 'MIU Event';
+  const kind = publisher.type === 'faculty' ? 'Faculty event' : 'MIU event';
   const formattedDate = date ? date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'Date to be announced';
   const title = item.title || 'University event';
   async function open() {

@@ -17,7 +17,7 @@ test('the club loader renders the club grid, card actions and empty state', asyn
   const apply = vi.fn();
   vi.stubGlobal('getOrderedClubs', clubs => [...clubs].sort((a, b) => Number(b.pinned) - Number(a.pinned)));
   vi.stubGlobal('getClubCardImageUrl', url => url);
-  vi.stubGlobal('getClubStatusLabel', () => 'Applications Closed');
+  vi.stubGlobal('getClubStatusLabel', () => 'Applications closed');
   vi.stubGlobal('openClubDetail', details);
   vi.stubGlobal('openApplicationForm', apply);
 

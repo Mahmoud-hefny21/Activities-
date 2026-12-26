@@ -14,13 +14,13 @@ import { clubCan } from '../../lib/club-access.js';
 import { confirmAction } from '../shared/site-dialog.jsx';
 
 const REVIEWERS = { pr: 'Public Relations', english: 'English Department', security: 'Security Office', dean: 'Dean of Student Life', supervisor: 'Faculty Advisor' };
-const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year Plan' };
+const TYPE_LABELS = { event: 'Event', feed: 'Feed', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry Permit', year_plan: 'Year plan' };
 const EDITABLE = ['draft', 'changes_requested', 'rejected'];
 const MODULES = [['event', 'event-form', 'Events'], ['feed', 'feed-form', 'Feed'], ['sponsor', 'sponsor-form', 'Sponsors'], ['booth', 'booth-form', 'Booths'], [null, 'club-content', 'All content']];
 const GROUPS = [
   { key: 'action', label: 'Needs your action', test: (status, item) => EDITABLE.includes(status) || (item ? needsNewTime(item) : false) },
   { key: 'review', label: 'In review', test: status => status.startsWith('pending_') },
-  { key: 'scheduled', label: 'Approved & Scheduled', test: status => status === 'scheduled' },
+  { key: 'scheduled', label: 'Approved & scheduled', test: status => status === 'scheduled' },
   { key: 'live', label: 'Published', test: (status, item) => ['published', 'approved'].includes(status) && !(item && needsNewTime(item)) },
   { key: 'all', label: 'All', test: () => true }
 ];
@@ -120,7 +120,7 @@ function ContentCard({ item, role, heads, hidden, actions }) {
         <strong>{item.title}</strong>
         <div className="meta"><span className={`type-badge type-${item.type}`}>{label}</span>{contentMeta(item) || 'no details'}</div>
         <PermitItems item={item} />
-        <div><span className={`status-badge status-${item.status}`} title="Request status">{waitsForReport(item) ? 'Approved · waiting for your event report' : item.status === 'scheduled' ? 'Approved & Scheduled' : needsNewTime(item) ? 'Approved · needs a new time' : plainWords(item.status)}</span></div>
+        <div><span className={`status-badge status-${item.status}`} title="Request status">{waitsForReport(item) ? 'Approved · waiting for your event report' : item.status === 'scheduled' ? 'Approved & scheduled' : needsNewTime(item) ? 'Approved · needs a new time' : plainWords(item.status)}</span></div>
         <CollaboratorStatuses collaborators={item.collaborators} />
         {needsNewTime(item) && <RescheduleForm item={item} actions={actions} />}
         {waitsForReport(item) && <p className="meta content-report-wait">Waiting for your last event’s report. <a href="/pages/post-event-reports.html">Open reports</a></p>}
@@ -331,7 +331,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
     try {
       const response = await fetch(editing ? `/api/club/content/${editing}` : `/api/club/content/${type}`, { method: editing ? 'PUT' : 'POST', headers: { 'Content-Type': 'application/json', ...(type === 'event' ? { 'X-Miu-Silent': '1' } : {}) }, body: JSON.stringify(payload) });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.message || 'Save failed');
+      if (!response.ok) throw new Error(result.message || 'Not saved. Try again.');
       confirmContentSave(result, submit);
       const saved = type === 'event' ? eventSaveFeedback(submit) : !submit ? 'Saved as draft.'
         : ({ pending_supervisor: 'Submitted to your Faculty Advisor for approval.', pending_english: 'Resubmitted to English Department.', pending_security: 'Resubmitted to Security Office.', pending_dean: 'Resubmitted to the Dean of Student Life.', pending_pr: 'Submitted to Public Relations.' })[result.status] || 'Submitted for review.';
@@ -356,7 +356,7 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
         // A head given permissions manages those kinds of content; the others stay tasks assigned to them.
         const types = club?.canManageContent || !club?.contentTypes?.length ? null : club.contentTypes;
         const manages = Boolean(types && (type ? types.includes(type) : types.some(kind => kind !== 'entry_permit')));
-        const refusal = !data.authenticated || !club ? 'Please log in as a club president or head to manage content.'
+        const refusal = !data.authenticated || !club ? 'Sign in as a club president or head to manage content.'
           : !['president', 'head'].includes(club.role) && !club.canManageContent ? 'This account is for a committee dashboard. Open the right dashboard instead.'
             : type === 'entry_permit' && !clubCan(club, 'entry_permits') ? 'Only the club president or vice president can create or manage Entry Permits.'
               : club.role === 'head' && !club.canManageContent && !manages && club.hasAssignedContent !== true ? 'No tasks for you.' : '';

@@ -86,7 +86,6 @@ function ClubCard({ club }) {
   const label = hasMembers ? 'Members' : 'Applicants';
   const open = club.status === 'open';
   const id = String(club.id);
-  const status = open ? 'Recruiting' : getClubStatusLabel(club.status);
   return <article className={'club-card clubs-banner-card is-clickable' + (club.pinned ? ' is-pinned' : '')}
     data-club-id={id} onClick={event => {
       if (!event.target.closest('button, a')) showDetails(event.currentTarget.dataset.clubId);
@@ -98,7 +97,7 @@ function ClubCard({ club }) {
           <div className="club-name">{String(club.name ?? '')}{club.pinned ? <> <span className="club-pin-label">Pinned</span></> : null}</div>
           <div className="club-tagline">{String(club.tagline || club.category || '')}</div>
         </div>
-        <span className={'status-pill clubs-banner-status status-' + String(club.status ?? '')}>{status}</span>
+        <span className={'status-pill club-state status-' + String(club.status ?? '')}>{getClubStatusLabel(club.status)}</span>
       </div>
       <div className="clubs-banner-footer">
         <div className="clubs-banner-count">

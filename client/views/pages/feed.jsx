@@ -8,7 +8,7 @@ import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export const Head = () => (
-  <SiteHead title="Community Feed - MIU Activities" live
+  <SiteHead title="Community Feed · MIU Activities" live
     styles={['event-modal', 'pages/events', 'pages/feed', 'story-share-card', 'pages/public-listings', 'modal-controls', 'content-pagination']}
     scripts={['feed-media', 'event-popup-loader', 'story-share-card', 'story-layout-editor', 'saved-content']} />
 );
@@ -44,7 +44,7 @@ function describe(row) {
     ...row, isEvent, media, logoFallback,
     eventDate: isEvent ? parseDate(item.date) : null,
     publishedAt: parseDate(item.publishedAt || item.createdAt || item.submittedAt || item.date),
-    label: row.university ? 'University Announcement' : announcement ? 'Announcement' : ''
+    label: row.university ? 'University announcement' : announcement ? 'Announcement' : ''
   };
 }
 const saveKey = entry => (entry.isEvent ? 'event:' : 'feed:') + entry.feedKey;

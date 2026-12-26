@@ -531,45 +531,6 @@
   mask-image: none
 }
 
-#featuredClubsTrack .miu-featured-card .miu-featured-status {
-  position: relative;
-  top: auto;
-  right: auto;
-  z-index: 2;
-  grid-column: 1;
-  grid-row: 1;
-  justify-self: start;
-  gap: 5px;
-  margin: 0;
-  padding: 3px 10px;
-  border: 1px solid rgba(255, 255, 255, .24);
-  border-radius: 999px;
-  background: rgba(15, 18, 28, .36);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  color: #fff;
-  font-size: .66rem;
-  font-weight: 750;
-  text-transform: uppercase;
-  letter-spacing: .04em;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, .3);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, .18)
-}
-
-#featuredClubsTrack .miu-featured-status::before {
-  width: 7px;
-  height: 7px;
-  background: #8e1b2c
-}
-
-#featuredClubsTrack .miu-featured-status.status-open::before {
-  background: #22a559
-}
-
-#featuredClubsTrack .miu-featured-status.status-opening-soon::before {
-  background: #d9822b
-}
-
 #featuredClubsTrack .miu-featured-copy {
   grid-column: 1;
   grid-row: 2;

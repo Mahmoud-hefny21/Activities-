@@ -24,7 +24,7 @@ for(const source of ['club','miu'])test(source+': last place cannot be overbooke
   const f=await fixture(t),path=source==='club'?'/api/events/1/0/registrations':'/api/university-content/9/registrations';
   const results=await Promise.all(['a','b'].map(name=>f.request(path,'POST',{}, {'x-account':name})));assert.deepEqual(results.map(r=>r.status).sort(),[201,409]);
   const winner=results[0].status===201?'a':'b',loser=winner==='a'?'b':'a';assert.equal((await f.request(path,'POST',{}, {'x-account':winner})).data.alreadyRegistered,true);
-  const full=await f.request(path,'GET',null,{'x-account':loser});assert.equal(full.data.full,true);assert.equal(full.data.message,'Full Capacity');assert.equal(f.store.rows.EventRegistration.length,1);
+  const full=await f.request(path,'GET',null,{'x-account':loser});assert.equal(full.data.full,true);assert.equal(full.data.message,'Full capacity');assert.equal(f.store.rows.EventRegistration.length,1);
   assert.equal((await f.request(path,'DELETE',{}, {'x-account':winner})).status,200);assert.equal((await f.request(path,'POST',{}, {'x-account':loser})).status,201);
   const base='/api/reverse-attendance/'+(source==='club'?'club/1/0':'miu/0/9');
   assert.equal((await f.request(base+'/settings','PUT',{capacity:0,endTime:'14:00'},{'x-admin':'true'})).data.savedToDatabase,true);assert.equal(f.store.rows.EventRegistration.length,1);assert.equal((await f.request(path,'POST',{}, {'x-account':'c'})).status,409);

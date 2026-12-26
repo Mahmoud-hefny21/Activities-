@@ -20,13 +20,13 @@ function validateDirectMember(body, committees, questions, validateAnswers) {
   const position = clean(body.position, 100);
   const committee = committees.find(item => item.toLowerCase() === requestedCommittee.toLowerCase());
 
-  if (!name) throw new Error('Enter the member name.');
+  if (!name) throw new Error('Enter the member’s name.');
   if (!/^[^\s@]+@miuegypt\.edu\.eg$/.test(email)) throw new Error('Enter the member’s MIU email (name@miuegypt.edu.eg) so the club shows on their dashboard.');
   if (!universityId) throw new Error(MIU_ID_HINT);
-  if (!major) throw new Error('Enter the member major.');
-  if (!phone) throw new Error('Enter the member phone number.');
+  if (!major) throw new Error('Enter the member’s major.');
+  if (!phone) throw new Error('Enter the member’s phone number.');
   if (!committee) throw new Error('Choose a committee of this club.');
-  if (!position) throw new Error('Enter the member position.');
+  if (!position) throw new Error('Enter the member’s position.');
   if (typeof body.interviewNotes === 'string' && body.interviewNotes.length > 2000) throw new Error('Keep interview notes within 2000 characters.');
   const rating = body.interviewRating === undefined ? 0 : Number(body.interviewRating);
   if (!Number.isInteger(rating) || rating < 0 || rating > 5) throw new Error('Choose a valid interview rating.');

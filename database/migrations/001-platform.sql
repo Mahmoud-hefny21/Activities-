@@ -436,6 +436,50 @@ CREATE TABLE [dbo].[CertificateTemplate] (
   CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE '%[^0-9a-f]%'))
 );
 
+CREATE TABLE [dbo].[ChatFile] (
+  [data] NVARCHAR(MAX) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [createdAt] DATETIME2(3) NULL,
+  [updatedAt] DATETIME2(3) NULL,
+  [__v] FLOAT(53) NULL,
+  [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
+  [_version] BIGINT NOT NULL DEFAULT 0,
+  CONSTRAINT [PK_ChatFile] PRIMARY KEY ([_id]),
+  CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE '%[^0-9a-f]%'))
+);
+
+CREATE TABLE [dbo].[ChatMessage] (
+  [office] NVARCHAR(20) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [clubId] BIGINT NULL,
+  [email] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [staff] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NULL,
+  [from] NVARCHAR(10) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [author] NVARCHAR(254) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [text] NVARCHAR(1000) COLLATE Latin1_General_100_BIN2 NULL,
+  [fileId] CHAR(24) COLLATE Latin1_General_100_BIN2 NULL,
+  [fileName] NVARCHAR(160) COLLATE Latin1_General_100_BIN2 NULL,
+  [fileType] NVARCHAR(120) COLLATE Latin1_General_100_BIN2 NULL,
+  [fileSize] FLOAT(53) NULL,
+  [key] NVARCHAR(340) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [readAt] DATETIME2(3) NULL,
+  [endedAt] DATETIME2(3) NULL,
+  [personReaction] NVARCHAR(8) COLLATE Latin1_General_100_BIN2 NULL,
+  [officeReaction] NVARCHAR(8) COLLATE Latin1_General_100_BIN2 NULL,
+  [_id] CHAR(24) COLLATE Latin1_General_100_BIN2 NOT NULL,
+  [createdAt] DATETIME2(3) NULL,
+  [updatedAt] DATETIME2(3) NULL,
+  [__v] FLOAT(53) NULL,
+  [_payload] NVARCHAR(MAX) NOT NULL CHECK (ISJSON([_payload]) = 1),
+  [_version] BIGINT NOT NULL DEFAULT 0,
+  CONSTRAINT [PK_ChatMessage] PRIMARY KEY ([_id]),
+  CHECK ([office] IS NULL OR [office] IN (N'admin', N'supervisor', N'pr', N'english', N'dean', N'sso', N'security', N'miu_events')),
+  CHECK ([from] IS NULL OR [from] IN (N'person', N'office')),
+  CHECK ([fileId] IS NULL OR (LEN([fileId]) = 24 AND [fileId] NOT LIKE '%[^0-9a-f]%')),
+  CHECK ([_id] IS NULL OR (LEN([_id]) = 24 AND [_id] NOT LIKE '%[^0-9a-f]%'))
+);
+CREATE UNIQUE NONCLUSTERED INDEX [IX_ChatMessage_0_b781d5] ON [dbo].[ChatMessage] ([key] ASC);
+CREATE NONCLUSTERED INDEX [IX_ChatMessage_1_28dec9] ON [dbo].[ChatMessage] ([office] ASC, [clubId] ASC, [email] ASC, [createdAt] ASC);
+
 CREATE TABLE [dbo].[CirclePass] (
   [passKey] NVARCHAR(160) COLLATE Latin1_General_100_BIN2 NOT NULL,
   [circleCode] NVARCHAR(12) COLLATE Latin1_General_100_BIN2 NOT NULL,
@@ -1123,6 +1167,10 @@ ALTER TABLE [dbo].[AttendanceRecord] ADD [_clubReference] BIGINT NULL;
 ALTER TABLE [dbo].[AttendanceRecord] ADD CONSTRAINT [CK_AttendanceRecord_clubReference] CHECK (([clubId] IS NULL AND [_clubReference] IS NULL) OR ([clubId] = 0 AND [_clubReference] IS NULL) OR ([clubId] <> 0 AND [_clubReference] = [clubId] AND [_clubReference] IS NOT NULL));
 ALTER TABLE [dbo].[AttendanceRecord] ADD CONSTRAINT [FK_AttendanceRecord_Club] FOREIGN KEY ([_clubReference]) REFERENCES [dbo].[Club] ([id]);
 ALTER TABLE [dbo].[CertificateTemplate] ADD CONSTRAINT [FK_CertificateTemplate_fileId] FOREIGN KEY ([fileId]) REFERENCES [dbo].[CertificateFile] ([_id]);
+ALTER TABLE [dbo].[ChatMessage] ADD CONSTRAINT [FK_ChatMessage_fileId] FOREIGN KEY ([fileId]) REFERENCES [dbo].[ChatFile] ([_id]);
+ALTER TABLE [dbo].[ChatMessage] ADD [_clubReference] BIGINT NULL;
+ALTER TABLE [dbo].[ChatMessage] ADD CONSTRAINT [CK_ChatMessage_clubReference] CHECK (([clubId] IS NULL AND [_clubReference] IS NULL) OR ([clubId] = 0 AND [_clubReference] IS NULL) OR ([clubId] <> 0 AND [_clubReference] = [clubId] AND [_clubReference] IS NOT NULL));
+ALTER TABLE [dbo].[ChatMessage] ADD CONSTRAINT [FK_ChatMessage_Club] FOREIGN KEY ([_clubReference]) REFERENCES [dbo].[Club] ([id]);
 ALTER TABLE [dbo].[ContentRequest] ADD [_clubReference] BIGINT NULL;
 ALTER TABLE [dbo].[ContentRequest] ADD CONSTRAINT [CK_ContentRequest_clubReference] CHECK (([clubId] IS NULL AND [_clubReference] IS NULL) OR ([clubId] = 0 AND [_clubReference] IS NULL) OR ([clubId] <> 0 AND [_clubReference] = [clubId] AND [_clubReference] IS NOT NULL));
 ALTER TABLE [dbo].[ContentRequest] ADD CONSTRAINT [FK_ContentRequest_Club] FOREIGN KEY ([_clubReference]) REFERENCES [dbo].[Club] ([id]);

@@ -46,19 +46,18 @@ function endInstant(record, end) {
   return closed < scheduled && closed > localInstant(date, record.eventTime) ? closed : scheduled;
 }
 // "Time stayed" as every page and sheet shows it. When the event's end time is known it also says whether the
-// attendance is full (left at the end or later, or checked out automatically) or partial: "30 min (partial, 25% of 2 h)".
-// The share counts only time between the event's start and end; both still count as attendance.
+// attendance is full (left at the end or later, or checked out automatically) or not: "2 h (full attendance)", "30 min of 2 h (left early)".
+// Both count as attendance.
 function stayed(record, end) {
   const text = timeStayed(record.attendedAt, record.checkedOutAt);
   if (!text || !endParts(end).endTime || record.itemType === 'booth') return text;
-  if (record.reverseAttendance?.autoCheckedOut) return `${text} (full)`;
+  if (record.reverseAttendance?.autoCheckedOut) return `${text} (full attendance)`;
   let start, ends;
   try { start = localInstant(String(record.eventDate || ''), record.eventTime); ends = endInstant(record, end); } catch { return text; }
   const out = new Date(record.checkedOutAt).getTime();
   if (ends <= start) return text;
-  if (out >= ends) return `${text} (full)`;
-  const inside = Math.max(0, out - Math.max(start, new Date(record.attendedAt).getTime()));
-  return `${text} (partial, ${Math.floor(inside / (ends - start) * 100)}% of ${timeStayed(start, ends)})`;
+  if (out >= ends) return `${text} (full attendance)`;
+  return `${text} of ${timeStayed(start, ends)} (left early)`;
 }
 const cairoDay = (value = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(value);
 // Someone put on the list after the end never checked in: the time on the record is when they were added.

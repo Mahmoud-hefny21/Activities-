@@ -5,7 +5,7 @@ import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export const Head = () => (
-  <SiteHead title="Saved - MIU Activities"
+  <SiteHead title="Saved · MIU Activities"
     styles={['pages/public-listings']}
     scripts={['saved-content']}
     late={['pages/saved']} />
@@ -115,7 +115,7 @@ export function App() {
       </button>
       <div className="saved-groups" hidden={!groups}>
         <SavedGroup id="saved-feed-title" title="Feed posts" rows={groups?.feed || []} emptyText="No saved posts yet." browseText="Browse Feed" browseHref="/pages/feed.html" onError={setFeedback} />
-        <SavedGroup id="saved-events-title" title="Events" rows={groups?.event || []} emptyText="No saved events yet." browseText="Browse Events" browseHref="/pages/events.html" onError={setFeedback} />
+        <SavedGroup id="saved-events-title" title="Events" rows={groups?.event || []} emptyText="No saved events yet." browseText="Browse events" browseHref="/pages/events.html" onError={setFeedback} />
       </div>
     </section>
   );

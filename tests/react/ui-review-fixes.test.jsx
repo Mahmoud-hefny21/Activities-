@@ -82,8 +82,8 @@ test('registration event card opens unified MIU Hub popup with attendees and she
   expect(dialog.textContent).toContain('AI Summit');
   expect(dialog.textContent).toContain('Student One');
   expect(dialog.textContent).toContain('student1@miuegypt.edu.eg');
-  expect(dialog.textContent).toContain('Download Attendance Sheet');
-  expect(dialog.textContent).toContain('Download Registration Sheet');
+  expect(dialog.textContent).toContain('Download attendance sheet');
+  expect(dialog.textContent).toContain('Download registration sheet');
 });
 
 test('the roster returns to All if the selected committee loses its last member', async () => {

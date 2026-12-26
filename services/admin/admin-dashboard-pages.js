@@ -29,9 +29,9 @@ function renderDashboardPage(root, tool = '') {
     .replace(`data-nav-page="${open?.page || ''}"`, `data-nav-page="${open?.page || ''}" aria-current="page"`)
     .replace('<!-- TOOL_TABS -->', tabs.length < 2 ? '' : `<nav class="ad-tabs" aria-label="${text(open.pageTitle)}">${tabs.map(({ id, title }) => `<a href="/admin/${id}"${id === tool ? ' aria-current="true"' : ''}>${text(title)}</a>`).join('')}</nav>`)
     .replace('<!-- TOOL_CONTENT -->', content)
-    .replace('<!-- TOOL_STYLES -->', assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css?v=20261226late1">`).join('\n'))
+    .replace('<!-- TOOL_STYLES -->', assets.map(name => `<link rel="stylesheet" href="/assets/css/pages/${name}.css?v=20261226support2">`).join('\n'))
     .replace('<!-- TOOL_SCRIPTS -->', modules.map(src => `<script type="module" src="${src}"></script>
-`).join('') + scripts.map(name => `<script src="/assets/js/${name}.js?v=${['spreadsheet-export', 'import-templates', 'pages/admin-excel-import', 'pages/admin-member-import'].includes(name) ? '20261226noselect1' : name === 'miu-events-dashboard' ? '20261123attn1' : '20261017clubimport2'}" defer></script>`).join('\n'));
+`).join('') + scripts.map(name => `<script src="/assets/js/${name}.js?v=${['spreadsheet-export', 'import-templates', 'pages/admin-excel-import', 'pages/admin-member-import'].includes(name) ? '20261226words1' : name === 'miu-events-dashboard' ? '20261123attn1' : '20261017clubimport2'}" defer></script>`).join('\n'));
   if (tool) {
     html = html.replace('id="overviewPage"', 'id="overviewPage" hidden').replace(/id="toolPage" hidden(?:="")?/, 'id="toolPage"')
       .replace('<title>', `<title>${text(open.title)} · `).replace('id="toolTitle">', `id="toolTitle">${text(open.pageTitle)}`);

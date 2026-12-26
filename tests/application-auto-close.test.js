@@ -5,7 +5,7 @@ const vm = require('node:vm');
 const frontend = fs.readFileSync(require.resolve('../client/components/applications/application-submission.jsx'), 'utf8');
 function harness({ status = 201, result, photo = true, networkError = false, deferred = false } = {}) {
   let resolveRequest, calls = 0, closes = 0, resets = 0, active = true, remembered = 0;
-  const button = { disabled: false, textContent: 'Submit Application' }, timers = new Map();
+  const button = { disabled: false, textContent: 'Submit application' }, timers = new Map();
   const feedback = { textContent: '', classList: { add() {}, remove() {} } };
   const values = { committee: 'IT', firstName: 'Test', lastName: 'Student', email: 'student@example.test' };
   const response = { ok: status >= 200 && status < 300, status, json: async () => result || { application: { id: 123, clubId: 1 }, managementToken: 'fixture-token' } };

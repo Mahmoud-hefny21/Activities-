@@ -104,7 +104,7 @@ export function ClubContentSections({ club }) {
             <button type="button" className="detail-carousel-arrow" data-carousel-direction="-1" aria-label={'Scroll ' + section.label + ' cards left'}>{'\u2190'}</button>
             <button type="button" className="detail-carousel-arrow" data-carousel-direction="1" aria-label={'Scroll ' + section.label + ' cards right'}>{right}</button>
           </div>
-          <a className="club-ref-view-all" href={viewAll[section.type]}>View All <span aria-hidden="true">{right}</span></a>
+          <a className="club-ref-view-all" href={viewAll[section.type]}>View all <span aria-hidden="true">{right}</span></a>
         </div>
       </div>
       <div className="detail-cards-grid detail-club-cards" tabIndex={0} role="region" aria-label={text(club.name) + ' ' + section.label + ' cards'}>

@@ -12,8 +12,8 @@ function HomepageForm({ saved }) {
   const [title, setTitle] = useState(saved.title), [subtitle, setSubtitle] = useState(saved.subtitle), { busy, error, save } = useSave();
   const submit = event => save(async () => {
     const answer = await send('PUT', '/api/admin/homepage', { title: title.trim(), subtitle: subtitle.trim() });
-    if (answer?.saved !== true) throw new Error('Could not confirm the homepage was saved.');
-    toast('Homepage text saved');
+    if (answer?.saved !== true) throw new Error('Could not confirm the home page was saved.');
+    toast('Home page text saved');
   }, event);
   return <div className="ad-columns is-even">
     <Panel title="Welcome text"><form className="ad-form is-single" onSubmit={submit}>

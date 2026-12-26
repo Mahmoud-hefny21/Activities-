@@ -2,6 +2,7 @@
 // marked format 'story'). They live in club.stories and are shown on the Feed for 24 hours.
 const STORY_HOURS = 24;
 const { storyLayout } = require('./story-layout');
+const { refusedMessage } = require('../security/message-filter');
 const CACHE_MS = 30 * 1000;
 const safeMedia = value => typeof value === 'string' && /^(?:https:\/\/|\/assets\/)[^\s<>"']{1,2035}$/i.test(value);
 
@@ -119,6 +120,9 @@ function registerClubStories(app, { Club, SiteSetting, ensureReady, requireLiveD
       const body = typeof req.body?.body === 'string' ? req.body.body.trim() : '';
       const requestId = req.body?.requestId;
       if (!body || body.length > 500 || typeof requestId !== 'string' || !/^[0-9a-f-]{36}$/.test(requestId)) return res.status(400).json({ message: 'Write a comment of 1–500 characters.' });
+      const recent = await model.find({ accountKey: account, kind: 'comment', createdAt: { $gte: new Date(Date.now() - 600000) } }).select('body').lean();
+      const refused = refusedMessage(body, recent.map(row => row.body));
+      if (refused) return res.status(400).json({ message: refused });
       const displayName = String(student.name || '').trim().split(/\s+/)[0].replace(/@.*/, '').slice(0, 80) || 'MIU student';
       const record = { _id: idFor(key, account, 'comment', requestId), entryKey: key, accountKey: account, kind: 'comment', body, displayName };
       await model.updateOne({ _id: record._id }, { $setOnInsert: record }, { upsert: true });

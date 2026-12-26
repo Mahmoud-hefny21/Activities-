@@ -44,7 +44,7 @@ export function App() {
   return (
     <section className="recovery-wrap" aria-labelledby="forgotTitle">
       <span className="admin-eyebrow">CLUB ACCOUNT RECOVERY</span>{' '}
-      <h1 id="forgotTitle">Forgot Password?</h1>{' '}
+      <h1 id="forgotTitle">Forgot password?</h1>{' '}
       <p>We’ll email you a reset link.</p>{' '}
       <p className="recovery-note">Students sign in with MIU Google.</p>{' '}
       <form id="forgotPasswordForm" noValidate ref={formRef} onSubmit={submit}>
@@ -53,11 +53,11 @@ export function App() {
           <input id="recoveryEmail" name="email" type="email" autoComplete="email" maxLength="254" required ref={emailRef} />
         </div>{' '}
         <div className="recovery-actions">
-          <button className="primary-btn" id="sendResetLinkBtn" type="submit" disabled={busy}>Send Reset Link</button>
+          <button className="primary-btn" id="sendResetLinkBtn" type="submit" disabled={busy}>Send reset link</button>
         </div>
       </form>{' '}
       <p id="forgotPasswordFeedback" className={'admin-feedback recovery-feedback' + (feedback.error ? ' is-error' : '')} aria-live="polite">{feedback.text}</p>{' '}
-      <a className="text-button recovery-back" href="/club-login">Back to Club Dashboard Login</a>
+      <a className="text-button recovery-back" href="/club-login">Back to sign in</a>
     </section>
   );
 }

@@ -415,7 +415,7 @@
 }
 .sidebar-unread-badge { display: inline-flex; flex: 0 0 auto; min-width: 22px; height: 22px; align-items: center; justify-content: center; margin-left: auto; padding: 0 6px; border-radius: 999px; background: #c82027; color: #fff; font-size: .75rem; font-weight: 800; line-height: 1; vertical-align: middle; }
 .sidebar-unread-badge[hidden] { display: none !important; }
-.sidebar-unread-badge[data-badge-state="pending"] { background: #facc15; color: #422006; }
+.sidebar-unread-badge[data-badge-state="pending"] { background: #f8dc94; color: #6b4400; }
 .committee-overview-panel { padding: 5px 0 2px; }
 .committee-overview-panel:not(.sso-hero) { display: flex; flex-direction: column; }
 .committee-overview-panel > .committee-label { display: inline-block; margin-bottom: 4px; color: #7b2630; font-size: .7rem; font-weight: 800; letter-spacing: .09em; }

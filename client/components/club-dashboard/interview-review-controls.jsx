@@ -9,7 +9,7 @@ export async function openReviewModal(appId) {
 
   state.selectedApplication = app;
   reviewModal.dataset.reviewMode = app.interviewed ? 'preview' : 'interview';
-  reviewModal.querySelector('.modal-header h3').textContent = app.interviewed ? 'Interview Preview' : 'Applicant Interview';
+  reviewModal.querySelector('.modal-header h3').textContent = app.interviewed ? 'Interview preview' : 'Applicant interview';
   if (state.pendingInterviewPhotoPreview) URL.revokeObjectURL(state.pendingInterviewPhotoPreview);
   state.pendingInterviewPhotoPreview = '';
   state.pendingInterviewPhoto = '';
@@ -36,7 +36,7 @@ export async function openReviewModal(appId) {
   reviewButton.disabled = true;
   state.reviewInterviewSections = [];
   mountInHost(document.getElementById('modalInterviewQuestions'), null);
-  document.getElementById('modalInterviewFeedback').textContent = 'Loading interview questions...';
+  document.getElementById('modalInterviewFeedback').textContent = 'Loading interview questions…';
   reviewModal.classList.remove('hidden');
   try {
     const response = await fetch('/api/club/interview-form' + (getInterviewScope(app) === '__president__' && state.clubAccount?.role === 'head' ? '?committee=' : ''), { cache: 'no-store' });

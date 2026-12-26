@@ -56,18 +56,6 @@ html.clubs-page #clubGrid .clubs-banner-card .club-tagline {
   color: #f7e3e6 !important
 }
 
-html.clubs-page #clubGrid .clubs-banner-status {
-  border: 1px solid #f2d7d8 !important;
-  background: #f9edeb !important;
-  color: #671f31 !important
-}
-
-html.clubs-page #clubGrid .clubs-banner-status.status-open {
-  border-color: #d6e8d6 !important;
-  background: #edf6eb !important;
-  color: #285638 !important
-}
-
 html.clubs-page #clubGrid .clubs-banner-apply-btn {
   background: #fff4f2 !important;
   color: #781724 !important

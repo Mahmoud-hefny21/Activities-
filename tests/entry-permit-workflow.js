@@ -71,7 +71,7 @@ assert.ok(reviewDialog.includes('<h3>People and items requested</h3>'), 'Reviewe
 
 const securityPage = pageHtml('/dashboards/security-dashboard.html');
 assert.ok(securityPage.includes('Security Office'));
-assert.ok(securityPage.includes('Approve &amp; Send back to Public Relations'));
+assert.ok(securityPage.includes('Approve &amp; send back to Public Relations'));
 const attendanceDashboard = fs.readFileSync(path.join(root, 'client/components/attendance/attendance-manager.jsx'), 'utf8');
 assert.ok(attendanceDashboard.includes('Student Support Office approved · Internal'));
 // Attendance: PR -> SSO, and SSO's approval is final.

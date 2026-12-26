@@ -78,6 +78,7 @@ function registerReverseAttendance(app, deps) {
   app.get(route, safe('scanner', async (req, res, actor) => res.json(await service.overview(ref(req), actor, req, res))));
   app.post(route + '/scan', safe('scanner', async (req, res, actor) => res.json(await service.scan(ref(req), actor, req.body || {}, req, res))));
   app.post(route + '/late', safe('scanner', async (req, res, actor) => res.status(201).json(await service.addLate(ref(req), actor, req.body || {}, req, res))));
+  app.get(route + '/late', safe('scanner', async (req, res, actor) => res.json(await service.addLate(ref(req), actor, req.query, req, res, true))));
   app.post(route + '/checkout', safe('scanner', async (req, res, actor) => res.json(await service.checkout(ref(req), actor, req.body || {}, req, res))));
   app.put(route + '/settings', safe('scanner', async (req, res, actor) => res.json(await service.configure(ref(req), actor, req.body || {}))));
   // The signed-in student's registered events, plus open-entry events they may attend (from their own session, never a client-supplied ID).

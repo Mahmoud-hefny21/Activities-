@@ -196,6 +196,14 @@ export function AdminShell({ tool, native }) {
     const later = window.siteStartup?.afterStartup || (work => void work());
     later(identify);
     later(() => void request('/api/admin/applications').then(list => { const total = list.filter(item => item.status === 'pending').length; paintCount('applications', total, `${total} applications waiting for review`); }).catch(() => {}));
+    const support = ({ fresh, open }) => {
+      paintCount('support', fresh || open, `${fresh || open} chats waiting for an answer`, fresh + open > 0);
+      document.querySelectorAll('[data-nav-count="support"]').forEach(badge => { badge.dataset.badgeState = fresh ? 'unread' : 'pending'; });
+    };
+    const countSupport = () => void request('/api/chats/admin?count=1', { siteStartupNonBlocking: true }).then(support).catch(() => {});
+    later(countSupport);
+    stops.push(window.adminDashboardData.watch(({ keys, local }) => { if (local || keys.includes('support')) countSupport(); }));
+    window.addEventListener('admin:support', event => support(event.detail), { signal });
     window.addEventListener('admin:pending', event => paintCount('applications', event.detail, `${event.detail} applications waiting for review`), { signal });
     return () => { listeners.abort(); stops.forEach(stop => stop?.()); };
   }, []);

@@ -19,19 +19,19 @@ async function handleUniversityRegistration(req, res, deps) {
       const countQuery = deps.EventRegistration.countDocuments(ctx.filter); if (session) countQuery.session(session);
       const count = await countQuery, allowed = await context.eligible(ctx, identity, session), reason = eventRules(event), full = event.capacity !== null && count >= event.capacity;
       const cancellationAllowed = Boolean(student && existing && !reason && (event.attendanceSettings?.cancellationEnabled ?? event.cancellationEnabled) === true && (!event.cancellationDeadline || Date.now() < Date.parse(event.cancellationDeadline)));
-      if (req.method === 'GET') return { registered: !!existing, eligible: !reason && allowed && !full, audience: event.attendanceAudience === 'members' ? 'members' : 'all_students', capacity: event.capacity, full, registeredCount: count, cancellationAllowed, message: existing ? 'You are registered for this event.' : reason || (!allowed ? 'Registration is limited to current MIU club members.' : full ? 'Full Capacity' : 'Registration is open.') };
+      if (req.method === 'GET') return { registered: !!existing, eligible: !reason && allowed && !full, audience: event.attendanceAudience === 'members' ? 'members' : 'all_students', capacity: event.capacity, full, registeredCount: count, cancellationAllowed, message: existing ? 'You are registered. Check in at the event.' : reason || (!allowed ? 'Open to MIU club members only.' : full ? 'Full capacity' : 'Registration is open.') };
       if (req.method === 'DELETE') {
         if (!student || !cancellationAllowed) fail(409, 'CANCELLATION_CLOSED', 'Cancellation is not permitted by this event’s rules.');
         const removal = await deps.EventRegistration.deleteOne({ _id: existing._id, email: student.email }, { session });
         if (removal.deletedCount !== 1) fail(409, 'CANCELLATION_UNCONFIRMED', 'Could not confirm the cancellation. Refresh your registration status.');
-        return { registered: false, cancelled: true, message: 'Your registration was cancelled. Attendance history is unchanged.' };
+        return { registered: false, cancelled: true, message: 'Registration cancelled.' };
       }
-      if (existing) return { registered: true, alreadyRegistered: true, message: 'You are already registered for this event.' };
+      if (existing) return { registered: true, alreadyRegistered: true, message: 'You are already registered.' };
       if (reason) fail(409, 'REGISTRATION_CLOSED', reason);
-      if (!allowed) fail(403, 'NOT_ELIGIBLE', 'Registration is limited to current MIU club members.');
-      if (full) fail(409, 'FULL_CAPACITY', 'Full Capacity');
+      if (!allowed) fail(403, 'NOT_ELIGIBLE', 'Open to MIU club members only.');
+      if (full) fail(409, 'FULL_CAPACITY', 'Full capacity');
       await deps.EventRegistration.create([{ id: Date.now() * 1000 + crypto.randomInt(1000), clubId: 0, eventIndex: event.id, eventRequestId: event.id, registrationKey: `miu:${event.id}:${identity.email}`, ...(student?._id ? { studentAccountId: student._id } : {}), name: identity.name, email: identity.email, eventTitle: event.title }], { session });
-      return { registered: true, message: 'You are registered for this event.' };
+      return { registered: true, message: 'You are registered. Check in at the event.' };
     };
     let result;
     if (req.method === 'GET') result = await run();

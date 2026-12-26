@@ -31,7 +31,7 @@ export async function submitApplication(event) {
   const submitButtonText = submitButton?.textContent || '';
   if (submitButton) {
     submitButton.disabled = true;
-    submitButton.textContent = state.editingMyForm ? 'Saving...' : 'Submitting...';
+    submitButton.textContent = state.editingMyForm ? 'Saving…' : 'Submitting…';
   }
 
   const payload = {

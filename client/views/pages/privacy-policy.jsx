@@ -18,12 +18,12 @@ export const Head = () => (
 const EVENTS_AT_LEAST = 100;
 
 const SECTIONS = [
-  ['Your Information', 'We only ask for what is needed to join clubs, take part in events and use the website.'],
-  ['How It Is Used', 'Your information helps us manage your activities, send you updates and improve your experience.'],
-  ['Who Can See It', 'Only the clubs you deal with, event organizers and authorized staff. We never sell your information.'],
-  ['Trusted Partners', 'Trusted providers help us run the website. We share information with others only when the law requires it.'],
-  ['Security and Cookies', 'We work to keep your information safe. Cookies keep you signed in and help us improve the website.'],
-  ['Your Rights', 'You can ask to see, correct or delete your information at any time.']
+  ['Your information', 'We only ask for what is needed to join clubs, take part in events and use the website.'],
+  ['How it is used', 'Your information helps us manage your activities, send you updates and improve your experience.'],
+  ['Who can see it', 'Only the clubs you deal with, event organizers and authorized staff. We never sell your information.'],
+  ['Trusted partners', 'Trusted providers help us run the website. We share information with others only when the law requires it.'],
+  ['Security and cookies', 'We work to keep your information safe. Cookies keep you signed in and help us improve the website.'],
+  ['Your rights', 'You can ask to see, correct or delete your information at any time.']
 ];
 
 // The server draws the page without the clubs (and cannot run hooks); App draws it again with them.
@@ -126,8 +126,8 @@ function About({ clubs, started }) {
           <ul className="about-why" aria-label="Why join a club">{WHY.map(([item, icon]) => <li key={item}>{icon}{item}</li>)}</ul>
         </div>
         <div className="about-goals">
-          <div><h3>{mission}Our Mission</h3><p>To give every student a place to learn, lead and serve through student activities.</p>{mission}</div>
-          <div><h3>{vision}Our Vision</h3><p>A campus where every student belongs to a community and makes a difference.</p>{vision}</div>
+          <div><h3>{mission}Our mission</h3><p>To give every student a place to learn, lead and serve through student activities.</p>{mission}</div>
+          <div><h3>{vision}Our vision</h3><p>A campus where every student belongs to a community and makes a difference.</p>{vision}</div>
         </div>
       </section>
       {photos.length > 0 && <div className="about-photos">{photos.map(photo => <img key={photo.src} src={photo.src} alt={photo.alt} />)}</div>}

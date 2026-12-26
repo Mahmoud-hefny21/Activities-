@@ -12,7 +12,7 @@
       const title = document.createElement('strong');
       title.textContent = entry.source?.fileName || 'Latest club import';
       const summary = document.createElement('p');
-      const date = entry.timestamp ? new Date(entry.timestamp).toLocaleString() : '';
+      const date = entry.timestamp ? new Date(entry.timestamp).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' }) : '';
       const sheets = entry.source?.sheetNames?.join(', ');
       summary.textContent = [sheets && `Sheets: ${sheets}`, date,
         `${entry.imported} clubs saved (${entry.created} added, ${entry.updated} updated)`, entry.undone && 'Undone'].filter(Boolean).join(' · ');

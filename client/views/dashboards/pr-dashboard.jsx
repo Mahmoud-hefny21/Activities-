@@ -32,7 +32,7 @@ export function Body() {
         <MenuItem href="/pages/post-event-reports.html">Post-event reports</MenuItem>
       </>}
       dialogs={<>
-        <RequestDialog restart="Restart Public Relations Review" />
+        <RequestDialog restart="Restart Public Relations review" />
         <AttachmentPreviewDialog />
         <StatusOverviewDialog />
         <dialog id="memberDirectoryDialog" className="member-directory-dialog" aria-labelledby="memberDirectoryTitle">
@@ -66,7 +66,7 @@ export function Body() {
           <NumberCard label="Entry permits" note="Track permit reviews" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />
           <NumberCard label="Event attendance" note="View check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
           <NumberCard label="Attendance reviews" note="Approve complete events" count="attendanceApprovals" id="overviewReviewsBtn" />
-          <NumberCard label="Students who attended" note="Events per student" count={{ 'data-sa-overview': 'students' }} panel="studentAttendancePanel" />
+          <NumberCard label="Attendees" note="Events per student" count={{ 'data-sa-overview': 'students' }} panel="studentAttendancePanel" />
           <NumberCard label="Events attended" note="Confirmed check-ins" count={{ 'data-sa-overview': 'checkIns' }} panel="studentAttendancePanel" />
         </OverviewPanel>
         <RequestsPanel />

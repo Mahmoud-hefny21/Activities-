@@ -51,7 +51,7 @@ export function Body() {
             <div className="request-dialog-head review-history-head">
               <div>
                 <div className="committee-label">FULL REVIEW AUDIT</div>
-                <h2 id="reviewHistoryTitle">Review All Edits</h2>
+                <h2 id="reviewHistoryTitle">Review all edits</h2>
               </div>
               <button type="button" id="closeReviewHistoryXBtn" className="request-dialog-close" aria-label="Close review history" data-close-dialog="reviewHistoryDialog">
                 ×

@@ -83,7 +83,7 @@ function GoogleIcon() {
 }
 
 export function App() {
-  const [wording] = useState(() => (signedInBefore() ? 'Login' : 'Sign In'));
+  const [wording] = useState(() => (signedInBefore() ? 'Log in' : 'Sign in'));
   const [feedback, setFeedback] = useState({ text: '', error: false });
   const [google, setGoogle] = useState(() => { const text = takeGoogleError(); return { text, error: Boolean(text), busy: false }; });
   const [fallback, setFallback] = useState(false);
@@ -92,7 +92,7 @@ export function App() {
   const passwordRef = useRef(null);
   const buttonHostRef = useRef(null);
 
-  useEffect(() => { if (wording === 'Login') document.title = 'Login · MIU Activities'; }, [wording]);
+  useEffect(() => { if (wording === 'Log in') document.title = 'Log in · MIU Activities'; }, [wording]);
 
   useEffect(() => {
     if (new URLSearchParams(window.location.search).get('google') === 'signed-in') {
@@ -207,7 +207,7 @@ export function App() {
         body: JSON.stringify({ email: emailRef.current.value.trim(), password: passwordRef.current.value })
       });
       const result = await response.json();
-      if (!response.ok) throw new Error(result.message || 'Login failed.');
+      if (!response.ok) throw new Error(result.message || 'Sign-in failed. Try again.');
       // A staff password sign-in has no student identity: going back would only return here.
       // The administrator has full access (its own student record is used), so it is never stopped here.
       if (studentRequired() && !['student', 'admin', 'software_development'].includes(result.role)) { setFeedback({ text: STAFF_NOTE, error: true }); return; }

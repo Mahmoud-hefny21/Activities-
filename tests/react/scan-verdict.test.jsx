@@ -12,8 +12,8 @@ test('each scan outcome gets its own colour: green saved, orange already in, red
 });
 
 test('time at the event in plain words: left early or full attendance', () => {
-  expect(stayLines('30 min (partial, 25% of 2 h)')).toEqual(['Left before the event ended', 'Stayed 30 min \u00b7 partial attendance']);
-  expect(stayLines('2 h 5 min (full)')).toEqual(['Stayed 2 h 5 min \u00b7 full attendance']);
+  expect(stayLines('30 min of 2 h (left early)')).toEqual(['Left before the event ended', 'Stayed 30 min of 2 h']);
+  expect(stayLines('2 h 5 min (full attendance)')).toEqual(['Stayed 2 h 5 min \u00b7 full attendance']);
   expect(stayLines('45 min')).toEqual(['Stayed 45 min']);
   expect(stayLines(undefined)).toEqual([]);
 });

@@ -1440,19 +1440,19 @@ var VERSIONS = {
 	"/assets/css/content-pagination.css": "20261202undo1",
 	"/assets/css/dark.css": "20261225clean1",
 	"/assets/css/event-modal.css": "20261225clean1",
-	"/assets/css/features.css": "20261226late1",
+	"/assets/css/features.css": "20261226support2",
 	"/assets/css/mobile-sidebars.css": "20261226still1",
 	"/assets/css/modal-controls.css": "20261225clean1",
 	"/assets/css/offline.css": "20261216webp1",
 	"/assets/css/pages/admin.css": "20261226fade1",
 	"/assets/css/pages/admin-login.css": "20261202undo1",
 	"/assets/css/pages/applicant-login.css": "20261207ui1",
-	"/assets/css/staff-dashboard.css": "20261226hero1",
+	"/assets/css/staff-dashboard.css": "20261226support2",
 	"/assets/css/pages/approval-dashboard.css": "20261226names1",
 	"/assets/css/pages/ask-ai.css": "20261225clean1",
 	"/assets/css/pages/attendance.css": "20261225clean1",
 	"/assets/css/pages/club-content.css": "20261225clean1",
-	"/assets/css/pages/club-dashboard-ref.css": "20261226late1",
+	"/assets/css/pages/club-dashboard-ref.css": "20261226support2",
 	"/assets/css/pages/content-form.css": "20261225clean1",
 	"/assets/css/pages/dashboard-hero.css": "20261226fade1",
 	"/assets/css/pages/error-page.css": "20261226still1",
@@ -1460,7 +1460,7 @@ var VERSIONS = {
 	"/assets/css/pages/events.css": "20261225clean1",
 	"/assets/css/pages/feed.css": "20261225clean1",
 	"/assets/css/pages/help.css": "20261224help1",
-	"/assets/css/pages/home-sections.css": "20261226myevents1",
+	"/assets/css/pages/home-sections.css": "20261226support2",
 	"/assets/css/pages/home.css": "20261225clean1",
 	"/assets/css/pages/miu-events-dashboard.css": "20261225clean1",
 	"/assets/css/pages/miu-hub.css": "20261225clean1",
@@ -1469,12 +1469,12 @@ var VERSIONS = {
 	"/assets/css/pages/post-event-reports.css": "20261221dean1",
 	"/assets/css/pages/privacy-policy.css": "20261226still1",
 	"/assets/css/pages/public-listings.css": "20261225clean1",
-	"/assets/css/pages/reverse-attendance.css": "20261226late1",
+	"/assets/css/pages/reverse-attendance.css": "20261226support2",
 	"/assets/css/pages/saved.css": "20261223saved1",
 	"/assets/css/pages/speaker-requests.css": "20261225clean1",
-	"/assets/css/pages/supervisor-dashboard.css": "20261225clean1",
+	"/assets/css/pages/supervisor-dashboard.css": "20261226support2",
 	"/assets/css/pages/workflow.css": "20261225filters1",
-	"/assets/css/redesign.css": "20261226late1",
+	"/assets/css/redesign.css": "20261226support2",
 	"/assets/css/responsive.css": "20261225filters1",
 	"/assets/css/sidebar-clean.css": "20261223tidy1",
 	"/assets/css/site-polish.css": "20261225clean1",
@@ -1487,13 +1487,13 @@ var VERSIONS = {
 	"/assets/js/feed-media.js": "20261120done1",
 	"/assets/js/google-signin-button.js": "20261201pill2",
 	"/assets/js/inline-actions.js": "20261226clean1",
-	"/assets/js/layout.js": "20261226noselect1",
+	"/assets/js/layout.js": "20261226words2",
 	"/assets/js/offline-theme.js": "20261226still1",
 	"/assets/js/public-live-data.js": "20261207local1",
 	"/assets/js/pwa-register.js": "20261223tidy1",
 	"/assets/js/saved-content.js": "20261207confirm1",
 	"/assets/js/search-text.js": "20261202search1",
-	"/assets/js/shared.js": "20261226names1",
+	"/assets/js/shared.js": "20261226words2",
 	"/assets/js/site-loading.js": "20261226still1",
 	"/assets/js/story-layout-editor.js": "20261202sharemenu",
 	"/assets/js/story-share-card.js": "20261202sharemenu",
@@ -2096,7 +2096,7 @@ function App$39() {
 		includeStatus: true
 	}), []);
 	const [title, setTitle] = (0, import_react.useState)(validToken ? "Confirm your attendance" : "QR code unavailable");
-	const [details, setDetails] = (0, import_react.useState)(validToken ? "Loading attendance details..." : "This attendance link is invalid. Ask the club for a current QR code.");
+	const [details, setDetails] = (0, import_react.useState)(validToken ? "Loading attendance details…" : "This attendance link is invalid. Ask the club for a current QR code.");
 	const [account, setAccount] = (0, import_react.useState)("");
 	const [signInHref, setSignInHref] = (0, import_react.useState)("");
 	const [formOpen, setFormOpen] = (0, import_react.useState)(false);
@@ -2794,7 +2794,7 @@ function Body$42() {
 									]
 								}),
 								" ",
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sign In" }),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Sign in" }),
 								" "
 							]
 						}),
@@ -2855,7 +2855,7 @@ function Body$42() {
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 													className: "nav-profile-account-copy",
 													children: [
-														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "My Account" }),
+														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "My account" }),
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 															id: "headerStudentName",
 															children: "Student account"
@@ -2992,7 +2992,7 @@ function Body$42() {
 											id: "headerStudentSignoutBtn",
 											type: "button",
 											role: "menuitem",
-											children: "Logout"
+											children: "Sign out"
 										})
 									]
 								})
@@ -3364,6 +3364,29 @@ var el = (id) => document.getElementById(id);
 var text$1 = (value) => String(value ?? "");
 var plainWords = (value) => (window.MiuUI?.plainWords || ((words) => String(words || "").replaceAll("_", " ")))(value);
 var plural$2 = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+var parsed = (value) => {
+	const date = value ? new Date(value) : null;
+	return date && !Number.isNaN(date.getTime()) ? date : null;
+};
+var shortDate$1 = (value) => parsed(value)?.toLocaleDateString("en-GB", {
+	day: "numeric",
+	month: "short",
+	year: "numeric"
+}) || "";
+var clockTime = (value) => parsed(value)?.toLocaleTimeString("en-US", {
+	hour: "numeric",
+	minute: "2-digit",
+	hour12: true
+}) || "";
+var dateTime = (value) => parsed(value) ? `${shortDate$1(value)}, ${clockTime(value)}` : "";
+function timeAgo(value) {
+	if (!parsed(value)) return "";
+	const minutes = Math.floor((Date.now() - parsed(value)) / 6e4), days = Math.floor(minutes / 1440);
+	if (minutes < 1) return "Just now";
+	if (minutes < 60) return `${minutes} min ago`;
+	if (!days) return `${plural$2(Math.floor(minutes / 60), "hour")} ago`;
+	return days < 7 ? `${plural$2(days, "day")} ago` : shortDate$1(value);
+}
 var image = (value, width) => (window.miuImage || String)(value, width);
 async function api$4(url, options = {}, failed = "Request failed.") {
 	const response = await fetch(url, {
@@ -3416,10 +3439,6 @@ var role_names_default = {
 };
 // client/lib/publish-time.js
 var localInputValue = (date) => (/* @__PURE__ */ new Date(date.getTime() - date.getTimezoneOffset() * 6e4)).toISOString().slice(0, 16);
-var publishTime = (value) => new Date(value).toLocaleString(void 0, {
-	dateStyle: "medium",
-	timeStyle: "short"
-});
 // client/components/content/collaboration.jsx
 var logo = (src, size = 64) => src ? String((window.miuImage || String)(src, size)) : "";
 var ANSWER = {
@@ -3478,7 +3497,7 @@ function CollaboratorPicker({ value, onChange }) {
 		className: "collab-picker",
 		ref: box,
 		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("legend", { children: ["Add Collaborators ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("legend", { children: ["Add collaborators ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 				className: "collab-optional",
 				children: "(optional)"
 			})] }),
@@ -3685,13 +3704,13 @@ function CollaborationsDialog() {
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "collab-invite-date",
-							children: [item.date, item.time].filter(Boolean).join(" · ") || "No date set"
+							children: [item.date, window.formatSiteTime?.(item.time) || item.time].filter(Boolean).join(" · ") || "No date set"
 						})
 					]
 				}),
 				item.publishAt && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					className: "meta content-publish-time",
-					children: "Requested publication: " + publishTime(item.publishAt)
+					children: "Requested publication: " + dateTime(item.publishAt)
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "collab-invite-actions",
@@ -3743,14 +3762,15 @@ function CollabLogos({ collaborators }) {
 	});
 }
 // client/lib/webp.js
-async function toWebp(file, quality = .82) {
+async function toWebp(file, quality = .82, max = 1e400) {
 	if (!file || !["image/png", "image/jpeg"].includes(file.type) || typeof createImageBitmap !== "function") return file;
 	try {
 		const bitmap = await createImageBitmap(file);
 		const canvas = document.createElement("canvas");
-		canvas.width = bitmap.width;
-		canvas.height = bitmap.height;
-		canvas.getContext("2d").drawImage(bitmap, 0, 0);
+		const scale = Math.min(1, max / Math.max(bitmap.width, bitmap.height));
+		canvas.width = Math.round(bitmap.width * scale);
+		canvas.height = Math.round(bitmap.height * scale);
+		canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
 		bitmap.close?.();
 		const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/webp", quality));
 		if (!blob || blob.type !== "image/webp" || blob.size >= file.size) return file;
@@ -3984,16 +4004,7 @@ var historyLabels = {
 	assign: "Reviewers assigned",
 	automatic_forward: "Moved on automatically"
 };
-var when$3 = (value) => {
-	const date = new Date(value);
-	return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("en-GB", {
-		day: "numeric",
-		month: "short",
-		year: "numeric",
-		hour: "2-digit",
-		minute: "2-digit"
-	});
-};
+var when$1 = dateTime;
 var blockedReason = (blocked) => blocked.reason === "no_reviewers" ? "No eligible reviewers are available. An administrator can review on behalf of this role, or assign staff." : blocked.assignedEmails?.length ? "The assigned reviewers cannot complete this stage. An administrator can review on behalf of the role, or reassign reviewers." : "Not enough eligible reviewers for this request. An administrator can review on behalf of the required role, or repair staff assignments.";
 var StateBadge = ({ state, extra = "" }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 	className: `workflow-badge workflow-state-${state}`,
@@ -4090,7 +4101,7 @@ function Notifications({ admin = false, reloadRef, onReady, wrap = true, open = 
 						className: "workflow-message-body",
 						children: item.message
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${admin ? item.recipientEmail + " · " : ""}${item.delivery?.channel === "notification" ? "In-app notification" : "Email: " + item.emailStatus}${item.delivery?.channel === "both" ? " · In-app notification available" : ""} · ${new Date(item.createdAt).toLocaleString()}` })
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${admin ? item.recipientEmail + " · " : ""}${item.delivery?.channel === "notification" ? "In-app notification" : "Email: " + item.emailStatus}${item.delivery?.channel === "both" ? " · In-app notification available" : ""} · ${dateTime(item.createdAt)}` })
 				] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "workflow-actions",
 					children: [
@@ -5016,10 +5027,7 @@ function RequestView({ data, kind, id, reload, onDeleted }) {
 				}),
 				data.publishAt && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					className: "workflow-note workflow-publish-time",
-					children: `${data.status === "scheduled" ? "Approved & Scheduled · goes live" : data.status === "published" ? "Requested publication time" : "Requested publication"}: ${new Date(data.publishAt).toLocaleString(void 0, {
-						dateStyle: "medium",
-						timeStyle: "short"
-					})}`
+					children: `${data.status === "scheduled" ? "Approved & scheduled · goes live" : data.status === "published" ? "Requested publication time" : "Requested publication"}: ${dateTime(data.publishAt)}`
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollaboratorStatuses, { collaborators: data.collaborators }),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -5111,7 +5119,7 @@ function RequestView({ data, kind, id, reload, onDeleted }) {
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: historyLabels[event.action] || plainWords(event.action) }),
 						" · " + (event.actorEmail || roleName(event.actorRole || "admin")),
 						event.comment && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: event.comment }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: (flow.definition.stages.find((item) => item.id === event.stageId)?.name || event.stageId || "") + (event.stageId ? " · " : "") + when$3(event.at) }),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: (flow.definition.stages.find((item) => item.id === event.stageId)?.name || event.stageId || "") + (event.stageId ? " · " : "") + when$1(event.at) }),
 						event.fields && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Fields: " + event.fields.join(", ") }),
 						(event.before || event.values) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: event.before ? "Values before the change" : "Submitted details" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HistoryValues, {
 							values: event.before || event.values,
@@ -5288,6 +5296,14 @@ function MenuItem({ panel, badge, active = false, children, ...rest }) {
 		children: [children, badge && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [" ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Unread, { name: badge })] })]
 	});
 }
+var ChatsMenuItem = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(MenuItem, {
+	"data-open-chats": "",
+	children: ["Club messages ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+		className: "sidebar-unread-badge",
+		"data-chat-badge": "club",
+		hidden: true
+	})]
+});
 function MenuStart({ title = "DASHBOARD", overview = "committeeOverviewPanel", requests }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: title }),
@@ -5322,15 +5338,24 @@ function NumberCard({ label, note, count, panel, ...rest }) {
 		]
 	});
 }
-function OverviewPanel({ id = "committeeOverviewPanel", columns, after, children }) {
+var ChatsCard = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumberCard, {
+	label: "Club messages",
+	note: "Chat with club leaders",
+	count: {
+		"data-chat-badge": "club",
+		children: "0"
+	},
+	"data-open-chats": ""
+});
+function OverviewPanel({ id = "committeeOverviewPanel", columns, after, chats = true, children }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
 		id,
 		className: "committee-overview-panel",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Overview" }),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "committee-overview-stats" + (columns ? " overview-grid-" + columns : ""),
-				children
+				children: [children, chats && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChatsCard, {})]
 			}),
 			after
 		]
@@ -5388,10 +5413,14 @@ function ApprovalPage({ heading, scope, label, brand, brandNote, menu, dialogs, 
 					className: "committee-sidebar",
 					"data-unread-scope": scope,
 					"aria-label": `${label} navigation`,
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffBrand, {
-						name: brand,
-						note: brandNote
-					}), menu]
+					children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StaffBrand, {
+							name: brand,
+							note: brandNote
+						}),
+						menu,
+						scope !== "custom" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChatsMenuItem, {})
+					]
 				}),
 				" ",
 				children
@@ -5468,6 +5497,7 @@ function Body$41() {
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(OverviewPanel, {
 					columns: "2",
+					chats: false,
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumberCard, {
 						label: "Waiting for you",
 						note: "Open the requests",
@@ -5559,14 +5589,8 @@ function stayText(record) {
 	return "";
 }
 var arrival = (record) => record?.checkoutStatus === "added" ? "Added" : "Checked in";
-function checkoutTime(record) {
-	return record?.checkedOutAt ? new Date(record.checkedOutAt).toLocaleTimeString([], {
-		hour: "numeric",
-		minute: "2-digit"
-	}) : "";
-}
 function checkoutLine(record) {
-	if (record?.checkoutStatus === "checked_out") return `Checked out ${checkoutTime(record)}${record.timeStayed ? ` · stayed ${record.timeStayed}` : ""}`;
+	if (record?.checkoutStatus === "checked_out") return `Checked out ${clockTime(record.checkedOutAt)}${record.timeStayed ? ` · stayed ${record.timeStayed}` : ""}`;
 	return stayText(record);
 }
 // client/components/attendance/committee-attendance.jsx
@@ -6223,7 +6247,7 @@ function AttendanceApprovals() {
 			if (data?.action !== action || !Number.isSafeInteger(data.recordsUpdated) || data.recordsUpdated < 1 || action === "approve" && !["sso", "complete"].includes(data.nextStage)) throw new Error("Could not confirm the attendance review was saved.");
 			s.cached = null;
 			s.loadedAt = 0;
-			const confirmation = action === "note" ? `Note saved for all ${data.recordsUpdated} attendance record(s).` : action === "reject" ? `Rejected ${data.recordsUpdated} attendance record(s) for this activity.` : data.nextStage === "complete" ? `Final approval saved for ${data.recordsUpdated} attendance record(s).` : `Approved all ${data.recordsUpdated} attendance record(s). Sent to ${data.nextStage.toUpperCase()} for review.`;
+			const confirmation = action === "note" ? `Note saved for all ${plural$2(data.recordsUpdated, "attendance record")}.` : action === "reject" ? `Rejected ${plural$2(data.recordsUpdated, "attendance record")} for this activity.` : data.nextStage === "complete" ? `Final approval saved for ${plural$2(data.recordsUpdated, "attendance record")}.` : `Approved all ${plural$2(data.recordsUpdated, "attendance record")}. Sent to ${data.nextStage.toUpperCase()} for review.`;
 			if (note) noteField.value = "";
 			await loadReviews();
 			say(confirmation);
@@ -6601,7 +6625,7 @@ var TYPE_LABELS$1 = {
 	sponsor: "Sponsor",
 	booth: "Booth",
 	entry_permit: "Entry Permit",
-	year_plan: "Year Plan"
+	year_plan: "Year plan"
 };
 var ITEM_LABELS = {
 	event: "event",
@@ -6636,21 +6660,21 @@ var STATUS_LABELS = {
 	changes_requested: "Changes requested",
 	rejected: "Rejected",
 	published: "Published · Dean of Student Life approved",
-	scheduled: "Approved & Scheduled",
+	scheduled: "Approved & scheduled",
 	approved: "Approved · Internal",
 	deleted: "Deleted"
 };
 var TIMELINE_STATUS = {
 	draft: "Draft",
 	pending_supervisor: "Under Faculty Advisor review",
-	pending_pr: "Under Public Relations Review",
-	pending_english: "Under English Department Review",
-	pending_security: "Under Security Office Review",
-	pending_dean: "Under Dean of Student Life Review",
-	changes_requested: "Edit Requested",
+	pending_pr: "Under Public Relations review",
+	pending_english: "Under English Department review",
+	pending_security: "Under Security Office review",
+	pending_dean: "Under Dean of Student Life review",
+	changes_requested: "Edits requested",
 	rejected: "Rejected",
 	published: "Approved / Published",
-	scheduled: "Approved & Scheduled",
+	scheduled: "Approved & scheduled",
 	approved: "Approved · Internal only"
 };
 var ACTIONS = {
@@ -6776,7 +6800,7 @@ function WorkflowActions({ item, source, busy, comment, r }) {
 			className: "changes",
 			disabled: busy,
 			onClick: () => r.openDetails(item),
-			children: "Request Edit"
+			children: "Request edits"
 		})
 	] });
 }
@@ -6805,7 +6829,7 @@ function Decisions({ role, busy, run }) {
 			className: "changes",
 			disabled: busy,
 			onClick: () => run("request_edit"),
-			children: "Request Edit"
+			children: "Request edits"
 		})
 	] });
 }
@@ -6839,10 +6863,7 @@ function QueueCard({ item, r }) {
 					}),
 					item.publishAt && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 						className: "req-meta content-publish-time",
-						children: `Requested publication: ${new Date(item.publishAt).toLocaleString(void 0, {
-							dateStyle: "medium",
-							timeStyle: "short"
-						})}`
+						children: `Requested publication: ${dateTime(item.publishAt)}`
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollaboratorStatuses, { collaborators: item.collaborators }),
 					returned?.comment && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -6908,7 +6929,7 @@ function QueueCard({ item, r }) {
 						"aria-label": `View details for ${item.title || "request"}`,
 						disabled: busy,
 						onClick: () => r.openDetails(item),
-						children: [EYE, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "View Details" })]
+						children: [EYE, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "View details" })]
 					}),
 					item.workflow && item.canDelete && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
@@ -7000,14 +7021,14 @@ function StatusCard({ item, r }) {
 						className: "view-details",
 						disabled: busy,
 						onClick: () => item.workflow ? r.openDetails(item, "status") : r.loadStatusDetails(item.id),
-						children: [EYE, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "View Details" })]
+						children: [EYE, /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "View details" })]
 					}),
 					role === "dean" && !item.workflow && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
 						className: "view-details",
 						disabled: busy,
 						onClick: () => r.loadReviewHistory(item.id),
-						children: "Review All Edits"
+						children: "Review all edits"
 					}),
 					(item.workflow ? item.canDelete : role === "dean" || role === "pr") && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 						type: "button",
@@ -7030,8 +7051,8 @@ function RequestDetails$1({ open, r }) {
 	const role = r.role();
 	const statusContext = context === "status";
 	const rows = [["Club", item.clubName], ["Type", typeLabel(item.type)]];
-	if (item.type === "sponsor") rows.push(["Sponsor Name", item.sponsorName || item.title], ["Company Name", item.sponsorCompany], ["Contact Person", item.sponsorContact], ["Email", item.sponsorEmail], ["Phone Number", item.sponsorPhone], ["Sponsorship Type", item.sponsorType], ["Sponsorship Amount/Value", item.sponsorAmount], [
-		"Sponsorship Benefits",
+	if (item.type === "sponsor") rows.push(["Sponsor name", item.sponsorName || item.title], ["Company name", item.sponsorCompany], ["Contact person", item.sponsorContact], ["Email", item.sponsorEmail], ["Phone number", item.sponsorPhone], ["Sponsorship type", item.sponsorType], ["Sponsorship amount/value", item.sponsorAmount], [
+		"Sponsorship benefits",
 		item.sponsorBenefits,
 		true
 	], [
@@ -7039,24 +7060,24 @@ function RequestDetails$1({ open, r }) {
 		item.sponsorDescription || item.description,
 		true
 	], [
-		"Additional Notes",
+		"Additional notes",
 		item.sponsorNotes,
 		true
 	]);
-	else if (item.type === "booth") rows.push(["Booth Name", item.boothName || item.title], [
-		"Booth Purpose",
+	else if (item.type === "booth") rows.push(["Booth name", item.boothName || item.title], [
+		"Booth purpose",
 		item.boothPurpose,
 		true
 	], [
 		"Description",
 		item.boothDescription || item.description,
 		true
-	], ["Preferred Location", item.boothLocation], ["Booth Size", item.boothSize], [
-		"Required Equipment",
+	], ["Preferred location", item.boothLocation], ["Booth size", item.boothSize], [
+		"Required equipment",
 		item.boothEquipment,
 		true
-	], ["Setup Date", item.boothSetupDate], ["Opening Date", item.boothOpenDate], ["Closing Date", item.boothCloseDate], ["Contact Person", item.boothContact], [
-		"Additional Notes",
+	], ["Setup date", item.boothSetupDate], ["Opening date", item.boothOpenDate], ["Closing date", item.boothCloseDate], ["Contact person", item.boothContact], [
+		"Additional notes",
 		item.boothNotes,
 		true
 	]);
@@ -7225,7 +7246,7 @@ function RequestDetails$1({ open, r }) {
 					style: { marginTop: "8px" },
 					hidden: statusContext && role !== "dean",
 					onClick: () => r.act(item, "comment", { fromDialog: true }),
-					children: "Send Comment"
+					children: "Send comment"
 				})
 			]
 		}),
@@ -7339,7 +7360,7 @@ function ReviewHistory({ item, focus, r }) {
 		const moment = event.createdAt ? new Date(event.createdAt) : null;
 		const valid = moment && !Number.isNaN(moment.getTime());
 		const approve = event.action === "approve";
-		const badge = event.action === "request_edit" ? "Request Edit" : event.action === "returned_to_pr" ? "Returned to Public Relations" : event.action === "returned_to_english" ? "Returned to English Department" : event.action === "returned_to_security" ? "Returned to Security Office" : event.action === "reject" ? "Rejected" : event.action === "deleted" ? "Deleted" : event.action === "resubmitted" ? "Resubmitted" : "Comment";
+		const badge = event.action === "request_edit" ? "Request edits" : event.action === "returned_to_pr" ? "Returned to Public Relations" : event.action === "returned_to_english" ? "Returned to English Department" : event.action === "returned_to_security" ? "Returned to Security Office" : event.action === "reject" ? "Rejected" : event.action === "deleted" ? "Deleted" : event.action === "resubmitted" ? "Resubmitted" : "Comment";
 		return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
 			className: `review-history-entry ${key}${focus && event.role === focus ? " focused-review" : ""}`,
 			"data-role": event.role || "",
@@ -7658,13 +7679,13 @@ function CommitteeReview() {
 		const canReturn = role === "dean" && item.type !== "entry_permit" && ["pending_dean", "published"].includes(item.status);
 		const approve = el("dialogApproveBtn");
 		approve.hidden = statusContext;
-		if (item.type === "entry_permit" && role === "security") approve.textContent = "Approve & Send back to Public Relations";
+		if (item.type === "entry_permit" && role === "security") approve.textContent = "Approve & send back to Public Relations";
 		else if (item.type === "entry_permit" && role === "pr") approve.textContent = [...item.workflowHistory || []].reverse().find((event) => event.role === "security" && [
 			"approve",
 			"request_edit",
 			"reject",
 			"restarted_review"
-		].includes(event.action))?.action === "approve" ? "Final approve · Send to Dean of Student Life view" : "Approve & Send to Security";
+		].includes(event.action))?.action === "approve" ? "Final approval · Send to Dean of Student Life view" : "Approve & send to Security";
 		else approve.textContent = "Accept";
 		el("dialogRejectBtn").hidden = statusContext;
 		const changes = el("requestChangesBtn");
@@ -7673,7 +7694,7 @@ function CommitteeReview() {
 			"english",
 			"security"
 		].includes(role);
-		changes.textContent = "Request Edit";
+		changes.textContent = "Request edits";
 		changes.dataset.dialogAction = "request_edit";
 		el("reopenRequestBtn").hidden = !canRestart;
 		el("reopenRequestBtn").textContent = `Restart ${role_names_default[role] || ""} review`;
@@ -7903,7 +7924,7 @@ function CommitteeReview() {
 		const dialog = el("reviewHistoryDialog");
 		if (!dialog || !el("reviewHistoryList")) return;
 		setHistory({ text: "Loading review history…" });
-		el("reviewHistoryTitle").textContent = "Review All Edits";
+		el("reviewHistoryTitle").textContent = "Review all edits";
 		dialog.showModal();
 		try {
 			const response = await fetch(`/api/committee/status/${id}`, { cache: "no-store" });
@@ -8015,9 +8036,9 @@ function CommitteeReview() {
 		on(el("deleteRequestBtn"), "click", deleteDeanContent);
 		on(el("openStatusOverviewBtn"), "click", () => {
 			if (st.role === "security") window.dashboardUnread?.activate("entryPermits");
-			return openOverview("all", "All Requests", "Loading request statuses…");
+			return openOverview("all", "All requests", "Loading request statuses…");
 		});
-		on(el("openRestartOverviewBtn"), "click", () => openOverview("restartable", "Restart Review", "Loading requests…"));
+		on(el("openRestartOverviewBtn"), "click", () => openOverview("restartable", "Restart review", "Loading requests…"));
 		document.querySelectorAll("[data-entry-permit-overview]").forEach((button) => on(button, "click", () => {
 			const nav = document.querySelector(".committee-sidebar [data-entry-permit-overview]");
 			if (nav && nav !== button) {
@@ -8025,7 +8046,7 @@ function CommitteeReview() {
 				return;
 			}
 			window.dashboardUnread?.activate("entryPermits");
-			return openOverview("entry_permits", "Entry Permits", "Loading Entry Permits…");
+			return openOverview("entry_permits", "Entry permits", "Loading entry permits…");
 		}));
 		on(el("overviewRestartsBtn"), "click", () => el("openRestartOverviewBtn")?.click());
 		on(el("closeStatusOverviewBtn"), "click", () => window.dashboardPanels?.showOverview());
@@ -8109,7 +8130,7 @@ function CommitteeReview() {
 		}) : history.text, target("reviewHistoryList"))
 	] });
 }
-function RequestDialog$1({ label = "REQUEST DETAILS", imageAlt = "Club request image", approve = "Accept", restart = "Restart Review", children }) {
+function RequestDialog$1({ label = "REQUEST DETAILS", imageAlt = "Club request image", approve = "Accept", restart = "Restart review", children }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
 		id: "requestDialog",
 		className: "request-dialog",
@@ -8177,7 +8198,7 @@ function RequestDialog$1({ label = "REQUEST DETAILS", imageAlt = "Club request i
 							className: "changes",
 							"data-dialog-action": "request_edit",
 							hidden: true,
-							children: "Request Edit"
+							children: "Request edits"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							id: "reopenRequestBtn",
@@ -8213,7 +8234,7 @@ function AttachmentPreviewDialog({ alt = "Request attachment" }) {
 		})
 	});
 }
-function StatusOverviewDialog({ label = "TRACKING", title = "All Requests Status" }) {
+function StatusOverviewDialog({ label = "TRACKING", title = "Request statuses" }) {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
 		id: "statusOverviewDialog",
 		className: "status-overview-dialog",
@@ -8544,7 +8565,7 @@ function SpeakerCard({ item, hidden, feedback, reload }) {
 				className: `speaker-status ${item.status}`,
 				children: plainWords(item.status)
 			}),
-			item.clubReviewedAt && line(`Accepted by the club ${new Date(item.clubReviewedAt).toLocaleString()}${item.clubReviewerEmail ? ` · ${item.clubReviewerEmail}` : ""}${item.clubReviewerComment ? ` · Note: ${item.clubReviewerComment}` : ""}`, "speaker-request-meta"),
+			item.clubReviewedAt && line(`Accepted by the club ${dateTime(item.clubReviewedAt)}${item.clubReviewerEmail ? ` · ${item.clubReviewerEmail}` : ""}${item.clubReviewerComment ? ` · Note: ${item.clubReviewerComment}` : ""}`, "speaker-request-meta"),
 			line(`Current position & company: ${item.jobTitleCompany || item.professionalDetails}`),
 			item.speakerSelectionReason && line(`Why this speaker was chosen: ${item.speakerSelectionReason}`),
 			item.expectedStudentBenefit && line(`Expected benefit to students: ${item.expectedStudentBenefit}`),
@@ -8557,7 +8578,7 @@ function SpeakerCard({ item, hidden, feedback, reload }) {
 			item.availability && line(`Availability: ${item.availability}`),
 			item.specialRequirements && line(`Special requirements: ${item.specialRequirements}`),
 			item.proposedDate && line(`Proposed date: ${new Date(item.proposedDate).toLocaleDateString()}`),
-			line(`Submitted ${new Date(item.submittedAt).toLocaleString()}${item.decidedAt ? ` · Last decision ${new Date(item.decidedAt).toLocaleString()}` : ""}`, "speaker-request-meta"),
+			line(`Submitted ${dateTime(item.submittedAt)}${item.decidedAt ? ` · Last decision ${dateTime(item.decidedAt)}` : ""}`, "speaker-request-meta"),
 			item.reviewerComment && line(`Previous Dean of Student Life feedback: ${item.reviewerComment}`),
 			names.length > 0 && line(`Attached material: ${names.join(", ")}`, "speaker-request-meta"),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -8645,14 +8666,7 @@ function SpeakerReview() {
 		});
 		const onExport = () => {
 			const query = search.value.trim().toLowerCase(), chosen = status.value;
-			const time = (value) => value ? new Date(value).toLocaleString("en-GB", {
-				day: "numeric",
-				month: "short",
-				year: "numeric",
-				hour: "numeric",
-				minute: "2-digit",
-				hour12: true
-			}) : "";
+			const time = dateTime;
 			const columns = [
 				["Full name", "speakerName"],
 				["Position and company", "jobTitleCompany"],
@@ -8671,7 +8685,7 @@ function SpeakerReview() {
 				["Attachments", (item) => attachmentsOf(item).map((attachment) => attachment.name).join("; ")]
 			];
 			const rows = s.items.filter((item) => (chosen === "all" || item.status === chosen) && window.MiuSearch.matchesSearch(query, ...searchable$1(item)));
-			window.downloadFormattedExcel([columns.map(([label]) => label), ...rows.map((item) => columns.map(([, value]) => typeof value === "string" ? item[value] : value(item)))], "university-speaker-requests.xlsx", "External Speaker Requests").catch((error) => window.alert(error.message));
+			window.downloadFormattedExcel([columns.map(([label]) => label), ...rows.map((item) => columns.map(([, value]) => typeof value === "string" ? item[value] : value(item)))], "university-speaker-requests.xlsx", "External speaker requests").catch((error) => window.alert(error.message));
 		};
 		const preload = () => {
 			if (s.loaded) return void 0;
@@ -8706,15 +8720,6 @@ function SpeakerReview() {
 // client/lib/admin-api.mjs
 var count$2 = (value, one, many = one + "s") => `${Number(value || 0).toLocaleString("en-US")} ${Number(value) === 1 ? one : many}`;
 var number = (value) => Number(value || 0).toLocaleString("en-US");
-var parsed = (value) => {
-	const date = value ? new Date(value) : null;
-	return date && !Number.isNaN(date.getTime()) ? date : null;
-};
-var shortDate$1 = (value) => parsed(value)?.toLocaleDateString("en-GB", {
-	day: "numeric",
-	month: "short",
-	year: "numeric"
-}) || "";
 ({ ...role_names_default });
 // client/views/pages/report-downloads.jsx
 var report_downloads_exports = /* @__PURE__ */ __exportAll({
@@ -9853,7 +9858,7 @@ function Settings({ ui, layer, busy, onChange, onPicture }) {
 		}, key)),
 		"size" in layer && number("Size", "size", SIZE$1),
 		"color" in layer && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Field, {
-			label: "Colour",
+			label: "Color",
 			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 				type: "color",
 				value: layer.color,
@@ -10906,7 +10911,7 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
 			kind: "primary",
 			icon: "badgeCheck",
 			onClick: () => show("new"),
-			children: "Generate Certificate"
+			children: "Generate certificate"
 		})] }),
 		children: [
 			problem,
@@ -11091,7 +11096,7 @@ function GraduateStudents({ ui }) {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
 					icon: template ? "back" : "badgeCheck",
 					onClick: () => setSection(template ? "students" : "template"),
-					children: template ? "All graduates" : "Manage Certificate Template"
+					children: template ? "All graduates" : "Manage certificate template"
 				}),
 				!template && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Button, {
 					icon: "download",
@@ -11106,7 +11111,7 @@ function GraduateStudents({ ui }) {
 				})
 			] }),
 			template ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ui.Panel, {
-				title: "Manage Certificate Template",
+				title: "Manage certificate template",
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CertificateTemplates, { ui })
 			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 				error && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -11531,7 +11536,7 @@ function ClubRatings({ rows, onDetails }) {
 									"aria-label": `Average ${average.toFixed(2)} out of 5`,
 									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Stars, { average }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: row.count ? `${average.toFixed(2)} / 5` : "Not rated yet" })]
 								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [row.count, " response(s)"] })
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: plural$2(row.count, "response") })
 							] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								className: "club-feedback-detail-button",
 								type: "button",
@@ -11564,15 +11569,11 @@ function UniversityResults({ rows }) {
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 						className: "miu-feedback-count",
-						children: [
-							row.count,
-							" response(s)",
-							row.average == null ? "" : ` · Average: ${row.average.toFixed(2)} / 5`
-						]
+						children: [plural$2(row.count, "response"), row.average == null ? "" : ` · Average: ${row.average.toFixed(2)} / 5`]
 					}),
 					row.counts.map((option, optionIndex) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "miu-feedback-option",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: option.option }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [option.count, " vote(s)"] })]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: option.option }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: plural$2(option.count, "vote") })]
 					}, optionIndex)),
 					row.interaction === "evaluation" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "View individual evaluations" }), row.responses.length ? row.responses.map((item, itemIndex) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: [item.value, " / 5"] }), item.comment ? ` — ${item.comment}` : ""] }, itemIndex)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "No responses yet." })] }) : null
 				]
@@ -11660,11 +11661,7 @@ function ResultsView({ kinds, version }) {
 					children: "×"
 				})]
 			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-				row.count,
-				" response(s)",
-				row.average == null ? "" : ` · Average ${row.average.toFixed(2)} / 5`
-			] }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [plural$2(row.count, "response"), row.average == null ? "" : ` · Average ${row.average.toFixed(2)} / 5`] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 				className: "club-feedback-dialog-responses",
 				children: row.responses?.length ? row.responses.map((item, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
@@ -11859,7 +11856,7 @@ function Body$39() {
 								children: "FULL REVIEW AUDIT"
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 								id: "reviewHistoryTitle",
-								children: "Review All Edits"
+								children: "Review all edits"
 							})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								id: "closeReviewHistoryXBtn",
@@ -12100,7 +12097,7 @@ function Body$38() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttachmentPreviewDialog, {}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusOverviewDialog, {
 				label: "REQUEST TRACKING",
-				title: "All Requests"
+				title: "All requests"
 			})
 		] }),
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ReviewCard$1, {
@@ -12716,10 +12713,6 @@ var request$3 = (url, options) => api$4(url, {
 	headers: { "Content-Type": "application/json" },
 	...options
 }, "Stories are temporarily unavailable.");
-var ago$1 = (value) => {
-	const hours = Math.floor((Date.now() - Date.parse(value)) / 36e5);
-	return hours < 1 ? "Less than an hour ago" : `${hours} h ago`;
-};
 var plural$1 = (count) => `${count} photo${count === 1 ? "" : "s"} / video${count === 1 ? "" : "s"}`;
 function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel story-share-panel", enabled = true }) {
 	const base = mode === "miu" ? "/api/miu-events/stories" : "/api/club/stories";
@@ -12827,7 +12820,7 @@ function StorySharePanel({ mode = "club", as: Tag = "div", className = "panel st
 						className: "story-share-live",
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: story.share ? `${story.share.kind}: ${story.share.title}` : plural$1(story.mediaCount) }),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${ago$1(story.publishedAt)} · disappears after 24 h` }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${timeAgo(story.publishedAt)} · disappears after 24 h` }),
 							(mode === "miu" || story.removable) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
 								className: "secondary-btn",
@@ -12962,7 +12955,7 @@ function sheetUrl(event, sheet) {
 	}).toString()}`;
 }
 async function triggerSheetDownload(event, sheet, setStatus) {
-	const label = sheet === "verified" ? "Event Attendance Sheet" : "Registration Sheet";
+	const label = sheet === "verified" ? "Event attendance sheet" : "Registration sheet";
 	setStatus({
 		busy: sheet,
 		message: `Preparing ${label}\u2026`,
@@ -13171,13 +13164,13 @@ function RegistrationPopup({ event, onClose }) {
 									className: "primary-btn",
 									disabled: Boolean(downloadStatus.busy),
 									onClick: () => triggerSheetDownload(event, "verified", setDownloadStatus),
-									children: downloadStatus.busy === "verified" ? "Preparing…" : "Download Attendance Sheet"
+									children: downloadStatus.busy === "verified" ? "Preparing…" : "Download attendance sheet"
 								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									type: "button",
 									className: "secondary-btn",
 									disabled: Boolean(downloadStatus.busy),
 									onClick: () => triggerSheetDownload(event, "registered", setDownloadStatus),
-									children: downloadStatus.busy === "registered" ? "Preparing…" : "Download Registration Sheet"
+									children: downloadStatus.busy === "registered" ? "Preparing…" : "Download registration sheet"
 								})]
 							}), downloadStatus.message ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 								className: `registration-sheet-feedback${downloadStatus.error ? " is-error" : ""}`,
@@ -13658,7 +13651,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 			}
 			const wasEditing = Boolean(editing);
 			form.reset();
-			setMessage({ text: saved.publishAt ? `Scheduled. It goes live on the public website on ${publishTime(saved.publishAt)}.` : wasEditing ? "Changes saved." : "Published." });
+			setMessage({ text: saved.publishAt ? `Scheduled. It goes live on the public website on ${dateTime(saved.publishAt)}.` : wasEditing ? "Changes saved." : "Published." });
 			await reload();
 		} catch (error) {
 			setMessage({
@@ -14070,7 +14063,7 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
 										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 											className: "status-badge status-scheduled",
 											children: "Scheduled"
-										}), ` Goes live ${publishTime(post.publishAt)}`]
+										}), ` Goes live ${dateTime(post.publishAt)}`]
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 										className: "record-meta miu-record-publisher",
@@ -15439,7 +15432,7 @@ function Body$36() {
 			})
 		] }),
 		dialogs: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequestDialog$1, { restart: "Restart Public Relations Review" }),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequestDialog$1, { restart: "Restart Public Relations review" }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttachmentPreviewDialog, {}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusOverviewDialog, {}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dialog", {
@@ -15535,7 +15528,7 @@ function Body$36() {
 							id: "overviewReviewsBtn"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(NumberCard, {
-							label: "Students who attended",
+							label: "Attendees",
 							note: "Events per student",
 							count: { "data-sa-overview": "students" },
 							panel: "studentAttendancePanel"
@@ -15619,13 +15612,13 @@ function Body$35() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(RequestDialog$1, {
 				label: "ENTRY PERMIT DETAILS",
 				imageAlt: "Entry Permit request image",
-				approve: "Approve & Send back to Public Relations",
+				approve: "Approve & send back to Public Relations",
 				restart: "Restart Security Office review"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttachmentPreviewDialog, { alt: "Entry Permit attachment" }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StatusOverviewDialog, {
 				label: "ENTRY PERMIT TRACKING",
-				title: "All Entry Permits"
+				title: "All entry permits"
 			})
 		] }),
 		children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(ReviewCard$1, {
@@ -15930,8 +15923,634 @@ function DetailsPrompt() {
 		})
 	}), document.body);
 }
+// client/components/shared/chat.jsx
+var REACTIONS = [
+	"👍",
+	"❤️",
+	"😂",
+	"😮",
+	"😢",
+	"🙏"
+];
+var PHOTOS = "image/png,image/jpeg,image/webp";
+var PAPERS = ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx";
+var MAX_BYTES = 3145728;
+var kept = /* @__PURE__ */ new Map();
+var newKey = () => crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 12)}`;
+var sizeText = (bytes) => bytes < 1048576 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+var isPhoto = (file) => file.type.startsWith("image/");
+var readAs = (file) => new Promise((resolve, reject) => {
+	const reader = new FileReader();
+	reader.onload = () => resolve(reader.result);
+	reader.onerror = reject;
+	reader.readAsDataURL(file);
+});
+function dayOf(value) {
+	const day = shortDate$1(value), before = /* @__PURE__ */ new Date();
+	if (day === shortDate$1(before)) return "Today";
+	before.setDate(before.getDate() - 1);
+	return day === shortDate$1(before) ? "Yesterday" : day;
+}
+var Svg = ({ box = "0 0 24 24", children, ...rest }) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+	viewBox: box,
+	"aria-hidden": "true",
+	...rest,
+	children
+});
+var SMILE = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Svg, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+	cx: "12",
+	cy: "12",
+	r: "9"
+}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01" })] });
+var PAPER = /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Svg, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 3H6v18h12V7zM14 3v4h4M9 12h6M9 16h6" }) });
+var PICTURE = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Svg, { children: [
+	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
+		x: "3",
+		y: "5",
+		width: "18",
+		height: "14",
+		rx: "2"
+	}),
+	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+		cx: "9",
+		cy: "10.5",
+		r: "1.8"
+	}),
+	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m21 16-5-5-8 8" })
+] });
+var CAMERA = /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Svg, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 8h3l2-3h6l2 3h3v11H4z" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+	cx: "12",
+	cy: "13",
+	r: "3.4"
+})] });
+var Ticks = ({ read }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+	className: read ? "chat-ticks is-read" : "chat-ticks",
+	viewBox: "0 0 18 12",
+	role: "img",
+	"aria-label": read ? `Read ${dateTime(read)}` : "Sent",
+	children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("title", { children: read ? `Read ${dateTime(read)}` : "Sent" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: read ? "M1 6.5l3.2 3.2L11 2.6M8.4 9.7l7.2-7.1" : "M4 6.5l3.2 3.2L14 2.6" })]
+});
+var Attached = ({ file, url }) => isPhoto(file) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
+	className: "chat-photo",
+	href: url,
+	target: "_blank",
+	rel: "noopener",
+	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+		src: url,
+		alt: file.name
+	})
+}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
+	className: "chat-file",
+	href: url,
+	download: file.name,
+	children: [PAPER, /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: file.name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: sizeText(file.size) })] })]
+});
+function Chat({ thread, messages, me, empty, note, closed, newFrom, fileUrl, onSend, onReact }) {
+	const list = (0, import_react.useRef)(null), box = (0, import_react.useRef)(null), pick = (0, import_react.useRef)(null);
+	const [text, setText] = (0, import_react.useState)(""), [open, setOpen] = (0, import_react.useState)(""), [file, setFile] = (0, import_react.useState)(null), [problem, setProblem] = (0, import_react.useState)("");
+	const [outbox, setOutbox] = (0, import_react.useState)(() => (kept.get(thread) || []).map((item) => item.state === "sending" ? {
+		...item,
+		state: "failed",
+		error: "Not sent"
+	} : item));
+	const change = (update) => {
+		kept.set(thread, update(kept.get(thread) || []));
+		setOutbox(kept.get(thread));
+	};
+	const toggle = (name) => setOpen((value) => value === name ? "" : name);
+	(0, import_react.useLayoutEffect)(() => {
+		list.current.scrollTop = list.current.scrollHeight;
+	}, [
+		messages.length,
+		outbox.length,
+		Boolean(closed)
+	]);
+	(0, import_react.useLayoutEffect)(() => {
+		const view = window.visualViewport, dialog = list.current.closest("dialog.site-dialog");
+		if (!view || !dialog) return void 0;
+		const fit = () => {
+			dialog.style.setProperty("--chat-top", `${Math.round(view.offsetTop)}px`);
+			dialog.style.setProperty("--chat-room", `${Math.round(view.height)}px`);
+			list.current.scrollTop = list.current.scrollHeight;
+		};
+		fit();
+		view.addEventListener("resize", fit);
+		view.addEventListener("scroll", fit);
+		return () => {
+			view.removeEventListener("resize", fit);
+			view.removeEventListener("scroll", fit);
+		};
+	}, []);
+	(0, import_react.useLayoutEffect)(() => {
+		const field = box.current;
+		if (field && field.selectionEnd === text.length) field.scrollTop = field.scrollHeight;
+	}, [text]);
+	(0, import_react.useLayoutEffect)(() => {
+		list.current.querySelector(".chat-reactions")?.scrollIntoView({ block: "nearest" });
+	}, [open]);
+	async function deliver(item) {
+		change((items) => [...items.filter((other) => other.key !== item.key), {
+			...item,
+			state: "sending"
+		}]);
+		try {
+			await onSend({
+				text: item.text,
+				key: item.key,
+				...item.file && { file: {
+					name: item.file.name,
+					data: item.file.data
+				} }
+			});
+			drop(item);
+		} catch (failure) {
+			const error = [
+				400,
+				403,
+				409,
+				413,
+				429
+			].includes(failure.status) && failure.message ? failure.message : "Not sent";
+			change((items) => items.map((other) => other.key === item.key ? {
+				...other,
+				state: "failed",
+				error,
+				refused: failure.status === 400
+			} : other));
+		}
+	}
+	const drop = (item) => change((items) => items.filter((other) => other.key !== item.key));
+	function edit(item) {
+		drop(item);
+		setText(item.text);
+		setFile(item.file || null);
+		box.current?.focus();
+	}
+	function send(event) {
+		event.preventDefault();
+		if (!text.trim() && !file) return;
+		deliver({
+			key: newKey(),
+			text: text.trim(),
+			file
+		});
+		setText("");
+		setFile(null);
+		setOpen("");
+	}
+	const enter = (event) => {
+		if (event.key !== "Enter" || event.shiftKey || event.nativeEvent.isComposing || !window.matchMedia?.("(pointer: fine)").matches) return;
+		event.preventDefault();
+		event.currentTarget.form.requestSubmit();
+	};
+	function insert(symbol) {
+		const { selectionStart: from, selectionEnd: to } = box.current;
+		if (text.length + symbol.length > 1e3) return;
+		setText(text.slice(0, from) + symbol + text.slice(to));
+		setOpen("");
+		requestAnimationFrame(() => {
+			box.current?.focus();
+			box.current?.setSelectionRange(from + symbol.length, from + symbol.length);
+		});
+	}
+	function choose(accept, camera) {
+		setOpen("");
+		pick.current.accept = accept;
+		pick.current.toggleAttribute("capture", Boolean(camera));
+		pick.current.click();
+	}
+	async function chosen(event) {
+		const [original] = event.target.files;
+		event.target.value = "";
+		if (!original) return;
+		setProblem("");
+		try {
+			const small = await toWebp(original, .82, 1600);
+			if (small.size > MAX_BYTES) return setProblem("Choose a file up to 3 MB.");
+			setFile({
+				name: small.name,
+				type: small.type,
+				size: small.size,
+				data: await readAs(small)
+			});
+		} catch {
+			setProblem("This file could not be opened.");
+		}
+	}
+	const choices = (onPick, mine) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "chat-reactions",
+		role: "group",
+		"aria-label": "Reactions",
+		children: REACTIONS.map((symbol) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			type: "button",
+			"aria-pressed": mine === void 0 ? void 0 : mine === symbol,
+			onClick: () => onPick(symbol),
+			children: symbol
+		}, symbol))
+	});
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+		className: "chat",
+		children: [
+			note && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "chat-note",
+				children: note
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("ol", {
+				className: "chat-messages",
+				ref: list,
+				"aria-live": "polite",
+				children: [
+					messages.map((item, index) => {
+						const before = messages[index - 1], own = item.from === me, given = [item.reactions?.person, item.reactions?.office].filter(Boolean);
+						return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_react.Fragment, { children: [
+							before?.ended && before.ended !== item.ended && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+								className: "chat-day",
+								children: "New chat"
+							}),
+							(!before || dayOf(before.at) !== dayOf(item.at)) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+								className: "chat-day",
+								children: dayOf(item.at)
+							}),
+							item.id === newFrom && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+								className: "chat-new",
+								children: "New message"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+								className: own ? "chat-message is-mine" : "chat-message",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "chat-line",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: given.length ? "chat-bubble has-reaction" : "chat-bubble",
+										children: [
+											item.file && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Attached, {
+												file: item.file,
+												url: fileUrl(item)
+											}),
+											item.text && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: item.text }),
+											/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("small", { children: [clockTime(item.at), own && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Ticks, { read: item.read })] }),
+											given.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+												className: "chat-given",
+												children: [[...new Set(given)].join(""), given.length > 1 && given[0] === given[1] && " 2"]
+											})
+										]
+									}), onReact && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+										type: "button",
+										className: "chat-react",
+										"aria-label": "React",
+										"aria-expanded": open === item.id,
+										onClick: () => toggle(item.id),
+										children: SMILE
+									})]
+								}), open === item.id && choices((symbol) => {
+									setOpen("");
+									onReact(item, item.reactions[me] === symbol ? "" : symbol);
+								}, item.reactions[me])]
+							}),
+							item.ended && messages[index + 1]?.ended !== item.ended && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+								className: "chat-day",
+								children: ["Chat ended · ", clockTime(item.ended)]
+							})
+						] }, item.id);
+					}),
+					outbox.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
+						className: "chat-message is-mine",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "chat-bubble",
+							children: [item.file && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Attached, {
+								file: item.file,
+								url: item.file.data
+							}), item.text && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: item.text })]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("small", {
+							className: `chat-state is-${item.state}`,
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Svg, {
+								box: "0 0 18 18",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
+									cx: "9",
+									cy: "9",
+									r: "8"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: item.state === "failed" ? "M6.4 6.4l5.2 5.2M11.6 6.4l-5.2 5.2" : "M9 5.6V9l2.2 1.4" })]
+							}), item.state === "failed" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+								item.error,
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => item.refused ? edit(item) : void deliver(item),
+									children: item.refused ? "Edit" : "Try again"
+								}),
+								" ",
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: () => drop(item),
+									children: "Remove"
+								})
+							] }) : "Sending…"]
+						})]
+					}, item.key)),
+					!messages.length && !outbox.length && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
+						className: "chat-empty",
+						children: empty
+					})
+				]
+			}),
+			closed || /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+				className: "chat-form",
+				onSubmit: send,
+				"data-no-unsaved": "",
+				children: [
+					open === "emoji" && choices(insert),
+					open === "attach" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "chat-attach",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => choose(PAPERS),
+								children: [PAPER, "Document"]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								onClick: () => choose(PHOTOS),
+								children: [PICTURE, "Photo"]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								type: "button",
+								className: "chat-camera",
+								onClick: () => choose("image/*", true),
+								children: [CAMERA, "Camera"]
+							})
+						]
+					}),
+					file && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "chat-chosen",
+						children: [
+							isPhoto(file) ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+								src: file.data,
+								alt: ""
+							}) : PAPER,
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: file.name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: sizeText(file.size) })] }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								"aria-label": "Remove the file",
+								onClick: () => setFile(null),
+								children: "×"
+							})
+						]
+					}),
+					problem && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "chat-problem",
+						role: "alert",
+						children: problem
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						ref: pick,
+						type: "file",
+						hidden: true,
+						onChange: chosen
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "chat-tool",
+						"aria-label": "Attach a file",
+						"aria-expanded": open === "attach",
+						onClick: () => toggle("attach"),
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Svg, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 5v14M5 12h14" }) })
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "chat-write",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+							ref: box,
+							"aria-label": "Write a message",
+							placeholder: "Write a message",
+							value: text,
+							maxLength: "1000",
+							rows: "1",
+							onKeyDown: enter,
+							onChange: (event) => setText(event.target.value)
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+							type: "button",
+							className: "chat-tool",
+							"aria-label": "Emoji",
+							"aria-expanded": open === "emoji",
+							onClick: () => toggle("emoji"),
+							children: SMILE
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "submit",
+						className: "primary-btn",
+						"aria-label": "Send",
+						disabled: !text.trim() && !file,
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Svg, { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 12 3 4l18 8-18 8 1-8Zm0 0h8" }) })
+					})
+				]
+			})
+		]
+	});
+}
+// client/components/shared/chats.jsx
+var chatApi = (side, path = "") => `/api/chats/${side}${path}`;
+async function write$1(method, url, body, failed) {
+	const result = await api$4(url, {
+		method,
+		headers: {
+			"Content-Type": "application/json",
+			"X-Miu-Silent": "1"
+		},
+		body: JSON.stringify(body)
+	}, failed);
+	if (result.saved !== true) throw Object.assign(new Error(failed), { status: 503 });
+	return result;
+}
+var problem = () => window.showSavedToast?.({
+	title: "Not saved. Try again.",
+	variant: "error"
+});
+function Conversation({ side, id, whole = true, empty = "No messages yet", ask, extra, onData }) {
+	const [data, setData] = (0, import_react.useState)(null), [error, setError] = (0, import_react.useState)(""), [fresh, setFresh] = (0, import_react.useState)(false), [old, setOld] = (0, import_react.useState)(false), [newFrom, setNewFrom] = (0, import_react.useState)(null);
+	const run = (0, import_react.useRef)(0), version = (0, import_react.useRef)(""), soon = (0, import_react.useRef)(() => {}), url = chatApi(side, `/${id}`);
+	const load = (0, import_react.useCallback)(async () => {
+		const current = ++run.current;
+		try {
+			const next = await api$4(`${url}?seen=${version.current}`, { cache: "no-store" }, "Could not load the chat. Try again.");
+			if (current !== run.current || next.same) return false;
+			version.current = next.version;
+			setData(next);
+			setError("");
+			onData?.(next);
+			const unread = next.messages.filter((item) => item.from !== next.me && !item.read);
+			if (!unread.length || !next.canWrite) return true;
+			setNewFrom((value) => value || unread[0].id);
+			if (!document.hidden) write$1("PUT", `${url}/read`, { until: unread.at(-1).at }, "").then(() => {
+				setData((value) => value && {
+					...value,
+					messages: value.messages.map((item) => unread.some((seen) => seen.id === item.id) ? {
+						...item,
+						read: (/* @__PURE__ */ new Date()).toISOString()
+					} : item)
+				});
+			}).catch(() => {
+				version.current = "";
+			});
+			return true;
+		} catch (failure) {
+			if (current === run.current) setError(failure.message);
+			return false;
+		}
+	}, [url]);
+	(0, import_react.useEffect)(() => {
+		let timer, pause = 3e3, live = true;
+		const look = async () => {
+			clearTimeout(timer);
+			const news = !document.hidden && await load();
+			if (!live) return;
+			pause = news ? 3e3 : Math.min(pause * 1.5, 2e4);
+			clearTimeout(timer);
+			timer = setTimeout(look, pause);
+		};
+		soon.current = () => {
+			pause = 3e3;
+			clearTimeout(timer);
+			timer = setTimeout(look, pause);
+		};
+		const back = () => {
+			if (!document.hidden) {
+				pause = 3e3;
+				look();
+			}
+		};
+		look();
+		document.addEventListener("visibilitychange", back);
+		return () => {
+			live = false;
+			clearTimeout(timer);
+			run.current++;
+			document.removeEventListener("visibilitychange", back);
+		};
+	}, [load]);
+	const all = data?.messages || [], current = all.filter((item) => !item.ended), last = all.at(-1), ended = !current.length && last?.ended && !fresh;
+	const shown = whole || old ? all : ended ? all.filter((item) => item.ended === last.ended) : current;
+	const send = async (message) => {
+		const { message: saved } = await write$1("POST", url, message, "Not sent");
+		run.current++;
+		setNewFrom(null);
+		setOld(false);
+		setData((value) => value && {
+			...value,
+			messages: [...value.messages.filter((item) => item.id !== saved.id), saved]
+		});
+		soon.current();
+	};
+	const react = async (message, reaction) => {
+		try {
+			await write$1("PUT", `${url}/react`, {
+				message: message.id,
+				reaction
+			}, "");
+			run.current++;
+			setData((value) => ({
+				...value,
+				messages: value.messages.map((item) => item.id === message.id ? {
+					...item,
+					reactions: {
+						...item.reactions,
+						[value.me]: reaction
+					}
+				} : item)
+			}));
+		} catch {
+			problem();
+		}
+	};
+	const end = async () => {
+		if (!await confirmAction({
+			title: "End this chat?",
+			message: "It stays saved, and a new chat can be started.",
+			confirm: "End chat"
+		})) return;
+		try {
+			await write$1("PUT", `${url}/end`, { until: last.at }, "");
+			setFresh(false);
+			setOld(false);
+			await load();
+		} catch {
+			problem();
+		}
+	};
+	const canWrite = data?.canWrite, before = !whole && all.length > (ended ? shown.length : current.length);
+	const status = !data || !canWrite ? "" : current.length ? current.at(-1).from === data.me ? "Waiting for an answer" : data.me === "office" ? ask : "Answered" : "";
+	const note = (extra || status || before || canWrite && current.length > 0) && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+		extra,
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: status }),
+		before && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			type: "button",
+			className: "chat-end",
+			onClick: () => setOld((value) => !value),
+			children: old ? "Hide old chats" : "Old chats"
+		}),
+		canWrite && current.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+			type: "button",
+			className: "chat-end",
+			onClick: () => void end(),
+			children: "End chat"
+		})
+	] });
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Chat, {
+		thread: `${side}:${id}`,
+		messages: shown,
+		me: data?.me,
+		newFrom,
+		note,
+		onSend: send,
+		onReact: canWrite ? react : void 0,
+		fileUrl: (item) => `${url}/files/${item.id}`,
+		empty: error || (data ? empty : "Loading…"),
+		closed: data && !canWrite ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+			className: "chat-closed",
+			children: "You can read this chat only."
+		}) : ended && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "chat-closed",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "primary-btn",
+				onClick: () => {
+					setFresh(true);
+					setOld(false);
+				},
+				children: "Start new chat"
+			})
+		})
+	});
+}
+function useInbox(side) {
+	const [inbox, setInbox] = (0, import_react.useState)(() => window.miuInbox?.[side] || {
+		fresh: 0,
+		open: 0
+	});
+	(0, import_react.useEffect)(() => {
+		const show = () => {
+			const now = window.miuInbox?.[side];
+			if (!now) return;
+			const number = now.fresh || now.open;
+			setInbox(now);
+			document.querySelectorAll(`[data-chat-badge="${side}"]`).forEach((badge) => {
+				badge.textContent = number > 99 ? "99+" : String(number);
+				badge.dataset.badgeState = now.fresh ? "unread" : number ? "pending" : "";
+				if (!badge.matches("strong")) badge.hidden = !number;
+			});
+		};
+		show();
+		window.addEventListener("miu:inbox", show);
+		return () => window.removeEventListener("miu:inbox", show);
+	}, [side]);
+	return inbox;
+}
 // client/components/staff/staff-attention.jsx
-function AttentionList({ waiting, loaded }) {
+function AttentionList({ waiting: tools, loaded }) {
+	const { fresh, open } = useInbox("club"), waiting = fresh + open ? [{
+		label: fresh ? "New messages" : "Messages without an answer",
+		value: String(fresh || open),
+		note: "",
+		open: () => document.querySelector(".committee-sidebar [data-open-chats]").click()
+	}, ...tools] : tools;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 		id: "staffTodoTitle",
 		className: "president-quick-title",
@@ -16239,6 +16858,7 @@ function Body$33() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "REPORTS" }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuItem, {
 				"data-panel": "reports",
+				badge: "addedPeople",
 				children: "Attendance approvals"
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MenuItem, {
@@ -16422,7 +17042,7 @@ var DetailsButton = ({ id, ctl }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs
 			cy: "12",
 			r: "3"
 		})]
-	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "View Details" })]
+	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "View details" })]
 });
 function DecisionForm$1({ type, id, status: itemStatus, workflow, ctl }) {
 	const [busy, setBusy] = (0, import_react.useState)(false);
@@ -16511,7 +17131,66 @@ function DecisionForm$1({ type, id, status: itemStatus, workflow, ctl }) {
 		]
 	});
 }
-function AttendanceDecision({ path, miu = false, audience, dataProps, label, placeholder, ctl }) {
+var peopleOf = (item) => item.records || item.people || [];
+var addedTo = (item) => peopleOf(item).filter((person) => person.addedBy);
+var waitingIn = (item) => addedTo(item).filter((person) => !person.decision).length;
+function AddedPeople({ item, reload, ctl }) {
+	const [busy, setBusy] = (0, import_react.useState)(""), [error, setError] = (0, import_react.useState)("");
+	const people = addedTo(item);
+	if (!people.length) return null;
+	async function decide(person, action) {
+		setBusy(person.id);
+		setError("");
+		try {
+			await ctl.api(`/api/supervisor/attendance-added/${person.id}`, json({ action }));
+			await reload();
+		} catch (failure) {
+			setError(failure.message);
+		} finally {
+			setBusy("");
+		}
+	}
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+		className: "supervisor-added",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", { children: "Added without a check-in" }),
+			people.map((person) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "supervisor-added-person",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: str(person.name) }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: str(person.email) }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: str(person.note) })
+				] }), person.decision ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					className: "supervisor-status",
+					children: person.decision === "declined" ? "Declined" : "Accepted"
+				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "supervisor-added-actions",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "primary-btn",
+						disabled: busy === person.id,
+						"aria-label": `Accept ${str(person.name)}`,
+						onClick: () => decide(person, "accept"),
+						children: "Accept"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						className: "secondary-btn",
+						disabled: busy === person.id,
+						"aria-label": `Decline ${str(person.name)}`,
+						onClick: () => decide(person, "decline"),
+						children: "Decline"
+					})]
+				})]
+			}, person.id)),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+				role: "alert",
+				className: "supervisor-added-error",
+				children: error
+			})
+		]
+	});
+}
+function AttendanceDecision({ path, waiting = 0, miu = false, audience, dataProps, label, placeholder, ctl }) {
 	const [busy, setBusy] = (0, import_react.useState)(false);
 	const [status, setStatus] = (0, import_react.useState)("");
 	async function submit(event) {
@@ -16565,7 +17244,7 @@ function AttendanceDecision({ path, miu = false, audience, dataProps, label, pla
 					className: "primary-btn",
 					name: "action",
 					value: "approve",
-					disabled: busy,
+					disabled: busy || waiting > 0,
 					children: "Approve and send to Public Relations"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					className: "secondary-btn",
@@ -16578,7 +17257,7 @@ function AttendanceDecision({ path, miu = false, audience, dataProps, label, pla
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 				role: "status",
 				"aria-live": "polite",
-				children: status
+				children: status || (waiting > 0 ? "Accept or decline the added people first." : "")
 			})
 		]
 	});
@@ -16593,7 +17272,7 @@ var SheetButton = ({ index, onClick }) => /* @__PURE__ */ (0, import_jsx_runtime
 });
 function openSheet(item, miu) {
 	const escape = window.MiuUI.escapeHtml;
-	const people = item.records || item.people || [];
+	const people = [...addedTo(item), ...peopleOf(item).filter((person) => !person.addedBy)];
 	const list = document.createElement("div");
 	list.className = "attendance-review-people";
 	list.innerHTML = people.map((person) => {
@@ -16687,7 +17366,7 @@ function ClubRequest({ item, ctl }) {
 			}),
 			item.publishAt && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "req-meta content-publish-time",
-				children: "Requested publication: " + new Date(item.publishAt).toLocaleString()
+				children: "Requested publication: " + dateTime(item.publishAt)
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollaboratorStatuses, { collaborators: item.collaborators }),
 			item.clubNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
@@ -16781,8 +17460,14 @@ function PanelContent({ panel, ctl }) {
 						index,
 						onClick: () => openSheet(review, true)
 					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AddedPeople, {
+						item: review,
+						reload: ctl.reloadMiuAttendance,
+						ctl
+					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceDecision, {
 						miu: true,
+						waiting: waitingIn(review),
 						audience,
 						label: "Review note",
 						placeholder: "Required if rejecting",
@@ -16811,7 +17496,21 @@ function PanelContent({ panel, ctl }) {
 		};
 		const isWaiting = (item) => item.status === "pending_supervisor";
 		const pendingRequests = requests.filter(isWaiting).length, pendingSpeakers = speakers.filter(isWaiting).length;
+		const pendingLists = attendance.filter((item) => item._id.approvalStatus === "pending_supervisor");
+		const count = (lists) => lists.reduce((sum, item) => sum + waitingIn(item), 0);
 		const waiting = [
+			[
+				"reports",
+				count(pendingLists),
+				"Added without a check-in",
+				"Accept or decline"
+			],
+			[
+				"miuAttendance",
+				count(ctl.miuReviews()),
+				"Added without a check-in to MIU events",
+				"Accept or decline"
+			],
 			[
 				"requests",
 				pendingRequests,
@@ -16826,7 +17525,7 @@ function PanelContent({ panel, ctl }) {
 			],
 			[
 				"reports",
-				attendance.filter((item) => item._id.approvalStatus === "pending_supervisor").length,
+				pendingLists.length,
 				"Attendance approvals",
 				"Approve club attendance"
 			],
@@ -16856,7 +17555,8 @@ function PanelContent({ panel, ctl }) {
 					stat("events", "Events", club.events.length, "Open club events"),
 					stat("requests", "Pending club requests", pendingRequests, "Review club submissions"),
 					stat("speakers", "Speaker requests", pendingSpeakers, "Review speaker proposals"),
-					stat("reports", "Check-ins", attendance.reduce((sum, item) => sum + item.count, 0), "Open club attendance")
+					stat("reports", "Check-ins", attendance.reduce((sum, item) => sum + item.count, 0), "Open club attendance"),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(ChatsCard, {})
 				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("section", {
@@ -16890,7 +17590,7 @@ function PanelContent({ panel, ctl }) {
 			className: "supervisor-record",
 			children: [
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: str(event.title) }),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${str(event.date)} ${str(event.time)} · ${str(event.location)}` }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: `${str(event.date)} ${str(window.formatSiteTime?.(event.time) || event.time)} · ${str(event.location)}` }),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: str(event.description) }),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 					className: "secondary-btn",
@@ -16931,7 +17631,13 @@ function PanelContent({ panel, ctl }) {
 					index,
 					onClick: () => openSheet(item, false)
 				}),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AddedPeople, {
+					item,
+					reload: ctl.loadClub,
+					ctl
+				}),
 				approvalStatus === "pending_supervisor" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceDecision, {
+					waiting: waitingIn(item),
 					label: "Review feedback",
 					ctl,
 					dataProps: {
@@ -17147,7 +17853,7 @@ function DialogActions({ item, comment, ctl }) {
 			"data-toggle-review-history": "",
 			"aria-expanded": String(historyOpen),
 			onClick: () => setHistoryOpen((open) => !open),
-			children: historyOpen ? "Hide Review History" : "Review All Edits"
+			children: historyOpen ? "Hide review history" : "Review all edits"
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "detail-grid supervisor-history-panel",
 			"data-review-history-panel": "",
@@ -17309,6 +18015,7 @@ function App$30() {
 		const waiting = (list) => list.filter((item) => item.status === "pending_supervisor").map((item) => `${data.club.id}:${item.id}:${item.updatedAt || item.status}`);
 		window.dashboardUnread?.update("requests", waiting(data.requests));
 		window.dashboardUnread?.update("speakerRequests", waiting(data.speakers));
+		window.dashboardUnread?.update("addedPeople", data.attendance.filter((item) => item._id.approvalStatus === "pending_supervisor").flatMap((item) => addedTo(item).filter((person) => !person.decision).map((person) => person.id)));
 		el("supervisorTitle").textContent = data.club.name;
 		show(st.panel);
 	}
@@ -17324,7 +18031,7 @@ function App$30() {
 		const hadData = st.miuLoadedAt > 0;
 		if (!quiet) {
 			busy(true);
-			feedback(hadData ? "Refreshing attendance in the background..." : "Loading MIU event attendance...");
+			feedback(hadData ? "Refreshing attendance in the background…" : "Loading MIU event attendance…");
 		}
 		try {
 			const result = await st.api("/api/supervisor/miu-attendance");
@@ -17354,7 +18061,7 @@ function App$30() {
 			setShown(null);
 		}
 		busy(true);
-		feedback(hadData ? "Refreshing club information in the background..." : "Loading club information...");
+		feedback(hadData ? "Refreshing club information in the background…" : "Loading club information…");
 		try {
 			const result = await st.api(`/api/supervisor/clubs/${encodeURIComponent(st.clubId)}`);
 			if (current !== st.revision) return;
@@ -17405,7 +18112,8 @@ function App$30() {
 		const unreadSection = {
 			requests: "requests",
 			speakers: "speakerRequests",
-			miuAttendance: "miuAttendance"
+			miuAttendance: "miuAttendance",
+			reports: "addedPeople"
 		}[next];
 		if (unreadSection) window.dashboardUnread?.activate(unreadSection);
 		if (next === "miuAttendance") loadMiuAttendance();
@@ -17451,6 +18159,13 @@ function App$30() {
 		};
 		document.addEventListener("visibilitychange", onVisible);
 		const startup = initialize().then(() => {
+			const asked = st.url.searchParams.get("panel");
+			if (asked && buttons.some((b) => b.dataset.panel === asked)) {
+				st.url.searchParams.delete("panel");
+				window.history.replaceState(window.history.state, "", st.url);
+				selectPanel(asked);
+				return;
+			}
 			const navEntry = window.performance?.getEntriesByType?.("navigation")?.[0];
 			if (!(["reload", "back_forward"].includes(navEntry?.type) || !navEntry && window.performance?.navigation?.type === 1)) return;
 			let savedPanel = "";
@@ -18389,8 +19104,8 @@ function FeaturedClubCard({ club }) {
 				onError: () => setImageFailed(true)
 			}) : null,
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-				className: "miu-featured-status status-pill status-" + String(club.status ?? ""),
-				children: recruiting ? "Recruiting" : getClubStatusLabel(club.status)
+				className: "miu-featured-status status-pill club-state status-" + String(club.status ?? ""),
+				children: getClubStatusLabel(club.status)
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "miu-featured-copy",
@@ -18431,7 +19146,7 @@ function FeaturedClubCard({ club }) {
 					className: "miu-featured-apply",
 					href: "/?apply=" + id,
 					"aria-label": "Apply now to " + name,
-					children: ["Apply Now ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					children: ["Apply now ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						"aria-hidden": "true",
 						children: "→"
 					})]
@@ -18685,11 +19400,11 @@ function ClubFilters() {
 	const chips = [
 		{
 			value: "All",
-			label: "All Clubs"
+			label: "All clubs"
 		},
 		{
 			value: "__recruiting__",
-			label: "Recruiting"
+			label: "Open"
 		},
 		...filters.categories.map((cat) => ({
 			value: cat,
@@ -18796,7 +19511,6 @@ function ClubCard({ club }) {
 	const label = hasMembers ? "Members" : "Applicants";
 	const open = club.status === "open";
 	const id = String(club.id);
-	const status = open ? "Recruiting" : getClubStatusLabel(club.status);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("article", {
 		className: "club-card clubs-banner-card is-clickable" + (club.pinned ? " is-pinned" : ""),
 		"data-club-id": id,
@@ -18823,8 +19537,8 @@ function ClubCard({ club }) {
 						children: String(club.tagline || club.category || "")
 					})]
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "status-pill clubs-banner-status status-" + String(club.status ?? ""),
-					children: status
+					className: "status-pill club-state status-" + String(club.status ?? ""),
+					children: getClubStatusLabel(club.status)
 				})]
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "clubs-banner-footer",
@@ -19138,13 +19852,13 @@ function Timeline({ data, strip }) {
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						className: "today-events-label",
 						id: "todayEventsLabel",
-						children: "Happening Today"
+						children: "Happening today"
 					})
 				}),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 					className: "today-events-all",
 					href: "/pages/events.html",
-					children: ["View All ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+					children: ["View all ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 						"aria-hidden": "true",
 						children: "→"
 					})]
@@ -19497,7 +20211,7 @@ function UpcomingSlide({ item, active, onClick }) {
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 							className: "miu-slide-action-label",
-							children: isEvent ? "View Event" : "Read Update"
+							children: isEvent ? "View event" : "Read update"
 						}),
 						" ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -19932,7 +20646,7 @@ async function loadPublicApplicationQuestions(clubId) {
 	const button = applicationForm.querySelector("[type=\"submit\"]");
 	button.disabled = true;
 	state.applicationQuestionsReady = false;
-	applicationFeedback.textContent = "Loading application questions...";
+	applicationFeedback.textContent = "Loading application questions…";
 	try {
 		const response = await fetch("/api/clubs/" + clubId + "/application-form", { cache: "no-store" });
 		const result = await response.json();
@@ -20044,7 +20758,7 @@ async function submitApplication(event) {
 	const submitButtonText = submitButton?.textContent || "";
 	if (submitButton) {
 		submitButton.disabled = true;
-		submitButton.textContent = state.editingMyForm ? "Saving..." : "Submitting...";
+		submitButton.textContent = state.editingMyForm ? "Saving…" : "Submitting…";
 	}
 	const payload = {
 		clubId: state.selectedClub?.id || 1,
@@ -20992,7 +21706,7 @@ function EventRegistration({ mode, endpoint, hidden, idPrefix = "reg", formId = 
 	});
 	const [submit, setSubmit] = (0, import_react.useState)({
 		text: "Register for event",
-		disabled: false
+		disabled: mode !== "public"
 	});
 	const [student, setStudent] = (0, import_react.useState)({
 		cancel: false,
@@ -21035,14 +21749,14 @@ function EventRegistration({ mode, endpoint, hidden, idPrefix = "reg", formId = 
 			return null;
 		}
 		if (!response.ok) throw new Error(data.message || "Could not check registration.");
-		const messageWithCapacity = data.capacity != null && !data.registered ? `${data.message} ${data.registeredCount} / ${data.capacity} places.` : data.message;
+		const messageWithCapacity = data.capacity != null && !data.registered ? `${data.message} ${data.registeredCount} of ${data.capacity} places taken.` : data.message;
 		setFeedback({
 			text: messageWithCapacity,
 			link: null,
 			error: false
 		});
 		setSubmit({
-			text: data.registered ? "Already registered" : data.full ? "Full Capacity" : "Register for event",
+			text: data.registered ? "Already registered" : data.full ? "Full capacity" : "Register for event",
 			disabled: data.registered || !data.eligible
 		});
 		setStudent({
@@ -21110,9 +21824,9 @@ function EventRegistration({ mode, endpoint, hidden, idPrefix = "reg", formId = 
 				if (!response.ok) throw new Error(data.message || "Registration availability could not be checked.");
 				setSubmit({
 					disabled: data.registered || !data.eligible,
-					text: data.registered ? "Already registered" : data.full ? "Full Capacity" : "Register for event"
+					text: data.registered ? "Already registered" : data.full ? "Full capacity" : "Register for event"
 				});
-				setCapacity(data.capacity == null ? data.message : `${data.message} ${data.registeredCount} / ${data.capacity} places.`);
+				setCapacity(data.capacity == null ? data.message : `${data.message} ${data.registeredCount} of ${data.capacity} places taken.`);
 			} catch (error) {
 				if (error.name !== "AbortError") {
 					setCapacity(error.message);
@@ -21282,7 +21996,7 @@ function EventRegistration({ mode, endpoint, hidden, idPrefix = "reg", formId = 
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 							htmlFor: `${idPrefix}Name`,
-							children: "Your Name"
+							children: "Your name"
 						}),
 						" ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -21304,7 +22018,7 @@ function EventRegistration({ mode, endpoint, hidden, idPrefix = "reg", formId = 
 					children: [
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 							htmlFor: `${idPrefix}Email`,
-							children: "University Email"
+							children: "University email"
 						}),
 						" ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -21539,7 +22253,7 @@ function EventModal() {
 		["Location", event.location]
 	].filter(([, value]) => String(value || "").trim()) : [];
 	let description = event?.description || "";
-	if (event?.registrationEnabled === true && event.attendanceAudience) description += `\n\n${event.attendanceAudience === "members" ? event.university ? "MIU club members only." : "Club members only." : "Open to all university students, including non-members."}`;
+	if (event?.registrationEnabled === true && event.attendanceAudience) description += `\n\n${event.attendanceAudience === "members" ? event.university ? "MIU club members only." : "Club members only." : "Open to all MIU students."}`;
 	const registration = registrationFor(event);
 	const onLogo = () => {
 		const current = active.current;
@@ -22420,7 +23134,7 @@ function MemberAssignments() {
 			const updateCountdown = () => {
 				const expiresAt = typeof challenge.expiresAt === "number" ? challenge.expiresAt : Date.parse(challenge.expiresAt);
 				const secondsRemaining = Math.max(0, Math.ceil((expiresAt - Date.now()) / 1e3));
-				note.textContent = `This check-in code refreshes in ${secondsRemaining} seconds. It is tied to your MIU account; keep this account signed in on this device.`;
+				note.textContent = `Refreshes in ${secondsRemaining} s. Stay signed in on this phone.`;
 			};
 			qr.append(note);
 			updateCountdown();
@@ -22667,9 +23381,17 @@ function PresidentOverview() {
 		};
 	}, []);
 	const list = document.getElementById("presidentTodoList");
+	const { fresh: chats } = useInbox("club");
 	if (!drawn || !list) return null;
 	const { account, needsReview, remote } = drawn;
 	const items = [];
+	if (chats > 0) items.push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Item, {
+		tone: "warning",
+		title: `${chats} new message${chats === 1 ? "" : "s"}`,
+		detail: "From the MIU offices.",
+		action: "Open",
+		onClick: () => document.querySelector(".president-sidebar-action[data-open-chats]").click()
+	}, "chats"));
 	if (needsReview > 0) items.push(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Item, {
 		tone: "warning",
 		title: `${needsReview} applicant${needsReview === 1 ? "" : "s"} waiting for review`,
@@ -22717,6 +23439,51 @@ function PresidentOverview() {
 	}, "done"));
 	return (0, import_react_dom.createPortal)(items, list);
 }
+// client/components/student/support-chat.jsx
+function SupportChat() {
+	const [open, setOpen] = (0, import_react.useState)(false);
+	useInbox("student");
+	(0, import_react.useEffect)(() => {
+		const show = () => setOpen(true), press = (event) => {
+			if (event.target.closest?.("[data-open-support]")) {
+				event.preventDefault();
+				document.querySelector(".dashboard-drawer-close")?.click();
+				show();
+			}
+		};
+		document.addEventListener("click", press);
+		const url = new URL(location.href);
+		if (url.searchParams.has("support")) {
+			url.searchParams.delete("support");
+			history.replaceState(history.state, "", url);
+			show();
+		}
+		return () => {
+			document.removeEventListener("click", press);
+		};
+	}, []);
+	if (!open) return null;
+	return (0, import_react_dom.createPortal)(/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteDialog, {
+		eyebrow: "MIU ADMINISTRATION",
+		title: "Help & support",
+		onClose: () => {
+			setOpen(false);
+			window.loadInbox?.();
+		},
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+			className: "site-dialog-form",
+			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				className: "site-dialog-body",
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Conversation, {
+					side: "student",
+					id: "admin",
+					whole: false,
+					empty: "How can we help?"
+				})
+			})
+		})
+	}), document.body);
+}
 // client/components/student/student-profile.jsx
 var loader = null;
 var waiting = [];
@@ -22735,7 +23502,7 @@ function StudentProfile() {
 		function renderProfile(account) {
 			profile = account;
 			byId("studentProfileName").textContent = profile.name || "Student";
-			byId("studentProfileMajor").textContent = profile.major || "MIU Student";
+			byId("studentProfileMajor").textContent = profile.major || "MIU student";
 			initial.textContent = Array.from(profile.email || profile.name || "S")[0].toUpperCase();
 			details.hidden = false;
 		}
@@ -23120,7 +23887,7 @@ function Body$32() {
 													className: "primary-btn miu-explore",
 													href: "/clubs",
 													children: [
-														"Explore Clubs",
+														"Explore clubs",
 														" ",
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 															"aria-hidden": "true",
@@ -23173,7 +23940,7 @@ function Body$32() {
 													id: "totalClubsStat",
 													children: "—"
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Total Clubs" })
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Total clubs" })
 											]
 										}),
 										" ",
@@ -23199,7 +23966,7 @@ function Body$32() {
 													id: "openClubsStat",
 													children: "—"
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Open for Recruitment" })
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Open for recruitment" })
 											]
 										}),
 										" ",
@@ -23217,7 +23984,7 @@ function Body$32() {
 													id: "upcomingEventsStat",
 													children: "—"
 												}),
-												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Upcoming Events" })
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Upcoming events" })
 											]
 										})
 									]
@@ -23237,7 +24004,7 @@ function Body$32() {
 													children: [
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 															id: "featuredClubsTitle",
-															children: "Featured Clubs"
+															children: "Featured clubs"
 														}),
 														" ",
 														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -23264,7 +24031,7 @@ function Body$32() {
 																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 																	href: "/clubs",
 																	children: [
-																		"View All Clubs",
+																		"View all clubs",
 																		" ",
 																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																			"aria-hidden": "true",
@@ -23300,7 +24067,7 @@ function Body$32() {
 													children: [
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 															id: "miuUpcomingTitle",
-															children: "What’s Happening at MIU?"
+															children: "What’s happening at MIU?"
 														}),
 														" ",
 														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
@@ -23327,7 +24094,7 @@ function Body$32() {
 																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 																	href: "/pages/events.html",
 																	children: [
-																		"View All Events",
+																		"View all events",
 																		" ",
 																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																			"aria-hidden": "true",
@@ -23357,7 +24124,7 @@ function Body$32() {
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 									className: "miu-campus-banner",
 									href: "/clubs",
-									"aria-label": "Be a part of something bigger, explore clubs",
+									"aria-label": "Be a part of something bigger. Explore clubs",
 									children: [
 										" ",
 										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -23409,7 +24176,7 @@ function Body$32() {
 											children: [
 												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 													id: "browseClubsTitle",
-													children: "All Clubs"
+													children: "All clubs"
 												}),
 												" ",
 												/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
@@ -23476,9 +24243,9 @@ function Body$32() {
 															id: "clubFilterToggleBtn",
 															className: "clubs-ref-filter-btn",
 															type: "button",
-															"aria-label": "Filter recruiting clubs",
+															"aria-label": "Show open clubs only",
 															"aria-pressed": "false",
-															title: "Toggle recruiting clubs only",
+															title: "Show open clubs only",
 															children: [
 																" ",
 																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
@@ -23645,7 +24412,7 @@ function Body$32() {
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 												className: "primary-btn",
 												type: "submit",
-												children: "Sign In"
+												children: "Sign in"
 											})
 										]
 									}),
@@ -23653,7 +24420,7 @@ function Body$32() {
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 										className: "text-button",
 										href: "/pages/forgot-password.html",
-										children: "Forgot Password?"
+										children: "Forgot password?"
 									}),
 									" ",
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -23665,7 +24432,7 @@ function Body$32() {
 										id: "unifiedLoginBackBtn",
 										className: "text-button",
 										type: "button",
-										children: "Back to homepage"
+										children: "Back to home page"
 									})
 								]
 							})
@@ -23751,7 +24518,7 @@ function Body$32() {
 																			cy: "8",
 																			r: "3"
 																		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M5 21v-2a7 7 0 0 1 14 0v2" })]
-																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "My Profile" })]
+																	}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "My profile" })]
 																}),
 																" ",
 																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -23880,11 +24647,35 @@ function Body$32() {
 																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4" })
 																			]
 																		}),
-																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "My Events & QR" }),
+																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "My events & QR" }),
 																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																			className: "student-nav-count",
 																			id: "studentSidebarEventCount",
 																			children: "—"
+																		})
+																	]
+																}),
+																" ",
+																/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+																	className: "student-dashboard-nav-item",
+																	type: "button",
+																	"data-open-support": "",
+																	"aria-haspopup": "dialog",
+																	children: [
+																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+																			className: "student-nav-icon",
+																			viewBox: "0 0 24 24",
+																			fill: "none",
+																			stroke: "currentColor",
+																			strokeWidth: "1.8",
+																			"aria-hidden": "true",
+																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 5h16v11H9l-5 4zM8 9h8m-8 3h5" })
+																		}),
+																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Help & support" }),
+																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																			className: "sidebar-unread-badge",
+																			"data-chat-badge": "student",
+																			hidden: true
 																		})
 																	]
 																})
@@ -24071,14 +24862,14 @@ function Body$32() {
 																			children: [
 																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 																					id: "studentClubsPreviewTitle",
-																					children: "My Clubs"
+																					children: "My clubs"
 																				}),
 																				" ",
 																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 																					type: "button",
 																					"data-student-section": "clubs",
 																					children: [
-																						"View All",
+																						"View all",
 																						" ",
 																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																							"aria-hidden": "true",
@@ -24104,13 +24895,13 @@ function Body$32() {
 																			children: [
 																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 																					id: "studentNextEventTitle",
-																					children: "Next Club Event"
+																					children: "Next club event"
 																				}),
 																				" ",
 																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 																					href: "/pages/events.html",
 																					children: [
-																						"View All",
+																						"View all",
 																						" ",
 																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																							"aria-hidden": "true",
@@ -24141,7 +24932,7 @@ function Body$32() {
 																	className: "portal-heading",
 																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 																		id: "studentProfileTitle",
-																		children: "My Profile"
+																		children: "My profile"
 																	}) })
 																}),
 																" ",
@@ -24216,7 +25007,7 @@ function Body$32() {
 																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 																						id: "studentProfileClubCount",
 																						children: "—"
-																					}), "My Clubs"]
+																					}), "My clubs"]
 																				}),
 																				" ",
 																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -24225,7 +25016,7 @@ function Body$32() {
 																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 																						id: "studentProfileEventCount",
 																						children: "—"
-																					}), "Upcoming Events"]
+																					}), "Upcoming events"]
 																				}),
 																				" ",
 																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -24234,7 +25025,7 @@ function Body$32() {
 																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 																						id: "studentProfileCheckInCount",
 																						children: "—"
-																					}), "Verified Check-ins"]
+																					}), "Verified check-ins"]
 																				})
 																			]
 																		}),
@@ -24251,7 +25042,7 @@ function Body$32() {
 																							"aria-hidden": "true",
 																							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "m14 5 5 5M4 20l5-1L21 7l-4-4L5 15z" })
 																						}),
-																						"Edit Profile",
+																						"Edit profile",
 																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																							"aria-hidden": "true",
 																							children: "›"
@@ -24274,7 +25065,7 @@ function Body$32() {
 																								rx: "2"
 																							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 8h8m-8 4h8m-8 4h5" })]
 																						}),
-																						"My Applications",
+																						"My applications",
 																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																							"aria-hidden": "true",
 																							children: "›"
@@ -24297,7 +25088,7 @@ function Body$32() {
 																								rx: "2"
 																							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 3v5m8-5v5m-8 7 3 3 5-5" })]
 																						}),
-																						"My Events & QR",
+																						"My events & QR",
 																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																							"aria-hidden": "true",
 																							children: "›"
@@ -24318,7 +25109,30 @@ function Body$32() {
 																								r: "3"
 																							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 20v-2a6 6 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v2" })]
 																						}),
-																						"My Clubs",
+																						"My clubs",
+																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																							"aria-hidden": "true",
+																							children: "›"
+																						})
+																					]
+																				}),
+																				" ",
+																				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+																					type: "button",
+																					"data-open-support": "",
+																					"aria-haspopup": "dialog",
+																					children: [
+																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
+																							viewBox: "0 0 24 24",
+																							"aria-hidden": "true",
+																							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 5h16v11H9l-5 4zM8 9h8m-8 3h5" })
+																						}),
+																						"Help & support",
+																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																							className: "sidebar-unread-badge",
+																							"data-chat-badge": "student",
+																							hidden: true
+																						}),
 																						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																							"aria-hidden": "true",
 																							children: "›"
@@ -24337,7 +25151,7 @@ function Body$32() {
 																	children: [
 																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 																			id: "studentProfileEditorTitle",
-																			children: "Edit Profile"
+																			children: "Edit profile"
 																		}),
 																		" ",
 																		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
@@ -24496,7 +25310,7 @@ function Body$32() {
 																	className: "student-section-heading",
 																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 																		id: "studentMyAttendanceTitle",
-																		children: "My Events & QR"
+																		children: "My events & QR"
 																	}) })
 																}),
 																" ",
@@ -24619,7 +25433,7 @@ function Body$32() {
 												children: [
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 														htmlFor: "applicationFirstName",
-														children: "First Name"
+														children: "First name"
 													}),
 													" ",
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -24638,7 +25452,7 @@ function Body$32() {
 												children: [
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 														htmlFor: "applicationLastName",
-														children: "Last Name"
+														children: "Last name"
 													}),
 													" ",
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -24698,7 +25512,7 @@ function Body$32() {
 												children: [
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 														htmlFor: "applicationEmail",
-														children: "University Email"
+														children: "University email"
 													}),
 													" ",
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -24717,7 +25531,7 @@ function Body$32() {
 												children: [
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 														htmlFor: "applicationPhone",
-														children: "Phone Number"
+														children: "Phone number"
 													}),
 													" ",
 													/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -24842,7 +25656,7 @@ function Body$32() {
 														id: "applicationMotivation",
 														name: "motivation",
 														rows: "4",
-														placeholder: "Write your motivation here..."
+														placeholder: "Write your motivation here…"
 													})
 												]
 											}),
@@ -24872,7 +25686,7 @@ function Body$32() {
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 												className: "submit-btn",
 												type: "submit",
-												children: "Submit Application"
+												children: "Submit application"
 											}),
 											" ",
 											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -24980,7 +25794,7 @@ function Body$32() {
 														/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 															id: "approvalCheckpointStatus",
 															className: "approval-checkpoint-status is-live",
-															children: "Loading timeline..."
+															children: "Loading timeline…"
 														})
 													]
 												})
@@ -25108,7 +25922,7 @@ function Body$32() {
 																}),
 																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																	className: "sidebar-label",
-																	children: "Committee Heads"
+																	children: "Committee heads"
 																}),
 																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																	className: "sidebar-unread-badge",
@@ -25139,6 +25953,28 @@ function Body$32() {
 																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																	className: "sidebar-unread-badge",
 																	"data-unread-badge": "clubMembers",
+																	hidden: true
+																})
+															]
+														}),
+														" ",
+														/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+															className: "president-sidebar-action",
+															"data-president-only": "",
+															"data-open-chats": "",
+															type: "button",
+															children: [
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
+																	className: "sidebar-icon",
+																	children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" })
+																}),
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "sidebar-label",
+																	children: "Messages"
+																}),
+																/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+																	className: "sidebar-unread-badge",
+																	"data-chat-badge": "club",
 																	hidden: true
 																})
 															]
@@ -25608,7 +26444,7 @@ function Body$32() {
 																				children: "TEAM"
 																			}),
 																			" ",
-																			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Committee Heads" })
+																			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Committee heads" })
 																		] }),
 																		" ",
 																		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
@@ -25835,7 +26671,7 @@ function Body$32() {
 																			children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
 																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h4", {
 																					id: "vicePresidentHeading",
-																					children: "Vice Presidents"
+																					children: "Vice presidents"
 																				}),
 																				" ",
 																				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "Full club dashboard access." })
@@ -26602,6 +27438,24 @@ function Body$32() {
 																					className: "president-quick-text",
 																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: "Collaborations" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Accept or decline club invitations" })]
 																				})]
+																			}),
+																			" ",
+																			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+																				className: "president-quick-card",
+																				type: "button",
+																				"data-president-only": "",
+																				"data-open-chats": "",
+																				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(LineIcon, {
+																					className: "president-quick-icon",
+																					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" })
+																				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+																					className: "president-quick-text",
+																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("strong", { children: ["Messages ", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("b", {
+																						className: "sidebar-unread-badge",
+																						"data-chat-badge": "club",
+																						hidden: true
+																					})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Contact the MIU offices" })]
+																				})]
 																			})
 																		]
 																	})
@@ -26673,7 +27527,7 @@ function Body$32() {
 																					className: "head-card-heading",
 																					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", {
 																						id: "headRecruitmentTitle",
-																						children: "Recruitment Overview"
+																						children: "Recruitment overview"
 																					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																						className: "head-cycle-pill",
 																						children: "This cycle"
@@ -26699,7 +27553,7 @@ function Body$32() {
 																									id: "headStatTotal",
 																									children: "0"
 																								}),
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Total Applicants" })
+																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Total applicants" })
 																							]
 																						}),
 																						" ",
@@ -26761,7 +27615,7 @@ function Body$32() {
 																									id: "headStatPending",
 																									children: "0"
 																								}),
-																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Pending Review" })
+																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Pending review" })
 																							]
 																						})
 																					]
@@ -26774,7 +27628,7 @@ function Body$32() {
 																							className: "head-completion-label",
 																							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																								id: "headCompletionLabel",
-																								children: "Recruitment Completion"
+																								children: "Recruitment completion"
 																							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", {
 																								id: "headCompletionValue",
 																								children: "0%"
@@ -26815,7 +27669,7 @@ function Body$32() {
 																									height: "17",
 																									rx: "2"
 																								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M8 2v4M16 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" })]
-																							}), "Next Interviews"]
+																							}), "Next interviews"]
 																						}),
 																						" ",
 																						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
@@ -26824,7 +27678,7 @@ function Body$32() {
 																							type: "button",
 																							"aria-haspopup": "dialog",
 																							children: [
-																								"View Schedule",
+																								"View schedule",
 																								" ",
 																								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 																									"aria-hidden": "true",
@@ -27897,7 +28751,7 @@ function Body$32() {
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "modal-header",
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Interview Evaluation" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: "Interview evaluation" }),
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								id: "closeModalBtn",
@@ -28238,6 +29092,7 @@ function App$29() {
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(MemberAssignments, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(AttendanceManager, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(StudentProfile, {}),
+		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SupportChat, {}),
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)(DetailsPrompt, {})
 	] });
 }
@@ -28515,7 +29370,7 @@ function GoogleSignIn({ start }) {
 			text,
 			error
 		});
-		show("Loading Google sign-in...");
+		show("Loading Google sign-in…");
 		(async () => {
 			try {
 				const configResponse = await fetch("/api/student-auth/google-config", { cache: "no-store" });
@@ -28539,7 +29394,7 @@ function GoogleSignIn({ start }) {
 							return;
 						}
 						signingIn.current = true;
-						show("Checking your authorized MIU account...");
+						show("Checking your authorized MIU account…");
 						try {
 							const response = await fetch("/api/student-auth/google", {
 								method: "POST",
@@ -28774,7 +29629,7 @@ function App$28() {
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 						className: "text-button",
 						href: "/pages/forgot-password.html",
-						children: "Forgot Password?"
+						children: "Forgot password?"
 					})
 				}),
 				" ",
@@ -28790,7 +29645,7 @@ function App$28() {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 					className: "login-foot",
 					children: [
-						"Back to homepage?",
+						"Back to home page?",
 						" ",
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 							className: "login-foot-link",
@@ -28905,7 +29760,7 @@ function GoogleIcon() {
 	});
 }
 function App$27() {
-	const [wording] = (0, import_react.useState)(() => signedInBefore() ? "Login" : "Sign In");
+	const [wording] = (0, import_react.useState)(() => signedInBefore() ? "Log in" : "Sign in");
 	const [feedback, setFeedback] = (0, import_react.useState)({
 		text: "",
 		error: false
@@ -28924,7 +29779,7 @@ function App$27() {
 	const passwordRef = (0, import_react.useRef)(null);
 	const buttonHostRef = (0, import_react.useRef)(null);
 	(0, import_react.useEffect)(() => {
-		if (wording === "Login") document.title = "Login · MIU Activities";
+		if (wording === "Log in") document.title = "Log in · MIU Activities";
 	}, [wording]);
 	(0, import_react.useEffect)(() => {
 		if (new URLSearchParams(window.location.search).get("google") === "signed-in") {
@@ -29060,7 +29915,7 @@ function App$27() {
 				})
 			});
 			const result = await response.json();
-			if (!response.ok) throw new Error(result.message || "Login failed.");
+			if (!response.ok) throw new Error(result.message || "Sign-in failed. Try again.");
 			if (studentRequired() && ![
 				"student",
 				"admin",
@@ -29825,10 +30680,6 @@ function useLifecycle(actions) {
 		};
 	}, []);
 }
-var clockTime = (value) => new Date(value).toLocaleTimeString("en-US", {
-	hour: "numeric",
-	minute: "2-digit"
-});
 var REFUSED = {
 	device_used: [
 		"red",
@@ -29942,7 +30793,7 @@ function StudentQr() {
 				checkedOutAt: data.checkedOutAt || null
 			});
 			if (!data.available && (data.attended || data.state === "closed")) {
-				setClock(data.checkedOutAt ? "Checked out: " + new Date(data.checkedOutAt).toLocaleString() : data.attendedAt ? "Recorded: " + new Date(data.attendedAt).toLocaleString() : "");
+				setClock("");
 				return;
 			}
 			if (data.available) {
@@ -30670,14 +31521,10 @@ var STEP_ICON = {
 	note: "!",
 	no: "✕"
 };
-var when$2 = (value) => value ? new Date(value).toLocaleString([], {
-	dateStyle: "medium",
-	timeStyle: "short"
-}) : "";
 function stayLines(stayed) {
-	const [, time, kind] = /^(.+?) \((full|partial)\b.*\)$/.exec(stayed || "") || [];
+	const [, time, kind] = /^(.+?) \((full attendance|left early)\)$/.exec(stayed || "") || [];
 	if (!time) return stayed ? [`Stayed ${stayed}`] : [];
-	return kind === "full" ? [`Stayed ${time} \u00b7 full attendance`] : ["Left before the event ended", `Stayed ${time} \u00b7 partial attendance`];
+	return kind === "left early" ? ["Left before the event ended", `Stayed ${time}`] : [`Stayed ${time} \u00b7 full attendance`];
 }
 function ScanResult({ value }) {
 	const [, icon, title, hint] = verdictFor(value);
@@ -30685,8 +31532,8 @@ function ScanResult({ value }) {
 		["Role", value.participation],
 		["Clubs", value.membership],
 		["Registration", value.registrationStatus],
-		[value.result === "duplicate" ? "First check-in" : "Check-in time", when$2(value.attendedAt)],
-		["Check-out time", when$2(value.checkedOutAt)],
+		[value.result === "duplicate" ? "First check-in" : "Check-in time", dateTime(value.attendedAt)],
+		["Check-out time", dateTime(value.checkedOutAt)],
 		["Time at event", value.stayed],
 		["Event", [value.eventTitle, value.eventType].filter(Boolean).join(" · ")]
 	].filter(([, item]) => item);
@@ -30714,7 +31561,7 @@ function ScanResult({ value }) {
 		}, line)),
 		value.result === "duplicate" && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 			className: "ra-result-extra",
-			children: ["First check-in: ", when$2(value.attendedAt)]
+			children: ["First check-in: ", dateTime(value.attendedAt)]
 		}),
 		[value.loginNote, value.note].filter(Boolean).map((line) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 			className: "ra-result-extra",
@@ -30782,7 +31629,7 @@ function Scanner() {
 	const [nextVisible, setNextVisible] = (0, import_react.useState)(false);
 	const [nextDisabled, setNextDisabled] = (0, import_react.useState)(false);
 	const [ended, setEnded] = (0, import_react.useState)(null);
-	const [addFeedback, setAddFeedback] = (0, import_react.useState)("");
+	const [addFeedback, setAddFeedback] = (0, import_react.useState)(""), [person, setPerson] = (0, import_react.useState)(null);
 	const [settings, setSettings] = (0, import_react.useState)(null);
 	const [settingsFeedback, setSettingsFeedback] = (0, import_react.useState)("");
 	const [settingsBusy, setSettingsBusy] = (0, import_react.useState)(false);
@@ -30864,10 +31711,7 @@ function Scanner() {
 			if (ticket !== live.current.generation) return;
 			s.window = value;
 			s.serverOffset = value.serverNow - Date.now();
-			setStatus(value.message || (value.state === "waiting" ? `Scanning opens ${new Date(value.opensAt).toLocaleString([], {
-				dateStyle: "medium",
-				timeStyle: "short"
-			})}.` : value.state === "open" ? "Ready to scan." + (value.checkoutState === "unavailable" && value.checkoutMessage ? " " + value.checkoutMessage : "") : value.checkoutState === "open" ? `Check-in is closed. Check-out is open until ${new Date(value.checkoutClosesAt).toLocaleString([], { timeStyle: "short" })}.` : "Attendance is closed for this event."));
+			setStatus(value.message || (value.state === "waiting" ? `Scanning opens ${dateTime(value.opensAt)}.` : value.state === "open" ? "Ready to scan." + (value.checkoutState === "unavailable" && value.checkoutMessage ? " " + value.checkoutMessage : "") : value.checkoutState === "open" ? `Check-in is closed. Check-out is open until ${clockTime(value.checkoutClosesAt)}.` : "Attendance is closed for this event."));
 			setEnded(value.ended ? {
 				...value.ended,
 				checkout: value.checkoutState === "open"
@@ -30959,17 +31803,38 @@ function Scanner() {
 			setNextDisabled(false);
 		}
 	}
+	function lookUp(event) {
+		const email = event.currentTarget.value.trim().toLowerCase(), ticket = live.current.generation;
+		clearTimeout(s.lookUp);
+		s.asked = email;
+		setPerson(null);
+		setAddFeedback("");
+		if (!email.endsWith("@miuegypt.edu.eg")) return;
+		const current = () => s.asked === email && ticket === live.current.generation;
+		s.lookUp = setTimeout(async () => {
+			try {
+				const found = await api$2(endpoint("/late") + "?email=" + encodeURIComponent(email));
+				if (current()) setPerson(found);
+			} catch (error) {
+				if (current()) setAddFeedback(error.message);
+			}
+		}, 300);
+	}
 	async function addPerson(event) {
 		event.preventDefault();
 		if (s.scanning) return;
 		const form = event.currentTarget, ticket = live.current.generation;
+		clearTimeout(s.lookUp);
+		s.asked = "";
 		s.scanning = true;
 		setNextDisabled(true);
 		setAddFeedback("");
 		try {
 			const answer = await write(endpoint("/late"), { email: form.elements.email.value.trim() });
 			if (ticket !== live.current.generation) return;
+			if (answer.savedToDatabase !== true) throw new Error("Not saved. Try again.");
 			form.reset();
+			setPerson(null);
 			showResult(answer);
 			loadOverview();
 		} catch (error) {
@@ -31351,7 +32216,7 @@ function Scanner() {
 											r: "9"
 										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M12 7v5l3 2" })]
 									})
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Event ended" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: ended.ago === "0 min" ? "Just now" : `${ended.ago} ago` })] })]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Event ended" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: timeAgo(ended.at) })] })]
 							}), ended.reviewed ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "The Faculty Advisor already reviewed this list." }) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Attended without a check-in?", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 									name: "email",
@@ -31359,8 +32224,16 @@ function Scanner() {
 									required: true,
 									maxLength: "254",
 									autoComplete: "off",
-									placeholder: "Student MIU email"
+									autoCapitalize: "none",
+									spellCheck: "false",
+									placeholder: "Student MIU email",
+									onChange: lookUp
 								})] }),
+								person && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "ra-late-person",
+									role: "status",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: person.name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: [person.universityId, person.major].filter(Boolean).join(" · ") })]
+								}),
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 									className: "primary-btn",
 									type: "submit",
@@ -31611,7 +32484,7 @@ function Scanner() {
 									defaultChecked: settings?.cancellationEnabled === true
 								}),
 								" ",
-								"Allow students to cancel before event starts"
+								"Allow students to cancel before the event starts"
 							]
 						}),
 						" ",
@@ -31684,7 +32557,7 @@ var TYPE_LABELS = {
 	sponsor: "Sponsor",
 	booth: "Booth",
 	entry_permit: "Entry Permit",
-	year_plan: "Year Plan"
+	year_plan: "Year plan"
 };
 var EDITABLE = [
 	"draft",
@@ -31731,7 +32604,7 @@ var GROUPS = [
 	},
 	{
 		key: "scheduled",
-		label: "Approved & Scheduled",
+		label: "Approved & scheduled",
 		test: (status) => status === "scheduled"
 	},
 	{
@@ -31883,7 +32756,7 @@ function RescheduleForm({ item, actions }) {
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "meta",
-				children: `Approved, but the time you chose (${publishTime(item.publishAt)}) passed before approval. It stays hidden until you pick a new time.`
+				children: `Approved, but the time you chose (${dateTime(item.publishAt)}) passed before approval. It stays hidden until you pick a new time.`
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 				htmlFor: `rescheduleAt${item.id}`,
@@ -31945,7 +32818,7 @@ function ContentCard({ item, role, heads, hidden, actions }) {
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 					className: `status-badge status-${item.status}`,
 					title: "Request status",
-					children: waitsForReport(item) ? "Approved · waiting for your event report" : item.status === "scheduled" ? "Approved & Scheduled" : needsNewTime(item) ? "Approved · needs a new time" : plainWords(item.status)
+					children: waitsForReport(item) ? "Approved · waiting for your event report" : item.status === "scheduled" ? "Approved & scheduled" : needsNewTime(item) ? "Approved · needs a new time" : plainWords(item.status)
 				}) }),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)(CollaboratorStatuses, { collaborators: item.collaborators }),
 				needsNewTime(item) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RescheduleForm, {
@@ -31965,7 +32838,7 @@ function ContentCard({ item, role, heads, hidden, actions }) {
 					"deleted"
 				].includes(item.status) && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					className: "meta content-publish-time",
-					children: `${item.status === "scheduled" ? "Goes live" : "Requested publication"}: ${publishTime(item.publishAt)}`
+					children: `${item.status === "scheduled" ? "Goes live" : "Requested publication"}: ${dateTime(item.publishAt)}`
 				}),
 				item.clubNotice && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
 					className: "content-review-update",
@@ -32317,7 +33190,7 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 				body: JSON.stringify(payload)
 			});
 			const result = await response.json();
-			if (!response.ok) throw new Error(result.message || "Save failed");
+			if (!response.ok) throw new Error(result.message || "Not saved. Try again.");
 			confirmContentSave(result, submit);
 			const saved = type === "event" ? eventSaveFeedback(submit) : !submit ? "Saved as draft." : {
 				pending_supervisor: "Submitted to your Faculty Advisor for approval.",
@@ -32350,7 +33223,7 @@ function ContentStudio({ type = null, pageTitle, label, formTitle, listTitle, co
 				rights = club?.contentTypes;
 				const types = club?.canManageContent || !club?.contentTypes?.length ? null : club.contentTypes;
 				const manages = Boolean(types && (type ? types.includes(type) : types.some((kind) => kind !== "entry_permit")));
-				const refusal = !data.authenticated || !club ? "Please log in as a club president or head to manage content." : !["president", "head"].includes(club.role) && !club.canManageContent ? "This account is for a committee dashboard. Open the right dashboard instead." : type === "entry_permit" && !clubCan(club, "entry_permits") ? "Only the club president or vice president can create or manage Entry Permits." : club.role === "head" && !club.canManageContent && !manages && club.hasAssignedContent !== true ? "No tasks for you." : "";
+				const refusal = !data.authenticated || !club ? "Sign in as a club president or head to manage content." : !["president", "head"].includes(club.role) && !club.canManageContent ? "This account is for a committee dashboard. Open the right dashboard instead." : type === "entry_permit" && !clubCan(club, "entry_permits") ? "Only the club president or vice president can create or manage Entry Permits." : club.role === "head" && !club.canManageContent && !manages && club.hasAssignedContent !== true ? "No tasks for you." : "";
 				if (club?.role === "vice_president") club = {
 					...club,
 					role: "president"
@@ -32734,7 +33607,7 @@ function App$23() {
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothNameInput",
-				children: "Booth Name"
+				children: "Booth name"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -32744,7 +33617,7 @@ function App$23() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothPurposeInput",
-				children: "Booth Purpose"
+				children: "Booth purpose"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { id: "boothPurposeInput" }),
@@ -32758,7 +33631,7 @@ function App$23() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothLocationInput",
-				children: "Preferred Location"
+				children: "Preferred location"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -32768,7 +33641,7 @@ function App$23() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothSizeInput",
-				children: "Booth Size"
+				children: "Booth size"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -32779,7 +33652,7 @@ function App$23() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothEquipmentInput",
-				children: "Required Equipment"
+				children: "Required equipment"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
@@ -32789,44 +33662,44 @@ function App$23() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothSetupDateInput",
-				children: "Setup Date"
+				children: "Setup date"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PickerInput, {
 				id: "boothSetupDateInput",
-				label: "Setup Date"
+				label: "Setup date"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothOpenDateInput",
-				children: "Opening Date"
+				children: "Opening date"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PickerInput, {
 				id: "boothOpenDateInput",
-				label: "Opening Date"
+				label: "Opening date"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothCloseDateInput",
-				children: "Closing Date"
+				children: "Closing date"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PickerInput, {
 				id: "boothCloseDateInput",
-				label: "Closing Date"
+				label: "Closing date"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothContactInput",
-				children: "Contact Person"
+				children: "Contact person"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { id: "boothContactInput" }),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "boothNotesInput",
-				children: "Additional Notes"
+				children: "Additional notes"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { id: "boothNotesInput" })
@@ -32842,7 +33715,7 @@ var booths_exports = /* @__PURE__ */ __exportAll({
 });
 var htmlProps$24 = { "lang": "en" };
 var Head$24 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
-	title: "Booths - MIU Activities",
+	title: "Booths · MIU Activities",
 	live: true,
 	styles: [
 		"pages/events",
@@ -32855,8 +33728,8 @@ var Head$24 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 });
 var Body$24 = () => pageFrame("app-container catalog-page miu-hub-page miu-booths-page");
 var FILTERS$3 = [
-	["all", "All Booths"],
-	["open", "Open Now"],
+	["all", "All booths"],
+	["open", "Open now"],
 	["upcoming", "Upcoming"]
 ];
 var parseDay = (value) => {
@@ -32886,7 +33759,7 @@ function boothStatus(booth) {
 	const end = parseDay(booth.boothCloseDate) || start;
 	if (start && today >= start && (!end || today <= end)) return {
 		key: "open",
-		label: "Open Now"
+		label: "Open now"
 	};
 	if (start && start > today) return {
 		key: "upcoming",
@@ -32894,7 +33767,7 @@ function boothStatus(booth) {
 	};
 	return {
 		key: "scheduled",
-		label: "Campus Booth"
+		label: "Campus booth"
 	};
 }
 function BoothCard({ booth, onOpen }) {
@@ -32926,7 +33799,7 @@ function BoothCard({ booth, onOpen }) {
 		publisher: {
 			image: image(booth.clubImage || "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp", 160),
 			name: booth.clubName || "MIU Club",
-			role: "Club Booth"
+			role: "Club booth"
 		}
 	});
 }
@@ -33000,7 +33873,7 @@ function App$22() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
 				className: "miu-ref-section-head",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Available Booths" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Available booths" }),
 					" ",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 						className: "miu-ref-section-meta",
@@ -33134,7 +34007,7 @@ function YearPlanPanel({ enabled }) {
 				request: result.request
 			};
 			setPlan(next);
-			say(`Plan sent for approval. ${describe$1(next)}${result.skipped?.length ? ` ${result.skipped.length} row(s) were skipped:` : ""}`);
+			say(`Plan sent for approval. ${describe$1(next)}${result.skipped?.length ? ` ${plural$2(result.skipped.length, "row")} skipped:` : ""}`);
 			setSkipped(result.skipped || []);
 		} catch {
 			say("Could not upload the plan. Check your connection and try again.", true);
@@ -33233,7 +34106,7 @@ var Body$23 = () => pageFrame("app-container", false);
 var MODULE_CARDS = [
 	[
 		"event-form",
-		"Upcoming Event",
+		"Upcoming event",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("rect", {
 			x: "3",
 			y: "4",
@@ -33265,12 +34138,12 @@ var MODULE_CARDS = [
 	],
 	[
 		"sponsor-form",
-		"Upcoming Sponsor",
+		"Upcoming sponsor",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("polygon", { points: "12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2" })
 	],
 	[
 		"booth-form",
-		"Booth Opening Soon",
+		"Booth opening soon",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M3 10h18l-2-6H5l-2 6Z" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", { d: "M4 10v10h16V10M9 20v-6h6v6" })] })
 	]
 ];
@@ -33395,8 +34268,8 @@ function App$20() {
 		type: "entry_permit",
 		pageTitle: "Entry Permit",
 		label: "ENTRY PERMIT",
-		formTitle: "New Entry Permit",
-		listTitle: "Your Entry Permits",
+		formTitle: "New entry permit",
+		listTitle: "Your entry permits",
 		formNote: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 			className: "meta",
 			children: "Public Relations → Security Office → Public Relations"
@@ -33860,7 +34733,7 @@ var FIELDS$1 = {
 	lessonsLearned: "Lessons learned"
 };
 var count = (value) => value === null ? "Unavailable" : String(value);
-var when$1 = (value) => new Date(value).toLocaleString();
+var when = dateTime;
 var api$1 = (path, options) => api$4("/api/event-reports" + path, options, "Reporting request failed.");
 function EventReport({ event, role, onSave }) {
 	const report = event.report;
@@ -33897,13 +34770,13 @@ function EventReport({ event, role, onSave }) {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "From check-ins" }),
 			report && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
 				"Submitted: ",
-				report.submittedAt ? when$1(report.submittedAt) : "Not submitted",
+				report.submittedAt ? when(report.submittedAt) : "Not submitted",
 				" · Updated: ",
-				when$1(report.updatedAt)
+				when(report.updatedAt)
 			] }),
 			!editable && Object.entries(FIELDS$1).map(([key, title]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dl", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", { children: title }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("dd", { children: report?.[key] || "No report supplied" })] }, key)),
 			report?.history?.length > 0 && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", { children: "Report history" }), report.history.map((h, index) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", { children: [
-				when$1(h.at),
+				when(h.at),
 				" · ",
 				h.action,
 				" · ",
@@ -34088,8 +34961,8 @@ var formatDay = (day) => {
 var STATUS = {
 	registered: ["Registered", "is-registered"],
 	attended: ["Attended", "is-attended"],
-	did_not_attend: ["Did Not Attend", "is-missed"],
-	evaluation_submitted: ["Evaluation Submitted", "is-submitted"]
+	did_not_attend: ["Did not attend", "is-missed"],
+	evaluation_submitted: ["Evaluation submitted", "is-submitted"]
 };
 var stars = [
 	1,
@@ -34347,7 +35220,7 @@ var event_exports = /* @__PURE__ */ __exportAll({
 var htmlProps$19 = { "lang": "en" };
 var bodyProps$2 = { "className": "dedicated-event-body" };
 var Head$19 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
-	title: "Event - MIU Activities",
+	title: "Event · MIU Activities",
 	live: true,
 	styles: ["pages/events", "modal-controls"],
 	late: ["pages/portal-details"]
@@ -34454,7 +35327,7 @@ function App$17() {
 							university: true
 						}
 					});
-					document.title = (event.title || "University Event") + " · MIU Activities";
+					document.title = (event.title || "University event") + " · MIU Activities";
 				}
 				setStatus("");
 			} catch (error) {
@@ -34502,7 +35375,7 @@ function App$17() {
 	const date = event ? dateParts(event.date) : null;
 	let audience = null, registration = null;
 	if (event && university) {
-		if (event.registrationEnabled === true) audience = event.attendanceAudience === "members" ? "Registration and QR check-in are limited to current members of any MIU club." : "Open to all university students, including non-members.";
+		if (event.registrationEnabled === true) audience = event.attendanceAudience === "members" ? "Open to MIU club members only." : "Open to all MIU students.";
 		const endpoint = "/api/university-content/" + event.id + "/registrations";
 		registration = {
 			hidden: event.registrationEnabled !== true,
@@ -34510,7 +35383,7 @@ function App$17() {
 			mode: "student"
 		};
 	} else if (event) {
-		if (event.registrationEnabled !== false) audience = event.attendanceAudience === "members" ? "Registration and QR check-in are limited to current club members." : "Open to all university students, including non-members.";
+		if (event.registrationEnabled !== false) audience = event.attendanceAudience === "members" ? "Open to members of this club only." : "Open to all MIU students.";
 		registration = {
 			hidden: event.registrationEnabled === false,
 			mode: "student",
@@ -34613,7 +35486,7 @@ function App$17() {
 							children: [
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 									id: "eventPageAboutTitle",
-									children: "About the Event"
+									children: "About the event"
 								}),
 								" ",
 								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -34667,7 +35540,7 @@ var events_exports = /* @__PURE__ */ __exportAll({
 });
 var htmlProps$18 = { "lang": "en" };
 var Head$18 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
-	title: "Events - MIU Activities",
+	title: "Events · MIU Activities",
 	live: true,
 	styles: [
 		"event-modal",
@@ -34773,7 +35646,7 @@ function SaveButton$1({ event, title, onError }) {
 function EventCard$2({ event, index, onError }) {
 	const time = event.time && siteTime$1(event.time);
 	const date = parseDate$1(event.date);
-	const kind = event.university ? event.organization?.type === "faculty" || event.publisherType === "faculty" ? "Faculty Event" : "MIU Event" : "Club Event";
+	const kind = event.university ? event.organization?.type === "faculty" || event.publisherType === "faculty" ? "Faculty event" : "MIU event" : "Club event";
 	const dateText = date ? date.toLocaleDateString("en-US", {
 		weekday: "short",
 		month: "short",
@@ -34877,13 +35750,13 @@ function App$16() {
 								className: "miu-ref-pill",
 								href: "/pages/events.html",
 								"aria-current": "page",
-								children: "All Events"
+								children: "All events"
 							}),
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 								className: "miu-ref-pill",
 								href: "/?myForms=1&section=my-attendance",
-								children: "My Events"
+								children: "My events"
 							}),
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
@@ -34935,7 +35808,7 @@ function App$16() {
 				id: "allEventsHead",
 				hidden: Boolean(pager.rows) && !events.length,
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: searching ? "Search results" : "All Events" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: searching ? "Search results" : "All events" }),
 					" ",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 						className: "miu-events-sort",
@@ -35445,20 +36318,6 @@ function FeedShare$1({ post, onClose, onStatus, onStoryPublished }) {
 	});
 }
 var initials = (name) => String(name || "MIU").trim().split(/\s+/).slice(0, 2).map((part) => part[0] || "").join("").toUpperCase() || "M";
-function when(value) {
-	const time = new Date(value);
-	if (Number.isNaN(time.getTime())) return "";
-	const seconds = Math.round((Date.now() - time) / 1e3);
-	if (seconds < 60) return "Just now";
-	if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
-	if (seconds < 86400) return `${Math.floor(seconds / 3600)} h ago`;
-	if (seconds < 604800) return `${Math.floor(seconds / 86400)} d ago`;
-	return time.toLocaleDateString("en-GB", {
-		day: "numeric",
-		month: "short",
-		year: time.getFullYear() === (/* @__PURE__ */ new Date()).getFullYear() ? void 0 : "numeric"
-	});
-}
 var heartIcon = /* @__PURE__ */ (0, import_jsx_runtime.jsx)("svg", {
 	viewBox: "0 0 24 24",
 	"aria-hidden": "true",
@@ -35585,8 +36444,8 @@ function Comment({ comment, parentId, api }) {
 						children: [
 							created && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("time", {
 								dateTime: created.toISOString(),
-								title: created.toLocaleString(),
-								children: when(comment.createdAt)
+								title: dateTime(created),
+								children: timeAgo(comment.createdAt)
 							}),
 							state.edited && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "feed-comment-edited",
@@ -36056,10 +36915,6 @@ var framesOf = (club) => club.stories.flatMap((story) => story.share ? [{
 	src,
 	key: frameKey(club, story, index)
 })));
-var ago = (value) => {
-	const minutes = Math.max(0, Math.round((Date.now() - Date.parse(value)) / 6e4));
-	return minutes < 1 ? "now" : minutes < 60 ? `${minutes}m` : `${Math.floor(minutes / 60)}h`;
-};
 var storyApi = (frame) => `/api/club-stories/${frame.club.id}/${frame.story.id}`;
 var StoryLogo = ({ club }) => club.image ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
 	src: image(club.image, 192),
@@ -36353,10 +37208,10 @@ function Viewer({ viewing, start, onClose }) {
 			});
 			if (comments) await openComments();
 		} catch (error) {
-			if (error.message && current.current?.key === target.key) setReply((value) => ({
-				...value,
-				placeholder: error.message
-			}));
+			window.showSavedToast?.({
+				title: error.message || "Not sent. Try again.",
+				variant: "error"
+			});
 		} finally {
 			setReply((value) => ({
 				...value,
@@ -36455,7 +37310,7 @@ function Viewer({ viewing, start, onClose }) {
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
 							className: "feed-story-who",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: frame.club.name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("time", { children: ago(frame.story.publishedAt) })]
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: frame.club.name }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("time", { children: timeAgo(frame.story.publishedAt) })]
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
@@ -36532,7 +37387,7 @@ function Viewer({ viewing, start, onClose }) {
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("strong", { children: comment.name }),
 									" ",
 									comment.body,
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: ago(comment.createdAt) })
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("small", { children: timeAgo(comment.createdAt) })
 								] }, index)) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", {
 									className: "is-empty",
 									children: "No comments yet. Be the first."
@@ -36711,7 +37566,7 @@ var feed_exports = /* @__PURE__ */ __exportAll({
 });
 var htmlProps$16 = { "lang": "en" };
 var Head$16 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
-	title: "Community Feed - MIU Activities",
+	title: "Community Feed · MIU Activities",
 	live: true,
 	styles: [
 		"event-modal",
@@ -36765,7 +37620,7 @@ function describe(row) {
 		logoFallback,
 		eventDate: isEvent ? parseDate(item.date) : null,
 		publishedAt: parseDate(item.publishedAt || item.createdAt || item.submittedAt || item.date),
-		label: row.university ? "University Announcement" : announcement ? "Announcement" : ""
+		label: row.university ? "University announcement" : announcement ? "Announcement" : ""
 	};
 }
 var saveKey$1 = (entry) => (entry.isEvent ? "event:" : "feed:") + entry.feedKey;
@@ -37590,7 +38445,7 @@ function App$13() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
 				id: "forgotTitle",
-				children: "Forgot Password?"
+				children: "Forgot password?"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "We’ll email you a reset link." }),
@@ -37633,7 +38488,7 @@ function App$13() {
 							id: "sendResetLinkBtn",
 							type: "submit",
 							disabled: busy,
-							children: "Send Reset Link"
+							children: "Send reset link"
 						})
 					})
 				]
@@ -37649,7 +38504,7 @@ function App$13() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 				className: "text-button recovery-back",
 				href: "/club-login",
-				children: "Back to Club Dashboard Login"
+				children: "Back to sign in"
 			})
 		]
 	});
@@ -37676,12 +38531,12 @@ var Head$14 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 });
 var EVENTS_AT_LEAST = 100;
 var SECTIONS = [
-	["Your Information", "We only ask for what is needed to join clubs, take part in events and use the website."],
-	["How It Is Used", "Your information helps us manage your activities, send you updates and improve your experience."],
-	["Who Can See It", "Only the clubs you deal with, event organizers and authorized staff. We never sell your information."],
-	["Trusted Partners", "Trusted providers help us run the website. We share information with others only when the law requires it."],
-	["Security and Cookies", "We work to keep your information safe. Cookies keep you signed in and help us improve the website."],
-	["Your Rights", "You can ask to see, correct or delete your information at any time."]
+	["Your information", "We only ask for what is needed to join clubs, take part in events and use the website."],
+	["How it is used", "Your information helps us manage your activities, send you updates and improve your experience."],
+	["Who can see it", "Only the clubs you deal with, event organizers and authorized staff. We never sell your information."],
+	["Trusted partners", "Trusted providers help us run the website. We share information with others only when the law requires it."],
+	["Security and cookies", "We work to keep your information safe. Cookies keep you signed in and help us improve the website."],
+	["Your rights", "You can ask to see, correct or delete your information at any time."]
 ];
 var Content = ({ clubs, started }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 	/* @__PURE__ */ (0, import_jsx_runtime.jsx)("header", {
@@ -37868,11 +38723,11 @@ function About({ clubs, started }) {
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "about-goals",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", { children: [mission, "Our Mission"] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", { children: [mission, "Our mission"] }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "To give every student a place to learn, lead and serve through student activities." }),
 					mission
 				] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", { children: [vision, "Our Vision"] }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", { children: [vision, "Our vision"] }),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "A campus where every student belongs to a community and makes a difference." }),
 					vision
 				] })]
@@ -37970,7 +38825,7 @@ var Head$13 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 });
 var LINKS = [
 	[
-		"Find a Club",
+		"Find a club",
 		"/clubs",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Icon$1, { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("circle", {
 			cx: "9",
@@ -38025,9 +38880,9 @@ var QUESTIONS = [
 		"Open the club from ",
 		/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 			href: "/clubs",
-			children: "Explore Clubs"
+			children: "Explore clubs"
 		}),
-		" and press Apply while it is recruiting."
+		" and press Apply while it is open."
 	] })],
 	["Where is my application?", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 		"Your applications and their status are in ",
@@ -38081,7 +38936,7 @@ var App$11 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runti
 			"aria-labelledby": "helpLinksTitle",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 				id: "helpLinksTitle",
-				children: "Quick Links"
+				children: "Quick links"
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 				className: "about-why",
 				children: LINKS.map(([label, href, icon]) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
@@ -38100,11 +38955,11 @@ var App$11 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runti
 				}),
 				phone
 			] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", { children: [icons$1.people(), "Your Club"] }),
+				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h3", { children: [icons$1.people(), "Your club"] }),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: "For applications, events and attendance." }),
 				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("a", {
 					href: "/clubs",
-					children: "Explore Clubs"
+					children: "Explore clubs"
 				}),
 				icons$1.people()
 			] })]
@@ -38116,7 +38971,7 @@ var App$11 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runti
 		"aria-labelledby": "faqTitle",
 		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
 			id: "faqTitle",
-			children: "Common Questions"
+			children: "Common questions"
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
 			className: "privacy-sections",
 			children: QUESTIONS.map(([question, answer]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h3", { children: question }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: answer })] }, question))
@@ -38446,7 +39301,7 @@ var miu_hub_exports = /* @__PURE__ */ __exportAll({
 });
 var htmlProps$11 = { "lang": "en" };
 var Head$11 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
-	title: "MIU Hub - MIU Activities",
+	title: "MIU Hub · MIU Activities",
 	live: true,
 	meta: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("meta", {
 		name: "description",
@@ -38558,7 +39413,7 @@ function EventCard$1({ item }) {
 		...item,
 		university: true
 	}, 1200)[0];
-	const kind = publisher.type === "faculty" ? "Faculty Event" : "MIU Event";
+	const kind = publisher.type === "faculty" ? "Faculty event" : "MIU event";
 	const formattedDate = date ? date.toLocaleDateString("en-US", {
 		weekday: "short",
 		month: "short",
@@ -39260,8 +40115,8 @@ var CHIPS = [
 	["missing", "Missing"],
 	["draft", "Drafts"],
 	["pending_dean", "Pending Dean of Student Life"],
-	["changes_requested", "Changes Requested"],
-	["approved", "Fully Approved"]
+	["changes_requested", "Changes requested"],
+	["approved", "Fully approved"]
 ];
 var HISTORY_LABELS = {
 	draft_saved: "Draft saved",
@@ -39290,13 +40145,7 @@ var formatDate = (value) => {
 		year: "numeric"
 	}) : value || "—";
 };
-var formatTime = (value) => value ? new Date(value).toLocaleString("en-GB", {
-	day: "numeric",
-	month: "short",
-	year: "numeric",
-	hour: "2-digit",
-	minute: "2-digit"
-}) : "";
+var formatTime = dateTime;
 var api = (path, options = {}) => api$4(`/api/post-event-reports${path}`, {
 	...options,
 	headers: {
@@ -40448,7 +41297,7 @@ function App$6() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
 				id: "resetTitle",
-				children: "Reset Password"
+				children: "Reset password"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
@@ -40467,7 +41316,7 @@ function App$6() {
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 								htmlFor: "newPassword",
-								children: "New Password"
+								children: "New password"
 							}),
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PasswordInput, {
@@ -40487,7 +41336,7 @@ function App$6() {
 						children: [
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 								htmlFor: "confirmNewPassword",
-								children: "Confirm New Password"
+								children: "Confirm new password"
 							}),
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(PasswordInput, {
@@ -40509,7 +41358,7 @@ function App$6() {
 							id: "resetPasswordBtn",
 							type: "submit",
 							disabled: busy,
-							children: "Reset Password"
+							children: "Reset password"
 						})
 					})
 				]
@@ -40546,7 +41395,7 @@ var saved_exports = /* @__PURE__ */ __exportAll({
 });
 var htmlProps$7 = { "lang": "en" };
 var Head$7 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
-	title: "Saved - MIU Activities",
+	title: "Saved · MIU Activities",
 	styles: ["pages/public-listings"],
 	scripts: ["saved-content"],
 	late: ["pages/saved"]
@@ -40726,7 +41575,7 @@ function App$5() {
 					title: "Events",
 					rows: groups?.event || [],
 					emptyText: "No saved events yet.",
-					browseText: "Browse Events",
+					browseText: "Browse events",
 					browseHref: "/pages/events.html",
 					onError: setFeedback
 				})]
@@ -40807,7 +41656,7 @@ function App$4() {
 		children: (say) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "sponsorNameInput",
-				children: "Sponsor Name"
+				children: "Sponsor name"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -40817,14 +41666,14 @@ function App$4() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "sponsorCompanyInput",
-				children: "Company Name"
+				children: "Company name"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { id: "sponsorCompanyInput" }),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "sponsorContactInput",
-				children: "Contact Person"
+				children: "Contact person"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", { id: "sponsorContactInput" }),
@@ -40841,7 +41690,7 @@ function App$4() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "sponsorPhoneInput",
-				children: "Phone Number"
+				children: "Phone number"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -40851,7 +41700,7 @@ function App$4() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "sponsorTypeInput",
-				children: "Sponsorship Type"
+				children: "Sponsorship type"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
@@ -40881,7 +41730,7 @@ function App$4() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "sponsorAmountInput",
-				children: "Sponsorship Amount/Value"
+				children: "Sponsorship amount/value"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
@@ -40892,7 +41741,7 @@ function App$4() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "sponsorBenefitsInput",
-				children: "Sponsorship Benefits"
+				children: "Sponsorship benefits"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
@@ -40944,7 +41793,7 @@ function App$4() {
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("label", {
 				htmlFor: "sponsorNotesInput",
-				children: "Additional Notes"
+				children: "Additional notes"
 			}),
 			" ",
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", { id: "sponsorNotesInput" })
@@ -40960,7 +41809,7 @@ var sponsors_exports = /* @__PURE__ */ __exportAll({
 });
 var htmlProps$5 = { "lang": "en" };
 var Head$5 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
-	title: "Sponsors - MIU Activities",
+	title: "Sponsors · MIU Activities",
 	live: true,
 	styles: [
 		"pages/events",
@@ -40974,7 +41823,7 @@ var Head$5 = () => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SiteHead, {
 var Body$5 = () => pageFrame("app-container catalog-page miu-hub-page miu-sponsors-page");
 var FILTERS = [
 	["all", "All"],
-	["with-logo", "Featured Brands"],
+	["with-logo", "Featured brands"],
 	["with-company", "Organizations"]
 ];
 function sponsorDescription(sponsor) {
@@ -41011,7 +41860,7 @@ function SponsorCard({ sponsor, onOpen }) {
 		publisher: {
 			image: image(sponsor.clubImage || "https://res.cloudinary.com/dksecydgj/image/upload/v1796119897/miu-activities/static/brand/miu-logo.webp", 160),
 			name: sponsor.clubName || "MIU Club",
-			role: "Club Sponsor"
+			role: "Club sponsor"
 		}
 	});
 }
@@ -41084,13 +41933,13 @@ function App$3() {
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
 				className: "miu-ref-section-head",
 				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Our Sponsors" }),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", { children: "Our sponsors" }),
 					" ",
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 						className: "miu-ref-section-meta",
 						href: "/clubs",
 						children: [
-							"Explore Clubs",
+							"Explore clubs",
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								"aria-hidden": "true",
@@ -41321,7 +42170,7 @@ function Body$3() {
 							" ",
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
 								className: "speaker-public-brand-copy",
-								children: "University Speaker Request"
+								children: "University speaker request"
 							})
 						]
 					}),
@@ -41523,7 +42372,7 @@ function App$1() {
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
 							className: "miu-ref-hero-title",
-							children: "Speaker Proposal"
+							children: "Speaker proposal"
 						}),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 							id: "speakerInviteClubName",
@@ -41555,46 +42404,46 @@ function App$1() {
 							className: "speaker-form-guidance",
 							children: "All fields are required unless marked optional."
 						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Full Name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Full name", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							name: "fullName",
 							minLength: "2",
 							maxLength: "160",
 							autoComplete: "name",
 							required: true
 						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Job Title & Company", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Job title & company", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							name: "jobTitleCompany",
 							minLength: "2",
 							maxLength: "300",
 							autoComplete: "organization-title",
 							required: true
 						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Email Address", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Email address", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							name: "email",
 							type: "email",
 							maxLength: "254",
 							autoComplete: "email",
 							required: true
 						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Optional, { children: "LinkedIn Profile" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Optional, { children: "LinkedIn profile" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							name: "linkedinProfile",
 							type: "url",
 							maxLength: "500",
 							autoComplete: "url",
 							placeholder: "https://www.linkedin.com/in/..."
 						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Proposed Talk Topic", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Proposed talk topic", /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
 							name: "proposedTopic",
 							minLength: "3",
 							maxLength: "300",
 							required: true
 						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Optional, { children: "Short Bio" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Optional, { children: "Short bio" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
 							name: "shortBio",
 							maxLength: "2000",
 							rows: "3"
 						})] }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Preferred Session Format", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
+						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", { children: ["Preferred session format", /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("select", {
 							name: "sessionFormat",
 							required: true,
 							defaultValue: "",
@@ -41617,7 +42466,7 @@ function App$1() {
 						})] }),
 						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("label", {
 							className: "speaker-field-wide",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Optional, { children: "Special Requirements" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Optional, { children: "Special requirements" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("textarea", {
 								name: "specialRequirements",
 								maxLength: "1500",
 								rows: "3",
@@ -41760,6 +42609,17 @@ var pageRows = [
 			"workflows",
 			"Approval stages",
 			"workflow stages reviewers permissions corrections"
+		]]
+	],
+	[
+		"support",
+		"Help & support",
+		"mail",
+		"",
+		[[
+			"support",
+			"Help & support",
+			"student messages problem help contact admin chat reply"
 		]]
 	],
 	[
@@ -42114,7 +42974,8 @@ var pages$1 = tools.pages.filter((page) => page.section !== null);
 var titles = new Map(tools.map((tool) => [tool.id, tool.title]));
 var COUNTS = {
 	applications: "applications",
-	approvals: "blocked-requests"
+	approvals: "blocked-requests",
+	support: "support"
 };
 var links = (section) => pages$1.filter((page) => page.section === section).map(({ key, title, symbol, toolIds }) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("a", {
 	href: `/admin/${toolIds[0]}`,
@@ -42472,7 +43333,7 @@ var info = [
 	},
 	{
 		"key": "/attendance.html",
-		"script": "/assets/react/attendance.js?v=1942eac769",
+		"script": "/assets/react/attendance.js?v=adbd7cb561",
 		"preloads": [],
 		"spa": false
 	},
@@ -42496,55 +43357,55 @@ var info = [
 	},
 	{
 		"key": "/dashboards/custom-role.html",
-		"script": "/assets/react/dashboards/custom-role.js?v=4e91299fcf",
+		"script": "/assets/react/dashboards/custom-role.js?v=d364b5356d",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/dean-dashboard.html",
-		"script": "/assets/react/dashboards/dean-dashboard.js?v=13e753fa1f",
+		"script": "/assets/react/dashboards/dean-dashboard.js?v=aeed98a1c7",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/english-dashboard.html",
-		"script": "/assets/react/dashboards/english-dashboard.js?v=0641bc4290",
+		"script": "/assets/react/dashboards/english-dashboard.js?v=5ca34cb926",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/miu-events-dashboard.html",
-		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=3973b498e8",
+		"script": "/assets/react/dashboards/miu-events-dashboard.js?v=5a32fcbc8e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/pr-dashboard.html",
-		"script": "/assets/react/dashboards/pr-dashboard.js?v=f31317c5d1",
+		"script": "/assets/react/dashboards/pr-dashboard.js?v=f6fa56a7b3",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/security-dashboard.html",
-		"script": "/assets/react/dashboards/security-dashboard.js?v=0641bc4290",
+		"script": "/assets/react/dashboards/security-dashboard.js?v=5ca34cb926",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/sso-dashboard.html",
-		"script": "/assets/react/dashboards/sso-dashboard.js?v=22bd3aa4fc",
+		"script": "/assets/react/dashboards/sso-dashboard.js?v=ef79f26fe1",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/dashboards/supervisor-dashboard.html",
-		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=6b6f65e6c9",
+		"script": "/assets/react/dashboards/supervisor-dashboard.js?v=3f7bca5146",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/index.html",
-		"script": "/assets/react/index.js?v=fa51d1b856",
+		"script": "/assets/react/index.js?v=7f85d32102",
 		"preloads": [],
 		"spa": false
 	},
@@ -42556,346 +43417,343 @@ var info = [
 	},
 	{
 		"key": "/pages/admin-login.html",
-		"script": "/assets/react/pages/admin-login.js?v=b55c729bfe",
+		"script": "/assets/react/pages/admin-login.js?v=455be4453e",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/applicant-login.html",
-		"script": "/assets/react/pages/applicant-login.js?v=5c98402e99",
+		"script": "/assets/react/pages/applicant-login.js?v=4a3523c72b",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/ask-ai.html",
-		"script": "/assets/react/pages/ask-ai.js?v=e79793eca6",
+		"script": "/assets/react/pages/ask-ai.js?v=bcada754f5",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-qr.html",
-		"script": "/assets/react/pages/attendance-qr.js?v=8018e1beb3",
+		"script": "/assets/react/pages/attendance-qr.js?v=8e5a072fff",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/attendance-scanner.html",
-		"script": "/assets/react/pages/attendance-scanner.js?v=804eba9cf4",
+		"script": "/assets/react/pages/attendance-scanner.js?v=7af2108d37",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/booth-form.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
-			"/assets/react/chunks/booth-form-z6pH63yw.js",
+			"/assets/react/chunks/booth-form-B7OzUoLV.js",
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-Dw8HGXQs.js",
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/collaboration-DWg0eOFY.js",
+			"/assets/react/chunks/content-studio-D33d2A-B.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/publish-time-yrBdwl5o.js",
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
+			"/assets/react/chunks/publish-time-CnBor_Rl.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js",
-			"/assets/react/chunks/webp-CBBmVoVu.js"
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js",
+			"/assets/react/chunks/webp-DOF3LGjn.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/booths.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
-			"/assets/react/chunks/booths-B761Giom.js",
+			"/assets/react/chunks/booths-DxchoZiY.js",
 			"/assets/react/chunks/brand-DuAM0DqV.js",
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js"
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/club-content.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/club-content-BrOneK_g.js",
-			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-Dw8HGXQs.js",
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/club-content-DZl7_9cg.js",
+			"/assets/react/chunks/collaboration-DWg0eOFY.js",
+			"/assets/react/chunks/content-studio-D33d2A-B.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/publish-time-yrBdwl5o.js",
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
+			"/assets/react/chunks/publish-time-CnBor_Rl.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js",
-			"/assets/react/chunks/webp-CBBmVoVu.js"
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js",
+			"/assets/react/chunks/webp-DOF3LGjn.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/entry-permit-form.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-Dw8HGXQs.js",
-			"/assets/react/chunks/entry-permit-form-aVPPAp65.js",
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/collaboration-DWg0eOFY.js",
+			"/assets/react/chunks/content-studio-D33d2A-B.js",
+			"/assets/react/chunks/entry-permit-form-Cquhn-7C.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/publish-time-yrBdwl5o.js",
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
+			"/assets/react/chunks/publish-time-CnBor_Rl.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js",
-			"/assets/react/chunks/webp-CBBmVoVu.js"
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js",
+			"/assets/react/chunks/webp-DOF3LGjn.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/event-form.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-Dw8HGXQs.js",
-			"/assets/react/chunks/event-form-Couj01a5.js",
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/collaboration-DWg0eOFY.js",
+			"/assets/react/chunks/content-studio-D33d2A-B.js",
+			"/assets/react/chunks/event-form-D_r9FY8r.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/publish-time-yrBdwl5o.js",
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
+			"/assets/react/chunks/publish-time-CnBor_Rl.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js",
-			"/assets/react/chunks/webp-CBBmVoVu.js"
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js",
+			"/assets/react/chunks/webp-DOF3LGjn.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/event-reports.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/event.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
-			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/event-D7gWzT6K.js",
-			"/assets/react/chunks/event-registration-CUwDskhY.js",
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/collaboration-DWg0eOFY.js",
+			"/assets/react/chunks/event-2SwJ2VU8.js",
+			"/assets/react/chunks/event-registration-Dk5w4fbM.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/publish-time-yrBdwl5o.js",
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
 			"/assets/react/chunks/saved-toast-CcWRKZ-Q.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js"
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/events.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
-			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/events-LqWpEUGE.js",
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/collaboration-DWg0eOFY.js",
+			"/assets/react/chunks/events-9OPuPxhw.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/publish-time-yrBdwl5o.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js"
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/feed-form.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-Dw8HGXQs.js",
-			"/assets/react/chunks/feed-form-C4_fg7wt.js",
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/collaboration-DWg0eOFY.js",
+			"/assets/react/chunks/content-studio-D33d2A-B.js",
+			"/assets/react/chunks/feed-form-CMK_FAmO.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/publish-time-yrBdwl5o.js",
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
+			"/assets/react/chunks/publish-time-CnBor_Rl.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/story-share-panel-CAd0es0I.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js",
-			"/assets/react/chunks/webp-CBBmVoVu.js"
+			"/assets/react/chunks/story-share-panel-Co2gfQAM.js",
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js",
+			"/assets/react/chunks/webp-DOF3LGjn.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/feed.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
-			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/feed-BAXyG_GX.js",
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/collaboration-DWg0eOFY.js",
+			"/assets/react/chunks/feed-DONxtzDA.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/publish-time-yrBdwl5o.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js"
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/forgot-password.html",
-		"script": "/assets/react/pages/forgot-password.js?v=8e6bcc1278",
+		"script": "/assets/react/pages/forgot-password.js?v=b6a983ae02",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/help.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
-			"/assets/react/chunks/help-Oh0FTq_R.js",
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/help-DaE9c3yV.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/privacy-policy-CtQY3uAX.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js"
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/privacy-policy-BigvGS4F.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-attendance.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [],
 		"spa": true
 	},
 	{
 		"key": "/pages/miu-hub.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/miu-hub-niAzqelL.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js"
+			"/assets/react/chunks/miu-hub-BEY-bYV6.js",
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/my-attendance-task.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/my-attendance-task-DsI5dA7e.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js"
+			"/assets/react/chunks/my-attendance-task-rcwAPc2s.js",
+			"/assets/react/chunks/page-head-B8Jdqar-.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/post-event-reports.html",
-		"script": "/assets/react/pages/post-event-reports.js?v=dd3a8cce67",
+		"script": "/assets/react/pages/post-event-reports.js?v=5f63b25872",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/privacy-policy.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/privacy-policy-CtQY3uAX.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js"
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/privacy-policy-BigvGS4F.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/report-downloads.html",
-		"script": "/assets/react/pages/report-downloads.js?v=16e7acc8d5",
+		"script": "/assets/react/pages/report-downloads.js?v=bef372b8b4",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/reset-password.html",
-		"script": "/assets/react/pages/reset-password.js?v=bf24799b7b",
+		"script": "/assets/react/pages/reset-password.js?v=45f6bdd045",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/pages/saved.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/saved-cAouJUHS.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js"
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
+			"/assets/react/chunks/saved-DUBMe3tl.js",
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsor-form.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
 			"/assets/react/chunks/client-BqV-FI-Z.js",
 			"/assets/react/chunks/club-access-DIui6yYE.js",
-			"/assets/react/chunks/collaboration-Dwmhv_u9.js",
-			"/assets/react/chunks/content-studio-Dw8HGXQs.js",
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/collaboration-DWg0eOFY.js",
+			"/assets/react/chunks/content-studio-D33d2A-B.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/publish-time-yrBdwl5o.js",
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
+			"/assets/react/chunks/publish-time-CnBor_Rl.js",
 			"/assets/react/chunks/site-dialog-BbWu17xP.js",
-			"/assets/react/chunks/sponsor-form-c3xK8hIx.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js",
-			"/assets/react/chunks/webp-CBBmVoVu.js"
+			"/assets/react/chunks/sponsor-form-CPYkXMbY.js",
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js",
+			"/assets/react/chunks/webp-DOF3LGjn.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/sponsors.html",
-		"script": "/assets/react/app.js?v=5b2e969fa4",
+		"script": "/assets/react/app.js?v=444482396e",
 		"preloads": [
 			"/assets/react/chunks/brand-DuAM0DqV.js",
-			"/assets/react/chunks/helpers-CL69N9NK.js",
+			"/assets/react/chunks/helpers-BN8C1C5o.js",
 			"/assets/react/chunks/jsx-runtime-DU-12f7g.js",
-			"/assets/react/chunks/page-head-D_HK9BBo.js",
-			"/assets/react/chunks/public-content-BmwNq42W.js",
-			"/assets/react/chunks/sponsors-DUpVpdqI.js",
-			"/assets/react/chunks/student-feedback-O4eIh5Z9.js"
+			"/assets/react/chunks/page-head-B8Jdqar-.js",
+			"/assets/react/chunks/public-content-iV5pRVST.js",
+			"/assets/react/chunks/sponsors-CSh98NCP.js",
+			"/assets/react/chunks/student-feedback-CPJa6nEF.js"
 		],
 		"spa": true
 	},
 	{
 		"key": "/pages/workflow.html",
-		"script": "/assets/react/pages/workflow.js?v=3fd62fa453",
+		"script": "/assets/react/pages/workflow.js?v=1f5732ae9c",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-intake.html",
-		"script": "/assets/react/speaker-intake.js?v=510b09457e",
+		"script": "/assets/react/speaker-intake.js?v=7ec785fb40",
 		"preloads": [],
 		"spa": false
 	},
 	{
 		"key": "/speaker-request.html",
-		"script": "/assets/react/speaker-request.js?v=a35a7fdbbf",
+		"script": "/assets/react/speaker-request.js?v=57224b9630",
 		"preloads": [],
 		"spa": false
 	},
@@ -42913,42 +43771,42 @@ var info = [
 	}
 ];
 var bundles = {
-	"attendance": "/assets/react/attendance.js?v=1942eac769",
-	"dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=4e91299fcf",
-	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=13e753fa1f",
-	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=0641bc4290",
-	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=3973b498e8",
-	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=f31317c5d1",
-	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=0641bc4290",
-	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=22bd3aa4fc",
-	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=6b6f65e6c9",
-	"index": "/assets/react/index.js?v=fa51d1b856",
-	"pages/admin-login": "/assets/react/pages/admin-login.js?v=b55c729bfe",
-	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=5c98402e99",
-	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=e79793eca6",
-	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=8018e1beb3",
-	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=804eba9cf4",
-	"pages/event-reports": "/assets/react/pages/event-reports.js?v=bffceafde1",
-	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=8e6bcc1278",
-	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=b2189fcba8",
-	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=dd3a8cce67",
-	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=16e7acc8d5",
-	"pages/reset-password": "/assets/react/pages/reset-password.js?v=bf24799b7b",
-	"pages/workflow": "/assets/react/pages/workflow.js?v=3fd62fa453",
-	"speaker-intake": "/assets/react/speaker-intake.js?v=510b09457e",
-	"speaker-request": "/assets/react/speaker-request.js?v=a35a7fdbbf",
-	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=f78c777411",
-	"admin-dashboard": "/assets/react/admin-dashboard.js?v=b83463281b",
-	"bottom-bar": "/assets/react/bottom-bar.js?v=dc415d6a59",
-	"calendar-popup": "/assets/react/calendar-popup.js?v=1416228579",
-	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=dcaa09752a",
-	"event-modal": "/assets/react/event-modal.js?v=14313ad8e9",
-	"homepage-copy": "/assets/react/homepage-copy.js?v=80bf2c637e",
+	"attendance": "/assets/react/attendance.js?v=adbd7cb561",
+	"dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=d364b5356d",
+	"dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=aeed98a1c7",
+	"dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=5ca34cb926",
+	"dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=5a32fcbc8e",
+	"dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=f6fa56a7b3",
+	"dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=5ca34cb926",
+	"dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=ef79f26fe1",
+	"dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=3f7bca5146",
+	"index": "/assets/react/index.js?v=7f85d32102",
+	"pages/admin-login": "/assets/react/pages/admin-login.js?v=455be4453e",
+	"pages/applicant-login": "/assets/react/pages/applicant-login.js?v=4a3523c72b",
+	"pages/ask-ai": "/assets/react/pages/ask-ai.js?v=bcada754f5",
+	"pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=8e5a072fff",
+	"pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=7af2108d37",
+	"pages/event-reports": "/assets/react/pages/event-reports.js?v=987f0b0c83",
+	"pages/forgot-password": "/assets/react/pages/forgot-password.js?v=b6a983ae02",
+	"pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=3ab308d448",
+	"pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=5f63b25872",
+	"pages/report-downloads": "/assets/react/pages/report-downloads.js?v=bef372b8b4",
+	"pages/reset-password": "/assets/react/pages/reset-password.js?v=45f6bdd045",
+	"pages/workflow": "/assets/react/pages/workflow.js?v=1f5732ae9c",
+	"speaker-intake": "/assets/react/speaker-intake.js?v=7ec785fb40",
+	"speaker-request": "/assets/react/speaker-request.js?v=57224b9630",
+	"admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=91728ca28a",
+	"admin-dashboard": "/assets/react/admin-dashboard.js?v=73e543af18",
+	"bottom-bar": "/assets/react/bottom-bar.js?v=b32f4487bc",
+	"calendar-popup": "/assets/react/calendar-popup.js?v=babd176f45",
+	"dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=956e804304",
+	"event-modal": "/assets/react/event-modal.js?v=2c739c2ddb",
+	"homepage-copy": "/assets/react/homepage-copy.js?v=560d3208db",
 	"mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
 	"quiz": "/assets/react/quiz.js?v=4852f6536c",
 	"report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=c920a8a262",
-	"staff-overview-card": "/assets/react/staff-overview-card.js?v=f999a995f0",
-	"student-feedback": "/assets/react/student-feedback.js?v=5a703ec8dd",
+	"staff-overview-card": "/assets/react/staff-overview-card.js?v=12481cdf52",
+	"student-feedback": "/assets/react/student-feedback.js?v=6a439f6453",
 	"swipe-back": "/assets/react/swipe-back.js?v=067283538a"
 };
 var modules = [

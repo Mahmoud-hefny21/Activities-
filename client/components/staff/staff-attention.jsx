@@ -1,5 +1,6 @@
 ﻿import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useInbox } from '../shared/chats.jsx';
 
 export function StaffAttention() {
   const [overview, setOverview] = useState(null);
@@ -59,7 +60,8 @@ export function StaffAttention() {
 }
 
 // waiting: [{ label, value, note, open }]
-export function AttentionList({ waiting, loaded }) {
+export function AttentionList({ waiting: tools, loaded }) {
+  const { fresh, open } = useInbox('club'), waiting = fresh + open ? [{ label: fresh ? 'New messages' : 'Messages without an answer', value: String(fresh || open), note: '', open: () => document.querySelector('.committee-sidebar [data-open-chats]').click() }, ...tools] : tools;
   return <>
     <h3 id="staffTodoTitle" className="president-quick-title">Needs your attention</h3>
     <ul className="president-todo-list" aria-live="polite">

@@ -5,7 +5,7 @@
   const solid = argb => ({ type: 'pattern', pattern: 'solid', fgColor: { argb } });
   const printedOn = () => {
     const part = options => new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', ...options }).format(new Date());
-    return `${part({ day: 'numeric', month: 'long', year: 'numeric' })}, ${part({ hour: 'numeric', minute: '2-digit', hour12: true })}`;
+    return `${part({ day: 'numeric', month: 'long', year: 'numeric' })}, ${part({ hour: 'numeric', minute: '2-digit', hour12: true }).toUpperCase()}`;
   };
   const short = (text, max) => text.length > max ? text.slice(0, max - 1).trimEnd() + '…' : text;
 

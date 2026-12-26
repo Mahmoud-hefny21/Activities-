@@ -312,13 +312,13 @@ function renderEventsSlideshow() {
 function escapeHtml(value) { return window.MiuUI.escapeHtml(value); }
 
 function getClubStatusLabel(status) {
-  return status === 'opening-soon' ? 'Opening Soon' : status.charAt(0).toUpperCase() + status.slice(1);
+  return status === 'opening-soon' ? 'Opening soon' : status.charAt(0).toUpperCase() + status.slice(1);
 }
 
 function getClubActionLabel(status) {
-  if (status === 'opening-soon') return 'Opening Soon';
-  if (status === 'full') return 'Applications Full';
-  return 'Applications Closed';
+  if (status === 'opening-soon') return 'Opening soon';
+  if (status === 'full') return 'Applications full';
+  return 'Applications closed';
 }
 
 function getClubStatusPriority(status) {

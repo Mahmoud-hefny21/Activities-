@@ -63,7 +63,7 @@ anything users see or do. Read all of this before changing code.
 - "Senior" in a club (`memberType`) is a student in the last year of study, never a position: `isSenior` in `public/assets/js/student-fields.js` counts it from the
   MIU ID and the major each time the list is read (`buildClubMemberListing`). The `memberType` columns in the database are old: nothing writes or reads them.
 - Attendance: two hours after an event's end time, `autoCheckOut` (`services/attendance/event-attendance-context.js`, run with the scheduled
-  posts in `server.js`) checks out everyone still inside, with full attendance. `stayed()` there writes "(full)" or "(partial, …)" for every page and sheet.
+  posts in `server.js`) checks out everyone still inside, with full attendance. `stayed()` there writes "(full attendance)" or "… of … (left early)" for every page and sheet.
   "End attendance" pressed during the event is its real end for both. A login from the last day never stops a
   check-in; it is written next to it (`loginNote` in `reverse-attendance.js`). The student's QR page asks `/qr/status` whether it was read.
 - After an event ends the scanner page becomes "Add person": whoever may scan it adds a registered student who was missed (`addLate` in `reverse-attendance.js`),
@@ -86,6 +86,14 @@ anything users see or do. Read all of this before changing code.
   `EMAIL_FROM`, `APP_BASE_URL`) with the one design in `services/platform/email-template.js`. The administrator's own designs for messages
   are `SiteSetting` records (`services/platform/email-templates.js`); a message to several people is a separate email for each. One older than three days is never sent by itself.
   Everything else is a notification: on the site, and a push through OneSignal (`createWorkflowPusher`). Nothing is sent when someone applies to a club.
+- Chats: a student with the administrator ("Help & support" on the profile, in Admin the tool of the same name) and a club's president or vice president
+  with the offices of the approval team. `services/platform/chats.js` is the server and decides alone who may open one (`viewers`, `allowed`, `writes`): only the two
+  sides, and the administrator, who reads club chats without writing or marking them as read. The browser side is `client/components/shared/chats.jsx` (load, send, end, the popup and the
+  numbers) and `chat.jsx` (how it looks). A number is red while a message is unseen and yellow while it has no answer; `layout.js` asks for them every half minute.
+  Nothing is deleted: ending only closes a chat. Files are checked by their first bytes and kept in `ChatFile` (migration 024). A new chat for another role goes through the same files.
+- `services/security/message-filter.js` refuses insults (Arabic, English, Franco) and spam in chats and in the comments of the Feed, stories and evaluations.
+- Dates and times on the site come from `dateTime`, `clockTime`, `shortDate` and `timeAgo` in `client/lib/helpers.js` (12 hours, no seconds). A club's Open / Closed / Full badge is `.status-pill.club-state`.
+- A person added to an event's attendance after it ended (`addLate`) waits for the Faculty Advisor's accept or decline; the list cannot be approved before that.
 - Graduate Students (Admin, PR, Dean): `services/graduates/` and `client/components/graduates/`, one page with each dashboard's own parts
   (`staff-ui.jsx`, `admin/admin-graduates.jsx`). An issued certificate keeps its own name, number and field positions and points to a design
   file that is never edited, so a new template cannot change it. Every check-in saves `studentAccountId`.

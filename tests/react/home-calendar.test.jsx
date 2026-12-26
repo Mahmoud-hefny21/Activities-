@@ -46,7 +46,7 @@ test('the home calendar keeps month navigation, club year-plan dates, event acti
     initializeHomeCalendar();
     await act(async () => {
       const loading = window.openClubCalendar(club, plan);
-      expect(grid.textContent).toBe('Loading events...');
+      expect(grid.textContent).toBe('Loading events…');
       await loading;
     });
     expect(modal.classList.contains('hidden')).toBe(false);

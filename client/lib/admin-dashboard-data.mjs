@@ -58,7 +58,7 @@ export function connectAdminDashboardData(environment = globalThis) {
       const response = await nativeFetch(input, options);
       if (url.origin === location.origin && !['GET', 'HEAD'].includes(method) && response.ok && !key.includes('visitor-ping')) {
         invalidate();
-        watchers.forEach(watch => watch({ local: true }));
+        watchers.forEach(watch => watch({ keys: [], local: true }));
       }
       return response;
     }

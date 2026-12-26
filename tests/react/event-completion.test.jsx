@@ -28,11 +28,11 @@ test('the evaluation stays editable until the server confirms the save', async (
   fireEvent.submit(button.form);
   await screen.findByText('Your evaluation could not be saved.');
   expect(comment.value).toBe('Good discussion');
-  expect(screen.queryByText('Evaluation Submitted')).toBeNull();
+  expect(screen.queryByText('Evaluation submitted')).toBeNull();
   expect(button.disabled).toBe(false);
 
   fireEvent.submit(button.form);
-  await screen.findByText('Evaluation Submitted');
+  await screen.findByText('Evaluation submitted');
   await waitFor(() => expect(screen.getByRole('button', { name: 'Update my evaluation' }).disabled).toBe(false));
   expect(JSON.parse(fetch.mock.calls.at(-1)[1].body)).toEqual({ rating: 5, comment: 'Good discussion', answers: {} });
 });

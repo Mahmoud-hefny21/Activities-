@@ -102,8 +102,8 @@
     }
     if (settingsLoading) {
       toggle.disabled = true;
-      toggle.textContent = 'Preparing notifications...';
-      announce('Loading your secure notification settings...');
+      toggle.textContent = 'Preparing notifications…';
+      announce('Loading your secure notification settings…');
       return;
     }
     if (settingsError) {

@@ -464,6 +464,9 @@
 .ra-late-card p { margin: 2px 0 0; color: var(--text-muted); font-size: .88rem; }
 .reverse-attendance-page .ra-student-actions .ra-clock-pill { box-sizing: border-box; min-height: 40px; margin: 0; padding: 0 16px; font-size: .86rem; }
 .ra-late-card label { display: grid; gap: 8px; font-weight: 750; }
+.ra-late-person { display: grid; gap: 2px; padding: 11px 14px; border: 1px solid #15803d; border-radius: 14px; background: #effdf5; color: #14532d; }
+.ra-late-person span { font-size: .88rem; }
+:root[data-theme="dark"] .ra-late-person { background: #052e16; color: #bbf7d0; }
 .ra-late-card .primary-btn { width: 100%; min-height: 46px; }
 .reverse-attendance-page .ra-late-feedback { margin: 0; color: #b91c1c; font-size: .88rem; font-weight: 650; }
 .reverse-attendance-page .ra-late-feedback:empty { display: none; }

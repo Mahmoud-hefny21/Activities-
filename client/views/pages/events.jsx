@@ -6,7 +6,7 @@ import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export const Head = () => (
-  <SiteHead title="Events - MIU Activities" live
+  <SiteHead title="Events · MIU Activities" live
     styles={['event-modal', 'pages/events', 'pages/public-listings', 'modal-controls', 'content-pagination']}
     late={['pages/miu-hub', 'pages/portal-details']}
     scripts={['event-popup-loader', 'saved-content']} />
@@ -92,7 +92,7 @@ function SaveButton({ event, title, onError }) {
 function EventCard({ event, index, onError }) {
   const time = event.time && siteTime(event.time);
   const date = parseDate(event.date);
-  const kind = event.university ? ((event.organization?.type === 'faculty' || event.publisherType === 'faculty') ? 'Faculty Event' : 'MIU Event') : 'Club Event';
+  const kind = event.university ? ((event.organization?.type === 'faculty' || event.publisherType === 'faculty') ? 'Faculty event' : 'MIU event') : 'Club event';
   const dateText = date ? date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) : 'Date to be announced';
   const membersOnly = event.registrationEnabled !== false && event.attendanceAudience === 'members';
   const notes = [event.attendanceEnabled === true && 'Attendance taken', membersOnly && (event.university ? 'MIU club members only' : 'Club members only')].filter(Boolean);
@@ -139,9 +139,9 @@ export function App() {
       {' '}
       <div className="miu-ref-toolbar">
         <nav className="miu-ref-pills" aria-label="Event pages">
-          <a className="miu-ref-pill" href="/pages/events.html" aria-current="page">All Events</a>
+          <a className="miu-ref-pill" href="/pages/events.html" aria-current="page">All events</a>
           {' '}
-          <a className="miu-ref-pill" href="/?myForms=1&section=my-attendance">My Events</a>
+          <a className="miu-ref-pill" href="/?myForms=1&section=my-attendance">My events</a>
           {' '}
           <a className="miu-ref-pill" href="/pages/miu-hub.html">MIU Hub</a>
           {' '}
@@ -161,7 +161,7 @@ export function App() {
       </div>
       {' '}
       <header className="miu-ref-section-head miu-all-events-head" id="allEventsHead" hidden={Boolean(pager.rows) && !events.length}>
-        <h2>{searching ? 'Search results' : 'All Events'}</h2>
+        <h2>{searching ? 'Search results' : 'All events'}</h2>
         {' '}
         <label className="miu-events-sort">
           <span aria-hidden="true">Sort by:</span>

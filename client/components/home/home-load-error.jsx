@@ -24,7 +24,7 @@ export function HomeLoadError() {
       <button type="button" className="primary-btn" disabled={retrying} onClick={() => {
         setRetrying(true);
         window.location.reload();
-      }}>{retrying ? 'Retrying...' : 'Try again'}</button>
+      }}>{retrying ? 'Retrying…' : 'Try again'}</button>
     </section>
   </div>;
 }

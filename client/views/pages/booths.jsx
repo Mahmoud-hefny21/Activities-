@@ -6,7 +6,7 @@ import { pageFrame, SiteHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
 export const Head = () => (
-  <SiteHead title="Booths - MIU Activities" live
+  <SiteHead title="Booths · MIU Activities" live
     styles={['pages/events', 'pages/public-listings', 'event-modal', 'modal-controls', 'content-pagination']}
     late={['pages/miu-hub', 'pages/portal-details']} />
 );
@@ -14,7 +14,7 @@ export const Head = () => (
 export const Body = () => pageFrame('app-container catalog-page miu-hub-page miu-booths-page');
 
 // React logic: renders into <main data-react-root>.
-const FILTERS = [['all', 'All Booths'], ['open', 'Open Now'], ['upcoming', 'Upcoming']];
+const FILTERS = [['all', 'All booths'], ['open', 'Open now'], ['upcoming', 'Upcoming']];
 
 const parseDay = value => {
   if (!value) return null;
@@ -31,9 +31,9 @@ function boothStatus(booth) {
   today.setHours(0, 0, 0, 0);
   const start = parseDay(booth.boothOpenDate || booth.date);
   const end = parseDay(booth.boothCloseDate) || start;
-  if (start && today >= start && (!end || today <= end)) return { key: 'open', label: 'Open Now' };
+  if (start && today >= start && (!end || today <= end)) return { key: 'open', label: 'Open now' };
   if (start && start > today) return { key: 'upcoming', label: 'Upcoming' };
-  return { key: 'scheduled', label: 'Campus Booth' };
+  return { key: 'scheduled', label: 'Campus booth' };
 }
 
 function BoothCard({ booth, onOpen }) {
@@ -47,7 +47,7 @@ function BoothCard({ booth, onOpen }) {
       pill="Booth" badge={status.key === 'scheduled' ? '' : status.label} title={booth.title || booth.boothName || 'Booth'}
       meta={<><Meta icon="calendar">{opens(booth) || 'Date to be announced'}</Meta><Meta icon="place">{booth.boothLocation || 'MIU Campus'}</Meta></>}
       description={booth.boothDescription || booth.description || ''}
-      publisher={{ image: image(booth.clubImage || MIU_LOGO, 160), name: booth.clubName || 'MIU Club', role: 'Club Booth' }} />
+      publisher={{ image: image(booth.clubImage || MIU_LOGO, 160), name: booth.clubName || 'MIU Club', role: 'Club booth' }} />
   );
 }
 
@@ -83,7 +83,7 @@ export function App() {
       </div>
       {' '}
       <header className="miu-ref-section-head">
-        <h2>Available Booths</h2>
+        <h2>Available booths</h2>
         {' '}
         <a className="miu-ref-section-meta" href="/#calendar">
           Calendar

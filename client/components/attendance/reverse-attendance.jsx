@@ -1,7 +1,7 @@
 // Reverse attendance: the student's rotating circular pass (/pages/attendance-qr.html), and what it shares
 // with the scanner (scanner.jsx): the event list, the status line and the requests.
 import { useEffect, useRef, useState } from 'react';
-import { api as requestJson } from '../../lib/helpers.js';
+import { api as requestJson, clockTime } from '../../lib/helpers.js';
 
 // Official event label: "Event title — Club · Wed, 22 Oct 2026 · 6:00 PM".
 export const attendanceLabel = event => `${event.title} — ${eventWhen(event)}`;
@@ -149,7 +149,6 @@ export function useLifecycle(actions) {
 }
 
 // What the student reads under the pass: not scanned yet, saved, or why the scanner refused it.
-const clockTime = value => new Date(value).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 const REFUSED = {
   device_used: ['red', '✕', 'Not saved', 'This phone already checked in another student. Use your own phone.'],
   verification_required: ['orange', '!', 'Show your university card', 'Another account was used on this phone. Staff save your attendance after checking the card.'],
@@ -202,7 +201,7 @@ export function StudentQr() {
       updatePass({ showing: Boolean(data.available), attendedAt: data.attendedAt || null, checkedOutAt: data.checkedOutAt || null });
       // Checked in and check-out open: the server sends the check-out QR (available) for staff to scan.
       if (!data.available && (data.attended || data.state === 'closed')) {
-        setClock(data.checkedOutAt ? 'Checked out: ' + new Date(data.checkedOutAt).toLocaleString() : data.attendedAt ? 'Recorded: ' + new Date(data.attendedAt).toLocaleString() : '');
+        setClock('');
         return;
       }
       if (data.available) {

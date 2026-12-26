@@ -46,7 +46,7 @@ test('a self-signed SQL Server certificate is accepted in production only throug
 test('generated DDL accounts for all declared models, uniqueness, references, global scope and retained review history', () => {
   const sql = schemaSql();
   assert.equal(fs.readFileSync(path.resolve(__dirname, '../database/migrations/001-platform.sql'), 'utf8').replace(/\r\n/g, '\n'), sql);
-  assert.equal(specs.length, 43);
+  assert.equal(specs.length, 45);
   assert.ok(specs.some(model => model.name === 'CirclePass'));
   assert.ok(specs.some(model => model.name === 'SavedContent'));
   assert.ok(specs.some(model => model.name === 'FeedInteraction'));

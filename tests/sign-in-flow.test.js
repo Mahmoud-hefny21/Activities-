@@ -53,16 +53,16 @@ test('Google routes verified staff to their dashboard and students to their safe
   assert.match(loginPage, /window\.location\.replace\(linkExistingAccount \? returnTarget\(\) : googleReturnTarget\(result, /);
 });
 
-test('header says Sign In the first time and Login after a previous sign-in', () => {
-  assert.match(layoutScript, /let label = 'Sign In';/);
-  assert.match(layoutScript, /getItem\('miu:signed-in-before'\) === '1'\) label = 'Login'/);
+test('header says Sign in the first time and Log in after a previous sign-in', () => {
+  assert.match(layoutScript, /let label = 'Sign in';/);
+  assert.match(layoutScript, /getItem\('miu:signed-in-before'\) === '1'\) label = 'Log in'/);
   assert.match(layoutScript, /setItem\('miu:signed-in-before', '1'\)/);
-  assert.match(pageHtml('/components/site-header.html'), /<span>Sign In<\/span>/);
+  assert.match(pageHtml('/components/site-header.html'), /<span>Sign in<\/span>/);
 });
 
-test('login page uses the same Sign In / Login wording', () => {
+test('login page uses the same Sign in / Log in wording', () => {
   assert.match(loginPage, /getItem\('miu:signed-in-before'\) === '1'/);
-  assert.match(loginPage, /signedInBefore\(\) \? 'Login' : 'Sign In'/);
+  assert.match(loginPage, /signedInBefore\(\) \? 'Log in' : 'Sign in'/);
   assert.match(loginPage, /<h1 id="loginTitle">\{wording\}<\/h1>/);
   assert.match(loginPage, /id="loginSubmitBtn">\{wording\}<\/button>/);
 });

@@ -1,4 +1,5 @@
 const documents = require('../../database/document');
+const { refusedMessage } = require('../security/message-filter');
 
 const schema = new documents.Schema({
   kind: { type: String, enum: ['club', 'university'], required: true },
@@ -69,6 +70,8 @@ function registerFeedbackRoutes(app, { Club, UniversityContent, requireStudentAu
     if (!Number.isInteger(value) || value < (poll ? 0 : 1) || value > (poll ? target.options.length - 1 : 5)) return res.status(400).json({ message: 'Choose a valid option or a rating from 1 to 5.' });
     const comment = typeof req.body.comment === 'string' ? req.body.comment.trim() : '';
     if (comment.length > 1000) return res.status(400).json({ message: 'Keep comments within 1,000 characters.' });
+    const refused = refusedMessage(comment);
+    if (refused) return res.status(400).json({ message: refused });
     const key = { kind, targetId, targetKey: String(target._id), email: req.studentAccount.email };
     try {
       await feedbackModel.updateOne(key, { $set: { value, comment: poll ? '' : comment } }, { upsert: true, runValidators: true });

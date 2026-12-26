@@ -3,6 +3,7 @@
 // - feedbackFormHtml + submitFeedbackForm: the same form as an HTML string, for the home page's
 //   legacy form entry (client/entries/student-feedback.jsx).
 // - FeedbackReview: the PR / Dean dashboards' "Club ratings & MIU results" panel.
+import { plural } from '../../lib/helpers.js';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -114,7 +115,7 @@ function ClubRatings({ rows, onDetails }) {
           const rated = row.count > 0;
           const hidden = !(name.includes(needle) && (filter === 'rated' ? rated : filter === 'unrated' ? !rated : true));
           return (
-            <article key={index} className="club-feedback-card" data-club-name={name} data-has-responses={String(rated)} hidden={hidden}><div className="club-feedback-card-main"><div><h4>{row.title}</h4><div className="club-feedback-rating" aria-label={`Average ${average.toFixed(2)} out of 5`}><Stars average={average} /><span>{row.count ? `${average.toFixed(2)} / 5` : 'Not rated yet'}</span></div><p>{row.count} response(s)</p></div><button className="club-feedback-detail-button" type="button" data-club-index={index} onClick={() => onDetails(row)}>Details</button></div></article>
+            <article key={index} className="club-feedback-card" data-club-name={name} data-has-responses={String(rated)} hidden={hidden}><div className="club-feedback-card-main"><div><h4>{row.title}</h4><div className="club-feedback-rating" aria-label={`Average ${average.toFixed(2)} out of 5`}><Stars average={average} /><span>{row.count ? `${average.toFixed(2)} / 5` : 'Not rated yet'}</span></div><p>{plural(row.count, 'response')}</p></div><button className="club-feedback-detail-button" type="button" data-club-index={index} onClick={() => onDetails(row)}>Details</button></div></article>
           );
         }) : <p>No clubs found.</p>}
       </div>
@@ -128,7 +129,7 @@ function UniversityResults({ rows }) {
       <h2>{'MIU polls & evaluations'}</h2>
       <div className="miu-feedback-grid">
         {rows.length ? rows.map((row, index) => (
-          <article key={index} className="miu-feedback-card"><div className="miu-feedback-card-heading"><h3>{row.title}</h3><span>{row.interaction === 'poll' ? 'POLL' : 'EVALUATION'}</span></div><p className="miu-feedback-question">{row.question}</p><p className="miu-feedback-count">{row.count} response(s){row.average == null ? '' : ` · Average: ${row.average.toFixed(2)} / 5`}</p>{row.counts.map((option, optionIndex) => <div key={optionIndex} className="miu-feedback-option"><span>{option.option}</span><strong>{option.count} vote(s)</strong></div>)}{row.interaction === 'evaluation' ? <details><summary>View individual evaluations</summary>{row.responses.length ? row.responses.map((item, itemIndex) => <p key={itemIndex}><strong>{item.value} / 5</strong>{item.comment ? ` — ${item.comment}` : ''}</p>) : <p>No responses yet.</p>}</details> : null}</article>
+          <article key={index} className="miu-feedback-card"><div className="miu-feedback-card-heading"><h3>{row.title}</h3><span>{row.interaction === 'poll' ? 'POLL' : 'EVALUATION'}</span></div><p className="miu-feedback-question">{row.question}</p><p className="miu-feedback-count">{plural(row.count, 'response')}{row.average == null ? '' : ` · Average: ${row.average.toFixed(2)} / 5`}</p>{row.counts.map((option, optionIndex) => <div key={optionIndex} className="miu-feedback-option"><span>{option.option}</span><strong>{plural(option.count, 'vote')}</strong></div>)}{row.interaction === 'evaluation' ? <details><summary>View individual evaluations</summary>{row.responses.length ? row.responses.map((item, itemIndex) => <p key={itemIndex}><strong>{item.value} / 5</strong>{item.comment ? ` — ${item.comment}` : ''}</p>) : <p>No responses yet.</p>}</details> : null}</article>
         )) : <p>No feedback items yet.</p>}
       </div>
     </section>
@@ -174,7 +175,7 @@ function ResultsView({ kinds, version }) {
         {row ? (
           <>
             <div className="club-feedback-dialog-heading"><h3>{row.title} details</h3><button type="button" className="club-feedback-dialog-close" aria-label="Close details" onClick={() => dialogRef.current?.close()}>×</button></div>
-            <p>{row.count} response(s){row.average == null ? '' : ` · Average ${row.average.toFixed(2)} / 5`}</p>
+            <p>{plural(row.count, 'response')}{row.average == null ? '' : ` · Average ${row.average.toFixed(2)} / 5`}</p>
             <div className="club-feedback-dialog-responses">{row.responses?.length ? row.responses.map((item, index) => <article key={index} className="club-feedback-response"><strong>{item.email || 'Student'} · {item.value} / 5</strong>{item.comment ? <p>{item.comment}</p> : <p>No comment left.</p>}</article>) : <p>No responses yet.</p>}</div>
           </>
         ) : null}

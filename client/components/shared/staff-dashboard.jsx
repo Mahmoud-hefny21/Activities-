@@ -74,6 +74,9 @@ export function MenuItem({ panel, badge, active = false, children, ...rest }) {
   );
 }
 
+// Opens the conversations (chats.jsx), which count what waits by themselves.
+const ChatsMenuItem = () => <MenuItem data-open-chats="">Club messages <span className="sidebar-unread-badge" data-chat-badge="club" hidden></span></MenuItem>;
+
 // The first lines of every menu.
 export function MenuStart({ title = 'DASHBOARD', overview = 'committeeOverviewPanel', requests }) {
   return (
@@ -97,11 +100,13 @@ export function NumberCard({ label, note, count, panel, ...rest }) {
   );
 }
 
-export function OverviewPanel({ id = 'committeeOverviewPanel', columns, after, children }) {
+export const ChatsCard = () => <NumberCard label="Club messages" note="Chat with club leaders" count={{ 'data-chat-badge': 'club', children: '0' }} data-open-chats="" />;
+
+export function OverviewPanel({ id = 'committeeOverviewPanel', columns, after, chats = true, children }) {
   return (
     <section id={id} className="committee-overview-panel">
       <h2>Overview</h2>
-      <div className={'committee-overview-stats' + (columns ? ' overview-grid-' + columns : '')}>{children}</div>
+      <div className={'committee-overview-stats' + (columns ? ' overview-grid-' + columns : '')}>{children}{chats && <ChatsCard />}</div>
       {after}
     </section>
   );
@@ -146,6 +151,7 @@ export function ApprovalPage({ heading, scope, label, brand, brandNote, menu, di
         <aside className="committee-sidebar" data-unread-scope={scope} aria-label={`${label} navigation`}>
           <StaffBrand name={brand} note={brandNote} />
           {menu}
+          {scope !== 'custom' && <ChatsMenuItem />}
         </aside>
         {' '}
         {children}

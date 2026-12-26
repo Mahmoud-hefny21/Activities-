@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { whenReady } from '../../lib/when-ready.js';
 import { clubCan, isClubOwner } from '../../lib/club-access.js';
+import { useInbox } from '../shared/chats.jsx';
 
 // the home data module keeps the signed-in club in its top-level `state` (exposed by the home entry).
 /* global state */
@@ -72,9 +73,11 @@ export function PresidentOverview() {
   }, []);
 
   const list = document.getElementById('presidentTodoList');
+  const { fresh: chats } = useInbox('club');
   if (!drawn || !list) return null;
   const { account, needsReview, remote } = drawn;
   const items = [];
+  if (chats > 0) items.push(<Item key="chats" tone="warning" title={`${chats} new message${chats === 1 ? '' : 's'}`} detail="From the MIU offices." action="Open" onClick={() => document.querySelector('.president-sidebar-action[data-open-chats]').click()} />);
   if (needsReview > 0) items.push(<Item key="review" tone="warning" title={`${needsReview} applicant${needsReview === 1 ? '' : 's'} waiting for review`} detail="Review new applications." action="Review" onClick={() => openSection('presidentApplicantsPanel')} />);
   if (clubCan(account, 'events') && remote.block?.blocked) {
     const count = remote.block.pendingReports.length;

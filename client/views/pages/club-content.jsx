@@ -10,10 +10,10 @@ export const Body = () => pageFrame('app-container', false);
 
 // React logic: renders into <main data-react-root>. The studio hub lists every content type.
 const MODULE_CARDS = [
-  ['event-form', 'Upcoming Event', <><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M8 2v4M16 2v4M3 10h18"></path></>],
+  ['event-form', 'Upcoming event', <><rect x="3" y="4" width="18" height="17" rx="2"></rect><path d="M8 2v4M16 2v4M3 10h18"></path></>],
   ['feed-form', 'Latest Feed', <><rect x="3" y="3" width="18" height="18" rx="2"></rect><rect x="7" y="7" width="5" height="5" rx="1"></rect><path d="M15 8h2M15 11h2M7 16h10"></path></>],
-  ['sponsor-form', 'Upcoming Sponsor', <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"></polygon>],
-  ['booth-form', 'Booth Opening Soon', <><path d="M3 10h18l-2-6H5l-2 6Z"></path><path d="M4 10v10h16V10M9 20v-6h6v6"></path></>]
+  ['sponsor-form', 'Upcoming sponsor', <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"></polygon>],
+  ['booth-form', 'Booth opening soon', <><path d="M3 10h18l-2-6H5l-2 6Z"></path><path d="M4 10v10h16V10M9 20v-6h6v6"></path></>]
 ];
 const LINKS = [['event-form', 'Events'], ['feed-form', 'Feed'], ['sponsor-form', 'Sponsors'], ['booth-form', 'Booths']];
 

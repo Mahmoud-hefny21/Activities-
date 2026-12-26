@@ -6,7 +6,7 @@ import { CollaboratorStatuses } from '../content/collaboration.jsx';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { toWebp } from '../../lib/webp.js';
 import { confirmAction } from '../shared/site-dialog.jsx';
-import { plainWords } from '../../lib/helpers.js';
+import { plainWords, dateTime } from '../../lib/helpers.js';
 import { FilterButton } from '../shared/filter-button.jsx';
 
 export async function request(url, options = {}) {
@@ -35,7 +35,7 @@ const stateLabels = { new: 'New', review: 'Awaiting review', changes_requested: 
 const stateLabel = state => stateLabels[state] || plainWords(state);
 export const typeLabels = { event: 'Event', feed: 'Feed post', sponsor: 'Sponsor', booth: 'Booth', entry_permit: 'Entry permit', year_plan: 'Year plan', speaker: 'Club speaker', speaker_miu: 'MIU speaker', speaker_public: 'External speaker' };
 const historyLabels = { remove_media: 'Photo or video removed', submitted: 'Submitted', approve: 'Approved', approved: 'Approved', reject: 'Rejected', request_changes: 'Corrections requested', resubmit: 'Corrections resubmitted', resubmitted: 'Corrections resubmitted', comment: 'Comment added', forward: 'Escalated', assign: 'Reviewers assigned', automatic_forward: 'Moved on automatically' };
-const when = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '' : date.toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); };
+const when = dateTime;
 
 const blockedReason = blocked => blocked.reason === 'no_reviewers' ? 'No eligible reviewers are available. An administrator can review on behalf of this role, or assign staff.' : blocked.assignedEmails?.length ? 'The assigned reviewers cannot complete this stage. An administrator can review on behalf of the role, or reassign reviewers.' : 'Not enough eligible reviewers for this request. An administrator can review on behalf of the required role, or repair staff assignments.';
 
@@ -90,7 +90,7 @@ export function Notifications({ admin = false, reloadRef, onReady, wrap = true, 
             <div>
               <strong>{item.title}</strong>
               <p className="workflow-message-body">{item.message}</p>
-              <small>{`${admin ? item.recipientEmail + ' · ' : ''}${item.delivery?.channel === 'notification' ? 'In-app notification' : 'Email: ' + item.emailStatus}${item.delivery?.channel === 'both' ? ' · In-app notification available' : ''} · ${new Date(item.createdAt).toLocaleString()}`}</small>
+              <small>{`${admin ? item.recipientEmail + ' · ' : ''}${item.delivery?.channel === 'notification' ? 'In-app notification' : 'Email: ' + item.emailStatus}${item.delivery?.channel === 'both' ? ' · In-app notification available' : ''} · ${dateTime(item.createdAt)}`}</small>
             </div>
             <div className="workflow-actions">
               {item.kind !== 'message' && <a className="primary-btn" href={item.link}>Open request</a>}
@@ -484,7 +484,7 @@ function RequestView({ data, kind, id, reload, onDeleted }) {
         <p className="workflow-detail-meta">{data.clubName + ' · '}<StateBadge state={flow.state} />{' · ' + (stage ? 'Now with: ' + stage.name : 'Completed')}</p>
         <StageTracker flow={flow} />
         {data.status === 'scheduled' && !data.publishAt && <p className="workflow-note workflow-publish-time">Approved · waiting for the last event’s report</p>}
-        {data.publishAt && <p className="workflow-note workflow-publish-time">{`${data.status === 'scheduled' ? 'Approved & Scheduled · goes live' : data.status === 'published' ? 'Requested publication time' : 'Requested publication'}: ${new Date(data.publishAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}`}</p>}
+        {data.publishAt && <p className="workflow-note workflow-publish-time">{`${data.status === 'scheduled' ? 'Approved & scheduled · goes live' : data.status === 'published' ? 'Requested publication time' : 'Requested publication'}: ${dateTime(data.publishAt)}`}</p>}
         <CollaboratorStatuses collaborators={data.collaborators} />
         <p className="workflow-note">{`Workflow version ${flow.definitionVersion} · Request revision ${flow.revision}`}</p>
         <p className={'workflow-lock' + (lock[0] ? ' ' + lock[0] : '')} role="status">{lock[1]}</p>

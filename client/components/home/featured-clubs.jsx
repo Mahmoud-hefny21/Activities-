@@ -27,7 +27,7 @@ function FeaturedClubCard({ club }) {
 
   return <article className="miu-featured-card">
     {club.image && !imageFailed ? <img className="miu-featured-image" src={getClubCardImageUrl(club.image)} alt="" decoding="sync" onError={() => setImageFailed(true)} /> : null}
-    <span className={'miu-featured-status status-pill status-' + String(club.status ?? '')}>{recruiting ? 'Recruiting' : getClubStatusLabel(club.status)}</span>
+    <span className={'miu-featured-status status-pill club-state status-' + String(club.status ?? '')}>{getClubStatusLabel(club.status)}</span>
     <div className="miu-featured-copy">
       <a className="miu-featured-details" href={'/?club=' + id}><strong>{name}</strong></a>
       <span>{String(club.tagline || club.category || '')}</span>
@@ -37,7 +37,7 @@ function FeaturedClubCard({ club }) {
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3" /><circle cx="17" cy="8.5" r="2.3" /><path d="M3 20v-1.5a5.5 5.5 0 0 1 11 0V20H3Zm12 0v-1.5a6.8 6.8 0 0 0-1.1-3.7A4.5 4.5 0 0 1 21 18.8V20h-6Z" /></svg>
         <strong>{String(count)}</strong> {label}
       </span>
-      {recruiting ? <a className="miu-featured-apply" href={'/?apply=' + id} aria-label={'Apply now to ' + name}>Apply Now <span aria-hidden="true">{'\u2192'}</span></a> : null}
+      {recruiting ? <a className="miu-featured-apply" href={'/?apply=' + id} aria-label={'Apply now to ' + name}>Apply now <span aria-hidden="true">{'\u2192'}</span></a> : null}
     </div>
   </article>;
 }

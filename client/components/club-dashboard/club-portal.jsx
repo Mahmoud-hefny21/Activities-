@@ -32,7 +32,7 @@ export function showClubStatus(status) {
   const dot = document.getElementById('clubDashboardStatus');
   if (!dot) return;
   dot.dataset.status = status || 'open';
-  dot.textContent = { 'opening-soon': 'Opening Soon', full: 'Full', closed: 'Closed' }[status] || 'Open';
+  dot.textContent = { 'opening-soon': 'Opening soon', full: 'Full', closed: 'Closed' }[status] || 'Open';
 }
 
 // What this person sees on the dashboard: their name plate, tiles, tools and menu lines. Drawn when it opens, and again

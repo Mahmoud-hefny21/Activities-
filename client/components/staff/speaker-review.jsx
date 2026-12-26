@@ -3,7 +3,7 @@
 // into #speakerReviewList. Loads after startup or when the panel opens.
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { el, plainWords as plain, api } from '../../lib/helpers.js';
+import { el, plainWords as plain, api, dateTime } from '../../lib/helpers.js';
 
 const attachmentsOf = item => (Array.isArray(item.attachments) && item.attachments.length ? item.attachments : item.cvAvailable ? [{ index: 0, name: item.cvName || 'Speaker material' }] : []);
 const searchable = item => [item.speakerName, item.speakerEmail, item.jobTitleCompany, item.linkedinProfile, item.proposedTopic, item.speakerSelectionReason, item.expectedStudentBenefit, item.shortBio, item.sessionFormat, item.availability, item.specialRequirements, item.clubName];
@@ -33,7 +33,7 @@ function SpeakerCard({ item, hidden, feedback, reload }) {
       <h2>{item.speakerName || ''}</h2>
       {line(`${item.clubName} · Requested by ${item.requesterType === 'student' ? 'student' : item.requesterType === 'speaker' ? 'external speaker' : 'club representative'} · ${item.requesterEmail}`, 'speaker-request-meta')}
       <span className={`speaker-status ${item.status}`}>{plain(item.status)}</span>
-      {item.clubReviewedAt && line(`Accepted by the club ${new Date(item.clubReviewedAt).toLocaleString()}${item.clubReviewerEmail ? ` · ${item.clubReviewerEmail}` : ''}${item.clubReviewerComment ? ` · Note: ${item.clubReviewerComment}` : ''}`, 'speaker-request-meta')}
+      {item.clubReviewedAt && line(`Accepted by the club ${dateTime(item.clubReviewedAt)}${item.clubReviewerEmail ? ` · ${item.clubReviewerEmail}` : ''}${item.clubReviewerComment ? ` · Note: ${item.clubReviewerComment}` : ''}`, 'speaker-request-meta')}
       {line(`Current position & company: ${item.jobTitleCompany || item.professionalDetails}`)}
       {item.speakerSelectionReason && line(`Why this speaker was chosen: ${item.speakerSelectionReason}`)}
       {item.expectedStudentBenefit && line(`Expected benefit to students: ${item.expectedStudentBenefit}`)}
@@ -46,7 +46,7 @@ function SpeakerCard({ item, hidden, feedback, reload }) {
       {item.availability && line(`Availability: ${item.availability}`)}
       {item.specialRequirements && line(`Special requirements: ${item.specialRequirements}`)}
       {item.proposedDate && line(`Proposed date: ${new Date(item.proposedDate).toLocaleDateString()}`)}
-      {line(`Submitted ${new Date(item.submittedAt).toLocaleString()}${item.decidedAt ? ` · Last decision ${new Date(item.decidedAt).toLocaleString()}` : ''}`, 'speaker-request-meta')}
+      {line(`Submitted ${dateTime(item.submittedAt)}${item.decidedAt ? ` · Last decision ${dateTime(item.decidedAt)}` : ''}`, 'speaker-request-meta')}
       {item.reviewerComment && line(`Previous Dean of Student Life feedback: ${item.reviewerComment}`)}
       {names.length > 0 && line(`Attached material: ${names.join(', ')}`, 'speaker-request-meta')}
       <div className="speaker-form-actions">
@@ -89,10 +89,10 @@ export function SpeakerReview() {
     const onFilter = () => setFilter({ query: search.value.trim().toLowerCase(), status: status.value });
     const onExport = () => {
       const query = search.value.trim().toLowerCase(), chosen = status.value;
-      const time = value => value ? new Date(value).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true }) : '';
+      const time = dateTime;
       const columns = [['Full name', 'speakerName'], ['Position and company', 'jobTitleCompany'], ['Email', 'speakerEmail'], ['LinkedIn', 'linkedinProfile'], ['Hosting club', 'clubName'], ['Topic', 'proposedTopic'], ['Reason for selection', 'speakerSelectionReason'], ['Expected benefit to students', 'expectedStudentBenefit'], ['Biography', 'shortBio'], ['Session format', 'sessionFormat'], ['Availability', 'availability'], ['Special requirements', 'specialRequirements'], ['Status', item => plain(item.status)], ['Submitted at', item => time(item.submittedAt)], ['Attachments', item => attachmentsOf(item).map(attachment => attachment.name).join('; ')]];
       const rows = s.items.filter(item => (chosen === 'all' || item.status === chosen) && window.MiuSearch.matchesSearch(query, ...searchable(item)));
-      window.downloadFormattedExcel([columns.map(([label]) => label), ...rows.map(item => columns.map(([, value]) => typeof value === 'string' ? item[value] : value(item)))], 'university-speaker-requests.xlsx', 'External Speaker Requests').catch(error => window.alert(error.message));
+      window.downloadFormattedExcel([columns.map(([label]) => label), ...rows.map(item => columns.map(([, value]) => typeof value === 'string' ? item[value] : value(item)))], 'university-speaker-requests.xlsx', 'External speaker requests').catch(error => window.alert(error.message));
     };
     const preload = () => { if (s.loaded) return undefined; s.loaded = true; return load(); };
     const onPanel = event => { if (event.detail?.panelId === 'speakerReviewPanel') preload(); };

@@ -1,6 +1,7 @@
 // President-only Excel upload for the club's year plan calendar (React port of year-plan-studio.js).
 // Uploads go to review; the Dean's approval publishes them. The server only answers presidents,
 // so a failed load keeps the panel hidden.
+import { plural } from '../../lib/helpers.js';
 import { useEffect, useState } from 'react';
 import { fileToDataUrl } from './content-studio.jsx';
 import { confirmAction } from '../shared/site-dialog.jsx';
@@ -47,7 +48,7 @@ export function YearPlanPanel({ enabled }) {
       if (!response.ok) return say(result.message || 'Could not upload the plan. Try again.', true);
       const next = { ...(plan || { entries: [] }), request: result.request };
       setPlan(next);
-      say(`Plan sent for approval. ${describe(next)}${result.skipped?.length ? ` ${result.skipped.length} row(s) were skipped:` : ''}`);
+      say(`Plan sent for approval. ${describe(next)}${result.skipped?.length ? ` ${plural(result.skipped.length, 'row')} skipped:` : ''}`);
       setSkipped(result.skipped || []);
     } catch {
       say('Could not upload the plan. Check your connection and try again.', true);

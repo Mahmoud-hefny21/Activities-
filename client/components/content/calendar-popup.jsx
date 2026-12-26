@@ -124,7 +124,7 @@ export function CalendarPopup() {
       document.body.classList.add('modal-open');
       const today = new Date();
       if (!cache.events) {
-        setMonth({ prompt: 'Loading events...' });
+        setMonth({ prompt: 'Loading events…' });
         try {
           cache.loading ||= loadEvents();
           cache.events = await cache.loading;

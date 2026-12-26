@@ -2,6 +2,7 @@ const express = require('express');
 const WorkflowPolicy = require('../workflow/workflow-policy');
 const { sharedEvents, mayShow } = require('../content/collaboration');
 const { clubActivity } = require('../attendance/student-attendance');
+const { undecided, UNDECIDED } = require('./supervisor-workflow');
 const { markWaiting } = require('../clubs/club-committees');
 const { facultyAdvisorName } = require('../clubs/club-import-details');
 
@@ -132,7 +133,7 @@ function registerSupervisorDashboard(app, deps) {
         if (!groups.has(key)) groups.set(key, { clubId: 0, clubName: 'MIU events', itemType: record.itemType, eventRequestId: record.eventRequestId,
           eventTitle: record.eventTitle, eventDate: record.eventDate, eventTime: record.eventTime, attendanceAudience: audience, attendanceEnded: true,
           attendanceEndedAt: closureMap.get(attendanceActivityKey(record))?.endedAt || null, records: [] });
-        groups.get(key).records.push({ name: record.name, email: record.email, membershipStatus: record.membershipStatus,
+        groups.get(key).records.push({ id: String(record._id), addedBy: record.reverseAttendance?.addedBy, decision: record.reverseAttendance?.decision, name: record.name, email: record.email, membershipStatus: record.membershipStatus,
           memberClubNames: record.memberClubNames || [], eventParticipation: record.eventParticipation, attendedAt: record.attendedAt, note: record.note || '',
           checkedOutAt: record.checkedOutAt || null, checkoutStatus: record.checkoutStatus, timeStayed: record.timeStayed });
       }
@@ -150,7 +151,7 @@ function registerSupervisorDashboard(app, deps) {
     }
     try {
       const filter = { clubId: 0, itemType: 'event', eventRequestId, attendanceAudience, supervisorEmail: req.supervisor.email, approvalStatus: 'pending_supervisor' };
-      const records = await AttendanceRecord.find(filter).select('sessionId eventDate').lean();
+      const records = await AttendanceRecord.find(filter).select('sessionId eventDate reverseAttendance').lean();
       if (!records.length) return res.status(409).json({ message: 'This MIU attendance list is no longer assigned to you.' });
       const closureMap = await attendanceClosureMapFor(records.map(record => ({ ...record, clubId: 0, itemType: 'event', eventRequestId })));
       if (records.some(record => !isAttendanceActivityEnded(record.eventDate)
@@ -159,8 +160,9 @@ function registerSupervisorDashboard(app, deps) {
       }
       const sessions = await AttendanceSession.find({ _id: { $in: records.map(record => record.sessionId) } }).select('createdBy assignedMemberEmail').lean();
       if (sessions.some(session => session.createdBy === req.supervisor.email || session.assignedMemberEmail === req.supervisor.email)) return res.status(403).json({ message: 'You cannot review attendance for an event you created or operated.' });
+      if (action === 'approve' && undecided(records)) return res.status(409).json({ message: UNDECIDED });
       const status = action === 'approve' ? 'pending_pr' : 'rejected';
-      const result = await AttendanceRecord.updateMany(filter, { $set: { approvalStatus: status }, $push: { approvalHistory: {
+      const result = await AttendanceRecord.updateMany({ ...filter, _id: { $in: records.map(record => record._id) } }, { $set: { approvalStatus: status }, $push: { approvalHistory: {
         role: 'supervisor', email: req.supervisor.email, action: action === 'approve' ? 'approved' : 'rejected', note: comment, createdAt: new Date()
       } } });
       if (!result.modifiedCount) return res.status(409).json({ message: 'This list was already reviewed. Refresh and try again.' });
@@ -220,7 +222,7 @@ function registerSupervisorDashboard(app, deps) {
         AttendanceRecord.aggregate([{ $match: { clubId } }, { $group: {
           _id: { eventRequestId: '$eventRequestId', itemType: '$itemType', approvalStatus: '$approvalStatus', attendanceAudience: '$attendanceAudience' },
           title: { $first: '$eventTitle' }, date: { $first: '$eventDate' }, count: { $sum: 1 },
-          people: { $push: { name: '$name', email: '$email', membershipStatus: '$membershipStatus', memberClubNames: '$memberClubNames', eventParticipation: '$eventParticipation', attendedAt: '$attendedAt', note: '$note' } }
+          people: { $push: { id: '$_id', addedBy: '$reverseAttendance.addedBy', decision: '$reverseAttendance.decision', name: '$name', email: '$email', membershipStatus: '$membershipStatus', memberClubNames: '$memberClubNames', eventParticipation: '$eventParticipation', attendedAt: '$attendedAt', note: '$note' } }
         } }]),
         ownsNotes(req.supervisor) ? Review.find({ clubId, supervisorId: req.supervisor._id }).sort({ updatedAt: -1 }).lean() : []
       ]);

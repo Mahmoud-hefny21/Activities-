@@ -123,5 +123,5 @@ test('university announcements keep the official university name and escaped tit
   const list = await page();
   expect(list.innerHTML).toMatch(/&lt;MIU notice&gt;/);
   expect(list.innerHTML).toMatch(/Misr International University/);
-  expect(list.innerHTML).toMatch(/University Announcement/);
+  expect(list.innerHTML).toMatch(/University announcement/);
 });

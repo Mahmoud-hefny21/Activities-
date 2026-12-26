@@ -15,9 +15,9 @@ export function Body() {
         <MenuItem id="openStatusOverviewBtn" panel="statusOverviewDialog" badge="entryPermits">All requests</MenuItem>
       </>}
       dialogs={<>
-        <RequestDialog label="ENTRY PERMIT DETAILS" imageAlt="Entry Permit request image" approve="Approve & Send back to Public Relations" restart="Restart Security Office review" />
+        <RequestDialog label="ENTRY PERMIT DETAILS" imageAlt="Entry Permit request image" approve="Approve & send back to Public Relations" restart="Restart Security Office review" />
         <AttachmentPreviewDialog alt="Entry Permit attachment" />
-        <StatusOverviewDialog label="ENTRY PERMIT TRACKING" title="All Entry Permits" />
+        <StatusOverviewDialog label="ENTRY PERMIT TRACKING" title="All entry permits" />
       </>}>
       <ReviewCard title="Security Office" note="Entry permits">
         <OverviewPanel columns="1">

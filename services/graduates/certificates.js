@@ -74,7 +74,7 @@ function createCertificates({ CertificateFile, CertificateTemplate, GraduateCert
     },
     async activate(id, input) {
       const fields = readFields(input), { _id, fileId } = await byId(id);
-      if (!fields) throw fail(400, 'Check the text, position, size and colour of everything on the certificate.');
+      if (!fields) throw fail(400, 'Check the text, position, size and color of everything on the certificate.');
       await print(fileId, fields, SAMPLE);
       await inTransaction(async session => {
         await CertificateTemplate.updateMany({ active: true }, { $set: { active: false } }, { session });

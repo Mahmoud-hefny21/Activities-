@@ -36,7 +36,7 @@ function sheetUrl(event, sheet) {
 }
 
 async function triggerSheetDownload(event, sheet, setStatus) {
-  const label = sheet === 'verified' ? 'Event Attendance Sheet' : 'Registration Sheet';
+  const label = sheet === 'verified' ? 'Event attendance sheet' : 'Registration sheet';
   setStatus({ busy: sheet, message: `Preparing ${label}\u2026`, error: false });
   try {
     const response = await fetch(sheetUrl(event, sheet), { credentials: 'same-origin', cache: 'no-store' });
@@ -164,7 +164,7 @@ function RegistrationPopup({ event, onClose }) {
                   disabled={Boolean(downloadStatus.busy)}
                   onClick={() => triggerSheetDownload(event, 'verified', setDownloadStatus)}
                 >
-                  {downloadStatus.busy === 'verified' ? 'Preparing\u2026' : 'Download Attendance Sheet'}
+                  {downloadStatus.busy === 'verified' ? 'Preparing\u2026' : 'Download attendance sheet'}
                 </button>
                 <button
                   type="button"
@@ -172,7 +172,7 @@ function RegistrationPopup({ event, onClose }) {
                   disabled={Boolean(downloadStatus.busy)}
                   onClick={() => triggerSheetDownload(event, 'registered', setDownloadStatus)}
                 >
-                  {downloadStatus.busy === 'registered' ? 'Preparing\u2026' : 'Download Registration Sheet'}
+                  {downloadStatus.busy === 'registered' ? 'Preparing\u2026' : 'Download registration sheet'}
                 </button>
               </div>
               {downloadStatus.message ? (

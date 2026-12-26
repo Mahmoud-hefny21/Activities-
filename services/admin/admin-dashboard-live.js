@@ -9,7 +9,7 @@ const dependencies = {
   committees: ['Club', 'ClubAccount'], 'application-forms': ['Club'],
   'club-feedback': ['StudentFeedback', 'Club'], 'university-feedback': ['StudentFeedback', 'UniversityContent'],
   'club-analytics': ['Club', 'Application', 'SiteSetting'], 'event-analytics': ['Club', 'EventRegistration', 'StudentInterest', 'AttendanceRecord', 'SiteSetting'],
-  'account-passwords': ['ClubAccount'], 'admin-settings': ['AccountPhoto', 'AdminAuthState', 'ClubAccount'],
+  support: ['ChatMessage'], 'account-passwords': ['ClubAccount'], 'admin-settings': ['AccountPhoto', 'AdminAuthState', 'ClubAccount'],
   'website-content': ['Club', 'UniversityContent'],
   clubs: ['Club'], 'club-order': ['Club'], archives: ['Club'], 'excel-review': ['Club', 'ClubAccount'], 'member-import': ['Club'], homepage: ['SiteSetting'], applications: ['Application', 'Club'],
   heads: ['ClubAccount', 'Club'], members: ['Club', 'Application'],

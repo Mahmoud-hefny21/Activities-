@@ -8,13 +8,14 @@ const ACTIONS = [['/admin/clubs?club=new', 'plus', 'Add a club'], ['/admin/publi
 const names = list => list.slice(0, 3).map(club => club.name).join(', ') + (list.length > 3 ? ` and ${list.length - 3} more` : '');
 const startOfToday = () => { const day = new Date(); day.setHours(0, 0, 0, 0); return day; };
 
-function Attention({ clubs, applications, staff, blocked }) {
+function Attention({ clubs, applications, staff, blocked, support }) {
   const accounts = staff.data?.accounts;
   const pending = applications.filter(item => item.status === 'pending'), gaps = clubGaps(accounts);
   const oldest = Math.min(...pending.map(item => Date.parse(item.createdAt)).filter(Boolean)), days = Math.floor((Date.now() - oldest) / 86400000);
   const missing = Object.fromEntries(Object.keys(gaps).map(key => [key, accounts || !['president', 'advisor'].includes(key) ? clubs.filter(club => gaps[key](club) && (key !== 'members' || club.status === 'open')) : []]));
   const items = [
     pending.length && ['bad', 'clipboard', `${count(pending.length, 'application')} waiting for a decision`, days > 0 ? `The oldest has waited ${count(days, 'day')}.` : '', '/admin/applications?status=pending', 'Review'],
+    support?.fresh + support?.open > 0 && [support.fresh ? 'bad' : 'warn', 'mail', support.fresh ? `${count(support.fresh, 'chat')} with a new message` : `${count(support.open, 'chat')} waiting for an answer`, '', '/admin/support?state=waiting', 'Open'],
     blocked && ['bad', 'shield', `${count(blocked, 'approval request')} stuck`, 'Assign a reviewer.', '/admin/blocked-requests', 'Fix'],
     ...Object.entries({ president: 'crown', advisor: 'userCheck', members: 'users', logo: 'image' }).map(([key, icon]) => missing[key].length
       && ['warn', icon, `${count(missing[key].length, 'club')} with ${CLUB_GAPS[key].replace('No', 'no')}`, names(missing[key]), `/admin/clubs?needs=${key}`, 'Show'])
@@ -68,7 +69,7 @@ function Pending({ applications, clubs }) {
 
 export function Overview() {
   const clubs = useData('/api/clubs?media=links', 'clubs'), applications = useData('/api/admin/applications', 'applications'), staff = useData('/api/admin/staff-accounts', 'staff');
-  const university = useData('/api/university-content', 'website-content'), logs = useData('/api/admin/security/audit?limit=200', 'all-activity-log'), attendance = useData('/api/report-downloads/student-attendance', 'student-attendance');
+  const university = useData('/api/university-content', 'website-content'), logs = useData('/api/admin/security/audit?limit=200', 'all-activity-log'), attendance = useData('/api/report-downloads/student-attendance', 'student-attendance'), support = useData('/api/chats/admin?count=1', 'support');
   const [blocked, setBlocked] = useState(() => parseInt(document.querySelector('[data-nav-count="blocked-requests"]')?.textContent, 10) || 0);
   useEffect(() => { const update = event => setBlocked(event.detail); window.addEventListener('admin:blocked', update); return () => window.removeEventListener('admin:blocked', update); }, []);
   const failed = [clubs, applications].find(source => source.data === undefined && source.error);
@@ -85,7 +86,7 @@ export function Overview() {
     <nav className="ad-quick" aria-label="Quick actions">{ACTIONS.map(([href, icon, label]) => <a key={href} href={href}><Icon name={icon} /><strong>{label}</strong></a>)}</nav>
     {failed && <Notice tone="bad" action={<Button small icon="refresh" onClick={() => { clubs.reload(); applications.reload(); }}>Try again</Button>}>{failed.error}</Notice>}
     {!ready ? !failed && <Loading>Loading the overview…</Loading> : <>
-      <Panel title="Needs your attention"><Attention clubs={clubs.data} applications={applications.data} staff={staff} blocked={blocked} /></Panel>
+      <Panel title="Needs your attention"><Attention clubs={clubs.data} applications={applications.data} staff={staff} blocked={blocked} support={support.data} /></Panel>
       <Stats label="Website totals" items={[
         { icon: 'users', label: 'Active clubs', value: number(clubs.data.length), href: '/admin/clubs' },
         { icon: 'addressBook', label: 'Club members', value: number(clubs.data.reduce((sum, club) => sum + Number(club.members || 0), 0)), href: '/admin/members' },

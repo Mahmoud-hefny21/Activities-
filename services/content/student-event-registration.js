@@ -61,7 +61,7 @@ function registerStudentEvents(app, deps) {
           const countQuery = EventRegistration.countDocuments(eventFilter);
           const count = await countQuery;
           return { registered: Boolean(existing), eventRequestId: requestId, eventIndex, eligible: !reason && isMember && (event.capacity == null || count < event.capacity), audience,
-            message: existing ? 'You are registered. Registration is not proof of physical attendance.' : reason || audienceMessage || (event.capacity != null && count >= event.capacity ? 'Full Capacity' : audience === 'members' ? 'Registration is open to current members of this club.' : 'Registration is open to all university students, including non-members.'), full: event.capacity != null && count >= event.capacity, cancellationAllowed, capacity: event.capacity ?? null, registeredCount: count };
+            message: existing ? 'You are registered. Check in at the event.' : reason || audienceMessage || (event.capacity != null && count >= event.capacity ? 'Full capacity' : audience === 'members' ? 'Open to members of this club.' : 'Open to all MIU students.'), full: event.capacity != null && count >= event.capacity, cancellationAllowed, capacity: event.capacity ?? null, registeredCount: count };
         }
         if (req.method === 'DELETE') {
           if (!existing) return { registered: false, cancelled: false, message: 'You are not registered for this event.' };
@@ -70,18 +70,18 @@ function registerStudentEvents(app, deps) {
           if (removal.deletedCount !== 1) fail(409, 'Could not confirm the cancellation. Refresh your registration status.');
           return { registered: false, cancelled: true, message: 'Registration cancelled.' };
         }
-        if (existing) return { registered: true, alreadyRegistered: true, message: 'You are already registered for this event.' };
+        if (existing) return { registered: true, alreadyRegistered: true, message: 'You are already registered.' };
         if (reason) fail(409, reason);
         if (!isMember) fail(403, audienceMessage);
         const count = await EventRegistration.countDocuments(eventFilter).session(session);
-        if (event.capacity != null && count >= event.capacity) fail(409, 'Full Capacity');
+        if (event.capacity != null && count >= event.capacity) fail(409, 'Full capacity');
         await EventRegistration.create([{
           id: Date.now() * 1000 + crypto.randomInt(1000), clubId, eventIndex, eventTitle: event.title,
           ...(requestId ? { eventRequestId: requestId } : {}),
           registrationKey: `${clubId}:${requestId ? 'request:' + requestId : 'legacy:' + eventIndex + ':' + event.title}:${student._id}`,
           studentAccountId: student._id, name: student.name, email
         }], { session });
-        return { registered: true, message: 'Registration confirmed. This does not mark you physically present.' };
+        return { registered: true, message: 'Registration confirmed. Check in at the event.' };
       };
       let result;
       if (req.method === 'GET') result = await perform();

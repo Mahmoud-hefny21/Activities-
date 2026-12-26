@@ -1,4 +1,5 @@
 const { createHash } = require('node:crypto');
+const { refusedMessage } = require('../security/message-filter');
 const documents = require('../../database/document');
 const { feedEntryKey, parseFeedEntryKey } = require('./feed-entry');
 
@@ -188,6 +189,9 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
       if (!parent) return res.status(404).json({ message: 'That comment is no longer available.' });
       target = replyKey(parent.parentId || String(parent._id));
     }
+    const recent = await model.find({ accountKey, kind: 'comment', createdAt: { $gte: new Date(Date.now() - 600000) } }).select('body').lean();
+    const refused = refusedMessage(body, recent.map(row => row.body));
+    if (refused) return res.status(400).json({ message: refused });
     const displayName = String(account.name || '').trim().split(/\s+/)[0].replace(/@.*/, '').slice(0, 80) || 'MIU student';
     const id = interactionId(entryKey, accountKey, 'comment', requestId);
     await saveOnce({ _id: id, entryKey: target, accountKey, kind: 'comment', body, displayName });
@@ -198,6 +202,8 @@ function registerFeedInteractions(app, { Club, ensureReady, requireLiveDatabase,
     const { key: entryKey, id } = req.params;
     const body = validBody(req.body?.body);
     if (!body) return res.status(400).json({ message: 'Enter a comment of 1–1,000 characters.' });
+    const refused = refusedMessage(body);
+    if (refused) return res.status(400).json({ message: refused });
     if (!/^[a-f0-9]{24}$/.test(id) || !await requireEntry(entryKey, res)) {
       if (!res.headersSent) res.status(404).json({ message: 'Comment not found.' });
       return;

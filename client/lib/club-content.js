@@ -48,7 +48,7 @@ export function clubBoothLiveStatus(item) {
   today.setHours(0, 0, 0, 0);
   const start = parseDay(item.boothOpenDate || item.date);
   const end = parseDay(item.boothCloseDate) || start;
-  if (start && today >= start && (!end || today <= end)) return { key: 'open', label: 'Open Now' };
+  if (start && today >= start && (!end || today <= end)) return { key: 'open', label: 'Open now' };
   if (start && start > today) return { key: 'upcoming', label: 'Upcoming' };
   return { key: 'scheduled', label: 'Booth' };
 }

@@ -96,7 +96,7 @@ test('Dean: deleting from All Requests reloads the real list; Review All Edits c
   statuses.push(request({ id: 2, title: 'Old fair', status: 'published', workflowHistory: [{ role: 'pr', action: 'approve', createdAt: '2026-01-01T00:00:00Z' }] }));
   await act(async () => { window.dispatchEvent(new Event('dashboard:refresh')); });
   await settle();
-  const history = [...document.querySelectorAll('#statusOverviewList .view-details')].find(button => button.textContent === 'Review All Edits' && button.closest('.req-card').textContent.includes('Old fair'));
+  const history = [...document.querySelectorAll('#statusOverviewList .view-details')].find(button => button.textContent === 'Review all edits' && button.closest('.req-card').textContent.includes('Old fair'));
   await act(async () => { fireEvent.click(history); });
   await settle();
   expect($('#reviewHistoryTitle').textContent).toBe('Review All Edits · Old fair');

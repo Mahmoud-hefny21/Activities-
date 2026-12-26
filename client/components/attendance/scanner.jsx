@@ -1,6 +1,7 @@
 // The attendance scanner. The only one on the website: everyone who may scan (club leaders, Faculty Advisors,
 // staff, assigned members) uses it at /pages/attendance-scanner.html, and admins in the Secure attendance tool.
 // Change it here and it changes for all of them. Styles: public/assets/css/pages/reverse-attendance.css.
+import { clockTime, dateTime, timeAgo } from '../../lib/helpers.js';
 import { useEffect, useRef, useState } from 'react';
 import { decodeMiuCircleCode, findMiuCirclePass } from '../../../circle-code/circle-decoder.js';
 import { eventWhen, api, write, attendanceError, parseRef, endpointFor, useAttendanceEvents, useLifecycle } from './reverse-attendance.jsx';
@@ -93,20 +94,19 @@ function scanSteps(value) {
   return [];
 }
 const STEP_ICON = { ok: '✓', note: '!', no: '✕' };
-const when = value => value ? new Date(value).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
 
-// "30 min (partial, 25% of 2 h)", the wording of the sheets, in plain words for the person scanning.
+// "30 min of 2 h (left early)" and "2 h (full attendance)", the wording of the sheets, on lines for the person scanning.
 export function stayLines(stayed) {
-  const [, time, kind] = /^(.+?) \((full|partial)\b.*\)$/.exec(stayed || '') || [];
+  const [, time, kind] = /^(.+?) \((full attendance|left early)\)$/.exec(stayed || '') || [];
   if (!time) return stayed ? [`Stayed ${stayed}`] : [];
-  return kind === 'full' ? [`Stayed ${time} \u00b7 full attendance`] : ['Left before the event ended', `Stayed ${time} \u00b7 partial attendance`];
+  return kind === 'left early' ? ['Left before the event ended', `Stayed ${time}`] : [`Stayed ${time} \u00b7 full attendance`];
 }
 
 function ScanResult({ value }) {
   const [, icon, title, hint] = verdictFor(value);
   const facts = [['Role', value.participation], ['Clubs', value.membership],
-    ['Registration', value.registrationStatus], [value.result === 'duplicate' ? 'First check-in' : 'Check-in time', when(value.attendedAt)],
-    ['Check-out time', when(value.checkedOutAt)], ['Time at event', value.stayed],
+    ['Registration', value.registrationStatus], [value.result === 'duplicate' ? 'First check-in' : 'Check-in time', dateTime(value.attendedAt)],
+    ['Check-out time', dateTime(value.checkedOutAt)], ['Time at event', value.stayed],
     ['Event', [value.eventTitle, value.eventType].filter(Boolean).join(' · ')]].filter(([, item]) => item);
   return (
     <>
@@ -116,7 +116,7 @@ function ScanResult({ value }) {
       {value.name && <p className="ra-result-id">{[value.universityId, value.major].filter(Boolean).join(' \u00b7 ')}</p>}
       <strong>{VERDICT[value.result] ? hint : value.message}</strong>
       {stayLines(value.stayed).map(line => <p className="ra-result-extra" key={line}>{line}</p>)}
-      {value.result === 'duplicate' && <p className="ra-result-extra">First check-in: {when(value.attendedAt)}</p>}
+      {value.result === 'duplicate' && <p className="ra-result-extra">First check-in: {dateTime(value.attendedAt)}</p>}
       {[value.loginNote, value.note].filter(Boolean).map(line => <p className="ra-result-extra" key={line}>{line}</p>)}
       {value.result === 'verification_required' && <p className="ra-result-extra">{value.canVerify ? 'Card is right? Save it in the form below.' : 'Ask the event Faculty Advisor to check the card and scan again.'}</p>}
       {value.name && <details className="ra-result-details"><summary>Details</summary>
@@ -153,7 +153,7 @@ export function Scanner() {
   const [nextVisible, setNextVisible] = useState(false);
   const [nextDisabled, setNextDisabled] = useState(false);
   const [ended, setEnded] = useState(null);
-  const [addFeedback, setAddFeedback] = useState('');
+  const [addFeedback, setAddFeedback] = useState(''), [person, setPerson] = useState(null);
   const [settings, setSettings] = useState(null);
   const [settingsFeedback, setSettingsFeedback] = useState('');
   const [settingsBusy, setSettingsBusy] = useState(false);
@@ -202,9 +202,9 @@ export function Scanner() {
       s.window = value;
       s.serverOffset = value.serverNow - Date.now();
       setStatus(value.message || (value.state === 'waiting'
-        ? `Scanning opens ${new Date(value.opensAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}.`
+        ? `Scanning opens ${dateTime(value.opensAt)}.`
         : value.state === 'open' ? 'Ready to scan.' + (value.checkoutState === 'unavailable' && value.checkoutMessage ? ' ' + value.checkoutMessage : '') : value.checkoutState === 'open'
-          ? `Check-in is closed. Check-out is open until ${new Date(value.checkoutClosesAt).toLocaleString([], { timeStyle: 'short' })}.`
+          ? `Check-in is closed. Check-out is open until ${clockTime(value.checkoutClosesAt)}.`
           : 'Attendance is closed for this event.'));
       setEnded(value.ended ? { ...value.ended, checkout: value.checkoutState === 'open' } : null);
       if (value.ended && value.checkoutState !== 'open') { s.mode = 'in'; setMode('in'); }
@@ -257,15 +257,28 @@ export function Scanner() {
     } finally { s.scanning = false; setNextDisabled(false); }
   }
 
+  // The student's details appear as soon as the MIU email is complete, before anything is saved.
+  function lookUp(event) {
+    const email = event.currentTarget.value.trim().toLowerCase(), ticket = live.current.generation;
+    clearTimeout(s.lookUp); s.asked = email; setPerson(null); setAddFeedback('');
+    if (!email.endsWith('@miuegypt.edu.eg')) return;
+    const current = () => s.asked === email && ticket === live.current.generation;
+    s.lookUp = setTimeout(async () => {
+      try { const found = await api(endpoint('/late') + '?email=' + encodeURIComponent(email)); if (current()) setPerson(found); }
+      catch (error) { if (current()) setAddFeedback(error.message); }
+    }, 300);
+  }
+
   async function addPerson(event) {
     event.preventDefault();
     if (s.scanning) return;
     const form = event.currentTarget, ticket = live.current.generation;
-    s.scanning = true; setNextDisabled(true); setAddFeedback('');
+    clearTimeout(s.lookUp); s.asked = ''; s.scanning = true; setNextDisabled(true); setAddFeedback('');
     try {
       const answer = await write(endpoint('/late'), { email: form.elements.email.value.trim() });
       if (ticket !== live.current.generation) return;
-      form.reset(); showResult(answer); void loadOverview();
+      if (answer.savedToDatabase !== true) throw new Error('Not saved. Try again.');
+      form.reset(); setPerson(null); showResult(answer); void loadOverview();
     } catch (error) { if (ticket === live.current.generation) setAddFeedback(error.message); }
     finally { s.scanning = false; setNextDisabled(false); }
   }
@@ -482,10 +495,11 @@ export function Scanner() {
           {adding && <form className="ra-late-card" data-ra-late="" hidden={Boolean(result)} onSubmit={addPerson}>
             <div className="ra-late-head">
               <span className="ra-student-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg></span>
-              <div><h2>Event ended</h2><p>{ended.ago === '0 min' ? 'Just now' : `${ended.ago} ago`}</p></div>
+              <div><h2>Event ended</h2><p>{timeAgo(ended.at)}</p></div>
             </div>
             {ended.reviewed ? <p>The Faculty Advisor already reviewed this list.</p> : <>
-              <label>Attended without a check-in?<input name="email" type="email" required maxLength="254" autoComplete="off" placeholder="Student MIU email" /></label>
+              <label>Attended without a check-in?<input name="email" type="email" required maxLength="254" autoComplete="off" autoCapitalize="none" spellCheck="false" placeholder="Student MIU email" onChange={lookUp} /></label>
+              {person && <div className="ra-late-person" role="status"><strong>{person.name}</strong><span>{[person.universityId, person.major].filter(Boolean).join(' · ')}</span></div>}
               <button className="primary-btn" type="submit" disabled={nextDisabled}>Add person</button>
               <p className="ra-late-feedback" role="alert">{addFeedback}</p>
             </>}
@@ -563,7 +577,7 @@ export function Scanner() {
           </div>{' '}
           <label className="reverse-checkbox">
             <input name="cancellationEnabled" type="checkbox" defaultChecked={settings?.cancellationEnabled === true} />{' '}
-            Allow students to cancel before event starts
+            Allow students to cancel before the event starts
           </label>{' '}
           <button className="primary-btn" type="submit" disabled={settingsBusy}>{"Save capacity & schedule"}</button>
         </div>{' '}

@@ -62,7 +62,7 @@ test('PR dashboard: ratings and MIU results fill the feedback panel; search, fil
   expect([...results.querySelectorAll('.club-feedback-card h4')].map(node => node.textContent)).toEqual(['Chess Club', 'Art Club']);
   expect(results.querySelectorAll('.feedback-star.is-filled')).toHaveLength(4);
   expect(results.querySelector('.club-feedback-rating > span:last-child').textContent).toBe('4.50 / 5');
-  expect(results.querySelector('.miu-feedback-count').textContent).toBe('1 response(s) · Average: 3.00 / 5');
+  expect(results.querySelector('.miu-feedback-count').textContent).toBe('1 response · Average: 3.00 / 5');
   expect(unread.at(-1)).toEqual(['studentFeedback', 3]);
 
   fireEvent.change(results.querySelector('.club-feedback-filter'), { target: { value: 'unrated' } });

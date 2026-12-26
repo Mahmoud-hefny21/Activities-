@@ -22,7 +22,7 @@ function createAttendanceCipher(secret, clock = Date.now) {
   return { seal, open };
 }
 function createReverseAttendance(deps) {
-  const { database, Club, UniversityContent, StudentAccount, EventRegistration, AttendanceRecord, AttendanceSession, AttendanceAssignment, AttendanceActivityClosure, AuditLog, DeviceBinding, secret, deviceHash, isItHead = () => false, bindAssignedDevice = async () => true, clock = Date.now } = deps;
+  const { database, Club, UniversityContent, StudentAccount, EventRegistration, AttendanceRecord, AttendanceSession, AttendanceAssignment, AttendanceActivityClosure, AuditLog, DeviceBinding, secret, deviceHash, isItHead = () => false, bindAssignedDevice = async () => true, notifyAdded = async () => {}, clock = Date.now } = deps;
   const context = createEventContext(deps), cipher = createAttendanceCipher(secret, clock);
   async function transaction(fn) { const session = await database.startSession(); try { let value; await session.withTransaction(async () => { value = await fn(session); }); return value; } finally { await session.endSession(); } }
   async function audit(actor, action, ctx, details, session) {
@@ -109,7 +109,8 @@ function createReverseAttendance(deps) {
     return ends.length ? Math.min(...ends) : 0;
   }
   // The list belongs to the door team until the Faculty Advisor decides on it.
-  const reviewed = async (ctx, session) => Boolean(await AttendanceRecord.findOne({ clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId, approvalStatus: { $ne: 'pending_supervisor' } }).session(session).lean());
+  // The advisor may decline one added person before the list itself is reviewed.
+  const reviewed = async (ctx, session) => (await AttendanceRecord.find({ clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId, approvalStatus: { $ne: 'pending_supervisor' } }).select('reverseAttendance').session(session).lean()).some(record => record.reverseAttendance?.decision !== 'declined');
   const isPhone = req => /Mobi|Android|iPhone/i.test(req?.headers?.['user-agent'] || '');
   // A login from the last day never stops anyone; it is written next to the check-in. Clearing the cookies or opening
   // another browser also looks like a new login, so the note says when the account was on another phone before it.
@@ -148,19 +149,19 @@ function createReverseAttendance(deps) {
   async function issue(ref, student, req, res) {
     const ctx = await context.resolve(ref), window = await openWindow(ctx, undefined, true);
     if (!await context.admitted(ctx, student)) fail(403, 'NOT_REGISTERED', 'You are not registered for this event, or your registration was cancelled.');
-    if (!await context.eligible(ctx, student)) fail(403, 'NOT_ELIGIBLE', 'Your current membership is not eligible for this event.');
+    if (!await context.eligible(ctx, student)) fail(403, 'NOT_ELIGIBLE', 'This event is for club members only.');
     const existing = await AttendanceRecord.findOne({ clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId, email: student.email }).lean();
     if (existing) {
       // Checked in: from now on the student only gets a check-out QR, which the scanner refuses as a check-in.
       const out = checkoutWindow(ctx.event, clock()), done = { ...window, attended: true, attendedAt: existing.attendedAt, checkedOutAt: existing.checkedOutAt || null, checkout: out.state };
       if (existing.checkedOutAt) return { ...done, message: `${existing.reverseAttendance?.autoCheckedOut ? 'You were checked out automatically after the event' : 'You checked out'}. Time at the event: ${stayed(existing, await endOf(ctx))}.` };
       if (existing.reverseAttendance?.addedBy) return { ...done, attendedAt: null, message: 'You were added to the attendance list after the event.' };
-      if (out.state !== 'open') return { ...done, message: out.state === 'closed' ? 'Attendance has already been recorded. ' + out.message : 'Attendance has already been recorded.' };
+      if (out.state !== 'open') return { ...done, message: out.state === 'closed' ? 'Check-in saved. ' + out.message : 'Check-in saved.' };
       return pass('checkout', ctx, student, req, res, out.closesAt, done, 'You are checked in. When you leave, show this check-out QR to staff.');
     }
     await closedByManager(ctx);
     if (window.state !== 'open') return { ...window, available: false, message: window.state === 'waiting' ? 'Your QR opens 30 minutes before the event.' : 'Attendance is closed for this event.' };
-    return pass('attendance', ctx, student, req, res, window.endsAt, window, 'Show this check-in QR to the attendance Faculty Advisor.');
+    return pass('attendance', ctx, student, req, res, window.endsAt, window, 'Show this check-in QR to staff.');
   }
   async function pass(purpose, ctx, student, req, res, endsAt, extra, message) {
     if (!student.name || !student.universityId) fail(422, 'PROFILE_REQUIRED', 'Complete your name and official university ID in your existing student profile first.');
@@ -168,7 +169,7 @@ function createReverseAttendance(deps) {
     try { binding = await bindDevice(student, req, res); } catch (error) { if (error.code !== 11000) throw error; binding = await bindDevice(student, req, res); }
     const now = clock(), exp = Math.min(now + PERIOD, endsAt);
     const token = cipher.seal({ purpose, account: String(student._id), version: student.sessionVersion || 0, event: ctx.key, device: binding.deviceHash, generation: binding.state.generation, iat: now, exp });
-    return { ...extra, available: true, token, eventKey: ctx.key, eventDate: /^\d{4}-\d{2}-\d{2}$/.test(ctx.event.date || '') ? ctx.event.date : '', expiresAt: exp, refreshAfterMs: exp - now, deviceWarning: binding.state.switched, qrLogo: ctx.source === 'miu' ? 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' : ctx.club.image, qrLabel: ctx.source === 'miu' ? 'MIU' : ctx.club.name, message: binding.state.switched ? 'This browser has switched accounts. The attendance Faculty Advisor will verify your university card.' : message };
+    return { ...extra, available: true, token, eventKey: ctx.key, eventDate: /^\d{4}-\d{2}-\d{2}$/.test(ctx.event.date || '') ? ctx.event.date : '', expiresAt: exp, refreshAfterMs: exp - now, deviceWarning: binding.state.switched, qrLogo: ctx.source === 'miu' ? 'https://res.cloudinary.com/dksecydgj/image/upload/v1796119905/miu-activities/static/pics/logo-svg.png' : ctx.club.image, qrLabel: ctx.source === 'miu' ? 'MIU' : ctx.club.name, message: binding.state.switched ? 'This browser has switched accounts. Staff will check your university card.' : message };
   }
   // What the scanning person sees about a check-in: the role at the event and the clubs the student belongs to.
   function facts(record) {
@@ -221,7 +222,7 @@ function createReverseAttendance(deps) {
       if (!student.name || !student.universityId) fail(422, 'PROFILE_REQUIRED', 'The student must complete their name and official university ID before attendance can be recorded.');
       if (String(actor.email || '').toLowerCase() === student.email.toLowerCase()) fail(403, 'SELF_SCAN_FORBIDDEN', 'Another authorized Faculty Advisor must scan your personal attendance QR.');
       if (!await context.admitted(ctx, student, session)) fail(403, 'NOT_REGISTERED', 'The student is not registered, or the registration was cancelled.');
-      if (!await context.eligible(ctx, student, session)) fail(403, 'NOT_ELIGIBLE', 'The student is no longer eligible for this event.');
+      if (!await context.eligible(ctx, student, session)) fail(403, 'NOT_ELIGIBLE', 'This event is for club members only.');
       const identity = { name: student.name, universityId: require('../../public/assets/js/student-fields').displayMiuId(student.universityId, student.email), major: student.major || '', registrationStatus: context.requiresRegistration(ctx) ? 'registered' : 'open entry', eventTitle: ctx.event.title, eventType: ctx.source === 'miu' ? 'University event' : 'Club event' };
       const key = `${ctx.key}:${student._id}`, filter = { clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId };
       const binding = await DeviceBinding.findOne({ deviceHash: payload.device }).session(session).lean();
@@ -247,8 +248,10 @@ function createReverseAttendance(deps) {
   }
   // After check-in ended, whoever may scan adds someone who attended without a check-in. It goes to the Faculty Advisor
   // with the same list, and says who added the person and how long after the end.
-  async function addLate(ref, actor, body, req, res) {
-    return transaction(async session => {
+  // look: only answers who the student is; the same checks, and nothing is saved.
+  async function addLate(ref, actor, body, req, res, look = false) {
+    let added;
+    const answer = await transaction(async session => {
       const ctx = await context.resolve(ref, session), access = await permission(ctx, actor, req, res, session), ended = await endedAt(ctx, session);
       if (!ended) fail(409, 'ATTENDANCE_NOT_ENDED', 'Attendance has not ended. Scan the student’s QR.');
       if (await reviewed(ctx, session)) fail(409, 'LIST_REVIEWED', 'The Faculty Advisor already reviewed this list.');
@@ -259,16 +262,23 @@ function createReverseAttendance(deps) {
       if (!student) fail(404, 'STUDENT_NOT_FOUND', 'No student account uses this email. The student must sign in to the site once first.');
       if (!student.name || !student.universityId) fail(422, 'PROFILE_REQUIRED', 'The student must complete their name and university ID first.');
       const filter = { clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId };
-      if (await AttendanceRecord.findOne({ ...filter, email }).session(session).lean()) fail(409, 'ALREADY_RECORDED', 'This student is already on the attendance list.');
+      const known = await AttendanceRecord.findOne({ ...filter, email }).session(session).lean();
+      if (known) fail(409, 'ALREADY_RECORDED', known.reverseAttendance?.decision === 'declined' ? 'The Faculty Advisor declined this student.' : 'This student is already on the attendance list.');
       if (!await context.admitted(ctx, student, session)) fail(403, 'NOT_REGISTERED', 'This student is not registered for the event.');
       if (!await context.eligible(ctx, student, session)) fail(403, 'NOT_ELIGIBLE', 'This event is for club members only.');
+      const identity = { name: student.name, universityId: require('../../public/assets/js/student-fields').displayMiuId(student.universityId, email), major: student.major || '' };
+      if (look) return { email, ...identity };
       const now = new Date(clock()), { byClub, ...saved } = await listEntry(ctx, access, actor, student, session, {}); // "End attendance" also ends the sessions
       const reverseAttendance = { accountId: String(student._id), addedBy: ROLE_NAMES[actor.role] || 'Event team', addedByEmail: actor.email, late: timeStayed(ended, now), ...byClub };
       const note = require('./attendance-participation').checkInVerification({ reverseAttendance });
-      await AttendanceRecord.create([{ ...saved, attendedAt: now, note, reverseAttendance }], { session });
+      const [record] = await AttendanceRecord.create([{ ...saved, attendedAt: now, note, reverseAttendance }], { session });
+      added = { id: String(record?._id), clubId: ctx.clubId, supervisorEmail: saved.supervisorEmail, name: student.name, eventTitle: ctx.event.title };
       await audit(actor, 'attendance_person_added', ctx, { accountId: String(student._id), late: reverseAttendance.late }, session);
-      return { result: 'added', color: 'green', savedToDatabase: true, name: student.name, universityId: require('../../public/assets/js/student-fields').displayMiuId(student.universityId, email), major: student.major || '', eventTitle: ctx.event.title, note, message: 'Added to the attendance list.' };
+      return { result: 'added', color: 'green', savedToDatabase: true, ...identity, eventTitle: ctx.event.title, note, message: 'Added to the attendance list.' };
     });
+    // The person is saved: a notification that fails must not say otherwise.
+    if (added) await notifyAdded(added).catch(error => console.error('Added person notification failed:', error.name));
+    return answer;
   }
   // Staff scan the student's check-out QR when they leave; the check-in record gets its check-out time.
   async function checkout(ref, actor, body, req, res) {
@@ -306,7 +316,7 @@ function createReverseAttendance(deps) {
     try { await openWindow(ctx, undefined, true); checkout = checkoutWindow(ctx.event, clock()); } catch (error) { if (!error.status) throw error; checkout = { state: 'unavailable', message: error.message }; }
     const records = { clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId };
     const ended = await endedAt(ctx).catch(error => { if (!error.status) throw error; return 0; });
-    return { ...access, ...window, ended: ended ? { ago: timeStayed(ended, clock()), reviewed: await reviewed(ctx) } : null, checkoutState: checkout.state, checkoutMessage: checkout.message || '', checkoutClosesAt: checkout.closesAt || null,
+    return { ...access, ...window, ended: ended ? { at: ended, reviewed: await reviewed(ctx) } : null, checkoutState: checkout.state, checkoutMessage: checkout.message || '', checkoutClosesAt: checkout.closesAt || null,
       checkedOutCount: await AttendanceRecord.countDocuments({ ...records, checkedOutAt: { $ne: null } }), title: ctx.event.title, date: ctx.event.date, time: ctx.event.time, eventType: ctx.source, clubName: ctx.source === 'miu' ? 'Misr International University' : (ctx.club?.name || ''), registrationCapacity: ctx.event.capacity, settings: ctx.event.attendanceSettings || {}, registrationCount: await EventRegistration.countDocuments(ctx.filter), attendanceCount: await AttendanceRecord.countDocuments({ clubId: ctx.clubId, itemType: 'event', eventRequestId: ctx.eventRequestId }) };
   }
   async function configure(ref, actor, body) {

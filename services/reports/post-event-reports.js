@@ -9,8 +9,8 @@ const STAGES = [{ stage: 'dean', label: 'Dean of Student Life' }];
 // Reports sent when Faculty Advisor, PR and English also reviewed them; they now wait for the Dean like any other.
 const PENDING = ['pending_dean', 'pending_supervisor', 'pending_pr', 'pending_english'];
 const STATUS_LABELS = {
-  missing: 'Report Required', draft: 'Draft', pending_dean: 'Pending Dean of Student Life', changes_requested: 'Changes Requested',
-  approved: 'Fully Approved', submitted: 'Earlier report', reviewed: 'Earlier report'
+  missing: 'Report Required', draft: 'Draft', pending_dean: 'Pending Dean of Student Life', changes_requested: 'Changes requested',
+  approved: 'Fully approved', submitted: 'Earlier report', reviewed: 'Earlier report'
 };
 const EDITABLE = ['missing', 'draft', 'changes_requested', 'submitted', 'reviewed'];
 // Only events ending on or after this day need an approved report before the club's next events go live.

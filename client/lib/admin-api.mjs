@@ -1,4 +1,5 @@
 // Requests and readable words for the admin dashboard (client/components/admin-*.jsx).
+import { dateTime, shortDate, timeAgo } from './helpers.js';
 import ROLE_NAMES from '../../services/staff/role-names.json' with { type: 'json' };
 export async function request(url, options = {}) {
   const send = () => fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options,
@@ -48,19 +49,7 @@ export const matches = (query, ...values) => window.MiuSearch.matchesSearch(quer
 export const count = (value, one, many = one + 's') => `${Number(value || 0).toLocaleString('en-US')} ${Number(value) === 1 ? one : many}`;
 export const number = value => Number(value || 0).toLocaleString('en-US');
 export const plain = value => (window.MiuUI?.plainWords || (text => String(text ?? '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ')))(value);
-const parsed = value => { const date = value ? new Date(value) : null; return date && !Number.isNaN(date.getTime()) ? date : null; };
-export const shortDate = value => parsed(value)?.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) || '';
-export const dateTime = value => parsed(value)?.toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) || '';
-export function timeAgo(value) {
-  const date = parsed(value);
-  if (!date) return '';
-  const minutes = Math.round((Date.now() - date.getTime()) / 60000);
-  if (minutes < 1) return 'Just now';
-  if (minutes < 60) return `${count(minutes, 'minute')} ago`;
-  if (minutes < 1440) return `${count(Math.round(minutes / 60), 'hour')} ago`;
-  const days = Math.round(minutes / 1440);
-  return days < 7 ? `${count(days, 'day')} ago` : shortDate(value);
-}
+export { shortDate, dateTime, timeAgo };
 // Event dates are stored as YYYY-MM-DD; read them at local noon so time zones never shift the day.
 export const eventDay = value => {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || '').trim());
@@ -103,11 +92,11 @@ const TOPICS = [
   [/\/clubs\/import/, 'clubs from Excel'], [/committee-availability/, 'committee registration'], [/published-content/, 'published club content'],
   [/custom-roles/, 'a dashboard role'], [/staff-accounts/, 'a staff account'], [/club-heads|club\/heads/, 'a committee head'], [/club\/committees/, 'a club committee'], [/supervisors/, 'a Faculty Advisor'],
   [/workflows\/messages/, 'a workflow message'], [/workflows/, 'an approval workflow'], [/application-form/, 'application questions'], [/interview-slots/, 'interview times'],
-  [/applications/, 'an application'], [/homepage/, 'the homepage text'], [/club\/status/, 'club registration'],
+  [/applications/, 'an application'], [/homepage/, 'the home page text'], [/club\/status/, 'club registration'],
   [/university-content|miu-events/, 'an MIU event or announcement'], [/club\/content|content-requests|committee\/requests/, 'a club content request'],
   [/speaker/, 'a speaker request'], [/members/, 'club members'], [/attendance/, 'event attendance'], [/account-photo/, 'an account photo'],
   [/password-reset|accounts\/password|admin\/setup/, 'an account password'], [/post-event-reports|event-reports/, 'an event report'],
-  [/feedback/, 'student feedback'], [/year-plan/, 'a year plan'], [/uploads/, 'a file'], [/notifications/, 'notification settings']
+  [/chats/, 'a message'], [/feedback/, 'student feedback'], [/year-plan/, 'a year plan'], [/uploads/, 'a file'], [/notifications/, 'notification settings']
 ];
 export function actionName(action, changes = []) {
   const [, method = '', address] = /^(GET|POST|PUT|PATCH|DELETE)\s+(.+)$/.exec(String(action || '')) || [], route = (address || String(action || '')).toLowerCase();

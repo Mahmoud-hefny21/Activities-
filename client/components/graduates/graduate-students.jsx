@@ -121,7 +121,7 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
   return <ui.Dialog key="profile" title={person.name} note={latest ? words('Alumni', RECEIVED, shortDate(latest.issuedAt)) : words('Graduate', `since ${shortDate(person.graduatedAt)}`)} onClose={onClose} footer={<>
     <ui.Button kind="danger" className="is-start" busy={busy} onClick={undo}>Undo graduation</ui.Button>
     {latest ? <><ui.Button busy={busy} onClick={issueAgain}>Issue a new certificate</ui.Button><ui.Button kind="primary" icon="badgeCheck" onClick={() => show(latest)}>Open certificate</ui.Button></>
-      : <ui.Button kind="primary" icon="badgeCheck" onClick={() => show('new')}>Generate Certificate</ui.Button>}</>}>
+      : <ui.Button kind="primary" icon="badgeCheck" onClick={() => show('new')}>Generate certificate</ui.Button>}</>}>
     {problem}
     <ui.Stats items={[{ icon: 'calendarCheck', label: 'Activities', value: number(person.activities) }, { icon: 'users', label: 'Clubs', value: number(clubs.size) }, { icon: 'badgeCheck', label: 'Certificates', value: number(person.certificates.length) }]} />
     <ui.Details items={[['MIU ID', person.universityId], ['Email', person.email], ['Major', person.major], ['Phone', person.phone], ['Marked as graduated by', person.graduatedBy]]} />
@@ -183,11 +183,11 @@ export function GraduateStudents({ ui }) {
   const template = section === 'template';
   return <div className="sa-panel">
     <ui.Actions>
-      <ui.Button icon={template ? 'back' : 'badgeCheck'} onClick={() => setSection(template ? 'students' : 'template')}>{template ? 'All graduates' : 'Manage Certificate Template'}</ui.Button>
+      <ui.Button icon={template ? 'back' : 'badgeCheck'} onClick={() => setSection(template ? 'students' : 'template')}>{template ? 'All graduates' : 'Manage certificate template'}</ui.Button>
       {!template && <ui.Button icon="download" onClick={() => setExporting(true)}>Download events (Excel)</ui.Button>}
       {!template && <ui.Button kind="primary" icon="cap" onClick={() => setAdding(true)}>Mark a student as graduated</ui.Button>}
     </ui.Actions>
-    {template ? <ui.Panel title="Manage Certificate Template"><CertificateTemplates ui={ui} /></ui.Panel> : <>
+    {template ? <ui.Panel title="Manage certificate template"><CertificateTemplates ui={ui} /></ui.Panel> : <>
       {error && <p className="certificate-error" role="alert">{error}</p>}
       {notice && <p className="certificate-notice" role="status">{notice}</p>}
       {!data ? !error && <p className="sa-note" role="status">Loading graduates…</p> : <ByMajorAndBatch ui={ui} people={data.graduates} majors={data.majors} describe={total => total ? count(total, 'graduate') : 'No graduates yet'} onMove={ui.clearList}>

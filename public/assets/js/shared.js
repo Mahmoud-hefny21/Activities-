@@ -79,7 +79,7 @@
     draft: 'Draft', submitted: 'Submitted', pending: 'Pending', processing: 'Interviewed', new: 'New', review: 'Awaiting review', resubmitted: 'Resubmitted',
     supervisor: 'Faculty Advisor', pending_supervisor: 'Waiting for Faculty Advisor', pending_pr: 'Waiting for Public Relations', pending_english: 'Waiting for English Department', pending_security: 'Waiting for Security Office',
     pending_dean: 'Waiting for Dean of Student Life', pending_sso: 'Waiting for Student Support Office', pending_club: 'Waiting for the club', changes_requested: 'Needs corrections',
-    approved: 'Approved', published: 'Published', scheduled: 'Approved & Scheduled', rejected: 'Rejected', deleted: 'Deleted', removed: 'Removed', accepted: 'Accepted', reviewed: 'Reviewed',
+    approved: 'Approved', published: 'Published', scheduled: 'Approved & scheduled', rejected: 'Rejected', deleted: 'Deleted', removed: 'Removed', accepted: 'Accepted', reviewed: 'Reviewed',
     missing: 'Report required', open: 'Open', closed: 'Closed', full: 'Full', 'opening-soon': 'Opening soon', unknown: 'Unknown',
     approve: 'Approved', reject: 'Rejected', request_changes: 'Corrections requested', request_edit: 'Edits requested', resubmit: 'Corrections resubmitted',
     comment: 'Comment added', forward: 'Escalated', assign: 'Reviewers assigned', automatic_forward: 'Moved on automatically', restarted_review: 'Review restarted',
@@ -719,7 +719,7 @@ document.addEventListener('click', event => {
     try { response = await nativeFetch(input, init); }
     catch (error) {
       end(current, false);
-      if (error?.name !== 'AbortError') showSavedToast({ title: 'Could not reach server', variant: 'error' });
+      if (error?.name !== 'AbortError') showSavedToast({ title: 'Not saved. Check your connection and try again.', variant: 'error' });
       throw error;
     }
     let payload = null;
@@ -731,7 +731,7 @@ document.addEventListener('click', event => {
     end(current, Boolean(title));
     if (title) showSavedToast({ title, variant: 'ok' });
     else if ((!response.ok && response.status !== 401) || (mutationHasFailed(payload) && !/\/scan(?:\/|$)/.test(url.pathname))) {
-      showSavedToast({ title: serverMessage && serverMessage.length <= 80 ? serverMessage : 'Could not save changes', variant: 'error' });
+      showSavedToast({ title: serverMessage && serverMessage.length <= 80 ? serverMessage : 'Not saved. Try again.', variant: 'error' });
     }
     return response;
   };

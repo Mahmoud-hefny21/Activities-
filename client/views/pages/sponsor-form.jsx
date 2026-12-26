@@ -33,15 +33,15 @@ export function App() {
     <ContentStudio type="sponsor" pageTitle="Sponsor Studio" label="SPONSOR MODULE" formTitle="New sponsor request" listTitle="Your sponsors"
       collect={collect} fill={fill} reset={() => { media.current = { logo: '', attachment: '' }; }}>
       {say => <>
-        <label htmlFor="sponsorNameInput">Sponsor Name</label>
+        <label htmlFor="sponsorNameInput">Sponsor name</label>
         {' '}
         <input id="sponsorNameInput" required />
         {' '}
-        <label htmlFor="sponsorCompanyInput">Company Name</label>
+        <label htmlFor="sponsorCompanyInput">Company name</label>
         {' '}
         <input id="sponsorCompanyInput" />
         {' '}
-        <label htmlFor="sponsorContactInput">Contact Person</label>
+        <label htmlFor="sponsorContactInput">Contact person</label>
         {' '}
         <input id="sponsorContactInput" />
         {' '}
@@ -49,11 +49,11 @@ export function App() {
         {' '}
         <input id="sponsorEmailInput" type="email" />
         {' '}
-        <label htmlFor="sponsorPhoneInput">Phone Number</label>
+        <label htmlFor="sponsorPhoneInput">Phone number</label>
         {' '}
         <input id="sponsorPhoneInput" type="tel" />
         {' '}
-        <label htmlFor="sponsorTypeInput">Sponsorship Type</label>
+        <label htmlFor="sponsorTypeInput">Sponsorship type</label>
         {' '}
         <select id="sponsorTypeInput">
           <option value="bronze">Bronze</option>
@@ -65,11 +65,11 @@ export function App() {
           <option value="platinum">Platinum</option>
         </select>
         {' '}
-        <label htmlFor="sponsorAmountInput">Sponsorship Amount/Value</label>
+        <label htmlFor="sponsorAmountInput">Sponsorship amount/value</label>
         {' '}
         <input id="sponsorAmountInput" type="text" placeholder="e.g. 50,000 EGP" />
         {' '}
-        <label htmlFor="sponsorBenefitsInput">Sponsorship Benefits</label>
+        <label htmlFor="sponsorBenefitsInput">Sponsorship benefits</label>
         {' '}
         <textarea id="sponsorBenefitsInput" placeholder="What benefits will the sponsor receive?" />
         {' '}
@@ -91,7 +91,7 @@ export function App() {
           if (file) media.current.attachment = await fileToDataUrl(file);
         }} />
         {' '}
-        <label htmlFor="sponsorNotesInput">Additional Notes</label>
+        <label htmlFor="sponsorNotesInput">Additional notes</label>
         {' '}
         <textarea id="sponsorNotesInput" />
       </>}

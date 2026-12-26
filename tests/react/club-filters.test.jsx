@@ -47,7 +47,7 @@ test('club filters preserve category selection, search, reset and scroll behavio
   expect(chips.childElementCount).toBe(0);
   await act(() => loadClubs());
   expect(chips.childElementCount).toBe(4);
-  expect(chips.querySelector('.active').textContent).toBe('All Clubs');
+  expect(chips.querySelector('.active').textContent).toBe('All clubs');
   fireEvent.click(chips.querySelector('[data-cat="Arts & Design"]'));
   expect(draw).toHaveBeenLastCalledWith(clubs.slice(0, 2));
   expect(chips.querySelector('.active').getAttribute('aria-pressed')).toBe('true');

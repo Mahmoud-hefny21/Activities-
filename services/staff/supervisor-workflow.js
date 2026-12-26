@@ -4,6 +4,10 @@ function contentResumeStage(record) {
   return allowed.includes(record.supervisorNextStage) ? record.supervisorNextStage : 'pending_pr';
 }
 
+// People added after the event, without a check-in: the advisor answers for each one before the list goes on.
+const undecided = records => records.filter(record => record.reverseAttendance?.addedBy && !record.reverseAttendance.decision).length;
+const UNDECIDED = 'Accept or decline the people added without a check-in first.';
+
 function registerSupervisorDecisions(router, deps) {
   const { ContentRequest, SpeakerRequest, AttendanceRecord, sameOrigin, notifyContent, workflowEngine,
     notifySpeaker, notifyAttendance, attendanceClosureMapFor, attendanceActivityKey, isAttendanceActivityEnded } = deps;
@@ -101,8 +105,10 @@ function registerSupervisorDecisions(router, deps) {
       if (records.some(record => !isAttendanceActivityEnded(record.eventDate) && !closures.has(attendanceActivityKey(record)))) {
         return res.status(409).json({ message: 'The club must end attendance before this list can be reviewed.' });
       }
+      if (action === 'approve' && undecided(records)) return res.status(409).json({ message: UNDECIDED });
       const status = action === 'approve' ? 'pending_pr' : 'rejected';
-      const result = await AttendanceRecord.updateMany(filter, { $set: { approvalStatus: status }, $push: { approvalHistory: {
+      // Only the people this check saw: someone added meanwhile still waits for an answer.
+      const result = await AttendanceRecord.updateMany({ ...filter, _id: { $in: records.map(record => record._id) } }, { $set: { approvalStatus: status }, $push: { approvalHistory: {
         role: 'supervisor', email: req.supervisor.email, action: action === 'approve' ? 'approved' : 'rejected', note: comment, createdAt: new Date()
       } } });
       if (!result.modifiedCount) return res.status(409).json({ message: 'This list was already reviewed. Refresh and try again.' });
@@ -110,6 +116,21 @@ function registerSupervisorDecisions(router, deps) {
       res.json({ status, recordsUpdated: result.modifiedCount });
     } catch { res.status(503).json({ message: 'The attendance decision could not be saved. Refresh before retrying.' }); }
   });
+  router.post('/attendance-added/:recordId', async (req, res) => {
+    if (!sameOrigin(req)) return res.status(403).json({ message: 'Reload and try again.' });
+    const { recordId } = req.params, action = req.body.action;
+    if (!/^[a-f\d]{24}$/i.test(recordId) || !['accept', 'decline'].includes(action)) return res.status(400).json({ message: 'Choose Accept or Decline.' });
+    try {
+      const filter = { _id: recordId, approvalStatus: 'pending_supervisor' }, record = await AttendanceRecord.findOne(filter).lean();
+      const own = record && (record.clubId ? req.assignedIds.includes(Number(record.clubId)) : record.supervisorEmail === req.supervisor.email);
+      if (!own || !record.reverseAttendance?.addedBy) return res.status(404).json({ message: 'This person is no longer waiting for you.' });
+      const declined = action === 'decline', decision = declined ? 'declined' : 'accepted';
+      const result = await AttendanceRecord.updateOne(filter, { $set: { 'reverseAttendance.decision': decision, ...(declined ? { approvalStatus: 'rejected' } : {}) }, $push: { approvalHistory: {
+        role: 'supervisor', email: req.supervisor.email, action: declined ? 'rejected' : 'approved', note: 'Added without a check-in', createdAt: new Date() } } });
+      if (!result.modifiedCount) return res.status(409).json({ message: 'Already reviewed. Refresh and try again.' });
+      res.json({ saved: true, decision });
+    } catch { res.status(503).json({ message: 'Not saved. Try again.' }); }
+  });
 }
 
-module.exports = { contentResumeStage, registerSupervisorDecisions };
+module.exports = { contentResumeStage, registerSupervisorDecisions, undecided, UNDECIDED };

@@ -567,6 +567,7 @@ html body #myFormsView .portal-profile-actions {
   html body #myFormsView .portal-profile-identity h3 { margin-top: 12px }
   html body #myFormsView .portal-profile-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; overflow: visible; border: 0 }
   html body #myFormsView .portal-profile-actions button { border: 1px solid var(--border-color); border-radius: 16px }
+  html body #myFormsView .portal-profile-actions button:last-child:nth-child(odd) { grid-column: 1 / -1 }
 }
 
 /* Up to 1024px the sidebar is a drawer (mobile-sidebars.css), so the page keeps the whole width. */

@@ -150,7 +150,7 @@ export function Body() {
                 <line x1="15" x2="3" y1="12" y2="12"></line>
               </svg>
               {' '}
-              <span>Sign In</span>
+              <span>Sign in</span>
               {' '}
             </a>
             {' '}
@@ -171,7 +171,7 @@ export function Body() {
                   <span className="nav-profile-avatar" id="headerStudentAvatar" aria-hidden="true">S</span>
                   {' '}
                   <span className="nav-profile-account-copy">
-                    <strong>My Account</strong>
+                    <strong>My account</strong>
                     <span id="headerStudentName">Student account</span>
                     <span id="headerStudentEmail"></span>
                   </span>
@@ -227,7 +227,7 @@ export function Body() {
                 <span className="nav-profile-notice" id="headerNotificationStatus" role="status" aria-live="polite" hidden></span>
                 {' '}
                 <button className="nav-profile-item" id="headerStudentSignoutBtn" type="button" role="menuitem">
-                  Logout
+                  Sign out
                 </button>
               </div>
             </div>

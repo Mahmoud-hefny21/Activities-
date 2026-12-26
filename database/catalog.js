@@ -12,6 +12,7 @@ function catalog() {
     ...require('../services/attendance/attendance-device-model'),
     ...require('../services/attendance/circle-pass-model'),
     ...require('../services/graduates/graduate-models'),
+    ChatMessage: require('../services/platform/chats').ChatMessage, ChatFile: require('../services/platform/chats').ChatFile,
     ...require('../services/staff/custom-staff-role-model')
   };
   // Parent order is explicit; references cannot be inferred from field names.

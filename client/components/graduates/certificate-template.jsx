@@ -129,7 +129,7 @@ function Settings({ ui, layer, busy, onChange, onPicture }) {
     {layer.type === 'text' && <div className="certificate-words"><ui.Field label="Text"><textarea required rows="3" maxLength={LIMITS.letters} dir="auto" value={layer.text} onChange={event => onChange({ text: event.target.value }, 'text')} /></ui.Field></div>}
     {layer.type === 'highlights' && Object.entries(HIGHLIGHT_LABELS).map(([key, label]) => <div key={key} className="certificate-words"><ui.Field label={label}><input type="text" dir="auto" maxLength={LIMITS.label} value={layer.labels?.[key] ?? label} onChange={event => onChange({ labels: { ...layer.labels, [key]: event.target.value } }, key)} /></ui.Field></div>)}
     {'size' in layer && number('Size', 'size', SIZE)}
-    {'color' in layer && <ui.Field label="Colour"><input type="color" value={layer.color} onChange={event => onChange({ color: event.target.value }, 'color')} /></ui.Field>}
+    {'color' in layer && <ui.Field label="Color"><input type="color" value={layer.color} onChange={event => onChange({ color: event.target.value }, 'color')} /></ui.Field>}
     {'align' in layer && select('Alignment', 'align', ALIGNMENTS.map(value => [value, value[0].toUpperCase() + value.slice(1)]))}
     {words && <>
       {select('Font', 'weight', Object.entries(WEIGHTS))}

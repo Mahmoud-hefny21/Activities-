@@ -80,7 +80,7 @@ export function initializeHomeCalendar() {
     calendarClub = options?.club ? { club: options.club, plan: Array.isArray(options.plan) ? options.plan : [] } : null;
     window.MiuUI.modals.open(calendarModal);
     selectedCalendarDay = null;
-    publish({ month: { prompt: 'Loading events...', revision: ++monthRevision } });
+    publish({ month: { prompt: 'Loading events…', revision: ++monthRevision } });
     try {
       await Promise.allSettled([clubsLoadPromise || (!clubsLoaded ? loadClubs() : Promise.resolve()), loadUniversityContentInBackground()]);
       const today = new Date();
