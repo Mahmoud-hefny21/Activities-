@@ -1,52 +1,8 @@
-/* Student Portal My Attendance QR: same segmented tabs and cards as /pages/attendance-qr.html */
+/* Student Portal, My Events */
 [data-student-panel="my-attendance"] .student-section-heading {
   margin-bottom: 14px;
 }
-[data-student-panel="my-attendance"] .student-attendance-tabs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 4px;
-  width: 100%;
-  box-sizing: border-box;
-  margin: 0 0 14px;
-  padding: 4px;
-  border: 1px solid var(--miu-line, var(--border-color));
-  border-radius: 999px;
-  background: var(--miu-blush, var(--bg-soft));
-}
-[data-student-panel="my-attendance"] .student-attendance-tabs > a {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 40px;
-  padding: 8px 12px;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  box-shadow: none;
-  color: var(--text-main);
-  font-size: 0.86rem;
-  font-weight: 700;
-  text-align: center;
-  white-space: nowrap;
-  text-decoration: none;
-}
-[data-student-panel="my-attendance"] .student-attendance-tabs > a[aria-current="page"] {
-  background: linear-gradient(135deg, #8e1b2c, #57121f);
-  color: #ffffff !important;
-  box-shadow: 0 6px 14px -6px rgba(87, 18, 31, 0.55);
-}
-:root[data-theme="dark"] [data-student-panel="my-attendance"] .student-attendance-tabs {
-  background: rgba(180, 42, 58, 0.16);
-}
-[data-student-panel="my-attendance"] .student-attendance-subtitle {
-  margin: 16px 0 8px;
-  font-size: 0.86rem;
-  font-weight: 750;
-  letter-spacing: 0;
-  color: var(--text-main);
-}
-/* Both empty states use the same dashed blush card as the QR page. */
+/* The empty state uses the same dashed blush card as the QR page. */
 .my-forms-panel [data-student-panel="my-attendance"] .member-assignment-empty {
   box-sizing: border-box;
   text-align: center;

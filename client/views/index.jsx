@@ -404,8 +404,8 @@ export function Body() {
                         <rect x="3" y="14" width="7" height="7" rx="1"></rect>
                         <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4"></path>
                       </svg>
-                      <span>My Attendance QR</span>
-                      <span className="student-nav-count" id="studentSidebarVerifiedCount">—</span>
+                      <span>My Events</span>
+                      <span className="student-nav-count" id="studentSidebarEventCount">—</span>
                     </button>
                   </nav>
                   {' '}
@@ -542,7 +542,7 @@ export function Body() {
                         {' '}
                         <button type="button" data-student-section="my-attendance">
                           <strong id="studentProfileEventCount">—</strong>
-                          Registered Events
+                          My Events
                         </button>
                         {' '}
                         <button type="button" data-student-section="my-attendance">
@@ -574,7 +574,7 @@ export function Body() {
                             <rect x="4" y="5" width="16" height="16" rx="2"></rect>
                             <path d="M8 3v5m8-5v5m-8 7 3 3 5-5"></path>
                           </svg>
-                          My Attendance
+                          My Events
                           <span aria-hidden="true">›</span>
                         </button>
                         {' '}
@@ -656,24 +656,13 @@ export function Body() {
                   <section className="student-dashboard-section" data-student-panel="my-attendance" aria-labelledby="studentMyAttendanceTitle" hidden>
                     <div className="student-section-heading">
                       <div>
-                        <span className="admin-eyebrow">YOUR EVENTS</span>
-                        <h3 id="studentMyAttendanceTitle">My Attendance QR</h3>
+                        <h3 id="studentMyAttendanceTitle">My Events</h3>
                       </div>
                     </div>
                     {' '}
-                    <nav className="miu-listing-nav student-attendance-tabs" aria-label="Attendance pages">
-                      <a className="miu-intro-link" href="/pages/attendance-qr.html">My QR</a>
-                      {' '}
-                      <a className="miu-intro-link" href="/?myForms=1&section=my-attendance" aria-current="page">Attendance History</a>
-                    </nav>
-                    {' '}
                     <div id="studentMyAttendanceList" className="student-attendance-list" aria-live="polite">
-                      <p className="member-assignment-empty">Loading your attendance…</p>
+                      <p className="member-assignment-empty">Loading your events…</p>
                     </div>
-                    {' '}
-                    <h4 className="student-attendance-subtitle">Attendance history</h4>
-                    {' '}
-                    <div id="studentAttendanceHistory" className="student-attendance-list" aria-live="polite"></div>
                   </section>
                   {' '}
                   <section className="student-dashboard-section" data-student-panel="attendance" aria-labelledby="memberAssignmentsTitle" hidden>

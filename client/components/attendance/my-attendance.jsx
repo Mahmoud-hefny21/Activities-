@@ -8,17 +8,15 @@ const store = createStore(null);
 const publish = change => store.set({ ...store.get(), ...change });
 
 export function loadMyAttendance() {
-  if (!document.getElementById('studentMyAttendanceList') || !document.getElementById('studentAttendanceHistory')) return Promise.resolve();
+  if (!document.getElementById('studentMyAttendanceList')) return Promise.resolve();
   return pending ||= (async () => {
     try {
       const response = await fetch('/api/reverse-attendance/my-attendance', { cache: 'no-store', credentials: 'same-origin' });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw Object.assign(new Error(data.message || 'Your attendance could not be loaded.'), { status: response.status });
-      const registered = Array.isArray(data.registered) ? data.registered : [];
+      // Registered events, then what they attended without registering (nothing to check in to: no button).
       publish({
-        registered,
-        history: Array.isArray(data.history) ? data.history : [],
-        count: registered.length,
+        events: [...(data.registered || []).map(item => ({ ...item, withQr: true })), ...(data.history || [])],
         verified: data.verifiedCount || 0,
         today: new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date()),
         error: null
@@ -32,7 +30,7 @@ export function loadMyAttendance() {
   })();
 }
 
-function Card({ item, withQr, today }) {
+function Card({ item, today }) {
   const when = [item.date, item.time ? (window.formatSiteTime?.(item.time) || item.time) : ''].filter(Boolean).join(' \u00b7 ') || 'Date not set';
   const attended = item.attendance?.attendedAt;
   const verified = item.attendance?.verified;
@@ -48,7 +46,7 @@ function Card({ item, withQr, today }) {
       {missed ? ' \u00b7 Not checked out' : ''}
     </span>
     {/* One button only: Check in, and after check-in Check out for as long as the server keeps it open. */}
-    {withQr && !checkedOut && !missed && (verified || !item.date || item.date >= today)
+    {item.withQr && !checkedOut && !missed && (verified || !item.date || item.date >= today)
       ? <a className={'primary-btn' + (verified ? ' is-checkout' : '')} href={'/pages/attendance-qr.html?' + qr.toString()}>{verified ? 'Check out' : 'Check in'}</a> : null}
   </article>;
 }
@@ -65,41 +63,27 @@ const prepared = new WeakSet();
 export function MyAttendance() {
   const data = useStore(store);
   const list = document.getElementById('studentMyAttendanceList');
-  const history = document.getElementById('studentAttendanceHistory');
-  const historyTitle = history?.previousElementSibling;
 
   useLayoutEffect(() => {
-    const button = document.getElementById('refreshMyAttendanceBtn');
     const refresh = () => { void loadMyAttendance(); };
-    button?.addEventListener('click', refresh);
     window.addEventListener('dashboard:refresh', refresh);
-    return () => {
-      button?.removeEventListener('click', refresh);
-      window.removeEventListener('dashboard:refresh', refresh);
-    };
+    return () => window.removeEventListener('dashboard:refresh', refresh);
   }, []);
-  useLayoutEffect(() => {
-    if (historyTitle && data) historyTitle.hidden = Boolean(data.error);
-  }, [historyTitle, data]);
 
-  if (!data || !list || !history) return null;
+  if (!data || !list) return null;
   if (!prepared.has(list)) {
     list.replaceChildren();
     prepared.add(list);
   }
-  const { registered, error, today, verified, count } = data;
-  const registeredContent = error
+  const { events, error, today, verified } = data;
+  const content = error
     ? (error.signedOut ? <AttendanceSignIn /> : <p className="member-assignment-empty is-error">{String(error.message)}</p>)
-    : registered.length ? registered.map((item, index) => <Card key={index} item={item} today={today} withQr />)
-      : <div className="member-assignment-empty student-attendance-empty"><span className="student-attendance-empty-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4" /></svg></span><p>No registered events yet.</p><div className="student-attendance-empty-actions"><a className="primary-btn" href="/pages/events.html">Explore events</a></div></div>;
-  const historyContent = error ? null : data.history.length
-    ? data.history.map((item, index) => <Card key={index} item={item} today={today} />)
-    : <p className="member-assignment-empty">No other verified check-ins yet.</p>;
+    : events.length ? events.map((item, index) => <Card key={index} item={item} today={today} />)
+      : <div className="member-assignment-empty student-attendance-empty"><span className="student-attendance-empty-icon" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4" /></svg></span><p>No events yet.</p><div className="student-attendance-empty-actions"><a className="primary-btn" href="/pages/events.html">Explore events</a></div></div>;
   return <>
-    {createPortal(registeredContent, list, 'registered')}
-    {createPortal(historyContent, history, 'history')}
-    {countPortal('studentSidebarVerifiedCount', verified)}
-    {countPortal('studentProfileEventCount', count)}
+    {createPortal(content, list, 'events')}
+    {countPortal('studentSidebarEventCount', events?.length)}
+    {countPortal('studentProfileEventCount', events?.length)}
     {countPortal('studentProfileCheckInCount', verified)}
   </>;
 }

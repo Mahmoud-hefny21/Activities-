@@ -9,13 +9,12 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-test('My Attendance preserves QR eligibility, verified history, counts and signed-out feedback', async () => {
+test('My Events: one list of registered and attended events, QR eligibility, counts and signed-out feedback', async () => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date('2035-06-03T22:30:00Z'));
   const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
   render(<MyAttendance />);
   const list = container.querySelector('#studentMyAttendanceList');
-  const history = container.querySelector('#studentAttendanceHistory');
   const item = { title: 'Upcoming', date: '2035-06-04', time: '09:00', source: 'club', clubId: 8, eventIndex: 0, eventRequestId: 9 };
   const data = {
     registered: [item, { ...item, title: 'Past', date: '2035-06-03' }, { ...item, title: 'Checked in', attendance: { verified: true } }, { ...item, title: 'Checked out', attendance: { verified: true, attendedAt: '2035-06-04T07:00:00Z', checkedOutAt: '2035-06-04T09:15:00Z', timeStayed: '2 h 15 min' } }],
@@ -29,30 +28,26 @@ test('My Attendance preserves QR eligibility, verified history, counts and signe
   vi.stubGlobal('fetch', fetch);
   vi.stubGlobal('formatSiteTime', () => '9:00 AM');
 
-  expect(list.textContent).toContain('Loading your attendance');
+  expect(list.textContent).toContain('Loading your events');
   await act(() => Promise.all([loadMyAttendance(), loadMyAttendance()]));
   expect(fetch).toHaveBeenCalledTimes(1);
-  expect(list.querySelectorAll('.student-attendance-card')).toHaveLength(4);
+  expect(list.querySelectorAll('.student-attendance-card')).toHaveLength(5);
   // One button per event: Check in, then Check out instead; checked out: none.
   expect([...list.querySelectorAll('a')].map(link => link.textContent)).toEqual(['Check in', 'Check out']);
   expect(list.querySelector('a').getAttribute('href')).toBe('/pages/attendance-qr.html?source=club&clubId=8&eventIndex=0&eventRequestId=9');
   expect(list.querySelectorAll('.student-attendance-card')[3].textContent).toContain('Checked out');
   expect(list.querySelectorAll('.student-attendance-card')[3].textContent).toContain('stayed 2 h 15 min');
   // Check-out time over without a check-out: marked on the card.
-  expect(history.querySelector('.is-verified').textContent).toContain('Not checked out');
-  expect(history.querySelector('.is-verified').textContent).toContain('1 Jun 2035');
-  expect(history.previousElementSibling.hidden).toBe(false);
-  expect(container.querySelector('#studentSidebarVerifiedCount').textContent).toBe('2');
-  expect(container.querySelector('#studentProfileEventCount').textContent).toBe('4');
+  const attended = list.lastElementChild.textContent;
+  for (const part of ['History', 'Not checked out', '1 Jun 2035']) expect(attended).toContain(part);
+  expect(container.querySelector('#studentSidebarEventCount').textContent).toBe('5');
+  expect(container.querySelector('#studentProfileCheckInCount').textContent).toBe('2');
   await act(async () => { window.dispatchEvent(new CustomEvent('dashboard:refresh')); });
   expect(list.querySelector('.student-attendance-signin a').getAttribute('href')).toBe('/pages/applicant-login.html');
-  expect(history.childElementCount).toBe(0);
-  expect(history.previousElementSibling.hidden).toBe(true);
-  expect(container.querySelector('#studentSidebarVerifiedCount').textContent).toBe('2');
+  expect(container.querySelector('#studentSidebarEventCount').textContent).toBe('5');
 
   await act(() => loadMyAttendance());
-  expect(list.textContent).toContain('No registered events yet.');
-  expect(history.textContent).toContain('No other verified check-ins yet.');
-  expect(container.querySelector('#studentSidebarVerifiedCount').textContent).toBe('0');
+  expect(list.textContent).toContain('No events yet.');
+  expect(container.querySelector('#studentSidebarEventCount').textContent).toBe('0');
   expect(fetch.mock.calls).toEqual(Array.from({ length: 3 }, () => ['/api/reverse-attendance/my-attendance', { cache: 'no-store', credentials: 'same-origin' }]));
 });

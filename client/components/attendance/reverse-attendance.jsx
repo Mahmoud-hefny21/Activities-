@@ -261,10 +261,6 @@ export function StudentQr() {
           <p>Show your pass to staff.</p>
         </div>
       </header>{' '}
-      <nav className="miu-listing-nav ra-student-tabs" aria-label="Attendance pages">
-        <a className="miu-intro-link" href="/pages/attendance-qr.html" aria-current="page">My QR</a>{' '}
-        <a className="miu-intro-link" href="/?myForms=1&section=my-attendance">Attendance History</a>
-      </nav>{' '}
       <section className="ra-scanner-event" hidden={events.needsSignIn}>
         <label>
           Registered event

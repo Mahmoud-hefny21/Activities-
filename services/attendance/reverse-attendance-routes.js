@@ -113,7 +113,7 @@ function registerReverseAttendance(app, deps) {
   app.get('/api/reverse-attendance/my-events', requireStudentAuth, safe('student', async (req, res, student) => {
     res.json({ items: await registeredEvents(student) });
   }));
-  // Student dashboard "My Attendance QR": registered events with their verified check-in status,
+  // Student dashboard "My Events": registered events with their verified check-in status,
   // plus earlier verified check-ins without a registration. Only the signed-in student's own records.
   app.get('/api/reverse-attendance/my-attendance', requireStudentAuth, safe('student', async (req, res, student) => {
     const email = String(student.email || '').trim().toLowerCase();

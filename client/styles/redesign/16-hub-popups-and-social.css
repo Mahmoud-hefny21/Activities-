@@ -383,7 +383,7 @@ body:has(#myFormsView.active, #headDashboardView.active, #navLinks.open, .nav-pr
 #myFormsView .student-dashboard-hero {
   margin-bottom: 18px;
 }
-/* Show open check-in banner only inside the My Attendance QR tab, never on My Profile / My Clubs / Applications. */
+/* Show open check-in banner only inside the My Events section, never on My Profile / My Clubs / Applications. */
 #myFormsView .student-dashboard-main:has(> [data-student-panel="my-attendance"][hidden]) > .student-checkin-banner {
   display: none !important;
 }
