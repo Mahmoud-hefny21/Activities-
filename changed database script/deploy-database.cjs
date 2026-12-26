@@ -1,8 +1,6 @@
-// The university's deployment runs this before it starts the new version (azure-pipelines.yml, "Update the database").
-// It uses the operations login (db_owner) when the pipeline has one, or else the site's own login. A login that may not
-// change tables only checks: an up-to-date database goes on, an older one stops the deployment with what is missing.
-// With --start (Dockerfile) the container runs it before the site opens, however it was deployed. Then nothing stops the
-// site, and the data is only fixed together with an update.
+// Updates the database before a new version starts. A login that may not change tables only checks: an up-to-date
+// database goes on, an older one stops with what is missing.
+// With --start nothing stops the site, and the data is only fixed together with an update.
 // 1. Backup, then sync-original-database.sql in one transaction, only when that file changed since the last time.
 //    An error here stops the deployment: the running site and the database stay as they were.
 // 2. fix-club-data.cjs. A club that cannot be fixed is printed and does not stop the deployment.
@@ -21,7 +19,7 @@ async function deploy({ connect, disconnect, database, fix, missing, starting = 
     if (result === 'pending') {
       // This login cannot read the text of a rule, so that line says nothing here. The other lines cover the same update.
       const lines = (await missing()).filter(line => !line.startsWith('scheduled publishing'));
-      if (lines.length) throw new Error(`this login may not change tables. Give the pipeline SQLSERVER_OPERATIONS_USER and SQLSERVER_OPERATIONS_PASSWORD. Missing: ${lines.join('; ')}`);
+      if (lines.length) throw new Error(`this login may not change tables. Set SQLSERVER_OPERATIONS_USER and SQLSERVER_OPERATIONS_PASSWORD. Missing: ${lines.join('; ')}`);
       log(`${database}: has everything this version needs.`);
     }
   } finally { await disconnect(); }
