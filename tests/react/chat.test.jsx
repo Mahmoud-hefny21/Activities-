@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { Conversation } from '../../client/components/shared/chats.jsx';
+import { Chats, Conversation } from '../../client/components/shared/chats.jsx';
 
 const message = (id, from, text, more = {}) => ({ id, from, text, at: new Date(2026, 11, 26, 10, Number(id)).toISOString(), read: null, ended: null, file: null, reactions: { person: '', office: '' }, ...more });
 let chat, calls, answer;
@@ -26,7 +26,7 @@ const write = text => { fireEvent.change(screen.getByLabelText('Write a message'
 test('a message is sent only when the server says so; Try again uses the same key', async () => {
   show('send'); await screen.findByText('How can we help?');
   answer = () => new Response('{}', { status: 200 });
-  write('Hello'); await screen.findByText('Try again');
+  write('Hello'); await screen.findByText('Try again'); expect(document.querySelector('.chat-form').dataset.miuDirty).toBe('false');
   expect(document.querySelector('.chat-ticks')).toBeNull();
   answer = null; fireEvent.click(screen.getByText('Try again'));
   await waitFor(() => expect(document.querySelector('.chat-ticks')).not.toBeNull());
@@ -61,4 +61,36 @@ test('looking on: no box to write in, nothing is marked as read', async () => {
   chat.me = 'office'; chat.canWrite = false; chat.messages = [message('1', 'person', 'For the advisor')];
   show('look', { side: 'admin', whole: true }); await screen.findByText('You can read this chat only.');
   expect(document.querySelector('.chat-form, .chat-react, .chat-end')).toBeNull(); expect(calls.every(([method]) => method === 'GET')).toBe(true);
+});
+
+test('a chat that did not load says so, and Try again loads it', async () => {
+  const works = fetch; vi.stubGlobal('fetch', vi.fn(async () => new Response('{}', { status: 503 })));
+  show('down'); await screen.findByText(/Could not load the chat/);
+  vi.stubGlobal('fetch', works); fireEvent.click(screen.getByText('Try again'));
+  await screen.findByText('How can we help?'); expect(screen.queryByText(/Could not load/)).toBeNull();
+});
+
+test('Start chat: the list shows the conversations, and the button everyone who can be written to', async () => {
+  const person = (id, title, more) => ({ id, title, note: `Club ${id}`, email: `${id}@x`, photo: '', canWrite: true, waiting: 0, fresh: false, last: null, ...more });
+  const people = [person('a', 'Mona'), person('b', 'Omar')];
+  vi.stubGlobal('fetch', vi.fn(async url => new Response(JSON.stringify(/contacts/.test(url) ? people : /club$/.test(url) ? [person('a', 'Mona', { last: { mine: false, text: 'Hi', at: new Date() } })] : { ...chat, title: 'Omar' }), { status: 200 })));
+  render(<><button type="button" data-open-chats="">Open</button><Chats /></>); fireEvent.click(screen.getByText('Open'));
+  fireEvent.click(await screen.findByText('Start chat')); expect(screen.getByText('Omar')).toBeTruthy(); expect(screen.getByText('Mona')).toBeTruthy();
+  fireEvent.click(screen.getByLabelText('All messages')); expect(screen.queryByText('Omar')).toBeNull();
+  fireEvent.click(screen.getByText('Start chat')); fireEvent.click(screen.getByText('Omar'));
+  expect(await screen.findByLabelText('Write a message')).toBeTruthy();
+});
+
+test('a conversation in the list is marked as read, and deleted after a question; a failure says "Not saved"', async () => {
+  const at = '2026-12-26T08:00:00.000Z', sent = []; let threads = [{ id: 'a', title: 'Mona', note: 'Club', email: 'a@x', photo: '', canWrite: true, owns: true, waiting: 1, fresh: true, last: { mine: false, text: 'Hi', at } }], works = false;
+  const toast = window.showSavedToast = vi.fn();
+  vi.stubGlobal('fetch', vi.fn(async (url, options) => {
+    if (options?.method === 'PUT') { if (!works) return new Response('{}', { status: 503 }); sent.push([url, JSON.parse(options.body)]); threads = url.endsWith('delete') ? [] : [{ ...threads[0], fresh: false }]; return new Response('{"saved":true}', { status: 200 }); }
+    return new Response(JSON.stringify(/contacts/.test(url) ? [] : threads), { status: 200 });
+  }));
+  render(<><button type="button" data-open-chats="">Open</button><Chats /></>); fireEvent.click(screen.getByText('Open'));
+  fireEvent.click(await screen.findByLabelText('Mark as read: Mona')); await waitFor(() => expect(toast).toHaveBeenCalledWith(expect.objectContaining({ variant: 'error' })));
+  works = true; fireEvent.click(screen.getByLabelText('Mark as read: Mona')); await waitFor(() => expect(screen.queryByLabelText('Mark as read: Mona')).toBeNull());
+  fireEvent.click(screen.getByLabelText('Delete: Mona')); fireEvent.click(await screen.findByText('Delete', { selector: '.primary-btn' }));
+  await screen.findByText('No messages yet'); expect(sent).toEqual([['/api/chats/club/a/read', { until: at }], ['/api/chats/club/a/delete', { until: at }]]);
 });

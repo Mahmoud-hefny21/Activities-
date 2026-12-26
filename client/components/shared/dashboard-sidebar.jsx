@@ -42,6 +42,7 @@ function connectDashboardSidebar() {
       badge.dataset.badgeState = unseenCount ? 'new' : 'pending';
       badge.hidden = count === 0;
     });
+    document.querySelectorAll(`[data-attention="${section}"]`).forEach((node) => { node.dataset.badgeState = unseenCount ? 'new' : count ? 'pending' : ''; });
     document.querySelectorAll(`[data-overview-count="${section}"]`).forEach((node) => {
       node.textContent = String(isActionable ? keys.length : unseenCount);
     });

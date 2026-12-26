@@ -63,9 +63,9 @@ export function Body() {
       <ReviewCard title="Public Relations" note="Requests and attendance">
         <OverviewPanel columns="4">
           <NumberCard label="Pending requests" note="Open review queue" count="requests" panel="pendingRequestsSection" />
-          <NumberCard label="Entry permits" note="Track permit reviews" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />
-          <NumberCard label="Event attendance" note="View check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
-          <NumberCard label="Attendance reviews" note="Approve complete events" count="attendanceApprovals" id="overviewReviewsBtn" />
+          <NumberCard label="Entry permits" note="Permit reviews" count={{ 'data-entry-permit-count': '', 'data-attention': 'entryPermits' }} data-entry-permit-overview="" />
+          <NumberCard label="Event attendance" note="Check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
+          <NumberCard label="Attendance reviews" note="Lists to approve" count="attendanceApprovals" id="overviewReviewsBtn" />
           <NumberCard label="Attendees" note="Events per student" count={{ 'data-sa-overview': 'students' }} panel="studentAttendancePanel" />
           <NumberCard label="Events attended" note="Confirmed check-ins" count={{ 'data-sa-overview': 'checkIns' }} panel="studentAttendancePanel" />
         </OverviewPanel>

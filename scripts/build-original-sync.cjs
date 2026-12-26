@@ -6,7 +6,7 @@ const read = file => fs.readFileSync(path.join(dir, file), 'utf8').replace(/\r\n
 
 // 008 supersedes 004 (replaying 004 rejects existing custom roles).
 // 017 permanently erases legacy ages, so it is intentionally separate.
-const steps = [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24];
+const steps = [2, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18, 19, 20, 21, 22, 23, 24, 25];
 
 function migration(file) {
   const sql = read(file).replace(/^(?:SET XACT_ABORT ON;|SET QUOTED_IDENTIFIER ON;|BEGIN TRANSACTION;|COMMIT TRANSACTION;|GO)\n?/gm, '').trim();
@@ -50,7 +50,7 @@ function requiredColumns() {
 
 function generate() {
   const files = fs.readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
-  if (files.length !== 24 || files.some((f, i) => Number(f.slice(0, 3)) !== i + 1)) throw Error('Review migration list');
+  if (files.length !== 25 || files.some((f, i) => Number(f.slice(0, 3)) !== i + 1)) throw Error('Review migration list');
   const batches = steps.map(n => {
     const file = files[n - 1];
     return `  PRINT N'${file}';
@@ -102,5 +102,13 @@ END CATCH;
 `;
 }
 
-if (require.main === module) fs.writeFileSync(output, generate());
-module.exports = { generate, output };
+// The files of that folder that are only for reading: the whole structure, and the upgrades since 018.
+const copies = () => fs.readdirSync(dir).filter(file => /^(?:001|018|019|0[2-9]\d)-/.test(file)).map(file => ({ file, to: path.join(path.dirname(output), file), sql: read(file) }));
+
+if (require.main === module) {
+  // The schema first: the update checks its columns against it.
+  fs.writeFileSync(path.join(dir, '001-platform.sql'), require('./sqlserver-schema.cjs').schemaSql());
+  fs.writeFileSync(output, generate());
+  for (const { to, sql } of copies()) fs.writeFileSync(to, sql);
+}
+module.exports = { generate, output, copies };

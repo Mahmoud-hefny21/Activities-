@@ -33,7 +33,7 @@ function loader(fetch, referrer = '', { safari = false } = {}) {
     }
   };
   const window = {
-    fetch, history: {}, CSS: { supports: name => safari && name === '-webkit-hyphens' }, addEventListener() {}, location: { href: 'https://example.test/', origin: 'https://example.test' },
+    fetch: async (...request) => { const response = await fetch(...request); response.clone ||= () => response; return response; }, history: {}, CSS: { supports: name => safari && name === '-webkit-hyphens' }, addEventListener() {}, location: { href: 'https://example.test/', origin: 'https://example.test' },
     innerHeight: 800, scrollY: 0, removeEventListener() {},
     setTimeout: (callback, delay = 0) => { timers.set(++nextTimer, { callback, at: now + delay }); return nextTimer; },
     clearTimeout: (id) => timers.delete(id),
@@ -66,6 +66,17 @@ test('a session check that the server could not answer is asked again, and nothi
   assert.equal(asked.length, 3);
   const other = loader(async () => ({ status: 503, ok: false }));
   assert.equal((await other.window.fetch('/api/clubs')).status, 503);
+});
+
+test('one answer serves the parts of a page that ask together, and a save makes the next question new', async () => {
+  let asked = 0;
+  const app = loader(async () => ({ status: 200, ok: true, number: ++asked }));
+  const both = [app.window.fetch('/api/club-auth/session'), app.window.fetch('/api/club-auth/session')];
+  await app.settle(0);
+  assert.deepEqual((await Promise.all(both)).map(response => response.number), [1, 1]);
+  const save = app.window.fetch('/api/x', { method: 'POST' }); await app.settle(0); await save;
+  const after = app.window.fetch('/api/club-auth/session'); await app.settle(0);
+  assert.equal((await after).number, 3);
 });
 
 test('a page opened again goes to where it was left only when its content is there, and never waits for ever', async () => {

@@ -284,12 +284,16 @@ document.addEventListener('DOMContentLoaded', () => {
   document.head.append(drawerStyles);
   window.MiuUI.initPasswordControls();
 
+  // "Online now" counts whoever was here in the last six minutes, so one ping in four minutes is enough, for all tabs together.
+  const PING_EVERY = 4 * 60_000;
   const pingSiteVisitor = () => {
     if (document.visibilityState !== 'visible') return;
+    const who = document.cookie.length + (localStorage.getItem('miu:header-session') || '');
+    try { const last = JSON.parse(localStorage.getItem('miu:last-ping') || '[]'); if (last[0] === who && Date.now() - last[1] < PING_EVERY - 5000 && Date.now() >= last[1]) return; localStorage.setItem('miu:last-ping', JSON.stringify([who, Date.now()])); } catch { /* storage is optional */ }
     fetch('/api/site/visitor-ping', { method: 'POST', credentials: 'same-origin', keepalive: true }).catch(() => {});
   };
   pingSiteVisitor();
-  window.setInterval(pingSiteVisitor, 60_000);
+  window.setInterval(pingSiteVisitor, PING_EVERY);
   document.addEventListener('visibilitychange', pingSiteVisitor);
 
   window.MiuUI.initFormValidation();

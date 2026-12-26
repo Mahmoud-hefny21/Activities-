@@ -78,7 +78,7 @@ the update runs. If it did not change, nothing happens.
 
 ## Updating by hand
 
-Use **sync-original-database.sql** for an existing MIU v1 database from the original SQL Server schema or a later release through 023. It requires compatibility level 130 or later. A database with custom constraints, triggers or divergent tables needs separate review.
+Use **sync-original-database.sql** for an existing MIU v1 database from the original SQL Server schema or a later release through 025. It requires compatibility level 130 or later. A database with custom constraints, triggers or divergent tables needs separate review.
 
 1. Make a verified backup and test on a restored copy first. Pause app writes for the update. Index and constraint changes can lock tables.
 2. In SSMS, select the target database, verify its name and execute the entire file in a fresh query window. No other SQL file is required.
@@ -86,10 +86,10 @@ Use **sync-original-database.sql** for an existing MIU v1 database from the orig
 
 The script checks the platform version, runs the upgrade in one transaction and checks required column names and the scheduled status before committing. It rolls back on failure. It does not compare every data type or custom constraint. Existing rows that conflict with new unique indexes or constraints can prevent the upgrade.
 
-- Covers 002 through 023. The custom role rule in 008 supersedes 004. The destructive age cleanup in 017 is intentionally excluded. Legacy age data remains in place.
+- Covers 002 through 025. The custom role rule in 008 supersedes 004. The destructive age cleanup in 017 is intentionally excluded. Legacy age data remains in place.
 - **019 changes existing records.** Attendance waiting for Dean approval becomes approved under the SSO-final workflow. The script returns the number affected.
 - The script can be rerun. It refreshes public revision triggers and some checks, and processes any newly pending Dean attendance records.
-- 001-platform.sql is for an empty target only. The individual 018 to 023 files here are included for reference.
+- 001-platform.sql is for an empty target only. The individual files from 018 on are included for reference; `node scripts/build-original-sync.cjs` writes them all.
 - **023 adds the ClubMember table**: one row for each member of a club, linked to the club, the student account and the accepted application. Triggers keep it equal to the club lists and applications, whoever writes them. Nothing is removed: the list inside Club stays. To see a name, ID, major or phone the club wrote differently from the student account (nothing changes it by itself):
   `SELECT clubId, email, differs FROM dbo.ClubMemberSource WHERE differs IS NOT NULL;`
   A foreign key that existing rows break is printed as **NOT LINKED** and skipped; correct those rows and run the script again.
@@ -105,7 +105,8 @@ The script checks the platform version, runs the upgrade in one transaction and 
   ALTER TABLE dbo.GraduateCertificate DROP CONSTRAINT IF EXISTS FK_GraduateCertificate_graduateId, FK_GraduateCertificate_fileId;
   ALTER TABLE dbo.CertificateTemplate DROP CONSTRAINT IF EXISTS FK_CertificateTemplate_fileId;
   ```
-- To rebuild the standalone script from the repository, run `node scripts/build-original-sync.cjs`. The generator reads files only and writes the SQL file locally.
+- **024 adds the chats** (`ChatMessage`, `ChatFile`) and **025** lets each side delete a chat from its own list and the administrator mark one as read. New tables and empty columns only.
+- To rebuild the standalone script from the repository, run `node scripts/build-original-sync.cjs`. It reads files only and writes the SQL files of this folder.
 
 ## Shrinking images already stored in the database (optional)
 

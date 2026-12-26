@@ -80,7 +80,20 @@
   // "Am I signed in?" is asked again when the server could not answer for a moment (a restart, the database reconnecting):
   // every page reads a failed answer as signed out and would ask for a new sign-in.
   const SESSION_CHECK = /^\/api\/(?:site\/account-session|student-auth\/(?:session|profile)|club-auth\/session)$/;
-  const browserFetch = window.fetch.bind(window);
+  // Several parts of one page ask for the same thing while it opens. One good answer serves all of them:
+  // for a second while it opens, later only while it is on its way;
+  // whatever is sent (a save, a sign-out) makes the next question go to the server again.
+  const networkFetch = window.fetch.bind(window), asked = new Map();
+  const browserFetch = (input, init) => {
+    if ((init?.method || input.method || 'GET').toUpperCase() !== 'GET') { asked.clear(); return networkFetch(input, init).finally(() => asked.clear()); }
+    if (typeof input !== 'string' || !input.startsWith('/api/') || input.includes('stream') || init?.signal || init?.headers) return networkFetch(input, init);
+    if (!asked.has(input)) {
+      const answer = networkFetch(input, init), forget = () => { if (asked.get(input) === answer) asked.delete(input); };
+      asked.set(input, answer);
+      answer.then(response => response.ok && performance.now() < 8000 ? setTimeout(forget, 1000) : forget(), forget);
+    }
+    return asked.get(input).then(response => response.clone());
+  };
   const nativeFetch = async (input, init) => {
     let check = false;
     try {

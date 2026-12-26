@@ -1,5 +1,5 @@
 // The page at /dashboards/supervisor-dashboard.html, served by Express (services/platform/react-pages.js) from this file.
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FeedMedia } from '../../components/content/public-content.jsx';
 import { CollaboratorStatuses } from '../../components/content/collaboration.jsx';
@@ -303,6 +303,8 @@ function Speaker({ item, ctl }) {
 }
 
 function PanelContent({ panel, ctl }) {
+  // The cards are drawn after their numbers were reported: colour them now.
+  useLayoutEffect(() => { ['requests', 'speakerRequests'].forEach(section => window.dashboardUnread?.setOverview(section)); });
   if (panel === 'miuAttendance') {
     const reviews = ctl.miuReviews();
     return (
@@ -341,11 +343,11 @@ function PanelContent({ panel, ctl }) {
       ['reports', pendingLists.length, 'Attendance approvals', 'Approve club attendance'],
       ['miuAttendance', ctl.miuReviews().length, 'MIU event attendance', 'Approve check-ins']
     ];
-    const stat = (id, label, count, note) => <button className="overview-stat-card" type="button" data-panel={id} onClick={() => open(id)}><span>{label}</span><strong>{count}</strong><small>{note}</small></button>;
+    const stat = (id, label, count, note) => <button className="overview-stat-card" type="button" data-panel={id} onClick={() => open(id)}><span>{label}</span><strong data-attention={{ requests: 'requests', speakers: 'speakerRequests' }[id]}>{count}</strong><small>{note}</small></button>;
     return (
       <>
         <h2>Overview</h2>
-        <div className="supervisor-summary">
+        <div className="supervisor-summary number-cards">
           {stat('events', 'Events', club.events.length, 'Open club events')}
           {stat('requests', 'Pending club requests', pendingRequests, 'Review club submissions')}
           {stat('speakers', 'Speaker requests', pendingSpeakers, 'Review speaker proposals')}

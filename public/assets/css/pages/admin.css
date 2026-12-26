@@ -563,6 +563,9 @@
   .ad-lines li > div .ad-missing-note { color: var(--ad-warn); font-weight: 650; }
   /* One application */
   .ad-dialog.is-chat .ad-dialog-body { display: flex; flex-direction: column; padding: 0; overflow: hidden; }
+  .ad-dialog.is-finding .ad-dialog-body { padding: 14px; }
+  .is-finding .ad-search { flex: none; }
+  .is-finding .ad-chat-found { flex: 1 1 0; min-height: 0; overflow-y: auto; }
   .is-chat .chat { flex: 1 1 auto; }
   .is-chat .chat-messages { height: auto; }
   .ad-chat-who { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 12px 18px; border-bottom: 1px solid var(--ad-line); }
@@ -571,7 +574,10 @@
   .ad-chat-who dd { margin: 0; color: var(--ad-ink); font-size: 14px; font-weight: 650; overflow-wrap: anywhere; }
   .ad-chat-who .ad-error { flex: 1 1 100%; }
   .ad-dialog-body > .ad-search { max-width: none; }
-  .ad-dialog-body > .ad-search input { width: 100%; min-height: 46px; }
+  .ad-dialog-body > .ad-search input { min-height: 46px; }
+  .ad-list-lines { margin: 0; padding: 6px; border: 1px solid var(--ad-line); border-radius: 18px; background: var(--ad-surface); list-style: none; }
+  .ad-list-lines > li + li { border-top: 1px solid var(--ad-line); }
+  .ad-list-lines.ad-chat-found { padding: 0; border: 0; }
   .ad-chat-found { margin-top: 14px; }
   .ad-person { display: flex; align-items: center; gap: 18px; margin-bottom: 22px; }
   .ad-person .ad-avatar { display: grid; width: 92px; height: 92px; border-radius: 22px; font-size: 32px; }

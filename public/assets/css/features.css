@@ -421,24 +421,10 @@
 .committee-overview-panel > .committee-label { display: inline-block; margin-bottom: 4px; color: #7b2630; font-size: .7rem; font-weight: 800; letter-spacing: .09em; }
 .committee-overview-panel h2 { margin: 4px 0; color: #172033; font-size: 1.5rem; letter-spacing: -.02em; }
 .committee-overview-panel > p { margin: 0; color: var(--text-muted); font-size: .96rem; }
-.committee-overview-stats { margin-top: 15px; }
-.committee-overview-stats article { min-height: 96px; padding: 18px; border: 1px solid var(--border-color); border-top: 3px solid #c82027; border-radius: 16px; background: var(--bg-panel); box-shadow: var(--shadow-sm); }
-.committee-overview-stats article span { display: block; color: var(--text-muted); font-weight: 700; }
-.committee-overview-stats article strong { display: block; margin-top: 7px; color: #b51f25; font-size: 1.8rem; }
-.overview-stat-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-items: center; column-gap: 12px; min-height: 104px; padding: 12px 14px; border: 1px solid #dce2e9; border-top: 2px solid #8b1e27; border-radius: 9px; background: #fff; text-align: left; box-shadow: 0 1px 3px rgba(15, 23, 42, .035); cursor: pointer; transition: border-color .16s ease, box-shadow .16s ease; }
-.overview-stat-card:hover { border-color: #c9a5a8; box-shadow: 0 4px 12px rgba(15, 23, 42, .07); }
-.overview-stat-card > span { grid-column: 1; grid-row: 1; min-width: 0; color: #334155; font-size: .87rem; font-weight: 700; }
-.overview-stat-card > strong { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; color: #172033; font-size: 1.5rem; line-height: 1.1; }
-.overview-stat-card > small { grid-column: 1 / -1; grid-row: 2; align-self: end; margin-top: auto; padding-top: 7px; color: #64748b; font-size: .74rem; font-weight: 500; }
 .president-dashboard-section .stat-box { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto 1fr; align-items: center; column-gap: 12px; row-gap: 0; }
 .president-dashboard-section .stat-box > span { grid-column: 1; grid-row: 1; min-width: 0; }
 .president-dashboard-section .stat-box > strong { grid-column: 2; grid-row: 1; justify-self: end; }
-.committee-overview-panel:not(.sso-hero) > .committee-overview-stats { order: 4; }
-.overview-stat-card:focus-visible, .committee-sidebar-link:focus-visible { outline: 3px solid #9a2630; outline-offset: 2px; }
-:root[data-theme="dark"] .overview-stat-card { background: var(--bg-panel); border-color: var(--border-color); color: var(--text-main); }
-:root[data-theme="dark"] .overview-stat-card > span { color: var(--text-main); }
-:root[data-theme="dark"] .overview-stat-card > strong { color: #f1b4b7; }
-:root[data-theme="dark"] .overview-stat-card > small { color: var(--text-muted); }
+.committee-sidebar-link:focus-visible { outline: 3px solid #9a2630; outline-offset: 2px; }
 .committee-requests-section { min-height: 180px; }
 .committee-dashboard-layout > #committee-overview { align-self: stretch; min-height: 0; margin-bottom: 0; box-sizing: border-box; padding: 20px 24px; border-radius: 16px; }
 .committee-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 13px; padding-bottom: 13px; border-bottom: 1px solid var(--border-color, #e2e7ed); }
@@ -1515,9 +1501,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
 .committee-sidebar.is-arranged .committee-sidebar-link:is(.is-active, [aria-current="page"]) { background: var(--primary-50); color: var(--primary-800); font-weight: 700; box-shadow: none; }
 .committee-sidebar.is-arranged .committee-sidebar-link:is(.is-active, [aria-current="page"]) .sidebar-icon { color: var(--primary-700); }
 .committee-sidebar.is-arranged .committee-sidebar-link:is(.is-active, [aria-current="page"])::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 3px; background: var(--primary-700); }
-.overview-stat-card { text-decoration: none; color: inherit; }
-.overview-stat-card.has-items { background: #fffbeb; border-color: #f59e0b; }
-:root[data-theme="dark"] .overview-stat-card.has-items { background: rgba(217, 119, 6, .12); }
 @media (max-width: 1024px) {
   .committee-sidebar.is-arranged.mobile-dashboard-drawer > .committee-sidebar-link { justify-content: flex-start !important; text-align: left !important; border: 0 !important; }
 }
@@ -1541,21 +1524,12 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
   .committee-top :is(h1, h2):not(.miu-ref-hero-title) { font-size: clamp(1.1rem, 4.4vw, 1.45rem); line-height: 1.25; }
   .committee-top .top-actions > * { min-height: 40px; padding: 8px 14px; }
   /* Overview cards: small tiles, several per row; the ones waiting for you come first. */
-  .committee-overview-stats, .committee-overview-stats:is(.overview-grid-2, .overview-grid-3, .overview-grid-4) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-  .committee-overview-stats .overview-stat-card { min-height: 0; grid-template-rows: auto auto; padding: 12px; border-radius: 12px; }
-  .committee-overview-stats .overview-stat-card > strong { font-size: 1.6rem; }
-  .committee-overview-stats .overview-stat-card > small { padding-top: 4px; font-size: .72rem; line-height: 1.3; }
-  .committee-overview-stats .overview-stat-card.is-zero { opacity: .72; border-top-color: var(--border-color, #dce2e9); }
-  .committee-overview-stats .overview-stat-card.is-waiting { order: -1; background: #fffbeb; border-color: #f59e0b; border-top-color: #d97706; }
-  :root[data-theme="dark"] .committee-overview-stats .overview-stat-card.is-waiting { background: rgba(217, 119, 6, .14); }
   /* Leave room so the floating chat button never covers a card. */
   .committee-dashboard-layout { padding-bottom: 72px; }
   /* Request popups use the full screen width. */
   .status-overview-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); }
 }
 @media (max-width: 640px) {
-  .committee-overview-stats .overview-stat-card > span { font-size: .8rem; }
-  .committee-overview-stats .overview-stat-card > strong { font-size: 1.4rem; }
   .committee-top .top-actions > * { flex: 1; }
 }
 @media (max-width: 1024px) {
@@ -1651,9 +1625,6 @@ body :is(button[aria-label*="close" i], button[aria-label*="exit" i], button[tit
   .committee-card > .committee-top:has(> .top-actions):not(:has(#openContentStudioBtn)) .top-actions > * { flex: 0 0 auto; width: auto !important; min-height: 40px; padding: 8px 14px; }
 }
 /* Small phones: one overview card per row (title and hint on the left, number on the right), so words never break. */
-@media (max-width: 420px) {
-  .committee-overview-stats .overview-stat-card { min-height: 64px; }
-}
 
 /* Club view: status as a small coloured dot with text (home cards keep their pill). */
 .detail-status-dot { display: inline-flex; align-items: center; gap: 6px; color: var(--text-main, #172033); font-size: .82rem; font-weight: 700; text-transform: capitalize; }

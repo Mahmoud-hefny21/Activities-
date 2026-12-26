@@ -225,7 +225,7 @@ const compare = (a, b) => typeof a === 'number' && typeof b === 'number' ? a - b
 // rows, columns [{ key, label, cell(row), sort(row), align }], filters [{ key, label, all, options, test(row, value), tabs }],
 // search(row) → values, actions(row) → menu items, onOpen(row), bulk(rows, clear) → buttons,
 // tools: more controls in the toolbar, or a function (view, change) → controls.
-export function DataList({ rows, columns, getKey = row => row.id, search, searchLabel = 'Search', filters = [], sort = '', actions, onOpen, bulk, noun = ['record'], pageSize = 50, empty, tools, note }) {
+export function DataList({ rows, columns, getKey = row => row.id, search, searchLabel = 'Search', filters = [], sort = '', actions, onOpen, bulk, noun = ['record'], pageSize = 50, empty, tools, note, line }) {
   const [view, setView] = useAddress({ q: '', sort, page: '1', ...Object.fromEntries(filters.map(filter => [filter.key, filter.initial || ''])) });
   const [chosen, setChosen] = useState(() => new Set());
   const box = useRef(null), top = useRef(null);
@@ -266,6 +266,7 @@ export function DataList({ rows, columns, getKey = row => row.id, search, search
     <p className="ad-count" aria-live="polite">{filtered ? `${number(found.length)} of ${number(rows.length)} ${many}` : `${number(rows.length)} ${rows.length === 1 ? one : many}`}
       {filtered && <button type="button" className="ad-link" onClick={() => change(Object.fromEntries(['q', ...filters.map(filter => filter.key)].map(key => [key, ''])))}>Clear filters</button>}{note && <span>{note}</span>}</p>
     {!found.length ? (filtered || !empty ? <Empty title={rows.length ? `No ${many} match` : `No ${many} yet`}>{rows.length ? 'Try another word or clear the filters.' : null}</Empty> : empty)
+      : line ? <ul className="ad-list-lines">{shown.map(line)}</ul>
       : <div className="ad-table-wrap"><table className="ad-table">
         <thead><tr>
           {bulk && <th className="ad-check"><input type="checkbox" aria-label={`Select all ${number(found.length)} ${many}`} checked={selected.length === found.length} ref={input => { if (input) input.indeterminate = selected.length > 0 && selected.length < found.length; }}

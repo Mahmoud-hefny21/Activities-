@@ -1,5 +1,7 @@
 // Every conversation of the site: a student with the administrator ("Help & support"), and a club's president or vice
-// president with their Faculty Advisor or another office of the approval team. Only the two sides can open one, and the administrator, who reads the clubs' conversations without writing in them or marking them as read.
+// president with their Faculty Advisor or another office of the approval team. Only the two sides can open one, and the administrator, who looks at the clubs' conversations without writing in them or marking them as read for the office.
+// Deleting takes a conversation off the list of the side that deleted it: the messages stay for the other side, and a new one brings it back.
+// In an office's dashboard ("open as") the administrator writes as that office; what they wrote is saved with their own address (author).
 // The browser side is client/components/shared/chats.jsx.
 const { createHash } = require('node:crypto');
 const documents = require('../../database/document');
@@ -28,6 +30,10 @@ const schema = new documents.Schema({
   key: { type: String, required: true, unique: true, maxlength: 340 }, // made by the browser: sending again never saves twice
   readAt: { type: Date, default: null }, // the other side opened it
   endedAt: { type: Date, default: null }, // the chat this message is in was ended
+  personDeletedAt: { type: Date, default: null }, // off the list of this side
+  officeDeletedAt: { type: Date, default: null },
+  adminDeletedAt: { type: Date, default: null }, // the administrator looking at a club's conversation with an office
+  adminReadAt: { type: Date, default: null },
   personReaction: { type: String, default: '', maxlength: 8 },
   officeReaction: { type: String, default: '', maxlength: 8 }
 }, { timestamps: true });
@@ -63,16 +69,24 @@ function registerChats(app, { StudentAccount, ClubAccount, Club, AccountPhoto, c
     student: async (req, res) => { const email = (req.studentAccount || await getStudent(req, res))?.email; return !email ? { refused: 401 } : { me: 'person', email, scope: { office: 'admin', clubId: 0, email }, may: () => true }; },
     admin: async () => ({ me: 'office', admin: true, email: adminEmail().toLowerCase() || 'admin', scope: {}, may: () => true }),
     club: async (req, res) => {
-      const account = await getAccount(req, res), role = account?.role, email = String(account?.email || '').toLowerCase(), readOnly = isActing(req);
+      const account = await getAccount(req, res), role = account?.role, email = String(account?.email || '').toLowerCase(), acting = isActing(req);
       if (!account) return { refused: 401 };
-      if (LEADERS.includes(role) && account.clubId) return { me: 'person', email, clubId: account.clubId, readOnly, scope: { clubId: account.clubId, email }, may: thread => thread.office === 'admin' || CLUB_OFFICES.includes(thread.office) };
-      if (role === 'supervisor') { const clubs = (account.assignedClubIds || []).map(Number); return { me: 'office', office: role, email, clubs, readOnly, scope: { office: role, staff: email }, may: thread => clubs.includes(thread.clubId) }; }
-      if (CLUB_OFFICES.includes(role)) return { me: 'office', office: role, email, readOnly, scope: { office: role }, may: thread => thread.clubId > 0 };
+      if (LEADERS.includes(role) && account.clubId) {
+        // A club's leader is a student: nobody writes in their name, the administrator only reads.
+        const leader = acting ? (await staffAccounts()).find(item => item.role === role && item.clubId === account.clubId)?.email || '' : email;
+        return { me: 'person', email: leader, clubId: account.clubId, readOnly: acting, scope: { clubId: account.clubId, email: leader }, may: thread => thread.office === 'admin' || CLUB_OFFICES.includes(thread.office) };
+      }
+      if (role === 'supervisor') { const clubs = (account.assignedClubIds || []).map(Number); return { me: 'office', office: role, email, clubs, acting, scope: { office: role, ...(!acting && { staff: email }) }, may: thread => clubs.includes(thread.clubId) }; }
+      if (CLUB_OFFICES.includes(role)) return { me: 'office', office: role, email, scope: { office: role }, may: thread => thread.clubId > 0 };
       return { refused: 403 };
     }
   };
   const allowed = (viewer, thread) => Object.entries(viewer.scope).every(([key, value]) => thread[key] === value) && viewer.may(thread);
-  const writes = (viewer, thread) => !viewer.readOnly && (!viewer.admin || thread.office === 'admin');
+  const watches = (viewer, thread) => Boolean(viewer.admin) && thread.office !== 'admin';
+  const writes = (viewer, thread) => !viewer.readOnly && !watches(viewer, thread);
+  // The list belongs to its owner: nobody in their place deletes from it or marks as read.
+  const owns = viewer => !viewer.readOnly && !viewer.acting;
+  const deletedAt = (viewer, thread) => `${watches(viewer, thread) ? 'admin' : viewer.me}DeletedAt`;
 
   const staffAccounts = async () => (await ClubAccount.find({}).select('email role clubId committee assignedClubIds roleAssignments').lean())
     .flatMap(account => staffRoleAssignments(account).map(item => ({ ...item, email: account.email.toLowerCase() })));
@@ -80,18 +94,25 @@ function registerChats(app, { StudentAccount, ClubAccount, Club, AccountPhoto, c
   async function contacts(viewer, query = '') {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean), fits = (...values) => words.every(word => values.join(' ').toLowerCase().includes(word));
     if (viewer.admin) {
-      if (words.join('').length < 2) return [];
-      // shortcut: reads every student's name for one search, move the match into SQL if there are ever tens of thousands
-      return (await StudentAccount.find({}).select('email name universityId').lean())
-        .filter(item => fits(item.name, item.email, displayMiuId(item.universityId, item.email))).slice(0, 8).map(item => ({ office: 'admin', clubId: 0, email: item.email, staff: '' }));
+      // The clubs' leaders at once; students only by a search.
+      const [clubs, staff, students] = await Promise.all([Club.find({ archivedAt: null }).select('id name').lean(), staffAccounts(),
+        // shortcut: reads every student's name for one search, move the match into SQL if there are ever tens of thousands
+        words.join('').length < 2 ? [] : StudentAccount.find({}).select('email name universityId').lean()]);
+      const club = new Map(clubs.map(item => [item.id, item.name])), name = new Map(students.map(item => [item.email, item.name]));
+      const leaders = staff.filter(item => LEADERS.includes(item.role) && club.has(item.clubId) && fits(club.get(item.clubId), name.get(item.email), item.email))
+        .sort((a, b) => club.get(a.clubId).localeCompare(club.get(b.clubId)) || a.role.localeCompare(b.role)).map(item => ({ office: 'admin', clubId: item.clubId, email: item.email, staff: '' }));
+      return [...new Map(leaders.map(thread => [idOf(thread), thread])).values(), ...students.filter(item => fits(item.name, item.email, displayMiuId(item.universityId, item.email))).slice(0, 8)
+        .map(item => ({ office: 'admin', clubId: 0, email: item.email, staff: '' }))];
     }
     if (viewer.scope.office === 'admin') return [{ ...viewer.scope, staff: '' }];
     const staff = await staffAccounts();
     if (viewer.me === 'person') return ['admin', ...CLUB_OFFICES].flatMap(office => office !== 'supervisor' ? [{ office, clubId: viewer.clubId, email: viewer.email, staff: '' }]
       : [...new Set(staff.filter(item => item.role === office && item.assignedClubIds.includes(viewer.clubId)).map(item => item.email))].map(email => ({ office, clubId: viewer.clubId, email: viewer.email, staff: email })));
     const open = new Set((await Club.find({ archivedAt: null }).select('id').lean()).map(club => club.id));
+    // The Faculty Advisor's name in the conversation is always the club's own advisor, also for the administrator in their place.
+    const advisors = clubId => viewer.acting ? staff.filter(item => item.role === 'supervisor' && item.assignedClubIds.includes(clubId)).map(item => item.email) : [viewer.email];
     const leaders = staff.filter(item => LEADERS.includes(item.role) && open.has(item.clubId) && (!viewer.clubs || viewer.clubs.includes(item.clubId)))
-      .map(item => ({ office: viewer.office, clubId: item.clubId, email: item.email, staff: viewer.office === 'supervisor' ? viewer.email : '' }));
+      .flatMap(item => (viewer.office === 'supervisor' ? advisors(item.clubId) : ['']).map(staff => ({ office: viewer.office, clubId: item.clubId, email: item.email, staff })));
     return [...new Map(leaders.map(thread => [idOf(thread), thread])).values()]; // a role given twice is one person
   }
   // The other side of each conversation, in words.
@@ -102,9 +123,9 @@ function registerChats(app, { StudentAccount, ClubAccount, Club, AccountPhoto, c
       clubIds.length ? Club.find({ id: { $in: clubIds } }).select('id name').lean() : [], clubIds.length && viewer.me === 'office' ? staffAccounts() : []]);
     const account = new Map(accounts.map(item => [item.email, item])), photo = new Map(photos.map(item => [item.email, item.url])), club = new Map(clubs.map(item => [item.id, item.name]));
     return threads.map(({ thread, rows = [] }) => {
-      const person = account.get(thread.email) || {}, office = ROLE_NAMES[thread.office], last = rows.at(-1);
+      const person = account.get(thread.email) || {}, office = ROLE_NAMES[thread.office], last = rows.at(-1), unseen = watches(viewer, thread) ? rows.filter(row => !row.adminReadAt) : [];
       const role = staff.find(item => item.email === thread.email && item.clubId === thread.clubId && LEADERS.includes(item.role))?.role;
-      return { id: idOf(thread), office, club: club.get(thread.clubId) || '', email: thread.email, canWrite: writes(viewer, thread), waiting: waiting(rows, viewer.me), fresh: unread(rows, viewer.me),
+      return { id: idOf(thread), office, club: club.get(thread.clubId) || '', email: thread.email, canWrite: writes(viewer, thread), owns: owns(viewer), waiting: unseen.length || waiting(rows, viewer.me), fresh: unseen.length > 0 || !watches(viewer, thread) && unread(rows, viewer.me),
         title: viewer.me === 'person' ? office : person.name || thread.email,
         note: viewer.me === 'person' ? account.get(thread.staff)?.name || thread.staff : thread.clubId ? [club.get(thread.clubId), ROLE_NAMES[role]].filter(Boolean).join(' · ') : thread.email,
         photo: viewer.me === 'person' ? '' : photo.get(thread.email) || '',
@@ -113,7 +134,7 @@ function registerChats(app, { StudentAccount, ClubAccount, Club, AccountPhoto, c
         last: last ? { mine: last.from === viewer.me, text: last.text || last.fileName, at: last.createdAt } : null };
     });
   }
-  const rowsOf = thread => model.find(keysOf(thread)).sort({ createdAt: 1 }).lean();
+  const rowsOf = async (viewer, thread) => (await model.find(keysOf(thread)).sort({ createdAt: 1 }).lean()).filter(row => !row[deletedAt(viewer, thread)]);
 
   async function notify(viewer, thread, row) {
     const [me] = await described({ me: viewer.me === 'person' ? 'office' : 'person', scope: {} }, [{ thread }]), chat = `chat=${encodeURIComponent(idOf(thread))}`;
@@ -128,7 +149,7 @@ function registerChats(app, { StudentAccount, ClubAccount, Club, AccountPhoto, c
   }
 
   const refuse = (status, message) => { throw Object.assign(new Error(message), { status }); };
-  const route = (side, work) => async (req, res) => {
+  const route = (side, work, may = writes) => async (req, res) => {
     res.set('Cache-Control', 'no-store');
     try {
       if (!databaseReady()) refuse(503, 'Chat is temporarily unavailable. Try again.');
@@ -137,7 +158,7 @@ function registerChats(app, { StudentAccount, ClubAccount, Club, AccountPhoto, c
       if (viewer.refused) refuse(viewer.refused, 'You cannot open this chat.');
       const thread = !req.params.id ? null : side === 'student' && req.params.id === 'admin' ? { ...viewer.scope, staff: '' } : threadOf(req.params.id);
       if (req.params.id && (!thread || !allowed(viewer, thread))) refuse(403, 'You cannot open this chat.');
-      if (thread && req.method !== 'GET' && !writes(viewer, thread)) refuse(403, 'You can read this chat only.');
+      if (thread && req.method !== 'GET' && !may(viewer, thread)) refuse(403, 'You can read this chat only.');
       const body = req.body || {}; req.body = {}; // the activity log keeps the fields of a request, never what a chat says
       await work(req, res, viewer, thread, body);
     } catch (error) {
@@ -151,7 +172,7 @@ function registerChats(app, { StudentAccount, ClubAccount, Club, AccountPhoto, c
   async function conversations(viewer) {
     const threads = new Map();
     for (const row of await model.find(viewer.scope).sort({ createdAt: 1 }).lean()) {
-      if (!allowed(viewer, keysOf(row))) continue;
+      if (!allowed(viewer, keysOf(row)) || row[deletedAt(viewer, row)]) continue;
       const id = idOf(row); if (!threads.has(id)) threads.set(id, { thread: keysOf(row), rows: [] }); threads.get(id).rows.push(row);
     }
     return [...threads.values()];
@@ -176,9 +197,9 @@ function registerChats(app, { StudentAccount, ClubAccount, Club, AccountPhoto, c
       res.json((await described(viewer, await conversations(viewer))).sort((a, b) => new Date(b.last.at) - new Date(a.last.at)));
     }));
     app.get(`${base}/contacts`, guard, route(side, async (req, res, viewer) =>
-      res.json(viewer.readOnly ? [] : await described(viewer, (await contacts(viewer, String(req.query.q || '').slice(0, 100))).map(thread => ({ thread }))))));
+      res.json(await described(viewer, (await contacts(viewer, String(req.query.q || '').slice(0, 100))).map(thread => ({ thread }))))));
     app.get(`${base}/:id`, guard, route(side, async (req, res, viewer, thread) => {
-      const rows = await rowsOf(thread), version = createHash('sha1').update(JSON.stringify(rows.map(shown))).digest('base64url');
+      const rows = await rowsOf(viewer, thread), version = createHash('sha1').update(JSON.stringify(rows.map(shown))).digest('base64url');
       if (req.query.seen === version) return res.json({ same: true }); // asked again and nothing is new: one small answer
       const [about] = await described(viewer, [{ thread, rows }]);
       if (viewer.admin && !thread.clubId) about.facts.push(['Clubs', (await clubsOf({ email: thread.email })).map(item => item.join(', ')).join(' · ') || 'None']);
@@ -220,9 +241,16 @@ function registerChats(app, { StudentAccount, ClubAccount, Club, AccountPhoto, c
       res.end(Buffer.from(file.data, 'base64'));
     }));
     app.put(`${base}/:id/read`, guard, route(side, async (req, res, viewer, thread, body) => {
-      await model.updateMany({ ...keysOf(thread), from: viewer.me === 'person' ? 'office' : 'person', readAt: null, createdAt: seen(body) }, { $set: { readAt: new Date() } });
+      if (viewer.acting) return res.json({ saved: true }); // the advisor has not seen it
+      const field = watches(viewer, thread) ? 'adminReadAt' : 'readAt';
+      await model.updateMany({ ...keysOf(thread), ...(field === 'readAt' && { from: viewer.me === 'person' ? 'office' : 'person' }), [field]: null, createdAt: seen(body) }, { $set: { [field]: new Date() } });
       res.json({ saved: true });
-    }));
+    }, viewer => !viewer.readOnly));
+    app.put(`${base}/:id/delete`, guard, route(side, async (req, res, viewer, thread, body) => {
+      const field = deletedAt(viewer, thread);
+      await model.updateMany({ ...keysOf(thread), [field]: null, createdAt: seen(body) }, { $set: { [field]: new Date() } });
+      res.json({ saved: true });
+    }, owns));
     app.put(`${base}/:id/end`, guard, route(side, async (req, res, viewer, thread, body) => {
       await model.updateMany({ ...keysOf(thread), endedAt: null, createdAt: seen(body) }, { $set: { endedAt: new Date() } });
       res.json({ saved: true });

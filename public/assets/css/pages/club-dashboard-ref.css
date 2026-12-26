@@ -151,8 +151,8 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 
 /* Coloured stat tiles: icon on the left, number above the label */
 #headDashboardView .president-dashboard-section .stats-row .stat-box {
-  --tile-bg: var(--cd-blush);
-  --tile-fg: var(--cd-burgundy);
+  --tile-bg: #e8f0fd;
+  --tile-fg: #1d4ed8;
   --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8' r='3'/%3E%3Cpath d='M3 20v-1a6 6 0 0 1 12 0v1M16 4a3 3 0 0 1 0 6M21 20v-1a5 5 0 0 0-3-4.6'/%3E%3C/svg%3E");
   display: grid !important;
   grid-template-columns: 42px minmax(0, 1fr);
@@ -190,7 +190,10 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   --tile-bg: #fdf4e3; --tile-fg: #c27a12;
   --tile-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E");
 }
-:root[data-theme="dark"] #headDashboardView .president-dashboard-section .stats-row .stat-box { --tile-bg: var(--bg-soft) !important; }
+:root[data-theme="dark"] #headDashboardView .president-dashboard-section .stats-row .stat-box { --tile-bg: var(--bg-soft) !important; --tile-fg: #93c5fd; }
+:root[data-theme="dark"] #headDashboardView .president-dashboard-section .stats-row .stat-box:nth-child(2) { --tile-fg: #86efac; }
+:root[data-theme="dark"] #headDashboardView .president-dashboard-section .stats-row .stat-box:nth-child(3) { --tile-fg: #f48a97; }
+:root[data-theme="dark"] #headDashboardView .president-dashboard-section .stats-row .stat-box:nth-child(4) { --tile-fg: #fcd34d; }
 :root[data-theme="dark"] #headDashboardView .president-dashboard-section .stats-row .stat-box strong { color: var(--text-main) !important; }
 
 /* Quick actions: burgundy cards with a glass icon tile */
@@ -551,12 +554,14 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
   #headDashboardView .president-quick-actions .president-quick-card[data-quick-section="presidentApplicantsPanel"] { --qa-bg: #e9f6ee; --qa-fg: #16794c; }
   #headDashboardView .president-quick-actions .president-quick-card[href*="post-event"] { --qa-bg: #fdf4e3; --qa-fg: #c27a12; }
   #headDashboardView .president-quick-actions .president-quick-card[data-club-qr-open] { --qa-bg: #e8f0fd; --qa-fg: #1d4ed8; }
+  #headDashboardView .president-quick-actions .president-quick-card[data-open-chats] { --qa-bg: #f3eefd; --qa-fg: #6d3fc4; }
   :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card { --qa-bg: var(--bg-soft); }
   :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[href*="event-form"] { --qa-fg: var(--miu-dark-accent); }
   :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[href*="club-content"] { --qa-fg: #a5b4fc; }
   :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[data-quick-section="presidentApplicantsPanel"] { --qa-fg: #86efac; }
   :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[href*="post-event"] { --qa-fg: #fcd34d; }
   :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[data-club-qr-open] { --qa-fg: #93c5fd; }
+  :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[data-open-chats] { --qa-fg: #c4b5fd; }
   :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-text > strong { color: var(--text-main) !important; }
   #headDashboardView .approval-checkpoints { padding: 12px; border-radius: 16px; }
   /* Student dashboard */

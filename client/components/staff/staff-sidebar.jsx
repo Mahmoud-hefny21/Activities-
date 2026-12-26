@@ -145,35 +145,11 @@ function connectStaffSidebar(sidebar, setSection) {
   observer.takeRecords();
   sectionObserver.observe(sidebar, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
 
-  // Overview cards: mark the ones waiting for this reviewer so phones and tablets show them first.
-  const markCards = () => document.querySelectorAll('.committee-overview-stats .overview-stat-card').forEach((card) => {
-    const count = Number((card.querySelector('strong')?.textContent || '').replace(/[^0-9]/g, '')) || 0;
-    const hasNumber = /\d/.test(card.querySelector('strong')?.textContent || '');
-    card.classList.toggle('is-waiting', count > 0);
-    card.classList.toggle('is-zero', hasNumber && count === 0);
-  });
-  const statsSelector = '.committee-overview-stats';
-  let overviewFrame;
-  const overviewObserver = new MutationObserver(records => {
-    if (overviewFrame || !records.some(({ target, addedNodes }) =>
-      (target.parentElement?.closest(statsSelector) || target.closest?.(statsSelector)) ||
-      [...addedNodes].some(node => node.matches?.(statsSelector) || node.querySelector?.(statsSelector))
-    )) return;
-    overviewFrame = requestAnimationFrame(() => {
-      overviewFrame = null;
-      markCards();
-    });
-  });
-  overviewObserver.observe(document.querySelector('main') || document.body, { subtree: true, childList: true, characterData: true });
-  markCards();
-
   return () => {
     observer.disconnect();
     sectionObserver.disconnect();
     cancelAnimationFrame(sectionFrame);
-    overviewObserver.disconnect();
     cancelAnimationFrame(frame);
-    cancelAnimationFrame(overviewFrame);
   };
 }
 

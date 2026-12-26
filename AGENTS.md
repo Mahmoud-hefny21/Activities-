@@ -88,9 +88,10 @@ anything users see or do. Read all of this before changing code.
   Everything else is a notification: on the site, and a push through OneSignal (`createWorkflowPusher`). Nothing is sent when someone applies to a club.
 - Chats: a student with the administrator ("Help & support" on the profile, in Admin the tool of the same name) and a club's president or vice president
   with the offices of the approval team. `services/platform/chats.js` is the server and decides alone who may open one (`viewers`, `allowed`, `writes`): only the two
-  sides, and the administrator, who reads club chats without writing or marking them as read. The browser side is `client/components/shared/chats.jsx` (load, send, end, the popup and the
+  sides, and the administrator, who looks at club chats without writing in them or marking them as read for the office (`adminReadAt` is only for their own list). Opening a dashboard "as" an office, they write as that office.
+  Any office writes to any club, the Faculty Advisor only to their own clubs, a club only to its own advisor, the administrator to any club or student ("Start chat"). The browser side is `client/components/shared/chats.jsx` (load, send, end, the popup and the
   numbers) and `chat.jsx` (how it looks). A number is red while a message is unseen and yellow while it has no answer; `layout.js` asks for them every half minute.
-  Nothing is deleted: ending only closes a chat. Files are checked by their first bytes and kept in `ChatFile` (migration 024). A new chat for another role goes through the same files.
+  No message is deleted: ending only closes a chat, and "Delete" takes it off the list of the side that pressed it (`personDeletedAt`, `officeDeletedAt`, `adminDeletedAt`, migration 025) until a new message. Files are checked by their first bytes and kept in `ChatFile` (migration 024). A new chat for another role goes through the same files.
 - `services/security/message-filter.js` refuses insults (Arabic, English, Franco) and spam in chats and in the comments of the Feed, stories and evaluations.
 - Dates and times on the site come from `dateTime`, `clockTime`, `shortDate` and `timeAgo` in `client/lib/helpers.js` (12 hours, no seconds). A club's Open / Closed / Full badge is `.status-pill.club-state`.
 - A person added to an event's attendance after it ended (`addLate`) waits for the Faculty Advisor's accept or decline; the list cannot be approved before that.
@@ -113,7 +114,7 @@ anything users see or do. Read all of this before changing code.
   (`await confirmAction(...)`). Never use `window.confirm`.
 - The approval team's seven dashboards (PR, English, Dean, Faculty Advisor, Security, SSO, MIU Events) share one design:
   `client/components/shared/staff-dashboard.jsx` (`ApprovalPage` is the whole page; menu lines, number cards, banner
-  and the panels they share are there too) and `public/assets/css/staff-dashboard.css`. Change those two files, not the
+  and the panels they share are there too) and `public/assets/css/staff-dashboard.css`, and `number-cards.css` for the number cards. Change those files, not the
   single pages; a dashboard file only lists its own menu, cards and dialogs. The club dashboard is separate: one page
   (`client/views/index.jsx`) for the president, vice president and committee heads; `club-portal.jsx` shows each their tools. `staff-sidebar.jsx` joins related sidebar tools into sections with tabs
   (`SECTIONS`); the original links stay in the sidebar, hidden, because panels, badges and Back use them.

@@ -39,7 +39,7 @@ export function Chat({ thread, messages, me, empty, note, closed, newFrom, fileU
   useLayoutEffect(() => { list.current.scrollTop = list.current.scrollHeight; }, [messages.length, outbox.length, Boolean(closed)]);
   // The keyboard of a phone covers the page without resizing it: the popup follows what is left of the screen.
   useLayoutEffect(() => {
-    const view = window.visualViewport, dialog = list.current.closest('dialog.site-dialog');
+    const view = window.visualViewport, dialog = list.current.closest('dialog');
     if (!view || !dialog) return undefined;
     const fit = () => {
       dialog.style.setProperty('--chat-top', `${Math.round(view.offsetTop)}px`); dialog.style.setProperty('--chat-room', `${Math.round(view.height)}px`);
@@ -51,6 +51,8 @@ export function Chat({ thread, messages, me, empty, note, closed, newFrom, fileU
   }, []);
   // The box keeps its size: older lines go up, and the line being written stays in view.
   useLayoutEffect(() => { const field = box.current; if (field && field.selectionEnd === text.length) field.scrollTop = field.scrollHeight; }, [text]);
+  // Something is unsaved only while it stands in the box: closing after a message was sent asks nothing.
+  useLayoutEffect(() => { const form = box.current?.form; if (form) form.dataset.miuDirty = String(Boolean(text.trim() || file)); }, [text, file]);
   useLayoutEffect(() => { list.current.querySelector('.chat-reactions')?.scrollIntoView({ block: 'nearest' }); }, [open]);
   async function deliver(item) {
     change(items => [...items.filter(other => other.key !== item.key), { ...item, state: 'sending' }]);
@@ -138,7 +140,7 @@ export function Chat({ thread, messages, me, empty, note, closed, newFrom, fileU
       {problem && <p className="chat-problem" role="alert">{problem}</p>}
       <input ref={pick} type="file" hidden onChange={chosen} />
       <button type="button" className="chat-tool" aria-label="Attach a file" aria-expanded={open === 'attach'} onClick={() => toggle('attach')}><Svg><path d="M12 5v14M5 12h14" /></Svg></button>
-      <div className="chat-write">
+      <div className="chat-write" onClick={event => event.target === event.currentTarget && box.current.focus()}>
         <textarea ref={box} aria-label="Write a message" placeholder="Write a message" value={text} maxLength="1000" rows="1" onKeyDown={enter} onChange={event => setText(event.target.value)} />
         <button type="button" className="chat-tool" aria-label="Emoji" aria-expanded={open === 'emoji'} onClick={() => toggle('emoji')}>{SMILE}</button>
       </div>

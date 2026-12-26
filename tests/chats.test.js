@@ -70,15 +70,33 @@ test('chat: only the two sides and the administrator open a conversation', async
   assert.deepEqual((await call('adv2@x', 'club', 'GET')).data, []);
   assert.deepEqual((await call('pr@x', 'club', 'GET')).data.map(item => item.last.text), ['For PR only']);
   assert.equal(chats.rows.length, 2);
-  // The administrator reads it, leaves no "read" and cannot write in it. "Open as" the same.
+  // The administrator reads it, leaves no "read" and cannot write in it.
   assert.equal((await call('admin', 'admin', 'GET', `/${pr}`)).data.canWrite, false);
-  for (const [path, body, method = 'PUT'] of [['/read', { until: new Date() }], ['', { text: 'x', key: 'from-admin' }, 'POST'], ['/end', { until: new Date() }]]) assert.equal((await call('admin', 'admin', method, `/${pr}${path}`, body)).status, 403);
-  assert.equal((await call('pr@x', 'club', 'PUT', `/${pr}/read`, { until: new Date() }, { 'x-acting': '1' })).status, 403);
+  for (const [path, body, method = 'PUT'] of [['', { text: 'x', key: 'from-admin' }, 'POST'], ['/end', { until: new Date() }]]) assert.equal((await call('admin', 'admin', method, `/${pr}${path}`, body)).status, 403);
   assert.ok(chats.rows.every(row => !row.readAt));
   const inbox = async user => (await (await call(user, 'inbox', 'GET')).data);
   assert.deepEqual(await inbox('pr@x'), { student: { fresh: 0, open: 0 }, club: { fresh: 1, open: 0 } });
   assert.deepEqual(await inbox('nobody'), { student: { fresh: 0, open: 0 }, club: { fresh: 0, open: 0 } });
   assert.equal((await call('admin', 'admin', 'GET', '?count=1')).data.fresh, 0, 'nothing in the clubs waits for the administrator');
+});
+
+test('chat: in an office\'s dashboard the administrator writes to any club as that office; in a club\'s, only reads', async t => {
+  const { call, contact, say, chats, pushed } = await site(t), as = { 'x-acting': '1' };
+  for (const office of ['pr@x', 'english@x', 'dean@x', 'sso@x']) {
+    const clubs = (await call(office, 'club', 'GET', '/contacts', undefined, as)).data;
+    assert.deepEqual(clubs.map(item => item.email).sort(), ['pres1@x', 'pres2@x', 'vice1@x'], office);
+    assert.equal((await call(office, 'club', 'POST', `/${clubs[0].id}`, { text: `From ${office}`, key: 'acting-1' }, as)).status, 201, office);
+  }
+  // adv1 stands for the administrator opened as Faculty Advisor of club 1: the conversation stays with that club's own advisor.
+  const [about] = (await call('adv1@x', 'club', 'GET', '/contacts', undefined, as)).data, own = await contact('adv1@x', 'club', about.title);
+  assert.equal(about.id, own.id);
+  await say('pres1@x', 'club', own.id, 'For my advisor');
+  assert.equal((await call('adv1@x', 'club', 'PUT', `/${own.id}/read`, { until: new Date(Date.now() + 1000) }, as)).status, 200);
+  assert.ok(!chats.rows.at(-1).readAt, 'the advisor has not seen it');
+  assert.equal(pushed.at(-1).emails[0], 'adv1@x');
+  const offices = (await call('pres1@x', 'club', 'GET', '/contacts', undefined, as)).data;
+  assert.equal(offices.length, 8); assert.ok(offices.every(item => !item.canWrite));
+  assert.equal((await call('pres1@x', 'club', 'POST', `/${offices[1].id}`, { text: 'x', key: 'acting-2' }, as)).status, 403);
 });
 
 test('chat: a club writes to the administrator, who answers it', async t => {
@@ -87,6 +105,9 @@ test('chat: a club writes to the administrator, who answers it', async t => {
   assert.deepEqual((await call('admin', 'admin', 'GET', '?count=1')).data, { fresh: 1, open: 0 });
   assert.equal((await say('admin', 'admin', id, 'Answer')).status, 201);
   assert.deepEqual(pushed.map(item => [item.emails[0], item.link.split('?')[0]]), [['admin@x', '/admin/support'], ['pres1@x', '/club-dashboard']]);
+  const found = async q => (await call('admin', 'admin', 'GET', `/contacts?q=${q}`)).data.map(item => item.note);
+  assert.deepEqual(await found(''), ['Club One · President', 'Club One · Vice President', 'Club Two · President'], 'every club can be chosen at once');
+  assert.deepEqual([await found('two'), await found('omar')], [['Club Two · President'], ['omar@x']]);
   for (const user of ['vice1@x', 'pr@x', 'adv1@x']) assert.equal((await call(user, 'club', 'GET', `/${id}`)).status, 403, user);
   const former = Buffer.from(JSON.stringify(['admin', 2, 'pres1@x', ''])).toString('base64url');
   assert.equal((await say('admin', 'admin', former, 'x')).status, 409, 'not a leader of that club');
@@ -144,4 +165,23 @@ test('message filter: ordinary Arabic, English and Franco pass', () => {
   for (const text of ['مش عارف احجز في الايفنت', 'ana msh 3aref a7gez el event', 'Class assignment, please assist', 'الكسوة جميلة', 'thanks!!!!', '👍', 'هههههههه', 'https://miu.edu.eg']) assert.equal(refusedMessage(text), '', text);
   for (const text of ['كـسـم', 'shiiiit', 'ya 7omar', 'أحا']) assert.notEqual(refusedMessage(text), '', text);
   assert.equal(refusedMessage('Ok', ['ok', 'ok']), ''); assert.match(refusedMessage('hello!', ['Hello', 'hello', 'HELLO']), /spam/);
+});
+
+test('chat lists: deleting and marking as read change only the list of whoever pressed', async t => {
+  const { call, contact, say, chats } = await site(t), list = async (who, side) => (await call(who, side, 'GET')).data;
+  const id = (await contact('pres1@x', 'club', 'Public Relations')).id, put = (who, side, what, until, headers) => call(who, side, 'PUT', `/${id}/${what}`, { until }, headers);
+  await say('pres1@x', 'club', id, 'For PR'); let [row] = await list('admin', 'admin');
+  assert.deepEqual([row.fresh, row.waiting, row.canWrite, row.owns], [true, 1, false, true]);
+  assert.equal((await put('admin', 'admin', 'read', row.last.at)).status, 200); assert.equal(chats.rows[0].readAt, undefined); // PR has not seen it
+  [row] = await list('admin', 'admin'); assert.deepEqual([row.fresh, row.waiting], [false, 1]);
+  assert.equal((await list('pr@x', 'club'))[0].fresh, true);
+  assert.equal((await put('admin', 'admin', 'delete', row.last.at)).status, 200);
+  assert.deepEqual([(await list('admin', 'admin')).length, (await list('pr@x', 'club')).length, (await list('pres1@x', 'club')).length], [0, 1, 1]);
+  assert.equal((await put('pr@x', 'club', 'delete', row.last.at)).status, 200);
+  assert.deepEqual([(await list('pr@x', 'club')).length, (await list('pres1@x', 'club')).length, chats.rows.length], [0, 1, 1]);
+  for (const [who, headers] of [['vice1@x'], ['sso@x'], ['pres2@x'], ['pres1@x', { 'x-acting': '1' }]]) assert.equal((await put(who, 'club', 'delete', row.last.at, headers)).status, 403, who);
+  await new Promise(resolve => setTimeout(resolve, 5)); await say('pres1@x', 'club', id, 'A second one'); // brings it back, without what was deleted
+  assert.deepEqual((await call('pr@x', 'club', 'GET', `/${id}`)).data.messages.map(item => item.text), ['A second one']);
+  assert.equal((await list('admin', 'admin'))[0].last.text, 'A second one');
+  assert.equal((await call('pres1@x', 'club', 'GET', `/${id}`)).data.messages.length, 2);
 });

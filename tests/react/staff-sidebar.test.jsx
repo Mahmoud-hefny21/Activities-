@@ -71,16 +71,3 @@ test('the MIU Events sidebar uses the same merged sections as the approval dashb
   expect(events.hidden).toBe(false);
   expect([...container.querySelectorAll('.is-in-section')].map(item => item.textContent.trim())).toEqual(['MIU events & posts', 'Registrations']);
 });
-
-test('marks overview cards waiting or empty when their counts update', async () => {
-  const { container } = render(<div dangerouslySetInnerHTML={{ __html: renderToStaticMarkup(<Body />) }} />);
-  render(<StaffSidebar />);
-  const value = container.querySelector('[data-overview-count="requests"]');
-  const card = value.closest('.overview-stat-card');
-  expect(card.classList.contains('is-zero')).toBe(false);
-  await act(async () => { value.textContent = '2'; });
-  await waitFor(() => expect(card.classList.contains('is-waiting')).toBe(true));
-  await act(async () => { value.textContent = '0'; });
-  await waitFor(() => expect(card.classList.contains('is-zero')).toBe(true));
-  expect(card.classList.contains('is-waiting')).toBe(false);
-});

@@ -816,6 +816,15 @@ END;
 IF DATABASE_PRINCIPAL_ID(N''miu_runtime_v1'') IS NOT NULL GRANT SELECT, INSERT, UPDATE, DELETE ON OBJECT::[dbo].[ChatFile] TO [miu_runtime_v1];
 IF DATABASE_PRINCIPAL_ID(N''miu_runtime_v1'') IS NOT NULL GRANT SELECT, INSERT, UPDATE, DELETE ON OBJECT::[dbo].[ChatMessage] TO [miu_runtime_v1];';
 
+  PRINT N'025-chat-lists.sql';
+  EXEC sys.sp_executesql N'-- Chat lists: each side deletes a conversation from its own list, and the administrator marks the clubs'' conversations as
+-- read without touching the ticks of the office (services/platform/chats.js).
+-- Idempotent and additive: four empty columns, no row changes.
+IF COL_LENGTH(N''dbo.ChatMessage'', N''personDeletedAt'') IS NULL ALTER TABLE [dbo].[ChatMessage] ADD [personDeletedAt] DATETIME2(3) NULL;
+IF COL_LENGTH(N''dbo.ChatMessage'', N''officeDeletedAt'') IS NULL ALTER TABLE [dbo].[ChatMessage] ADD [officeDeletedAt] DATETIME2(3) NULL;
+IF COL_LENGTH(N''dbo.ChatMessage'', N''adminDeletedAt'') IS NULL ALTER TABLE [dbo].[ChatMessage] ADD [adminDeletedAt] DATETIME2(3) NULL;
+IF COL_LENGTH(N''dbo.ChatMessage'', N''adminReadAt'') IS NULL ALTER TABLE [dbo].[ChatMessage] ADD [adminReadAt] DATETIME2(3) NULL;';
+
   DECLARE @missing TABLE (tableName SYSNAME, columnName SYSNAME);
   INSERT INTO @missing
   SELECT expected.tableName, col.value FROM (VALUES
@@ -838,7 +847,7 @@ IF DATABASE_PRINCIPAL_ID(N''miu_runtime_v1'') IS NOT NULL GRANT SELECT, INSERT, 
     (N'CertificateFile', N'_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'CertificateTemplate', N'fileName,fileId,active,uploadedBy,_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'ChatFile', N'data,_id,createdAt,updatedAt,__v,_payload,_version'),
-    (N'ChatMessage', N'office,clubId,email,staff,from,author,text,fileId,fileName,fileType,fileSize,key,readAt,endedAt,personReaction,officeReaction,_id,createdAt,updatedAt,__v,_payload,_version,_clubReference'),
+    (N'ChatMessage', N'office,clubId,email,staff,from,author,text,fileId,fileName,fileType,fileSize,key,readAt,endedAt,personDeletedAt,officeDeletedAt,adminDeletedAt,adminReadAt,personReaction,officeReaction,_id,createdAt,updatedAt,__v,_payload,_version,_clubReference'),
     (N'CirclePass', N'passKey,circleCode,originalPayload,ownerId,eventKey,eventDate,expiresAt,_id,createdAt,updatedAt,__v,_payload,_version'),
     (N'ContentRequest', N'id,clubId,clubName,assignedHeadEmail,type,title,description,date,time,registrationEnabled,attendanceEnabled,attendanceAudience,location,budget,image,sponsorName,sponsorCompany,sponsorContact,sponsorEmail,sponsorPhone,sponsorType,sponsorAmount,sponsorBenefits,sponsorDescription,sponsorLogo,sponsorAttachment,sponsorNotes,boothName,boothPurpose,boothDescription,boothLocation,boothSize,boothEquipment,boothSetupDate,boothOpenDate,boothCloseDate,boothContact,boothNotes,status,publishAt,resubmitTo,editRequestedBy,supervisorNextStage,supervisorReviewerEmail,supervisorReviewedAt,skipEnglishOnNextPrApproval,clubNotice,submittedAt,publishedAt,deletedAt,_id,createdAt,updatedAt,__v,_payload,_version,_clubReference'),
     (N'CustomStaffRole', N'key,name,description,enabled,version,scope,updatedBy,_id,createdAt,updatedAt,__v,_payload,_version'),

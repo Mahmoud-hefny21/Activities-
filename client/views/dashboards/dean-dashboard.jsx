@@ -79,7 +79,7 @@ export function Body() {
           <NumberCard label="Requests awaiting decision" note="Open final review queue" count="requests" panel="pendingRequestsSection" />
           <NumberCard label="Entry permits" note="View only" count={{ 'data-entry-permit-count': '' }} data-entry-permit-overview="" />
           <NumberCard label="Event attendance" note="View check-in records" count="eventAttendance" id="overviewAttendanceBtn" />
-          <NumberCard label="Attendance lists" note="Lists before Student Support Office approval" count="attendanceApprovals" id="overviewReviewsBtn" />
+          <NumberCard label="Attendance lists" note="Lists to approve" count="attendanceApprovals" id="overviewReviewsBtn" />
         </OverviewPanel>
         <RequestsPanel />
         <StudentFeedbackPanel />

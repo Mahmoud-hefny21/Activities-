@@ -29,7 +29,7 @@ test.each([
   await waitFor(() => expect(card.querySelector('strong').textContent).toBe(String(count)));
   expect(fetch).toHaveBeenCalledExactlyOnceWith('/api/post-event-reports/overview', { cache: 'no-store', siteStartupNonBlocking: true });
   expect(card.getAttribute('href')).toBe('/pages/post-event-reports.html');
-  expect(card.className).toBe(count ? 'overview-stat-card has-items' : 'overview-stat-card');
+  expect(card.className).toBe('overview-stat-card');
   expect([...card.children].map(node => [node.tagName, node.textContent])).toEqual([
     ['SPAN', 'Post-event reports'], ['STRONG', String(count)], ['SMALL', hint]
   ]);

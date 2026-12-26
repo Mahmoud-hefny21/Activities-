@@ -32,6 +32,7 @@ test('the dashboard sidebar preserves navigation, inline panels and actionable u
   window.dashboardUnread.update('requests', ['a', 'b', 'a']);
   expect(badge.textContent).toBe('2');
   expect(badge.dataset.badgeState).toBe('new');
+  expect(get('[data-attention="requests"]').dataset.badgeState).toBe('new');
   const change = vi.fn();
   window.addEventListener('dashboard:panel-change', change, { once: true });
   vi.stubGlobal('scrollY', 850);
@@ -44,6 +45,7 @@ test('the dashboard sidebar preserves navigation, inline panels and actionable u
   expect(change.mock.calls[0][0].detail).toEqual({ panelId: 'pendingRequestsSection' });
   expect(badge.textContent).toBe('2');
   expect(badge.dataset.badgeState).toBe('pending');
+  expect(get('[data-attention="requests"]').dataset.badgeState).toBe('pending'); // red, then yellow
   expect(localStorage.getItem('miu-dashboard-unread:english')).toContain('"requests":["a","b"]');
   expect(localStorage.getItem('miu-dashboard-panel:english')).toBe('pendingRequestsSection');
 

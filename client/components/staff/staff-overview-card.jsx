@@ -44,9 +44,9 @@ export function StaffOverviewCard() {
   if (!card) return null;
   const { host, waiting } = card;
   return createPortal(
-    <a className={`overview-stat-card${waiting ? ' has-items' : ''}`} href="/pages/post-event-reports.html" data-post-event-card="">
+    <a className="overview-stat-card" href="/pages/post-event-reports.html" data-post-event-card="">
       <span>Post-event reports</span>
-      <strong>{waiting ?? '—'}</strong>
+      <strong data-badge-state={waiting ? 'pending' : undefined}>{waiting ?? '—'}</strong>
       <small>{waiting === undefined ? 'Open the reports' : waiting ? 'Waiting for your decision' : 'Nothing waiting for you'}</small>
     </a>,
     host

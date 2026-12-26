@@ -989,23 +989,10 @@ html body .approval-checkpoint-history-heading {
   html body #bottomBarMenu.bottom-bar-menu:not([hidden]), html body #topbarNav #navLinks.nav-links { transition: none; }
 }
 
-html body .committee-overview-stats {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)) !important;
-  gap: 12px !important
-}
-
 @media (max-width:640px) {
-  html body .committee-overview-stats {
-    gap: 10px !important
-  }
 
   html body #headDashboardView .president-recent-applicant::before, html body.has-bottom-bar .committee-card .top-actions a[href="/"], html body.has-bottom-bar .top-actions>a.secondary-btn[href="/"], html body.has-bottom-bar .top-actions>a.secondary-btn[href^="/?explore"] {
     display: none !important
-  }
-
-  html body .committee-overview-stats.committee-overview-stats, html body .committee-overview-stats:is(.overview-grid-2, .overview-grid-3, .overview-grid-4) {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important
   }
 
   html body #headDashboardView .committee-card>.committee-top>.top-actions {

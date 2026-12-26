@@ -9,7 +9,7 @@ import { MIU_SEAL } from '../../lib/brand.js';
 export const approvalBodyProps = { className: 'staff-dashboard approval-dashboard' };
 
 export function StaffHead({ title, ...rest }) {
-  return <SiteHead title={`${title} · MIU Activities`} late={['pages/club-dashboard-ref', 'sidebar-clean', 'staff-dashboard']} {...rest} />;
+  return <SiteHead title={`${title} · MIU Activities`} late={['pages/club-dashboard-ref', 'sidebar-clean', 'staff-dashboard', 'number-cards']} {...rest} />;
 }
 
 export function ApprovalHead({ styles = [], scripts = [], ...rest }) {
@@ -90,7 +90,7 @@ export function MenuStart({ title = 'DASHBOARD', overview = 'committeeOverviewPa
 
 // A number card on the Overview; it opens the panel it counts. count: the counter's name, or its own attributes.
 export function NumberCard({ label, note, count, panel, ...rest }) {
-  const counter = { children: '—', ...(typeof count === 'string' ? { 'data-overview-count': count } : count) };
+  const counter = { children: '—', ...(typeof count === 'string' ? { 'data-overview-count': count, 'data-attention': count } : count) };
   return (
     <button className="overview-stat-card" type="button" data-dashboard-panel={panel} {...rest}>
       <span>{label}</span>
@@ -106,7 +106,7 @@ export function OverviewPanel({ id = 'committeeOverviewPanel', columns, after, c
   return (
     <section id={id} className="committee-overview-panel">
       <h2>Overview</h2>
-      <div className={'committee-overview-stats' + (columns ? ' overview-grid-' + columns : '')}>{children}{chats && <ChatsCard />}</div>
+      <div className={'committee-overview-stats number-cards' + (columns ? ' overview-grid-' + columns : '')}>{children}{chats && <ChatsCard />}</div>
       {after}
     </section>
   );

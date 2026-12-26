@@ -14,6 +14,10 @@
   let revisionRequest;
   let reconnectDelay = 1500;
   let initialConnectionEstablished = false;
+  let failed = false; // a refresh did not work: it is tried again when the server next answers
+  const retryFailed = () => { if (failed) notify(); };
+  // The first visit has nothing old to refresh: what the page shows was loaded a moment ago.
+  const firstVisit = () => !get(tokenKey) && Object.keys(keys).every(name => fetchedAt.has(name) || !snapshot(name));
   const get = key => { try { return localStorage.getItem(key); } catch { return null; } };
   const set = (key, value) => { try { localStorage.setItem(key, value); } catch { /* Storage is optional. */ } };
   const memoryDirty = new Map();
@@ -21,6 +25,7 @@
   const snapshot = name => { try { return JSON.parse(get(keys[name]) || 'null')?.data; } catch { return null; } };
   const notify = () => {
     clearTimeout(notification);
+    failed = false;
     notification = setTimeout(() => watchers.forEach(run => void run()), 100);
   };
   // The version becomes part of the refresh URL, so a refresh skips Vercel's cached copy of the list.
@@ -67,6 +72,7 @@
       const networkUrl = new URL(url);
       if (generation) networkUrl.searchParams.set('fresh', generation);
       const response = await nativeFetch(generation ? networkUrl.href : input, { ...options, cache: 'no-store' });
+      failed = !response.ok;
       if (response.ok) {
         const data = await response.clone().json();
         if (Array.isArray(data)) {
@@ -90,7 +96,7 @@
       if (busy) { again = true; return; }
       busy = true;
       try { do { again = false; await task(); } while (again); }
-      catch { /* Retry when the stream reconnects or the page becomes visible. */ }
+      catch { failed = true; }
       finally { busy = false; }
     };
     watchers.add(run);
@@ -111,8 +117,8 @@
       if (!Array.isArray(revision.keys) || typeof revision.token !== 'string') throw new Error('Invalid public data revision');
       stopFallback();
       reconnectDelay = 1500;
-      if (revision.keys.length) invalidate(revision.keys, 'e' + revision.token);
-      else if (Object.keys(keys).some(name => dirty(name))) notify();
+      if (revision.keys.length && !firstVisit()) invalidate(revision.keys, 'e' + revision.token);
+      else retryFailed();
       set(tokenKey, revision.token);
     } catch {
       if (controller.signal.aborted) return;
@@ -146,14 +152,13 @@
       stream.addEventListener('invalidate', event => {
         connected();
         const shared = event.lastEventId ? 'e' + event.lastEventId : '';
-        try { invalidate(JSON.parse(event.data).keys, shared); } catch { invalidate(undefined, shared); }
+        if (!firstVisit()) try { invalidate(JSON.parse(event.data).keys, shared); } catch { invalidate(undefined, shared); }
         if (event.lastEventId) set(tokenKey, event.lastEventId);
       });
       stream.addEventListener('ready', event => {
         connected();
         if (event.lastEventId) set(tokenKey, event.lastEventId);
-        // A failed fetch remains dirty and is retried on the next connection.
-        if (retrying === true || Object.keys(keys).some(name => dirty(name))) notify();
+        retryFailed(); // nothing changed since the last connection
       });
       stream.addEventListener('error', () => {
         if (source !== stream) return;
