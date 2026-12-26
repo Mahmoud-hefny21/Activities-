@@ -14208,9 +14208,9 @@ html body :is(.collab-logos img, .collab-mark img, .feed-club-list img, .fq-resu
    on a phone the photo moves to the right (--photo-shift), clear of the words. The dashboards' banners use the same names.
    One height for every public page (--hero-height) and one for every dashboard (--dashboard-hero-height): nothing jumps from page to page. */
 :root {
-  --campus-photo: url("/assets/img/brand/miu-campus-evening.webp");
+  --campus-photo: url("/assets/img/brand/miu-campus-evening.webp?v=2");
   --hero-sky: linear-gradient(180deg, #cbd6e7 0%, #dcdbe7 45%, #efe0df 78%, #f4e6dc 100%);
-  --photo-ratio: 2.68;
+  --photo-ratio: 2.23;
   --hero-height: clamp(256px, 20vw, 420px);
   --dashboard-hero-height: clamp(170px, 14vw, 196px);
   --photo-max: 64%;
@@ -14220,10 +14220,10 @@ html body :is(.collab-logos img, .collab-mark img, .feed-club-list img, .fq-resu
 :root[data-theme=dark] { --hero-sky: linear-gradient(180deg, #234468 0%, #3d4770 45%, #5f4f6e 78%, #735668 100%); }
 @media (max-width: 740px) {
   :root {
-    --photo-ratio: 2.1;
+    --photo-ratio: 2.12;
     --hero-height: 214px;
     --photo-max: 110vw;
-    --photo-shift: 26%;
+    --photo-shift: 22%;
     --photo-fade: linear-gradient(90deg, transparent 0%, rgb(0 0 0/.003) 3.7%, rgb(0 0 0/.023) 7.4%, rgb(0 0 0/.069) 11.1%, rgb(0 0 0/.145) 14.9%, rgb(0 0 0/.246) 18.6%, rgb(0 0 0/.368) 22.3%, rgb(0 0 0/.5) 26%, rgb(0 0 0/.632) 29.7%, rgb(0 0 0/.754) 33.4%, rgb(0 0 0/.855) 37.1%, rgb(0 0 0/.931) 40.9%, rgb(0 0 0/.977) 44.6%, rgb(0 0 0/.997) 48.3%, #000 52%);
   }
 }
