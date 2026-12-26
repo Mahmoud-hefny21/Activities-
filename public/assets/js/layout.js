@@ -589,6 +589,18 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     if (authBtn) {
       const headerSessionCacheKey = 'miu:header-session';
+      // Is anything saved in this account? Asked once a visit: it may have been saved on another device.
+      const showSaved = async session => {
+        const who = session.authenticated ? session.email || session.type : '';
+        if (!who) return window.miuShowSaved?.(false);
+        try {
+          if (sessionStorage.getItem('miu:saved-asked') === who) return;
+          const response = await fetch('/api/saved', { cache: 'no-store' });
+          if (!response.ok) return;
+          window.miuShowSaved?.((await response.json()).keys?.length > 0);
+          sessionStorage.setItem('miu:saved-asked', who);
+        } catch (_) { /* The next page asks again. */ }
+      };
       const renderHeaderAccountState = async (cachedSession = null) => {
         const requestId = ++headerAccountRequestId;
         const fromCache = Boolean(cachedSession);
@@ -606,7 +618,7 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (_) {}
           }
           currentHeaderSession = session;
-          if (!fromCache) void window.loadInbox?.();
+          if (!fromCache) { void window.loadInbox?.(); void showSaved(session); }
           if (!fromCache) {
             window.__miuAccountSession = session;
             window.dispatchEvent(new CustomEvent('miu:push-account-session-changed', { detail: session }));
@@ -821,7 +833,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const result = await response.json().catch(() => ({}));
           throw new Error(result.message || 'Could not sign out right now. Please try again.');
         }
-        sessionStorage.removeItem('miu-last-app-view'); sessionStorage.removeItem('miu:swipe-pages');
+        sessionStorage.removeItem('miu-last-app-view'); sessionStorage.removeItem('miu:swipe-pages'); sessionStorage.removeItem('miu:saved-asked');
         closeStudentProfileMenu();
         await window.refreshHeaderAccountState?.();
         // Back never leads into the account that was left.

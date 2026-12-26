@@ -510,6 +510,7 @@ dialog :is(h1, h2, h3)[tabindex="-1"][autofocus]:focus {
   transition: all var(--transition-fast);
 }
 
+html:not(.has-saved) #site-header [data-nav="saved"],
 #site-header .nav-link[data-nav="askai"][hidden] {
   display: none !important;
 }

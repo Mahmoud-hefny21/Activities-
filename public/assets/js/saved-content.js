@@ -20,7 +20,10 @@
     }
   }
   const keys = () => [...new Set(account === true ? accountKeys : deviceKeys())];
-  function changed() { window.dispatchEvent(new Event('miu:saved-changed')); }
+  function changed() {
+    if (account !== undefined) window.miuShowSaved?.(keys().length > 0);
+    window.dispatchEvent(new Event('miu:saved-changed'));
+  }
   async function request(url, options) {
     const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...options });
     const data = await response.json().catch(() => ({}));
