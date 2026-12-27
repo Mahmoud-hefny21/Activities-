@@ -3,30 +3,30 @@
 const html = ({ raw }) => raw[0].replace(/\n */g, '').replace(/\\(n|.)/g, (_, char) => (char === 'n' ? '\n' : char));
 
 export const bundles = {
-  "attendance": "/assets/react/attendance.js?v=13b93ca2ab",
-  "dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=6d0add96a0",
-  "dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=8eac6a9bdc",
-  "dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=220f5dd333",
-  "dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=c2df9c3388",
-  "dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=adaed9ffeb",
-  "dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=220f5dd333",
-  "dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=c03d040d45",
-  "dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=ffbbd5061e",
-  "index": "/assets/react/index.js?v=7b545aedf7",
-  "pages/admin-login": "/assets/react/pages/admin-login.js?v=827b1db6b0",
-  "pages/applicant-login": "/assets/react/pages/applicant-login.js?v=c15e3b1210",
-  "pages/ask-ai": "/assets/react/pages/ask-ai.js?v=9d8fac9044",
-  "pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=6cb3c4d795",
-  "pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=7f2c3f010a",
-  "pages/event-reports": "/assets/react/pages/event-reports.js?v=9c2658ced1",
-  "pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=43e1e34bc0",
-  "pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=e3d97a40b8",
-  "pages/report-downloads": "/assets/react/pages/report-downloads.js?v=7911a6f298",
-  "pages/workflow": "/assets/react/pages/workflow.js?v=94c154f251",
-  "speaker-intake": "/assets/react/speaker-intake.js?v=725461f89d",
-  "speaker-request": "/assets/react/speaker-request.js?v=87d14d2201",
+  "attendance": "/assets/react/attendance.js?v=c4a5e25819",
+  "dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=0730ee3265",
+  "dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=5b229e65f2",
+  "dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=28e98c82ec",
+  "dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=4dec09f5c4",
+  "dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=86cdff9dc0",
+  "dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=28e98c82ec",
+  "dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=1c8440a35e",
+  "dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=25dae2f971",
+  "index": "/assets/react/index.js?v=ac4d7cc2f5",
+  "pages/admin-login": "/assets/react/pages/admin-login.js?v=d8ce8131dd",
+  "pages/applicant-login": "/assets/react/pages/applicant-login.js?v=ef22ab23c1",
+  "pages/ask-ai": "/assets/react/pages/ask-ai.js?v=34ffb9b016",
+  "pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=556a974f49",
+  "pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=77fdda7310",
+  "pages/event-reports": "/assets/react/pages/event-reports.js?v=711fe46174",
+  "pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=679563dc53",
+  "pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=f9e68035ee",
+  "pages/report-downloads": "/assets/react/pages/report-downloads.js?v=0e87ab1cad",
+  "pages/workflow": "/assets/react/pages/workflow.js?v=0662f6bf1f",
+  "speaker-intake": "/assets/react/speaker-intake.js?v=32108641c8",
+  "speaker-request": "/assets/react/speaker-request.js?v=9b5a85be80",
   "admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=91728ca28a",
-  "admin-dashboard": "/assets/react/admin-dashboard.js?v=c669d57cfe",
+  "admin-dashboard": "/assets/react/admin-dashboard.js?v=a4d2641f90",
   "bottom-bar": "/assets/react/bottom-bar.js?v=4a30d70d60",
   "calendar-popup": "/assets/react/calendar-popup.js?v=41eaae689a",
   "dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=f36845fbf9",
@@ -168,7 +168,7 @@ export const pages = {
         <meta name="application-name" content="MIU Activities">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/attendance.js?v=13b93ca2ab"></script>
+        <script type="module" src="/assets/react/attendance.js?v=c4a5e25819"></script>
       </head>
       <body>
         <main class="club-login-panel attendance-checkin" data-react-root=""></main>
@@ -400,7 +400,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261226tidy1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227tiles1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/custom-role.js?v=6d0add96a0"></script>
+        <script type="module" src="/assets/react/dashboards/custom-role.js?v=0730ee3265"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -516,7 +516,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261226tidy1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227tiles1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/dean-dashboard.js?v=8eac6a9bdc"></script>
+        <script type="module" src="/assets/react/dashboards/dean-dashboard.js?v=5b229e65f2"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -821,7 +821,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261226tidy1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227tiles1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/english-dashboard.js?v=220f5dd333"></script>
+        <script type="module" src="/assets/react/dashboards/english-dashboard.js?v=28e98c82ec"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -988,7 +988,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261226tidy1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227tiles1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/miu-events-dashboard.js?v=c2df9c3388"></script>
+        <script type="module" src="/assets/react/dashboards/miu-events-dashboard.js?v=4dec09f5c4"></script>
       </head>
       <body class="miu-events-dashboard-page staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1114,7 +1114,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261226tidy1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227tiles1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/pr-dashboard.js?v=adaed9ffeb"></script>
+        <script type="module" src="/assets/react/dashboards/pr-dashboard.js?v=86cdff9dc0"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1401,7 +1401,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261226tidy1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227tiles1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/security-dashboard.js?v=220f5dd333"></script>
+        <script type="module" src="/assets/react/dashboards/security-dashboard.js?v=28e98c82ec"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1557,7 +1557,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261226tidy1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227tiles1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/sso-dashboard.js?v=c03d040d45"></script>
+        <script type="module" src="/assets/react/dashboards/sso-dashboard.js?v=1c8440a35e"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1702,7 +1702,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261226tidy1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227tiles1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/supervisor-dashboard.js?v=ffbbd5061e"></script>
+        <script type="module" src="/assets/react/dashboards/supervisor-dashboard.js?v=25dae2f971"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1831,7 +1831,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261227fast1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261226tidy1">
         <link rel="stylesheet" href="/assets/css/pages/dashboard-hero.css?v=20261226evening6">
-        <script type="module" src="/assets/react/index.js?v=7b545aedf7"></script>
+        <script type="module" src="/assets/react/index.js?v=ac4d7cc2f5"></script>
       </head>
       <body class="home-page">
         <div class="page-shell">
@@ -3564,7 +3564,7 @@ export const pages = {
         <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/pages/admin-login.js?v=827b1db6b0"></script>
+        <script type="module" src="/assets/react/pages/admin-login.js?v=d8ce8131dd"></script>
       </head>
       <body>
         <div class="page-shell">
@@ -3605,7 +3605,7 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/pages/applicant-login.js?v=c15e3b1210"></script>
+        <script type="module" src="/assets/react/pages/applicant-login.js?v=ef22ab23c1"></script>
       </head>
       <body>
         <div class="page-shell login-page">
@@ -3649,7 +3649,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/pages/ask-ai.js?v=9d8fac9044"></script>
+        <script type="module" src="/assets/react/pages/ask-ai.js?v=34ffb9b016"></script>
       </head>
       <body>
         <div class="page-shell">
@@ -3690,7 +3690,7 @@ export const pages = {
         <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <!-- BUNDLE:bottom-bar -->
-        <script type="module" src="/assets/react/pages/attendance-qr.js?v=6cb3c4d795"></script>
+        <script type="module" src="/assets/react/pages/attendance-qr.js?v=556a974f49"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -3727,7 +3727,7 @@ export const pages = {
         <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <!-- BUNDLE:bottom-bar -->
-        <script type="module" src="/assets/react/pages/attendance-scanner.js?v=7f2c3f010a"></script>
+        <script type="module" src="/assets/react/pages/attendance-scanner.js?v=77fdda7310"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -3768,15 +3768,15 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/booth-form-BHGxHr_9.js">
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/booth-form-B3MEJ7xq.js">
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-c0TGPOIQ.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-C-MHW_SG.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
@@ -3828,12 +3828,12 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
         <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261226evening6">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261226tidy1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/booths-i0P8aHxD.js">
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/booths-cEYkOpH2.js">
         <link rel="modulepreload" href="/assets/react/chunks/brand-DuAM0DqV.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
       </head>
@@ -3880,15 +3880,15 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
-        <link rel="modulepreload" href="/assets/react/chunks/club-content-D58nRzti.js">
+        <link rel="modulepreload" href="/assets/react/chunks/club-content-FuxTq9oI.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-c0TGPOIQ.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-C-MHW_SG.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
@@ -3936,15 +3936,15 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-c0TGPOIQ.js">
-        <link rel="modulepreload" href="/assets/react/chunks/entry-permit-form-CrEa6H8z.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-C-MHW_SG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/entry-permit-form-n3k28RzS.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
@@ -3993,15 +3993,15 @@ export const pages = {
         <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-c0TGPOIQ.js">
-        <link rel="modulepreload" href="/assets/react/chunks/event-form-UF3vCNpc.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-C-MHW_SG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/event-form-vc36b1cq.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
@@ -4041,7 +4041,7 @@ export const pages = {
         <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227fast1" defer=""></script>
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -4082,14 +4082,14 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261226tidy1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/event-CMIllRn_.js">
+        <link rel="modulepreload" href="/assets/react/chunks/event-PC8hBT7R.js">
         <link rel="modulepreload" href="/assets/react/chunks/event-registration-BPC7QjSl.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
         <link rel="modulepreload" href="/assets/react/chunks/saved-toast-CcWRKZ-Q.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
@@ -4144,12 +4144,12 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
         <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261226evening6">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261226tidy1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/events-00gaYegS.js">
+        <link rel="modulepreload" href="/assets/react/chunks/events-C5erZ_Hh.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
       </head>
@@ -4200,15 +4200,15 @@ export const pages = {
         <script src="/assets/js/story-layout-editor.js?v=20261202sharemenu" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-c0TGPOIQ.js">
-        <link rel="modulepreload" href="/assets/react/chunks/feed-form-udujzBMJ.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-C-MHW_SG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/feed-form-DPRc2kr3.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
@@ -4266,12 +4266,12 @@ export const pages = {
         <script src="/assets/js/saved-content.js?v=20261227saved1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/feed-bLswBJhr.js">
+        <link rel="modulepreload" href="/assets/react/chunks/feed-BTXDIftZ.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
       </head>
@@ -4317,12 +4317,12 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/help-BZYcPDx1.js">
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/help-DHgxT77v.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
-        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-Dnzejd5E.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
+        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-DEucPyXq.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
       </head>
@@ -4483,7 +4483,7 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227fast1" defer=""></script>
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
       </head>
       <body class="miu-attendance-page">
         <div id="site-header"></div>
@@ -4530,11 +4530,11 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
         <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261226evening6">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261226tidy1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/miu-hub-CMqEOWD4.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/miu-hub-Dc2ASse2.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
       </head>
@@ -4575,10 +4575,10 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227fast1" defer=""></script>
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/my-attendance-task-BBhlwqVb.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/my-attendance-task-Dhc5srPn.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
       </head>
       <body>
         <div id="site-header"></div>
@@ -4617,7 +4617,7 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/pages/post-event-reports.js?v=e3d97a40b8"></script>
+        <script type="module" src="/assets/react/pages/post-event-reports.js?v=f9e68035ee"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -4660,11 +4660,11 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
-        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-Dnzejd5E.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
+        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-DEucPyXq.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
       </head>
@@ -4820,7 +4820,7 @@ export const pages = {
         <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227fast1" defer=""></script>
-        <script type="module" src="/assets/react/pages/report-downloads.js?v=7911a6f298"></script>
+        <script type="module" src="/assets/react/pages/report-downloads.js?v=0e87ab1cad"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -4860,12 +4860,12 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
         <link rel="stylesheet" href="/assets/css/pages/saved.css?v=20261223saved1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
-        <link rel="modulepreload" href="/assets/react/chunks/saved-DRaBt8GR.js">
+        <link rel="modulepreload" href="/assets/react/chunks/saved-CIFxFTxv.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
       </head>
       <body>
@@ -4912,18 +4912,18 @@ export const pages = {
         <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-c0TGPOIQ.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-C-MHW_SG.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/sponsor-form-_zIxwRIS.js">
+        <link rel="modulepreload" href="/assets/react/chunks/sponsor-form-DWm5unXw.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
       </head>
@@ -4972,13 +4972,13 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
         <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261226evening6">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261226tidy1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
         <link rel="modulepreload" href="/assets/react/chunks/brand-DuAM0DqV.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
-        <link rel="modulepreload" href="/assets/react/chunks/sponsors-CA5jLVNY.js">
+        <link rel="modulepreload" href="/assets/react/chunks/sponsors-Dsug-hpr.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
       </head>
       <body>
@@ -5018,7 +5018,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
         <script defer="" src="/assets/js/pwa-register.js?v=20261223tidy1"></script>
-        <script type="module" src="/assets/react/pages/workflow.js?v=94c154f251"></script>
+        <script type="module" src="/assets/react/pages/workflow.js?v=0662f6bf1f"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -5059,20 +5059,20 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/app.js?v=7b1ae14449"></script>
+        <script type="module" src="/assets/react/app.js?v=3913fe841f"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-DQGUjS1y.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-c0TGPOIQ.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-C-MHW_SG.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-C5m4qNbG.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CHDTAmss.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-D5Nmrlvt.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-DP6vOjXt.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-CEpOggWw.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
-        <link rel="modulepreload" href="/assets/react/chunks/year-plan-VtTwMomi.js">
+        <link rel="modulepreload" href="/assets/react/chunks/year-plan-YLFppFJD.js">
       </head>
       <body>
         <div id="site-header"></div>
@@ -5111,7 +5111,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
         <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
-        <script type="module" src="/assets/react/speaker-intake.js?v=725461f89d"></script>
+        <script type="module" src="/assets/react/speaker-intake.js?v=32108641c8"></script>
       </head>
       <body>
         <header class="topbar-nav speaker-public-header">
@@ -5167,7 +5167,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227tiles1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227fast1">
-        <script type="module" src="/assets/react/speaker-request.js?v=87d14d2201"></script>
+        <script type="module" src="/assets/react/speaker-request.js?v=9b5a85be80"></script>
       </head>
       <body>
         <div id="site-header"></div> 
@@ -5209,7 +5209,7 @@ export const pages = {
         <script src="/assets/js/layout.js?v=20261227fast1" defer=""></script>
         <!-- BUNDLE:admin-dashboard -->
         <!-- TOOL_SCRIPTS -->
-        <link rel="stylesheet" href="/assets/css/pages/admin.css?v=20261227fast1">
+        <link rel="stylesheet" href="/assets/css/pages/admin.css?v=20261227tools3">
       </head>
       <body class="admin-v2" data-tool="">
         <header id="adminWorkspaceHeader" class="ad-header">
@@ -5410,140 +5410,246 @@ export const pages = {
                                                                                                           <li>
                                                                                                             <h3>
                                                                                                               <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                <rect x="3" y="3" width="7" height="6" rx="1.5"/>
-                                                                                                                  <rect x="14" y="15" width="7" height="6" rx="1.5"/>
-                                                                                                                    <path d="M6.5 9v6a3 3 0 0 0 3 3H14m-2.5-2.5L14 18l-2.5 2.5"/></svg>Approvals
-                                                                                                                  </h3>
-                                                                                                                  <div>
-                                                                                                                    <a href="/admin/blocked-requests">Requests</a>
-                                                                                                                    <a href="/admin/workflows">Approval stages</a>
-                                                                                                                  </div>
-                                                                                                                </li>
-                                                                                                                <li>
-                                                                                                                  <h3>
+                                                                                                                <circle cx="9" cy="7" r="3"/>
+                                                                                                                  <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></svg>Clubs
+                                                                                                                </h3>
+                                                                                                                <div>
+                                                                                                                  <a href="/admin/clubs">
                                                                                                                     <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                      <circle cx="9" cy="7" r="3"/>
-                                                                                                                        <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></svg>Clubs
-                                                                                                                      </h3>
-                                                                                                                      <div>
-                                                                                                                        <a href="/admin/clubs">All clubs</a>
-                                                                                                                        <a href="/admin/committees">Committees</a>
-                                                                                                                        <a href="/admin/application-forms">Application questions</a>
-                                                                                                                        <a href="/admin/archives">Archived clubs</a>
-                                                                                                                        <a href="/admin/excel-review">Import clubs</a>
-                                                                                                                      </div>
-                                                                                                                    </li>
-                                                                                                                    <li>
-                                                                                                                      <h3>
-                                                                                                                        <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                          <rect x="5" y="3" width="16" height="18" rx="2"/>
-                                                                                                                            <path d="M3 7h4m-4 5h4m-4 5h4m3 0a3 3 0 0 1 6 0"/>
-                                                                                                                              <circle cx="13" cy="10" r="2"/></svg>Members
-                                                                                                                            </h3>
-                                                                                                                            <div>
-                                                                                                                              <a href="/admin/members">All members</a>
-                                                                                                                              <a href="/admin/member-import">Import members</a>
-                                                                                                                            </div>
-                                                                                                                          </li>
-                                                                                                                          <li>
-                                                                                                                            <h3>
+                                                                                                                      <path d="m3 10 9-6 9 6M5 10v10h14V10M9 20v-6h6v6"/></svg>All clubs
+                                                                                                                    </a>
+                                                                                                                    <a href="/admin/committees">
+                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                        <circle cx="9" cy="7" r="3"/>
+                                                                                                                          <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></svg>Committees
+                                                                                                                        </a>
+                                                                                                                        <a href="/admin/application-forms">
+                                                                                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                            <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                                                                                                              <path d="M7 7h2m4 0h4M7 12h2m4 0h4M7 17h2m4 0h4"/></svg>Application questions
+                                                                                                                            </a>
+                                                                                                                            <a href="/admin/archives">
                                                                                                                               <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/>
-                                                                                                                                  <path d="m8 12 3 3 5-6"/></svg>Staff &amp; roles
-                                                                                                                                </h3>
-                                                                                                                                <div>
-                                                                                                                                  <a href="/admin/staff">Staff accounts</a>
-                                                                                                                                  <a href="/admin/club-leaders">Club leaders</a>
-                                                                                                                                  <a href="/admin/heads">Committee heads</a>
-                                                                                                                                  <a href="/admin/supervisors">Faculty Advisors</a>
-                                                                                                                                  <a href="/admin/custom-roles">Roles</a>
+                                                                                                                                <rect x="3" y="3" width="18" height="5" rx="1"/>
+                                                                                                                                  <path d="M5 8v13h14V8m-10 5h6"/></svg>Archived clubs
+                                                                                                                                </a>
+                                                                                                                                <a href="/admin/excel-review">
+                                                                                                                                  <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                    <path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Import clubs
+                                                                                                                                  </a>
                                                                                                                                 </div>
                                                                                                                               </li>
                                                                                                                               <li>
                                                                                                                                 <h3>
                                                                                                                                   <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                    <path d="m3 9 18-6v14L3 13V9Zm4 5 2 7h4l-2-6M17 5v10"/></svg>Publishing
-                                                                                                                                  </h3>
-                                                                                                                                  <div>
-                                                                                                                                    <a href="/admin/publishing">Publish</a>
-                                                                                                                                    <a href="/admin/website-content">Published content</a>
-                                                                                                                                    <a href="/admin/homepage">Welcome text</a>
-                                                                                                                                  </div>
-                                                                                                                                </li>
-                                                                                                                                <li>
-                                                                                                                                  <h3>
-                                                                                                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                      <rect x="3" y="5" width="18" height="16" rx="2"/>
-                                                                                                                                        <path d="M7 3v4m10-4v4M3 11h18m-13 5 3 3 5-5"/></svg>Attendance
-                                                                                                                                      </h3>
-                                                                                                                                      <div>
-                                                                                                                                        <a href="/admin/secure-attendance">Scanner &amp; capacity</a>
-                                                                                                                                        <a href="/admin/miu-attendance">Event teams</a>
-                                                                                                                                        <a href="/admin/student-attendance">Students</a>
-                                                                                                                                        <a href="/admin/reports">Downloads</a>
-                                                                                                                                      </div>
-                                                                                                                                    </li>
-                                                                                                                                    <li>
-                                                                                                                                      <h3>
+                                                                                                                                    <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/>
+                                                                                                                                      <path d="m8 12 3 3 5-6"/></svg>Staff &amp; roles
+                                                                                                                                    </h3>
+                                                                                                                                    <div>
+                                                                                                                                      <a href="/admin/staff">
                                                                                                                                         <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                          <path d="M4 3v18h17M8 16v-5m5 5V7m5 9V4"/></svg>Analytics
-                                                                                                                                        </h3>
-                                                                                                                                        <div>
-                                                                                                                                          <a href="/admin/club-analytics">Club performance</a>
-                                                                                                                                          <a href="/admin/event-analytics">Event performance</a>
-                                                                                                                                          <a href="/admin/quiz-points">Quiz points</a>
-                                                                                                                                          <a href="/admin/analytics">Visitors</a>
-                                                                                                                                        </div>
-                                                                                                                                      </li>
-                                                                                                                                      <li>
-                                                                                                                                        <h3>
-                                                                                                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                            <path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8Z"/>
-                                                                                                                                              <path d="m12 6 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 6Z"/></svg>Feedback
-                                                                                                                                            </h3>
-                                                                                                                                            <div>
-                                                                                                                                              <a href="/admin/club-feedback">Club ratings</a>
-                                                                                                                                              <a href="/admin/university-feedback">Polls &amp; evaluations</a>
-                                                                                                                                            </div>
-                                                                                                                                          </li>
-                                                                                                                                          <li>
-                                                                                                                                            <h3>
-                                                                                                                                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                                <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
-                                                                                                                                                  <path d="M3 3v5h5m4-1v5l3 2"/></svg>Activity
-                                                                                                                                                </h3>
-                                                                                                                                                <div>
-                                                                                                                                                  <a href="/admin/all-activity-log">Activity log</a>
-                                                                                                                                                  <a href="/admin/data">System status</a>
-                                                                                                                                                </div>
-                                                                                                                                              </li>
-                                                                                                                                            </ul>
-                                                                                                                                          </section>
-                                                                                                                                        </div>
-                                                                                                                                        <section id="toolPage" hidden="" aria-labelledby="toolTitle">
-                                                                                                                                          <header class="ad-page-head">
-                                                                                                                                            <h1 id="toolTitle"></h1>
-                                                                                                                                            <div id="toolActions" class="ad-page-actions"></div>
-                                                                                                                                          </header>
-                                                                                                                                          <!-- TOOL_TABS -->
-                                                                                                                                          <div id="pendingUpdates" class="ad-notice is-info" role="status" hidden="">
+                                                                                                                                          <circle cx="8" cy="8" r="5"/>
+                                                                                                                                            <path d="m12 12 9 9m-5-5 3-3m-6 0 3-3"/></svg>Staff accounts
+                                                                                                                                          </a>
+                                                                                                                                          <a href="/admin/club-leaders">
                                                                                                                                             <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                                                                                                                                              <path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/></svg>
-                                                                                                                                              <div>New data is available. Your unsaved edits have been kept.</div>
-                                                                                                                                              <button type="button" id="applyUpdates" class="ad-btn is-small">
-                                                                                                                                                <span>Load updates</span>
-                                                                                                                                              </button>
-                                                                                                                                            </div>
-                                                                                                                                            <div id="toolContent">
-                                                                                                                                              <!-- TOOL_CONTENT -->
-                                                                                                                                            </div>
-                                                                                                                                          </section>
-                                                                                                                                        </main>
-                                                                                                                                      </div>
-                                                                                                                                      <div id="site-footer"></div>
-                                                                                                                                      <div id="adminShell"></div>
-                                                                                                                                    </body>
-                                                                                                                                  </html>\n
+                                                                                                                                              <path d="m3 6 5 4 4-7 4 7 5-4-2 12H5L3 6Zm2 15h14"/></svg>Club leaders
+                                                                                                                                            </a>
+                                                                                                                                            <a href="/admin/heads">
+                                                                                                                                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                <circle cx="9" cy="7" r="4"/>
+                                                                                                                                                  <path d="M2 21v-2a7 7 0 0 1 14 0v2m0-10 2 2 4-5"/></svg>Committee heads
+                                                                                                                                                </a>
+                                                                                                                                                <a href="/admin/supervisors">
+                                                                                                                                                  <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                    <path d="m2 9 10-5 10 5-10 5L2 9Zm4 2.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6"/></svg>Faculty Advisors
+                                                                                                                                                  </a>
+                                                                                                                                                  <a href="/admin/custom-roles">
+                                                                                                                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                      <path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6l8-3Z"/>
+                                                                                                                                                        <path d="m8 12 3 3 5-6"/></svg>Roles
+                                                                                                                                                      </a>
+                                                                                                                                                    </div>
+                                                                                                                                                  </li>
+                                                                                                                                                  <li>
+                                                                                                                                                    <h3>
+                                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                        <rect x="3" y="5" width="18" height="16" rx="2"/>
+                                                                                                                                                          <path d="M7 3v4m10-4v4M3 11h18m-13 5 3 3 5-5"/></svg>Attendance
+                                                                                                                                                        </h3>
+                                                                                                                                                        <div>
+                                                                                                                                                          <a href="/admin/secure-attendance">
+                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                              <path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3m-8 0H5a2 2 0 0 1-2-2v-3M8 8h3v3H8zm5 0h3v3h-3zm-5 5h3v3H8zm6 1v2h2"/></svg>Scanner &amp; capacity
+                                                                                                                                                            </a>
+                                                                                                                                                            <a href="/admin/miu-attendance">
+                                                                                                                                                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                <circle cx="9" cy="7" r="3"/>
+                                                                                                                                                                  <path d="M3 21v-3a6 6 0 0 1 12 0v3M16 4a3 3 0 0 1 0 6m2 4a5 5 0 0 1 3 4v3"/></svg>Event teams
+                                                                                                                                                                </a>
+                                                                                                                                                                <a href="/admin/student-attendance">
+                                                                                                                                                                  <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                    <circle cx="9" cy="7" r="4"/>
+                                                                                                                                                                      <path d="M2 21v-2a7 7 0 0 1 14 0v2m0-10 2 2 4-5"/></svg>Students
+                                                                                                                                                                    </a>
+                                                                                                                                                                    <a href="/admin/reports">
+                                                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                        <path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg>Downloads
+                                                                                                                                                                      </a>
+                                                                                                                                                                    </div>
+                                                                                                                                                                  </li>
+                                                                                                                                                                  <li>
+                                                                                                                                                                    <h3>
+                                                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                        <path d="M4 3v18h17M8 16v-5m5 5V7m5 9V4"/></svg>Analytics
+                                                                                                                                                                      </h3>
+                                                                                                                                                                      <div>
+                                                                                                                                                                        <a href="/admin/club-analytics">
+                                                                                                                                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                            <path d="M3 3v18h18M6 16l5-5 4 3 6-8m-5 0h5v5"/></svg>Club performance
+                                                                                                                                                                          </a>
+                                                                                                                                                                          <a href="/admin/event-analytics">
+                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                              <rect x="3" y="5" width="18" height="16" rx="2"/>
+                                                                                                                                                                                <path d="M7 3v4m10-4v4M3 10h18M7 17v-3m5 3v-5m5 5v-2"/></svg>Event performance
+                                                                                                                                                                              </a>
+                                                                                                                                                                              <a href="/admin/quiz-points">
+                                                                                                                                                                                <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                  <path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8L12 3Z"/></svg>Quiz points
+                                                                                                                                                                                </a>
+                                                                                                                                                                                <a href="/admin/analytics">
+                                                                                                                                                                                  <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                    <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/>
+                                                                                                                                                                                      <circle cx="12" cy="12" r="3"/></svg>Visitors
+                                                                                                                                                                                    </a>
+                                                                                                                                                                                  </div>
+                                                                                                                                                                                </li>
+                                                                                                                                                                                <li>
+                                                                                                                                                                                  <h3>
+                                                                                                                                                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                      <path d="m3 9 18-6v14L3 13V9Zm4 5 2 7h4l-2-6M17 5v10"/></svg>Publishing
+                                                                                                                                                                                    </h3>
+                                                                                                                                                                                    <div>
+                                                                                                                                                                                      <a href="/admin/publishing">
+                                                                                                                                                                                        <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                          <path d="m3 9 18-6v14L3 13V9Zm4 5 2 7h4l-2-6M17 5v10"/></svg>Publish
+                                                                                                                                                                                        </a>
+                                                                                                                                                                                        <a href="/admin/website-content">
+                                                                                                                                                                                          <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                            <path d="M14 3H5v18h14V8l-5-5Zm0 0v5h5M8 12h8m-8 4h8"/></svg>Published content
+                                                                                                                                                                                          </a>
+                                                                                                                                                                                          <a href="/admin/homepage">
+                                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                              <path d="m16 3 5 5-12 12-6 1 1-6L16 3Zm-3 3 5 5"/></svg>Welcome text
+                                                                                                                                                                                            </a>
+                                                                                                                                                                                          </div>
+                                                                                                                                                                                        </li>
+                                                                                                                                                                                        <li>
+                                                                                                                                                                                          <h3>
+                                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                              <rect x="3" y="3" width="7" height="6" rx="1.5"/>
+                                                                                                                                                                                                <rect x="14" y="15" width="7" height="6" rx="1.5"/>
+                                                                                                                                                                                                  <path d="M6.5 9v6a3 3 0 0 0 3 3H14m-2.5-2.5L14 18l-2.5 2.5"/></svg>Approvals
+                                                                                                                                                                                                </h3>
+                                                                                                                                                                                                <div>
+                                                                                                                                                                                                  <a href="/admin/blocked-requests">
+                                                                                                                                                                                                    <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                      <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                                                                                                                                                                                        <path d="m3 7 9 7 9-7"/></svg>Requests
+                                                                                                                                                                                                      </a>
+                                                                                                                                                                                                      <a href="/admin/workflows">
+                                                                                                                                                                                                        <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                          <path d="M4 6h9m4 0h3M4 12h3m4 0h9M4 18h9m4 0h3"/>
+                                                                                                                                                                                                            <circle cx="15" cy="6" r="2"/>
+                                                                                                                                                                                                              <circle cx="9" cy="12" r="2"/>
+                                                                                                                                                                                                                <circle cx="15" cy="18" r="2"/></svg>Approval stages
+                                                                                                                                                                                                              </a>
+                                                                                                                                                                                                            </div>
+                                                                                                                                                                                                          </li>
+                                                                                                                                                                                                          <li>
+                                                                                                                                                                                                            <h3>
+                                                                                                                                                                                                              <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                <rect x="5" y="3" width="16" height="18" rx="2"/>
+                                                                                                                                                                                                                  <path d="M3 7h4m-4 5h4m-4 5h4m3 0a3 3 0 0 1 6 0"/>
+                                                                                                                                                                                                                    <circle cx="13" cy="10" r="2"/></svg>Members
+                                                                                                                                                                                                                  </h3>
+                                                                                                                                                                                                                  <div>
+                                                                                                                                                                                                                    <a href="/admin/members">
+                                                                                                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                        <rect x="5" y="3" width="16" height="18" rx="2"/>
+                                                                                                                                                                                                                          <path d="M3 7h4m-4 5h4m-4 5h4m3 0a3 3 0 0 1 6 0"/>
+                                                                                                                                                                                                                            <circle cx="13" cy="10" r="2"/></svg>All members
+                                                                                                                                                                                                                          </a>
+                                                                                                                                                                                                                          <a href="/admin/member-import">
+                                                                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                              <path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg>Import members
+                                                                                                                                                                                                                            </a>
+                                                                                                                                                                                                                          </div>
+                                                                                                                                                                                                                        </li>
+                                                                                                                                                                                                                        <li>
+                                                                                                                                                                                                                          <h3>
+                                                                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                              <path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8Z"/>
+                                                                                                                                                                                                                                <path d="m12 6 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 6Z"/></svg>Feedback
+                                                                                                                                                                                                                              </h3>
+                                                                                                                                                                                                                              <div>
+                                                                                                                                                                                                                                <a href="/admin/club-feedback">
+                                                                                                                                                                                                                                  <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                                    <path d="M21 14a3 3 0 0 1-3 3H8l-5 4V6a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8Z"/>
+                                                                                                                                                                                                                                      <path d="m12 6 1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4L12 6Z"/></svg>Club ratings
+                                                                                                                                                                                                                                    </a>
+                                                                                                                                                                                                                                    <a href="/admin/university-feedback">
+                                                                                                                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                                        <path d="m8 3 10 5-5 9-10-5L8 3Zm0 5 1 3 4-1M3 16v5h18v-5h-4"/></svg>Polls &amp; evaluations
+                                                                                                                                                                                                                                      </a>
+                                                                                                                                                                                                                                    </div>
+                                                                                                                                                                                                                                  </li>
+                                                                                                                                                                                                                                  <li>
+                                                                                                                                                                                                                                    <h3>
+                                                                                                                                                                                                                                      <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                                        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                                                                                                                                                                                                                                          <path d="M3 3v5h5m4-1v5l3 2"/></svg>Activity
+                                                                                                                                                                                                                                        </h3>
+                                                                                                                                                                                                                                        <div>
+                                                                                                                                                                                                                                          <a href="/admin/all-activity-log">
+                                                                                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                                              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                                                                                                                                                                                                                                                <path d="M3 3v5h5m4-1v5l3 2"/></svg>Activity log
+                                                                                                                                                                                                                                              </a>
+                                                                                                                                                                                                                                              <a href="/admin/data">
+                                                                                                                                                                                                                                                <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                                                  <ellipse cx="12" cy="5" rx="8" ry="3"/>
+                                                                                                                                                                                                                                                    <path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg>System status
+                                                                                                                                                                                                                                                  </a>
+                                                                                                                                                                                                                                                </div>
+                                                                                                                                                                                                                                              </li>
+                                                                                                                                                                                                                                            </ul>
+                                                                                                                                                                                                                                          </section>
+                                                                                                                                                                                                                                        </div>
+                                                                                                                                                                                                                                        <section id="toolPage" hidden="" aria-labelledby="toolTitle">
+                                                                                                                                                                                                                                          <header class="ad-page-head">
+                                                                                                                                                                                                                                            <h1 id="toolTitle"></h1>
+                                                                                                                                                                                                                                            <div id="toolActions" class="ad-page-actions"></div>
+                                                                                                                                                                                                                                          </header>
+                                                                                                                                                                                                                                          <!-- TOOL_TABS -->
+                                                                                                                                                                                                                                          <div id="pendingUpdates" class="ad-notice is-info" role="status" hidden="">
+                                                                                                                                                                                                                                            <svg class="ad-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                                                                                                                                                                                                                              <path d="M20 7v5h-5M4 17v-5h5M5 8a8 8 0 0 1 13-3l2 3M4 16l2 3a8 8 0 0 0 13-3"/></svg>
+                                                                                                                                                                                                                                              <div>New data is available. Your unsaved edits have been kept.</div>
+                                                                                                                                                                                                                                              <button type="button" id="applyUpdates" class="ad-btn is-small">
+                                                                                                                                                                                                                                                <span>Load updates</span>
+                                                                                                                                                                                                                                              </button>
+                                                                                                                                                                                                                                            </div>
+                                                                                                                                                                                                                                            <div id="toolContent">
+                                                                                                                                                                                                                                              <!-- TOOL_CONTENT -->
+                                                                                                                                                                                                                                            </div>
+                                                                                                                                                                                                                                          </section>
+                                                                                                                                                                                                                                        </main>
+                                                                                                                                                                                                                                      </div>
+                                                                                                                                                                                                                                      <div id="site-footer"></div>
+                                                                                                                                                                                                                                      <div id="adminShell"></div>
+                                                                                                                                                                                                                                    </body>
+                                                                                                                                                                                                                                  </html>\n
   `,
 
   // client/templates/error-page.jsx

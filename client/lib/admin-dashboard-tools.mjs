@@ -1,5 +1,5 @@
 // The tools of the admin dashboard (/admin/<id>). Tools of one page are its tabs; the sidebar lists only the pages.
-// The words are never shown: the Ctrl K search also looks in them.
+// The words are never shown: the Ctrl K search also looks in them. The last word is the tool's icon under "All tools".
 const pageRows = [
   [
     'applications',
@@ -14,8 +14,8 @@ const pageRows = [
     'flow',
     '',
     [
-      ['blocked-requests', 'Requests', 'approval requests blocked stuck missing reviewers messages'],
-      ['workflows', 'Approval stages', 'workflow stages reviewers permissions corrections']
+      ['blocked-requests', 'Requests', 'approval requests blocked stuck missing reviewers messages', 'mail'],
+      ['workflows', 'Approval stages', 'workflow stages reviewers permissions corrections', 'sliders']
     ]
   ],
   ['support', 'Help & support', 'mail', '', [['support', 'Help & support', 'student messages problem help contact admin chat reply']]],
@@ -25,11 +25,11 @@ const pageRows = [
     'users',
     'Manage',
     [
-      ['clubs', 'All clubs', 'club details logo images registration president'],
-      ['committees', 'Committees', 'committee registration open close full'],
-      ['application-forms', 'Application questions', 'club form fields answers'],
-      ['archives', 'Archived clubs', 'restore archive deleted'],
-      ['excel-review', 'Import clubs', 'excel sheet upload logos presidents undo']
+      ['clubs', 'All clubs', 'club details logo images registration president', 'clubs'],
+      ['committees', 'Committees', 'committee registration open close full', 'users'],
+      ['application-forms', 'Application questions', 'club form fields answers', 'form'],
+      ['archives', 'Archived clubs', 'restore archive deleted', 'archive'],
+      ['excel-review', 'Import clubs', 'excel sheet upload logos presidents undo', 'upload']
     ]
   ],
   ['home-order', 'Home page order', 'home', 'Manage', [['club-order', 'Home page order', 'arrange sort club cards position first top']]],
@@ -39,8 +39,8 @@ const pageRows = [
     'addressBook',
     'Manage',
     [
-      ['members', 'All members', 'member directory rosters profiles phone'],
-      ['member-import', 'Import members', 'excel sheet upload roster']
+      ['members', 'All members', 'member directory rosters profiles phone', 'addressBook'],
+      ['member-import', 'Import members', 'excel sheet upload roster', 'upload']
     ]
   ],
   [
@@ -56,11 +56,11 @@ const pageRows = [
     'shield',
     'Manage',
     [
-      ['staff', 'Staff accounts', 'dashboard access roles permissions'],
-      ['club-leaders', 'Club leaders', 'president vice president students dashboard access'],
-      ['heads', 'Committee heads', 'head co-head'],
-      ['supervisors', 'Faculty Advisors', 'advisor supervisor clubs'],
-      ['custom-roles', 'Roles', 'create role dashboards custom']
+      ['staff', 'Staff accounts', 'dashboard access roles permissions', 'key'],
+      ['club-leaders', 'Club leaders', 'president vice president students dashboard access', 'crown'],
+      ['heads', 'Committee heads', 'head co-head', 'userCheck'],
+      ['supervisors', 'Faculty Advisors', 'advisor supervisor clubs', 'cap'],
+      ['custom-roles', 'Roles', 'create role dashboards custom', 'shield']
     ]
   ],
   [
@@ -69,9 +69,9 @@ const pageRows = [
     'megaphone',
     'Manage',
     [
-      ['publishing', 'Publish', 'university events announcements polls evaluations news'],
-      ['website-content', 'Published content', 'club events news booths sponsors updates'],
-      ['homepage', 'Welcome text', 'home page homepage title introduction']
+      ['publishing', 'Publish', 'university events announcements polls evaluations news', 'megaphone'],
+      ['website-content', 'Published content', 'club events news booths sponsors updates', 'file'],
+      ['homepage', 'Welcome text', 'home page homepage title introduction', 'edit']
     ]
   ],
   [
@@ -80,10 +80,10 @@ const pageRows = [
     'calendarCheck',
     'Manage',
     [
-      ['secure-attendance', 'Scanner & capacity', 'scan qr check in event capacity'],
-      ['miu-attendance', 'Event teams', 'ushers university attendance teams faculty advisor'],
-      ['student-attendance', 'Students', 'student event attendance counts'],
-      ['reports', 'Downloads', 'event reports attendance sheets excel open events members']
+      ['secure-attendance', 'Scanner & capacity', 'scan qr check in event capacity', 'scan'],
+      ['miu-attendance', 'Event teams', 'ushers university attendance teams faculty advisor', 'users'],
+      ['student-attendance', 'Students', 'student event attendance counts', 'userCheck'],
+      ['reports', 'Downloads', 'event reports attendance sheets excel open events members', 'download']
     ]
   ],
   [
@@ -92,10 +92,10 @@ const pageRows = [
     'chart',
     'Insights',
     [
-      ['club-analytics', 'Club performance', 'views demand acceptance'],
-      ['event-analytics', 'Event performance', 'views registrations interest check-ins'],
-      ['quiz-points', 'Quiz points', 'club quiz ranking'],
-      ['analytics', 'Visitors', 'visitor analytics online devices']
+      ['club-analytics', 'Club performance', 'views demand acceptance', 'trend'],
+      ['event-analytics', 'Event performance', 'views registrations interest check-ins', 'calendarChart'],
+      ['quiz-points', 'Quiz points', 'club quiz ranking', 'star'],
+      ['analytics', 'Visitors', 'visitor analytics online devices', 'eye']
     ]
   ],
   [
@@ -104,8 +104,8 @@ const pageRows = [
     'messageStar',
     'Insights',
     [
-      ['club-feedback', 'Club ratings', 'student feedback comments'],
-      ['university-feedback', 'Polls & evaluations', 'miu votes answers']
+      ['club-feedback', 'Club ratings', 'student feedback comments', 'messageStar'],
+      ['university-feedback', 'Polls & evaluations', 'miu votes answers', 'vote']
     ]
   ],
   [
@@ -114,15 +114,15 @@ const pageRows = [
     'history',
     'Insights',
     [
-      ['all-activity-log', 'Activity log', 'changes audit history developer'],
-      ['data', 'System status', 'database saved records security']
+      ['all-activity-log', 'Activity log', 'changes audit history developer', 'history'],
+      ['data', 'System status', 'database saved records security', 'database']
     ]
   ],
   // Opened from the account menu of the header, not from the sidebar.
   ['account', 'My account', 'camera', null, [['admin-settings', 'My account', 'administrator login profile photo email']]]
 ];
 const tools = pageRows.flatMap(([page, pageTitle, symbol, , rows]) =>
-  rows.map(([id, title, words]) => ({ id, title, words, symbol, page, pageTitle }))
+  rows.map(([id, title, words, icon]) => ({ id, title, words, icon, symbol, page, pageTitle }))
 );
 const pages = pageRows.map(([key, title, symbol, section, rows]) => ({ key, title, symbol, section, toolIds: rows.map(([id]) => id) }));
 Object.defineProperty(tools, 'pages', { value: pages });

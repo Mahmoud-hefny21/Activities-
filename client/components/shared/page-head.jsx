@@ -11,7 +11,7 @@ const VERSIONS = {
   '/assets/css/mobile-sidebars.css': '20261226tidy1',
   '/assets/css/modal-controls.css': '20261227clean1',
   '/assets/css/offline.css': '20261227clean1',
-  '/assets/css/pages/admin.css': '20261227fast1',
+  '/assets/css/pages/admin.css': '20261227tools3',
   '/assets/css/pages/admin-login.css': '20261226google2',
   '/assets/css/pages/applicant-login.css': '20261226contact6',
   '/assets/css/number-cards.css': '20261227fast1',

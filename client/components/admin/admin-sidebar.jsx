@@ -5,7 +5,7 @@ import tools from '../../lib/admin-dashboard-tools.mjs';
 import { Icon } from './admin-ui.jsx';
 
 const pages = tools.pages.filter(page => page.section !== null),
-  titles = new Map(tools.map(tool => [tool.id, tool.title]));
+  byId = new Map(tools.map(tool => [tool.id, tool]));
 // Pages with work waiting show how much.
 const COUNTS = { applications: 'applications', approvals: 'blocked-requests', support: 'support' };
 const links = section =>
@@ -39,7 +39,7 @@ export const Sidebar = () => (
   </aside>
 );
 
-// Pages with one tool open it directly; the others list their tools.
+// Pages with one tool open it directly; the others list their tools, the longest lists first: cards of one row are equally full.
 export const Directory = () => (
   <>
     <div className="ad-quick">
@@ -55,6 +55,7 @@ export const Directory = () => (
     <ul className="ad-panel ad-directory">
       {pages
         .filter(page => page.toolIds.length > 1)
+        .sort((a, b) => b.toolIds.length - a.toolIds.length)
         .map(({ key, title, symbol, toolIds }) => (
           <li key={key}>
             <h3>
@@ -64,7 +65,8 @@ export const Directory = () => (
             <div>
               {toolIds.map(id => (
                 <a key={id} href={`/admin/${id}`}>
-                  {titles.get(id)}
+                  <Icon name={byId.get(id).icon} />
+                  {byId.get(id).title}
                 </a>
               ))}
             </div>
