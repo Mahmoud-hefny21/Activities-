@@ -35,6 +35,8 @@ anything users see or do. Read all of this before changing code.
   admin, attendance, clubs, content, platform (page serving, images, push, live updates, backups), reports,
   security, speakers, staff, workflow. `circle-code/` draws and reads the circular attendance pass; the server
   and the browser both use it.
+- A new route goes in a module of its feature, never in `server.js`: `registerX(app, deps)` or `createX(deps)`, which gets what it needs (models, sign-in checks) as `deps`.
+  `speakers/speaker-request-routes.js` is an example. Many tests cut the rest of `server.js` by its text: when a route moves, its test registers the real module instead.
 - Pages: `client/views/<path>.jsx` mirrors the URL (`/pages/events.html` comes from
   `client/views/pages/events.jsx`). Each page exports `Head`, `Body`, and optionally `App`
   (client logic), `panel`, `panelProps`, `pageProps`. Server-only templates: `client/templates/`.
