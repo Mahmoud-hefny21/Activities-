@@ -34,6 +34,11 @@ test('StudentQr displays the server-rendered circular pass image instead of a sq
     }
     return reply({});
   };
+  // On a small phone the page scrolls to the pass, once, and only when its picture is there to scroll to.
+  const scrolledTo = [];
+  Element.prototype.scrollIntoView = function () {
+    scrolledTo.push(this.querySelectorAll('img').length);
+  };
 
   await act(async () => {
     render(<StudentQr />);
@@ -46,6 +51,8 @@ test('StudentQr displays the server-rendered circular pass image instead of a sq
   expect(img).not.toBeNull();
   expect(img.getAttribute('src')).toBe('/api/reverse-attendance/club/1/3/qr/image?code=a1b2c3d4e5f6&eventRequestId=2');
   expect(document.querySelector('[data-ra-qr] canvas')).toBeNull();
+  expect(scrolledTo).toEqual([1]);
+  delete Element.prototype.scrollIntoView;
 });
 
 test('StudentQr shows one part only: Check in, then Check out after check-in, then nothing after check-out', async () => {

@@ -267,6 +267,7 @@ export function countdown(seconds) {
 
 export function StudentQr() {
   const qrRef = useRef(null);
+  const shownKind = useRef('');
   const selectRef = useRef(null);
   const [clock, setClock] = useState('');
   // What the student needs now: 'in' until checked in, then 'out', and nothing after check-out. Never both.
@@ -327,6 +328,10 @@ export function StudentQr() {
         }
         if (ticket !== live.current.generation) return;
         qrRef.current?.replaceChildren(img);
+        // On small phones the pass starts under the bottom bar: bring it into view when it appears or turns to Check out.
+        const kind = data.attended ? 'out' : 'in';
+        if (shownKind.current !== kind) qrRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
+        shownKind.current = kind;
       }
       const deadline = data.available ? data.expiresAt : data.opensAt;
       const tick = () => {
@@ -402,10 +407,6 @@ export function StudentQr() {
     }
   };
   useLifecycle(lifecycle);
-  // On small phones the pass starts under the bottom bar: bring it into view when it appears or turns to Check out.
-  useEffect(() => {
-    if (mode) qrRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'instant' });
-  }, [mode]);
   const note = passNote(pass);
   const refresh = () => (parseRef(live.current.selected) ? loadQr() : events.loadEvents());
   useEffect(() => {
