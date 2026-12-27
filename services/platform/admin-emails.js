@@ -3,10 +3,9 @@
 const crypto = require('crypto');
 const { emailContent } = require('./email-design');
 const { signature: SIGNATURE } = require('./email-words.json');
-const { WorkflowError } = require('../workflow/workflow-policy');
+const { fail } = require('../workflow/workflow-policy');
 const SUBTITLE = 'Email template', MAX = 20, MAX_HTML = 100 * 1024, MAX_IMAGE = 1024 * 1024;
 const key = id => `email-template:${id}`;
-const fail = (status, message) => { throw new WorkflowError(status, message); };
 
 function imageOf(content) {
   const [, type, data] = /^data:image\/(png|jpeg);base64,([a-z0-9+/]+=*)$/i.exec(content) || [];

@@ -2,6 +2,7 @@
 // upcoming slots with seats left and book one with their application. The server re-checks every booking, so a
 // full or past slot can never be taken, and a president cannot remove a booked slot or cut seats below bookings.
 const crypto = require('crypto');
+const { isTime } = require('../platform/helpers');
 
 const TIME_ZONE = 'Africa/Cairo';
 // Enough for a full day of 5-minute slots; still caps what one request may send.
@@ -15,7 +16,6 @@ function cairoNow(now = new Date()) {
 }
 
 const isDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value + 'T00:00:00Z'));
-const isTime = (value) => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 const isPast = (slot, now = new Date()) => { const c = cairoNow(now); return slot.date < c.date || (slot.date === c.date && slot.start <= c.time); };
 
 function formatTime(value) {

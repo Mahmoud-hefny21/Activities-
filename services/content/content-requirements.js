@@ -2,10 +2,10 @@
 // A date that has passed is fine: clubs also enter their old events.
 // The forms check the same list (client/components/content/content-studio.jsx). Titles and images are checked where they are read.
 const REQUIRED = require('./required-fields.json');
+const { isTime } = require('../platform/helpers');
 
 const DATES = { date: 'date', boothSetupDate: 'setup date', boothOpenDate: 'opening date', boothCloseDate: 'closing date' };
 const isDay = value => /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
-const isTime = value => /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 const blank = value => !String(value ?? '').trim();
 
 // Dates and times that cannot be right together. Empty ones are left alone.

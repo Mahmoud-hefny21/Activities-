@@ -1,6 +1,6 @@
 // The one design of every email the site sends. Tables and inline styles, because Outlook and Gmail ignore the rest.
 const LOGO = 'https://res.cloudinary.com/dksecydgj/image/upload/f_png,w_320/v1796119897/miu-activities/static/brand/miu-logo.webp';
-const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const { escapeHtml } = require('./helpers');
 
 const { greeting: GREETING, signature: SIGNATURE } = require('./email-words.json'); // the administrator's message form shows them too
 

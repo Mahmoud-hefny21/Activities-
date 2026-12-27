@@ -1,7 +1,7 @@
-const normalizeEmail = value => String(value || '').trim().toLowerCase();
+const { norm } = require('../platform/helpers');
 
 // Someone in the roster and with an accepted application is one member.
-const peopleIn = (...lists) => new Set(lists.flat().map(member => normalizeEmail(member.email) || `id:${member.id}`)).size;
+const peopleIn = (...lists) => new Set(lists.flat().map(member => norm(member.email) || `id:${member.id}`)).size;
 
 // Ends the memberships `matches` picks, in one club and inside the caller's transaction. Nothing is deleted: accepted
 // applications become "removed" and `entry` joins the club's removedMembers. Answers the ids of those applications.
@@ -67,8 +67,8 @@ function registerClubMemberRemoval(app, { requireClubAuth, requireClubPresident,
         const roster = Array.from(club.memberRoster || []);
         const target = applicationId === null ? roster.find(member => member.id === memberId) : accepted.find(member => member.id === applicationId);
         if (!target) return;
-        const email = normalizeEmail(target.email);
-        const matches = member => member === target || (email && normalizeEmail(member.email) === email);
+        const email = norm(target.email);
+        const matches = member => member === target || (email && norm(member.email) === email);
         const matchingApplications = accepted.filter(matches);
         // The committees the person is in, as the members list shows them: an accepted application is newer than the roster.
         const committees = (matchingApplications.length ? matchingApplications : roster.filter(matches)).map(member => member.committee);

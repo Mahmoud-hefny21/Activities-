@@ -38,7 +38,7 @@ const { emailContent } = require('./services/platform/email-design');
 const ROLE_NAMES = require('./services/staff/role-names.json');
 const pageAccess = require('./services/staff/page-access');
 const { OneSignalApiError, claimOneSignalDispatch, sendOneSignalPush } = require('./services/platform/onesignal');
-const { cairoDay } = require('./services/platform/helpers');
+const { cairoDay, cleanText, escapeHtml } = require('./services/platform/helpers');
 const { activityId, findActivity } = require('./services/clubs/club-activity');
 const {
   Club,
@@ -404,8 +404,6 @@ if (httpSecurity.production(process.env) && (!process.env.ADMIN_SESSION_SECRET |
   throw new Error('Production requires an explicit ADMIN_SESSION_SECRET of at least 32 characters. Configure it before deploying.');
 }
 let adminAuthState = null;
-
-const cleanText = (value, maxLength) => String(value || '').trim().slice(0, maxLength);
 
 function normalizeApplicationFields(fields) {
   if (!Array.isArray(fields)) return [];
@@ -8884,12 +8882,6 @@ app.get(Object.keys(LEGACY_IMAGES), (req, res, next) => {
 app.use(express.static(path.join(__dirname, 'public'), {
   setHeaders: require('./services/platform/static-assets').staticAssetHeaders
 }));
-
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, (character) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  })[character]);
-}
 
 let httpErrorPageTemplate;
 function sendHttpErrorPage(res, status, title, detail) {
