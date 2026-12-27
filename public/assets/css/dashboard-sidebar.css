@@ -20,8 +20,8 @@
   --sb-bg: var(--bg-panel, #111a2e);
   --sb-border: var(--border-color, #24304a);
   --sb-text: #e5e7eb;
-  --sb-muted: #9ca3af;
-  --sb-label: #7c8597;
+  --sb-muted: #c0ccdc;
+  --sb-label: #c0ccdc;
   --sb-icon: #f19aa5;
   --sb-hover: rgb(255 255 255 / .05);
   --sb-badge-bg: rgb(255 255 255 / .1);

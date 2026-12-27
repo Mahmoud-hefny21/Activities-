@@ -125,7 +125,7 @@ h1 { margin: 0 0 10px; font-size: clamp(1.45rem, 5vw, 1.9rem); line-height: 1.2;
 :root[data-theme="dark"] {
   color-scheme: dark;
   --error-accent: #df5961;
-  --error-muted: #aebbd0;
+  --error-muted: #dce4ef;
   --error-border: #2a3a52;
 }
 :root[data-theme="dark"] body { background: radial-gradient(ellipse at 50% 38%, rgba(223, 89, 97, .11), transparent 42%), #0b1220; }

@@ -1,7 +1,7 @@
 /* One dark-mode accent for links, labels, badges and highlights on every page. */
 :root[data-theme="dark"] { --miu-dark-accent: #ff8fa0; }
 
-/* MIU dark theme: deep navy surfaces, clear slate text, and restrained maroon accents. */
+/* MIU dark theme: deep navy surfaces, near-white text, and restrained maroon accents. */
 :root[data-theme="dark"] {
   background-color: #0b1220;
   color: #edf2f8;
@@ -19,10 +19,10 @@
   --slate-100: #111b2b;
   --slate-200: #1b293d;
   --slate-300: #2a3a51;
-  --slate-400: #71819a;
-  --slate-500: #91a0b5;
-  --slate-600: #b2bfd0;
-  --slate-800: #dce4ee;
+  --slate-400: #a3b1c4;
+  --slate-500: #c0ccdc;
+  --slate-600: #dce4ef;
+  --slate-800: #e9eff6;
   --slate-900: #edf2f8;
 
   --bg-main: #0b1220;
@@ -30,8 +30,8 @@
   --bg-soft: #172438;
   --bg-strong: #22334b;
   --text-main: #edf2f8;
-  --text-muted: #b2bfd0;
-  --text-light: #91a0b5;
+  --text-muted: #dce4ef;
+  --text-light: #c0ccdc;
   --border-color: #2a3a51;
   --border-focus: #ff8fa0;
 
@@ -374,7 +374,7 @@
 
 /* Menus in dark mode: links and buttons share one neutral colour (links were turning pink);
    only the current page is highlighted. */
-:root[data-theme="dark"] body .bottom-bar .bottom-bar-item { color: #b2bfd0; }
+:root[data-theme="dark"] body .bottom-bar .bottom-bar-item { color: var(--text-muted); }
 :root[data-theme="dark"] body .bottom-bar .bottom-bar-item:is(.is-active, [aria-current="page"]) { background: rgb(201 53 64 / .24); color: #fff; }
 :root[data-theme="dark"] body .bottom-bar .bottom-bar-item:hover { color: #fff; }
 :root[data-theme="dark"] body .bottom-bar-menu :is(a, button) { color: #edf2f8; }

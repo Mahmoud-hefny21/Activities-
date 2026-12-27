@@ -257,7 +257,7 @@ html[data-theme="dark"] .fq-link {
 }
 
 html[data-theme="dark"] :is(.fq-label, .fq-result-text) small {
-  color: #a9a4b0;
+  color: var(--text-light);
 }
 
 html[data-theme="dark"] .fq-result {

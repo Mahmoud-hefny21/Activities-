@@ -563,7 +563,7 @@ html #myFormsView .portal-profile-actions [data-open-support][data-open-support]
 
 /* Dark mode: every sidebar item the same colour (links were red, buttons white) */
 :root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]) { color: #e5e7eb !important; }
-:root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]) .sidebar-icon { color: #9ca3af !important; }
+:root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]) .sidebar-icon { color: var(--text-light) !important; }
 :root[data-theme="dark"] body #headDashboardView .president-sidebar :is(a, .president-sidebar-action):not(.is-active):not([aria-current="page"]):hover { color: #fff !important; background: rgb(255 255 255 / .06) !important; }
 /* Keep the student dashboard on the same centered rail as committee dashboards. */
 @media (min-width: 1025px) {
@@ -636,7 +636,7 @@ html #myFormsView .portal-profile-actions [data-open-support][data-open-support]
   box-shadow: none !important;
 }
 :root[data-theme="dark"] body.home-page #myFormsView .student-dashboard-sidebar :is(.student-dashboard-nav-item, .student-sidebar-brand strong, .student-dashboard-explore) { color: #e5e7eb !important; }
-:root[data-theme="dark"] body.home-page #myFormsView .student-dashboard-sidebar :is(.student-sidebar-brand small, .student-sidebar-label) { color: #9ca3af !important; }
+:root[data-theme="dark"] body.home-page #myFormsView .student-dashboard-sidebar :is(.student-sidebar-brand small, .student-sidebar-label) { color: var(--text-light) !important; }
 :root[data-theme="dark"] body.home-page #myFormsView .student-dashboard-sidebar .student-dashboard-nav-item.is-active { background: rgb(201 53 64 / .2) !important; color: var(--miu-dark-accent) !important; }
 }
 @media (min-width: 1025px) {

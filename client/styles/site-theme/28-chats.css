@@ -122,7 +122,7 @@ html body dialog.site-dialog:has(.chat)::backdrop { backdrop-filter: none !impor
 }
 :root[data-theme="dark"] .chat { background: #14101a; }
 :root[data-theme="dark"] :is(.chat-message:not(.is-mine) .chat-bubble, .chat-day, .chat-given, .chat-react svg) { background: #2a2230; color: #f3e9ec; }
-:root[data-theme="dark"] .chat-message:not(.is-mine) .chat-bubble > small { color: rgb(243 233 236 / .66); }
+:root[data-theme="dark"] .chat-message:not(.is-mine) .chat-bubble > small { color: rgb(243 233 236 / .82); }
 :root[data-theme="dark"] :is(.chat-state button, .chat-end, .chat-new, .chat-problem, .chat-attach svg, .chat-tool[aria-expanded="true"]) { color: #fca5a5; }
 :root[data-theme="dark"] .is-mine .chat-bubble :is(p, .chat-file, .chat-file svg):not(#_a) { color: #fff !important; }
 :root[data-theme="dark"] .chat-avatar { background: #3a2029; color: #fca5a5; }

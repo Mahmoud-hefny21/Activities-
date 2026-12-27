@@ -113,7 +113,7 @@
 }
 
 :root[data-theme=dark] footer.site-footer .footer-subtitle {
-  color: #9fb0c8 !important
+  color: var(--text-light) !important
 }
 
 .miu-ref-hero:not(.miu-hero-wide) {
