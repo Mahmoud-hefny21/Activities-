@@ -56,10 +56,10 @@
   .committee-card > .committee-top:has(> .top-actions):not(:has(#openContentStudioBtn)) { flex-wrap: nowrap; align-items: center; }
   /* !important (with this rule's higher specificity) beats the generic two-column button grid in modal-controls.css,
      which otherwise left Home alone in the first of two columns. */
-  .committee-card > .committee-top:not(#headDashboardView *) .top-actions { display: flex !important; width: auto !important; flex: 0 0 auto; margin-left: auto; }
+  .committee-card > .committee-top:not(#headDashboardView *) > .top-actions { display: flex !important; width: auto !important; flex: 0 0 auto; margin-left: auto; }
   .committee-card > .committee-top:not(#headDashboardView *) > :first-child:has(~ .top-actions) { flex: 1 1 0; min-width: 0; }
-  .committee-card > .committee-top:not(#headDashboardView *) .top-actions { max-width: 50%; flex-wrap: wrap; justify-content: flex-end; }
-  .committee-card > .committee-top:not(#headDashboardView *) .top-actions > * { flex: 0 0 auto; width: auto !important; min-height: 40px; padding: 8px 14px; }
+  .committee-card > .committee-top:not(#headDashboardView *) > .top-actions { max-width: 50%; flex-wrap: wrap; justify-content: flex-end; }
+  .committee-card > .committee-top:not(#headDashboardView *) > .top-actions > * { flex: 0 0 auto; width: auto !important; min-height: 40px; padding: 8px 14px; }
 }
 /* Small phones: one overview card per row (title and hint on the left, number on the right), so words never break. */
 

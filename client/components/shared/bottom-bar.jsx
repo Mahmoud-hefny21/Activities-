@@ -587,7 +587,7 @@ export function initializeBottomBar() {
     }
     const kind = bar.dataset.kind;
     build();
-    if (kind !== bar.dataset.kind) show();
+    if (kind !== bar.dataset.kind) setAway(false);
     place();
   };
   const navigationObserver = new MutationObserver(() => {

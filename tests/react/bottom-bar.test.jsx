@@ -74,6 +74,19 @@ test('the button of the open page is lit at once after a page change or a swipe 
   expect(lit()).toBe('Feed');
 });
 
+test('a bar that slid away comes back when the page turns into a dashboard', async () => {
+  const { container, bar } = mount(<main />, '/');
+  bar.classList.add('is-away');
+  document.body.classList.add('bottom-bar-away');
+  act(() => {
+    container.insertAdjacentHTML('beforeend', renderToStaticMarkup(<EnglishDashboard />));
+    container.querySelector('main').className = 'opened';
+  });
+  await waitFor(() => expect(bar.dataset.kind).toBe('dashboard'));
+  expect(bar.classList.contains('is-away')).toBe(false);
+  expect(document.body.classList.contains('bottom-bar-away')).toBe(false);
+});
+
 test('dashboard navigation mirrors sidebar clicks, badge changes and active state', async () => {
   const { container, bar } = mount(<EnglishDashboard />, '/dashboards/english-dashboard.html');
   expect(bar.dataset.kind).toBe('dashboard');

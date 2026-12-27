@@ -292,7 +292,7 @@
   #toolsHeading { scroll-margin-top: 84px; }
   .ad-tools > .ad-section-head { margin-bottom: 12px; }
   .ad-directory {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
     margin: 0 !important; padding: 0 !important;
     border: 0 !important; background: transparent !important; box-shadow: none !important;
     list-style: none;
@@ -677,7 +677,11 @@
   @media (max-width: 1280px) {
     .ad-columns { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   }
-  @media (max-width: 900px) {
+  @media (max-width: 1180px) {
+    .ad-directory { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ad-directory li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  @media (max-width: 700px) {
     .ad-directory { grid-template-columns: minmax(0, 1fr); }
   }
   /* Tablets and phones: the site's bottom bar holds the navigation. */
