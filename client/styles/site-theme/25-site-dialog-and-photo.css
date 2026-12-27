@@ -217,5 +217,8 @@ html[data-theme="dark"] body dialog.site-dialog .site-dialog-point {
   html body dialog.site-dialog .site-dialog-footer > button {
     width: 100% !important;
   }
+  html body dialog.site-dialog .site-dialog-footer > button:last-of-type:nth-of-type(odd) {
+    grid-column: 1 / -1;
+  }
 }
 

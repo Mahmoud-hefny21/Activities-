@@ -379,7 +379,7 @@ test('the profile shows the whole history, and a certificate is previewed before
       row.querySelector('.sa-status')?.textContent
     ])
   ).toEqual([
-    ['Adam Zaki', undefined],
+    ['Adam Zaki', 'No activities'],
     ['Nour Hassan', 'Certificate received']
   ]);
   expect(dialog.textContent).toContain('Alumni · Certificate received');
@@ -417,6 +417,49 @@ test('an issued certificate is emailed only after a confirmation that names the 
   await press('Send by email');
   expect(writes()).toEqual([{ method: 'POST', url: '/api/graduates/certificates/c1/email', body: {} }]);
   expect(document.querySelector('dialog .certificate-notice').textContent, 'inside the popup').toBe('Certificate sent to nour@x.test');
+});
+
+test.each([
+  ['PR', () => openStaff(PrBody)],
+  ['Admin', () => openAdmin('graduates', answers, <Graduates />)]
+])('%s: a graduate without activities is marked, and their certificate is given only after a question', async (_, open) => {
+  const issued = { id: 'c3', studentName: 'Adam Zaki', activityCount: 0, issuedAt: '2026-06-02', issuedBy: 'dean@x.test' };
+  answers['/api/graduates/g3'] = { ...profile, ...graduates[1], events: [], certificates: [] };
+  answers['POST /api/graduates/g3/certificates'] = () => {
+    answers['/api/graduates/g3'] = { ...answers['/api/graduates/g3'], certificates: [issued] };
+    return { certificate: { id: 'c3' } };
+  };
+  answers['POST /api/graduates/certificates/c3/email'] = { email: 'adam@x.test' };
+  const { writes } = await open();
+  await openBatch();
+  expect(document.body.textContent).toContain('No activities');
+  await press(/Adam Zaki/);
+  expect(document.querySelector('dialog .certificate-notice').textContent).toMatch(
+    /^No activities\. The certificate is printed without events/
+  );
+  await press('Generate certificate');
+  const asked = () => window.miuConfirmAction.mock.calls.at(-1)[0],
+    saved = HTMLAnchorElement.prototype.click;
+  const refuse = async button => {
+    window.miuConfirmAction.mockResolvedValueOnce(false);
+    await press(button);
+    expect(asked().title).toBe('Adam Zaki has no activities');
+  };
+  await refuse('Generate and download PDF');
+  expect(writes()).toEqual([]);
+  await press('Generate and download PDF');
+  expect(writes()).toHaveLength(1);
+  await press('Open certificate');
+  saved.mockClear();
+  await refuse('Download PDF');
+  expect(saved).not.toHaveBeenCalled();
+  await press('Download PDF');
+  expect(saved).toHaveBeenCalledTimes(1);
+  await refuse('Send by email');
+  expect(asked().message).toContain('adam@x.test');
+  expect(writes(), 'cancelled: nothing is sent').toHaveLength(1);
+  await press('Send by email');
+  expect(writes()).toHaveLength(2);
 });
 
 const shownTexts = () => [...document.querySelectorAll('.certificate-line')].map(line => line.textContent);

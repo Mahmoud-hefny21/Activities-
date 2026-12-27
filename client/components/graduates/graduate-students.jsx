@@ -233,6 +233,8 @@ function DownloadEvents({ ui, onClose, onDone }) {
 }
 
 export const RECEIVED = 'Certificate received';
+export const NO_ACTIVITIES = 'No activities';
+const PLAIN = 'The certificate is printed without events, organized events or rank.';
 const period = ({ from, to, current }) =>
   current
     ? words(from && `Since ${shortDate(from)}`, 'Member now')
@@ -278,7 +280,11 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
     )
       show('new');
   }
+  // A graduate without any activity: whoever gives them the certificate is asked first.
+  const knowsItIsEmpty = (activities, confirm) =>
+    activities > 0 || confirmAction({ title: `${person.name} has no activities`, confirm, message: PLAIN });
   async function issue() {
+    if (!(await knowsItIsEmpty(person.activities, 'Generate anyway'))) return;
     setBusy(true);
     setError('');
     try {
@@ -295,11 +301,12 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
   }
   // The certificate goes to the graduate's own email, as a PDF. The answer is written in the popup.
   async function email(certificate) {
+    const empty = !certificate.activityCount;
     if (
       !(await confirmAction({
-        title: `Email the certificate to ${person.name}?`,
-        confirm: 'Send email',
-        message: `It is sent as a PDF to ${person.email}.`
+        title: empty ? `${person.name} has no activities` : `Email the certificate to ${person.name}?`,
+        confirm: empty ? 'Send anyway' : 'Send email',
+        message: `${empty ? `${PLAIN} ` : ''}It is sent as a PDF to ${person.email}.`
       }))
     )
       return;
@@ -371,7 +378,13 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
                 <ui.Button icon="mail" busy={busy} onClick={() => email(view)}>
                   Send by email
                 </ui.Button>
-                <ui.Button kind="primary" icon="download" onClick={() => download(url)}>
+                <ui.Button
+                  kind="primary"
+                  icon="download"
+                  onClick={async () => {
+                    if (await knowsItIsEmpty(view.activityCount, 'Download anyway')) download(url);
+                  }}
+                >
                   Download PDF
                 </ui.Button>
               </>
@@ -415,6 +428,7 @@ function Profile({ ui, id, onClose, onIssued, onUndone }) {
       }
     >
       {problem}
+      {!person.activities && <p className="certificate-notice">{`${NO_ACTIVITIES}. ${PLAIN}`}</p>}
       <ui.Stats
         items={[
           { icon: 'calendarCheck', label: 'Activities', value: number(person.activities) },

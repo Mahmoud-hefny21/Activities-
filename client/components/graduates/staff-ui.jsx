@@ -4,7 +4,7 @@ import { createPortal } from 'react-dom';
 import { shortDate } from '../../lib/admin-api.mjs';
 import { plural } from '../../lib/helpers.js';
 import { SiteDialog } from '../shared/site-dialog.jsx';
-import { EMPTY_TEXT, GraduateStudents, NameOrder, RECEIVED, searchable } from './graduate-students.jsx';
+import { EMPTY_TEXT, GraduateStudents, NameOrder, NO_ACTIVITIES, RECEIVED, searchable } from './graduate-students.jsx';
 
 const PAGE = 40;
 const Button = ({ kind, icon, busy = false, small, disabled, children, ...props }) => (
@@ -77,12 +77,14 @@ function GraduateList({ graduates, onOpen }) {
           note: [
             graduate.universityId,
             `Graduated ${shortDate(graduate.graduatedAt)}`,
-            `${graduate.activities} ${graduate.activities === 1 ? 'activity' : 'activities'}`
+            graduate.activities
+              ? `${graduate.activities} ${graduate.activities === 1 ? 'activity' : 'activities'}`
+              : graduate.certificates > 0 && NO_ACTIVITIES
           ]
             .filter(Boolean)
             .join(' · '),
-          status: graduate.certificates > 0 && RECEIVED,
-          good: true,
+          status: graduate.certificates > 0 ? RECEIVED : !graduate.activities && NO_ACTIVITIES,
+          good: graduate.certificates > 0,
           action: (
             <Button aria-label={`Open the profile of ${graduate.name}`} onClick={() => onOpen(graduate)}>
               Open profile

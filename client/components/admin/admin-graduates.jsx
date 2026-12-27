@@ -1,6 +1,6 @@
 // Graduate Students on the Admin dashboard: the shared page with this dashboard's own parts.
 import { number, shortDate } from '../../lib/admin-api.mjs';
-import { EMPTY_TEXT, GraduateStudents, NameOrder, RECEIVED, searchable } from '../graduates/graduate-students.jsx';
+import { EMPTY_TEXT, GraduateStudents, NameOrder, NO_ACTIVITIES, RECEIVED, searchable } from '../graduates/graduate-students.jsx';
 import { Button, DataList, Details, Dialog, Empty, Field, PageActions, Panel, RowTitle, Stats, Status } from './admin-ui.jsx';
 
 const GraduateList = ({ graduates, onOpen }) => (
@@ -32,7 +32,7 @@ const GraduateList = ({ graduates, onOpen }) => (
         label: 'Activities',
         align: 'right',
         sort: graduate => graduate.activities,
-        cell: graduate => number(graduate.activities)
+        cell: graduate => (graduate.activities ? number(graduate.activities) : <Status tone="warn">{NO_ACTIVITIES}</Status>)
       },
       {
         key: 'certificates',

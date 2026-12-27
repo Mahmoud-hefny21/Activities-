@@ -41,7 +41,7 @@ const VERSIONS = {
   '/assets/css/pages/speaker-requests.css': '20261227tiles1',
   '/assets/css/pages/supervisor-dashboard.css': '20261227cards1',
   '/assets/css/pages/workflow.css': '20261225filters1',
-  '/assets/css/site-theme.css': '20261227cards1',
+  '/assets/css/site-theme.css': '20261227cards2',
   '/assets/css/responsive.css': '20261227clean1',
   '/assets/css/dashboard-sidebar.css': '20261227list1',
   '/assets/css/shared-controls.css': '20261227clean1',
