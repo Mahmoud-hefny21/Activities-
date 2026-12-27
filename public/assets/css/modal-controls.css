@@ -140,7 +140,7 @@ dialog::backdrop {
     grid-column: 1 / -1;
   }
 
-  :is(.committee-dashboard-layout, .admin-v2) :is(.committee-top .top-actions, .president-form-actions, .committee-head-actions, .committee-head-edit-actions, .dialog-actions, .modal-actions, .card-actions, .supervisor-decision-actions, .supervisor-request-actions) > :is(button, a, input[type="button"], input[type="submit"]):last-of-type:nth-of-type(odd) {
+  :is(.committee-dashboard-layout, .admin-v2) :is(.committee-top .top-actions, .president-form-actions, .committee-head-actions, .committee-head-edit-actions, .dialog-actions, .modal-actions, .card-actions, .supervisor-decision-actions, .supervisor-request-actions) > :nth-last-child(1 of :is(button, a, input[type="button"], input[type="submit"]):not([hidden], .hidden)):nth-child(odd of :is(button, a, input[type="button"], input[type="submit"]):not([hidden], .hidden)) {
     grid-column: 1 / -1;
   }
 

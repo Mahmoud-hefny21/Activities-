@@ -403,6 +403,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
+  :is(#memberManagerDialog, .club-members-panel) .member-roster-actions > button:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
   :is(#memberManagerDialog, .club-members-panel) .member-roster-actions .member-type-pill {
     grid-column: 1 / -1;
     justify-self: start;

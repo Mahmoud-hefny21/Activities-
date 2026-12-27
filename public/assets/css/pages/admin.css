@@ -714,6 +714,7 @@
     .ad-hero { padding: 20px 18px; }
     .ad-hero h1 { font-size: 24px; }
     .ad-hero-go { max-width: none; }
+    .ad-hero-go .ad-btn { flex: 1; }
     .ad-quick, .ad-quick:has(> :nth-child(6)), .ad-stats, .ad-stats:has(> :nth-child(6)) { grid-template-columns: 1fr 1fr; gap: 10px; }
     .ad-quick a:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .ad-stats > * { padding: 12px; }
@@ -728,6 +729,8 @@
     .ad-stage-name { flex: 1 1 calc(100% - 48px); }
     .ad-stage-next { flex: 1; padding-left: 44px; }
     .ad-savebar { bottom: 84px; }
+    .ad-savebar > :first-child, .ad-bulk > strong { flex: 1 1 100%; }
+    .ad-savebar > .ad-btn, .ad-bulk > :is(.ad-btn, .ad-menu), .ad-bulk > .ad-menu > .ad-btn { flex: 1; }
     .ad-section-head:has(.ad-segmented) { flex-wrap: wrap; }
     .ad-form, .ad-questions > li { grid-template-columns: minmax(0, 1fr); }
     .ad-search { flex-basis: 100%; max-width: none; }

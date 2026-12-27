@@ -7560,12 +7560,11 @@ html body :is(.req-actions, .dialog-actions, .attendance-review-actions, .attend
 :root[data-theme="dark"] body .req-actions > input { border-color: var(--border-color) !important; background: var(--bg-soft) !important; color: var(--text-main) !important; }
 
 /* Request popup actions on phones: two per row (Accept | Reject, Request Edit | Restart Review, send-backs
-   in pairs), shorter buttons, Delete across the bottom. */
+   in pairs), shorter buttons, and the last one that shows fills the row when it is alone. */
 @media (max-width: 640px) {
   html body .dialog-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: stretch !important; gap: 8px !important; }
   html body .dialog-actions > :is(button, a) { width: 100% !important; height: 100%; min-width: 0 !important; min-height: 42px !important; border-radius: 12px !important; padding: 8px 10px !important; font-size: .8rem !important; line-height: 1.2; white-space: normal; }
-  html body .dialog-actions > :is(.delete-request, .delete):last-child,
-  html body .dialog-actions > :is(button, a):only-child { grid-column: 1 / -1; }
+  html body .dialog-actions > :nth-last-child(1 of :is(button, a):not([hidden], .hidden)):nth-child(odd of :is(button, a):not([hidden], .hidden)) { grid-column: 1 / -1; }
 }
 
 /* Request cards in every dashboard list (All requests, Entry permits, Restart review): MIU Hub card look.
@@ -8386,6 +8385,7 @@ html body #eventModal .booth-sheet-body:has(form:not([hidden])) .booth-sheet-cta
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
+.fq-options > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 
 .fq-option {
   display: flex;
@@ -9600,6 +9600,7 @@ dialog#clubQrDialog .club-qr-actions {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
+  :is(#memberManagerDialog, .club-members-panel) .member-roster-actions > button:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
   :is(#memberManagerDialog, .club-members-panel) .member-roster-actions .member-type-pill {
     grid-column: 1 / -1;
     justify-self: start;

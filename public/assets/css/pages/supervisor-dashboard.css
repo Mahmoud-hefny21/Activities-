@@ -66,6 +66,7 @@
   gap: 8px 16px; min-width: 0; margin: 0; padding: 12px 14px 14px; border: 1px solid var(--border-color);
   border-radius: 12px; color: var(--text-main); background: var(--bg-panel);
 }
+.supervisor-workflow-fields { grid-column: 1 / -1; }
 .supervisor-workflow-fields legend { padding: 0 6px; font-weight: 700; }
 .supervisor-workflow-fields > label { display: flex; align-items: center; gap: 9px; min-width: 0; margin: 0; color: var(--text-main); cursor: pointer; }
 .supervisor-main .supervisor-workflow-fields input[type="checkbox"] {
@@ -89,7 +90,7 @@
   .supervisor-main #supervisorContent > .supervisor-request-card .req-actions { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .supervisor-main #supervisorContent > .supervisor-request-card .req-actions > input,
   .supervisor-main #supervisorContent > .supervisor-request-card .req-actions > [role="status"] { grid-column: 1 / -1; width: 100%; }
-  .supervisor-main #supervisorContent > .supervisor-request-card .req-actions > :is(button, input) { box-sizing: border-box; min-width: 0; max-width: 100%; min-height: 42px; white-space: normal; overflow-wrap: anywhere; }
+  .supervisor-main #supervisorContent > .supervisor-request-card .req-actions > :is(button, input) { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; min-height: 42px; white-space: normal; overflow-wrap: anywhere; }
   .supervisor-main #supervisorContent > .supervisor-request-card .req-actions > .view-details svg { flex: 0 0 18px; width: 18px; height: 18px; }
 }
 @media (max-width: 560px) {
