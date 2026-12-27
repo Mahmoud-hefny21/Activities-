@@ -2,9 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
-const crypto = require('node:crypto');
 const express = require('express');
-const security = require('../services/security/http-security');
 const values = require('../database/values');
 const askAi = require('../services/platform/ask-ai');
 
@@ -89,12 +87,10 @@ function loginContext({ dbReady = false } = {}) {
     constructor(...args) { super(...(args.length ? args : [clock.now])); }
     static now() { return clock.now; }
   }
-  const context = {
-    crypto, httpSecurity: security, process: { env: {} }, sessionSecret: 'fixture', dbReady, console, Date: FakeDate,
-    loginAttempts: new Map(), MAX_LOGIN_FAILURES: 5, LOGIN_LOCK_MS: 15 * 60 * 1000, LoginAttempt: memoryModel()
-  };
-  vm.createContext(context);
-  vm.runInContext(fragment('function loginAttemptKey(', "app.get('/api/student-auth/google-config'"), context);
+  // The real module, on that clock.
+  const file = require.resolve('../services/security/login-lock'), loaded = { exports: {} };
+  vm.runInNewContext(`(function (require, module) {${fs.readFileSync(file, 'utf8')}\n})`, { process: { env: {} }, console, Date: FakeDate })(require('node:module').createRequire(file), loaded);
+  const context = loaded.exports.createLoginLock({ LoginAttempt: memoryModel(), databaseReady: () => dbReady, sessionSecret: 'fixture' });
   context.advance = ms => { clock.now += ms; };
   let ip = 0;
   context.request = (email, address) => ({ headers: {}, ip: address || `198.51.100.${++ip}`, body: { email } });

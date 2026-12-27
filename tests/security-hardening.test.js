@@ -12,7 +12,8 @@ const { sanitizePublicClub, publicClubProjection } = require('../services/clubs/
 const { validSponsorAttachment } = require('../services/security/attachment-validation');
 const values = require('../database/values');
 const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-const fragment = (from, to) => source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from)));
+const lockSource = fs.readFileSync(require.resolve('../services/security/login-lock'), 'utf8');
+const fragment = (from, to, text = source) => text.slice(text.indexOf(from), text.indexOf(to, text.indexOf(from)));
 async function listen(t, app) {
   const server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve));
   t.after(() => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }));
@@ -64,8 +65,8 @@ test('configured and production administrators cannot be overwritten through web
   }
 });
 test('another account cannot clear a target login lock or the shared abuse counter', async () => {
-  const context = { crypto, httpSecurity: security, process: { env: {} }, sessionSecret: 'fixture', dbReady: false, loginAttempts: new Map(), MAX_LOGIN_FAILURES: 5, LOGIN_LOCK_MS: 900000 };
-  vm.createContext(context); vm.runInContext(fragment('function loginAttemptKey(', 'function sendLoginLockResponse('), context);
+  const context = { crypto, httpSecurity: security, process: { env: {} }, sessionSecret: 'fixture', databaseReady: () => false, loginAttempts: new Map(), MAX_LOGIN_FAILURES: 5, LOGIN_LOCK_MS: 900000 };
+  vm.createContext(context); vm.runInContext(fragment('function loginAttemptKey(', 'function sendLoginLockResponse(', lockSource), context);
   const victim = { headers: {}, ip: '192.0.2.1', body: { email: 'Victim@example.test' } }, other = { ...victim, body: { email: 'other@example.test' } };
   const key = context.loginAttemptKey(victim), aggregate = context.loginAttemptKey(victim, 'source');
   assert.notEqual(key, context.loginAttemptKey(other));

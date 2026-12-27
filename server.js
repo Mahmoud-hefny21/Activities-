@@ -30,7 +30,7 @@ const { verifyPublicCloudinaryImage, verifyCloudinaryUploadResponse } = require(
 const { validateFeedMedia, validateFeedMediaList, MAX_FEED_VIDEO_BYTES, FEED_MEDIA_FOLDER } = require('./services/content/feed-video');
 const { verifyGoogleStudentCredential, decideGoogleAccount, decideGoogleLink, googleCsrfMatches, safeReturnPath } = require('./services/accounts/google-auth');
 const { createAskAiRouter } = require('./services/platform/ask-ai');
-const { describeVisitorDevice, createVisitorDeviceCode } = require('./services/security/visitor-device');
+const { describeVisitorDevice } = require('./services/security/visitor-device');
 const { getVisitorIpAddress } = require('./services/security/visitor-network');
 const { allowAttempt } = require('./services/security/attempt-limit');
 const { parseInteraction, registerFeedbackRoutes } = require('./services/content/student-feedback');
@@ -5301,9 +5301,8 @@ const committeeRoleLabels = ROLE_NAMES;
 
 const { canCommitteeAccess: committeeCanAccessRequest, shapeCommitteeWorkflowRequest } = require('./services/workflow/committee-workflow');
 
-// Dedicated content types. Each module (Event, Feed, Sponsor, Booth) assigns its own type.
-const CONTENT_TYPES = ['event', 'feed', 'sponsor', 'booth', 'entry_permit'];
-const contentSingular = { event: 'event', feed: 'feed post', sponsor: 'sponsor request', booth: 'booth request', entry_permit: 'entry permit', year_plan: 'year plan' };
+const { CONTENT_TYPES, isContentType, contentSingularLabel, extractSponsorFields, extractBoothFields, validEntryPermitItems, extractContentFields,
+  contentTitle, contentRequiresTitle, missingRequiredPublicContentImage } = require('./services/content/request-fields');
 
 // An approved year plan replaces the club's public calendar as a whole.
 function publishYearPlan(club, record) {
@@ -5318,91 +5317,7 @@ const { contentPublishAt, SCHEDULABLE_CONTENT } = require('./services/content/co
 const collaboration = require('./services/content/collaboration');
 collaboration.registerCollaboration(app, { requireClubAuth, contentTypesFor, Club, ContentRequest, clubFieldFor });
 
-function isContentType(value) {
-  return CONTENT_TYPES.includes(value);
-}
-
-function contentSingularLabel(type) {
-  return contentSingular[type] || 'content';
-}
-
-function extractSponsorFields(body) {
-  return {
-    sponsorName: cleanText(body.sponsorName, 140),
-    sponsorCompany: cleanText(body.sponsorCompany, 140),
-    sponsorContact: cleanText(body.sponsorContact, 100),
-    sponsorEmail: cleanText(body.sponsorEmail, 140),
-    sponsorPhone: cleanText(body.sponsorPhone, 40),
-    sponsorType: cleanText(body.sponsorType, 40),
-    sponsorAmount: cleanText(body.sponsorAmount, 80),
-    sponsorBenefits: cleanText(body.sponsorBenefits, 2000),
-    sponsorDescription: cleanText(body.sponsorDescription, 2000),
-    sponsorLogo: typeof body.sponsorLogo === 'string' ? body.sponsorLogo.slice(0, 4 * 1024 * 1024) : '',
-    sponsorAttachment: typeof body.sponsorAttachment === 'string' ? body.sponsorAttachment : '',
-    sponsorNotes: cleanText(body.sponsorNotes, 2000)
-  };
-}
-
-function extractBoothFields(body) {
-  return {
-    boothName: cleanText(body.boothName, 140),
-    boothPurpose: cleanText(body.boothPurpose, 2000),
-    boothDescription: cleanText(body.boothDescription, 2000),
-    boothLocation: cleanText(body.boothLocation, 140),
-    boothSize: cleanText(body.boothSize, 60),
-    boothEquipment: cleanText(body.boothEquipment, 2000),
-    boothSetupDate: cleanText(body.boothSetupDate, 40),
-    boothOpenDate: cleanText(body.boothOpenDate, 40),
-    boothCloseDate: cleanText(body.boothCloseDate, 40),
-    boothContact: cleanText(body.boothContact, 100),
-    boothNotes: cleanText(body.boothNotes, 2000)
-  };
-}
-
-function validEntryPermitItems(items) {
-  return Array.isArray(items) && items.length > 0 && items.length <= 100 && items.every((item) => {
-    const quantity = Number(item?.quantity);
-    return Number.isInteger(quantity) && quantity >= 1 && quantity <= 10000
-      && Boolean(cleanText(item?.number, 80))
-      && Boolean(cleanText(item?.details, 1000));
-  });
-}
-
-// Type-specific fields attached to every content request.
-function extractContentFields(type, body) {
-  if (type === 'sponsor') return extractSponsorFields(body);
-  if (type === 'booth') return extractBoothFields(body);
-  if (type === 'entry_permit') {
-    const permitItems = Array.isArray(body.permitItems) ? body.permitItems.slice(0, 100).map((item) => ({
-      quantity: Math.max(1, Math.min(10000, Math.floor(Number(item?.quantity) || 1))),
-      number: cleanText(item?.number, 80),
-      details: cleanText(item?.details, 1000)
-    })).filter((item) => item.number || item.details) : [];
-    return { permitItems };
-  }
-  return {};
-}
-
-// The public title of a request: sponsors and booths are titled by their name field.
-function contentTitle(type, body) {
-  const title = cleanText(body.title, 140);
-  if (title) return title;
-  if (type === 'sponsor') return cleanText(body.sponsorName, 140);
-  if (type === 'booth') return cleanText(body.boothName, 140);
-  return '';
-}
-
-function contentRequiresTitle(type) {
-  return ['event', 'feed', 'entry_permit'].includes(type);
-}
-
 const { reviewProblem, correctionProblem } = require('./services/content/content-requirements');
-
-function missingRequiredPublicContentImage(type, content) {
-  if (type === 'event' || type === 'feed') return !String(content?.image || '').trim();
-  if (type === 'sponsor') return !String(content?.sponsorLogo || '').trim();
-  return false;
-}
 
 function addCommitteeClubImage(record) {
   const { _id, __v, ...item } = typeof record.toObject === 'function' ? record.toObject() : record;
@@ -6286,174 +6201,8 @@ app.post('/api/committee/requests/:id/action', requireClubAuth, requireCommittee
   }
 });
 
-const loginAttempts = new Map();
-const MAX_LOGIN_FAILURES = 5;
-const LOGIN_LOCK_MS = 15 * 60 * 1000;
-
-function loginAttemptKey(req, scope = 'account') {
-  const sourceAddress = httpSecurity.trustedClientIp(req) || 'unknown';
-  const email = scope === 'account' ? String(req.body?.email || '').trim().toLowerCase().slice(0, 254) : '';
-  const hashSecret = process.env.LOGIN_ATTEMPT_SECRET || process.env.ADMIN_SESSION_SECRET || sessionSecret;
-  return crypto.createHmac('sha256', hashSecret).update(`${scope}|${sourceAddress}|${email}`).digest('hex');
-}
-
-// Per-account counter (email only, any IP). The first lock needs 5 failures in 15 minutes; after that each
-// further failure within 24 hours locks again for twice as long (15, 30, 60, 120, then 240 minutes at most).
-const ACCOUNT_LOCK_WINDOW_MS = 24 * 60 * 60 * 1000;
-const ACCOUNT_LOCK_STEPS = 4;
-const accountLockDuration = step => LOGIN_LOCK_MS * 2 ** Math.min(Math.max(step, 0), ACCOUNT_LOCK_STEPS);
-
-function loginAccountKey(req) {
-  const email = String(req.body?.email || '').trim().toLowerCase().slice(0, 254);
-  if (!email) return null;
-  const hashSecret = process.env.LOGIN_ATTEMPT_SECRET || process.env.ADMIN_SESSION_SECRET || sessionSecret;
-  return crypto.createHmac('sha256', hashSecret).update(`email||${email}`).digest('hex');
-}
-
-async function loginLockExpiry(key) {
-  const now = new Date();
-  if (dbReady) {
-    const entry = await LoginAttempt.findOne({ sourceHash: key, lockedUntil: { $gt: now } })
-      .select('lockedUntil').lean();
-    return entry?.lockedUntil || null;
-  }
-  if (process.env.VERCEL) throw new Error('Persistent login protection is unavailable.');
-
-  const entry = loginAttempts.get(key);
-  if (!entry) return null;
-  if (entry.lockedUntil && entry.lockedUntil > now.getTime()) return new Date(entry.lockedUntil);
-  if (entry.lockedUntil && !entry.escalating) loginAttempts.delete(key);
-  return null;
-}
-
-async function recordLoginFailure(key, threshold = MAX_LOGIN_FAILURES, { escalating = false } = {}) {
-  const now = Date.now();
-  if (dbReady) {
-    const resetWindow = {
-      $or: [
-        { $eq: [{ $ifNull: ['$windowStart', null] }, null] },
-        escalating
-          ? {
-            $or: [
-              { $lte: ['$windowStart', new Date(now - ACCOUNT_LOCK_WINDOW_MS)] },
-              { $and: [{ $lte: ['$windowStart', new Date(now - LOGIN_LOCK_MS)] }, { $lt: [{ $ifNull: ['$failures', 0] }, threshold] }] }
-            ]
-          }
-          : { $lte: ['$windowStart', new Date(now - LOGIN_LOCK_MS)] }
-      ]
-    };
-    let lockedUntil = { $cond: [{ $gte: ['$failures', threshold] }, new Date(now + LOGIN_LOCK_MS), null] };
-    if (escalating) {
-      lockedUntil = null;
-      for (let step = 0; step <= ACCOUNT_LOCK_STEPS; step++) {
-        lockedUntil = { $cond: [{ $gte: ['$failures', threshold + step] }, new Date(now + accountLockDuration(step)), lockedUntil] };
-      }
-    }
-    const updates = [
-      {
-        $set: {
-          sourceHash: key,
-          windowStart: { $cond: [resetWindow, new Date(now), '$windowStart'] },
-          failures: { $cond: [resetWindow, 1, { $add: [{ $ifNull: ['$failures', 0] }, 1] }] }
-        }
-      },
-      {
-        $set: {
-          lockedUntil,
-          expiresAt: new Date(now + (escalating ? ACCOUNT_LOCK_WINDOW_MS : LOGIN_LOCK_MS))
-        }
-      }
-    ];
-    try {
-      await LoginAttempt.findOneAndUpdate({ sourceHash: key }, updates, { upsert: true, new: true });
-    } catch (error) {
-      if (error.code !== 11000) throw error;
-      await LoginAttempt.findOneAndUpdate({ sourceHash: key }, updates, { new: true });
-    }
-    return;
-  }
-  if (process.env.VERCEL) throw new Error('Persistent login protection is unavailable.');
-
-  let entry = loginAttempts.get(key);
-  const windowAge = entry ? now - entry.windowStart : Infinity;
-  const windowExpired = escalating
-    ? windowAge >= ACCOUNT_LOCK_WINDOW_MS || (windowAge >= LOGIN_LOCK_MS && entry.failures < threshold)
-    : windowAge >= LOGIN_LOCK_MS;
-  if (!entry || windowExpired) {
-    entry = { windowStart: now, failures: 0, escalating };
-  }
-  entry.failures += 1;
-  if (entry.failures >= threshold) {
-    entry.lockedUntil = now + (escalating ? accountLockDuration(entry.failures - threshold) : LOGIN_LOCK_MS);
-  }
-  loginAttempts.set(key, entry);
-}
-
-async function clearLoginFailures(key) {
-  if (dbReady) {
-    await LoginAttempt.deleteOne({ sourceHash: key });
-    return;
-  }
-  if (process.env.VERCEL) throw new Error('Persistent login protection is unavailable.');
-  loginAttempts.delete(key);
-}
-
-function sendLoginLockResponse(res, lockedUntil) {
-  const remainingSeconds = Math.max(1, Math.ceil((new Date(lockedUntil).getTime() - Date.now()) / 1000));
-  const remainingMinutes = Math.max(1, Math.ceil(remainingSeconds / 60));
-  res.setHeader('Retry-After', String(remainingSeconds));
-  res.status(429).json({
-    message: `Too many failed login attempts. Login is temporarily blocked. Try again in ${remainingMinutes} minute${remainingMinutes === 1 ? '' : 's'}.`,
-    retryAfterSeconds: remainingSeconds
-  });
-}
-
-async function checkLoginSourceLock(req, res) {
-  try {
-    const accountKey = loginAccountKey(req);
-    const expiries = await Promise.all([
-      loginLockExpiry(loginAttemptKey(req)),
-      loginLockExpiry(loginAttemptKey(req, 'source')),
-      accountKey ? loginLockExpiry(accountKey) : null
-    ]);
-    const lockedUntil = expiries.find(Boolean);
-    if (!lockedUntil) return false;
-    sendLoginLockResponse(res, lockedUntil);
-    return true;
-  } catch (error) {
-    console.error('Login protection unavailable:', error.name);
-    res.status(503).json({ message: 'Sign-in is temporarily unavailable. Please try again shortly.' });
-    return true;
-  }
-}
-
-async function countLoginSourceFailure(req, res) {
-  const sourceKey = loginAttemptKey(req);
-  try {
-    await recordLoginFailure(sourceKey);
-    await recordLoginFailure(loginAttemptKey(req, 'source'), 100);
-    const accountKey = loginAccountKey(req);
-    if (accountKey) await recordLoginFailure(accountKey, MAX_LOGIN_FAILURES, { escalating: true });
-    return await checkLoginSourceLock(req, res);
-  } catch (error) {
-    console.error('Login protection unavailable:', error.name);
-    res.status(503).json({ message: 'Sign-in is temporarily unavailable. Please try again shortly.' });
-    return true;
-  }
-}
-
-async function clearLoginSourceFailures(req, res) {
-  try {
-    await clearLoginFailures(loginAttemptKey(req));
-    const accountKey = loginAccountKey(req);
-    if (accountKey) await clearLoginFailures(accountKey);
-    return true;
-  } catch (error) {
-    console.error('Login protection unavailable:', error.name);
-    res.status(503).json({ message: 'Sign-in is temporarily unavailable. Please try again shortly.' });
-    return false;
-  }
-}
+const { checkLoginSourceLock, countLoginSourceFailure, clearLoginSourceFailures } = require('./services/security/login-lock')
+  .createLoginLock({ LoginAttempt, databaseReady: () => dbReady, sessionSecret });
 
 app.get('/api/student-auth/google-config', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
@@ -7133,120 +6882,10 @@ require('./services/content/university-content-admin').registerUniversityContent
 require('./services/admin/admin-published-content').registerAdminPublishedContent(app, { Club, ContentRequest, sameOrigin: isSameOriginRequest,
   ready: () => dbReady, adminEmail: getConfiguredAdminEmail, removePublishedItem, appendWorkflowEvent, contentNotice });
 
-app.get('/api/admin/visitor-analytics', async (req, res) => {
-  if (!dbReady || persistence.connection.readyState !== 1) {
-    return res.status(503).json({ message: 'Visitor analytics are unavailable while the database is disconnected.' });
-  }
-  try {
-    const activeSince = new Date(Date.now() - 5 * 60 * 1000);
-    const [uniqueVisitors, uniqueIpAddresses, activeRecords] = await Promise.all([
-      SiteVisitor.countDocuments(),
-      SiteNetwork.countDocuments(),
-      SiteVisitor.find({ lastSeenAt: { $gte: activeSince } })
-        .select('visitorId deviceType deviceName browserName accountType accountEmail accountName accountLabel lastSeenAt')
-        .sort({ lastSeenAt: -1 }).lean(),
-    ]);
-    const presenceRecords = activeRecords.length
-      ? await SiteVisitorPresence.find({
-        visitorId: { $in: activeRecords.map((record) => record.visitorId) },
-        expiresAt: { $gt: new Date() }
-      }).select('visitorId ipAddress').lean()
-      : [];
-    const ipByVisitor = new Map(presenceRecords.map((record) => [record.visitorId, record.ipAddress]));
-    const peopleByIdentity = new Map();
-    for (const record of activeRecords) {
-      const accountType = record.accountType || 'guest';
-      const accountEmail = String(record.accountEmail || '').toLowerCase();
-      const identityKey = accountType !== 'guest' && accountEmail ? `account:${accountEmail}` : `guest:${record.visitorId}`;
-      let person = peopleByIdentity.get(identityKey);
-      if (!person) {
-        const deviceCode = createVisitorDeviceCode(record.visitorId);
-        person = {
-          accountType,
-          name: record.accountName || (accountType === 'guest' ? `Device ${deviceCode}` : 'Signed-in account'),
-          email: accountEmail,
-          label: record.accountLabel || (accountType === 'guest' ? 'Not signed in' : 'Signed in'),
-          deviceType: record.deviceType || 'unknown',
-          deviceName: record.deviceName || 'Unknown device',
-          browserName: record.browserName || 'Unknown browser',
-          deviceCode,
-          ipAddress: ipByVisitor.get(record.visitorId) || '',
-          lastSeenAt: record.lastSeenAt
-        };
-        peopleByIdentity.set(identityKey, person);
-      }
-    }
-    const activePeople = [...peopleByIdentity.values()];
-    const activeSignedInAccounts = activePeople.filter((person) => person.accountType !== 'guest').length;
-    const activeGuestVisitors = activePeople.length - activeSignedInAccounts;
-    res.setHeader('Cache-Control', 'no-store');
-    res.json({
-      uniqueVisitors,
-      uniqueIpAddresses,
-      activeVisitors: activePeople.length,
-      activeSignedInAccounts,
-      activeGuestVisitors,
-      activePeople,
-      activeWindowMinutes: 5
-    });
-  } catch (error) {
-    console.error('Admin visitor analytics failed:', error.name);
-    res.status(503).json({ message: 'Could not load visitor analytics right now.' });
-  }
-});
-
-app.get('/api/admin/system/data-status', async (req, res) => {
-  if (!dbReady || persistence.connection.readyState !== 1) {
-    return res.status(503).json({ message: 'The database is not connected. Live database totals are unavailable.' });
-  }
-
-  try {
-    const [
-      totalClubs, activeClubs, archivedClubs, clubContent, applicationsByStatus,
-      contentByType, contentByStatus, attendanceByStatus, eventRegistrations,
-      attendanceSessions, clubAccounts, studentAccounts,
-      loginAttempts, auditLogs, siteSettings, adminAccounts,
-      namedMemberProfiles, memberTotals, acceptedMemberProfiles
-    ] = await Promise.all([
-      Club.countDocuments(),
-      Club.countDocuments({ $or: [{ archivedAt: null }, { archivedAt: { $exists: false } }] }),
-      Club.countDocuments({ archivedAt: { $ne: null } }),
-      Club.aggregate([{ $group: { _id: null, events: { $sum: { $size: { $ifNull: ['$events', []] } } }, booths: { $sum: { $size: { $ifNull: ['$booths', []] } } }, posts: { $sum: { $size: { $ifNull: ['$posts', []] } } }, sponsors: { $sum: { $size: { $ifNull: ['$sponsors', []] } } } } }]),
-      Application.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
-      ContentRequest.aggregate([{ $group: { _id: '$type', count: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
-      ContentRequest.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
-      AttendanceRecord.aggregate([{ $group: { _id: '$approvalStatus', count: { $sum: 1 } } }, { $sort: { _id: 1 } }]),
-      EventRegistration.countDocuments(), AttendanceSession.countDocuments(),
-      ClubAccount.countDocuments(), StudentAccount.countDocuments(),
-      LoginAttempt.countDocuments(), AuditLog.countDocuments(),
-      SiteSetting.countDocuments(), AdminAuthState.countDocuments(),
-      Club.aggregate([{ $unwind: '$memberRoster' }, { $count: 'count' }]),
-      Club.aggregate([{ $group: { _id: null, total: { $sum: { $ifNull: ['$members', 0] } } } }]),
-      Application.countDocuments({ status: 'accepted' })
-    ]);
-
-    const countMap = (rows) => Object.fromEntries(rows.map((row) => [row._id || 'unknown', row.count]));
-    const embeddedContent = clubContent[0] || { events: 0, booths: 0, posts: 0, sponsors: 0 };
-    res.setHeader('Cache-Control', 'no-store');
-    res.json({
-      checkedAt: new Date().toISOString(),
-      database: { connected: true, state: 'connected' },
-      sections: [
-        { title: 'Clubs and homepage', count: totalClubs, detail: `${activeClubs} active · ${archivedClubs} archived`, methods: 'GET /api/clubs · GET/PUT /api/admin/homepage · POST /api/admin/clubs · PATCH /api/admin/clubs/:id · archive/restore/order routes' },
-        { title: 'Club members', count: (namedMemberProfiles[0]?.count || 0) + acceptedMemberProfiles, detail: `${(memberTotals[0]?.total || 0) + acceptedMemberProfiles} total members across club rosters, including accepted applicants`, methods: 'GET /api/admin/club-members · GET/POST /api/club/members (club login required)' },
-        { title: 'Applications', count: Object.values(countMap(applicationsByStatus)).reduce((sum, value) => sum + value, 0), detail: Object.entries(countMap(applicationsByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'No applications', methods: 'GET /api/admin/applications · POST /api/applications · PATCH status · DELETE application' },
-        { title: 'Events, booths, posts, and sponsors', count: Object.values(embeddedContent).reduce((sum, value) => sum + value, 0), detail: `Events ${embeddedContent.events} · booths ${embeddedContent.booths} · posts ${embeddedContent.posts} · sponsors ${embeddedContent.sponsors}; ${Object.values(countMap(contentByType)).reduce((sum, value) => sum + value, 0)} workflow requests`, methods: 'GET /api/clubs · GET/POST /api/club/content · POST event/feed/sponsor/booth · PUT/DELETE content item' },
-        { title: 'Content approval workflow', count: Object.values(countMap(contentByStatus)).reduce((sum, value) => sum + value, 0), detail: Object.entries(countMap(contentByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'No requests', methods: 'GET /api/committee/requests · POST /api/committee/requests/:id/action · Entry Permits: Public Relations → Security Office → Dean of Student Life; other content: Public Relations → English → Dean of Student Life' },
-        { title: 'Event attendance', count: await AttendanceRecord.countDocuments(), detail: `${attendanceSessions} QR sessions · ${eventRegistrations} event registrations · ${Object.entries(countMap(attendanceByStatus)).map(([key, value]) => `${key}: ${value}`).join(' · ') || 'no review records'}`, methods: 'GET /api/club/attendance-events · POST /api/club/attendance-sessions · POST /api/attendance/:token · GET attendance records/reviews · POST approval' },
-        { title: 'Accounts and sign-in', count: clubAccounts + studentAccounts + adminAccounts, detail: `${clubAccounts} club/committee · ${studentAccounts} student · ${adminAccounts} admin accounts`, methods: 'POST /api/admin/login · POST /api/auth/login · POST /api/student-auth/google · session checks' },
-        { title: 'Security', count: loginAttempts, detail: `${loginAttempts} login protection records`, methods: 'login rate limits' },
-        { title: 'Site settings and audit log', count: siteSettings + auditLogs, detail: `${siteSettings} settings records · ${auditLogs} audit records`, methods: 'GET /api/admin/homepage · administrative changes' }
-      ]
-    });
-  } catch (error) {
-    console.error('Admin data status check failed:', error.name);
-    res.status(503).json({ message: 'Could not read all database sections. Refresh to try again.' });
-  }
+require('./services/admin/admin-analytics').registerAdminAnalytics(app, {
+  databaseReady: () => dbReady && persistence.connection.readyState === 1, requireLiveDatabase, getClubs: () => clubs, viewCounts,
+  Club, Application, ContentRequest, AttendanceRecord, AttendanceSession, EventRegistration,
+  ClubAccount, StudentAccount, StudentInterest, LoginAttempt, AuditLog, SiteSetting, AdminAuthState, SiteVisitor, SiteNetwork, SiteVisitorPresence
 });
 
 app.get('/api/admin/clubs/:id/committee-availability', withFreshCommittees, (req, res) => {
@@ -7261,87 +6900,6 @@ app.put('/api/admin/clubs/:id/committee-availability', withFreshCommittees, asyn
   const clubId = Number(req.params.id);
   if (!clubs.some((club) => club.id === clubId)) return res.status(404).json({ message: 'Club not found.' });
   await updateCommitteeAvailability(clubId, req.body.committees, res);
-});
-
-app.get('/api/admin/club-views', async (req, res) => {
-  res.setHeader('Cache-Control', 'no-store');
-  if (!requireLiveDatabase(res)) return;
-  try {
-    const viewsOf = await viewCounts.read();
-    res.json(clubs.map((club) => ({ clubId: Number(club.id), name: club.name, views: viewsOf('clubs', club.id) })));
-  } catch (error) {
-    console.error('Club views could not be read:', error.name);
-    res.status(503).json({ message: 'Could not load club views right now.' });
-  }
-});
-
-app.get('/api/admin/event-analytics', async (req, res) => {
-  if (!dbReady || persistence.connection.readyState !== 1) {
-    return res.status(503).json({ message: 'Live database analytics are unavailable while the database is disconnected.' });
-  }
-  try {
-    const [clubRecords, registrations, attendance, studentInterests, viewsOf] = await Promise.all([
-      Club.find({ archivedAt: null }).select('id name events').sort({ name: 1 }).lean(),
-      EventRegistration.find({}).select('clubId eventIndex eventTitle').lean(),
-      AttendanceRecord.find({ itemType: 'event' }).select('clubId eventRequestId eventTitle').lean(),
-      StudentInterest.find({}).select('clubId eventIndex registered').lean(),
-      viewCounts.read()
-    ]);
-    const registrationCounts = new Map();
-    for (const registration of registrations) {
-      const key = `${Number(registration.clubId)}:${Number(registration.eventIndex)}`;
-      registrationCounts.set(key, (registrationCounts.get(key) || 0) + 1);
-    }
-    const attendanceCounts = new Map();
-    for (const record of attendance) {
-      const clubId = Number(record.clubId);
-      const titleKey = `${clubId}:${String(record.eventTitle || '').trim().toLocaleLowerCase()}`;
-      attendanceCounts.set(titleKey, (attendanceCounts.get(titleKey) || 0) + 1);
-      const requestId = Number(record.eventRequestId);
-      if (requestId > 0) {
-        const requestKey = `${clubId}:request:${requestId}`;
-        attendanceCounts.set(requestKey, (attendanceCounts.get(requestKey) || 0) + 1);
-      }
-    }
-    const studentInterestCounts = new Map();
-    const studentRegistrationCounts = new Map();
-    for (const interest of studentInterests) {
-      const key = `${Number(interest.clubId)}:${Number(interest.eventIndex)}`;
-      studentInterestCounts.set(key, (studentInterestCounts.get(key) || 0) + 1);
-      if (interest.registered) studentRegistrationCounts.set(key, (studentRegistrationCounts.get(key) || 0) + 1);
-    }
-    const events = clubRecords.flatMap((club) => (Array.isArray(club.events) ? club.events : []).map((event, eventIndex) => {
-      const title = String(event.title || 'Untitled event');
-      const eventKey = `${Number(club.id)}:${eventIndex}`;
-      const requestId = Number(event.requestId);
-      const checkIns = requestId > 0
-        ? attendanceCounts.get(`${Number(club.id)}:request:${requestId}`) || 0
-        : attendanceCounts.get(`${Number(club.id)}:${title.trim().toLocaleLowerCase()}`) || 0;
-      return {
-        clubId: Number(club.id), clubName: club.name || 'Club', eventIndex,
-        title, date: String(event.date || ''),
-        views: viewsOf('events', requestId > 0 ? `${Number(club.id)}:request:${requestId}` : `${Number(club.id)}:${eventIndex}`),
-        registrations: registrationCounts.get(eventKey) || 0,
-        studentInterest: studentInterestCounts.get(eventKey) || 0,
-        studentRegistrations: studentRegistrationCounts.get(eventKey) || 0,
-        checkIns
-      };
-    }));
-    res.setHeader('Cache-Control', 'no-store');
-    const totals = events.reduce((total, event) => ({
-        views: total.views + event.views,
-        registrations: total.registrations + event.registrations,
-        checkIns: total.checkIns + event.checkIns
-      }), { views: 0, registrations: 0, checkIns: 0 });
-    totals.studentsInterested = new Set(studentInterests.map((interest) => interest.studentEmail)).size;
-    res.json({
-      totals,
-      events: events.sort((a, b) => b.views - a.views || b.registrations - a.registrations || a.title.localeCompare(b.title))
-    });
-  } catch (error) {
-    console.error('Admin event analytics failed:', error.name);
-    res.status(503).json({ message: 'Could not load event analytics right now.' });
-  }
 });
 
 // Protected by app.use('/api/admin', requireAdmin) registered above.

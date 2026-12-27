@@ -62,7 +62,11 @@ assert.match(deanHandler, /nextStatus === 'published' && record.type !== 'entry_
 assert.match(deanHandler, /if \(publishesEvent\) \{[\s\S]*?await [^;]+publishLegacyEvent\(/, 'Legacy event approval uses transactional publication.');
 assert.ok(deanHandler.includes("record.type === 'entry_permit' && req.clubAccount.role === 'dean'"), 'The Dean cannot take action on Entry Permits.');
 assert.ok(serverSource.includes("const wasPublished = record.status === 'published'"), 'Returning an internal permit must not treat it as public content.');
-assert.ok(serverSource.includes('function validEntryPermitItems(items)'), 'Entry Permit submissions validate the structured request rows.');
+const { validEntryPermitItems } = require('../services/content/request-fields');
+assert.ok(serverSource.includes('!validEntryPermitItems('), 'Entry Permit submissions validate the structured request rows.');
+assert.equal(validEntryPermitItems([{ quantity: 2, number: 'A1', details: 'Speakers' }]), true);
+for (const row of [{ quantity: 0, number: 'A1', details: 'x' }, { quantity: 1, number: ' ', details: 'x' }, { quantity: 1, number: 'A1', details: '' }]) assert.equal(validEntryPermitItems([row]), false);
+assert.equal(validEntryPermitItems([]), false);
 assert.ok(modelsSource.includes('permitItems: [{') && modelsSource.includes('details: { type: String, trim: true, maxlength: 1000 }'), 'Structured permit quantities, numbers, and details are persisted.');
 const dashboardForm = fs.readFileSync(path.join(root, 'client/components/club-dashboard/entry-permit-dialog.jsx'), 'utf8');
 assert.ok(dashboardForm.includes("fetch('/api/club/content/entry_permit'") && dashboardForm.includes('permitItems'), 'Club dashboard form submits structured Entry Permit requests.');
