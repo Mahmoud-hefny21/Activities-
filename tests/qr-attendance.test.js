@@ -181,6 +181,8 @@ test('time stayed: full from the event end on, partial before it, and only time 
   assert.equal(of('11:40','13:00'),'1 h 20 min of 2 h (left early)');// 20 minutes before the start do not count
   assert.equal(of('11:35','11:50'),'15 min of 2 h (left early)');
   assert.equal(of('12:00','13:59'),'1 h 59 min of 2 h (left early)');
+  const seconds=before=>stayed({itemType:'event',eventDate:'2026-10-19',eventTime:'12:00',attendedAt:new Date(localInstant('2026-10-19','12:00')),checkedOutAt:new Date(localInstant('2026-10-19','14:00')-before*1000)},{endTime:'14:00'});
+  assert.equal(seconds(5),'2 h (full attendance)');assert.equal(seconds(59),'1 h 59 min (full attendance)');assert.equal(seconds(300),'1 h 55 min of 2 h (left early)');// seconds before the end is not early
   assert.equal(of('12:00','14:00'),'2 h (full attendance)');assert.equal(of('13:30','15:00'),'1 h 30 min (full attendance)');
   assert.equal(of('13:30','14:00',{reverseAttendance:{autoCheckedOut:true}},'16:00'),'30 min (full attendance)');// the end time was corrected later
   assert.equal(of('12:00','12:30',{},''),'30 min');assert.equal(of('12:00','12:30',{itemType:'booth'}),'30 min');assert.equal(of('12:00',null),'');

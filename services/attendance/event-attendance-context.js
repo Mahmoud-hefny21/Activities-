@@ -46,7 +46,7 @@ function endInstant(record, end) {
   return closed < scheduled && closed > localInstant(date, record.eventTime) ? closed : scheduled;
 }
 // "Time stayed" as every page and sheet shows it. When the event's end time is known it also says whether the
-// attendance is full (left at the end or later, or checked out automatically) or not: "2 h (full attendance)", "30 min of 2 h (left early)".
+// attendance is full (left in the last minute or later, or checked out automatically) or not: "2 h (full attendance)", "30 min of 2 h (left early)".
 // Both count as attendance.
 function stayed(record, end) {
   const text = timeStayed(record.attendedAt, record.checkedOutAt);
@@ -56,7 +56,7 @@ function stayed(record, end) {
   try { start = localInstant(String(record.eventDate || ''), record.eventTime); ends = endInstant(record, end); } catch { return text; }
   const out = new Date(record.checkedOutAt).getTime();
   if (ends <= start) return text;
-  if (out >= ends) return `${text} (full attendance)`;
+  if (out > ends - 60000) return `${text} (full attendance)`;
   return `${text} of ${timeStayed(start, ends)} (left early)`;
 }
 const { cairoDay } = require('../platform/helpers');
