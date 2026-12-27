@@ -1,4 +1,5 @@
 const test = require('node:test');
+const { serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -96,9 +97,7 @@ test('manual close remains available while submitting and after success; reopeni
 });
 
 test('the real backend handler responds 201 only after database creation finishes and reports database failures without success', async () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const start = source.indexOf("app.post('/api/applications',");
-  const fragment = source.slice(start, source.indexOf("app.get('/api/student/my-forms',", start));
+  const fragment = serverPart("app.post('/api/applications'");
   for (const fails of [false, true]) {
     let handler, finishSave;
     const records = [], chain = value => ({ read() { return this; }, readConcern() { return this; }, select() { return this; }, lean: async () => value });

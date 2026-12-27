@@ -1,6 +1,6 @@
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const express = require('express');
 const { STAFF_ROUTES, resolveStaffGoogleAccount, resolveAdminGoogleAccount } = require('../services/staff/staff-google-auth');
@@ -58,9 +58,6 @@ test('subject collisions, unsupported roles and concurrent account changes fail 
   await assert.rejects(resolveStaffGoogleAccount(raced.model, identity), /STAFF_GOOGLE_ACCOUNT_CONFLICT/);
 });
 test('Google sign-in endpoint verifies the credential before assigning the stored staff role and never creates a student', async () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const start = source.indexOf("app.post('/api/student-auth/google',");
-  const end = source.indexOf("app.post('/api/student-auth/google/link'", start);
   let handler; let invalidCredential = false; let createdStudent = 0; let staffCookie = null;
   const context = { reverseAttendanceService: { bindDevice: async () => {} },
     app: { post: (path, callback) => { if (path === '/api/student-auth/google') handler = callback; } },
@@ -75,7 +72,7 @@ test('Google sign-in endpoint verifies the credential before assigning the store
     clearGoogleNonceCookie: () => {}, secureCookieSuffix: () => '', countLoginSourceFailure: async () => false,
     console
   };
-  vm.createContext(context); vm.runInContext(source.slice(start, end), context);
+  vm.createContext(context); vm.runInContext(serverPart("app.post('/api/student-auth/google'", "app.post('/api/student-auth/google/redirect'", 'async function completeGoogleSignIn('), context);
   let status = 200; let body;
   const res = { setHeader() {}, append() {}, status(code) { status = code; return this; }, json(value) { body = value; } };
   await handler({ body: { credential: 'test-only', role: 'admin' } }, res);
@@ -95,9 +92,6 @@ test('Google sign-in endpoint verifies the credential before assigning the store
   assert.equal(status, 401); assert.equal(staffCookie, null);
 });
 test('Google sign-in retries database readiness and fails closed while it is still unavailable', async () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const start = source.indexOf("app.post('/api/student-auth/google',");
-  const end = source.indexOf("app.post('/api/student-auth/google/link'", start);
   for (const recovers of [true, false]) {
     let handler, attempts = 0, credentialChecks = 0;
     const context = { reverseAttendanceService: { bindDevice: async () => {} },
@@ -107,7 +101,7 @@ test('Google sign-in retries database readiness and fails closed while it is sti
       verifyGoogleRequest: async () => { credentialChecks++; throw new Error('GOOGLE_ACCOUNT_NOT_ALLOWED'); },
       countLoginSourceFailure: async () => false, console: { error() {} }
     };
-    vm.createContext(context); vm.runInContext(source.slice(start, end), context);
+    vm.createContext(context); vm.runInContext(serverPart("app.post('/api/student-auth/google'", "app.post('/api/student-auth/google/redirect'", 'async function completeGoogleSignIn('), context);
     const response = { code: 200, setHeader() {}, status(code) { this.code = code; return this; }, json(body) { this.body = body; } };
     await handler({ body: {} }, response);
     assert.equal(attempts, 1);
@@ -135,9 +129,6 @@ test('MIU supervisors are assigned without a password', async t => {
 });
 
 test('configured MIU administrator signs in through the verified Google endpoint with its existing session version', async () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const start = source.indexOf("app.post('/api/student-auth/google',");
-  const end = source.indexOf("app.post('/api/student-auth/google/link'", start);
   let handler; let cookieRole; let body; const cleared = [];
   const account = { _id: 'admin', email: identity.email, sessionVersion: 7, googleSub: identity.googleSub };
   const context = { reverseAttendanceService: { bindDevice: async () => {} },
@@ -149,7 +140,7 @@ test('configured MIU administrator signs in through the verified Google endpoint
     clearLoginSourceFailures: async () => true, recordSuccessfulSignIn: async () => {}, syncPersonToClubs: async () => {},
     setAdminSessionCookie: () => { cookieRole = 'admin'; }, clearGoogleNonceCookie: () => {}, secureCookieSuffix: () => ''
   };
-  vm.createContext(context); vm.runInContext(source.slice(start, end), context);
+  vm.createContext(context); vm.runInContext(serverPart("app.post('/api/student-auth/google'", "app.post('/api/student-auth/google/redirect'", 'async function completeGoogleSignIn('), context);
   const res = { setHeader() {}, append(key, value) { cleared.push(value); }, json(value) { body = value; } };
   await handler({ body: { credential: 'test-only', role: 'head' } }, res);
   assert.equal(cookieRole, 'admin'); assert.equal(body.role, 'admin'); assert.equal(body.redirect, '/admin');
@@ -159,7 +150,7 @@ test('configured MIU administrator signs in through the verified Google endpoint
 });
 
 test('account session prefers student identity and labels software development as staff', async () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const account = { email: identity.email, role: 'software_development' };
   const start = source.indexOf("app.get('/api/site/account-session',");
   const end = source.indexOf("app.get('/api/notifications/config',", start);
@@ -189,7 +180,7 @@ test('account session prefers student identity and labels software development a
 });
 
 test('a club sign-in exposes the student dashboard only when a matching student account exists', async () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const start = source.indexOf("app.get('/api/site/account-session',");
   const end = source.indexOf("app.get('/api/notifications/config',", start);
   let handler;
@@ -215,9 +206,6 @@ test('a club sign-in exposes the student dashboard only when a matching student 
 });
 
 test('dashboard switching can open the linked student dashboard and selects the requested club assignment', async () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const start = source.indexOf("app.post('/api/club-auth/switch-dashboard',");
-  const end = source.indexOf("app.post('/api/club-auth/logout',", start);
   const assignments = [
     { role: 'president', clubId: 3, committee: '', href: '/club-dashboard' },
     { role: 'president', clubId: 8, committee: '', href: '/club-dashboard' },
@@ -234,7 +222,7 @@ test('dashboard switching can open the linked student dashboard and selects the 
     setStudentSessionCookie: () => { studentCookie = true; },
     setClubSessionCookie: (_req, _res, _account, assignment) => { clubAssignment = assignment; }
   };
-  vm.createContext(context); vm.runInContext(source.slice(start, end), context);
+  vm.createContext(context); vm.runInContext(serverPart("app.post('/api/club-auth/switch-dashboard'", 'async function switchAdminDashboard(', 'async function signedInAs(', 'async function revokeSessionsOnLogout('), context);
   const invoke = async body => {
     const response = { code: 200, cookies: [], setHeader() {},
       append(_header, value) { this.cookies.push(value); },
@@ -256,7 +244,7 @@ test('dashboard switching can open the linked student dashboard and selects the 
 test('the dashboard menu provides a separate Advisor destination for each assigned club', () => {
   const fs = require('node:fs');
   const vm = require('node:vm');
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const start = source.indexOf('function getStaffDashboardOptions(account)');
   const end = source.indexOf('// Custom dashboards show', start);
   const context = {

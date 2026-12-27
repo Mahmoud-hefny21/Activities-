@@ -1,11 +1,11 @@
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 const { Club, ClubAccount } = require('../database/app-models');
 const { assignNewClubRole, removeClubRoleAssignment } = require('../services/clubs/new-club-accounts');
-const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+const source = serverSource();
 
 function chain(value) {
   const result = { select() { return this; }, sort() { return this; }, read() { return this; },
@@ -67,10 +67,9 @@ function fixture() {
   };
   vm.createContext(context);
   function evaluate(from, to) { vm.runInContext(source.slice(source.indexOf(from), source.indexOf(to, source.indexOf(from))), context); }
-  evaluate('const DEFAULT_REQUIREMENTS', 'function removeManagedImage(');
-  evaluate('function toPublicClubRecord(', "app.use('/api/ask-ai'");
-  evaluate("app.post('/api/admin/clubs',", "app.put('/api/admin/clubs/order'");
-  evaluate("app.get('/api/clubs',", "app.get('/api/university-content'");
+  vm.runInContext(serverPart('const DEFAULT_REQUIREMENTS =', 'async function makeClub(', 'function toPublicClubRecord(',
+    "app.post('/api/admin/clubs'", "app.post('/api/committee/clubs'", 'async function createClub(',
+    "app.get('/api/clubs'", 'async function readPublicClubList(', "app.get('/api/miu-hub'"), context);
   evaluate('function getManagedCommittees(', '// A club\'s committees:');
   evaluate("app.post('/api/auth/login',", "app.post('/api/admin/setup'");
   evaluate("app.get('/api/club/dashboard',", '// Public event registration');

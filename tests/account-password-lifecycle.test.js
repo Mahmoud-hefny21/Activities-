@@ -1,6 +1,6 @@
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 const express = require('express');
@@ -8,7 +8,7 @@ const { ClubAccount: AccountModel } = require('../database/app-models');
 const { registerSupervisorAdmin } = require('../services/staff/supervisor-admin');
 const { registerStaffAccountAdmin } = require('../services/staff/staff-account-admin');
 const { matchesAccountPassword, hashAccountPassword } = require('../services/accounts/account-passwords');
-const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+const source = serverSource();
 const firstPassword = 'Test-first-password-123';
 
 async function fixture(t) {

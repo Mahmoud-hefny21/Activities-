@@ -1,4 +1,5 @@
 const test = require('node:test');
+const { serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const express = require('express');
 const { registerSupervisorDashboard } = require('../services/staff/supervisor-dashboard');
@@ -118,7 +119,6 @@ test('schemas accept the new approval stage and reviewer history without widenin
 
 test('real club submission handlers gate all modules and re-enter supervisor review after edits', async () => {
   const fs = require('node:fs'); const vm = require('node:vm');
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
   let record; let handler;
   const context = {
     collaboration: require('../services/content/collaboration'), validateFeedMedia: require('../services/content/feed-video').validateFeedMedia, validateFeedMediaList: require('../services/content/feed-video').validateFeedMediaList, cloudinary: {}, cloudinaryCredentials: null, validSponsorAttachment: require('../services/security/attachment-validation').validSponsorAttachment,
@@ -146,9 +146,7 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
     requireClubAuth: () => {}, app: { put: (path, auth, callback) => { handler = callback; }, post() {} }
   };
   vm.createContext(context);
-  const start = source.indexOf('async function createContentRequest(req, res, type)');
-  const end = source.indexOf("app.put('/api/club/content/:id'", start);
-  vm.runInContext(source.slice(start, end), context);
+  vm.runInContext(serverPart('async function createContentRequest(', 'async function lastContentId(', 'async function createWithNextContentId('), context);
   const req = { body: { title: 'Proposal', submit: true, attendanceAudience: 'all_students', date: '2020-01-01', time: '10:00', endTime: '12:00', location: 'Hall', description: 'Text' }, clubAccount: { clubId: 1, role: 'president', email: 'club@example.edu' }, params: { id: '1' } };
   let code = 200;
   const res = { status(value) { code = value; return this; }, json() {} };
@@ -166,8 +164,7 @@ test('real club submission handlers gate all modules and re-enter supervisor rev
     assert.equal(record.status, 'pending_supervisor');
     assert.equal(record.workflowHistory.at(-1).toStatus, 'pending_supervisor');
   }
-  const putEnd = source.indexOf("app.delete('/api/club/content/:id'", end);
-  vm.runInContext(source.slice(end, putEnd), context);
+  vm.runInContext(serverPart("app.put('/api/club/content/:id'"), context);
   context.ContentRequest.findOne = async () => record;
   record.type = 'event'; record.status = 'changes_requested'; record.editRequestedBy = 'english';
   record.resubmitTo = 'pending_english';

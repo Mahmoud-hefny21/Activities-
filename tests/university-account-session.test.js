@@ -1,6 +1,6 @@
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const { resolveUniversityStudentProfile } = require('../services/accounts/university-account-session');
 const identity = { email: 'student@miuegypt.edu.eg', googleSub: 'verified-google-subject', name: 'Test Student' };
@@ -42,7 +42,7 @@ test('unverified, non-university and conflicting Google identities never gain st
   assert.equal(await resolveUniversityStudentProfile(model([{ ...identity, _id: 'other', googleSub: 'different-subject' }]), identity), null);
 });
 function sessionFixture(staff, admin = null) {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const start = source.indexOf('async function getGoogleStudentAccountFromRequest');
   const end = source.indexOf('async function requireStudentAuth', start);
   const db = model();
@@ -73,7 +73,7 @@ test('validated Google admin session works; absent, revoked and password-only ro
   assert.equal(await sessionFixture(identity).get({ headers: { cookie: 'miu_student=invalid; miu_club=revoked-session' } }), null);
 });
 test('logout clears every role cookie so Google role access cannot silently restore a signed-out account', () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   for (const url of ['/api/student-auth/logout', '/api/club-auth/logout', '/api/admin/logout']) {
     const start = source.indexOf(`app.post('${url}'`), end = source.indexOf('\n});', start);
     const handler = source.slice(start, end);
@@ -85,12 +85,9 @@ test('event registration status accepts the existing Google multi-role cookie wi
   const express = require('express');
   const { registerStudentEvents } = require('../services/content/student-event-registration');
   const state = sessionFixture({ ...identity, role: 'head', roleAssignments: [{ role: 'head' }, { role: 'pr' }] });
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const start = source.indexOf('async function requireStudentAuth');
-  const end = source.indexOf('// Staff and signed-in tools', start);
   const context = { dbReady: true, getStudentAccountFromRequest: state.get, reverseAttendanceService: { bindDevice: async () => {} }, console,
     getClubAccountFromRequest: async req => (req.headers.cookie || '').includes('miu_club=password-staff') ? { email: 'staff@miuegypt.edu.eg' } : null };
-  vm.createContext(context); vm.runInContext(source.slice(start, end), context);
+  vm.createContext(context); vm.runInContext(serverPart('async function requireStudentAuth('), context);
   const app = express();
   registerStudentEvents(app, {
     requireStudentAuth: context.requireStudentAuth,

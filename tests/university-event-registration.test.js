@@ -1,8 +1,8 @@
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const express = require('express');
 const vm = require('node:vm');
-const fs = require('node:fs');
 const crypto = require('node:crypto');
 
 async function fixture(t, options = {}) {
@@ -37,7 +37,7 @@ async function fixture(t, options = {}) {
     require: name => name.startsWith('./services/') ? require('../' + name.slice(2)) : require(name)
   };
   vm.createContext(context);
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const start = source.indexOf('async function requireMiuMemberRegistrationAuth');
   const end = source.indexOf('// Attendance sessions are backed by the database.', start);
   assert.ok(start >= 0 && end > start);

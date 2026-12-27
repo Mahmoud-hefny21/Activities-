@@ -1,4 +1,5 @@
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const { reviewProblem, correctionProblem } = require('../services/content/content-requirements');
 const P = require('../services/workflow/workflow-policy');
@@ -37,7 +38,7 @@ test('a correction cannot empty or contradict the request; one sent before end t
 });
 
 test('the published event carries the end time where attendance and the event page read it; one set by staff wins', () => {
-  const source = require('node:fs').readFileSync(require.resolve('../server'), 'utf8').replaceAll('\r', '');
+  const source = serverSource();
   const code = source.slice(source.indexOf('function buildPublishedItem('), source.indexOf('// Shared type-aware notice text'));
   const build = new Function('collaboration', `${code}\nreturn buildPublishedItem;`)(require('../services/content/collaboration'));
   const record = { id: 1, type: 'event', title: 'Expo', ...event };

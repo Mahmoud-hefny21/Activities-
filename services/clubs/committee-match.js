@@ -34,4 +34,6 @@ const isItCommittee = value => {
   return /(^|[^a-z])(it|tech|technical|technology|software|web)([^a-z]|$)/.test(name) && !/(^|[^a-z])(training|trainers?|coach(es|ing)?)([^a-z]|$)/.test(name);
 };
 
-module.exports = { committeeKey, sameCommittee, withoutHeadTitle, isItCommittee };
+const isMediaHead = account => account?.role === 'head' && /\bmedia\b/i.test(String(account.committee || ''));
+
+module.exports = { committeeKey, sameCommittee, withoutHeadTitle, isItCommittee, isMediaHead };

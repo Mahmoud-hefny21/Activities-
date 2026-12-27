@@ -1,11 +1,11 @@
 // What a club sees of another club's events: only the ones both run together, with the people registered for them.
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const collaboration = require('../services/content/collaboration');
 
-const source = fs.readFileSync(require.resolve('../server.js'), 'utf8').replace(/\r/g, '');
+const source = serverSource();
 const start = source.indexOf("app.get('/api/club/event-registrations'");
 const route = source.slice(start, source.indexOf('\n});', start) + 4);
 const query = value => ({ select() { return this; }, sort() { return this; }, lean: async () => structuredClone(value) });

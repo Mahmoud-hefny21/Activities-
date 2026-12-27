@@ -1,8 +1,8 @@
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const express = require('express');
 const vm = require('node:vm');
-const fs = require('node:fs');
 const path = require('node:path');
 
 async function fixture(t, assignedEmail) {
@@ -25,7 +25,7 @@ async function fixture(t, assignedEmail) {
     __dirname: path.resolve(__dirname, '..')
   };
   vm.createContext(context);
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const start = source.indexOf('async function requireAttendanceTaskAuth');
   const end = source.indexOf("app.post('/api/miu-attendance-task/accept'", start);
   assert.ok(start >= 0 && end > start);

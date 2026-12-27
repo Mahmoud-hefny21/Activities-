@@ -111,7 +111,7 @@ async function withCheckout(records, models, now = Date.now()) {
 }
 // Two hours after an event's end time, everyone still checked in is checked out with full attendance, at the moment
 // attendance ended (see endInstant).
-// Runs with the scheduled posts (server.js). shortcut: looks back 7 days only, so older lists stay as they were reviewed.
+// Runs with the scheduled posts (workflow/background-jobs.js). shortcut: looks back 7 days only, so older lists stay as they were reviewed.
 async function autoCheckOut({ AttendanceRecord, Club, UniversityContent, AttendanceActivityClosure }, now = Date.now()) {
   const open = await AttendanceRecord.find({ itemType: 'event', checkedOutAt: null, eventDate: { $gte: cairoDay(new Date(now - 7 * 86400000)), $lte: cairoDay(new Date(now)) } })
     .select('clubId itemType eventRequestId eventDate eventTime attendedAt reverseAttendance').lean();

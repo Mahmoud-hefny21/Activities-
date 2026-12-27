@@ -1,7 +1,7 @@
 // BL-07: applying to a Full, Closed or Opening-soon club is refused by the server, not only hidden in the page.
 const test = require('node:test');
+const { serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const express = require('express');
 
@@ -18,11 +18,7 @@ function routeWith(clubStatus) {
     console
   };
   vm.createContext(context);
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const start = source.indexOf("app.post('/api/applications'");
-  const end = source.indexOf("app.get('/api/student/my-forms'", start);
-  assert.ok(start >= 0 && end > start);
-  vm.runInContext(source.slice(start, end), context);
+  vm.runInContext(serverPart("app.post('/api/applications'"), context);
   return { app, reached };
 }
 const body = { clubId: 4, universityId: '2024/06700', age: 20, committee: 'IT', email: 'student@miuegypt.edu.eg' };

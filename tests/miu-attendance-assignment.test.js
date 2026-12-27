@@ -1,8 +1,8 @@
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const express = require('express');
 const vm = require('node:vm');
-const fs = require('node:fs');
 
 async function fixture(t) {
   const sessions = [];
@@ -41,7 +41,7 @@ async function fixture(t) {
     console
   };
   vm.createContext(context);
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const start = source.indexOf("app.post('/api/club/attendance-sessions'");
   const end = source.indexOf("app.post('/api/member/attendance-assignments/:id/session'", start);
   assert.ok(start >= 0 && end > start);

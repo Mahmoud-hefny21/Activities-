@@ -1,4 +1,5 @@
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const heads = require('../services/clubs/committee-heads');
 
@@ -122,11 +123,11 @@ test('a vice president must be free: not the president, advisor, admin, or alrea
 });
 
 test('only the president reaches the vice president routes', () => {
-  const server = require('node:fs').readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+  const server = serverSource();
   const routes = server.match(/^app\.\w+\('\/api\/club\/vice-presidents.*$/gm);
   assert.equal(routes?.length, 3);
   for (const route of routes) assert.match(route, /requireClubAuth, requirePresidentOnly,/);
-  const guard = server.slice(server.indexOf('function requirePresidentOnly('), server.indexOf('async function changeVicePresident('));
+  const guard = serverPart('function requirePresidentOnly(', 'const vicePresidentOnlyByPresident =', 'const leadersOnlyByOwner =', 'const isClubLeader =', 'const clubRolesOf =', 'async function applyBadgeAccess(', 'async function saveHeadBadge(', 'async function syncBadgesWithRoles(', 'async function revokeLeader(', 'async function saveLeader(');
   const run = role => { let result = 'next'; new Function(guard + 'return requirePresidentOnly;')()({ clubAccount: { role } },
     { status: code => ({ json: () => { result = code; } }) }, () => {}); return result; };
   assert.equal(run('president'), 'next');
@@ -142,7 +143,7 @@ test('head titles are read as their committee, and board positions are refused a
 
 test('a person whose last staff role was removed continues as a student only with the session that role had', async () => {
   const vm = require('node:vm');
-  const source = require('node:fs').readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const start = source.indexOf('async function formerStaffStudent');
   const query = value => ({ sort() { return this; }, lean: async () => value });
   const cookies = [];

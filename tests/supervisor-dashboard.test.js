@@ -1,4 +1,5 @@
 const test = require('node:test');
+const { serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const express = require('express');
 const { assignedIds, registerSupervisorDashboard } = require('../services/staff/supervisor-dashboard');
@@ -200,14 +201,11 @@ test('admin assignments require existing clubs, preserve other roles and keep se
 
 test('real session validation accepts signed supervisor accounts on another instance and rejects revoked sessions', async () => {
   const fs = require('node:fs'); const vm = require('node:vm'); const crypto = require('node:crypto');
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const start = source.indexOf('function createClubSession(account');
-  const end = source.indexOf('function setClubSessionCookie', start);
   let account = { _id: 'doctor', clubId: 1, email: 'doctor@example.edu', role: 'supervisor', sessionVersion: 2, assignedClubIds: [1] };
   const context = { crypto, Buffer, Date, dbReady: true, sessionSecret: 'unit-test-only', clubAccounts: [], clubs: { some: () => true },
     require: name => name === './services/staff/staff-google-auth' ? require('../services/staff/staff-google-auth') : require(name),
     ClubAccount: { findOne: () => query(account) } };
-  vm.createContext(context); vm.runInContext(source.slice(start, end), context);
+  vm.createContext(context); vm.runInContext(serverPart('function createClubSession(', 'function getInterviewFormScope(', 'function getInterviewFormSections(', 'async function getSignedClubAccountFromRequest(', 'async function loadMissingClubs(', 'const withLoadedClub =', 'async function getClubAccountFromRequest('), context);
   const payload = `1.${Buffer.from(account.email).toString('base64url')}.${Date.now() + 10000}.2`;
   const cookie = `${payload}.${crypto.createHmac('sha256', context.sessionSecret).update(payload).digest('hex')}`;
   assert.equal((await context.getClubAccountFromRequest({ headers: { cookie: `miu_club=${cookie}` } })).role, 'supervisor');
@@ -232,9 +230,6 @@ test('Faculty Advisor profile endpoint can open one assigned club and denies any
 
 test('signed dashboard choice grants only the saved role and its exact scope', async () => {
   const fs = require('node:fs'); const vm = require('node:vm'); const crypto = require('node:crypto');
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const start = source.indexOf('function createClubSession(account');
-  const end = source.indexOf('function setClubSessionCookie', start);
   const account = { _id: 'multi', clubId: 1, email: 'staff@miuegypt.edu.eg', role: 'president', sessionVersion: 4,
     roleAssignments: [
       { role: 'president', clubId: 1, assignedClubIds: [], committee: '' },
@@ -244,7 +239,7 @@ test('signed dashboard choice grants only the saved role and its exact scope', a
   const context = { crypto, Buffer, Date, dbReady: true, sessionSecret: 'unit-test-only', clubAccounts: [], clubs: { some: () => true },
     require: name => name === './services/staff/staff-google-auth' ? require('../services/staff/staff-google-auth') : require(name),
     ClubAccount: { findOne: () => query(account) } };
-  vm.createContext(context); vm.runInContext(source.slice(start, end), context);
+  vm.createContext(context); vm.runInContext(serverPart('function createClubSession(', 'function getInterviewFormScope(', 'function getInterviewFormSections(', 'async function getSignedClubAccountFromRequest(', 'async function loadMissingClubs(', 'const withLoadedClub =', 'async function getClubAccountFromRequest('), context);
   const signedCookie = (clubId, role) => context.createClubSession(account, { role, clubId });
   const supervisor = await context.getClubAccountFromRequest({ headers: { cookie: `miu_club=${signedCookie(0, 'supervisor')}` } });
   assert.equal(supervisor.role, 'supervisor'); assert.deepEqual(supervisor.assignedClubIds, [1, 2]);
@@ -257,12 +252,9 @@ test('signed dashboard choice grants only the saved role and its exact scope', a
 
 test('existing club middleware denies supervisor access but preserves president access', async () => {
   const fs = require('node:fs'); const vm = require('node:vm');
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const start = source.indexOf('async function requireClubAuth(req, res, next)');
-  const end = source.indexOf('function createStudentSession', start);
   let role = 'supervisor'; let status; let nextCalls = 0;
   const context = { getClubAccountFromRequest: async () => ({ role }), console };
-  vm.createContext(context); vm.runInContext(source.slice(start, end), context);
+  vm.createContext(context); vm.runInContext(serverPart('async function requireClubAuth('), context);
   const res = { status(code) { status = code; return this; }, json() {} };
   await context.requireClubAuth({}, res, () => nextCalls++);
   assert.equal(status, 403); assert.equal(nextCalls, 0);

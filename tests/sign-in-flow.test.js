@@ -49,7 +49,7 @@ test('Google routes verified staff to their dashboard and students to their safe
   // Multi-role staff get no redirect from the server, so they stay on the page they signed in from.
   assert.equal(target({ authenticated: true, role: 'vice_president', redirect: null }), '/?apply=14');
   assert.equal(googleReturnTarget({ authenticated: true, role: 'vice_president', redirect: null }, '', origin), '/');
-  assert.match(read('server.js'), /redirect: multiRole \? null : staff\.redirect/);
+  assert.match(read('services/accounts/google-sign-in-routes.js'), /redirect: multiRole \? null : staff\.redirect/);
   assert.match(loginPage, /window\.location\.replace\(linkExistingAccount \? returnTarget\(\) : googleReturnTarget\(result, /);
 });
 

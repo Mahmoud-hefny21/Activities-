@@ -1,6 +1,6 @@
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const { clubMembershipReason, findClubMembership, MESSAGES } = require('../services/clubs/club-membership-check');
 
@@ -37,7 +37,7 @@ test('people outside the club can still apply', async () => {
 });
 
 test('the form asks the server before opening, and only a signed-in student gets an answer', async () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const start = source.indexOf("app.get('/api/student/club-membership/:clubId',");
   const end = source.indexOf("app.post('/api/applications',", start);
   assert.ok(start > 0 && end > start);

@@ -1,13 +1,14 @@
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path').posix;
-const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-const fragment = source.slice(source.indexOf('const dataDirectory ='), source.indexOf('function readJsonFile'));
+const source = serverSource();
+const fragment = serverPart('const dataDirectory =', 'const clubsFile =', 'const homepageFile =', 'const adminCredentialsFile =', 'const clubAccountsFile =', 'const picsDirectory =', 'fs.mkdirSync(dataDirectory, { recursive: true });');
 function initialize(env) {
   const created = [];
-  vm.runInNewContext(fragment, { process: { env }, path, __dirname: '/var/task', require: name => {
+  vm.runInNewContext(fragment, { process: { env }, path, root: '/var/task', require: name => {
     assert.equal(name, 'node:os'); return { tmpdir: () => '/tmp' };
   }, fs: { mkdirSync(directory) {
     if (env.VERCEL && !directory.startsWith('/tmp/')) throw new Error('Read-only deployment filesystem');

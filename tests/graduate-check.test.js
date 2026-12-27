@@ -1,14 +1,14 @@
 // A graduate cannot come back into a club through any door of the website (services/graduates/graduate-check.js).
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const { graduatedAmong, refuseGraduates } = require('../services/graduates/graduate-check');
 const { findClubMembership, MESSAGES } = require('../services/clubs/club-membership-check');
 const { runMemberImport } = require('../services/admin/admin-member-import');
 const { graduatesOf } = require('./helpers/graduates.cjs');
 
-const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+const server = serverSource();
 const slice = (from, to) => { const start = server.indexOf(from), end = server.indexOf(to, start); assert.ok(start >= 0 && end > start, from); return server.slice(start, end); };
 const email = 'nour2100001@miuegypt.edu.eg', other = 'ali2100002@miuegypt.edu.eg', Graduate = graduatesOf(email);
 const query = value => ({ select() { return this; }, session() { return this; }, lean: async () => value });
@@ -41,7 +41,7 @@ test('a graduate cannot be made head or vice president, and the change is rolled
     requireLiveDatabase: () => true, require: name => require(name.replace(/^\.\//, '../')),
     memberBadges: { isBoardBadge: () => false, openBadges: async () => { throw Object.assign(new Error('allowed'), { status: 418 }); } },
     persistence: { startSession: async () => ({ startTransaction() {}, abortTransaction: async () => { aborted++; }, endSession: async () => {} }) } });
-  vm.runInContext(slice('async function changeCommitteeHead(', "app.post('/api/club/heads'") + slice('async function saveLeader(', 'async function changeVicePresident('), context);
+  vm.runInContext(serverPart('async function changeCommitteeHead(') + slice('async function saveLeader(', 'async function changeVicePresident('), context);
   const head = async address => { const res = reply(); await context.changeCommitteeHead({ params: {}, body: { email: address, committee: 'PR' } }, res, { clubId: 1, mode: 'add' }); return res.code; };
   assert.deepEqual([await head(email), await head(other)], [409, 418]);
   await assert.rejects(context.saveLeader({ clubId: 1, email, add: true }), { status: 409 });

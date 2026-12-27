@@ -41,7 +41,7 @@ test('pages carry no inline scripts or inline event handlers', () => {
       offenders.push(`${file}: ${match[0].trim()}`);
     }
   }
-  const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+  const serverSource = require('./helpers/server-source').serverSource();
   assert.doesNotMatch(serverSource, /<[a-z]+[^>]*\son(?:click|load)="/i, 'server-rendered HTML has no inline handlers');
   assert.deepEqual(offenders, []);
 });

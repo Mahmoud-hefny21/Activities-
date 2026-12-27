@@ -1,14 +1,14 @@
 // A club's Head of Media manages the club's content like the president and vice president.
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 
-const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r\n/g, '\n');
+const server = serverSource();
 const rules = (() => {
   const start = server.indexOf('const isClubOwner = account =>');
   const end = server.indexOf('\n', server.indexOf('const canManageMembers = account =>'));
-  const context = vm.createContext({ headPermissions: require('../services/clubs/head-permissions') });
+  const context = vm.createContext({ headPermissions: require('../services/clubs/head-permissions'), ...require('../services/clubs/committee-match') });
   vm.runInContext(server.slice(start, end).replace(/^const /gm, 'var '), context);
   return context;
 })();

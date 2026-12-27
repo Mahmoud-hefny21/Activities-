@@ -1,7 +1,7 @@
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const vm = require('node:vm');
-const fs = require('node:fs');
 const { readAdminSessionData } = require('../services/admin/admin-session-read');
 
 test('successful session reads run once without reconnecting', async () => {
@@ -32,7 +32,7 @@ test('configuration and SQL statement errors are not retried', async () => {
   }
 });
 test('failed session validation keeps preview protected and serves HTML while APIs retain JSON', async () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const start = source.indexOf('async function requireAdmin(');
   const guardSource = source.slice(start, source.indexOf('async function requireMiuEventsDashboard(', start));
   const guard = vm.runInNewContext(`${guardSource}; requireAdmin`, {
@@ -50,7 +50,7 @@ test('failed session validation keeps preview protected and serves HTML while AP
 });
 
 test('MIU Events page denials render the branded error page while API denials stay JSON', async () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const start = source.indexOf('async function requireMiuEventsDashboard(');
   const end = source.indexOf('function clubPasswordMatches(', start);
   const guardSource = source.slice(start, end);

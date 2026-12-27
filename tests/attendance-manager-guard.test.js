@@ -1,14 +1,12 @@
 // Regression test for SEC-01: the attendance-manager guard must await the admin session check.
 // Without await, the Promise is truthy and every anonymous request was treated as the admin.
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 
-const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-const start = source.indexOf('async function requireAttendanceSessionManager');
-const end = source.indexOf('function attendanceTokenHash', start);
-const code = source.slice(start, end);
+const source = serverSource();
+const code = serverPart('async function requireAttendanceSessionManager(');
 
 function guard({ staff = null, admin = false }) {
   const context = {

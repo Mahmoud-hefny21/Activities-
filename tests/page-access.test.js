@@ -1,7 +1,7 @@
 // Typing another role's page address never opens it.
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const { canOpenPage, heldRoles, pageRule } = require('../services/staff/page-access');
 
 const as = (role, committee = '', assignments = []) => heldRoles({ role, committee }, assignments);
@@ -41,7 +41,7 @@ test('a person with several roles opens each of their own dashboards; custom das
 });
 
 test('the server checks every staff page before serving it', () => {
-  const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r\n/g, '\n');
+  const server = serverSource();
   const guard = server.indexOf('if (!pageAccess.pageRule(');
   assert.ok(guard > 0);
   assert.ok(guard < server.indexOf('app.use(servePages)') || server.indexOf('app.use(servePages)') < 0);

@@ -1,6 +1,6 @@
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const badgesService = require('../services/clubs/member-badges');
 
@@ -37,8 +37,7 @@ test('a committee has one Head and shares its dashboard with co-heads', async ()
 });
 
 test('editing a badge: officers move to the Board, and a head cannot give Board badges', async () => {
-  const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
-  const start = server.indexOf("app.patch('/api/club/members/:memberId'"), source = server.slice(start, server.indexOf('const removeClubMember =', start));
+  const source = serverPart("app.patch('/api/club/members/:memberId'");
   const w = world([member('a', 'Member', 'IT')]);
   let handler;
   vm.runInNewContext(source, { console, Number, app: { patch: (_path, _auth, run) => { handler = run; } }, requireClubAuth: null, requireLiveDatabase: () => true,
@@ -58,7 +57,7 @@ test('Vice President and Head badges give and take their dashboard, only from th
   for (const name of ['President', 'Assistant to the VP', 'Vice Head of IT', 'Vice President Assistant', 'Member', '']) assert.equal(badgesService.isViceBadge(name), false, name);
   for (const name of ['Head of IT', 'Co-Head of PR', 'Human Resource Head', 'Head']) assert.equal(badgesService.isHeadTitle(name), true, name);
   for (const name of ['Vice Head of IT', 'Assistant Head', 'Head to be', 'Member', '']) assert.equal(badgesService.isHeadTitle(name), false, name);
-  const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+  const server = serverSource();
   const source = server.slice(server.indexOf('const vicePresidentOnlyByPresident'), server.indexOf('// The Committee Heads change, called for a badge'));
   const roles = { v: ['vice_president', ''], h: ['head', 'IT'], odd: ['vice_president', ''], p: ['president', ''], both: ['vice_president', '', 'HR'], board: ['vice_president', '', 'HR'] };
   const w = world([member('a', 'Member', 'IT'), member('g', 'Member', 'General'), member('v', 'Vice President', 'Board'), member('h', 'Head of IT', 'IT'), member('odd', 'Human Resource Head', 'HR'), member('p', 'Head of IT', 'IT'), member('both', 'Head of HR', 'HR'), member('board', 'Vice President', 'Board')]);

@@ -1,9 +1,9 @@
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
-const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+const source = serverSource();
 test('staff session renews during use, survives a day of inactivity, and still enforces revocation and inactivity expiry', async () => {
   let now = Date.now();
   let account = { email: 'fixture@example.test', clubId: 1, role: 'president', sessionVersion: 3 };
@@ -14,7 +14,7 @@ test('staff session renews during use, survives a day of inactivity, and still e
     require: name => name === './services/staff/staff-google-auth' ? require('../services/staff/staff-google-auth') : require(name)
   };
   vm.createContext(context);
-  vm.runInContext(source.slice(source.indexOf('function createClubSession(account'), source.indexOf('function setClubSessionCookie')), context);
+  vm.runInContext(serverPart('function createClubSession(', 'function getInterviewFormScope(', 'function getInterviewFormSections(', 'async function getSignedClubAccountFromRequest(', 'async function loadMissingClubs(', 'const withLoadedClub =', 'async function getClubAccountFromRequest('), context);
   const cookie = context.createClubSession(account);
   assert.equal(cookie.split('.')[0], 'c2');
   assert.equal(Number(cookie.split('.')[3]) - now, 30 * 24 * 60 * 60 * 1000);
@@ -40,8 +40,8 @@ test('administrator tokens and persistent cookies share a thirty-day expiry and 
   const now = Date.now(), context = { crypto, Date: { now: () => now }, sessionSecret: 'fixture-stable-secret', adminAuthState: { sessionVersion: 9 },
     getConfiguredAdminEmail: () => 'fixture@example.test', secureCookieSuffix: () => 'Secure;' };
   vm.createContext(context);
-  vm.runInContext(source.slice(source.indexOf('function createAdminSession()'), source.indexOf('async function isSoftwareDevelopmentSession(')), context);
-  vm.runInContext(source.slice(source.indexOf('function setAdminSessionCookie('), source.indexOf('async function requireAdmin(')), context);
+  vm.runInContext(serverPart('function createAdminSession('), context);
+  vm.runInContext(serverPart('function setAdminSessionCookie('), context);
   let cookie;
   context.setAdminSessionCookie({}, { setHeader: (_name, value) => { cookie = value; } });
   assert.equal(cookie.split('=')[1].split('.')[0], 'a2');
@@ -55,7 +55,7 @@ test('active administrator sessions renew before expiry and retain the same revo
     getConfiguredAdminEmail: () => 'fixture@example.test', secureCookieSuffix: () => '',
     loadAdminAuthState: async () => ({ sessionVersion: 9 }) };
   vm.createContext(context);
-  vm.runInContext(source.slice(source.indexOf('function createAdminSession()'), source.indexOf('async function requireAdmin(')), context);
+  vm.runInContext(serverPart('function createAdminSession(', 'async function isSoftwareDevelopmentSession(', 'async function isAdminSessionValid(', 'async function isMiuAdminCookieValid(', 'function setAdminSessionCookie('), context);
   const original = context.createAdminSession();
   now += 24 * 24 * 60 * 60 * 1000;
   const req = { headers: { cookie: `miu_admin=${original}` } };
@@ -70,7 +70,7 @@ test('active administrator sessions renew before expiry and retain the same revo
 
 test('a club created by another server instance is loaded once, when it is first needed', async () => {
   const vm = require('node:vm');
-  const source = require('node:fs').readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const start = source.indexOf('async function loadMissingClubs');
   const queries = [], clubs = [{ id: 1 }];
   const context = { dbReady: true, clubs, toApiRecord: ({ _id, ...record }) => record,

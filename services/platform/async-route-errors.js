@@ -1,5 +1,5 @@
 // Express 4 ignores the promise of an async route, so an error outside the route's own try/catch stopped the whole site
-// (one malformed form was enough). This hands every such error to the error answer at the end of server.js, for app
+// (one malformed form was enough). This hands every such error to the error answer (error-pages.js), for app
 // routes, routers and middleware alike. Express 5 does this itself: delete this file after moving to it.
 const Layer = require('express/lib/router/layer');
 

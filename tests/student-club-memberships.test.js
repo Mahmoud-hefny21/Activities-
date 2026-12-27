@@ -1,10 +1,10 @@
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const studentFields = require('../public/assets/js/student-fields');
 
-const source = fs.readFileSync(path.join(__dirname, '../server.js'), 'utf8').replace(/\r/g, '');
+const source = serverSource();
 const take = name => source.match(new RegExp(`^(async )?function ${name}\\([\\s\\S]*?^}`, 'm'))[0];
 
 test('My Clubs has the clubs of the roster and the clubs that accepted the student', async () => {

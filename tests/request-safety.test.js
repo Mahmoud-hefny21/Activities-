@@ -1,12 +1,12 @@
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 require('../services/platform/async-route-errors');
 const express = require('express');
 const { allowAttempt } = require('../services/security/attempt-limit');
 const { findApplicationConflict, MESSAGES } = require('../services/clubs/club-membership-check');
 const { graduatesOf } = require('./helpers/graduates.cjs');
-const source = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+const source = serverSource();
 
 test('an error in an async route, router or middleware is answered and never stops the site', async t => {
   const app = express(), router = express.Router();
@@ -32,7 +32,7 @@ test('server.js turns the async error handling on before it creates any route', 
 });
 
 test('a new application never carries a rating from the applicant, and its text is limited like an edited one', () => {
-  const route = source.slice(source.indexOf("app.post('/api/applications',"), source.indexOf("app.get('/api/student/my-forms',"));
+  const route = serverPart("app.post('/api/applications'");
   assert.doesNotMatch(route, /payload\.rating/);
   for (const [field, max] of [['studentName', 160], ['major', 120], ['phone', 40], ['motivation', 2000], ['notes', 2000]]) {
     assert.ok(route.includes(`cleanText(payload.${field}, ${max})`), field);

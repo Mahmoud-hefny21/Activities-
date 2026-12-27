@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
+const { serverPart } = require('./helpers/server-source');
 const vm = require('node:vm');
 const test = require('node:test');
 const auth = require('../services/staff/staff-google-auth');
@@ -20,10 +20,6 @@ test('a verified student only discovers their own enabled staff assignments', as
 });
 
 test('opening an assigned custom dashboard establishes staff access for the already signed-in student', async () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const start = source.indexOf('async function selectCustomDashboardForRequest(');
-  const end = source.indexOf("require('./services/staff/custom-staff-role-routes').register", start);
-  assert.ok(start >= 0 && end > start);
   const cookies = [];
   const context = vm.createContext({
     require: () => ({ ...auth, findStaffForVerifiedStudent: (model, account) => auth.findStaffForVerifiedStudent(model, account, async value => value) }),
@@ -32,7 +28,7 @@ test('opening an assigned custom dashboard establishes staff access for the alre
     setClubSessionCookie: (_req, _res, account, selected) => cookies.push([account.email, selected.role]),
     ClubAccount: { findOne: filter => ({ lean: async () => filter.email === staff.email ? staff : null }) }
   });
-  vm.runInContext(source.slice(start, end), context);
+  vm.runInContext(serverPart('async function selectCustomDashboardForRequest(', 'async function customDashboardActor('), context);
   const denied = { student };
   await context.selectCustomDashboardForRequest(denied, {}, 'custom_other');
   assert.equal(denied.verifiedDashboardAccount, undefined);

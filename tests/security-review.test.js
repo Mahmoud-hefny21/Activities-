@@ -1,18 +1,19 @@
 // Security review regression tests (see SECURITY_REVIEW.md). They run the real server/route code with
 // in-memory fakes; no network and no real data.
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const express = require('express');
 
-const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r\n/g, '\n');
+const server = serverSource();
 const slice = (from, to) => { const a = server.indexOf(from), b = server.indexOf(to, a); assert.ok(a >= 0 && b > a, from); return server.slice(a, b); };
 const listen = async (t, app) => { const s = await new Promise(r => { const x = app.listen(0, '127.0.0.1', () => r(x)); }); t.after(() => new Promise(r => s.close(r))); return `http://127.0.0.1:${s.address().port}`; };
 
 // --- IDOR / PRIV -------------------------------------------------------------------------------
-const canReview = (() => { const c = vm.createContext({ headPermissions: require('../services/clubs/head-permissions'), sameCommittee: require('../services/clubs/committee-match').sameCommittee }); vm.runInContext(slice('function accountCanReviewApplication', 'registerPublicClubMedia('), c); return c.accountCanReviewApplication; })();
+const canReview = (() => { const c = vm.createContext({ headPermissions: require('../services/clubs/head-permissions'), sameCommittee: require('../services/clubs/committee-match').sameCommittee }); vm.runInContext(serverPart('function accountCanReviewApplication('), c); return c.accountCanReviewApplication; })();
 
 test('IDOR-01: a president cannot review another club\'s application', () => {
   assert.equal(canReview({ role: 'president', clubId: 1 }, { clubId: 2, committee: 'IT' }), false);
@@ -46,7 +47,7 @@ test('public application committees require a head while internal member filters
 });
 
 test('adding a club member or editing a badge changes staff access only through the president-only vice president helpers', () => {
-  const edit = slice("app.patch('/api/club/members/:memberId'", 'const removeClubMember =');
+  const edit = serverPart("app.patch('/api/club/members/:memberId'");
   const add = slice("app.post('/api/club/members'", "require('./services/clubs/club-questions')");
   for (const route of [edit, add]) assert.doesNotMatch(route, /ClubAccount|staffRoleAssignments|syncMemberBadgeRole/);
 });
@@ -78,7 +79,7 @@ test('IDOR-08: member attendance task acceptance is bound to the signed-in stude
 
 test('PRIV-03: requireClubAuth turns away supervisor, MIU Events, developer and custom roles from club routes', async t => {
   const make = role => { const ctx = { console, getClubAccountFromRequest: async () => role ? { role, clubId: 1 } : null }; vm.createContext(ctx);
-    vm.runInContext(slice('async function requireClubAuth', 'function createStudentSession'), ctx); return ctx.requireClubAuth; };
+    vm.runInContext(serverPart('async function requireClubAuth('), ctx); return ctx.requireClubAuth; };
   for (const [role, expected] of [[null, 401], ['supervisor', 403], ['miu_events', 403], ['software_development', 403], ['custom_x', 403]]) {
     const res = { code: 0, status(c) { this.code = c; return this; }, json() { return this; } };
     let passed = false;
@@ -170,7 +171,7 @@ test('F1 / AUTH-07: club logout ends the club and student sessions on the server
     AdminAuthState: { updateOne: async () => { updates.push(['admin']); } }, isAdminSessionValid: async () => false,
     getConfiguredAdminEmail: () => 'admin@miuegypt.edu.eg', loadAdminAuthState: async () => null };
   vm.createContext(ctx);
-  vm.runInContext(slice('// Logout ends the session on the server', "app.get('/api/club/dashboard'"), ctx);
+  vm.runInContext(serverPart('async function signedInAs(', 'async function revokeSessionsOnLogout(', "app.post('/api/club-auth/logout'"), ctx);
   const base = await listen(t, app);
   const res = await fetch(base + '/api/club-auth/logout', { method: 'POST', headers: { cookie: 'miu_club=x; miu_student=y' } });
   assert.equal(res.status, 204);
@@ -186,7 +187,7 @@ test('F1 / AUTH-07: admin logout ends the admin session; a developer staff sessi
       AdminAuthState: { updateOne: async (filter, update, options) => { updates.push([filter.email, update.$inc.sessionVersion, options.upsert]); } },
       isAdminSessionValid: async req => adminValid && /^miu_admin=/.test(req.headers.cookie), getConfiguredAdminEmail: () => 'admin@miuegypt.edu.eg', loadAdminAuthState: async () => null };
     vm.createContext(ctx);
-    vm.runInContext(slice('// Logout ends the session on the server', "app.get('/api/club/dashboard'") + slice("app.post('/api/admin/logout'", 'function getMailTransport('), ctx);
+    vm.runInContext(serverPart('async function signedInAs(', 'async function revokeSessionsOnLogout(', "app.post('/api/club-auth/logout'") + serverPart("app.post('/api/admin/logout'"), ctx);
     return { base: await listen(t, app), updates };
   };
   const valid = await make(true);

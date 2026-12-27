@@ -1,12 +1,12 @@
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const express = require('express');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const { createSpeakerManagerGuard, speakerManagerIdentity } = require('../services/speakers/speaker-manager-access');
 const rules = require('../services/speakers/speaker-requests');
 const { registerSpeakerRequests } = require('../services/speakers/speaker-request-routes');
-const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+const source = serverSource();
 const payload = { speakerName: 'Dr Example', jobTitleCompany: 'Researcher at MIU', proposedTopic: 'Responsible AI', speakerSelectionReason: 'Relevant research experience', expectedStudentBenefit: 'Practical examples for students' };
 const query = value => ({ select() { return this; }, sort() { return this; }, lean: async () => value });
 
@@ -42,8 +42,7 @@ async function fixture(t) {
     persistence: { isValidObjectId: () => true }
   });
   // Use the actual legacy page handler, behind the same real guard.
-  const pageStart = source.indexOf("app.get('/speaker-request.html'");
-  vm.runInNewContext(source.slice(pageStart, source.indexOf('const { verifySpeakerRequestAttachments', pageStart)), { app, requireSpeakerManager: guard });
+  vm.runInNewContext(serverPart("app.get('/speaker-request.html'"), { app, requireSpeakerManager: guard });
   const server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));
   t.after(() => new Promise(resolve => server.close(resolve)));

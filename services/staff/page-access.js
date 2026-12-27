@@ -2,8 +2,7 @@
 // with "access denied" before the page loads (the page's API calls check the role again).
 // The administrator (miu_admin or a Software Development assignment) opens every page and is not checked here.
 const { headPermissions } = require('../clubs/head-permissions');
-const { isItCommittee } = require('../clubs/committee-match');
-const isMediaHead = role => role.role === 'head' && /\bmedia\b/i.test(String(role.committee || ''));
+const { isItCommittee, isMediaHead } = require('../clubs/committee-match');
 const isItHead = role => role.role === 'head' && isItCommittee(role.committee);
 const given = (...keys) => role => role.role === 'head' && keys.some(key => role.permissions?.includes(key));
 const anyOf = (...names) => role => names.includes(role.role);
@@ -19,7 +18,7 @@ const ROLE_DASHBOARDS = {
   '/pages/event-reports.html': role => anyOf('president', 'vice_president', 'supervisor')(role) || given('events')(role),
   '/pages/post-event-reports.html': role => anyOf('president', 'vice_president', 'supervisor', 'pr', 'english', 'dean')(role) || isMediaHead(role) || given('events')(role),
   '/pages/report-downloads.html': role => anyOf('president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events')(role) || isItHead(role) || given('events', 'attendance')(role),
-  // Everyone else who scans was given one event: the server looks up that task (mayScanAnEvent in server.js).
+  // Everyone else who scans was given one event: the server looks up that task (mayScanAnEvent in page-guards.js).
   '/pages/attendance-scanner.html': role => anyOf('software_development', 'president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events')(role) || isItHead(role) || given('attendance')(role),
   // Club content forms: the club's president, vice president and committee heads (each API narrows it further).
   '/pages/club-content.html': anyOf('president', 'vice_president', 'head'),

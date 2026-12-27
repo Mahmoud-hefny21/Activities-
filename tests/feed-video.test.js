@@ -1,6 +1,6 @@
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const { validateFeedMedia, validateFeedMediaList, MAX_FEED_VIDEO_BYTES } = require('../services/content/feed-video');
 const media = require('../public/assets/js/feed-media');
@@ -44,8 +44,8 @@ test('video cards contain only a lazy poster until clicked, and escape post titl
   assert.equal(media.isVideo('https://res.cloudinary.com.evil.test/demo/video/upload/a.mp4'), false);
 });
 test('the actual create and publish workflow preserves video URLs in the existing media field', async () => {
-  const code = fs.readFileSync(require.resolve('../server.js'), 'utf8');
-  const create = code.slice(code.indexOf('async function createContentRequest('), code.indexOf("app.put('/api/club/content/:id'"));
+  const code = serverSource();
+  const create = serverPart('async function createContentRequest(', 'async function lastContentId(', 'async function createWithNextContentId(');
   const publish = code.slice(code.indexOf('function buildPublishedItem('), code.indexOf('// Shared type-aware notice'));
   const deps = fixture(); let stored, notifications = 0;
   const context = {
@@ -83,7 +83,7 @@ test('feed posts accept up to 9 extra verified photos/videos and keep already-sa
   await assert.rejects(validateFeedMediaList('event', [image], [], deps), /up to 10/);
 });
 test('scheduled content is published with the time it went live; unscheduled items keep their old fields', () => {
-  const code = fs.readFileSync(require.resolve('../server.js'), 'utf8');
+  const code = serverSource();
   const context = { collaboration: require('../services/content/collaboration') }; vm.createContext(context);
   vm.runInContext(code.slice(code.indexOf('function buildPublishedItem('), code.indexOf('// Shared type-aware notice')), context);
   const club = { name: 'Club', image };

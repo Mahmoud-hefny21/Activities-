@@ -19,7 +19,7 @@ It needs a SQL Server database and a `.env` file first: [docs/local-setup.md](do
 
 | Folder | What is in it |
 | --- | --- |
-| `server.js` | Starts the server, sign-in and the routes that are not in a module yet |
+| `server.js` | Starts the server and connects the modules in `services/`, in order; no route logic of its own |
 | `services/` | The rules and routes of each feature, one folder each |
 | `database/` | Tables, queries and `migrations/` |
 | `client/` | React pages (`views/`), components, styles |

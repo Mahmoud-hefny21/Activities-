@@ -1,6 +1,6 @@
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const express = require('express');
 const { trustProxySetting, trustedClientIp, sameOrigin } = require('../services/security/http-security');
 
@@ -57,7 +57,7 @@ test('behind one proxy the client address and https come from the forwarded head
 });
 
 test('server.js applies the TRUST_PROXY setting to the Express app', () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+  const source = serverSource();
   assert.match(source, /const trustProxy = httpSecurity\.trustProxySetting\(\);\nif \(trustProxy !== false\) app\.set\('trust proxy', trustProxy\);/);
 });
 
@@ -78,7 +78,7 @@ test('a self-hosted production opts into search indexing with SITE_INDEXING=allo
 });
 
 test('APP_VERSION is the deployment marker for installed apps when it is set', () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+  const source = serverSource();
   const route = source.slice(source.indexOf("app.get('/api/pwa/version'"), source.indexOf('});', source.indexOf("app.get('/api/pwa/version'")));
   assert.match(route, /if \(!process\.env\.APP_VERSION && !process\.env\.VERCEL_DEPLOYMENT_ID/, 'no file walk when APP_VERSION is set');
   assert.match(route, /res\.json\(\{ version: process\.env\.APP_VERSION\n\s+\|\| process\.env\.VERCEL_DEPLOYMENT_ID/);

@@ -1,11 +1,8 @@
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
-const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-const start = source.indexOf("app.post('/api/applications',");
-const end = source.indexOf("app.get('/api/student/my-forms',", start);
-
+const source = serverSource();
 function harness({ status = 'removed', signedIn = true, failRelease = false, failCreate = false, keyConflict = false, accounts = [], roster = [] } = {}) {
   const records = [{ id: 10, clubId: 1, email: 'member@example.test', status, studentAccountId: 'student', studentClubKey: 'student:1', notes: 'Interview history' }];
   let handler, releases = 0;
@@ -58,7 +55,7 @@ function harness({ status = 'removed', signedIn = true, failRelease = false, fai
       }
     }
   };
-  vm.runInNewContext(source.slice(start, end), context);
+  vm.runInNewContext(serverPart("app.post('/api/applications'"), context);
   return { records, get releases() { return releases; }, get studentProfile() { return studentProfile; }, async submit(overrides = {}) {
     const response = { code: 200, status(code) { this.code = code; return this; }, json(body) { this.body = body; return this; } };
     await handler({ body: { clubId: 1, committee: 'IT', email: 'member@example.test', studentName: 'Fixture Member', universityId: '2024/06700', ...overrides } }, response);

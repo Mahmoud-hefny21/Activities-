@@ -1,4 +1,5 @@
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const { registerClubQuestions, applicationQuestions, validateQuestions, validateSections, validateAnswers } = require('../services/clubs/club-questions');
 const q = (key = 'why', label = 'Why join?') => ({ key, label, type: 'text', required: true, options: [] });
@@ -64,7 +65,7 @@ test('head edits only own committee and public questions combine whole-club and 
 
 test('a head of committees in several clubs manages the committee of the dashboard they selected, nothing broader', async () => {
   const fs = require('node:fs'), vm = require('node:vm'), crypto = require('node:crypto');
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+  const source = serverSource();
   const slice = (from, to) => {
     const start = source.indexOf(from); assert.ok(start >= 0, `missing ${from}`);
     const end = source.indexOf(to, start); assert.ok(end > start, `missing ${to}`);
@@ -78,7 +79,7 @@ test('a head of committees in several clubs manages the committee of the dashboa
     ClubAccount: { findOne: filter => ({ lean: async () => (filter.email === stored.email && (filter.clubId === undefined || filter.clubId === stored.clubId) ? structuredClone(stored) : null) }) },
     require: name => require(name.startsWith('./') ? '.' + name : name) };
   vm.createContext(context);
-  vm.runInContext(slice('function createClubSession(account', 'function getInterviewFormScope(') + slice('async function getSignedClubAccountFromRequest(', 'function setClubSessionCookie('), context);
+  vm.runInContext(serverPart('function createClubSession(') + serverPart('async function getSignedClubAccountFromRequest(', 'async function loadMissingClubs(', 'const withLoadedClub =', 'async function getClubAccountFromRequest('), context);
   // The real session resolution: the signed cookie selects one assignment and the guards see that one.
   const accountOn = assignment => context.getClubAccountFromRequest({ headers: { cookie: 'miu_club=' + context.createClubSession(stored, assignment) } });
   const club1 = await accountOn({ role: 'head', clubId: 1 }), club2 = await accountOn({ role: 'head', clubId: 2 }), first = await accountOn(null);
@@ -161,14 +162,11 @@ test('strict validation rejects invalid text/types/booleans/options and duplicat
 
 test('editing a pending application retains removed answers and snapshots the original labels and values', async () => {
   const fs = require('node:fs'), vm = require('node:vm');
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const begin = source.indexOf('async function requireMyForm(');
-  const end = source.indexOf("app.delete('/api/my-forms/:id',", begin);
   const original = [{ key: 'why', label: 'Original text', value: 'Old answer' }, { key: 'deleted', label: 'Removed question', value: 'Keep this answer' }];
   const record = { id: 1, clubId: 1, committee: 'IT', status: 'pending', interviewed: false, answers: structuredClone(original) };
   const query = value => ({ select() { return this; }, lean: async () => value });
   let handler;
-  vm.runInNewContext(source.slice(begin, end), {
+  vm.runInNewContext(serverPart('async function requireMyForm(', "app.get('/api/my-forms/:id'", "app.patch('/api/my-forms/:id'"), {
     require: () => require('../services/clubs/club-questions'),
     app: { get() {}, patch(_path, _guard, callback) { handler = callback; } }, limitMyFormAccessAttempts() {},
     getMyFormToken: () => 'test-token', canManageMyForm: () => true, applications: [record],
@@ -188,7 +186,7 @@ test('editing a pending application retains removed answers and snapshots the or
 
 test('interview save rejects invalid choices and preserves removed questions and previous evaluation snapshots', async () => {
   const fs = require('node:fs'), vm = require('node:vm');
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const begin = source.indexOf("app.patch('/api/applications/:id/status',");
   const end = source.indexOf('\n});', begin) + 4;
   const original = [{ key: 'why', label: 'Original label', value: 'Yes' }, { key: 'deleted', label: 'Removed interview question', value: 'Historic answer' }];

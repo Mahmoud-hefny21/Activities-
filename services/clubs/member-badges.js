@@ -1,5 +1,5 @@
 // A member's badge (roster position) and committee, and how the Committee Heads section keeps them in step.
-// Vice President and Head badges come and go with their dashboard access (applyBadgeAccess in server.js); every
+// Vice President and Head badges come and go with their dashboard access (applyBadgeAccess in club-roles.js); every
 // other badge is a title only. services/clubs/committee-heads.js decides who can sign in to a dashboard.
 const { committeeFromPosition } = require('./committee-names');
 const { staffRoleAssignments } = require('../staff/staff-google-auth');

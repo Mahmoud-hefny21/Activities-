@@ -1,7 +1,7 @@
 // BL-09: view counters count one view per visitor per item within the window.
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const { createViewDeduper } = require('../services/content/view-dedupe');
 
 test('repeated views from the same visitor count once per 30 minutes', () => {
@@ -32,7 +32,7 @@ test('memory stays bounded', () => {
 });
 
 test('both view endpoints check for a first view before incrementing', () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const club = source.slice(source.indexOf("app.post('/api/clubs/:id/view'"), source.indexOf("app.get('/api/admin/session'"));
   assert.ok(club.indexOf('firstViewOf(req') < club.indexOf('viewCounts.add('));
   const event = source.slice(source.indexOf("app.post('/api/events/:clubId/:eventIndex/view'"), source.indexOf("app.get('/api/club-auth/session'"));

@@ -1,4 +1,5 @@
 const test = require('node:test');
+const { serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -6,14 +7,6 @@ const express = require('express');
 const values = require('../database/values');
 const askAi = require('../services/platform/ask-ai');
 
-const source = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
-const fragment = (from, to) => {
-  const start = source.indexOf(from);
-  assert.ok(start >= 0, `missing ${from}`);
-  const end = source.indexOf(to, start);
-  assert.ok(end > start, `missing ${to}`);
-  return source.slice(start, end);
-};
 async function listen(t, app) {
   const server = app.listen(0, '127.0.0.1'); await new Promise(resolve => server.once('listening', resolve));
   t.after(() => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }));
@@ -50,7 +43,7 @@ test('L1: ValidationError and CastError reaching the global error handler return
   let handler;
   const context = { app: { use: fn => { handler = fn; } }, console, sendHttpErrorPage: () => assert.fail('API errors must answer JSON') };
   vm.createContext(context);
-  vm.runInContext(fragment('app.use((error, req, res, next) => {', 'const connectDatabase = async'), context);
+  vm.runInContext(serverPart('app.use((error, req, res, next) => {'), context);
   assert.equal(typeof handler, 'function');
   const app = express();
   app.get('/api/validation', () => {

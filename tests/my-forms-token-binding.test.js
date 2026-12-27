@@ -1,13 +1,13 @@
 // BL-10: a My Forms code opens only the exact application it was issued for, and when that application
 // belongs to a student account, only while that same account is signed in.
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 const express = require('express');
 
-const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+const source = serverSource();
 const slice = (from, to) => { const start = source.indexOf(from), end = source.indexOf(to, start); assert.ok(start >= 0 && end > start, from); return source.slice(start, end); };
 const query = value => ({ read() { return this; }, readConcern() { return this; }, select() { return this; }, lean: async () => value && structuredClone(value) });
 
@@ -34,8 +34,8 @@ async function harness(t) {
   };
   vm.createContext(context);
   vm.runInContext(slice('const MY_FORM_CODE_ALPHABET', 'async function limitMyFormAccessAttempts')
-    + slice('function getMyFormToken', 'function requireClubPresident')
-    + slice("app.post('/api/my-forms/access'", "app.patch('/api/applications/:id/status'"), context);
+    + serverPart('function getMyFormToken(', 'function canManageMyForm(', 'function studentApplicationOwnerFilter(', 'async function findMyFormByToken(')
+    + serverPart("app.post('/api/my-forms/access'", 'async function requireMyForm(', "app.get('/api/my-forms/:id'", "app.patch('/api/my-forms/:id'", "app.delete('/api/my-forms/:id'", 'async function findReviewedApplication('), context);
   const code = () => vm.runInContext('generateMyFormCode()', context);
   const hash = value => vm.runInContext(`hashMyFormToken(${JSON.stringify(value)})`, context);
   const codes = { guestA: code(), guestB: code(), owned: code() };

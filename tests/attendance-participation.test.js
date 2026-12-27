@@ -1,7 +1,7 @@
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const express = require('express');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const { registerUsherSelfCheckin, membershipSnapshot, eventRoleLabel } = require('../services/attendance/attendance-participation');
 const query = value => ({ sort() { return this; }, select() { return this; }, read() { return this; }, readConcern() { return this; }, lean: async () => typeof value === 'function' ? value() : value });
@@ -18,7 +18,7 @@ async function fixture(t, options = {}) {
       if (!row) return { modifiedCount: 0 }; Object.assign(row, update.$set); return { modifiedCount: 1 };
     }
   };
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const context = { AttendanceSession, attendanceDeviceHash: id => id, ensureMemberAttendanceDeviceCookie: req => req.headers['x-device'] || 'device-one' };
   vm.createContext(context);
   vm.runInContext(source.slice(source.indexOf('async function bindUsherDevice'), source.indexOf('const ATTENDANCE_QR_PERIOD_MS')), context);
@@ -105,7 +105,7 @@ test('membership snapshot resolves accepted memberships only against active club
   assert.equal(eventRoleLabel({ eventParticipation: { role: 'organizer' } }), 'Organizer'); assert.equal(eventRoleLabel({}), 'Attendee');
 });
 test('canonical attendance device cookie spans scan and task endpoints while retaining valid legacy device hashes', () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8'); const emitted = [];
+  const source = serverSource(); const emitted = [];
   const crypto = require('node:crypto');
   const context = { crypto, Buffer, sessionSecret: 'test-secret', secureCookieSuffix: () => '',
     requestCookie: (req, key) => req.cookies[key] || '', appendAttendanceCookie: (res, cookie) => emitted.push(cookie) };
@@ -142,7 +142,7 @@ async function scanFixture(t, duplicateWrite = false) {
     attendanceDeviceHash: () => 'same-device-hash', attendanceDeviceHashes: () => ['same-device-hash'], clearAttendanceScanProofCookie() {}
   };
   vm.createContext(context);
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   vm.runInContext(source.slice(source.indexOf("app.post('/api/attendance/:token'"), source.indexOf("app.get('/api/club/event-registrations'")), context);
   const server = await new Promise(resolve => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
   t.after(() => new Promise(resolve => server.close(resolve)));
@@ -189,7 +189,7 @@ test('MIU supervisor reviews both audience lanes, preserves event roles and appr
 });
 
 test('assigned staff self check-in is not blocked by an earlier catch-all route', () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   // Only services/attendance/attendance-participation.js may answer this route (accepted task, bound device, event day, once).
   assert.equal(source.includes("app.post('/api/miu-attendance-task/check-in'"), false);
   const start = source.indexOf("app.post('/api/member/attendance-assignments/:id/check-in'");

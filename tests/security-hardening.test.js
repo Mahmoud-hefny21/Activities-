@@ -1,4 +1,5 @@
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
@@ -11,7 +12,7 @@ const { publicAbuseLimits } = require('../services/security/public-abuse-limits'
 const { sanitizePublicClub, publicClubProjection } = require('../services/clubs/public-club-media');
 const { validSponsorAttachment } = require('../services/security/attachment-validation');
 const values = require('../database/values');
-const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+const source = serverSource();
 const lockSource = fs.readFileSync(require.resolve('../services/security/login-lock'), 'utf8');
 const fragment = (from, to, text = source) => text.slice(text.indexOf(from), text.indexOf(to, text.indexOf(from)));
 async function listen(t, app) {

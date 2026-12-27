@@ -1,17 +1,15 @@
 // A malformed application or form number is a wrong address (404), never "the data store is unavailable" (503).
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const express = require('express');
 
-const source = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+const source = serverSource();
 
 test('malformed application ids answer 404 before any database lookup; real ids and the code form pass', async t => {
   const app = express();
-  const start = source.indexOf('const requireNumericId'), end = source.indexOf('\n\n', start);
-  assert.ok(start >= 0 && end > start);
-  vm.runInNewContext(source.slice(start, end), { app, Number, isContentType: id => id === 'feed' });
+  vm.runInNewContext(serverPart('const requireNumericId =', "app.use(['/api/my-forms/:id'", "app.use('/api/club/content/:id'", "app.use(['/api/committee/status/:id'"), { app, Number, isContentType: id => id === 'feed' });
   app.use((req, res) => res.sendStatus(200));
   const server = app.listen(0, '127.0.0.1');
   await new Promise(resolve => server.once('listening', resolve));

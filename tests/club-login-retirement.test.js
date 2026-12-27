@@ -1,11 +1,12 @@
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const express = require('express');
 const root = path.resolve(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'server.js'), 'utf8');
+const source = serverSource();
 test('old club login redirects to normal sign-in while the club dashboard remains available', async t => {
   const app = express();
   const routes = source.slice(source.indexOf("app.get('/club-login',"), source.indexOf("app.get('/club-application.html',"));

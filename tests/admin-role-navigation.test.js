@@ -1,11 +1,11 @@
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
 test('delegated administrator requires a live verified modern staff session and loses access on role change', async () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
-  const method = source.slice(source.indexOf('async function isSoftwareDevelopmentSession(req, res = null) {'), source.indexOf('function setAdminSessionCookie'));
+  const method = serverPart('async function isSoftwareDevelopmentSession(', 'async function isAdminSessionValid(', 'async function isMiuAdminCookieValid(');
   let account = { role: 'software_development' };
   const context = {
     dbReady: true, Buffer, crypto: require('node:crypto'), sessionSecret: 'test-session-secret', clubAccounts: [],
@@ -31,7 +31,7 @@ test('delegated administrator requires a live verified modern staff session and 
 });
 
 test('Software Development team receives the full admin guard even without global password setup', async () => {
-  const source = fs.readFileSync(require.resolve('../server'), 'utf8');
+  const source = serverSource();
   const method = source.slice(source.indexOf('async function requireAdmin(req, res, next) {'), source.indexOf('function clubPasswordMatches'));
   let delegated = true; let nextCalled = false; let statusCode = 0;
   const context = {

@@ -1,22 +1,22 @@
 // The president or a vice president gives a committee head extra permissions in one club: how they are saved, that each
 // one opens only its own part of the backend, and that nothing leaks to another club or to leading the club itself.
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const express = require('express');
 const headPermissions = require('../services/clubs/head-permissions');
 const committeeHeads = require('../services/clubs/committee-heads');
 const memberBadges = require('../services/clubs/member-badges');
-const { sameCommittee, isItCommittee } = require('../services/clubs/committee-match');
+const { sameCommittee, isItCommittee, isMediaHead } = require('../services/clubs/committee-match');
 const { ClubAccount } = require('../database/app-models');
 const { staffRoleAssignments } = require('../services/staff/staff-google-auth');
 const { KEYS, headCan } = headPermissions;
 
-const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+const server = serverSource();
 const slice = (from, to) => { const start = server.indexOf(from), end = server.indexOf(to, start); assert.ok(start >= 0 && end > start, from); return server.slice(start, end); };
 const RULES = slice('const requireClubPermission = key', 'function reviewableApplicationFilter').replace(/^const /gm, 'var ');
-const PRESIDENT = slice('function requireClubPresident(', '// What the president or a vice president gave');
+const PRESIDENT = serverPart('function requireClubPresident(');
 const head = (permissions, { clubId = 1, committee = 'PR', other = [] } = {}) => ({ role: 'head', clubId, committee, email: 'head@miuegypt.edu.eg',
   roleAssignments: [{ role: 'head', clubId, committee, ...(permissions ? { permissions } : {}) }, ...other] });
 const president = { role: 'president', clubId: 1, email: 'president@miuegypt.edu.eg' };
@@ -27,7 +27,7 @@ const query = value => ({ select() { return this; }, sort() { return this; }, se
 async function serve(t, source, context) {
   const app = express(); app.use(express.json());
   const state = { as: president };
-  const sandbox = { app, console, headPermissions, sameCommittee, isItCommittee, memberBadges, Number, Promise, URL, require: name => require(name.replace(/^\.\//, '../')),
+  const sandbox = { app, console, headPermissions, sameCommittee, isItCommittee, isMediaHead, memberBadges, Number, Promise, URL, require: name => require(name.replace(/^\.\//, '../')),
     requireClubAuth: (req, res, next) => { req.clubAccount = state.as; next(); }, requireLiveDatabase: () => true, dbReady: true, isSameOriginRequest: () => true,
     cleanText: (value, max) => String(value ?? '').trim().slice(0, max), clubs: [], applications: [], Graduate: require('./helpers/graduates.cjs').graduatesOf(), refuseGraduates: require('../services/graduates/graduate-check').refuseGraduates, ...require('../services/clubs/club-activity'), ...context };
   vm.createContext(sandbox); vm.runInContext(PRESIDENT + RULES + source, sandbox);
@@ -118,7 +118,7 @@ test('the administrator\'s staff editor keeps the permissions the club gave', as
 test('the president and vice president give permissions in their own club; a head never can', async t => {
   const model = twoClubs(), refreshed = [];
   const session = { startTransaction() {}, commitTransaction: async () => {}, abortTransaction: async () => {}, endSession: async () => {} };
-  const api = await serve(t, slice("app.put('/api/club/heads/:email/permissions'", '// Only the president appoints vice presidents'), {
+  const api = await serve(t, serverPart("app.put('/api/club/heads/:email/permissions'"), {
     ClubAccount: model, committeeHeads, persistence: { startSession: async () => session }, refreshCachedClubAccounts: async emails => refreshed.push(...emails) });
   const path = `/api/club/heads/${encodeURIComponent(email)}/permissions`, held = club => staffRoleAssignments(model.one(email)).find(item => item.clubId === club).permissions;
   assert.deepEqual((await api.call(president, 'PUT', path, { permissions: ['events'] })).body, { email, permissions: ['events'] });
@@ -138,8 +138,8 @@ test('club content: each kind opens with its own permission, for creating, listi
   const records = Object.keys(TYPES).map((type, index) => ({ _id: index + 1, id: index + 1, clubId: 1, type, status: 'published', assignedHeadEmail: '' }));
   records.push({ _id: 9, id: 9, clubId: 2, type: 'event', status: 'published' });
   let filter;
-  const api = await serve(t, slice("app.get('/api/club/content'", 'async function resolveContentHeadAssignment(')
-    + slice("app.put('/api/club/content/:id'", "app.get('/api/committee/requests'"), {
+  const api = await serve(t, serverPart("app.get('/api/club/content'", "app.patch('/api/club/content/:id/assignment'", 'const refuseContentType =', "app.post('/api/club/content'", 'for (const moduleType of CONTENT_TYPES) {')
+    + serverPart("app.put('/api/club/content/:id'", "app.post('/api/club/content/:id/reschedule'", "app.delete('/api/club/content/:id'"), {
     CONTENT_TYPES: Object.keys(TYPES), isContentType: type => Object.hasOwn(TYPES, type), shapeClubContentRecord: record => record, clubFieldFor: () => 'events', Club: { updateOne: async () => {} },
     createContentRequest: async (req, res, type) => res.status(201).json({ type }), contentPublishAt: () => ({ value: null }),
     dynamicWorkflowEngine: { reschedule: async id => ({ id }) }, contentSingularLabel: type => type,
@@ -169,8 +169,8 @@ test('members: a head given Members manages the whole roster but never the peopl
   const club = { id: 1, name: 'Club', memberRoster: [person('m', 'Member'), person('t', 'Treasurer', 'Board'), person('h', 'Head of HR'), person('v', 'Member'), person('own', 'Member', 'PR')] };
   const record = { ...club, save: async () => {} };
   const roles = { v: 'vice_president' };
-  const api = await serve(t, slice("app.get('/api/club/members'", 'const sendClubMembersWorkbook =')
-    + slice("app.patch('/api/club/members/:memberId'", 'const removeClubMember =') + slice('const vicePresidentOnlyByPresident', '// The Committee Heads change, called for a badge'), {
+  const api = await serve(t, serverPart("app.get('/api/club/members'")
+    + serverPart("app.patch('/api/club/members/:memberId'") + slice('const vicePresidentOnlyByPresident', '// The Committee Heads change, called for a badge'), {
     Club: { findOne: () => Object.assign(query(club), { select: () => Object.assign(Promise.resolve(record), query(club)) }) }, Application: { find: () => query([]) },
     ClubAccount: { findOne: filter => query(roles[filter.email.split('@')[0]] ? { role: roles[filter.email.split('@')[0]], clubId: 1 } : null) },
     clubCommittees: require('../services/clubs/club-committees'), clubCommitteeNames: () => ['General', 'HR', 'PR'], clubBadgeNames: () => ['Member'], buildClubMemberListing: value => ({ id: 1, members: value.memberRoster, totalCount: value.memberRoster.length }),
@@ -191,7 +191,7 @@ test('members: a head given Members manages the whole roster but never the peopl
     assert.equal(await edit(manager, id, { position }), 403, `${id} -> ${position}`);
   }
   assert.equal(club.memberRoster[1].position, 'Treasurer');
-  const removal = slice('  async removeAccess({ account', '  afterRemoval:');
+  const removal = serverPart('async function removeMemberAccess(');
   assert.match(removal, /if \(!isClubOwner\(account\) && isClubLeader\(roles, position\)\) throw leadersOnlyByOwner\(\);/);
   assert.match(slice("app.post('/api/club/members'", 'const existingRosterMember'), /!isClubOwner\(req\.clubAccount\) && isClubLeader\(\[\], memberDetails\.position\)/);
 });
@@ -202,8 +202,8 @@ test('members: every head adds and removes members of their own committee only',
   const accepted = [{ id: 7, clubId: 1, status: 'accepted', studentName: 'Moved', email: 'moved@miuegypt.edu.eg', committee: 'HR' }, { id: 8, clubId: 1, status: 'accepted', studentName: 'Both', email: 'both@miuegypt.edu.eg', committee: 'PR' },
     { id: 9, clubId: 1, status: 'accepted', studentName: 'Both', email: 'both@miuegypt.edu.eg', committee: 'HR' }];
   const live = value => ({ select() { return this; }, session() { return this; }, lean: async () => structuredClone({ ...value, save: undefined }), then: (resolve, reject) => Promise.resolve(value).then(resolve, reject) });
-  const api = await serve(t, slice("require('./services/clubs/club-member-removal')", 'async function getClubMemberDirectory')
-    + slice("app.post('/api/club/members'", "require('./services/clubs/club-questions').registerClubQuestions") + slice('const vicePresidentOnlyByPresident', '// Before a member'), {
+  const api = await serve(t, serverPart('async function removeMemberAccess(', 'const removeClubMember =')
+    + serverPart("app.post('/api/club/members'") + slice('const vicePresidentOnlyByPresident', '// Before a member'), {
     crypto: require('node:crypto'), clubs: [{ id: 1, members: 5, memberRoster: [] }], persistence: { startSession: async () => ({ withTransaction: work => work(), endSession: async () => {} }) },
     Club: { findOne: () => live(club), exists: async filter => club.memberRoster.some(item => item.email === filter['memberRoster.email']),
       findOneAndUpdate: (filter, change) => { club.memberRoster.push(change.$push.memberRoster); club.members += 1; return { select: async () => club }; } },
@@ -241,8 +241,8 @@ test('recruitment: every committee\'s applications of this club, never another c
   const api = await serve(t, slice("app.get('/api/club/applications'", "app.get('/api/club/:id/applications'"), { toApiRecord: value => value, Application: { find: () => query(list) } });
   assert.equal((await api.call(head(['recruitment']), 'GET', '/api/club/applications')).body.length, 2);
   assert.deepEqual((await api.call(head(['members']), 'GET', '/api/club/applications')).body.map(item => item.id), [1]);
-  const rules = vm.createContext({ headPermissions, sameCommittee, isItCommittee });
-  vm.runInContext(slice('function reviewableApplicationFilter', 'registerPublicClubMedia(') + slice('function getInterviewFormScope(', 'function getInterviewFormSections('), rules);
+  const rules = vm.createContext({ headPermissions, sameCommittee, isItCommittee, isMediaHead });
+  vm.runInContext(serverPart('function reviewableApplicationFilter(', 'function accountCanReviewApplication(') + slice('function getInterviewFormScope(', 'function getInterviewFormSections('), rules);
   assert.equal(rules.accountCanReviewApplication(head(['recruitment']), list[1]), true);
   assert.equal(rules.accountCanReviewApplication(head(['recruitment']), { ...list[1], clubId: 2 }), false);
   assert.equal(rules.accountCanReviewApplication(head(KEYS.filter(key => key !== 'recruitment')), list[1]), false);
@@ -253,7 +253,7 @@ test('recruitment: every committee\'s applications of this club, never another c
 test('attendance: a head given Attendance works like the president in their own club only; the IT head chooses from the whole club', async t => {
   const assignments = { a: { _id: 'a', clubId: 1 }, b: { _id: 'b', clubId: 2 } };
   let clubFilter;
-  const api = await serve(t, slice('function isItCommitteeHead(', 'async function requireAttendanceSessionManager')
+  const api = await serve(t, serverPart('function isItCommitteeHead(', 'const committeeAlready =', 'function canManageAttendance(', 'function runsClubAttendance(')
     + slice("app.get('/api/club/attendance-assignment-options'", "app.get('/api/member/attendance-assignments'"), {
     collaboration: require('../services/content/collaboration'), persistence: { isValidObjectId: () => true }, isActivityScheduledToday: () => true, attendanceActivityKey: String,
     Club: { find(filter) { clubFilter = filter; return query([]); }, findOne: () => query({ memberRoster: [{ name: 'Any', email: 'any@miuegypt.edu.eg', committee: 'HR' }] }) }, Application: { find: () => query([]), findOne: () => query(null) },
@@ -273,8 +273,8 @@ test('attendance: a head given Attendance works like the president in their own 
 
 test('attendance: a head who runs it records their own at an event; every other leader shows their QR to be scanned', async t => {
   const saved = [], today = '2030-10-20';
-  const api = await serve(t, slice('const recordedRole =', 'const committeeAlready') + slice('function canManageAttendance(', 'async function requireAttendanceSessionManager')
-    + slice('async function selfCheckinProfile(', "app.post('/api/club/attendance-sessions'"), {
+  const api = await serve(t, serverPart('const recordedRole =', 'function isItCommitteeHead(') + slice('function canManageAttendance(', 'async function requireAttendanceSessionManager')
+    + serverPart('async function selfCheckinProfile(', "app.get('/api/attendance/self-profile'", "app.post('/api/attendance/admin-self-checkin'"), {
     collaboration: require('../services/content/collaboration'), crypto: require('node:crypto'), studentFields: require('../public/assets/js/student-fields'), isActivityScheduledToday: date => date === today, isAttendanceActivityManuallyEnded: async () => false,
     attendanceDeviceHashes: () => ['device'], attendanceTokenHash: value => value, StudentAccount: { findOne: () => query({ name: 'Head Name', universityId: '2024/01234', major: 'Computer Science' }) },
     Club: { findOne: () => query({ id: 1, name: 'Club', events: [{ requestId: 5, title: 'Expo', date: today, time: '10:00' }] }), find: () => query([]) }, Application: { find: () => query([]) },
@@ -334,7 +334,7 @@ test('owner-only parts stay with the president and vice president whatever a hea
   for (const route of ["app.get('/api/club/heads', ", "app.post('/api/club/heads', ", "app.patch('/api/club/heads/:email', ", "app.delete('/api/club/heads/:email', ", "app.put('/api/club/heads/:email/permissions', ", "app.get('/api/club/committee-availability', ", "app.put('/api/club/committee-availability', "]) {
     assert.ok(server.includes(`${route}requireClubAuth, requireClubPresident,`), route);
   }
-  const rules = vm.createContext({ headPermissions }); vm.runInContext(PRESIDENT + RULES, rules);
+  const rules = vm.createContext({ headPermissions, isMediaHead }); vm.runInContext(PRESIDENT + RULES, rules);
   assert.equal(rules.isClubOwner(head(KEYS)), false);
   const pass = (account, key) => { let result = 'next'; rules.requireClubPermission(key)({ clubAccount: account }, { status(code) { result = code; return this; }, json() {} }, () => {}); return result; };
   assert.equal(pass(head(['events']), 'events'), 'next'); assert.equal(pass(head(['media']), 'events'), 403); assert.equal(pass(vice, 'events'), 'next');
@@ -347,7 +347,7 @@ test('an older account without role assignments can be given permissions, and th
   const context = { crypto, Buffer, Date, console, sessionSecret: 'head-permission-secret', dbReady: true, clubAccounts: [], clubs: { some: () => true }, ensureReady: async () => {}, secureCookieSuffix: () => '',
     ClubAccount: model, headPermissions, sameCommittee, require: name => require(name.startsWith('./') ? '.' + name : name) };
   vm.createContext(context);
-  vm.runInContext(slice('function createClubSession(account', 'function getInterviewFormScope(') + slice('async function getSignedClubAccountFromRequest(', 'function setClubSessionCookie('), context);
+  vm.runInContext(serverPart('function createClubSession(') + serverPart('async function getSignedClubAccountFromRequest(', 'async function loadMissingClubs(', 'const withLoadedClub =', 'async function getClubAccountFromRequest('), context);
   // The same cookie is used throughout: the president changes the account, the head does not sign in again.
   const signedIn = (address, assignment = null) => { const cookie = 'miu_club=' + context.createClubSession(model.one(address), assignment); return () => context.getClubAccountFromRequest({ headers: { cookie } }); };
   const give = (address, permissions) => committeeHeads.setHeadPermissions({ ClubAccount: model, session: null, email: address, clubId: 1, permissions });
@@ -362,8 +362,8 @@ test('an older account without role assignments can be given permissions, and th
 });
 
 test('the heads list says what Media and IT heads already have from their committee', () => {
-  const rules = vm.createContext({ headPermissions, sameCommittee, isItCommittee });
-  vm.runInContext(PRESIDENT + RULES + slice('function isItCommitteeHead(', 'function canManageAttendance(').replace(/^const /gm, 'var '), rules);
+  const rules = vm.createContext({ headPermissions, sameCommittee, isItCommittee, isMediaHead });
+  vm.runInContext(PRESIDENT + RULES + serverPart('function isItCommitteeHead(', 'const committeeAlready =').replace(/^const /gm, 'var '), rules);
   const already = committee => ({ ...rules.committeeAlready(committee) });
   assert.deepEqual(already('Media & Press'), { content: true, attendance: false }); assert.deepEqual(already('IT'), { content: false, attendance: true });
   assert.deepEqual(already('HR'), { content: false, attendance: false });

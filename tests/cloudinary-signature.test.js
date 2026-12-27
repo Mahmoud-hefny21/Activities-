@@ -1,11 +1,10 @@
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const source = fs.readFileSync(path.join(__dirname, '../server.js'), 'utf8');
-const start = source.indexOf("app.post('/api/uploads/cloudinary-signature'");
-const handlerSource = source.slice(start, source.indexOf('const defaultClubs', start));
+const source = serverSource();
+const handlerSource = serverPart("app.post('/api/uploads/cloudinary-signature'");
 function handler({ admin = false, role, configured = true } = {}) {
   let route;
   vm.runInNewContext(handlerSource, {

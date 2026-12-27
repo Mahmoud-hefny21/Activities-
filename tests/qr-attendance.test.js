@@ -1,4 +1,5 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
+const { serverSource } = require('./helpers/server-source');
 const {createReverseAttendance,createAttendanceCipher}=require('../services/attendance/qr-attendance');
 const {localInstant,attendanceWindow}=require('../services/attendance/event-attendance-context');
 const {attendanceStore}=require('./helpers/attendance-store.cjs');
@@ -107,7 +108,7 @@ test('write, audit and commit failures roll back and never return a green succes
 test('schemas enforce database uniqueness and preserve existing immutable account PK/profile write whitelist',()=>{
   const {AttendanceRecord,StudentAccount}=require('../database/app-models');assert.ok(AttendanceRecord.schema.indexes().some(([keys,options])=>keys.accountEventKey===1&&options.unique&&options.sparse));
   assert.equal(StudentAccount.schema.path('_id').instance,'ObjectId');
-  const source=fs.readFileSync(require.resolve('../server'),'utf8'),profile=source.slice(source.indexOf("app.put('/api/student-auth/profile'"),source.indexOf("app.put('/api/student-auth/profile'")+2200);
+  const source=serverSource(),profile=source.slice(source.indexOf("app.put('/api/student-auth/profile'"),source.indexOf("app.put('/api/student-auth/profile'")+2200);
   assert.doesNotMatch(profile,/req\.body\._id|req\.body\.studentAccountId/);
   const oldPost=source.slice(source.indexOf("app.post('/api/attendance/:token'"),source.indexOf("app.post('/api/attendance/:token'")+2000);assert.match(oldPost,/session.itemType !== 'booth'.*SUPERVISOR_SCAN_REQUIRED/);
 });

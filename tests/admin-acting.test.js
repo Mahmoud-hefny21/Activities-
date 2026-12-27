@@ -1,14 +1,14 @@
 // The administrator may act as any role (signed miu_act choice); nobody else gains anything.
 const test = require('node:test');
+const { serverSource, serverPart } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const vm = require('node:vm');
 const crypto = require('node:crypto');
 const express = require('express');
 const acting = require('../services/admin/admin-acting');
 const { jsonBodyLimits, acceptsLargeJson } = require('../services/security/json-body-limits');
 
-const source = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+const source = serverSource();
 const slice = (from, to) => {
   const start = source.indexOf(from); assert.ok(start >= 0, `missing ${from}`);
   const end = source.indexOf(to, start); assert.ok(end > start, `missing ${to}`);
@@ -63,14 +63,14 @@ function harness() {
   context.ROLE_NAMES = require('../services/staff/role-names.json');
   context.pageAccess = require('../services/staff/page-access');
   vm.createContext(context);
-  vm.runInContext(slice('function createAdminSession()', 'function setAdminSessionCookie('), context);
-  vm.runInContext(slice('function createClubSession(account', 'function setClubSessionCookie'), context);
-  vm.runInContext(slice('function setClubSessionCookie(', 'function createStudentSession'), context);
+  vm.runInContext(serverPart('function createAdminSession(', 'async function isSoftwareDevelopmentSession(', 'async function isAdminSessionValid(', 'async function isMiuAdminCookieValid('), context);
+  vm.runInContext(serverPart('function createClubSession(', 'function getInterviewFormScope(', 'function getInterviewFormSections(', 'async function getSignedClubAccountFromRequest(', 'async function loadMissingClubs(', 'const withLoadedClub =', 'async function getClubAccountFromRequest('), context);
+  vm.runInContext(serverPart('function setClubSessionCookie(', 'function getStaffDashboardOptions(', 'async function staffDashboardOptionsWithNames(', 'async function getAdminIdentity(', 'async function adminIdentityFromRequest(', 'async function activeClubIds(', 'async function activeClubExists(', 'async function firstActiveClubId(', 'async function buildAdminActingAccount(', 'async function resolveAdminActingAccount(', 'function setAdminActingCookie(', 'async function adminDashboardChoices(', 'async function ensureAdminStudentAccount(', 'async function adminStudentAccountFromRequest(', 'async function adminClubFallbackAccount(', 'async function requireClubAuth('), context);
   vm.runInContext(slice('async function getStudentCookieAccount(', 'async function requireStudentAuth'), context);
-  vm.runInContext(slice('async function requireStudentAuth', '// Staff and signed-in tools'), context);
+  vm.runInContext(serverPart('async function requireStudentAuth('), context);
   let switchHandler;
   context.app = { post: (_path, handler) => { switchHandler = handler; } };
-  vm.runInContext(slice("app.post('/api/club-auth/switch-dashboard',", '// Logout ends the session'), context);
+  vm.runInContext(serverPart("app.post('/api/club-auth/switch-dashboard'", 'async function switchAdminDashboard('), context);
   let accountSessionHandler;
   context.app.get = (_path, handler) => { accountSessionHandler = handler; };
   vm.runInContext(slice("app.get('/api/site/account-session',", "app.get('/api/notifications/config',"), context);
@@ -389,7 +389,7 @@ test('L5: JSON bodies are capped at 1 MB except on the routes that take files', 
 });
 
 test('L7: in-memory sample applications hold only obviously fake contact details', () => {
-  const block = slice('let applications = [', '];');
+  const block = slice('applications = [', '];');
   const emails = [...block.matchAll(/email: '([^']*)'/g)].map(match => match[1]);
   const phones = [...block.matchAll(/phone: '([^']*)'/g)].map(match => match[1]);
   assert.equal(emails.length, 4);

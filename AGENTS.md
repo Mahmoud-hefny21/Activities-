@@ -35,8 +35,10 @@ anything users see or do. Read all of this before changing code.
   admin, attendance, clubs, content, platform (page serving, images, push, live updates, backups), reports,
   security, speakers, staff, workflow. `circle-code/` draws and reads the circular attendance pass; the server
   and the browser both use it.
-- A new route goes in a module of its feature, never in `server.js`: `registerX(app, deps)` or `createX(deps)`, which gets what it needs (models, sign-in checks) as `deps`.
-  `speakers/speaker-request-routes.js` is an example. Many tests cut the rest of `server.js` by its text: when a route moves, its test registers the real module instead.
+- `server.js` only connects the modules, in the order the routes are answered: never write a route or a rule in it. A route goes in a `…-routes.js` module of its feature (`registerX(app)`),
+  which requires what it needs; what several modules use has its own module without routes (`accounts/club-session.js`, `clubs/club-roles.js`). Modules never require each other in a circle.
+  What the running site keeps in memory (`clubs`, `applications`, `dbReady`…) is in `platform/site-state.js`: read and change it as `site.clubs`, never keep a copy.
+  Tests that run one part alone take it by name: `serverPart('function a(')` in `tests/helpers/server-source.js` (a new module cut this way joins its list).
 - Pages: `client/views/<path>.jsx` mirrors the URL (`/pages/events.html` comes from
   `client/views/pages/events.jsx`). Each page exports `Head`, `Body`, and optionally `App`
   (client logic), `panel`, `panelProps`, `pageProps`. Server-only templates: `client/templates/`.
@@ -56,7 +58,7 @@ anything users see or do. Read all of this before changing code.
   are in `head-permissions.json`, which the popup reads too). The browser asks through `client/lib/club-access.js`.
 - The members list is one: `member-roster.jsx` (cards, `MemberListTools`) and `member-list.jsx` (search, sort, Excel) in `client/components/club-dashboard/`, for the president and
   for the Faculty Advisor's "Club members" (`staff/advisor-members.jsx`). The advisor removes members and sets only the president (one: the new one replaces the old) and vice presidents
-  (`saveLeader` in `server.js`), and sees how active each member is (`clubActivity` in `services/attendance/student-attendance.js`); the server checks it in `services/staff/supervisor-dashboard.js`.
+  (`saveLeader` in `services/clubs/club-roles.js`), and sees how active each member is (`clubActivity` in `services/attendance/student-attendance.js`); the server checks it in `services/staff/supervisor-dashboard.js`.
 - The order of the clubs on the home page is Admin, "Home page order" (`club-order`). A club that opens, or is added open, goes first by itself
   (`services/clubs/home-order.js`).
 - Who is in a club: the list inside each club (`memberRoster`) and accepted applications are what the site writes. The `ClubMember` table (migration 023) links them to the
@@ -64,13 +66,13 @@ anything users see or do. Read all of this before changing code.
   without the table it reads the lists as before. The view `ClubMemberSource` lists what a club wrote differently from the student account.
 - Presidents, vice presidents, heads and ushers are students, never staff: in Admin the first two are under "Club leaders" and heads under "Committee heads", and "Staff accounts" counts only the university's people (`isStaff` in `client/lib/admin-api.mjs`).
 - Whoever gets a role in a club (head, co-head, vice president, president) is in its members list: `openBadges().set` adds them (`services/clubs/new-member.js`).
-  At every sign-in `syncPersonToClubs` (`server.js`) adds a leader who is still missing and fills in
+  At every sign-in `syncPersonToClubs` (`services/accounts/profile-sync.js`) adds a leader who is still missing and fills in
   what their clubs do not know from the profile. It never replaces what a club or the university wrote; only an edit by the student does.
   One exception: a Google sign-in proves the email, so a club list with the same MIU ID under a misspelled email nobody used gets the right one (`correctMisspelledEmail`).
 - "Senior" in a club (`memberType`) is a student in the last year of study, never a position: `isSenior` in `public/assets/js/student-fields.js` counts it from the
   MIU ID and the major each time the list is read (`buildClubMemberListing`). The `memberType` columns in the database are old: nothing writes or reads them.
 - Attendance: two hours after an event's end time, `autoCheckOut` (`services/attendance/event-attendance-context.js`, run with the scheduled
-  posts in `server.js`) checks out everyone still inside, with full attendance. `stayed()` there writes "(full attendance)" or "… of … (left early)" for every page and sheet.
+  posts in `services/workflow/background-jobs.js`) checks out everyone still inside, with full attendance. `stayed()` there writes "(full attendance)" or "… of … (left early)" for every page and sheet.
   "End attendance" pressed during the event is its real end for both. A login from the last day never stops a
   check-in; it is written next to it (`loginNote` in `qr-attendance.js`). The student's QR page asks `/qr/status` whether it was read.
 - After an event ends the scanner page becomes "Add person": whoever may scan it adds a registered student who was missed (`addLate` in `qr-attendance.js`),
@@ -83,7 +85,7 @@ anything users see or do. Read all of this before changing code.
   field, before and after. A new model that people edit goes into `KINDS` there. Every value is shown to the administrator except passwords and anonymous answers. "Clear all" keeps the rows the site reads again (`NEEDED` in `security-center.js`).
 - Role names on every page, sheet and message come from `services/staff/role-names.json`; `stageName` (`services/workflow/workflow-policy.js`) shows today's name for a stage saved with an old one.
   The dashboard of a role added in Admin is `client/views/dashboards/custom-role.jsx`, in the same design as the approval team's.
-- The scanner page opens for roles that take attendance and for whoever accepted a task (`mayScanAnEvent` in `server.js`); each sees only their own events, the administrator all.
+- The scanner page opens for roles that take attendance and for whoever accepted a task (`mayScanAnEvent` in `services/staff/page-guards.js`); each sees only their own events, the administrator all.
 - There is one attendance scanner, `client/components/attendance/scanner.jsx`, for the scanner page and the admin tool. `student-qr.jsx`
   next to it is the student's QR page and what both share.
 - Every Excel file has one design: `formatSheet` in `public/assets/js/spreadsheet-export.js` (report name, MIU logo, "Printed on"; the column names are in row `HEADER_ROW`), used by the server through

@@ -1,11 +1,11 @@
 // The president or a vice president adds and removes the club's committees: what is saved, what happens to the people,
 // the applications and the questions of a removed committee, and that another club is never touched.
 const test = require('node:test');
+const { serverSource } = require('./helpers/server-source');
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const committees = require('../services/clubs/club-committees');
 
-const server = fs.readFileSync(require.resolve('../server'), 'utf8').replace(/\r/g, '');
+const server = serverSource();
 const query = value => ({ select() { return this; }, session() { return this; }, sort() { return this; }, lean: async () => structuredClone(value), then: (done, failed) => Promise.resolve(value).then(done, failed) });
 const club = extra => ({ id: 1, memberRoster: [], committeeAvailability: [], applicationFields: [], interviewForms: [], questionHistory: [], saved: 0, async save() { this.saved += 1; }, ...extra });
 const clubModel = (...clubs) => ({ findOne: filter => query(clubs.find(item => item.id === filter.id) || null) });

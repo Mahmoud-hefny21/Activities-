@@ -4,10 +4,10 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const root = path.join(__dirname, '..');
-const serverSource = fs.readFileSync(path.join(root, 'server.js'), 'utf8').replace(/\r\n/g, '\n');
+const serverSource = require('./helpers/server-source').serverSource();
 
 test('BUG-03: committee names match regardless of "Committee", case, spacing and punctuation', () => {
-  assert.ok(serverSource.includes("const { sameCommittee, isItCommittee } = require('./services/clubs/committee-match');"));
+  assert.ok(fs.readFileSync(path.join(root, 'services/clubs/club-access.js'), 'utf8').includes("const { sameCommittee, isItCommittee, isMediaHead } = require('./committee-match');"));
   const { sameCommittee } = require('../services/clubs/committee-match');
   assert.equal(sameCommittee('IT', 'IT Committee'), true);
   assert.equal(sameCommittee('it committee ', 'I.T'), true);
@@ -28,7 +28,7 @@ test('BUG-03: the president and the IT head can give attendance to any member of
 });
 
 test('BUG-11: links opened from another site reload once so SameSite=Strict sessions are sent', () => {
-  const gate = serverSource.slice(serverSource.indexOf('const SIGNED_IN_PAGES'), serverSource.indexOf('const requireSpeakerManager'));
+  const gate = fs.readFileSync(path.join(root, 'services/staff/page-guards.js'), 'utf8');
   assert.match(gate, /sec-fetch-site'\) === 'cross-site' && req\.get\('sec-fetch-mode'\) === 'navigate'/);
   assert.match(gate, /same-site-reload\.js/);
   assert.equal(fs.readFileSync(path.join(root, 'public/assets/js/same-site-reload.js'), 'utf8').includes('location.replace(location.href)'), true);
