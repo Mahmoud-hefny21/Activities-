@@ -42,7 +42,6 @@ The pod on 10.0.0.126 must reach, over HTTPS (443) unless noted:
 | `api.cloudinary.com`, `res.cloudinary.com` | Image uploads and hosting |
 | `onesignal.com`, `api.onesignal.com` | Push notifications |
 | The SMTP server we will use (host/port to confirm) | E-mails (invitations, reports) |
-| `api.openai.com` | "Ask AI" feature (only if kept enabled) |
 
 If outbound HTTPS from the servers is inspected (network proxy, or Kaspersky on the DevOps build
 agent: on our PCs Kaspersky Endpoint Security re-signs HTTPS), please tell us and send the **root CA

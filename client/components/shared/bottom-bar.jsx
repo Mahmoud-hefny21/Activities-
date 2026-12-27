@@ -24,7 +24,6 @@ const ICONS = {
   hub: '<path d="M3 10 12 4l9 6"/><path d="M5 10v9M9.5 10v9M14.5 10v9M19 10v9M3 21h18"/>',
   sponsors: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   booths: '<path d="M3 9h18l-1.5-5h-15z"/><path d="M5 9v11h14V9M9 20v-6h6v6"/>',
-  ai: '<path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3"/>',
   item: '<circle cx="12" cy="12" r="8"/>'
 };
 const svg = name =>
@@ -466,7 +465,6 @@ export function initializeBottomBar() {
       });
       return el;
     };
-    const askAi = document.querySelector('#navLinks a[href="/pages/ask-ai.html"]');
     // Pages already in the bottom bar are left out of the menu, so nothing shows twice.
     const where = a => {
       const url = new URL(a.getAttribute('href'), location.origin);
@@ -482,8 +480,7 @@ export function initializeBottomBar() {
       entry('Explore clubs', 'users', '/clubs'),
       entry('Calendar', 'calendar', '/#calendar'),
       entry('Sponsors', 'sponsors', '/pages/sponsors.html'),
-      entry('Booths', 'booths', '/pages/booths.html'),
-      ...(askAi && !askAi.hidden ? [entry('Ask AI', 'ai', '/pages/ask-ai.html')] : [])
+      entry('Booths', 'booths', '/pages/booths.html')
     ].filter(el => !(el.matches('a') && inBar.has(where(el))));
   }
   function siteItems(onStudentProfile) {
@@ -511,8 +508,7 @@ export function initializeBottomBar() {
       '/pages/events.html': ['Events', 'events'],
       '/pages/feed.html': ['Feed', 'feed'],
       '/pages/sponsors.html': ['Sponsors', 'sponsors'],
-      '/pages/booths.html': ['Booths', 'booths'],
-      '/pages/ask-ai.html': ['Ask AI', 'ai']
+      '/pages/booths.html': ['Booths', 'booths']
     };
     const primary = ['/pages/miu-hub.html', '/pages/events.html', '/pages/feed.html'];
     const eventDetail = path === '/pages/event.html';

@@ -124,7 +124,6 @@ html[data-theme="dark"] body #attendanceQrDialog .attendance-self-checkin-who::b
     z-index: 2;
     margin: 14px 0 0 clamp(40px, 2.5vw, 46px);
   }
-  html body main.ask-ai-page > .page-back-inline { margin: 0 0 12px max(0px, (100% - 850px) / 2); }
 }
 /* These views have their own way back: the added one would be a second. */
 html body main:has(> :is(#clubView, #myFormsView, #applicationView).active) > .page-back-inline { display: none !important; }

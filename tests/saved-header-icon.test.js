@@ -32,3 +32,8 @@ test('it is right before the server answers, and items kept on the device count 
   await window.MiuSaved.load();
   assert.equal(shown(), true);
 });
+
+test('the stylesheet hides the bookmark while nothing is saved', () => {
+  const css = fs.readFileSync(require.resolve('../public/assets/css/base.css'), 'utf8');
+  assert.match(css, /html:not\(\.has-saved\) #site-header \[data-nav="saved"\]\s*\{\s*display: none !important;\s*\}/);
+});

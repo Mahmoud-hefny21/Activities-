@@ -9,7 +9,6 @@ const persistence = require('./database');
 const crypto = require('crypto');
 const path = require('path');
 const { validateFeedMediaList } = require('./services/content/feed-video');
-const { createAskAiRouter } = require('./services/platform/ask-ai');
 const { getVisitorIpAddress } = require('./services/security/visitor-network');
 const { registerFeedbackRoutes } = require('./services/content/student-feedback');
 const { claimOneSignalDispatch, sendOneSignalPush } = require('./services/platform/onesignal');
@@ -88,7 +87,7 @@ const { isClubOwner, recordedRole, requireClubPermission, requireMemberEditor, c
 const { refreshCachedClubAccounts } = require('./services/clubs/club-committee-list');
 const { buildClubMemberListing } = require('./services/clubs/club-member-list');
 const { registerClubMembers } = require('./services/clubs/club-member-routes');
-const { toPublicClubRecord, withLoadedClub, makeClub, DEFAULT_REQUIREMENTS } = require('./services/clubs/club-records');
+const { withLoadedClub, makeClub, DEFAULT_REQUIREMENTS } = require('./services/clubs/club-records');
 const { registerClubRoles } = require('./services/clubs/club-role-routes');
 const { removeMemberAccess, saveLeader, saveHeadBadge, syncBadgesWithRoles } = require('./services/clubs/club-roles');
 const { registerClubStatus } = require('./services/clubs/club-status-routes');
@@ -292,24 +291,6 @@ require('./services/speakers/speaker-request-routes').registerSpeakerRequests(ap
   workflowEngine: dynamicWorkflowEngine,
   notifySpeakerWorkflow
 });
-
-app.use(
-  '/api/ask-ai',
-  createAskAiRouter({
-    getPublicClubs: async () => {
-      if (!site.dbReady || persistence.connection.readyState !== 1) {
-        throw new Error('Live club data is unavailable.');
-      }
-      const records = await Club.find({ archivedAt: null })
-        .select(
-          'id sortOrder name committee category tagline description requirements applicationIntro status committeeAvailability events posts'
-        )
-        .sort({ sortOrder: 1, id: 1 })
-        .lean();
-      return records.map(toPublicClubRecord);
-    }
-  })
-);
 
 registerPublicClubMedia(app, {
   Club,

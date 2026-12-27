@@ -4,8 +4,7 @@ function publicAbuseLimits({ model, ready, ip, secret }) {
     if (req.method !== 'POST') return next();
     const path = req.originalUrl.split('?')[0];
     let policy;
-    if (path === '/api/ask-ai' || path === '/api/ask-ai/') policy = { scope: 'ai', max: 20, window: 60000 };
-    else if (path === '/api/uploads/cloudinary-signature') policy = { scope: 'media-upload', max: 100, window: 10 * 60000 };
+    if (path === '/api/uploads/cloudinary-signature') policy = { scope: 'media-upload', max: 100, window: 10 * 60000 };
     else if (path === '/api/applications') policy = { scope: 'application-submit', max: 100, window: 15 * 60000 };
     else if (/^\/api\/(?:speaker-requests(?:\/cv-upload)?|public\/speaker-invites\/[^/]+\/submit)$/.test(path))
       policy = { scope: 'speaker-submit', max: 30, window: 15 * 60000 };

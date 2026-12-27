@@ -41,7 +41,7 @@ MainSIS shell, no SisAuth keys. Users sign in with the site's own Google / admin
    `trustProxy=2` so client addresses (rate limits, login lockout) stay correct.
 7. **Outbound access** from the cluster to: the SQL Server (`10.0.0.211:1433`),
    `accounts.google.com`, `oauth2.googleapis.com`, `api.cloudinary.com`, `onesignal.com`, the SMTP
-   server, and `api.openai.com` if Ask AI is on. If HTTPS is inspected (a proxy, or antivirus such as Kaspersky
+   server. If HTTPS is inspected (a proxy, or antivirus such as Kaspersky
    on the build agent), put its root CA
    in `docker/certs/` (see the README there).
 8. **SQL Server certificate.** In production the app only connects over verified TLS. Today

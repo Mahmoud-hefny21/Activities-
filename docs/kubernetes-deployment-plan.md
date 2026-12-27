@@ -58,7 +58,6 @@ project owner, because it changes what students see.
 | Media | Cloudinary (images, files). **Not** in the database; unaffected by the move |
 | Push | OneSignal web push, bound to the site's domain |
 | E-mail | SMTP (workflow notifications, post-event reports) |
-| Optional | OpenAI ("Ask AI" help assistant) |
 | Android | Trusted Web Activity `com.miu.activities`, verified through `/.well-known/assetlinks.json` on `miu-activities.vercel.app` |
 
 ### 2.2 Data
@@ -102,7 +101,7 @@ plus security tables (`LoginAttempt`, ...) and platform tables
           ▼                        ▼                          ▼                      ▼
   MIU SQL Server            MIUSIS (Phase C)           Internet services        SMTP server
   DB MIU_Activities         view, SELECT only          Google, Cloudinary,
-  (runtime login)           (reader login)             OneSignal, OpenAI
+  (runtime login)           (reader login)             OneSignal
 ```
 
 Build and deploy path:
@@ -127,7 +126,7 @@ Covered by `tests/trust-proxy.test.js`.
 
 | Setting / change | Why |
 |---|---|
-| `TRUST_PROXY` (hop count or subnets) | Behind the ingress every request would otherwise come from the ingress pod's IP: one student hitting the Ask-AI rate limit or the login lockout would block everyone. With it, client IP and HTTPS come from `X-Forwarded-*` |
+| `TRUST_PROXY` (hop count or subnets) | Behind the ingress every request would otherwise come from the ingress pod's IP: one student hitting a rate limit or the login lockout would block everyone. With it, client IP and HTTPS come from `X-Forwarded-*` |
 | `SITE_INDEXING=allow` | Outside Vercel production every page is served `noindex`. The public production host must be indexable |
 | `APP_VERSION` | Installed apps poll `/api/pwa/version` to detect a new release. Off Vercel the server hashed the whole file tree on every request; now it returns the commit id baked into the image |
 | SIGTERM/SIGINT handling | Kubernetes stops pods with SIGTERM; the server now finishes open requests and closes the SQL pool (max 10 s) |
@@ -245,7 +244,6 @@ proxy or load balancer in front of the ingress, set it to `2`. A TCP/NAT forward
 | `api.cloudinary.com`, `res.cloudinary.com` | 443 | Media uploads |
 | `onesignal.com`, `api.onesignal.com` | 443 | Push notifications |
 | SMTP server | 465/587 | E-mail |
-| `api.openai.com` (only if Ask AI is on) | 443 | Help assistant |
 
 If outbound HTTPS is inspected by a proxy, its root CA goes into `docker/certs/*.crt` (the
 developer machine's npm already fails with `SELF_SIGNED_CERT_IN_CHAIN` on this network).
@@ -271,7 +269,6 @@ developer machine's npm already fails with `SELF_SIGNED_CERT_IN_CHAIN` on this n
 | `ONESIGNAL_APP_ID`, `ONESIGNAL_REST_API_KEY` | for push | See 5.7 |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_SECURE`, `EMAIL_FROM`, `POST_EVENT_REPORTS_FROM` | for e-mail | |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | optional | Environment admin account |
-| `OPENAI_API_KEY`, `OPENAI_MODEL`, `ASK_AI_DAILY_LIMIT` | optional | Ask AI |
 
 Plain variables (per run): `appHost`, `tlsSecretName`, `trustProxy`, `siteIndexing`
 (`allow` only for production), `databaseProvider`.
@@ -621,7 +618,7 @@ spreadsheets). Corrections are applied only after the owner approves them, by a 
 | `SQLSERVER_*` / `AZURE_SQL_*` | secret variables | Database connection |
 | `ADMIN_SESSION_SECRET`, `LOGIN_ATTEMPT_SECRET`, `VISITOR_TRACKING_SECRET`, `SPEAKER_INVITE_SECRET` | secret variables | Signing keys (keep Vercel's values) |
 | `GOOGLE_CLIENT_ID` | secret variable | Google sign-in |
-| `CLOUDINARY_*`, `ONESIGNAL_*`, `SMTP_*`, `EMAIL_FROM`, `POST_EVENT_REPORTS_FROM`, `OPENAI_*`, `ASK_AI_DAILY_LIMIT`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | secret variables | Integrations |
+| `CLOUDINARY_*`, `ONESIGNAL_*`, `SMTP_*`, `EMAIL_FROM`, `POST_EVENT_REPORTS_FROM`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | secret variables | Integrations |
 | `GRADUATES_SYNC_KEY`, or `GRADUATES_SOURCE_*`, or `GRADUATES_SQL_*` | secret variables | The university's system reports graduates, or this site reads them (`docs/graduates-sync.md`) |
 | `MIUSIS_*` | secret variables (Phase C) | Student lookup |
 

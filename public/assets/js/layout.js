@@ -1119,8 +1119,7 @@ document.addEventListener('DOMContentLoaded', () => {
     '/pages/sponsors.html',
     '/pages/booths.html',
     '/pages/help.html',
-    '/pages/privacy-policy.html',
-    '/pages/ask-ai.html'
+    '/pages/privacy-policy.html'
   ]);
   const singlePurposePage = () =>
     !studentQuizPages.has(location.pathname) || document.querySelector('.home-action, .retry-action, .error-reference');

@@ -19,7 +19,6 @@
     /switch-dashboard$/,
     /qr-challenge$/,
     /\/api\/qr\/resolve-circle$/,
-    /\/api\/ask-ai/,
     /\/api\/quiz-analytics/,
     /\/notifications\/[^/]+\/(read|retry)$/,
     /^\/api\/saved(?:\/|$)/,

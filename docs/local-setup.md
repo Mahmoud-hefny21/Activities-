@@ -124,8 +124,8 @@ GOOGLE_CLIENT_ID=
   two, never both.
 - `SQLSERVER_TRUST_SERVER_CERTIFICATE=true` is for your local server only (it has a self-signed
   certificate).
-- **Left out on purpose:** Cloudinary (image uploads), OneSignal (push notifications), SMTP
-  (email) and OpenAI. Without them those features do not work locally; everything else does.
+- **Left out on purpose:** Cloudinary (image uploads), OneSignal (push notifications) and SMTP
+  (email). Without them those features do not work locally; everything else does.
   Never put production keys or the production database in your `.env`.
 
 ## 6. Build and run

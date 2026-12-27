@@ -251,12 +251,12 @@ test('public abuse limits share database counts across app instances and fail cl
   const app = express();
   let ready = true;
   app.use(publicAbuseLimits({ model, ready: () => ready, ip: () => '192.0.2.2', secret: () => 'fixture' }));
-  app.post('/api/ask-ai', (req, res) => res.json({ ok: true }));
+  app.post('/api/speaker-requests', (req, res) => res.json({ ok: true }));
   const origin = await listen(t, app);
-  for (let i = 0; i < 20; i++) assert.equal((await fetch(origin + '/api/ask-ai', { method: 'POST' })).status, 200);
-  const blocked = await fetch(origin + '/api/ask-ai', { method: 'POST' });
+  for (let i = 0; i < 30; i++) assert.equal((await fetch(origin + '/api/speaker-requests', { method: 'POST' })).status, 200);
+  const blocked = await fetch(origin + '/api/speaker-requests', { method: 'POST' });
   assert.equal(blocked.status, 429);
   assert.ok(blocked.headers.get('retry-after'));
   ready = false;
-  assert.equal((await fetch(origin + '/api/ask-ai', { method: 'POST' })).status, 503);
+  assert.equal((await fetch(origin + '/api/speaker-requests', { method: 'POST' })).status, 503);
 });

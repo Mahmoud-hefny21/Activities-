@@ -8,7 +8,7 @@ const PRECACHE_URLS = [
   OFFLINE_URL,
   '/assets/css/offline.css?v=20261227dark1',
   '/manifest.webmanifest',
-  '/assets/css/base.css?v=20261227hold1',
+  '/assets/css/base.css?v=20261227quiz2',
   '/assets/css/fonts.css?v=20261226inter1',
   '/assets/fonts/inter-latin.woff2',
   '/assets/css/responsive.css?v=20261227clean1',
@@ -16,7 +16,7 @@ const PRECACHE_URLS = [
   '/assets/css/site-components.css?v=20261227fast1',
   '/assets/js/site-loading.js',
   '/assets/js/theme.js?v=20261225clean1',
-  '/assets/js/layout.js?v=20261227fast1',
+  '/assets/js/layout.js?v=20261227quiz1',
   '/assets/js/offline-theme.js?v=20261226still1',
   '/assets/js/inline-actions.js?v=20261226clean1',
   '/assets/img/brand/miu-logo-dark.webp?v=20261202small1'

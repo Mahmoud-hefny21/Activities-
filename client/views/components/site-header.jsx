@@ -113,21 +113,6 @@ export function Body() {
               </svg>
               <span>Booths</span>
             </a>
-            <a className="nav-link" href="/pages/ask-ai.html" data-nav="askai" hidden>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 3 13.8 9.2 20 11l-6.2 1.8L12 19l-1.8-6.2L4 11l6.2-1.8L12 3Z"></path>
-                <path d="m19 15 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z"></path>
-              </svg>{' '}
-              <span>Ask AI</span>
-            </a>
           </nav>
           <div className="nav-right">
             <a className="site-theme-toggle" href="/pages/saved.html" data-nav="saved" aria-label="Saved" title="Saved">

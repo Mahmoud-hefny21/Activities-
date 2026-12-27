@@ -70,8 +70,7 @@
   transition: all var(--transition-fast);
 }
 
-html:not(.has-saved) #site-header [data-nav="saved"],
-#site-header .nav-link[data-nav="askai"][hidden] {
+html:not(.has-saved) #site-header [data-nav="saved"] {
   display: none !important;
 }
 

@@ -5,7 +5,6 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const express = require('express');
 const values = require('../database/values');
-const askAi = require('../services/platform/ask-ai');
 
 async function listen(t, app) {
   const server = app.listen(0, '127.0.0.1');
@@ -202,74 +201,3 @@ for (const dbReady of [false, true]) {
     assert.equal(await context.checkLoginSourceLock({ headers: {}, ip: '192.0.2.50', body: {} }, fakeRes()), false);
   });
 }
-
-test('M1: Ask AI stops paid model calls after the daily limit and answers from site data instead', async t => {
-  const saved = { key: process.env.OPENAI_API_KEY, limit: process.env.ASK_AI_DAILY_LIMIT, fetch: global.fetch };
-  t.after(() => {
-    for (const [name, value] of [
-      ['OPENAI_API_KEY', saved.key],
-      ['ASK_AI_DAILY_LIMIT', saved.limit]
-    ]) {
-      if (value === undefined) delete process.env[name];
-      else process.env[name] = value;
-    }
-    global.fetch = saved.fetch;
-    askAi.resetDailyAiBudget();
-  });
-  process.env.OPENAI_API_KEY = 'test-key';
-  process.env.ASK_AI_DAILY_LIMIT = '2';
-  askAi.resetDailyAiBudget();
-  let modelCalls = 0;
-  global.fetch = async (url, init) => {
-    if (String(url).startsWith('https://api.openai.com/')) {
-      modelCalls++;
-      return new Response(JSON.stringify({ output: [{ content: [{ type: 'output_text', text: 'Model answer.' }] }] }), { status: 200 });
-    }
-    return saved.fetch(url, init);
-  };
-  const app = express();
-  app.use(express.json());
-  app.use('/api/ask-ai', askAi.createAskAiRouter({ getPublicClubs: async () => [] }));
-  const origin = await listen(t, app);
-  const ask = () =>
-    saved.fetch(origin + '/api/ask-ai', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ message: 'Which clubs are open?' })
-    });
-  for (let i = 0; i < 2; i++) {
-    const res = await ask();
-    assert.equal(res.status, 200);
-    const body = await res.json();
-    assert.equal(body.mode, 'ai');
-    assert.equal(body.answer, 'Model answer.');
-  }
-  const over = await ask();
-  assert.equal(over.status, 200);
-  const body = await over.json();
-  assert.equal(body.mode, 'site-data');
-  assert.equal(body.notice, '');
-  assert.ok(body.answer.length > 0);
-  assert.equal(modelCalls, 2);
-});
-
-test('M1: the Ask AI budget resets each UTC day and falls back to 500 for invalid limits', t => {
-  const saved = process.env.ASK_AI_DAILY_LIMIT;
-  t.after(() => {
-    if (saved === undefined) delete process.env.ASK_AI_DAILY_LIMIT;
-    else process.env.ASK_AI_DAILY_LIMIT = saved;
-    askAi.resetDailyAiBudget();
-  });
-  askAi.resetDailyAiBudget();
-  process.env.ASK_AI_DAILY_LIMIT = '1';
-  assert.equal(askAi.takeDailyAiBudget(new Date('2026-12-07T23:59:00Z')), true);
-  assert.equal(askAi.takeDailyAiBudget(new Date('2026-12-07T23:59:30Z')), false);
-  assert.equal(askAi.takeDailyAiBudget(new Date('2026-12-08T00:00:01Z')), true);
-  process.env.ASK_AI_DAILY_LIMIT = '0';
-  assert.equal(askAi.takeDailyAiBudget(new Date('2026-12-09T00:00:00Z')), false);
-  process.env.ASK_AI_DAILY_LIMIT = 'lots';
-  askAi.resetDailyAiBudget();
-  let allowed = 0;
-  for (let i = 0; i < 600; i++) if (askAi.takeDailyAiBudget(new Date('2026-12-10T12:00:00Z'))) allowed++;
-  assert.equal(allowed, 500);
-});
