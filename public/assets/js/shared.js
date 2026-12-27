@@ -1198,6 +1198,7 @@ document.addEventListener('load', (event) => {
   const isEligible = (input) => {
     if (!(input instanceof HTMLInputElement)) return false;
     if (!isDateTimeType(input.type)) return false;
+    if (input.closest('.report-filters')) return false; // reports look back: no "Tomorrow" there
     if (input.disabled || input.readOnly || input.hidden) return false;
     if (input.dataset.noPresets === 'true' || input.dataset.noPresets === '1') return false;
     if (input.closest('table, td, th, .filter-bar, .table-toolbar, .search-bar, .inline-filters')) return false;

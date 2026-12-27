@@ -193,7 +193,6 @@
 :root[data-theme="dark"] body :is(input, textarea)::placeholder { color: var(--text-muted); opacity: 1; }
 :root[data-theme="dark"] body :is(input, select, textarea):focus-visible { outline-color: #ed626c; border-color: #ed626c !important; }
 :root[data-theme="dark"] option { background: #111b2b; color: #edf2f8; }
-:root[data-theme="dark"] input[type="file"]::file-selector-button { border: 1px solid var(--border-color); border-radius: 8px; background: var(--bg-soft); color: var(--text-main); padding: 7px 10px; }
 
 /* Buttons, tags, states, and data views. */
 :root[data-theme="dark"] body :is(.secondary-btn, .slide-arrow, .event-info-btn, .today-event-chip, .calendar-more, .tab-btn:not(.active), .record-actions button, .application-question-controls button) {

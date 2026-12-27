@@ -1526,6 +1526,27 @@ export function Body() {
                           </span>
                         </a>
                         {' '}
+                        <a className="president-quick-card" href="/pages/report-downloads.html?type=reports" data-president-only="" data-permission="events">
+                          <LineIcon className="president-quick-icon">
+                            <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path>
+                          </LineIcon>
+                          <span className="president-quick-text">
+                            <strong>Event reports</strong>
+                            <span>Semester reports and Excel</span>
+                          </span>
+                        </a>
+                        {' '}
+                        <a className="president-quick-card" href="/pages/year-plan.html" data-president-only="" data-permission="events">
+                          <LineIcon className="president-quick-icon">
+                            <path d="M9 6h11M9 12h11M9 18h11"></path>
+                            <path d="m3 6 1.2 1.2L6.5 5M3 12l1.2 1.2 2.3-2.2M3 18l1.2 1.2 2.3-2.2"></path>
+                          </LineIcon>
+                          <span className="president-quick-text">
+                            <strong>Year plan</strong>
+                            <span>Your club's events of the year</span>
+                          </span>
+                        </a>
+                        {' '}
                         <button className="president-quick-card" type="button" data-president-only="" data-club-qr-open="">
                           <LineIcon className="president-quick-icon">
                             <rect x="3" y="3" width="7" height="7" rx="1"></rect>

@@ -36,6 +36,7 @@ test('PRIV-02: supervisor, PR or student roles cannot review applications', () =
 test('public application committees require a head while internal member filters retain roster committees', () => {
   const roster = [{ committee: 'Former team' }];
   const ctx = vm.createContext({
+    ...require('../services/clubs/committee-match'),
     clubs: [{ id: 1, memberRoster: roster, applicationFields: [{ committee: 'Old form' }] }],
     require: name => require(name.replace('./', '../')),
     clubAccounts: [{ clubId: 1, role: 'head', committee: 'General' }, { clubId: 1, role: 'head', committee: 'Head of Operations' },

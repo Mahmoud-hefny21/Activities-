@@ -81,7 +81,10 @@ export function Overview() {
   return <>
     <header className="ad-hero">
       <h1>What do you need to do?</h1>
-      <button type="button" className="ad-find" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('admin:find'))}><Icon name="search" /><span>Find a tool, club or person</span><kbd>Ctrl K</kbd></button>
+      <div className="ad-hero-go">
+        <button type="button" className="ad-find" aria-haspopup="dialog" onClick={() => window.dispatchEvent(new Event('admin:find'))}><Icon name="search" /><span>Find a tool, club or person</span><kbd>Ctrl K</kbd></button>
+        <Button icon="grid" onClick={() => document.getElementById('toolsHeading').scrollIntoView({ block: 'start' })}>All tools</Button>
+      </div>
     </header>
     <nav className="ad-quick" aria-label="Quick actions">{ACTIONS.map(([href, icon, label]) => <a key={href} href={href}><Icon name={icon} /><strong>{label}</strong></a>)}</nav>
     {failed && <Notice tone="bad" action={<Button small icon="refresh" onClick={() => { clubs.reload(); applications.reload(); }}>Try again</Button>}>{failed.error}</Notice>}

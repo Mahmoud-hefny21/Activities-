@@ -532,11 +532,6 @@ html[data-theme="dark"] body #headDashboardView .approval-request-step.is-comple
 #headDashboardView #reportInlinePanel #perOverview > .per-section-title {
   margin: 18px 0 6px !important;
 }
-#headDashboardView #reportInlinePanel #perOverview > .per-empty {
-  padding: 0 !important;
-  border: 0;
-  background: transparent;
-}
 #headDashboardView #reportInlinePanel #perOverview > .per-muted.per-small {
   margin: 14px 0 0 !important;
   padding-top: 12px;

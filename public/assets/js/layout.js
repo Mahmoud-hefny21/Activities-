@@ -537,7 +537,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // "Current" only inside a dashboard or one of its own pages, not on Home and the other public pages.
     const markCurrentDashboard = () => {
       const inside = new URLSearchParams(location.search).has('myForms')
-        || /^\/(?:admin|dashboards|club-dashboard|pages\/(?:club-content|[a-z-]+-form|[a-z-]*report[a-z-]*|workflow|attendance-(?:qr|scanner)|miu-attendance|my-attendance-task))(?:[/.]|$)/.test(location.pathname);
+        || /^\/(?:admin|dashboards|club-dashboard|pages\/(?:club-content|year-plan|[a-z-]+-form|[a-z-]*report[a-z-]*|workflow|attendance-(?:qr|scanner)|miu-attendance|my-attendance-task))(?:[/.]|$)/.test(location.pathname);
       document.querySelectorAll('#headerDashboardChoiceList [data-in-use]').forEach(button => {
         if (inside) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
       });

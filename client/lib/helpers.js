@@ -9,6 +9,11 @@ const parsed = value => { const date = value ? new Date(value) : null; return da
 export const shortDate = value => parsed(value)?.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) || '';
 export const clockTime = value => parsed(value)?.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true }) || '';
 export const dateTime = value => parsed(value) ? `${shortDate(value)}, ${clockTime(value)}` : '';
+// The semester so far, to start a report from: autumn from 1 September, spring from 1 February.
+export const semesterSoFar = (end = cairoToday()) => {
+  const [year, month] = end.split('-').map(Number);
+  return { start: month === 1 ? `${year - 1}-09-01` : month < 9 ? `${year}-02-01` : `${year}-09-01`, end };
+};
 // Today in Cairo: "2026-12-27".
 export const cairoToday = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date());
 // "14:30" -> "2:30 PM". layout.js brings formatSiteTime, and the home page may draw before it.

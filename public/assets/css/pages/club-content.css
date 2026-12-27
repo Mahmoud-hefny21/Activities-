@@ -16,20 +16,49 @@
         .content-task-actions { min-width: 0; }
         .content-task-assignment { justify-items: stretch; }
       }
-      .module-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-bottom: 18px; }
+      .module-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(170px, 45%), 1fr)); gap: 12px; }
       .module-card { border: 1px solid #e5cfd0; border-radius: 14px; padding: 14px; text-decoration: none; color: #111; background: #fff; transition: transform .15s ease, box-shadow .15s ease; }
       .module-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(201,34,42,.10); }
       .module-card strong { display: block; font-size: .95rem; margin-bottom: 4px; }
       .module-card span { font-size: .78rem; color: #6b7280; }
 
-/* Year plan Excel upload (president only). */
-.year-plan-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+/* Year plan: two steps, what happened to the last upload, and the activities on the calendar. */
+.year-plan-panel { display: grid; gap: 16px; margin-top: 18px; }
+.year-plan-panel p { margin: 0; }
+.year-plan-panel h2 { margin: 0; }
+.year-plan-panel #yearPlanStatus:empty { display: none; }
+.year-plan-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.year-plan-steps > .panel { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; }
+.year-plan-number { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; background: var(--primary-50); color: var(--primary-700); font-weight: 850; }
 .year-plan-upload { cursor: pointer; }
+.year-plan-upload:focus-within { outline: 3px solid var(--primary-700); outline-offset: 2px; }
 .year-plan-upload.is-disabled { opacity: .55; cursor: not-allowed; pointer-events: none; }
-.year-plan-skipped { margin: 6px 0 0; padding-left: 20px; color: var(--text-muted); font-size: .85rem; }
+.year-plan-skipped { margin: 0; padding-left: 20px; color: var(--text-muted); font-size: .85rem; }
+.year-plan-review { --tone: #b45309; display: grid; gap: 2px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--tone) 28%, transparent); border-left: 4px solid var(--tone); border-radius: 14px; background: color-mix(in srgb, var(--tone) 8%, var(--bg-panel)); overflow-wrap: anywhere; }
+.year-plan-review.is-waiting { --tone: #1d6fd8; }
+.year-plan-review.is-rejected { --tone: #c02637; }
+.year-plan-review span { color: var(--text-muted); font-size: .86rem; }
+.year-plan-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.year-plan-heading > .secondary-btn { margin-left: auto; }
+.year-plan-count { margin-left: 8px; padding: 2px 9px; border-radius: 999px; background: var(--primary-50); color: var(--primary-700); font-size: .78rem; }
+.year-plan-list { display: grid; gap: 8px; margin: 14px 0 0; padding: 0; list-style: none; }
+.year-plan-list > li { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 14px; padding: 12px 14px; border: 1px solid var(--border-color); border-radius: 14px; }
+.year-plan-list time { color: var(--primary-700); font-size: .84rem; font-weight: 800; }
+.year-plan-list div { min-width: 0; overflow-wrap: anywhere; }
+.year-plan-list p { margin-top: 2px; color: var(--text-muted); font-size: .86rem; }
+.year-plan-panel .year-plan-empty { margin-top: 14px; padding: 22px 16px; border-radius: 14px; background: var(--bg-soft); color: var(--text-muted); text-align: center; }
+:root[data-theme="dark"] :is(.year-plan-number, .year-plan-count) { background: var(--bg-soft); }
+:root[data-theme="dark"] :is(.year-plan-number, .year-plan-count, .year-plan-list time) { color: var(--miu-dark-accent); }
+@media (max-width: 900px) { .year-plan-steps { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .year-plan-steps > .panel { grid-template-columns: auto minmax(0, 1fr); }
+  .year-plan-steps > .panel > :last-child { grid-column: 1 / -1; width: 100%; box-sizing: border-box; }
+  .year-plan-heading > .secondary-btn { width: 100%; }
+  .year-plan-list > li { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}
 
 /* Hidden controls stay hidden even where buttons are laid out with flex. */
-.year-plan-actions [hidden], .content-card[hidden] { display: none !important; }
+.content-card[hidden] { display: none !important; }
 
 /* Create content cards: icon above the title. */
 .module-card { display: grid; gap: 6px; align-content: start; }

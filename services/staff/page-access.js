@@ -22,6 +22,7 @@ const ROLE_DASHBOARDS = {
   '/pages/attendance-scanner.html': role => anyOf('software_development', 'president', 'vice_president', 'supervisor', 'pr', 'sso', 'dean', 'miu_events')(role) || isItHead(role) || given('attendance')(role),
   // Club content forms: the club's president, vice president and committee heads (each API narrows it further).
   '/pages/club-content.html': anyOf('president', 'vice_president', 'head'),
+  '/pages/year-plan.html': role => anyOf('president', 'vice_president')(role) || given('events')(role),
   '/pages/event-form.html': anyOf('president', 'vice_president', 'head'),
   '/pages/feed-form.html': anyOf('president', 'vice_president', 'head'),
   '/pages/booth-form.html': anyOf('president', 'vice_president', 'head'),

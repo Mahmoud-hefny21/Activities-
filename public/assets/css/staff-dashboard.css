@@ -90,8 +90,6 @@ html body.approval-dashboard:not(#_a) .committee-card > .committee-inline-panel 
 html body.approval-dashboard:not(#_a) #supervisorContent:empty,
 .approval-dashboard :is(#sessionMessage, #supervisorFeedback):empty { display: none; }
 
-.approval-dashboard #reportInlinePanel .report-panel-back { margin-bottom: 14px; }
-
 /* Sidebar: same gap above and below as the club dashboard's, with the brand row on top. */
 @media (min-width: 1025px) {
   html body.approval-dashboard:not(#_a) main > .committee-sidebar { margin-block: 24px 40px !important; }

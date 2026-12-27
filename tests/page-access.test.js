@@ -25,6 +25,8 @@ test('club pages follow the club roles; the Head of Media writes post-event repo
   }
   assert.equal(canOpenPage('/pages/event-form.html', {}, as('head', 'HR')), true, 'heads open their assigned drafts');
   assert.equal(canOpenPage('/pages/entry-permit-form.html', {}, as('head', 'Media')), false);
+  assert.equal(canOpenPage('/pages/year-plan.html', {}, as('president')), true);
+  for (const roles of [as('head', 'HR'), as('dean'), []]) assert.equal(canOpenPage('/pages/year-plan.html', {}, roles), false, 'the year plan is for whoever manages the events');
   assert.equal(canOpenPage('/pages/post-event-reports.html', {}, as('head', 'Media & Press')), true);
   assert.equal(canOpenPage('/pages/post-event-reports.html', {}, as('head', 'HR')), false);
   assert.equal(canOpenPage('/pages/event-form.html', {}, []), false, 'a student');

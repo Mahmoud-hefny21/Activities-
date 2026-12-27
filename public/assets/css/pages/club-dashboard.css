@@ -1,6 +1,6 @@
 /* Club (president / head) dashboard: reference design.
    Burgundy full-height sidebar with the club logo, header card with campus photo,
-   request timeline card, coloured overview tiles, burgundy quick actions, latest activity list.
+   request timeline card, coloured overview tiles, quick actions in soft colours, latest activity list.
    Everything is scoped to #headDashboardView; layout changes apply on desktop only. */
 
 :is(#headDashboardView, #miuListDialog) {
@@ -196,30 +196,37 @@ html body.home-page #myFormsView .student-dashboard-sidebar:not(.mobile-dashboar
 :root[data-theme="dark"] #headDashboardView .president-dashboard-section .stats-row .stat-box:nth-child(4) { --tile-fg: #fcd34d; }
 :root[data-theme="dark"] #headDashboardView .president-dashboard-section .stats-row .stat-box strong { color: var(--text-main) !important; }
 
-/* Quick actions: burgundy cards with a glass icon tile */
+/* Quick actions: soft tiles like the number tiles below; each action has its own colour, matched by the action itself so a hidden action never moves the colours. */
 #headDashboardView .president-quick-actions .president-quick-card {
-  padding: 14px !important;
-  border-radius: 16px !important;
-  background: linear-gradient(135deg, #9b1c2c 0%, #7d1426 60%, #6a1020 100%) !important;
-  box-shadow: 0 12px 22px -16px rgba(110, 18, 34, .9);
-  transition: transform .2s ease, box-shadow .2s ease;
+  --qa-bg: var(--cd-blush); --qa-fg: var(--cd-burgundy);
+  display: grid !important; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 14px; padding: 14px 16px !important;
+  border: 1px solid color-mix(in srgb, var(--qa-fg) 16%, transparent) !important; border-radius: 16px !important;
+  background: var(--qa-bg) !important; box-shadow: none !important; text-align: left;
+  transition: transform .2s ease, border-color .2s ease;
 }
-/* Six cards (president and vice president): two even rows, not five and one. */
+#headDashboardView .president-quick-actions .president-quick-card::after { content: none; }
+#headDashboardView .president-quick-actions .president-quick-card:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--qa-fg) 45%, transparent) !important; }
+#headDashboardView .president-quick-actions .president-quick-icon { width: 44px !important; height: 44px !important; padding: 10px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--qa-fg) 14%, transparent) !important; color: var(--qa-fg) !important; }
+#headDashboardView .president-quick-actions .president-quick-text { display: grid; gap: 1px; min-width: 0; }
+#headDashboardView .president-quick-actions .president-quick-text > strong { color: var(--cd-navy) !important; font-size: .92rem; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+#headDashboardView .president-quick-actions .president-quick-text > span { color: var(--text-muted) !important; font-size: .78rem; line-height: 1.35; }
+#headDashboardView .president-quick-actions .president-quick-card[href*="club-content"] { --qa-bg: #eef0f7; --qa-fg: #1b2340; }
+#headDashboardView .president-quick-actions .president-quick-card[data-quick-section="presidentApplicantsPanel"] { --qa-bg: #e9f6ee; --qa-fg: #16794c; }
+#headDashboardView .president-quick-actions .president-quick-card[href*="post-event"] { --qa-bg: #fdf4e3; --qa-fg: #c27a12; }
+#headDashboardView .president-quick-actions .president-quick-card[data-club-qr-open] { --qa-bg: #e8f0fd; --qa-fg: #1d4ed8; }
+#headDashboardView .president-quick-actions .president-quick-card[data-open-chats] { --qa-bg: #f3eefd; --qa-fg: #6d3fc4; }
+#headDashboardView .president-quick-actions .president-quick-card[href*="year-plan"] { --qa-bg: #e6f6f5; --qa-fg: #0f766e; }
+#headDashboardView .president-quick-actions .president-quick-card[href*="report-downloads"] { --qa-bg: #fff1e8; --qa-fg: #c2410c; }
+:root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card { --qa-bg: var(--bg-soft); --qa-fg: var(--miu-dark-accent); }
+:root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[href*="club-content"] { --qa-fg: #a5b4fc; }
+:root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[data-quick-section="presidentApplicantsPanel"] { --qa-fg: #86efac; }
+:root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[href*="post-event"] { --qa-fg: #fcd34d; }
+:root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[data-club-qr-open] { --qa-fg: #93c5fd; }
+:root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[data-open-chats] { --qa-fg: #c4b5fd; }
+:root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[href*="year-plan"] { --qa-fg: #5eead4; }
+:root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[href*="report-downloads"] { --qa-fg: #fdba74; }
+:root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-text > strong { color: var(--text-main) !important; }
 @media (min-width: 901px) { html body #headDashboardView .president-quick-grid:has(> .president-quick-card:nth-child(6):not(.hidden)) { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; } }
-@media (min-width: 901px) { html body #headDashboardView .president-quick-card:last-child:nth-child(3n + 1) { grid-column: 1 / -1; } }
-#headDashboardView .president-quick-actions .president-quick-card:hover { transform: translateY(-2px); box-shadow: 0 16px 28px -16px rgba(110, 18, 34, .95); }
-#headDashboardView .president-quick-actions .president-quick-icon {
-  flex: 0 0 44px;
-  width: 44px !important;
-  height: 44px !important;
-  padding: 10px;
-  border: 1px solid rgba(255, 255, 255, .25);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, .14) !important;
-  color: #fff !important;
-}
-#headDashboardView .president-quick-actions .president-quick-text > strong { font-size: .9rem; font-weight: 800; }
-#headDashboardView .president-quick-actions .president-quick-text > span { font-size: .74rem; line-height: 1.35; }
 
 /* ---------- Latest activity ---------- */
 #headDashboardView .president-recent-applicants {
@@ -538,37 +545,14 @@ html #myFormsView .portal-profile-actions [data-open-support][data-open-support]
   #headDashboardView .president-dashboard-section .stats-row .stat-box { grid-template-columns: 30px minmax(0, 1fr); column-gap: 8px; padding: 10px 12px !important; }
   #headDashboardView .president-dashboard-section .stats-row .stat-box::before { width: 26px; height: 26px; }
   #headDashboardView .president-dashboard-section .stats-row .stat-box span { font-size: .72rem !important; }
-  /* Quick actions: soft tiles like the stat tiles below (icon on the left, action, one-line hint), two per row;
-     each action keeps its own colour, matched by the action itself so hidden actions never shift the colours. */
+  /* Quick actions: two per row, the icon on top so the name gets the full width; a last one alone takes the row. */
   #headDashboardView .president-quick-actions .president-quick-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; }
-  #headDashboardView .president-quick-actions .president-quick-card {
-    --qa-bg: var(--cd-blush); --qa-fg: var(--cd-burgundy);
-    display: grid !important; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 10px; padding: 10px 12px !important;
-    border: 1px solid color-mix(in srgb, var(--qa-fg) 16%, transparent) !important; border-radius: 16px !important;
-    background: var(--qa-bg) !important; box-shadow: none !important; text-align: left;
-  }
-  #headDashboardView .president-quick-actions .president-quick-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  #headDashboardView .president-quick-actions .president-quick-card { grid-template-columns: 1fr; align-content: start; align-items: start; gap: 8px; padding: 12px !important; }
+  #headDashboardView .president-quick-actions .president-quick-card:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 10px; }
   #headDashboardView .president-quick-actions .president-quick-card:active { transform: scale(.98); }
-  #headDashboardView .president-quick-actions .president-quick-icon { width: 36px !important; height: 36px !important; padding: 8px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--qa-fg) 14%, transparent) !important; color: var(--qa-fg) !important; }
-  #headDashboardView .president-quick-actions .president-quick-text { display: grid; gap: 1px; min-width: 0; }
-  #headDashboardView .president-quick-actions .president-quick-text > strong { color: var(--cd-navy) !important; font-size: .84rem; font-weight: 800; line-height: 1.2; overflow-wrap: anywhere; }
-  #headDashboardView .president-quick-actions .president-quick-text > span { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; color: var(--text-muted) !important; font-size: .7rem; line-height: 1.35; }
-  /* Half-width tiles: icon on top so the action name and hint get the full tile width; the full-width last tile keeps icon-left. */
-  #headDashboardView .president-quick-actions .president-quick-card:not(:last-child:nth-child(odd)) { grid-template-columns: 1fr; align-content: start; align-items: start; gap: 8px; padding: 12px !important; }
-  #headDashboardView .president-quick-actions .president-quick-card:last-child:nth-child(odd) .president-quick-text > span { -webkit-line-clamp: 1; }
-  #headDashboardView .president-quick-actions .president-quick-card[href*="club-content"] { --qa-bg: #eef0f7; --qa-fg: #1b2340; }
-  #headDashboardView .president-quick-actions .president-quick-card[data-quick-section="presidentApplicantsPanel"] { --qa-bg: #e9f6ee; --qa-fg: #16794c; }
-  #headDashboardView .president-quick-actions .president-quick-card[href*="post-event"] { --qa-bg: #fdf4e3; --qa-fg: #c27a12; }
-  #headDashboardView .president-quick-actions .president-quick-card[data-club-qr-open] { --qa-bg: #e8f0fd; --qa-fg: #1d4ed8; }
-  #headDashboardView .president-quick-actions .president-quick-card[data-open-chats] { --qa-bg: #f3eefd; --qa-fg: #6d3fc4; }
-  :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card { --qa-bg: var(--bg-soft); }
-  :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[href*="event-form"] { --qa-fg: var(--miu-dark-accent); }
-  :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[href*="club-content"] { --qa-fg: #a5b4fc; }
-  :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[data-quick-section="presidentApplicantsPanel"] { --qa-fg: #86efac; }
-  :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[href*="post-event"] { --qa-fg: #fcd34d; }
-  :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[data-club-qr-open] { --qa-fg: #93c5fd; }
-  :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-card[data-open-chats] { --qa-fg: #c4b5fd; }
-  :root[data-theme="dark"] #headDashboardView .president-quick-actions .president-quick-text > strong { color: var(--text-main) !important; }
+  #headDashboardView .president-quick-actions .president-quick-icon { width: 36px !important; height: 36px !important; padding: 8px; }
+  #headDashboardView .president-quick-actions .president-quick-text > strong { font-size: .84rem; line-height: 1.2; }
+  #headDashboardView .president-quick-actions .president-quick-text > span { display: -webkit-box; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: .7rem; }
   #headDashboardView .approval-checkpoints { padding: 12px; border-radius: 16px; }
   /* Student dashboard */
   #myFormsView .student-dashboard-section:not([hidden]) { padding: 14px; border-radius: 18px; }

@@ -16,7 +16,7 @@ const SIGNED_IN_PAGES = new Set([
   '/pages/post-event-reports.html', '/pages/report-downloads.html', '/pages/workflow.html', '/pages/event-reports.html',
   '/pages/miu-attendance.html', '/pages/attendance-qr.html', '/pages/attendance-scanner.html',
   '/pages/my-attendance-task.html', '/speaker-request.html',
-  '/pages/club-content.html', '/pages/event-form.html', '/pages/feed-form.html', '/pages/booth-form.html',
+  '/pages/club-content.html', '/pages/year-plan.html', '/pages/event-form.html', '/pages/feed-form.html', '/pages/booth-form.html',
   '/pages/sponsor-form.html', '/pages/entry-permit-form.html'
 ]);
 // Members and ushers who accepted to take one event's attendance, and the supervisor chosen for a university event.

@@ -1,6 +1,5 @@
 // The page at /pages/club-content.html, served by Express (services/platform/react-pages.js) from this file.
 import { ContentStudio, StudioHead } from '../../components/content/content-studio.jsx';
-import { YearPlanPanel } from '../../components/content/year-plan.jsx';
 import { pageFrame } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
@@ -15,7 +14,7 @@ const MODULE_CARDS = [
   ['sponsor-form', 'Upcoming sponsor', <polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"></polygon>],
   ['booth-form', 'Booth opening soon', <><path d="M3 10h18l-2-6H5l-2 6Z"></path><path d="M4 10v10h16V10M9 20v-6h6v6"></path></>]
 ];
-const LINKS = [['event-form', 'Events'], ['feed-form', 'Feed'], ['sponsor-form', 'Sponsors'], ['booth-form', 'Booths']];
+const YEAR_PLAN_ICON = <><path d="M9 6h11M9 12h11M9 18h11"></path><path d="m3 6 1.2 1.2L6.5 5M3 12l1.2 1.2 2.3-2.2M3 18l1.2 1.2 2.3-2.2"></path></>;
 
 // Only the kinds of content this person may create; no list means all of them.
 const allowed = (types, file) => !types || types.includes(file.replace('-form', ''));
@@ -35,14 +34,13 @@ export function App() {
               <strong>{title}</strong>
             </a>
           ))}
-        </div>
-        {' '}
-        <div className={'module-nav' + (role === 'head' ? ' hidden' : '')} aria-label="Content modules">
-          {LINKS.filter(([file]) => allowed(types, file)).map(([file, text]) => <a key={file} href={`/pages/${file}.html`}>{text}</a>)}
+          {(role === 'president' || permissions?.includes('events')) && <a className="module-card" href="/pages/year-plan.html">
+            <svg className="module-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{YEAR_PLAN_ICON}</svg>
+            {' '}
+            <strong>Year plan</strong>
+          </a>}
         </div>
       </div>
-      {' '}
-      <YearPlanPanel enabled={role === 'president' || Boolean(permissions?.includes('events'))} />
     </>} />
   );
 }

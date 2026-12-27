@@ -134,28 +134,6 @@
   color: #ffe5e4
 }
 
-#headDashboardView .president-quick-actions .president-quick-card {
-  background: var(--miu-grad);
-  border-color: transparent;
-  color: #fff
-}
-
-#headDashboardView .president-quick-actions .president-quick-card .president-quick-text>strong {
-  color: #fff
-}
-
-#headDashboardView .president-quick-actions .president-quick-card :is(.president-quick-text>span, .president-quick-icon) {
-  color: #ffe9e7
-}
-
-#headDashboardView .president-quick-actions .president-quick-icon {
-  background: rgb(255 255 255/.15)
-}
-
-#headDashboardView .president-quick-actions .president-quick-card::after {
-  color: #ffe9e7
-}
-
 :root:not([data-theme=dark]) body.admin-v2 {
   background: #fcf3f2
 }

@@ -18,7 +18,10 @@ export const Sidebar = () => <aside className="ad-sidebar" aria-label="Dashboard
   </div>
 </aside>;
 
-// One row for each page: its name, then its tools.
-export const Directory = () => <ul className="ad-panel ad-directory">{pages.map(({ key, title, symbol, toolIds }) => <li key={key}>
-  <h3><Icon name={symbol} />{title}</h3>
-  <div>{toolIds.map(id => <a key={id} href={`/admin/${id}`}>{toolIds.length > 1 ? titles.get(id) : `Open ${title.toLowerCase()}`}</a>)}</div></li>)}</ul>;
+// Pages with one tool open it directly; the others list their tools.
+export const Directory = () => <>
+  <div className="ad-quick">{pages.filter(page => page.toolIds.length === 1).map(({ key, title, symbol, toolIds }) => <a key={key} href={`/admin/${toolIds[0]}`}><Icon name={symbol} /><strong>{title}</strong></a>)}</div>
+  <ul className="ad-panel ad-directory">{pages.filter(page => page.toolIds.length > 1).map(({ key, title, symbol, toolIds }) => <li key={key}>
+    <h3><Icon name={symbol} />{title}</h3>
+    <div>{toolIds.map(id => <a key={id} href={`/admin/${id}`}>{titles.get(id)}</a>)}</div></li>)}</ul>
+</>;

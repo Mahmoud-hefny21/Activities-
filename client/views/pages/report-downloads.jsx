@@ -1,5 +1,6 @@
 // The page at /pages/report-downloads.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useRef, useState } from 'react';
+import { plural, semesterSoFar, shortDate } from '../../lib/helpers.js';
 import { ToolHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
@@ -57,8 +58,8 @@ function EventCard({ item, hidden, openAudience, params, setFeedback }) {
   return (
     <article className="event-report" data-event={`${item.clubId}:${item.key}`} hidden={hidden}>
       <h2>{item.title}</h2>
-      <p>{`${item.clubName} · ${item.date}`}</p>
-      <p>{`${item.verifiedCount ?? 0} verified check-ins${item.source === 'attendance' ? ' · From existing attendance records' : ''}`}</p>
+      <p>{[item.clubName, shortDate(item.date)].filter(Boolean).join(' · ')}</p>
+      <p>{`${plural(item.verifiedCount ?? 0, 'verified check-in')}${item.source === 'attendance' ? ' · From existing attendance records' : ''}`}</p>
       <div className="report-actions">
         {sheets.map(([sheet, title]) => (
           <button key={sheet} type="button" className={sheet === 'verified' ? 'primary-btn' : 'secondary-btn'} disabled={busy === sheet} onClick={() => download(sheet)}>{title}</button>
@@ -72,7 +73,7 @@ export function App({ kind, audience, card = false, onReady }) {
   const attendance = kind === 'attendance';
   const openAudience = attendance && (audience || new URLSearchParams(location.search).get('audience')) === 'all_students';
   const [clubs, setClubs] = useState(null);
-  const [values, setValues] = useState({ clubId: '', period: attendance ? 'all' : 'range', year: '', start: '', end: '' });
+  const [values, setValues] = useState({ clubId: '', period: attendance ? 'all' : 'range', year: '', ...semesterSoFar() });
   const [feedback, setFeedback] = useState('Loading download permissions…');
   const [buttonDisabled, setButtonDisabled] = useState(true);
   const [listing, setListing] = useState(null);
@@ -155,7 +156,7 @@ export function App({ kind, audience, card = false, onReady }) {
       if (run.current.generation !== current) return;
       setListing({ events: data.events, params, clubId });
       setEventValue(data.events.length ? `${data.events[0].clubId}:${data.events[0].key}` : '');
-      setFeedback(data.events.length ? 'Choose a published event from the Event list to download its sheet.' : data.message || 'No events in this period.');
+      setFeedback(data.events.length ? '' : data.message || 'No events in this period.');
     } catch (error) { if (run.current.generation === current) setFeedback(error.message || 'Download failed. Please retry.'); }
     finally { if (run.current.generation === current) setButtonDisabled(false); }
   }
@@ -167,7 +168,7 @@ export function App({ kind, audience, card = false, onReady }) {
     <>
       <h1 id="downloadTitle">{title}</h1>{' '}
       <p id="downloadIntro">{attendance
-        ? openAudience ? 'Choose an event.' : 'Choose an event.'
+        ? openAudience ? 'Check-ins only, members and non-members.' : 'Member check-ins only.'
         : 'Summary, statistics and reports in Excel.'}</p>{' '}
       <form id="downloadForm" className="report-filters" onSubmit={loadSelected}>
         <label>
@@ -185,7 +186,7 @@ export function App({ kind, audience, card = false, onReady }) {
             <option value="">{listing ? events.length ? 'Select an event' : 'No published events' : clubs ? 'Select an event' : 'Select a published event'}</option>
             {events.map(item => (
               <option key={`${item.clubId}:${item.key}`} value={`${item.clubId}:${item.key}`}>
-                {`${item.title} · ${item.date || 'Date not set'} · ${item.verifiedCount ?? 0} check-ins${item.itemType === 'booth' ? ' · Booth' : ''}${String(item.clubId) !== listing.clubId ? ' · ' + item.clubName : ''}`}
+                {`${item.title} · ${shortDate(item.date) || 'Date not set'} · ${plural(item.verifiedCount ?? 0, 'check-in')}${item.itemType === 'booth' ? ' · Booth' : ''}${String(item.clubId) !== listing.clubId ? ' · ' + item.clubName : ''}`}
               </option>
             ))}
           </select>
@@ -213,7 +214,6 @@ export function App({ kind, audience, card = false, onReady }) {
         <button id="downloadButton" className="primary-btn" type="submit" disabled={buttonDisabled}>{attendance ? 'Show events' : 'Download Excel report'}</button>
       </form>{' '}
       <p id="downloadFeedback" role="status" aria-live="polite">{feedback}</p>{' '}
-      {attendance && <p id="downloadHelp">{openAudience ? 'Check-ins only, members and non-members.' : 'Member check-ins only.'}</p>}{' '}
       <div id="downloadEvents">
         {events.map(item => (
           <EventCard key={`${item.clubId}:${item.key}`} item={item} hidden={`${item.clubId}:${item.key}` !== eventValue}

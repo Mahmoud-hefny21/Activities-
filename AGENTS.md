@@ -51,6 +51,11 @@ anything users see or do. Read all of this before changing code.
 - Code two files need is written once: in the browser `client/lib/helpers.js`, on the server `services/platform/helpers.js` (`norm`, `clean`, `fail`, `cairoDay`)
   and `services/clubs/club-activity.js` (an event or booth by its request). What the Content Studio and its forms look like together is `pages/content-studio.css`.
   A changed style replaces its old rule: never leave the old one under it.
+- **Look of the site.** Anything new uses it from the first time; look at a finished neighbour page first. Quick actions are soft tiles with a coloured icon
+  (`.president-quick-card`, `.ad-quick`), never solid burgundy blocks. A section title is small with the burgundy bar. Filters sit in one tinted box, fields the same height (`.report-filters`).
+  Burgundy is only for the main button; the others are outlined pills. Nothing found is one short line in a tinted box. A line that opens more is a pill with an arrow, a file field has the site's button (`27-shared-page-parts.css`).
+  No card stands alone with an empty gap beside it. Check 1440, 390 and dark mode.
+- The club's year plan has its own page (`client/views/pages/year-plan.jsx`), opened from the Overview and the Content Studio, for whoever manages the club's events.
 - `client/lib/` holds code without its own markup that several features share (`helpers.js` for the small helpers, `mount.jsx`, `when-ready.js`, `brand.js` for the
   MIU logo addresses, stores, admin and dashboard data).
 - Clubs: a president or vice president adds and removes committees (`services/clubs/club-committees.js`, saved in the club's

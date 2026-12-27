@@ -16,6 +16,7 @@ export const spaPages = {
   'pages/help': () => import('../views/pages/help.jsx'),
   'pages/privacy-policy': () => import('../views/pages/privacy-policy.jsx'),
   'pages/club-content': () => import('../views/pages/club-content.jsx'),
+  'pages/year-plan': () => import('../views/pages/year-plan.jsx'),
   'pages/event-form': () => import('../views/pages/event-form.jsx'),
   'pages/feed-form': () => import('../views/pages/feed-form.jsx'),
   'pages/sponsor-form': () => import('../views/pages/sponsor-form.jsx'),

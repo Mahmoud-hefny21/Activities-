@@ -62,7 +62,7 @@ test('signed-out visitors see the sign-in message and no studio', async () => {
 });
 
 test.each([
-  [ClubContentBody, ClubContent, '/api/club/year-plan'],
+  [ClubContentBody, ClubContent, '/api/club/heads'],
   [FeedFormBody, FeedForm, '/api/club/stories']
 ])('private studio panels only read their API after the session check', async (Body, App, endpoint) => {
   session = { authenticated: false };
@@ -190,7 +190,7 @@ test('the content hub filters by status and committee heads only see their assig
   expect($('#studioTitle').textContent).toBe('Robotics · Assigned content');
   expect($('.module-cards').closest('.panel').classList.contains('hidden')).toBe(true);
   expect($('.content-card a.mini-btn').getAttribute('href')).toBe('/pages/event-form.html?edit=1');
-  expect(reads).not.toContain('/api/club/year-plan');
+  expect($('a[href="/pages/year-plan.html"]')).toBeNull();
 });
 
 test('the Head of Media works in the studio like the president, without assigning heads', async () => {

@@ -12,11 +12,11 @@ const PRECACHE_URLS = [
   '/assets/css/fonts.css?v=20261226inter1',
   '/assets/fonts/inter-latin.woff2',
   '/assets/css/responsive.css?v=20261227clean1',
-  '/assets/css/dark-theme.css?v=20261227clean1',
+  '/assets/css/dark-theme.css?v=20261227tiles1',
   '/assets/css/site-components.css?v=20261227clean1',
   '/assets/js/site-loading.js',
   '/assets/js/theme.js?v=20261225clean1',
-  '/assets/js/layout.js?v=20261227saved1',
+  '/assets/js/layout.js?v=20261227tiles1',
   '/assets/js/offline-theme.js?v=20261226still1',
   '/assets/js/inline-actions.js?v=20261226clean1',
   '/assets/img/brand/miu-logo-dark.webp?v=20261202small1'

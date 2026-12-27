@@ -304,22 +304,12 @@ export function connectReportDashboardPanels() {
       const controls = document.createElement('div'), root = document.createElement('div'); controls.append(root);
       panel.replaceChildren(back, controls); window.mountReportDownloads(root, mode === 'open_attendance' ? 'attendance' : mode, mode === 'open_attendance' ? 'all_students' : 'members');
       if (mode === 'reports' && hasReportEditor) {
-        const editor = document.createElement('details');
-        const heading = document.createElement('summary'); heading.textContent = 'Write, edit and review semester reports';
-        editor.append(heading); controls.prepend(editor);
-        let started = false;
-        editor.addEventListener('toggle', async () => {
-          if (!editor.open || started) return;
-          started = true;
-          editor.querySelector('div')?.remove();
-          const body = document.createElement('div'); body.textContent = 'Loading report editor…'; editor.append(body);
-          try {
-            // React panel (client/views/pages/event-reports.jsx): it renders its own markup.
-            await ensureScript('mountEventReports', '/assets/react/pages/event-reports.js?v=20261206site1', 'inlineEventReports', 'module');
-            body.textContent = '';
-            window.mountEventReports(body);
-          } catch { body.textContent = 'Could not load report editor. Close and reopen to retry.'; started = false; }
-        });
+        // Semester reports (client/views/pages/event-reports.jsx) come first, the Excel download under them.
+        const editor = document.createElement('div'); controls.prepend(editor); controls.className = 'report-parts';
+        try {
+          await ensureScript('mountEventReports', '/assets/react/pages/event-reports.js?v=20261206site1', 'inlineEventReports', 'module');
+          window.mountEventReports(editor);
+        } catch { editor.textContent = 'Could not load the semester reports. Open this section again to retry.'; }
       }
     } catch (error) { if (current === revision) panel.replaceChildren(back, document.createTextNode(error.message)); }
   }, listenerOptions);

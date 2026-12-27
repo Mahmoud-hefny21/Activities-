@@ -311,7 +311,12 @@ html body #headDashboardView > .committee-card:has(#presidentOverviewPanel.hidde
 
 /* Its event registrations. */
 #clubRegistrationsList, .club-past-registrations[open] { display: grid; gap: 10px; }
-.club-past-registrations > summary { padding: 12px 4px; color: var(--text-main); font-weight: 750; cursor: pointer; }
+/* A line that opens more: a small pill with an arrow, not the browser's triangle. */
+html body :is(.club-past-registrations, .event-report > details, details.modal-interview-section, details.modal-interview-section > details, .supervisor-request-notice, .req-card > .content-review-update) > summary { display: inline-flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; }
+html body :is(.club-past-registrations, .event-report > details, details.modal-interview-section, details.modal-interview-section > details) > summary { padding: 7px 14px; border: 1px solid var(--border-color); border-radius: 99px; background: var(--bg-panel); color: var(--text-main); font-size: .84rem; font-weight: 750; }
+html body :is(.club-past-registrations, .event-report > details, details.modal-interview-section, details.modal-interview-section > details, .supervisor-request-notice, .req-card > .content-review-update) > summary::-webkit-details-marker { display: none; }
+html body :is(.club-past-registrations, .event-report > details, details.modal-interview-section, details.modal-interview-section > details, .supervisor-request-notice, .req-card > .content-review-update) > summary::after { content: ""; width: 7px; height: 7px; margin-top: -4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); }
+html body :is(.club-past-registrations, .event-report > details, details.modal-interview-section, details.modal-interview-section > details, .supervisor-request-notice, .req-card > .content-review-update)[open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
 
 /* On a phone the filters of a list wait behind one button; the search stays (client/components/shared/filter-button.jsx). */
 .filter-fold-btn { display: none; }
@@ -455,3 +460,7 @@ html[data-scrolls]:has(dialog[open]) { background: #6f7078; }
 .status-pill.club-state.status-open::before { background: #4ade80; }
 .status-pill.club-state.status-opening-soon::before { background: #fbbf24; }
 .miu-featured-status { grid-area: 1 / 1; }
+
+/* "Choose file" is a button of the site, not the browser's grey one. */
+html body input[type="file"]::file-selector-button { margin-right: 12px; padding: 7px 14px; border: 1px solid var(--border-color); border-radius: 99px; background: var(--bg-panel); color: var(--primary-700); font: inherit; font-size: .82rem; font-weight: 750; cursor: pointer; }
+:root[data-theme="dark"] body input[type="file"]::file-selector-button { color: var(--miu-dark-accent); }

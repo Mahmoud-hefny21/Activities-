@@ -1,6 +1,6 @@
 // The page at /pages/event-reports.html, served by Express (services/platform/react-pages.js) from this file.
 import { useEffect, useState } from 'react';
-import { api as requestJson, dateTime } from '../../lib/helpers.js';
+import { api as requestJson, dateTime, semesterSoFar } from '../../lib/helpers.js';
 import { ToolHead } from '../../components/shared/page-head.jsx';
 export const htmlProps = { "lang": "en" };
 
@@ -79,7 +79,7 @@ export function App({ standalone, onReady }) {
   const [clubs, setClubs] = useState(null);
   const [role, setRole] = useState('');
   const [feedback, setFeedback] = useState('Loading authorized clubs…');
-  const [filters, setFilters] = useState({ clubId: '', start: '', end: '' });
+  const [filters, setFilters] = useState(() => ({ clubId: '', ...semesterSoFar() }));
   const [loaded, setLoaded] = useState(null);
   const [data, setData] = useState(null);
 
@@ -119,14 +119,13 @@ export function App({ standalone, onReady }) {
   const content = (
     <>
       <h1>Semester event reports</h1>
-      <p>Enter the semester start and end dates.</p>
       <form id="reportFilters" className="report-filters" onSubmit={submitFilters}>
         <label>Club<select id="reportClub" required disabled={!clubs?.length} value={filters.clubId} onChange={set('clubId')}>
           {clubs?.map(club => <option key={club.id} value={club.id}>{club.name}</option>)}
         </select></label>
-        <label>Period start<input id="reportStart" type="date" required value={filters.start} onChange={set('start')} /></label>
-        <label>Period end<input id="reportEnd" type="date" required value={filters.end} onChange={set('end')} /></label>
-        <button className="primary-btn" type="submit">Load semester</button>
+        <label>From<input id="reportStart" type="date" required value={filters.start} onChange={set('start')} /></label>
+        <label>To<input id="reportEnd" type="date" required value={filters.end} onChange={set('end')} /></label>
+        <button className="primary-btn" type="submit">Show reports</button>
       </form>
       <p id="reportFeedback" role="status" aria-live="polite">{feedback}</p>
       <div id="reportOverview">
