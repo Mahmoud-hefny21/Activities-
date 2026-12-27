@@ -47,6 +47,7 @@
   .report-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; padding: 12px; }
   .report-filters > label { min-width: 0; }
   .report-filters input { min-width: 0; padding-inline: 10px; font-size: .84rem; }
+  .report-filters input[type="date"]::-webkit-calendar-picker-indicator { margin-inline: 0; padding: 1px; }
   .report-filters > :is(button, #downloadEventLabel, label:has(#reportClub)) { grid-column: 1 / -1; }
   .event-report { margin-block: 1rem; padding: 1rem; border-radius: 14px; }
   .report-actions { grid-template-columns: minmax(0, 1fr); gap: .65rem; }
