@@ -26,7 +26,6 @@ export function Body() {
         help="Your work is safe. Go back and try again."
         reference="Error {{STATUS}}">
         <a className="home-action" href="/">Go to home</a>
-        {' '}
         <button className="back-action" type="button" data-action="history-back">Go back</button>
         {' '}
         {"{{RETRY_BUTTON}}"}

@@ -224,16 +224,13 @@ export function App() {
       <section className="miu-ref-hero" aria-labelledby="miuHubTitle">
         <div className="miu-ref-hero-copy">
           <span className="admin-eyebrow">Official updates</span>
-          {' '}
           <h1 id="miuHubTitle" className="miu-ref-hero-title">
             MIU
             {' '}
             <em>Hub</em>
           </h1>
-          {' '}
         </div>
       </section>
-      {' '}
       <section id="miuHubUpdates" aria-labelledby="miuHubUpdatesTitle">
         <div className="miu-ref-toolbar">
           <div className="miu-ref-pills miu-hub-filters" role="group" aria-label="Filter MIU Hub">
@@ -241,28 +238,22 @@ export function App() {
               <Fragment key={key}>{i > 0 && ' '}<button className="miu-ref-pill" type="button" data-hub-filter={key} aria-pressed={String(type === key)} onClick={() => setType(key)}>{text}</button></Fragment>
             ))}
           </div>
-          {' '}
           <SearchBox id="miuHubSearch" label="Search official updates" placeholder="Search in MIU Hub…" pager={{ searchValue, setSearchValue }} ref={searchRef} autoComplete="off"
             onKeyDown={event => {
               if (event.key === 'Enter') { event.preventDefault(); applySearch(searchValue); }
               if (event.key === 'Escape' && searchValue) { setSearchValue(''); applySearch(''); }
             }}>
-            {' '}
             <button id="miuHubSearchClear" className="miu-search-clear" type="button" aria-label="Clear search" hidden={!searchValue}
               onClick={() => { setSearchValue(''); applySearch(''); searchRef.current?.focus(); }}>
               ×
             </button>
           </SearchBox>
         </div>
-        {' '}
         <header className="miu-ref-section-head"><h2 id="miuHubUpdatesTitle">Latest from MIU</h2></header>
-        {' '}
         <p id="miuHubStatus" className="miu-hub-status" role="status" hidden={!status}>{status}</p>
-        {' '}
         <div id="miuHubList" className="miu-hub-list" aria-live="polite" ref={listRef} aria-busy={String(loading)}>
           {items.map(item => item.type === 'event' ? <EventCard key={item.id} item={item} /> : <AnnouncementCard key={item.id} item={item} />)}
         </div>
-        {' '}
         <div className="miu-hub-more">
           <button id="miuHubMore" className="secondary-btn" type="button" hidden={more.hidden} disabled={loading} onClick={() => void load()}>{more.text}</button>
         </div>

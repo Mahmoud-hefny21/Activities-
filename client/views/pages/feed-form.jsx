@@ -83,50 +83,33 @@ export function App() {
       {say => <>
         <fieldset className="feed-format-choice">
           <legend>Share as</legend>
-          {' '}
           <label>
             <input type="radio" name="feedFormat" value="post" checked={!story} onChange={() => setFormat('post')} />
-            {' '}
             <span>
               <strong>Post</strong>
-              {' '}
               <small>Stays on the Feed</small>
             </span>
           </label>
-          {' '}
           <label>
             <input type="radio" name="feedFormat" value="story" checked={story} onChange={() => setFormat('story')} />
-            {' '}
             <span>
               <strong>Story</strong>
-              {' '}
               <small>24 hours</small>
             </span>
           </label>
         </fieldset>
-        {' '}
         <label htmlFor="titleInput" id="titleLabel">{story ? 'Caption (optional)' : 'Title'}</label>
-        {' '}
         <input id="titleInput" required={!story} />
-        {' '}
         <label htmlFor="dateInput">Post date (optional)</label>
-        {' '}
         <PickerInput id="dateInput" label="Post date" />
-        {' '}
         <label htmlFor="timeInput">Time (optional)</label>
-        {' '}
         <PickerInput id="timeInput" type="time" label="Time" />
-        {' '}
         <label htmlFor="descInput">Description (optional)</label>
-        {' '}
         <textarea id="descInput" />
-        {' '}
         <label htmlFor="imageInput">Photos or videos (required for review)</label>
-        {' '}
         <input id="imageInput" type="file" multiple accept="image/png,image/jpeg,image/webp,video/mp4,video/webm" aria-describedby="feedMediaHint" disabled={items.length >= MAX_ITEMS} onChange={event => add(event, say)} />
         {' '}
         <small id="feedMediaHint" className="meta">Up to 10 photos or videos.</small>
-        {' '}
         <div id="feedMediaPreview">
           {items.map((item, index) => {
             const video = item.file ? isVideoFile(item.file) : window.FeedMedia.isVideo(item.url);

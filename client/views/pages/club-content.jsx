@@ -24,19 +24,15 @@ export function App() {
     <ContentStudio pageTitle="Content Studio" label="CLUB CONTENT" listTitle="Your content" summary panels={(role, { types, permissions }) => <>
       <div className={'panel' + (role === 'head' ? ' hidden' : '')}>
         <h2>Create content</h2>
-        {' '}
-        {' '}
         <div className="module-cards">
           {MODULE_CARDS.filter(([file]) => allowed(types, file)).map(([file, title, icon]) => (
             <a key={file} className="module-card" href={`/pages/${file}.html`}>
               <svg className="module-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
-              {' '}
               <strong>{title}</strong>
             </a>
           ))}
           {(role === 'president' || permissions?.includes('events')) && <a className="module-card" href="/pages/year-plan.html">
             <svg className="module-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{YEAR_PLAN_ICON}</svg>
-            {' '}
             <strong>Year plan</strong>
           </a>}
         </div>

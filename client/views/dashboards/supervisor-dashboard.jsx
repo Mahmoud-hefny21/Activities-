@@ -524,12 +524,10 @@ function RequestDialog({ open, ctl }) {
           ×
         </button>
       </div>
-      {' '}
       <div className="request-details-hero">
         <div className="request-detail-image-wrap">
           <img id="supervisorRequestDetailImage" className="request-detail-image" alt={item ? `${item.clubName || 'Club'} logo` : 'Club logo'} src={item ? item.clubImage || MIU_SEAL : undefined} />
         </div>
-        {' '}
         <div className="request-dialog-head request-details-head">
           <div>
             <div className="committee-label">REQUEST DETAILS</div>
@@ -537,9 +535,7 @@ function RequestDialog({ open, ctl }) {
           </div>
         </div>
       </div>
-      {' '}
       <div id="supervisorRequestDetails" className="detail-grid supervisor-request-detail-grid">{item && <RequestDetails key={open.key} item={item} />}</div>
-      {' '}
       <div id="supervisorRequestDialogActions">{item && <DialogActions key={open.key} item={item} comment={open.comment} ctl={ctl} />}</div>
     </div>
   );

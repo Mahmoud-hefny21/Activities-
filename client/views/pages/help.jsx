@@ -35,11 +35,9 @@ export const App = () => (
     <header className="miu-ref-hero">
       <div className="miu-ref-hero-copy">
         <span className="admin-eyebrow">Answers and ways to reach us</span>
-        {' '}
         <h1 className="miu-ref-hero-title">Help &amp; <em>Contact</em></h1>
       </div>
     </header>
-    {' '}
     <section className="about-clubs">
       <nav className="about-intro" aria-labelledby="helpLinksTitle">
         <h2 id="helpLinksTitle">Quick links</h2>
@@ -50,7 +48,6 @@ export const App = () => (
         <div><h3>{icons.people()}Your club</h3><p>For applications, events and attendance.</p><a href="/clubs">Explore clubs</a>{icons.people()}</div>
       </div>
     </section>
-    {' '}
     <section className="privacy-content" aria-labelledby="faqTitle">
       <h2 id="faqTitle">Common questions</h2>
       <div className="privacy-sections">

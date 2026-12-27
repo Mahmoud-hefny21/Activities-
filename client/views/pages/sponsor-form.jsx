@@ -34,65 +34,39 @@ export function App() {
       collect={collect} fill={fill} reset={() => { media.current = { logo: '', attachment: '' }; }}>
       {say => <>
         <label htmlFor="sponsorNameInput">Sponsor name</label>
-        {' '}
         <input id="sponsorNameInput" required />
-        {' '}
         <label htmlFor="sponsorCompanyInput">Company name</label>
-        {' '}
         <input id="sponsorCompanyInput" />
-        {' '}
         <label htmlFor="sponsorContactInput">Contact person</label>
-        {' '}
         <input id="sponsorContactInput" />
-        {' '}
         <label htmlFor="sponsorEmailInput">Email</label>
-        {' '}
         <input id="sponsorEmailInput" type="email" />
-        {' '}
         <label htmlFor="sponsorPhoneInput">Phone number</label>
-        {' '}
         <input id="sponsorPhoneInput" type="tel" />
-        {' '}
         <label htmlFor="sponsorTypeInput">Sponsorship type</label>
-        {' '}
         <select id="sponsorTypeInput">
           <option value="bronze">Bronze</option>
-          {' '}
           <option value="silver">Silver</option>
-          {' '}
           <option value="gold">Gold</option>
-          {' '}
           <option value="platinum">Platinum</option>
         </select>
-        {' '}
         <label htmlFor="sponsorAmountInput">Sponsorship amount/value</label>
-        {' '}
         <input id="sponsorAmountInput" type="text" placeholder="e.g. 50,000 EGP" />
-        {' '}
         <label htmlFor="sponsorBenefitsInput">Sponsorship benefits (optional)</label>
-        {' '}
         <textarea id="sponsorBenefitsInput" placeholder="What benefits will the sponsor receive?" />
-        {' '}
         <label htmlFor="sponsorDescInput">Description</label>
-        {' '}
         <textarea id="sponsorDescInput" />
-        {' '}
         <label htmlFor="sponsorLogoInput">Company Logo (required for review)</label>
-        {' '}
         <input id="sponsorLogoInput" type="file" accept="image/*" />
         {' '}
         <small className="meta">Required to submit; optional for drafts.</small>
-        {' '}
         <label htmlFor="sponsorAttachmentInput">Attachment/Agreement (optional)</label>
-        {' '}
         <input id="sponsorAttachmentInput" type="file" onChange={async event => {
           const input = event.currentTarget, file = input.files[0];
           if (file && file.size > 3 * 1024 * 1024) { input.value = ''; say('Choose an attachment up to 3 MB.'); return; }
           if (file) media.current.attachment = await fileToDataUrl(file);
         }} />
-        {' '}
         <label htmlFor="sponsorNotesInput">Additional notes (optional)</label>
-        {' '}
         <textarea id="sponsorNotesInput" />
       </>}
     </ContentStudio>

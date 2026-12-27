@@ -15,10 +15,8 @@ export function App() {
       <div className="committee-top">
         <div>
           <div className="committee-label">CLUB CALENDAR</div>
-          {' '}
           <h2>Year plan</h2>
         </div>
-        {' '}
         <div className="top-actions"><a className="secondary-btn page-back-control" href="/" data-history-back="">Back</a></div>
       </div>
       <YearPlanPanel />

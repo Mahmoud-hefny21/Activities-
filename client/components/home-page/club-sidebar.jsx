@@ -10,7 +10,6 @@ export const ClubSidebar = () => (
         <small id="presidentSidebarRole">Club Dashboard</small>
       </span>
     </div>
-    {' '}
     <span className="president-sidebar-title">Club dashboard</span>
     {' '}
     <a href="#presidentOverviewPanel" data-dashboard-section="presidentOverviewPanel">
@@ -162,6 +161,5 @@ export const ClubSidebar = () => (
       </LineIcon>
       <span className="sidebar-label">External speaker requests</span>
     </a>
-    {' '}
   </nav>
 );

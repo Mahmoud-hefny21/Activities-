@@ -130,17 +130,12 @@ export function App() {
   return (
     <>
       <a id="eventBackLink" className="secondary-btn event-back-link page-back-control" href={back.href}>
-        {' '}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="m15 18-6-6 6-6"></path>
         </svg>
-        {' '}
         <span>{back.text}</span>
-        {' '}
       </a>
-      {' '}
       <p id="eventPageStatus" className="event-page-status" role="status" hidden={!status}>{status}</p>
-      {' '}
       <article id="eventPageContent" className="event-page-content" hidden={!event}>
         {event && <EventImage key={signature.current || 'club'} event={view.imageEvent} />}
         {' '}
@@ -151,21 +146,17 @@ export function App() {
               <strong>{date?.tile?.day}</strong>
               <span>{date?.tile?.weekday}</span>
             </time>
-            {' '}
             <div>
               <h1 id="eventPageTitle">{event ? event.title || (university ? 'University event' : 'Event') : ''}</h1>
               <span id="eventPageClub" className="event-detail-club">{view?.clubName}<CollabAttribution collaborators={event?.collaborators} /></span>
             </div>
           </div>
-          {' '}
           <p id="eventPageMeta" className="event-detail-meta">{event ? [date.text, siteTime(event.time), event.location].filter(Boolean).join(' · ') : ''}</p>
-          {' '}
           <p id="eventPageAttendance" className="event-attendance-status" hidden={event?.attendanceEnabled !== true}>{event ? 'Attendance taken' : ''}</p>
           {' '}
           {audience && <p className="event-timeline-location">{audience}</p>}
           <section className="portal-event-about" aria-labelledby="eventPageAboutTitle" hidden={!event?.description}>
             <h2 id="eventPageAboutTitle">About the event</h2>
-            {' '}
             <p id="eventPageDescription" className="event-page-description">{event?.description || ''}</p>
           </section>
           {' '}

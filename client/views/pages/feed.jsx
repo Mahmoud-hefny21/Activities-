@@ -348,15 +348,11 @@ export function App() {
       <section className="miu-ref-hero">
         <div className="miu-ref-hero-copy">
           <span className="admin-eyebrow">Club news and posts</span>
-          {' '}
           <h1 className="miu-ref-hero-title">Feed</h1>
-          {' '}
         </div>
       </section>
-      {' '}
       <section className="community-feed-panel" aria-label="Club community posts">
         <FeedStories reloadRef={storiesReload} />
-        {' '}
         <div className="community-feed-toolbar" role="group" aria-label="Filter community feed">
           {FILTERS.map(filterButton)}
           {' '}
@@ -366,13 +362,10 @@ export function App() {
                 <path d="M4 6h16M7 12h10m-7 6h4"></path>
               </svg>
             </summary>
-            {' '}
             <div>{MORE_FILTERS.map(filterButton)}</div>
           </details>
         </div>
-        {' '}
         <p id="communityFeedStatus" className="community-feed-status" role="status" hidden={statusText === null}>{statusText}</p>
-        {' '}
         <div id="communityFeedList" className="community-feed-list" aria-live="polite" ref={pager.listRef} aria-busy={String(pager.busy)}>
           {displayed.map((entry, index) => card(entry, index))}
         </div>

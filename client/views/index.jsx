@@ -83,30 +83,20 @@ export function Body() {
     <>
       <div className="page-shell">
         <div id="site-header"></div>
-        {' '}
         <main className="app-container">
           <section id="authLoadingView" className="view auth-loading-view" role="status" aria-live="polite">
             <span className="auth-loading-spinner" aria-hidden="true"></span>
             <p>Checking your session…</p>
           </section>
-          {' '}
           <HomeView />
-          {' '}
           <section id="clubView" className="view"><div id="clubDetail" className="club-detail-card"></div></section>
-          {' '}
           <MyFormsView />
-          {' '}
           <ApplicationView />
-          {' '}
           <ClubDashboardView />
         </main>
-        {' '}
         <MemberManagerDialog />
-        {' '}
         <AttendanceQrDialog />
-        {' '}
         <EntryPermitFormDialog />
-        {' '}
         <div className="calendar-modal hidden" id="calendarModal">
           <div className="calendar-panel">
             <div className="modal-close-rail">
@@ -117,11 +107,9 @@ export function Body() {
             <div className="calendar-head">
               <div className="calendar-head-title"><h2 id="calendarTitle">Events calendar</h2></div>
             </div>
-            {' '}
             <div id="calendarGrid" className="calendar-grid"></div>
           </div>
         </div>
-        {' '}
         <div className="event-modal hidden" id="calendarDayEventsModal" role="dialog" aria-modal="true" aria-labelledby="calendarDayEventsTitle">
           <section className="event-modal-panel calendar-day-events-panel">
             <div className="modal-close-rail">
@@ -129,22 +117,16 @@ export function Body() {
                 ×
               </button>
             </div>
-            {' '}
             <h2 id="calendarDayEventsTitle" className="calendar-day-events-title">Events</h2>
-            {' '}
             <div id="calendarDayEventsList" className="calendar-day-events-list"></div>
           </section>
         </div>
-        {' '}
         <div className="event-modal hidden" id="eventModal" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
           <article className="event-modal-panel"></article>
         </div>
       </div>
-      {' '}
       <ApplicantReviewDialog />
-      {' '}
       <div data-react-root hidden></div>
-      {' '}
       <div id="site-footer"></div>
       <Slot name="BUNDLE:dashboard-sidebar" />
       <script src={asset('/assets/js/cloudinary-upload.js')} defer></script>
@@ -159,19 +141,14 @@ export function Body() {
           <h2 id="clubQrTitle">Club application QR</h2>
           <button className="modal-close-btn" type="button" data-club-qr-close="" aria-label="Close">×</button>
         </div>
-        {' '}
         <p className="club-qr-help">Opens your club page.</p>
-        {' '}
         <div className="club-qr-preview" data-club-qr-preview=""></div>
-        {' '}
         <p className="club-qr-note" data-club-qr-note="" role="status" aria-live="polite"></p>
-        {' '}
         <div className="club-qr-actions">
           <button className="primary-btn" type="button" data-club-qr-download="" disabled>Download PNG</button>
           <button className="secondary-btn" type="button" data-club-qr-close="">Close</button>
         </div>
       </dialog>
-      {' '}
       <dialog id="collabInvitationsDialog" className="collab-invitations-dialog" aria-labelledby="collabInvitationsTitle">
         <div className="collab-dialog-shell">
           <div className="collab-dialog-header">

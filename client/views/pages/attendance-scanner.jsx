@@ -17,9 +17,7 @@ export function Body() {
   return (
     <>
       <div id="site-header"></div>
-      {' '}
       <main className="app-container container reverse-attendance-page" data-reverse-attendance="scanner" data-react-root></main>
-      {' '}
       <div id="site-footer"></div>
     </>
   );

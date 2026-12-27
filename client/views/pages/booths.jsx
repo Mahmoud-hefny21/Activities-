@@ -70,31 +70,23 @@ export function App() {
       <div className="miu-ref-hero">
         <div className="miu-ref-hero-copy">
           <span className="admin-eyebrow">Campus booths</span>
-          {' '}
           <h1 className="miu-ref-hero-title is-burgundy">Booths</h1>
-          {' '}
         </div>
       </div>
-      {' '}
       <div className="miu-ref-toolbar">
         <FilterPills id="boothFilterPills" label="Filter booths" options={FILTERS} value={activeFilter} onChange={setActiveFilter} attr="data-booth-filter" />
-        {' '}
         <SearchBox id="miuBoothSearch" label="Search booths" placeholder="Search booths…" pager={pager} />
       </div>
-      {' '}
       <header className="miu-ref-section-head">
         <h2>Available booths</h2>
-        {' '}
         <a className="miu-ref-section-meta" href="/#calendar">
           Calendar
           {' '}
           <span aria-hidden="true">→</span>
         </a>
       </header>
-      {' '}
       <div id="boothsList" className="miu-hub-list" ref={pager.listRef} aria-busy={String(pager.busy)}>{list}</div>
       <Pagination pager={pager} label="booths pages" />
-      {' '}
       <DetailSheet id="boothDetail" item={open} onClose={close} closeId="boothBack" closeLabel="Close booth details"
         logo={open?.clubImage || ''} club={open?.clubName || ''} title={open?.title || open?.boothName || 'Booth'}
         status={status?.label || ''} statusId="detailStatus" withMeta statusClass={'booth-sheet-status' + (status ? ` is-${status.key}` : '')}

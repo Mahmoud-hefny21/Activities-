@@ -300,7 +300,6 @@ export function MemberListTools({ activity = false }) {
             <circle cx="11" cy="11" r="7"></circle>
             <path d="m20 20-3.6-3.6"></path>
           </svg>
-          {' '}
           <input id="memberSearchInput" type="search" placeholder="Search name, email, ID, committee or role" aria-label="Search club members" aria-controls="clubMemberList" autoComplete="off" spellCheck="false" enterKeyHint="search" />
           {' '}
           <button id="memberSearchClear" className="member-search-clear" type="button" aria-label="Clear search" hidden>
@@ -309,10 +308,8 @@ export function MemberListTools({ activity = false }) {
             </svg>
           </button>
         </div>
-        {' '}
         <label id="memberSort" className="member-sort" hidden>
           <span>Sort</span>
-          {' '}
           <select id="memberSortSelect" aria-label="Sort club members" aria-controls="clubMemberList" defaultValue="role">
             <option value="role">Role (leaders first)</option>
             <option value="name">Name A–Z</option>
@@ -322,11 +319,8 @@ export function MemberListTools({ activity = false }) {
           </select>
         </label>
       </div>
-      {' '}
       <div id="memberCommitteeFilter" className="member-committee-filter" role="tablist" aria-label="Filter members by committee" hidden></div>
-      {' '}
       <p id="memberSearchStatus" className="member-search-status" role="status" aria-live="polite" hidden></p>
-      {' '}
       <div id="clubMemberList" className="member-roster-list" aria-live="polite"></div>
     </>
   );

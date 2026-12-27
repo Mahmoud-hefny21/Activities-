@@ -258,7 +258,6 @@ export function CommitteeAttendancePanel({ dialog = false, note = 'Grouped by ev
         {dialog ? search : <div className="committee-attendance-toolbar">{search}</div>}
         {' '}
         <p id="committeeAttendanceFeedback" className="admin-feedback" role="status" aria-live="polite"></p>
-        {' '}
         <div id="committeeAttendanceRecords" className="committee-attendance-records" aria-live="polite"></div>
       </div>
     </Frame>

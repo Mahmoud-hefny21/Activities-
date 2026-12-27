@@ -144,10 +144,8 @@ export function ApprovalPage({ heading, scope, label, brand, brandNote, menu, di
   return (
     <>
       <div id="site-header"></div>
-      {' '}
       <main className="app-container committee-dashboard-layout">
         <h1 className="visually-hidden">{heading}</h1>
-        {' '}
         <aside className="committee-sidebar" data-unread-scope={scope} aria-label={`${label} navigation`}>
           <StaffBrand name={brand} note={brandNote} />
           {menu}
@@ -159,7 +157,6 @@ export function ApprovalPage({ heading, scope, label, brand, brandNote, menu, di
       {' '}
       {dialogs}
       <div data-react-root hidden></div>
-      {' '}
       <div id="site-footer"></div>
       <ApprovalScripts />
     </>
@@ -171,7 +168,6 @@ export function ReviewCard({ title, note, children }) {
   return (
     <section id="committee-overview" className="committee-card">
       <StaffBanner title={title} note={note} />
-      {' '}
       <p id="sessionMessage"></p>
       {' '}
       {children}

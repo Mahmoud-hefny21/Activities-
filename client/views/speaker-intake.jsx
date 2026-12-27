@@ -34,29 +34,22 @@ export function Body() {
         <div className="topbar-container speaker-public-header-inner">
           <div className="speaker-public-brand" aria-label="Misr International University Clubs">
             <img className="brand-logo" src={MIU_SEAL_SMALL} alt="Misr International University logo" />
-            {' '}
             <span className="speaker-public-brand-copy">University speaker request</span>
           </div>
-          {' '}
           <div className="nav-right" aria-label="Display settings"></div>
         </div>
       </header>
-      {' '}
       <main className="app-container speaker-page speaker-intake-page" data-react-root></main>
-      {' '}
       <footer className="speaker-public-footer">
         <div className="speaker-public-footer-inner">
           <div className="speaker-public-footer-brand">
             <span className="speaker-public-footer-logo">
               <img src={MIU_SEAL_SMALL} alt="" />
             </span>
-            {' '}
             <span className="speaker-public-footer-brand-copy"><strong>Misr International University</strong></span>
           </div>
-          {' '}
           <div className="speaker-public-footer-bottom">
             <p className="speaker-public-copyright">© 2026 Misr International University. All rights reserved.</p>
-            {' '}
             <p className="speaker-public-credit">
               {"Designed & developed by"}
               {' '}

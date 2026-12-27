@@ -183,7 +183,6 @@ export function pageFrame(mainClass, shell = true, content = null) {
   const top = (
     <>
       <div id="site-header"></div>
-      {' '}
       <main className={mainClass} data-react-root>{content}</main>
     </>
   );

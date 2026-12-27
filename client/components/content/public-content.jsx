@@ -216,15 +216,12 @@ export function SearchBox({ id, label, placeholder, pager, children, ...input })
   return (
     <div className="miu-ref-search-group">
       <label className="miu-search">
-        {' '}
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <circle cx="10.5" cy="10.5" r="6.5"></circle>
           <path d="m16 16 4.5 4.5"></path>
         </svg>
-        {' '}
         <input id={id} type="search" aria-label={label} placeholder={placeholder} maxLength="200"
           value={pager.searchValue} onChange={event => pager.setSearchValue(event.target.value)} {...input} />
-        {' '}
       </label>
       {children}
     </div>
@@ -284,16 +281,12 @@ export function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club
         </div>
         <header className="booth-sheet-head">
           <span className="booth-sheet-logo"><img id="detailImg" alt="" src={item ? logo || undefined : undefined} /></span>
-          {' '}
           <div className="booth-sheet-heading">
             <span className="booth-sheet-club" id="detailClub">{item ? club : ''}</span>
-            {' '}
             <h2 id="detailTitle">{item ? title : ''}</h2>
-            {' '}
             <span className={statusClass || 'booth-sheet-status'} id={statusId}>{status}</span>
           </div>
         </header>
-        {' '}
         <div className="booth-sheet-body">
           {withMeta && <><p id="detailMeta" hidden></p>{' '}</>}
           <dl id="detailFacts" className="booth-sheet-facts">
@@ -301,13 +294,10 @@ export function DetailSheet({ id, item, onClose, closeId, closeLabel, logo, club
               <div key={label}><span className="booth-sheet-icon">{sheetIcon(icon)}</span><span><dt>{label}</dt><dd>{value}</dd></span></div>
             ))}
           </dl>
-          {' '}
           <section className="booth-sheet-about" id="detailAbout" hidden={Boolean(item) && !about}>
             <h3>{aboutTitle}</h3>
-            {' '}
             <p id="detailDesc">{about}</p>
           </section>
-          {' '}
           <a id="detailClubLink" className="booth-sheet-cta" href={item ? `/?club=${encodeURIComponent(clubId)}` : '/clubs'}>
             View club
             {' '}

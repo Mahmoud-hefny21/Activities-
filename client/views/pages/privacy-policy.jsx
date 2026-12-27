@@ -32,13 +32,10 @@ const Content = ({ clubs, started }) => (
     <header className="miu-ref-hero">
       <div className="miu-ref-hero-copy">
         <span className="admin-eyebrow">Student clubs and activities at MIU</span>
-        {' '}
         <h1 className="miu-ref-hero-title">About &amp; <em>Privacy</em></h1>
       </div>
     </header>
-    {' '}
     <div className="about-live"><About clubs={clubs} started={started} /></div>
-    {' '}
     <article className="privacy-content" id="policy" aria-labelledby="policyTitle">
       <header>
         <div>

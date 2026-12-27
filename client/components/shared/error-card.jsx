@@ -31,17 +31,11 @@ export function ErrorCard({ status, title, detail, help, reference, spaced = fal
         {spaced ? ' ' : null}
         <span><small>CLUBS PORTAL</small></span>
       </div>
-      {' '}
       <div className="error-code" aria-label={`Error ${status}`}>{status}</div>
-      {' '}
       <h1 id="error-title">{title}</h1>
-      {' '}
       <p className="error-detail">{detail}</p>
-      {' '}
       <p className="error-help">{help}</p>
-      {' '}
       <div className="error-actions">{children}</div>
-      {' '}
       <p className="error-reference">{reference}</p>
     </main>
   );

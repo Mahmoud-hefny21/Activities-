@@ -9,33 +9,21 @@ export function Body() {
         <div className="footer-container">
           <div className="footer-main">
             <a className="footer-brand" href="/" aria-label="MIU Activities home">
-              {' '}
               <span className="footer-logo-frame">
-                {' '}
                 <img className="footer-logo" data-light-logo-src={MIU_LOGO} data-dark-logo-src="/assets/img/brand/miu-logo-dark.webp?v=20261202small1" src={MIU_LOGO} width="1940" height="800" alt="" />
-                {' '}
               </span>
-              {' '}
               <span className="footer-brand-copy">
-                {' '}
                 <span className="footer-title">Misr International University</span>
-                {' '}
                 <span className="footer-subtitle">Student Clubs Portal</span>
-                {' '}
               </span>
-              {' '}
             </a>
-            {' '}
             <nav className="footer-links" aria-label="Footer navigation">
               <a href="/pages/help.html" className="footer-author-link">{"Help & Contact"}</a>
-              {' '}
               <a href="/pages/privacy-policy.html" className="footer-author-link">Privacy Policy</a>
             </nav>
           </div>
-          {' '}
           <div className="footer-bottom">
             <p className="footer-copy">© 2026 Misr International University. All rights reserved.</p>
-            {' '}
             <p className="footer-credit">
               <span>
                 {"Designed & developed by"}

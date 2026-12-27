@@ -158,23 +158,18 @@ export function EventRegistration({ mode, endpoint, hidden, idPrefix = 'reg', fo
       <form id={formId} hidden={hidden} className={studentMode ? 'student-event-registration-active' : undefined} onSubmit={onSubmit}>
         <div className="field-group" hidden={studentMode} style={studentMode ? { display: 'none' } : undefined}>
           <label htmlFor={`${idPrefix}Name`}>Your name</label>
-          {' '}
           <input id={`${idPrefix}Name`} name="name" placeholder="Full name" autoComplete="name" required={!studentMode} value={name} onChange={event => setName(event.target.value)} />
         </div>
-        {' '}
         <div className="field-group" hidden={studentMode} style={studentMode ? { display: 'none' } : undefined}>
           <label htmlFor={`${idPrefix}Email`}>University email</label>
-          {' '}
           <input id={`${idPrefix}Email`} name="email" type="email" placeholder="example@miuegypt.edu.eg" autoComplete="email" required={!studentMode} value={email} onChange={event => setEmail(event.target.value)} />
         </div>
-        {' '}
         <button className="primary-btn" type="submit" disabled={submit.disabled}>{submit.text}</button>
         {studentMode && <a className="secondary-btn" data-student-qr="" hidden={!student.qr} href={qrHref(endpoint, student.eventRequestId)}>Show my attendance QR</a>}
         {studentMode && <button type="button" className="secondary-btn" data-student-cancel="" hidden={!student.cancel}
           onClick={async () => { if (await confirmAction('Cancel your registration for this event?')) void write('DELETE'); }}>Cancel registration</button>}
         {capacity !== null && mode === 'capacity' && <p data-public-capacity="" role="status">{capacity}</p>}
       </form>
-      {' '}
       <p id={feedbackId} className={'admin-feedback' + (feedback.error ? ' is-error' : '')} aria-live="polite">
         {feedback.text}{feedback.link && <a href={feedback.link.href}>{feedback.link.text}</a>}
       </p>

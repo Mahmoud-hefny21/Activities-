@@ -203,15 +203,12 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
           <h2>Manage MIU events and posts</h2>
         </div>
       </header>
-      {' '}
       <p id="miuReadOnlyNotice" className="miu-read-only-notice" hidden={!readOnly}>
         View only
       </p>
-      {' '}
       <div className="miu-events-management-grid">
         <form id="universityPostForm" className="university-publisher-form" ref={formRef} hidden={readOnly} onSubmit={onSubmit} onReset={onReset}>
           <h3 id="universityPostFormTitle">{editing ? 'Edit university update' : 'New university update'}</h3>
-          {' '}
           <div className="form-row miu-publish-row">
             <label htmlFor="universityPostType">
               Post type
@@ -220,7 +217,6 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
                 <option value="announcement">Announcement</option>
               </select>
             </label>
-            {' '}
             <label htmlFor="universityPublishedAs">
               Published as
               <select id="universityPublishedAs" name="publishedAs" disabled={Boolean(editing)} value={fields.publishedAs} onChange={event => change('publishedAs', event.target.value)}>
@@ -230,17 +226,14 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
               <small id="universityPublishedAsHint">Shown as the post author.</small>
             </label>
           </div>
-          {' '}
           <label htmlFor="universityPostTitle">
             Title
             <input id="universityPostTitle" name="title" required maxLength="140" placeholder="e.g. University welcome event" />
           </label>
-          {' '}
           <label htmlFor="universityPostDescription">
             Details
             <textarea id="universityPostDescription" name="description" required maxLength="2000" placeholder="Write the information students need to know" />
           </label>
-          {' '}
           <label>
             Student response
             <select id="universityInteraction" onChange={event => change('interaction', event.target.value)}>
@@ -249,35 +242,28 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
               <option value="evaluation">Evaluation — rate from 1 to 5</option>
             </select>
           </label>
-          {' '}
           <label id="universityQuestionField" hidden={fields.interaction === 'none'}>
             Poll or evaluation question
             <input id="universityQuestion" maxLength="300" required={fields.interaction !== 'none'} />
           </label>
-          {' '}
           <label id="universityOptionsField" hidden={fields.interaction !== 'poll'}>
             Poll options (one per line, 2–20)
             <textarea id="universityOptions" required={fields.interaction === 'poll'} />
           </label>
-          {' '}
           <p className="publisher-help">Admin and Public Relations only</p>
-          {' '}
           <div className="form-row" id="universityEventFields" hidden={!isEvent}>
             <label htmlFor="universityPostDate">
               Event date (optional)
               <input id="universityPostDate" name="date" type="date" />
             </label>
-            {' '}
             <label htmlFor="universityPostTime">
               Time (optional)
               <input id="universityPostTime" name="time" type="time" />
             </label>
-            {' '}
             <label htmlFor="universityPostLocation">
               Location
               <input id="universityPostLocation" name="location" maxLength="160" placeholder="Building or venue" />
             </label>
-            {' '}
             <label htmlFor="universityPostRegistration">
               Event registration
               <select id="universityPostRegistration" name="registrationEnabled">
@@ -285,7 +271,6 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
                 <option value="true">Allow students to register</option>
               </select>
             </label>
-            {' '}
             <label id="universityAudienceField" htmlFor="universityPostAudience" hidden={!isEvent}>
               Who can register and check in?
               <select id="universityPostAudience" name="attendanceAudience" defaultValue="" required={isEvent}>
@@ -304,7 +289,6 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
               </select>
             </label>
           </div>
-          {' '}
           <fieldset className="university-image-choice">
             <legend>Image shown with the post</legend>
             <label>
@@ -318,7 +302,6 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
               Upload my image
             </label>
           </fieldset>
-          {' '}
           <label id="universityImageField" htmlFor="universityPostImage" hidden={fields.imageChoice !== 'custom'}>
             Upload image
             <input id="universityPostImage" type="file" accept="image/png,image/jpeg,image/webp" onChange={pickFile} />
@@ -346,10 +329,8 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
           )}
           <button id="publishUniversityPostBtn" className="primary-btn" type="submit" disabled={busy}>{editing ? 'Save changes' : publishLater ? 'Schedule update' : wasReset ? 'Publish update' : 'Publish to website'}</button>
           <button type="button" className="secondary-btn" hidden={!editing} onClick={() => formRef.current.reset()}>Cancel editing</button>
-          {' '}
           <Message id="universityPostMessage" message={message} />
         </form>
-        {' '}
         <aside className="university-publisher-preview" hidden={readOnly}>
           {shownImage ? <img id="universityPostPreview" alt="Post image preview" src={shownImage} /> : <img id="universityPostPreview" alt="Post image preview" hidden />}
           <div className="miu-publisher-chip">
@@ -358,7 +339,6 @@ function PostsPanel({ posts, readOnly, listMessage, reload, setListMessage, stor
           </div>
         </aside>
       </div>
-      {' '}
       <section className="miu-post-records">
         <details className="miu-records-collapse">
           <summary>
@@ -429,9 +409,7 @@ function RegistrationsPanel({ openRef }) {
           </button>
         </div>
       </header>
-      {' '}
       <Message id="miuRegistrationsMessage" message={message}>Loading registrations</Message>
-      {' '}
       <div id="miuRegistrationsList" className="records">
         {events && (
           <RegistrationCards

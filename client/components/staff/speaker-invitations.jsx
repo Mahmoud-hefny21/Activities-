@@ -75,11 +75,9 @@ export function SpeakerInvitations({ base, setupClassName = 'speaker-form-action
     <>
       <span className="committee-label">SPEAKER INVITATIONS</span>
       <h2 id="deanSpeakerInviteTitle">Create a speaker form link</h2>
-      {' '}
       <p className="speaker-help">
         Choose a host, then share the link.
       </p>
-      {' '}
       <div className={setupClassName}>
         <label className="speaker-invite-club-select">
           Hosting organization
@@ -88,20 +86,16 @@ export function SpeakerInvitations({ base, setupClassName = 'speaker-form-action
             {clubs?.map(club => <option key={club.id} value={String(club.id)}>{club.name}</option>)}
           </select>
         </label>
-        {' '}
         <button id="deanGenerateSpeakerInvite" className="primary-btn" type="button" disabled={busy === 'generate'} onClick={() => create(false)}>
           Generate link and QR
         </button>
       </div>
-      {' '}
       <p id="deanSpeakerInviteMessage" className={'speaker-message' + (message.error ? ' is-error' : message.text ? ' is-success' : '')} role="status" aria-live="polite">{message.text}</p>
-      {' '}
       <div id="deanSpeakerInviteResult" className="speaker-invite-result" hidden={!ready}>
         <label>
           Permanent speaker form link
           <input id="deanSpeakerInviteUrl" type="url" readOnly ref={urlRef} />
         </label>
-        {' '}
         <div className="speaker-form-actions">
           <button id="deanCopySpeakerInvite" className="secondary-btn" type="button" onClick={copy}>Copy link</button>
           <button id="deanDownloadSpeakerInviteQr" className="secondary-btn" type="button" onClick={downloadQr}>Download QR</button>
@@ -109,7 +103,6 @@ export function SpeakerInvitations({ base, setupClassName = 'speaker-form-action
             Revoke and create a new link
           </button>
         </div>
-        {' '}
         <div id="deanSpeakerInviteQr" className="speaker-invite-qr" aria-label="QR code for speaker form link" ref={qrRef}></div>
       </div>
     </>

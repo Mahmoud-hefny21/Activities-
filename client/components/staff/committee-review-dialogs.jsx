@@ -11,12 +11,10 @@ export function RequestDialog({ label = 'REQUEST DETAILS', imageAlt = 'Club requ
             ×
           </button>
         </div>
-        {' '}
         <div className="request-details-hero">
           <div id="requestDetailImageWrap" className="request-detail-image-wrap" hidden>
             <img id="requestDetailImage" className="request-detail-image" alt={imageAlt} />
           </div>
-          {' '}
           <div className="request-dialog-head request-details-head">
             <div>
               <div className="committee-label">{label}</div>
@@ -24,9 +22,7 @@ export function RequestDialog({ label = 'REQUEST DETAILS', imageAlt = 'Club requ
             </div>
           </div>
         </div>
-        {' '}
         <div id="requestDetails" className="detail-grid"></div>
-        {' '}
         <div className="dialog-actions">
           <button id="dialogApproveBtn" className="approve" data-dialog-action="approve">{approve}</button>
           <button id="dialogRejectBtn" className="reject" data-dialog-action="reject">Reject</button>
@@ -67,7 +63,6 @@ export function StatusOverviewDialog({ label = 'TRACKING', title = 'Request stat
             ×
           </button>
         </div>
-        {' '}
         <div id="statusOverviewList" className="status-overview-list" aria-live="polite"></div>
       </div>
     </dialog>

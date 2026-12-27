@@ -131,22 +131,15 @@ export function App() {
       <div className="miu-ref-hero">
         <div className="miu-ref-hero-copy">
           <span className="admin-eyebrow">Campus events</span>
-          {' '}
           <h1 className="miu-ref-hero-title">Events</h1>
-          {' '}
         </div>
       </div>
-      {' '}
       <div className="miu-ref-toolbar">
         <nav className="miu-ref-pills" aria-label="Event pages">
           <a className="miu-ref-pill" href="/pages/events.html" aria-current="page">All events</a>
-          {' '}
           <a className="miu-ref-pill" href="/?myForms=1&section=my-attendance">My events</a>
-          {' '}
           <a className="miu-ref-pill" href="/pages/miu-hub.html">MIU Hub</a>
-          {' '}
           <a className="miu-ref-pill" href="/#calendar">
-            {' '}
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.9" aria-hidden="true">
               <rect x="3" y="5" width="18" height="16" rx="2"></rect>
               <path d="M8 3v4M16 3v4M3 10h18"></path>
@@ -156,27 +149,20 @@ export function App() {
             {' '}
           </a>
         </nav>
-        {' '}
         <SearchBox id="miuEventSearch" label="Search events" placeholder="Search events…" pager={pager} />
       </div>
-      {' '}
       <header className="miu-ref-section-head miu-all-events-head" id="allEventsHead" hidden={Boolean(pager.rows) && !events.length}>
         <h2>{searching ? 'Search results' : 'All events'}</h2>
-        {' '}
         <label className="miu-events-sort">
           <span aria-hidden="true">Sort by:</span>
-          {' '}
           <select id="eventsSort" aria-label="Sort events" value={sort} onChange={event => setSort(event.target.value)}>
             <option value="upcoming">Upcoming</option>
             <option value="latest">Latest date</option>
             <option value="title">Name (A–Z)</option>
           </select>
-          {' '}
         </label>
       </header>
-      {' '}
       <p id="eventSavedFeedback" role="status" hidden={!saveError}>{saveError}</p>
-      {' '}
       <div id="eventsList" className="miu-hub-list" aria-live="polite" ref={pager.listRef} aria-busy={String(pager.busy)}>{list}</div>
       <Pagination pager={pager} label="events pages" />
     </section>

@@ -14,14 +14,12 @@ export const EntryPermitFormDialog = () => (
           <h2 id="entryPermitDialogTitle">New campus entry permit</h2>
         </div>
       </header>
-      {' '}
       <form id="dashboardEntryPermitForm" className="entry-permit-form">
         <div className="entry-permit-fields">
           <label>
             Request title
             <input name="title" required maxLength="140" placeholder="e.g. Equipment entry for event" />
           </label>
-          {' '}
           <div className="entry-permit-field">
             <label htmlFor="dashboardPermitDate">Requested date</label>
             <div className="entry-permit-picker">
@@ -34,7 +32,6 @@ export const EntryPermitFormDialog = () => (
               </button>
             </div>
           </div>
-          {' '}
           <div className="entry-permit-field">
             <label htmlFor="dashboardPermitTime">Entry time</label>
             <div className="entry-permit-picker">
@@ -47,13 +44,11 @@ export const EntryPermitFormDialog = () => (
               </button>
             </div>
           </div>
-          {' '}
           <label>
             Campus location / destination
             <input name="location" required maxLength="120" placeholder="Building, gate, or venue" />
           </label>
         </div>
-        {' '}
         <section className="entry-permit-items-section" aria-labelledby="entryPermitItemsTitle">
           <div className="entry-permit-items-heading">
             <div>
@@ -62,7 +57,6 @@ export const EntryPermitFormDialog = () => (
             </div>
             <button id="addPermitItemRowBtn" className="secondary-btn" type="button">Add row</button>
           </div>
-          {' '}
           <div className="entry-permit-table-wrap">
             <table className="entry-permit-table">
               <thead>
@@ -77,7 +71,6 @@ export const EntryPermitFormDialog = () => (
             </table>
           </div>
         </section>
-        {' '}
         <div className="entry-permit-form-footer">
           <p id="dashboardEntryPermitFeedback" role="status" aria-live="polite"></p>
           <button id="submitEntryPermitBtn" className="primary-btn" type="submit">Submit to Public Relations</button>

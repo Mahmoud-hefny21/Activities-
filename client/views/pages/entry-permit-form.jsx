@@ -37,42 +37,30 @@ export function App() {
       formNote={<><p className="meta">Public Relations → Security Office → Public Relations</p>{' '}</>} feedbackProps={{ role: 'status', 'aria-live': 'polite' }}
       collect={collect} fill={fill} reset={reset}>
       <label htmlFor="titleInput">Request title</label>
-      {' '}
       <input id="titleInput" required maxLength="140" />
-      {' '}
       <div className="entry-permit-field">
         <label htmlFor="dateInput">Requested date</label>
-        {' '}
         <div className="entry-permit-picker">
           <input id="dateInput" type="date" />
-          {' '}
           <button type="button" data-open-picker="dateInput" aria-label="Choose requested date" title="Choose date" onClick={picker('dateInput')}><PickerIcon kind="date" /></button>
         </div>
       </div>
-      {' '}
       <div className="entry-permit-field">
         <label htmlFor="timeInput">Entry time</label>
-        {' '}
         <div className="entry-permit-picker">
           <input id="timeInput" type="time" />
-          {' '}
           <button type="button" data-open-picker="timeInput" aria-label="Choose entry time" title="Choose time" onClick={picker('timeInput')}><PickerIcon kind="time" /></button>
         </div>
       </div>
-      {' '}
       <label htmlFor="locationInput">Campus location / destination</label>
-      {' '}
       <input id="locationInput" maxLength="120" />
-      {' '}
       <section className="entry-permit-items-section" aria-labelledby="permitItemsTitle">
         <div className="entry-permit-items-heading">
           <div>
             <h3 id="permitItemsTitle">People and items to bring in</h3>
           </div>
-          {' '}
           <button id="addEntryPermitRowBtn" className="secondary-btn" type="button" onClick={() => setRows(list => [...list, newRow()])}>Add row</button>
         </div>
-        {' '}
         <div className="entry-permit-table-wrap">
           <table className="entry-permit-table">
             <thead>
@@ -96,9 +84,7 @@ export function App() {
           </table>
         </div>
       </section>
-      {' '}
       <label htmlFor="imageInput">Supporting image (optional)</label>
-      {' '}
       <input id="imageInput" type="file" accept="image/*" onChange={async event => { const file = event.currentTarget.files[0]; if (file) image.current = await fileToDataUrl(file); }} />
     </ContentStudio>
   );

@@ -13,10 +13,8 @@ export function Body() {
     <>
       <div className="page-shell login-page">
         <div id="site-header"></div>
-        {' '}
         <main className="app-container" data-react-root></main>
       </div>
-      {' '}
       <div id="site-footer"></div>
       <script src={asset('/assets/js/google-signin-button.js')}></script>
       <script src={asset('/assets/js/layout.js')} defer></script>

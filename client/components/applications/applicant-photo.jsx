@@ -15,7 +15,6 @@ export function ApplicantPhotoPreview({ image } = {}) {
   return <>
     <img id="applicantPhotoPreview" className={'applicant-photo-preview' + (visible ? '' : ' hidden')}
       alt="Applicant photo preview" src={image?.src} data-object-url={image?.objectUrl} />
-    {' '}
     <span id="applicantPhotoPlaceholder" className={visible ? 'hidden' : undefined}>Photo preview</span>
   </>;
 }

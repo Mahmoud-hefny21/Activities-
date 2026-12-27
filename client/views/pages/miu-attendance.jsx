@@ -16,7 +16,6 @@ export function Body() {
   return (
     <>
       <div id="site-header"></div>
-      {' '}
       <main className="app-container event-reports" data-react-root></main>
       <div id="site-footer"></div>
     </>

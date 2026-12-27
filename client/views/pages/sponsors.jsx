@@ -56,31 +56,23 @@ export function App() {
       <div className="miu-ref-hero">
         <div className="miu-ref-hero-copy">
           <span className="admin-eyebrow">Our partners</span>
-          {' '}
           <h1 className="miu-ref-hero-title is-burgundy">Sponsors</h1>
-          {' '}
         </div>
       </div>
-      {' '}
       <div className="miu-ref-toolbar">
         <FilterPills id="sponsorFilterPills" label="Filter sponsors" options={FILTERS} value={activeFilter} onChange={setActiveFilter} attr="data-sponsor-filter" />
-        {' '}
         <SearchBox id="miuSponsorSearch" label="Search sponsors" placeholder="Search sponsors…" pager={pager} />
       </div>
-      {' '}
       <header className="miu-ref-section-head">
         <h2>Our sponsors</h2>
-        {' '}
         <a className="miu-ref-section-meta" href="/clubs">
           Explore clubs
           {' '}
           <span aria-hidden="true">→</span>
         </a>
       </header>
-      {' '}
       <div id="sponsorsList" className="miu-hub-list" ref={pager.listRef} aria-busy={String(pager.busy)}>{list}</div>
       <Pagination pager={pager} label="sponsors pages" />
-      {' '}
       <DetailSheet id="sponsorDetail" item={open} onClose={close} closeId="sponsorBack" closeLabel="Close sponsor details"
         logo={open?.sponsorLogo || open?.clubImage || ''} club={open?.clubName || ''} title={open?.title || open?.sponsorName || 'Sponsor'}
         status="Sponsor" facts={open ? [['Company', open.sponsorCompany, 'company'], ['Supported club', open.clubName, 'people']].filter(([, value]) => String(value || '').trim()) : []}

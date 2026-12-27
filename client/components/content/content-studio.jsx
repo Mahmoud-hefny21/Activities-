@@ -443,15 +443,12 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
   return (
     <>
       <h1 className="visually-hidden">{pageTitle}</h1>
-      {' '}
       <section className="committee-card">
         <div className="committee-top">
           <div>
             <div className="committee-label">{label}</div>
-            {' '}
             <h2 id="studioTitle">{studioTitle}</h2>
           </div>
-          {' '}
           <div className="top-actions"><a className="secondary-btn page-back-control" href="/" data-history-back="">Back</a></div>
         </div>
         {' '}
@@ -484,16 +481,12 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
                 {SCHEDULABLE.includes(type) && (
                   <fieldset className="feed-format-choice publish-timing-choice">
                     <legend>Publishing</legend>
-                    {' '}
                     <label>
                       <input type="radio" name="publishTiming" value="approval" checked={!publishLater} onChange={() => setPublishLater(false)} />
-                      {' '}
                       <span><strong>Publish on approval</strong>{' '}<small>Goes live once approved</small></span>
                     </label>
-                    {' '}
                     <label>
                       <input type="radio" name="publishTiming" value="later" checked={publishLater} onChange={() => setPublishLater(true)} />
-                      {' '}
                       <span><strong>Schedule for later</strong>{' '}<small>Goes live at chosen time</small></span>
                     </label>
                     {publishLater && (
@@ -517,12 +510,9 @@ export function ContentStudio({ type = null, pageTitle, label, formTitle, listTi
                 )}
                 <div className="content-form-actions">
                   <button className="primary-btn" type="submit" name="action" value="draft">Save as draft</button>
-                  {' '}
                   <button className="secondary-btn" type="button" id="submitReviewBtn" onClick={event => { event.preventDefault(); void save(true); }}>Submit for review</button>
-                  {' '}
                   <button className="secondary-btn" type="button" id="resetFormBtn" onClick={resetForm}>Clear</button>
                 </div>
-                {' '}
                 <p id="formFeedback" {...feedbackProps}>{feedback}</p>
               </form>
             </div>

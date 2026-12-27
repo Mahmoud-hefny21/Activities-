@@ -42,66 +42,38 @@ export function App() {
   return (
     <ContentStudio type="event" pageTitle="Event Studio" label="EVENT MODULE" formTitle="New event" listTitle="Your events" collect={collect} fill={fill} reset={() => { image.current = ''; }}>
       <label htmlFor="titleInput">Title</label>
-      {' '}
       <input id="titleInput" required />
-      {' '}
       <label htmlFor="dateInput">Event date</label>
-      {' '}
       <PickerInput id="dateInput" label="Event date" />
-      {' '}
       <label htmlFor="timeInput">Start time</label>
-      {' '}
       <PickerInput id="timeInput" type="time" label="Start time" />
-      {' '}
       <label htmlFor="endTimeInput">End time</label>
-      {' '}
       <PickerInput id="endTimeInput" type="time" label="End time" />
-      {' '}
       <label htmlFor="locationInput">Location</label>
-      {' '}
       <input id="locationInput" />
-      {' '}
       <label htmlFor="registrationEnabledInput">Does this event have registration?</label>
-      {' '}
       <select id="registrationEnabledInput" defaultValue="false">
         <option value="false">No, registration is not needed</option>
-        {' '}
         <option value="true">Yes, let students register</option>
       </select>
-      {' '}
-      {' '}
       <label htmlFor="eventAudienceInput">Who can attend this event?</label>
-      {' '}
       <select id="eventAudienceInput" defaultValue="">
         <option value="" disabled>Choose the event audience</option>
-        {' '}
         <option value="all_students">All university students</option>
-        {' '}
         <option value="members">Club members only</option>
       </select>
-      {' '}
-      {' '}
       <div id="attendanceEnabledField">
         <label htmlFor="attendanceEnabledInput">Will attendance be recorded?</label>
-        {' '}
         <select id="attendanceEnabledInput" defaultValue="false">
           <option value="false">No, attendance will not be recorded</option>
-          {' '}
           <option value="true">Yes, attendance will be recorded</option>
         </select>
-        {' '}
       </div>
-      {' '}
       <label htmlFor="budgetInput">Budget</label>
-      {' '}
       <input id="budgetInput" type="text" placeholder="Optional" />
-      {' '}
       <label htmlFor="descInput">Description</label>
-      {' '}
       <textarea id="descInput" />
-      {' '}
       <label htmlFor="imageInput">Image (required for review)</label>
-      {' '}
       <input id="imageInput" type="file" accept="image/*" />
       {' '}
       <small className="meta">Required to submit; optional for drafts.</small>

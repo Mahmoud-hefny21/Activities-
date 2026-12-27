@@ -13,9 +13,7 @@ export function Body() {
   return (
     <>
       <div id="site-header"></div>
-      {' '}
       <main className="app-container per-page" data-react-root></main>
-      {' '}
       <div id="site-footer"></div>
       <script src="/assets/js/cloudinary-upload.js" defer></script>
       <script src={asset('/assets/js/layout.js')} defer></script>
