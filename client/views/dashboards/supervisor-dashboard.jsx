@@ -19,6 +19,7 @@ import {
 import { MIU_SEAL } from '../../lib/brand.js';
 import ROLE_NAMES from '../../../services/staff/role-names.json';
 import { el, plainWords as plain, dateTime } from '../../lib/helpers.js';
+import { isEmpty, NotFilledIn, readableDate } from '../../components/staff/request-facts.jsx';
 export const htmlProps = { lang: 'en' };
 export const bodyProps = approvalBodyProps;
 
@@ -736,11 +737,11 @@ function Detail({ label, value, wide = false }) {
   return (
     <section className={`detail-item supervisor-request-detail-item${wide ? ' detail-wide' : ''}`}>
       <h3>{label}</h3>
-      <p>{value || 'Not provided'}</p>
+      <p>{value}</p>
     </section>
   );
 }
-// Rows in the old order; [label, value, wide].
+// [label, value, wide]: the short facts, then the long texts, then what is empty in one line.
 function RequestDetails({ item }) {
   const rows = [
     ['Club', item.clubName],
@@ -755,9 +756,9 @@ function RequestDetails({ item }) {
       ['Preferred location', item.boothLocation || item.location],
       ['Size', item.boothSize],
       ['Required equipment', item.boothEquipment, true],
-      ['Setup date', item.boothSetupDate],
-      ['Opening date', item.boothOpenDate || item.date],
-      ['Closing date', item.boothCloseDate],
+      ['Setup date', readableDate(item.boothSetupDate)],
+      ['Opening date', readableDate(item.boothOpenDate || item.date)],
+      ['Closing date', readableDate(item.boothCloseDate)],
       ['Contact person', item.boothContact],
       ['Additional notes', item.boothNotes, true]
     );
@@ -776,7 +777,7 @@ function RequestDetails({ item }) {
     );
   else
     rows.push(
-      ['Date', item.date],
+      ['Date', readableDate(item.date)],
       ['Time', window.formatSiteTime?.(item.time) || item.time],
       ['Location', item.location],
       ['Budget', item.budget],
@@ -805,10 +806,13 @@ function RequestDetails({ item }) {
   }
   if (other && item.type === 'feed') after.push(['Post title', item.title]);
   if (item.clubNotice) after.push(['Latest club update', window.MiuUI.facultyAdvisorText(item.clubNotice), true]);
-  const show = ([label, value, wide], index) => <Detail key={index} label={label} value={value} wide={wide} />;
+  const facts = [...rows, ...after],
+    filled = facts.filter(([, value]) => !isEmpty(value) && value !== item.title).sort((a, b) => Boolean(a[2]) - Boolean(b[2]));
   return (
     <>
-      {rows.map(show)}
+      {filled.map(([label, value, wide]) => (
+        <Detail key={label} label={label} value={value} wide={wide} />
+      ))}
       {permits && (
         <section className="detail-item detail-wide supervisor-request-detail-item">
           <h3>People and items requested</h3>
@@ -819,8 +823,8 @@ function RequestDetails({ item }) {
           </ul>
         </section>
       )}
-      {after.map(show)}
-      {item.type === 'feed' && item.image && (
+      <NotFilledIn labels={facts.filter(([, value]) => isEmpty(value)).map(([label]) => label)} />
+      {item.image && (
         <section className="detail-item detail-wide supervisor-request-detail-item">
           <h3>Attachment</h3>
           <FeedMedia source={item.image} title={item.title} className="feed-review-media" />
@@ -1025,10 +1029,14 @@ function RequestDialog({ open, ctl }) {
           </div>
         </div>
       </div>
-      <div id="supervisorRequestDetails" className="detail-grid supervisor-request-detail-grid">
-        {item && <RequestDetails key={open.key} item={item} />}
+      <div className="request-dialog-scroll">
+        <div id="supervisorRequestDetails" className="detail-grid supervisor-request-detail-grid">
+          {item && <RequestDetails key={open.key} item={item} />}
+        </div>
+        <div id="supervisorRequestDialogActions">
+          {item && <DialogActions key={open.key} item={item} comment={open.comment} ctl={ctl} />}
+        </div>
       </div>
-      <div id="supervisorRequestDialogActions">{item && <DialogActions key={open.key} item={item} comment={open.comment} ctl={ctl} />}</div>
     </div>
   );
 }

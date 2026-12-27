@@ -337,7 +337,7 @@ export function connectReportDashboardPanels() {
       panel.replaceChildren(back, document.createTextNode('Loading…'));
       try {
         if (isPostEventReports) {
-          ensureStyle('/assets/css/pages/post-event-reports.css?v=20261221dean1', 'inlinePostEventStyle');
+          ensureStyle('/assets/css/pages/post-event-reports.css?v=20261227ring1', 'inlinePostEventStyle');
           if (!window.MiuCloudinaryUpload) {
             await new Promise(resolve => {
               const script = document.createElement('script');
@@ -361,7 +361,7 @@ export function connectReportDashboardPanels() {
           return;
         }
         if (isWorkflow) {
-          ensureStyle('/assets/css/pages/workflow.css?v=20261225filters1', 'inlineWorkflowStyle');
+          ensureStyle('/assets/css/pages/workflow.css?v=20261227facts1', 'inlineWorkflowStyle');
           await ensureScript('mountWorkflowBoard', '/assets/react/pages/workflow.js?v=20261223staff2', 'inlineWorkflowBoard', 'module');
           if (current !== revision) return;
           const root = document.createElement('div');

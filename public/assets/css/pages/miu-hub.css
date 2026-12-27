@@ -23,7 +23,7 @@
 @media (hover: hover) {
   .miu-hub-card:hover { transform: translateY(-3px); box-shadow: var(--miu-card-shadow-hover); }
 }
-.miu-hub-card:focus { outline: 3px solid var(--border-focus, #a31c30); outline-offset: 2px; }
+.miu-hub-card:focus-visible { outline: 3px solid var(--border-focus, #a31c30); outline-offset: 2px; }
 .miu-hub-card-body { display: flex; flex-direction: column; flex: 1; gap: 10px; padding: 15px 16px 16px; }
 .miu-hub-card h3 { margin: 0; color: var(--text-main); font-size: 1.08rem; font-weight: 820; line-height: 1.24; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .miu-hub-meta-list { display: grid; gap: 6px; }

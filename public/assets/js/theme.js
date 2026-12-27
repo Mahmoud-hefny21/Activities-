@@ -96,6 +96,11 @@
     return true;
   }
 
+  // The ring around what is selected is for whoever moves with Tab; touch, mouse and scripts show none (foundation.css).
+  document.documentElement.dataset.noRing = '';
+  addEventListener('pointerdown', () => (document.documentElement.dataset.noRing = ''), { capture: true, passive: true });
+  addEventListener('keydown', event => event.key === 'Tab' && delete document.documentElement.dataset.noRing, true);
+
   document.addEventListener('DOMContentLoaded', () => {
     if (mountButton()) return;
     button.classList.add('is-floating');

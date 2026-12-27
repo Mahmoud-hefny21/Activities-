@@ -162,6 +162,11 @@ a:hover {
   outline-color: #fbbf24;
 }
 
+/* theme.js: no ring after touch or mouse, whatever rule draws it. */
+html:root[data-no-ring] body :focus-visible {
+  outline: none !important;
+}
+
 /* Page Shell & Container */
 .page-shell {
   flex: 1 0 auto;

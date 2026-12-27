@@ -8,6 +8,7 @@ import { toWebp } from '../../lib/webp.js';
 import { confirmAction } from '../shared/site-dialog.jsx';
 import { plainWords, dateTime } from '../../lib/helpers.js';
 import { FilterButton } from '../shared/filter-button.jsx';
+import { isEmpty, NotFilledIn, readableDate } from './request-facts.jsx';
 
 export async function request(url, options = {}) {
   const response = await fetch(url, {
@@ -449,10 +450,7 @@ function readableValue(field, value) {
   if (field.kind === 'boolean') return value ? 'Yes' : 'No';
   if (field.kind === 'audience') return value === 'members' ? 'Club members only' : value === 'all_students' ? 'All students' : 'Not set';
   if (value === undefined || value === null || value === '') return 'Not provided';
-  if (field.kind === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    const [y, m, d] = value.split('-').map(Number);
-    return new Date(y, m - 1, d).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
-  }
+  if (field.kind === 'date') return readableDate(String(value));
   if (field.kind === 'time' && /^\d{2}:\d{2}/.test(value)) {
     const [h, min] = value.split(':').map(Number);
     return new Date(2000, 0, 1, h, min).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
@@ -518,46 +516,41 @@ function MediaTile({ url, review, onReviewRemove, onDrop }) {
   );
 }
 
-function PermitRow({ row = {}, editable, onRemove }) {
+function PermitRow({ row = {}, onRemove }) {
   return (
     <div className="workflow-permit-row">
-      <input
-        type="number"
-        min="1"
-        data-permit-quantity=""
-        aria-label="Quantity"
-        defaultValue={row.quantity || 1}
-        required={editable}
-        readOnly={!editable}
-      />
-      <input
-        data-permit-number=""
-        aria-label="Number or ID"
-        maxLength="80"
-        defaultValue={row.number || ''}
-        required={editable}
-        readOnly={!editable}
-      />
-      <input
-        data-permit-details=""
-        aria-label="Item details"
-        maxLength="1000"
-        defaultValue={row.details || ''}
-        required={editable}
-        readOnly={!editable}
-      />
-      {editable && (
-        <button type="button" className="secondary-btn" data-permit-remove="" onClick={onRemove}>
-          Remove
-        </button>
-      )}
+      <input type="number" min="1" data-permit-quantity="" aria-label="Quantity" defaultValue={row.quantity || 1} required />
+      <input data-permit-number="" aria-label="Number or ID" maxLength="80" defaultValue={row.number || ''} required />
+      <input data-permit-details="" aria-label="Item details" maxLength="1000" defaultValue={row.details || ''} required />
+      <button type="button" className="secondary-btn" data-permit-remove="" onClick={onRemove}>
+        Remove
+      </button>
     </div>
   );
 }
 
-// Short facts share a row and fill it; long texts, pictures and files come after them in wider boxes.
+// Short facts come first, when and where before the rest; long texts, pictures and files take a whole row under them.
 const WIDE_KINDS = ['textarea', 'image', 'file', 'media', 'permit', 'speaker_files'];
 const isWide = field => WIDE_KINDS.includes(field.kind);
+const FIRST_FACTS = ['title', 'date', 'time', 'endTime', 'location'];
+const place = field => (isWide(field) ? 100 : FIRST_FACTS.includes(field.id) ? FIRST_FACTS.indexOf(field.id) : 50);
+
+// The fields worth reading, and the names of the ones the club left empty. A field to correct always shows.
+function sortFields(data, editable) {
+  const shown = [],
+    empty = [];
+  for (const field of [...data.fields].sort((a, b) => place(a) - place(b))) {
+    const value = data.values[field.id],
+      label = field.label.toLowerCase();
+    if (editable.includes(field.id)) shown.push(field);
+    else if (isEmpty(value) && field.kind !== 'boolean') empty.push(field);
+    // The title is the heading already, and a booth keeps some values twice (its own and the request's).
+    else if (value !== data.title && !shown.some(other => other.label.toLowerCase() === label && data.values[other.id] === value))
+      shown.push(field);
+  }
+  const named = new Set(shown.map(field => field.label.toLowerCase()));
+  return { shown, empty: [...new Set(empty.map(field => field.label))].filter(label => !named.has(label.toLowerCase())) };
+}
 
 let permitKey = 1;
 function FieldControl({ field, value, editable, reviewRemove, media, setMedia, permits, setPermits, onDownload }) {
@@ -585,9 +578,6 @@ function FieldControl({ field, value, editable, reviewRemove, media, setMedia, p
             aria-label="Add photos or videos"
           />
         )}
-        <p className="workflow-note">
-          {items.length ? `${items.length} more ${items.length === 1 ? 'item' : 'items'} after the cover.` : 'No other photos or videos.'}
-        </p>
       </>
     );
   }
@@ -666,41 +656,47 @@ function FieldControl({ field, value, editable, reviewRemove, media, setMedia, p
             accept={field.kind === 'image' ? 'image/png,image/jpeg,image/webp' : '.pdf,.doc,.docx,.ppt,.pptx'}
           />
         )}
-        <p className="workflow-note">
-          {Array.isArray(value)
-            ? value.map(item => item.name).join(', ')
-            : value
-              ? 'An attachment is saved with this request.'
-              : 'No attachment.'}
-        </p>
+        {isEmpty(value) && <p className="workflow-note">No attachment.</p>}
       </>
     );
   }
-  if (field.kind === 'permit') {
-    const rows = editable ? permits : (Array.isArray(value) ? value : []).map(row => ({ key: permitKey++, row }));
+  if (field.kind === 'permit' && !editable)
+    return (
+      <table className="workflow-permit-table" data-field={field.id}>
+        <thead>
+          <tr>
+            <th scope="col">Quantity</th>
+            <th scope="col">Number or ID</th>
+            <th scope="col">Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          {(Array.isArray(value) ? value : []).map((row, index) => (
+            <tr key={index}>
+              <td>{row.quantity}</td>
+              <td>{row.number}</td>
+              <td>{row.details}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  if (field.kind === 'permit')
     return (
       <div className="workflow-permit" data-field={field.id}>
-        {rows.map(item => (
-          <PermitRow
-            key={item.key}
-            row={item.row}
-            editable={editable}
-            onRemove={() => setPermits(current => current.filter(entry => entry !== item))}
-          />
+        {permits.map(item => (
+          <PermitRow key={item.key} row={item.row} onRemove={() => setPermits(current => current.filter(entry => entry !== item))} />
         ))}
-        {editable && (
-          <button
-            className="secondary-btn"
-            type="button"
-            data-permit-add=""
-            onClick={() => setPermits(current => [...current, { key: permitKey++, row: {} }])}
-          >
-            Add item
-          </button>
-        )}
+        <button
+          className="secondary-btn"
+          type="button"
+          data-permit-add=""
+          onClick={() => setPermits(current => [...current, { key: permitKey++, row: {} }])}
+        >
+          Add item
+        </button>
       </div>
     );
-  }
   if (field.kind === 'textarea') return <textarea {...attributes} defaultValue={value ?? ''} />;
   return <input {...attributes} type={['date', 'time'].includes(field.kind) ? field.kind : 'text'} defaultValue={value ?? ''} />;
 }
@@ -836,7 +832,7 @@ function Decision({ data, flow, stage, base, reload }) {
   }
 
   return (
-    <section className="workflow-panel" data-workflow-decision="">
+    <section className="workflow-panel workflow-request" data-workflow-decision="">
       <h2>Review decision</h2>
       {adminRoles.length > 0 && (
         <>
@@ -855,7 +851,7 @@ function Decision({ data, flow, stage, base, reload }) {
       </label>
       {data.actions.includes('request_changes') && (
         <>
-          <h3>Select fields to correct</h3>
+          <h3>Fields to correct</h3>
           <div ref={firstFieldRef}>
             <Checks items={editable} selected={revisionFields} name="revisionFields" onChange={setRevisionFields} />
           </div>
@@ -1038,15 +1034,15 @@ function RequestView({ data, kind, id, reload, onDeleted }) {
         ? ['', 'Rejected']
         : ['', 'Locked during review'];
   const reviewing = data.actions.some(action => ['approve', 'reject', 'request_changes', 'comment', 'forward', 'assign'].includes(action));
+  const { shown, empty } = sortFields(data, editable);
 
   return (
     <>
-      <section className="workflow-panel">
+      <section className="workflow-panel workflow-request">
         <h2>{data.title}</h2>
         <p className="workflow-detail-meta">
-          {data.clubName + ' · '}
+          {data.clubName + (typeLabels[data.type] ? ' · ' + typeLabels[data.type] : '')}
           <StateBadge state={flow.state} />
-          {' · ' + (stage ? 'Now with: ' + stage.name : 'Completed')}
         </p>
         <StageTracker flow={flow} />
         {data.status === 'scheduled' && !data.publishAt && (
@@ -1056,10 +1052,11 @@ function RequestView({ data, kind, id, reload, onDeleted }) {
           <p className="workflow-note workflow-publish-time">{`${data.status === 'scheduled' ? 'Approved & scheduled · goes live' : data.status === 'published' ? 'Requested publication time' : 'Requested publication'}: ${dateTime(data.publishAt)}`}</p>
         )}
         <CollaboratorStatuses collaborators={data.collaborators} />
-        <p className="workflow-note">{`Workflow version ${flow.definitionVersion} · Request revision ${flow.revision}`}</p>
-        <p className={'workflow-lock' + (lock[0] ? ' ' + lock[0] : '')} role="status">
-          {lock[1]}
-        </p>
+        {!reviewing && (
+          <p className={'workflow-lock' + (lock[0] ? ' ' + lock[0] : '')} role="status">
+            {lock[1]}
+          </p>
+        )}
         {flow.blocked && (
           <p className="workflow-instruction" role="status">
             {blockedReason(flow.blocked)}
@@ -1067,29 +1064,28 @@ function RequestView({ data, kind, id, reload, onDeleted }) {
         )}
         <form data-workflow-revision="" ref={formRef} onSubmit={resubmit}>
           <div className="workflow-grid">
-            {[...data.fields]
-              .sort((a, b) => isWide(a) - isWide(b))
-              .map(field => {
-                const canEdit = editable.includes(field.id);
-                return (
-                  <label key={field.id} className={[canEdit && 'workflow-editable', isWide(field) && 'is-wide'].filter(Boolean).join(' ')}>
-                    {field.label} <span className="workflow-locked">{canEdit ? 'Correction requested' : 'Read-only'}</span>
-                    {flow.fieldComments?.[field.id] && <span className="workflow-instruction">{flow.fieldComments[field.id]}</span>}
-                    <FieldControl
-                      field={field}
-                      value={data.values[field.id]}
-                      editable={canEdit}
-                      reviewRemove={reviewRemove}
-                      media={media}
-                      setMedia={setMedia}
-                      permits={permits}
-                      setPermits={setPermits}
-                      onDownload={download}
-                    />
-                  </label>
-                );
-              })}
+            {shown.map(field => {
+              const canEdit = editable.includes(field.id);
+              return (
+                <label key={field.id} className={[canEdit && 'workflow-editable', isWide(field) && 'is-wide'].filter(Boolean).join(' ')}>
+                  {field.label} {canEdit && <span className="workflow-locked">Correction requested</span>}
+                  {flow.fieldComments?.[field.id] && <span className="workflow-instruction">{flow.fieldComments[field.id]}</span>}
+                  <FieldControl
+                    field={field}
+                    value={data.values[field.id]}
+                    editable={canEdit}
+                    reviewRemove={reviewRemove}
+                    media={media}
+                    setMedia={setMedia}
+                    permits={permits}
+                    setPermits={setPermits}
+                    onDownload={download}
+                  />
+                </label>
+              );
+            })}
           </div>
+          <NotFilledIn labels={empty} />
           {data.canResubmit && (
             <button className="primary-btn" type="submit" disabled={busy}>
               Resubmit corrections
@@ -1106,8 +1102,8 @@ function RequestView({ data, kind, id, reload, onDeleted }) {
         )}
       </section>
       {reviewing && <Decision data={data} flow={flow} stage={stage} base={base} reload={reload} />}
-      <section className="workflow-panel">
-        <h2>Approval and revision history</h2>
+      <section className="workflow-panel workflow-request">
+        <h2>History</h2>
         <ol className="workflow-history">
           {flow.history.map((event, index) => (
             <li key={index} className={`workflow-history-${event.action}`}>
@@ -1138,6 +1134,7 @@ function RequestView({ data, kind, id, reload, onDeleted }) {
             </li>
           ))}
         </ol>
+        <p className="workflow-note">{`Workflow version ${flow.definitionVersion} · Request revision ${flow.revision}`}</p>
       </section>
     </>
   );

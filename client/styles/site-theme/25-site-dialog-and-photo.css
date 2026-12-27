@@ -59,7 +59,7 @@ html body dialog.site-dialog .photo-picker:hover,
 html body dialog.site-dialog .photo-picker:focus-within {
   border-color: var(--primary-800);
 }
-html body dialog.site-dialog .photo-picker:focus-within {
+html:not([data-no-ring]) body dialog.site-dialog .photo-picker:focus-within {
   outline: 2px solid var(--primary-800);
   outline-offset: 2px;
 }

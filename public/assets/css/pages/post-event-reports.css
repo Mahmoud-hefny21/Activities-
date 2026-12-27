@@ -76,7 +76,7 @@
 .per-form .per-choice { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--border-color); border-radius: 14px; background: var(--bg-panel); cursor: pointer; }
 .per-form .per-choice:has(input:checked) { border-color: var(--miu-burgundy, #8e1b2c); box-shadow: 0 0 0 2px rgb(142 27 44 / .15); }
 :root[data-theme="dark"] .per-form .per-choice:has(input:checked) { border-color: var(--miu-dark-accent); }
-.per-choice:focus-within, .per-pick:focus-within { outline: 3px solid var(--primary-700); outline-offset: 2px; }
+html:not([data-no-ring]) :is(.per-choice, .per-pick):focus-within { outline: 3px solid var(--primary-700); outline-offset: 2px; }
 .per-choice input, .per-pick input { width: auto !important; min-width: 0; min-height: 0 !important; margin: 3px 0 0; padding: 0 !important; flex: none; accent-color: var(--miu-burgundy, #8e1b2c); }
 .per-choice span { display: grid; gap: 2px; min-width: 0; font-weight: 400; }
 .per-photos .per-pick { position: relative; display: block; overflow: hidden; aspect-ratio: 4 / 3; border: 1px solid var(--border-color); border-radius: var(--radius-md); background: var(--bg-soft); }

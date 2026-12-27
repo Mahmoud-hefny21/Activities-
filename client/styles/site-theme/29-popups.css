@@ -88,7 +88,7 @@ html body :is(dialog:not(.committee-inline-panel):not(.ad-dialog), #reviewModal)
 .approval-checkpoint-more-inner { padding: 0 !important; }
 .approval-checkpoint-more-list { margin: 0 !important; padding: 16px 20px 20px; }
 /* The Faculty Advisor answers inside the request */
-#supervisorRequestDialogActions { max-height: 46dvh; padding: 0 18px; overflow-y: auto; }
+#supervisorRequestDialogActions { padding: 0 18px; }
 #supervisorRequestDialogActions .dialog-actions { padding-inline: 0 !important; }
 
 @media (max-width: 700px) {

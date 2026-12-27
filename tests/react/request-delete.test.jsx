@@ -88,11 +88,11 @@ test('a request page lists short facts before wide ones, and Delete removes it a
       label.classList.contains('is-wide')
     ])
   ).toEqual([
-    ['Title', false],
     ['Date', false],
-    ['Description', true],
-    ['Image', true]
+    ['Description', true]
   ]);
+  expect(container.querySelector('h2').textContent).toBe('Booth day');
+  expect(container.querySelector('.request-not-filled').textContent).toBe('Not filled in: Image');
   await act(async () => {
     fireEvent.click(container.querySelector('[data-workflow-delete]'));
   });

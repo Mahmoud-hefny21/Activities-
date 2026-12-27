@@ -250,7 +250,7 @@ dialog::backdrop {
   button[title*="close" i], button[title*="exit" i],
   button[class*="close" i], button[class*="exit" i], button[id*="close" i]
 ):focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--primary-700) 40%, transparent) !important;
+  outline: 3px solid color-mix(in srgb, var(--primary-700) 40%, transparent);
   outline-offset: 2px;
 }
 

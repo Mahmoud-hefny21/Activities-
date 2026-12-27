@@ -78,7 +78,6 @@
 .supervisor-request-dialog .detail-item form { display: grid; gap: 10px; margin-top: 12px; }
 .supervisor-request-dialog .detail-item textarea { box-sizing: border-box; width: 100%; min-height: 100px; padding: 10px 12px; border: 1px solid var(--border-color); background: var(--bg-panel); font: inherit; resize: vertical; }
 .supervisor-request-dialog form.supervisor-dialog-review { display: grid; gap: 12px; margin-top: 16px; }
-.supervisor-request-dialog form.supervisor-dialog-review .detail-item { background: var(--bg-soft); }
 .supervisor-request-dialog form.supervisor-dialog-review .dialog-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 9px; margin-top: 0; }
 .supervisor-request-dialog form.supervisor-dialog-review .dialog-actions button { min-width: 0; min-height: 42px; padding: 9px 14px; border: 1px solid #ddd; border-radius: 12px; background: #fff; color: var(--text-main); font: inherit; font-weight: 750; cursor: pointer; white-space: normal; }
 .supervisor-request-dialog form.supervisor-dialog-review > [role="status"] { color: var(--primary-700); }

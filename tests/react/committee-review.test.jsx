@@ -121,15 +121,14 @@ test('English: the details dialog shows the request and accepts from the dialog'
   expect($('#requestDialog').open).toBe(true);
   expect($('#detailTitle').textContent).toBe('Expo');
   expect($('#dialogApproveBtn').textContent).toBe('Accept');
-  expect([...document.querySelectorAll('#requestDetails .detail-item h3')].map(node => node.textContent).slice(0, 7)).toEqual([
+  expect([...document.querySelectorAll('#requestDetails .detail-item h3')].map(node => node.textContent).slice(0, 5)).toEqual([
     'Club',
     'Type',
+    'Status',
     'Date',
-    'Time',
-    'Location',
-    'Budget',
-    'Status'
+    'Location'
   ]);
+  expect($('#requestDetails .request-not-filled').textContent).toBe('Not filled in: Time, Budget');
   expect($('#requestDetails').textContent).toContain('No attachments');
   await act(async () => {
     fireEvent.click($('#dialogApproveBtn'));

@@ -3,6 +3,7 @@ import ROLE_NAMES from '../../../services/staff/role-names.json';
 import { confirmAction } from '../shared/site-dialog.jsx';
 import { CollaboratorStatuses } from '../content/collaboration.jsx';
 import { useRef, useState } from 'react';
+import { isEmpty, NotFilledIn, readableDate } from './request-facts.jsx';
 import { activeComment, el, plainWords as plain, dateTime } from '../../lib/helpers.js';
 
 const TYPE_LABELS = {
@@ -348,7 +349,7 @@ export function StatusCard({ item, r }) {
 const Detail = ({ label, value, wide = false }) => (
   <section className={`detail-item${wide ? ' detail-wide' : ''}`}>
     <h3>{label}</h3>
-    <p>{value || 'Not provided'}</p>
+    <p>{value}</p>
   </section>
 );
 export function RequestDetails({ open, r }) {
@@ -357,7 +358,8 @@ export function RequestDetails({ open, r }) {
   const statusContext = context === 'status';
   const rows = [
     ['Club', item.clubName],
-    ['Type', typeLabel(item.type)]
+    ['Type', typeLabel(item.type)],
+    ['Status', formatStatus(item.status)]
   ];
   if (item.type === 'sponsor')
     rows.push(
@@ -380,13 +382,21 @@ export function RequestDetails({ open, r }) {
       ['Preferred location', item.boothLocation],
       ['Booth size', item.boothSize],
       ['Required equipment', item.boothEquipment, true],
-      ['Setup date', item.boothSetupDate],
-      ['Opening date', item.boothOpenDate],
-      ['Closing date', item.boothCloseDate],
+      ['Setup date', readableDate(item.boothSetupDate)],
+      ['Opening date', readableDate(item.boothOpenDate)],
+      ['Closing date', readableDate(item.boothCloseDate)],
       ['Contact person', item.boothContact],
       ['Additional notes', item.boothNotes, true]
     );
-  else rows.push(['Date', item.date], ['Time', window.formatSiteTime(item.time)], ['Location', item.location], ['Budget', item.budget]);
+  else
+    rows.push(
+      ['Date', readableDate(item.date)],
+      ['Time', window.formatSiteTime(item.time)],
+      ['Location', item.location],
+      ['Budget', item.budget]
+    );
+  // Short facts first, then the long texts.
+  const filled = rows.filter(([, value]) => !isEmpty(value) && value !== item.title).sort((a, b) => Boolean(a[2]) - Boolean(b[2]));
   const permits = item.type === 'entry_permit' && Array.isArray(item.permitItems) && item.permitItems.length > 0;
   const showDescription = item.type !== 'sponsor' && item.type !== 'booth' && (item.type !== 'entry_permit' || !item.permitItems?.length);
   const agreement =
@@ -407,7 +417,7 @@ export function RequestDetails({ open, r }) {
     : [];
   return (
     <>
-      {rows.map(([label, value, wide], index) => (
+      {filled.map(([label, value, wide], index) => (
         <Detail key={index} label={label} value={value} wide={wide} />
       ))}
       {permits && (
@@ -441,8 +451,8 @@ export function RequestDetails({ open, r }) {
           </div>
         </section>
       )}
-      <Detail label="Status" value={formatStatus(item.status)} wide />
-      {showDescription && <Detail label="Description" value={item.description} wide />}
+      {showDescription && !isEmpty(item.description) && <Detail label="Description" value={item.description} wide />}
+      <NotFilledIn labels={rows.filter(([, value]) => isEmpty(value)).map(([label]) => label)} />
       <section className="detail-item detail-wide">
         <h3>Attachments</h3>
         {item.image && (

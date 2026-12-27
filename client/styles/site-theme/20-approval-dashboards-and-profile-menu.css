@@ -40,38 +40,53 @@ dialog:is(#requestDialog, #supervisorRequestDialog) .request-detail-image {
 dialog:is(#requestDialog, #supervisorRequestDialog) .detail-grid {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 10px !important;
+  gap: 12px 18px !important;
   padding: 16px 18px !important;
   margin: 0 !important;
   overflow-y: auto !important;
   overscroll-behavior: contain;
 }
-dialog:is(#requestDialog, #supervisorRequestDialog) .detail-grid .detail-item {
+.request-dialog-scroll {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+dialog#supervisorRequestDialog .request-dialog-scroll > .detail-grid { overflow: visible !important; }
+dialog:is(#requestDialog, #supervisorRequestDialog) .detail-item {
   margin: 0 !important;
-  padding: 10px 12px !important;
-  border: 1px solid var(--miu-line, var(--border-color)) !important;
-  border-radius: 12px !important;
-  background: var(--miu-blush, var(--bg-soft)) !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: none !important;
   min-width: 0;
 }
-dialog:is(#requestDialog, #supervisorRequestDialog) .detail-grid .detail-item h3 {
-  margin: 0 0 3px !important;
-  font-size: 0.68rem !important;
-  font-weight: 800 !important;
-  letter-spacing: 0.06em !important;
-  text-transform: uppercase !important;
-  color: var(--primary-700, #8e1b2c) !important;
-}
-dialog:is(#requestDialog, #supervisorRequestDialog) .detail-grid .detail-item p {
-  margin: 0 !important;
-  font-size: 0.88rem !important;
+dialog:is(#requestDialog, #supervisorRequestDialog) .detail-item h3 {
+  margin: 0 0 2px !important;
+  font-size: 0.78rem !important;
   font-weight: 600 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+  color: var(--text-muted) !important;
+}
+dialog:is(#requestDialog, #supervisorRequestDialog) .detail-item p {
+  margin: 0 !important;
+  font-size: 0.92rem !important;
+  font-weight: 650 !important;
   color: var(--text-main) !important;
-  line-height: 1.4 !important;
+  line-height: 1.45 !important;
   overflow-wrap: anywhere;
 }
-dialog:is(#requestDialog, #supervisorRequestDialog) .detail-grid .detail-item.detail-wide {
+dialog:is(#requestDialog, #supervisorRequestDialog) .detail-item.detail-wide {
   grid-column: 1 / -1 !important;
+  padding-top: 12px !important;
+  border-top: 1px solid var(--miu-line, var(--border-color)) !important;
+}
+dialog:is(#requestDialog, #supervisorRequestDialog) .detail-item.detail-wide > p { font-weight: 500 !important; }
+dialog:is(#requestDialog, #supervisorRequestDialog) .request-not-filled {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
 }
 dialog:is(#requestDialog, #supervisorRequestDialog) .dialog-actions {
   margin: 0 !important;
@@ -82,13 +97,6 @@ dialog:is(#requestDialog, #supervisorRequestDialog) .dialog-actions {
 dialog:is(#requestDialog, #supervisorRequestDialog) .dialog-actions:empty {
   display: none !important;
 }
-:root[data-theme="dark"] dialog:is(#requestDialog, #supervisorRequestDialog) .detail-grid .detail-item {
-  background: var(--bg-soft) !important;
-}
-:root[data-theme="dark"] dialog:is(#requestDialog, #supervisorRequestDialog) .detail-grid .detail-item h3 {
-  color: #f48a97 !important;
-}
-
 /* --- Global fix: inline Sort by / filter pill dropdowns (.miu-select-trigger sits seamlessly inside its pill wrapper) --- */
 :is(.miu-events-sort, .status-overview-sort, .attendance-record-filter, .calendar-month-filter) {
   display: inline-flex !important;

@@ -3,29 +3,29 @@
 const html = ({ raw }) => raw[0].replace(/\n */g, '').replace(/\\(n|.)/g, (_, char) => (char === 'n' ? '\n' : char));
 
 export const bundles = {
-  "attendance": "/assets/react/attendance.js?v=6e610ff8ca",
-  "dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=5944477205",
-  "dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=772f538506",
-  "dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=29413e4981",
-  "dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=762ada91ba",
-  "dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=7042998b71",
-  "dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=29413e4981",
-  "dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=8ef18788e0",
-  "dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=3133d6bdcd",
-  "index": "/assets/react/index.js?v=f5954ca205",
-  "pages/admin-login": "/assets/react/pages/admin-login.js?v=7f088c57f6",
-  "pages/applicant-login": "/assets/react/pages/applicant-login.js?v=9c4b248d15",
-  "pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=007cd50ffe",
-  "pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=5412fab82f",
-  "pages/event-reports": "/assets/react/pages/event-reports.js?v=8762ad2344",
-  "pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=271c244854",
-  "pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=a9e6c9f96f",
-  "pages/report-downloads": "/assets/react/pages/report-downloads.js?v=997d36b51a",
-  "pages/workflow": "/assets/react/pages/workflow.js?v=a44f45eaed",
-  "speaker-intake": "/assets/react/speaker-intake.js?v=ce0c4ee548",
-  "speaker-request": "/assets/react/speaker-request.js?v=4c3723aab5",
+  "attendance": "/assets/react/attendance.js?v=f9f4a89ccf",
+  "dashboards/custom-role": "/assets/react/dashboards/custom-role.js?v=44108c8cfc",
+  "dashboards/dean-dashboard": "/assets/react/dashboards/dean-dashboard.js?v=bbfea7380e",
+  "dashboards/english-dashboard": "/assets/react/dashboards/english-dashboard.js?v=4866229715",
+  "dashboards/miu-events-dashboard": "/assets/react/dashboards/miu-events-dashboard.js?v=63a19ed7bc",
+  "dashboards/pr-dashboard": "/assets/react/dashboards/pr-dashboard.js?v=4b6b6e6e16",
+  "dashboards/security-dashboard": "/assets/react/dashboards/security-dashboard.js?v=4866229715",
+  "dashboards/sso-dashboard": "/assets/react/dashboards/sso-dashboard.js?v=4cbce2d296",
+  "dashboards/supervisor-dashboard": "/assets/react/dashboards/supervisor-dashboard.js?v=02c2a016ef",
+  "index": "/assets/react/index.js?v=6d2ac74114",
+  "pages/admin-login": "/assets/react/pages/admin-login.js?v=4429a0a988",
+  "pages/applicant-login": "/assets/react/pages/applicant-login.js?v=e48500432b",
+  "pages/attendance-qr": "/assets/react/pages/attendance-qr.js?v=7b0364bd4e",
+  "pages/attendance-scanner": "/assets/react/pages/attendance-scanner.js?v=44b0e69b07",
+  "pages/event-reports": "/assets/react/pages/event-reports.js?v=6195ccb075",
+  "pages/miu-attendance": "/assets/react/pages/miu-attendance.js?v=a74fae3f6b",
+  "pages/post-event-reports": "/assets/react/pages/post-event-reports.js?v=135c82d6ee",
+  "pages/report-downloads": "/assets/react/pages/report-downloads.js?v=ebc0a9b3b1",
+  "pages/workflow": "/assets/react/pages/workflow.js?v=a025700ae5",
+  "speaker-intake": "/assets/react/speaker-intake.js?v=2557d018b7",
+  "speaker-request": "/assets/react/speaker-request.js?v=0e08ad3a5b",
   "admin-dashboard-data": "/assets/react/admin-dashboard-data.js?v=91728ca28a",
-  "admin-dashboard": "/assets/react/admin-dashboard.js?v=e21216ba84",
+  "admin-dashboard": "/assets/react/admin-dashboard.js?v=be78c4f02b",
   "bottom-bar": "/assets/react/bottom-bar.js?v=c4a024ce2e",
   "calendar-popup": "/assets/react/calendar-popup.js?v=555a9594c0",
   "dashboard-sidebar": "/assets/react/dashboard-sidebar.js?v=90a7d3a959",
@@ -33,7 +33,7 @@ export const bundles = {
   "home-page": "/assets/react/home-page.js?v=df64b71862",
   "mobile-drawers": "/assets/react/mobile-drawers.js?v=9f99b9b521",
   "quiz": "/assets/react/quiz.js?v=4852f6536c",
-  "report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=de200cbee7",
+  "report-dashboard-panels": "/assets/react/report-dashboard-panels.js?v=3184956cd0",
   "staff-overview-card": "/assets/react/staff-overview-card.js?v=13895af6af",
   "student-feedback": "/assets/react/student-feedback.js?v=4a4787e9ab",
   "swipe-back": "/assets/react/swipe-back.js?v=536b31229a"
@@ -56,8 +56,8 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/pages/error-page.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <script defer="" src="/assets/js/pwa-register.js?v=20261223tidy1"></script>
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -84,7 +84,7 @@ export const pages = {
           </div>
           <p class="error-reference">Error 404</p>
         </main>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -105,8 +105,8 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/pages/error-page.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <script defer="" src="/assets/js/pwa-register.js?v=20261223tidy1"></script>
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -134,7 +134,7 @@ export const pages = {
           </div>
           <p class="error-reference">Error 500</p>
         </main>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -155,24 +155,24 @@ export const pages = {
         <title>Event attendance · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/attendance.css?v=20261225clean1">
         <script defer="" src="/assets/js/pwa-register.js?v=20261223tidy1"></script>
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
         <meta name="application-name" content="MIU Activities">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/attendance.js?v=6e610ff8ca"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/attendance.js?v=f9f4a89ccf"></script>
       </head>
       <body>
         <main class="club-login-panel attendance-checkin" data-react-root=""></main>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
       </body>
     </html>\n
@@ -371,14 +371,14 @@ export const pages = {
         <title>Staff Dashboard · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/approval-dashboard.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261227dates1">
-        <link rel="stylesheet" href="/assets/css/pages/workflow.css?v=20261225filters1">
+        <link rel="stylesheet" href="/assets/css/pages/workflow.css?v=20261227facts1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -387,12 +387,12 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/custom-role.js?v=5944477205"></script>
+        <script type="module" src="/assets/react/dashboards/custom-role.js?v=44108c8cfc"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -464,7 +464,7 @@ export const pages = {
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
       </body>
@@ -486,12 +486,12 @@ export const pages = {
         <title>Dean of Student Life Dashboard · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/approval-dashboard.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261227dates1">
         <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261227tiles1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -503,12 +503,12 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/dean-dashboard.js?v=772f538506"></script>
+        <script type="module" src="/assets/react/dashboards/dean-dashboard.js?v=bbfea7380e"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -771,7 +771,7 @@ export const pages = {
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
       </body>
@@ -793,12 +793,12 @@ export const pages = {
         <title>English Department Dashboard · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/approval-dashboard.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261227dates1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -808,12 +808,12 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/english-dashboard.js?v=29413e4981"></script>
+        <script type="module" src="/assets/react/dashboards/english-dashboard.js?v=4866229715"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -933,7 +933,7 @@ export const pages = {
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
       </body>
@@ -957,11 +957,11 @@ export const pages = {
         <meta name="theme-color" content="#101827">
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261227dates1">
         <link rel="stylesheet" href="/assets/css/pages/miu-events-dashboard.css?v=20261225clean1">
         <link rel="stylesheet" href="/assets/css/story-share-card.css?v=20261225clean1">
@@ -975,12 +975,12 @@ export const pages = {
         <script src="/assets/js/story-share-card.js?v=20261202sharemenu" defer=""></script>
         <script src="/assets/js/story-layout-editor.js?v=20261202sharemenu" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/miu-events-dashboard.js?v=762ada91ba"></script>
+        <script type="module" src="/assets/react/dashboards/miu-events-dashboard.js?v=63a19ed7bc"></script>
       </head>
       <body class="miu-events-dashboard-page staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1063,7 +1063,7 @@ export const pages = {
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
       </body>
@@ -1085,12 +1085,12 @@ export const pages = {
         <title>Public Relations Dashboard · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/approval-dashboard.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261227dates1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -1101,12 +1101,12 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/pr-dashboard.js?v=7042998b71"></script>
+        <script type="module" src="/assets/react/dashboards/pr-dashboard.js?v=4b6b6e6e16"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1351,7 +1351,7 @@ export const pages = {
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
       </body>
@@ -1373,12 +1373,12 @@ export const pages = {
         <title>Security Office Dashboard · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/approval-dashboard.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261227dates1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -1388,12 +1388,12 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/security-dashboard.js?v=29413e4981"></script>
+        <script type="module" src="/assets/react/dashboards/security-dashboard.js?v=4866229715"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1506,7 +1506,7 @@ export const pages = {
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
       </body>
@@ -1529,12 +1529,12 @@ export const pages = {
         <meta name="robots" content="noindex, nofollow, noarchive">
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/approval-dashboard.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261227dates1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -1544,12 +1544,12 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/sso-dashboard.js?v=8ef18788e0"></script>
+        <script type="module" src="/assets/react/dashboards/sso-dashboard.js?v=4cbce2d296"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1650,7 +1650,7 @@ export const pages = {
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
       </body>
@@ -1672,14 +1672,14 @@ export const pages = {
         <title>Faculty Advisor Dashboard · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/approval-dashboard.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261227dates1">
-        <link rel="stylesheet" href="/assets/css/pages/supervisor-dashboard.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/pages/supervisor-dashboard.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261227tiles1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -1689,12 +1689,12 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/staff-dashboard.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/number-cards.css?v=20261227fast1">
-        <script type="module" src="/assets/react/dashboards/supervisor-dashboard.js?v=3133d6bdcd"></script>
+        <script type="module" src="/assets/react/dashboards/supervisor-dashboard.js?v=02c2a016ef"></script>
       </head>
       <body class="staff-dashboard approval-dashboard">
         <div id="site-header"></div>
@@ -1773,7 +1773,7 @@ export const pages = {
         <div id="site-footer"></div>
         <!-- BUNDLE:dashboard-sidebar -->
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <!-- BUNDLE:staff-overview-card -->
       </body>
@@ -1801,7 +1801,7 @@ export const pages = {
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
@@ -1813,17 +1813,17 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/pages/home.css?v=20261227tiles1">
         <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261227tiles1">
         <script defer="" src="/assets/js/pwa-register.js?v=20261223tidy1"></script>
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261227dates1">
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/home-sections.css?v=20261226happening2">
         <link rel="stylesheet" href="/assets/css/pages/club-dashboard.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dashboard-sidebar.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/dashboard-hero.css?v=20261226evening6">
-        <script type="module" src="/assets/react/index.js?v=f5954ca205"></script>
+        <script type="module" src="/assets/react/index.js?v=6d2ac74114"></script>
       </head>
       <body class="home-page">
         <div class="page-shell">
@@ -3460,7 +3460,7 @@ export const pages = {
         <!-- BUNDLE:home-page -->
         <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <!-- BUNDLE:report-dashboard-panels -->
         <dialog id="clubQrDialog" class="club-qr-dialog" aria-labelledby="clubQrTitle">
           <div class="club-qr-head">
@@ -3504,8 +3504,8 @@ export const pages = {
         <title>You're offline | MIU Activities</title>
         <script src="/assets/js/offline-theme.js?v=20261226still1"></script>
         <link rel="stylesheet" href="/assets/css/offline.css?v=20261227list1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -3541,7 +3541,7 @@ export const pages = {
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -3553,10 +3553,10 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/pages/applicant-login.css?v=20261226contact6">
         <link rel="stylesheet" href="/assets/css/pages/admin-login.css?v=20261226google2">
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/pages/admin-login.js?v=7f088c57f6"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/pages/admin-login.js?v=4429a0a988"></script>
       </head>
       <body>
         <div class="page-shell">
@@ -3583,12 +3583,12 @@ export const pages = {
         <title>Sign in · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/applicant-login.css?v=20261226contact6">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -3596,8 +3596,8 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/pages/applicant-login.js?v=9c4b248d15"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/pages/applicant-login.js?v=e48500432b"></script>
       </head>
       <body>
         <div class="page-shell login-page">
@@ -3607,7 +3607,7 @@ export const pages = {
         <div id="site-footer"></div>
         <script src="/assets/js/google-signin-button.js?v=20261226google2"></script>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -3623,23 +3623,23 @@ export const pages = {
         <title>My attendance QR · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/mobile-sidebars.css?v=20261226tidy1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="stylesheet" href="/assets/css/pages/attendance-scanner.css?v=20261227clean1">
         <script src="/assets/js/shared.js?v=20261227cards1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
         <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <!-- BUNDLE:bottom-bar -->
-        <script type="module" src="/assets/react/pages/attendance-qr.js?v=007cd50ffe"></script>
+        <script type="module" src="/assets/react/pages/attendance-qr.js?v=7b0364bd4e"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -3660,23 +3660,23 @@ export const pages = {
         <title>Attendance Scanner · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/mobile-sidebars.css?v=20261226tidy1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="stylesheet" href="/assets/css/pages/attendance-scanner.css?v=20261227clean1">
         <script src="/assets/js/shared.js?v=20261227cards1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
         <script src="/assets/js/attendance-qr-style.js?v=20261120qr2" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <!-- BUNDLE:bottom-bar -->
-        <script type="module" src="/assets/react/pages/attendance-scanner.js?v=5412fab82f"></script>
+        <script type="module" src="/assets/react/pages/attendance-scanner.js?v=44b0e69b07"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -3701,13 +3701,13 @@ export const pages = {
         <title>Booth Studio · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/content-studio.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/pages/content-form.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -3716,16 +3716,16 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/booth-form-BXe0uXwM.js">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/booth-form-c5815jHt.js">
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-BtAuesi8.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-Ce-xx6Z6.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
@@ -3737,7 +3737,7 @@ export const pages = {
         <main class="app-container" data-react-root=""></main> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -3758,14 +3758,14 @@ export const pages = {
         <title>Booths · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261225clean1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261226tidy1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -3774,15 +3774,15 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227list1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/booths-BkahsXw6.js">
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/booths-CUnV6a4A.js">
         <link rel="modulepreload" href="/assets/react/chunks/brand-DuAM0DqV.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
@@ -3793,7 +3793,7 @@ export const pages = {
         </div> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -3813,13 +3813,13 @@ export const pages = {
         <title>Club Content Studio · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/content-studio.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/pages/club-content.css?v=20261227tiles1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/pages/club-content.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -3828,16 +3828,16 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
-        <link rel="modulepreload" href="/assets/react/chunks/club-content-B7kZoiXX.js">
+        <link rel="modulepreload" href="/assets/react/chunks/club-content-C8AFRWMp.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-BtAuesi8.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-Ce-xx6Z6.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
@@ -3849,7 +3849,7 @@ export const pages = {
         <main class="app-container" data-react-root=""></main> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -3869,13 +3869,13 @@ export const pages = {
         <title>Entry Permit · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/content-studio.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/pages/content-form.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -3884,16 +3884,16 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-BtAuesi8.js">
-        <link rel="modulepreload" href="/assets/react/chunks/entry-permit-form-D55C5UW9.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-Ce-xx6Z6.js">
+        <link rel="modulepreload" href="/assets/react/chunks/entry-permit-form-DW0tN4Oy.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
@@ -3905,7 +3905,7 @@ export const pages = {
         <main class="app-container" data-react-root=""></main> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -3925,13 +3925,13 @@ export const pages = {
         <title>Event Studio · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/content-studio.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/pages/content-form.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -3941,16 +3941,16 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-BtAuesi8.js">
-        <link rel="modulepreload" href="/assets/react/chunks/event-form-CI40Ow3J.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-Ce-xx6Z6.js">
+        <link rel="modulepreload" href="/assets/react/chunks/event-form-DxFVSI7I.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
@@ -3962,7 +3962,7 @@ export const pages = {
         <main class="app-container" data-react-root=""></main> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -3978,19 +3978,19 @@ export const pages = {
         <title>Semester event reports · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261227dates1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <script src="/assets/js/shared.js?v=20261227cards1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -4016,12 +4016,12 @@ export const pages = {
         <title>Event · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261227list1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -4029,16 +4029,16 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
-        <link rel="modulepreload" href="/assets/react/chunks/event-Bnp630Cz.js">
+        <link rel="modulepreload" href="/assets/react/chunks/event-DHf-3hPo.js">
         <link rel="modulepreload" href="/assets/react/chunks/event-registration-BPC7QjSl.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/saved-toast-CcWRKZ-Q.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
@@ -4051,7 +4051,7 @@ export const pages = {
         </div> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -4072,14 +4072,14 @@ export const pages = {
         <title>Events · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261225clean1">
         <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261227list1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261226tidy1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -4090,15 +4090,15 @@ export const pages = {
         <script src="/assets/js/event-popup-loader.js?v=20261206react1" defer=""></script>
         <script src="/assets/js/saved-content.js?v=20261227saved1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227list1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
-        <link rel="modulepreload" href="/assets/react/chunks/events-CYO545qy.js">
+        <link rel="modulepreload" href="/assets/react/chunks/events-BMNNW5mj.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
@@ -4109,7 +4109,7 @@ export const pages = {
         </div> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -4129,14 +4129,14 @@ export const pages = {
         <title>Feed Studio · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/content-studio.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/pages/content-form.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/story-share-card.css?v=20261225clean1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -4148,16 +4148,16 @@ export const pages = {
         <script src="/assets/js/story-share-card.js?v=20261202sharemenu" defer=""></script>
         <script src="/assets/js/story-layout-editor.js?v=20261202sharemenu" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-BtAuesi8.js">
-        <link rel="modulepreload" href="/assets/react/chunks/feed-form-DeVCJ1KG.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-Ce-xx6Z6.js">
+        <link rel="modulepreload" href="/assets/react/chunks/feed-form-mNOJzFvu.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
@@ -4170,7 +4170,7 @@ export const pages = {
         <main class="app-container" data-react-root=""></main> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -4191,7 +4191,7 @@ export const pages = {
         <title>Community Feed · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
@@ -4200,7 +4200,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/pages/feed.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/story-share-card.css?v=20261225clean1">
         <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261227list1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261226tidy1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -4214,13 +4214,13 @@ export const pages = {
         <script src="/assets/js/story-layout-editor.js?v=20261202sharemenu" defer=""></script>
         <script src="/assets/js/saved-content.js?v=20261227saved1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
-        <link rel="modulepreload" href="/assets/react/chunks/feed-B4swLAEe.js">
+        <link rel="modulepreload" href="/assets/react/chunks/feed-BVV947NX.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
@@ -4231,7 +4231,7 @@ export const pages = {
         </div> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -4252,12 +4252,12 @@ export const pages = {
         <meta name="description" content="Help using the MIU Student Clubs website and ways to get support.">
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/privacy-policy.css?v=20261226still1">
         <link rel="stylesheet" href="/assets/css/pages/help.css?v=20261224help1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -4265,13 +4265,13 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
-        <link rel="modulepreload" href="/assets/react/chunks/help-BDCiqXgf.js">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
+        <link rel="modulepreload" href="/assets/react/chunks/help-ZXsJKcmM.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
-        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-CSamMnqf.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
+        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-C5Axfx8A.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
@@ -4403,7 +4403,7 @@ export const pages = {
         </div> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -4419,20 +4419,20 @@ export const pages = {
         <title>MIU event attendance · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261227dates1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <script src="/assets/js/shared.js?v=20261227cards1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
       </head>
       <body class="miu-attendance-page">
         <div id="site-header"></div>
@@ -4459,13 +4459,13 @@ export const pages = {
         <meta name="description" content="Official MIU and faculty events and announcements in one place.">
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261225clean1">
         <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261227list1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -4476,14 +4476,14 @@ export const pages = {
         <script src="/assets/js/saved-content.js?v=20261227saved1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227list1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/miu-hub-Br7Bb2O0.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/miu-hub-DXtJM1K3.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
@@ -4494,7 +4494,7 @@ export const pages = {
         </div> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -4510,25 +4510,25 @@ export const pages = {
         <title>Attendance usher task · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261227dates1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <script src="/assets/js/student-fields.js?v=20261226senior1"></script>
         <script src="/assets/js/shared.js?v=20261227cards1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/my-attendance-task-hWi3qgEh.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/my-attendance-task-FPlbHcUD.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
       </head>
       <body>
         <div id="site-header"></div>
@@ -4553,12 +4553,12 @@ export const pages = {
         <title>Post-event reports · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
-        <link rel="stylesheet" href="/assets/css/pages/post-event-reports.css?v=20261221dean1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/pages/post-event-reports.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -4566,8 +4566,8 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/pages/post-event-reports.js?v=a9e6c9f96f"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/pages/post-event-reports.js?v=135c82d6ee"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -4575,7 +4575,7 @@ export const pages = {
         <div id="site-footer"></div>
         <script src="/assets/js/cloudinary-upload.js" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -4597,11 +4597,11 @@ export const pages = {
         <meta name="description" content="The mission and vision of MIU’s student clubs, and the privacy policy of MIU Activities.">
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/privacy-policy.css?v=20261226still1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -4609,12 +4609,12 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
-        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-CSamMnqf.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
+        <link rel="modulepreload" href="/assets/react/chunks/privacy-policy-C5Axfx8A.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
@@ -4742,7 +4742,7 @@ export const pages = {
         </div> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -4758,19 +4758,19 @@ export const pages = {
         <title>Download reports · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/event-reports.css?v=20261227dates1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <script src="/assets/js/shared.js?v=20261227cards1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script type="module" src="/assets/react/pages/report-downloads.js?v=997d36b51a"></script>
+        <script type="module" src="/assets/react/pages/report-downloads.js?v=ebc0a9b3b1"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -4795,7 +4795,7 @@ export const pages = {
         <title>Saved · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
@@ -4808,14 +4808,14 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/saved-content.js?v=20261227saved1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <link rel="stylesheet" href="/assets/css/pages/saved.css?v=20261223saved1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
-        <link rel="modulepreload" href="/assets/react/chunks/saved-B3NE6jBf.js">
+        <link rel="modulepreload" href="/assets/react/chunks/saved-BBTyOH1f.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
       <body>
@@ -4825,7 +4825,7 @@ export const pages = {
         </div> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -4845,13 +4845,13 @@ export const pages = {
         <title>Sponsor Studio · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/content-studio.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/pages/content-form.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -4861,19 +4861,19 @@ export const pages = {
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-BtAuesi8.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-Ce-xx6Z6.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
-        <link rel="modulepreload" href="/assets/react/chunks/sponsor-form-sfnUQGun.js">
+        <link rel="modulepreload" href="/assets/react/chunks/sponsor-form-lSDgNbrJ.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
       </head>
@@ -4882,7 +4882,7 @@ export const pages = {
         <main class="app-container" data-react-root=""></main> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -4903,14 +4903,14 @@ export const pages = {
         <title>Sponsors · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/events.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/public-listings.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/event-modal.css?v=20261225clean1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/content-pagination.css?v=20261226tidy1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
@@ -4919,16 +4919,16 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227list1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <link rel="stylesheet" href="/assets/css/pages/miu-hub.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/pages/portal-details.css?v=20261227list1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/brand-DuAM0DqV.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
-        <link rel="modulepreload" href="/assets/react/chunks/sponsors-Dfkglpsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/sponsors-DQVIcke_.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
       </head>
       <body>
@@ -4938,7 +4938,7 @@ export const pages = {
         </div> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -4958,17 +4958,17 @@ export const pages = {
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
-        <link rel="stylesheet" href="/assets/css/pages/workflow.css?v=20261225filters1">
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <link rel="stylesheet" href="/assets/css/pages/workflow.css?v=20261227facts1">
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
         <script src="/assets/js/cloudinary-upload.js?v=20261123formats1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <script defer="" src="/assets/js/pwa-register.js?v=20261223tidy1"></script>
-        <script type="module" src="/assets/react/pages/workflow.js?v=a44f45eaed"></script>
+        <script type="module" src="/assets/react/pages/workflow.js?v=a025700ae5"></script>
       </head>
       <body>
         <div id="site-header"></div>
@@ -4993,13 +4993,13 @@ export const pages = {
         <title>Year plan · MIU Activities</title>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <link rel="stylesheet" href="/assets/css/pages/content-studio.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/pages/club-content.css?v=20261227tiles1">
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/pages/club-content.css?v=20261227ring1">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
@@ -5008,28 +5008,28 @@ export const pages = {
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/feed-media.js?v=20261120done1" defer=""></script>
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/app.js?v=a59c5d934d"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/app.js?v=9cb415482a"></script>
         <link rel="modulepreload" href="/assets/react/chunks/client-BqV-FI-Z.js">
         <link rel="modulepreload" href="/assets/react/chunks/club-access-DIui6yYE.js">
         <link rel="modulepreload" href="/assets/react/chunks/collaboration-CYSib_3P.js">
-        <link rel="modulepreload" href="/assets/react/chunks/content-studio-BtAuesi8.js">
+        <link rel="modulepreload" href="/assets/react/chunks/content-studio-Ce-xx6Z6.js">
         <link rel="modulepreload" href="/assets/react/chunks/helpers-P_1jRI2o.js">
         <link rel="modulepreload" href="/assets/react/chunks/jsx-runtime-DU-12f7g.js">
-        <link rel="modulepreload" href="/assets/react/chunks/page-head-CABf8hsd.js">
+        <link rel="modulepreload" href="/assets/react/chunks/page-head-ThHGMSoI.js">
         <link rel="modulepreload" href="/assets/react/chunks/public-content-CGDFbUTc.js">
         <link rel="modulepreload" href="/assets/react/chunks/publish-time-CnBor_Rl.js">
         <link rel="modulepreload" href="/assets/react/chunks/site-dialog-BbWu17xP.js">
         <link rel="modulepreload" href="/assets/react/chunks/student-feedback-DxqsSO5_.js">
         <link rel="modulepreload" href="/assets/react/chunks/webp-DOF3LGjn.js">
-        <link rel="modulepreload" href="/assets/react/chunks/year-plan-Dt-jp9zK.js">
+        <link rel="modulepreload" href="/assets/react/chunks/year-plan-DSCGBm9f.js">
       </head>
       <body>
         <div id="site-header"></div>
         <main class="app-container" data-react-root=""></main> 
         <div id="site-footer"></div>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `,
@@ -5048,20 +5048,20 @@ export const pages = {
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/pages/speaker-requests.css?v=20261227tiles1">
         <script defer="" src="/assets/js/pwa-register.js?v=20261223tidy1"></script>
-        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227cards2">
+        <link rel="stylesheet" href="/assets/css/modal-controls.css?v=20261227ring1">
         <link rel="icon" type="image/png" sizes="192x192" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <link rel="apple-touch-icon" href="https://res.cloudinary.com/dksecydgj/image/upload/v1796119910/miu-activities/static/pics/pwa-icon-192.png">
         <meta name="apple-mobile-web-app-title" content="MIU Activities">
         <meta name="application-name" content="MIU Activities">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
-        <script type="module" src="/assets/react/speaker-intake.js?v=ce0c4ee548"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
+        <script type="module" src="/assets/react/speaker-intake.js?v=2557d018b7"></script>
       </head>
       <body>
         <header class="topbar-nav speaker-public-header">
@@ -5112,12 +5112,12 @@ export const pages = {
         <script src="/assets/js/shared.js?v=20261227cards1"></script>
         <script src="/assets/js/search-text.js?v=20261202search1"></script>
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/shared-controls.css?v=20261227clean1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
-        <script type="module" src="/assets/react/speaker-request.js?v=4c3723aab5"></script>
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
+        <script type="module" src="/assets/react/speaker-request.js?v=0e08ad3a5b"></script>
       </head>
       <body>
         <div id="site-header"></div> 
@@ -5146,20 +5146,20 @@ export const pages = {
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
         <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/inter-latin.woff2" crossorigin="">
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
-        <link rel="stylesheet" href="/assets/css/base.css?v=20261227quiz2">
+        <link rel="stylesheet" href="/assets/css/base.css?v=20261227ring1">
         <link rel="stylesheet" href="/assets/css/responsive.css?v=20261227clean1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/site-components.css?v=20261227cards1">
         <!-- TOOL_STYLES -->
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <script src="/assets/js/feed-media.js?v=20261120done1"></script>
         <!-- BUNDLE:admin-dashboard-data -->
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
         <script src="/assets/js/pwa-register.js?v=20261223tidy1" defer=""></script>
         <script src="/assets/js/layout.js?v=20261227step1" defer=""></script>
         <!-- BUNDLE:admin-dashboard -->
         <!-- TOOL_SCRIPTS -->
-        <link rel="stylesheet" href="/assets/css/pages/admin.css?v=20261227cards1">
+        <link rel="stylesheet" href="/assets/css/pages/admin.css?v=20261227ring1">
       </head>
       <body class="admin-v2" data-tool="">
         <header id="adminWorkspaceHeader" class="ad-header">
@@ -5616,7 +5616,7 @@ export const pages = {
         <link rel="stylesheet" href="/assets/css/fonts.css?v=20261226inter1">
         <link rel="stylesheet" href="/assets/css/pages/error-page.css?v=20261227list1">
         <link rel="stylesheet" href="/assets/css/dark-theme.css?v=20261227list1">
-        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227dates1">
+        <link rel="stylesheet" href="/assets/css/site-theme.css?v=20261227facts1">
         <script src="/assets/js/inline-actions.js?v=20261226clean1" defer=""></script>
       </head>
       <body>
@@ -5639,7 +5639,7 @@ export const pages = {
           </div>
           <p class="error-reference">Error {{STATUS}}</p>
         </main>
-        <script src="/assets/js/theme.js?v=20261225clean1" defer=""></script>
+        <script src="/assets/js/theme.js?v=20261227ring1" defer=""></script>
       </body>
     </html>\n
   `
